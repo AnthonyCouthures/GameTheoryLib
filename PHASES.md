@@ -1,0 +1,391 @@
+# Lean4Games · Five-phase research plan
+
+The library starts with strategic games and moves toward dynamic games and
+control. In each model, specify who moves first, what each player observes
+and whether the players share an objective.
+
+**Next up is [1B, mixed strategies](#1b-mixed-strategies).** The [roadmap](ROADMAP.md)
+lists the existing Lean results. Each checkbox below marks one subphase.
+The suggested order reflects mathematical dependencies where they exist.
+
+| Phase | Subphases | Main question |
+|---|---|---|
+| [1. Zero-sum games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? |
+| [2. Static non-zero-sum games](#2-static-non-zero-sum-games) | 2A–2C | How do incentives, commitment and convexity shape equilibrium? |
+| [3. Dynamic games](#3-dynamic-games) | 3A–3D | When do local decisions certify optimal behavior over a horizon? |
+| [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct feedback laws or certify a team's joint decision? |
+| [5. Stochastic and repeated games](#5-stochastic-and-repeated-games) | 5A–5D | What can players guarantee under uncertainty or repeated interaction? |
+
+## Working one subphase at a time
+
+At the start of a subphase, inspect the existing definitions and its readings.
+Write a short Markdown plan for that subphase with the precise statement,
+hypotheses, proof steps and example. Choose Lean modules then. A large
+subphase may take several sessions. Record the first unfinished proof when
+pausing and use the [completion checks](#completion-checks) when it is done.
+
+## 1 Zero-sum games
+
+Start from [`ZeroSumGame`](Lean4Games/Core/TwoPlayer.lean). The controller
+minimizes cost and the adversary maximizes it. Keep order arguments separate
+from assumptions that guarantee extrema.
+
+### 1A Saddle points and values
+
+- [x] **Characterize pure saddle points by the value gap.** Under a preorder,
+  [`G.IsSaddlePoint` is equivalent](Lean4Games/ZeroSum/SaddlePoint.lean#L24)
+  to Mathlib's [`IsSaddlePointOn`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Order/SaddlePoint.lean)
+  on the full action sets. The [interchange theorem](Lean4Games/ZeroSum/SaddlePoint.lean#L31)
+  pairs either saddle's row with the other saddle's column.
+
+For finite nonempty action types and linearly ordered costs, the
+[lower and upper values](Lean4Games/ZeroSum/SaddlePoint.lean#L54-L70) satisfy
+
+$$
+L = \max_w\min_u c(u,w) \le \min_u\max_w c(u,w) = H.
+$$
+
+The [main theorem](Lean4Games/ZeroSum/SaddlePoint.lean#L116) states that
+$L=H$ exactly when a pure saddle exists. [Every saddle has that cost](Lean4Games/ZeroSum/SaddlePoint.lean#L75).
+When the values agree, the [security bounds](Lean4Games/ZeroSum/SaddlePoint.lean#L103-L110)
+give a saddle by pairing a row that guarantees at most $H$ with a column
+that guarantees at least $L$.
+
+**Example.** [Matching pennies](Lean4Games/Examples/MatchingPennies.lean#L22)
+costs 1 for equal signs and 0 otherwise. Every column contains a zero and
+every row contains a one, so [$L=0$ and $H=1$](Lean4Games/Examples/MatchingPennies.lean#L28-L46)
+and there is no pure saddle. The cost type is a parameter, so 1B and 1C
+can reuse `MatchingPennies.game ℝ`.
+
+**Read.** Başar & Olsder, [*Dynamic Noncooperative Game Theory*, 2nd ed., §§2.2–2.3](https://doi.org/10.1137/1.9781611971132.ch2)
+and LaValle, [*Planning Algorithms*, §9.3.2](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=14). (also in textbooks folder here if needed)
+
+### 1B Mixed strategies
+
+- [ ] **Characterize mixed best responses by their support.** For finite
+  nonempty actions and real costs, define the expected cost of independent
+  draws $M(p,q)=\sum_{u,w}p(u)q(w)c(u,w)$. Prove that point masses recover
+  the pure game and that a mixture is optimal against a fixed opponent
+  exactly when every action in its support is optimal against that opponent.
+
+**Example.** In 1A's game, either player's uniform distribution forces
+expected cost $1/2$ against every opposing distribution.
+
+**Read.** LaValle, [*Planning Algorithms*, §9.3.3](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=16).
+Use [`Convexity.StdSimplex`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean)
+for weights. The type of mixtures can be infinite even for two actions.
+
+### 1C Minimax theorems
+
+- [ ] **Prove von Neumann's finite minimax theorem via Sion.** First obtain a
+  saddle for a continuous real cost on nonempty compact convex action sets,
+  convex in the minimizing action and concave in the maximizing action.
+  Apply this to 1B's mixed extension to find $p^\star,q^\star$ with
+  $M(p^\star,q)\le M(p^\star,q^\star)\le M(p,q^\star)$ for every $p,q$.
+
+Use [`Sion.exists_isSaddlePointOn`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Topology/Sion.lean)
+on the ranges of the weight vectors. Use `StdSimplex.range_toFun_comp_weights`
+for convexity and the [compact simplex](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean)
+for compactness. Prove separate affinity and continuity of the expected cost.
+
+**Example.** Recover the mixed value in 1B. On $[-1,1]^2$, test when
+$(0,0)$ is a saddle of $(u+w)^2-\gamma^2w^2$ for $\gamma\ge0$.
+
+**Read.** Sion, [*On general minimax theorems*, Theorem 3.4](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf)
+and Başar & Olsder, [§4.3](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
+
+## 2 Static non-zero-sum games
+
+These three topics can proceed independently. Each builds on the existing
+[`StrategicGame`](Lean4Games/Core/StrategicGame.lean) and
+[`TwoPlayerGame`](Lean4Games/Core/TwoPlayer.lean) definitions.
+
+### 2A Potential and congestion games
+
+- [ ] **Prove convergence of strict improvements in finite potential games.**
+  Define exact and ordinal potentials. With a finite nonempty profile space,
+  show that every maximal strict improvement path ends at a pure Nash
+  equilibrium. Construct Rosenthal's exact potential for unweighted congestion
+  games with resource costs depending on load.
+
+**Example.** Give a two-route network with a congestion potential. For a
+counterexample, use the [cycle in Matching Pennies with an Exit](Lean4Games/Examples/MatchingPenniesExit.lean)
+to show that this game admits no potential strictly increasing along
+[`Improves`](Lean4Games/Dynamics/Improvement.lean).
+
+**Read.** Monderer & Shapley, [*Potential Games*, §2](https://people.csail.mit.edu/jrennie/trg/papers/monderer-potential-96.pdf#page=5),
+Rosenthal, [*A Class of Games Possessing Pure-Strategy Nash Equilibria*](https://ranger.uta.edu/~weems/NOTES6319/PAPERSONE/rosenthal1973.pdf),
+and Marden & Shamma, *Game Theory and Distributed Control*, Handbook of Game Theory, vol. 4, ch. 16.
+
+### 2B Stackelberg games
+
+- [ ] **Compare commitment with simultaneous play.** For finite nonempty
+  actions, define optimistic and pessimistic tie-breaking among follower
+  best responses. Under a unique response to each commitment, prove that
+  the optimal leader payoff is at least the leader's payoff at any pure
+  Nash equilibrium. Recover the security value for a minimizing zero-sum leader.
+
+**Example.** Give a two-player game with a strict commitment advantage
+and a second game where breaking follower ties changes the leader's value.
+
+**Read.** Başar & Olsder, [§3.6 (finite Stackelberg equilibria)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch3)
+and [§4.4–4.5 (infinite Stackelberg equilibria)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
+
+### 2C Continuous games and variational inequalities
+
+- [ ] **Characterize Nash equilibria by a variational inequality.** For
+  finitely many players, take a product of nonempty closed convex Euclidean
+  action sets. Assume each payoff is differentiable and concave in the
+  player's own action. Define the weighted negative payoff gradient by
+  $F_i=-r_i\nabla_i u_i$ with $r_i>0$. Prove that $x$ is Nash exactly when
+  $\langle F(x),y-x\rangle\ge0$ for every feasible $y$.
+
+Strict monotonicity of $F$ gives **at most one** equilibrium. Prove existence
+and uniqueness separately by contracting the projected gradient map when $F$
+is $m$-strongly monotone and $L$-Lipschitz, with $m,L>0$ and step size
+$0<\alpha<2m/L^2$. Stage the Euclidean metric-projection variational inequality
+and nonexpansiveness in `Lean4Games/MathlibExtras/` for reuse in 5B.
+
+**Example.** For two coupled quadratic costs with interval constraints,
+verify the monotonicity bound and compute the equilibrium.
+
+**Read.** Rosen, [*Existence and Uniqueness of Equilibrium Points for Concave N-Person Games*](https://ntrs.nasa.gov/api/citations/19650010164/downloads/19650010164.pdf),
+Facchinei & Pang, [*Finite-Dimensional Variational Inequalities and Complementarity Problems*, vol. I](https://link.springer.com/book/10.1007/b97543),
+and the [projected contraction estimate](https://link.springer.com/article/10.1186/s13660-018-1942-1).
+
+## 3 Dynamic games
+
+Develop finite-horizon, discrete-time games. State who observes each move.
+Prove verification theorems for proposed policies on general action spaces,
+then use stronger hypotheses when constructing optimal policies.
+
+### 3A Dynamics and information structures
+
+- [ ] **Show that finer observations preserve worst-case guarantees.** Define
+  trajectories for $x_{t+1}=f_t(x_t,a_t)$ with joint action $a_t$, stage costs
+  and terminal costs. Compare open-loop, state-feedback, output-feedback and
+  history-dependent policies. If a coarse observation is a function of a finer
+  one, compose policies to reproduce every coarse trajectory. Hold the
+  adversary's information and move order fixed.
+
+**Example.** A first disturbance sets the state to either sign. A controller
+must cancel that sign on the next step. Prove a strict difference between
+open-loop and state-feedback costs.
+
+**Read.** Başar & Olsder, [ch. 5](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch5)
+and Bertsekas & Rhodes, [*Sufficiently Informative Functions and the Minimax Feedback Control of Uncertain Dynamic Systems*, §§II and IV](https://web.mit.edu/dimitrib/www/Sufficiently_Informative.pdf).
+
+### 3B Minimax dynamic programming
+
+- [ ] **Verify and construct optimal state feedback.** With full state
+  observation, the controller moves first and the disturbance sees its action.
+  Write the upper-value recursion with $V_T=g$ and
+
+$$
+V_t(x)=\min_u\max_w\{\ell_t(x,u,w)+V_{t+1}(f_t(x,u,w))\}.
+$$
+
+Show that one minimizing policy guarantees at most $V_t(x)$, and against each
+policy some disturbance forces at least that much. Construct the choices for
+finite nonempty action sets. For simultaneous play, prove that attained
+stagewise saddles for the continuation costs give a feedback saddle. Keep
+this last implication available for the unbounded action spaces of 4B.
+
+**Example.** Recover 1A's upper value at horizon one and show why reversing
+the order can change it. Include the zero-stage terminal cost.
+
+**Read.** Bertsekas, [*Dynamic Programming and Optimal Control*, vol. I, 4th ed., §1.6](https://web.mit.edu/dimitrib/www/DP1_Short_View.pdf#page=69)
+and [MIT 6.231, Lecture 5](https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/a78d88f2a5420cf6d41349b096952740_MIT6_231F15_Lec5.pdf#page=8).
+
+### 3C Feedback Nash equilibria
+
+- [ ] **Verify a non-zero-sum equilibrium after every history.** For a
+  deterministic finite-horizon game with publicly observed states and
+  simultaneous actions, take a proposed feedback profile and each player's
+  continuation cost $V_{i,t}$. Require terminal agreement and, at every
+  time and state, Nash optimality for the stage costs
+  $\ell_{i,t}(x,a)+V_{i,t+1}(f_t(x,a))$. Require the equilibrium costs to
+  equal $V_{i,t}(x)$. Prove by backward induction that no unilateral
+  history-dependent deviation improves any player's cost in any subgame.
+
+**Example.** Give a two-stage shared-state game in which an open-loop Nash
+plan ceases to be optimal after an off-path state. Verify a feedback
+equilibrium at both the initial and off-path states. Reuse this theorem in 4C.
+
+**Read.** Başar & Olsder, [ch. 6, §§6.2.1–6.2.2 and 6.3](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6)
+for discrete-time open-loop and feedback equilibria.
+
+### 3D Reachability and invariance
+
+- [ ] **Characterize the states from which safety can be enforced.** Define
+  $\mathrm{Pre}(K)=\{x\mid\exists u\,\forall w,\ f(x,u,w)\in K\}$.
+  Prove the finite-horizon safety recursion $K_0=S$,
+  $K_{n+1}=S\cap\mathrm{Pre}(K_n)$. To reach $G\subseteq S$ within
+  $n$ steps while staying safe until arrival, prove $R_0=G$ and
+  $R_{n+1}=G\cup(S\cap\mathrm{Pre}(R_n))$.
+  For finite state spaces, prove stabilization at the greatest controlled
+  invariant subset of $S$.
+
+For a memoryless encoder observing the state, prove that $k\ge1$ noiseless
+messages suffice for invariance exactly when some $k$ actions satisfy
+$S\subseteq\bigcup_{j<k} C_{u_j}$, where
+$C_u=\{x\in S\mid\forall w,\ f(x,u,w)\in S\}$.
+
+**Example.** Take $x\in\mathbb Z$, $S=U=W=\{-1,1\}$ and $x^+=x+u+w$.
+One message fails. Two suffice because $u=-x$ gives $x^+=w$.
+
+**Read.** Blanchini & Miani, [*Set-Theoretic Methods in Control*, ch. 4](https://link.springer.com/book/10.1007/978-3-319-17933-9)
+and Tomar, Rungger & Zamani, [*Invariance Feedback Entropy of Uncertain Control Systems*, §§4.1 and 6.2](https://arxiv.org/pdf/1706.05242).
+
+## 4 Quadratic and decentralized games
+
+Construct feedback laws for linear-quadratic (LQ) games and use Phase 3
+to verify them. The static team theorem in 4D can proceed independently.
+
+### 4A Quadratic games
+
+- [ ] **Certify quadratic equilibria by completing the square.** Derive
+  best responses for strictly convex quadratic costs and saddles for
+  convex–concave quadratic games. Prove the matrix result under explicit
+  definiteness and invertibility conditions. Record the optimized cost
+  as a quadratic form for reuse in the Riccati recursions.
+
+**Example.** Solve a scalar game with a cross term. Vary the disturbance
+penalty until the maximizing problem becomes unbounded.
+
+**Read.** Başar & Bernhard, [*$H_\infty$-Optimal Control and Related Minimax Design Problems*, ch. 2](https://link.springer.com/book/10.1007/978-0-8176-4757-5).
+
+### 4B Zero-sum LQ games and disturbance attenuation
+
+- [ ] **Derive a finite-horizon Riccati recursion and verify a linear feedback
+  saddle.** Use 4A at each stage of a discrete-time linear system with
+  quadratic costs. State the definiteness and solvability conditions at
+  every backward step, then apply 3B.
+
+For $\gamma>0$, use stage cost $\|z_t\|^2-\gamma^2\|w_t\|^2$ and a
+nonnegative terminal cost. With $x_0=0$ and $V_0(0)=0$, deduce the
+finite-horizon $H_\infty$ guarantee
+$\sum_{t<T}\|z_t\|^2\le\gamma^2\sum_{t<T}\|w_t\|^2$ for every disturbance.
+For general initial states keep the $V_0(x_0)$ term on the right.
+
+**Example.** Compute the critical attenuation level for a scalar system.
+Check the boundary separately if a matrix becomes singular.
+
+**Read.** Başar & Bernhard, [ch. 3 on discrete-time minimax design with perfect-state measurements](https://link.springer.com/book/10.1007/978-0-8176-4757-5).
+
+### 4C Non-zero-sum LQ games
+
+- [ ] **Construct a two-player feedback Nash equilibrium.** Derive the
+  coupled difference Riccati equations for a finite-horizon linear system
+  with separate quadratic costs. Require each player's own-action Hessian
+  to be positive definite and the joint best-response system to be
+  invertible at every stage. Apply 3C to the resulting feedback gains.
+
+**Example.** Two controllers act on a common scalar state and face different
+effort penalties. Verify both unilateral deviation inequalities.
+
+**Read.** Başar & Olsder, [§6.2.2 on discrete-time feedback Nash equilibria](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6).
+
+### 4D Decentralized teams
+
+- [ ] **Prove a finite-signal version of Radner's team optimality result.**
+  Give each agent a private signal and a local decision rule. For a common
+  differentiable, jointly convex expected cost on a product of convex
+  policy sets, show that person-by-person optimality implies global team
+  optimality. Sum the individual first-order inequalities.
+
+**Example.** Solve a two-agent quadratic estimation problem. Show why joint
+convexity matters using $(ab-1)^2$ at $(a,b)=(0,0)$, where only a joint
+change can lower the cost.
+
+**Read.** Radner, [*Team Decision Problems* (1962)](https://doi.org/10.1214/aoms/1177704455).
+
+## 5 Stochastic and repeated games
+
+Start with discounted stochastic games. The later subphases consider
+repeated play and randomized observations, each with a separate guarantee.
+Factor a shared trajectory-measure helper (via Mathlib's Ionescu–Tulcea
+construction) for history-dependent mixed play in `Lean4Games/MathlibExtras/`
+so 5A and 5B do not duplicate probability-space plumbing.
+
+### 5A Stochastic games
+
+- [ ] **Prove Shapley's theorem for finite discounted zero-sum games.** Use
+  simultaneous mixed actions, observed states, finite nonempty state and
+  action sets, and $0\le\beta<1$. Apply 1C to each state game with entries
+  $c(s,u,w)+\beta\sum_{s'}P(s'\mid s,u,w)V(s')$. Prove that the resulting
+  operator is a sup-norm contraction and has a unique fixed point.
+
+Then verify that stationary saddle strategies selected at that fixed point
+secure the discounted value against arbitrary history-dependent opponents.
+Bound the discounted tail explicitly to pass from finite to infinite play.
+
+**Example.** In a two-state game, compare the stagewise greedy policy with
+the optimal policy when actions affect transitions.
+
+**Read.** Shapley, [*Stochastic Games* (1953)](https://doi.org/10.1073/pnas.39.10.1095)
+and Solan, [*A Course in Stochastic Game Theory*, ch. 5](https://www.cambridge.org/core/books/course-in-stochastic-game-theory/twoplayer-zerosum-discounted-games/1F099C13BE274DE84DB6315C9DC63244).
+
+### 5B Approachability
+
+- [ ] **Prove Blackwell's approachability criterion.** In a finite game
+  with simultaneous moves and observed vector payoffs, prove that a
+  nonempty closed convex target is approachable exactly when every
+  opponent mixture admits a response whose expected payoff lies in the
+  target. Use 1C and Euclidean projection to select a mixed action for
+  the supporting half-space. Bound the expected squared distance of the
+  average payoff by $C/T$, then establish almost sure convergence.
+  Prove the converse by separation.
+
+**Example.** Approach a target in the plane and exhibit a separating
+direction for a second, unattainable target.
+
+**Read.** Blackwell, [*An Analog of the Minimax Theorem for Vector Payoffs* (1956)](https://msp.org/pjm/1956/6-1/pjm-v6-n1-p01-p.pdf).
+
+### 5C No-regret learning
+
+- [ ] **Connect external regret to equilibrium.** Prove a finite-time
+  Hedge bound for losses in $[0,1]$. In finite games, show that if every
+  player's average external regret is at most $\varepsilon$, the empirical
+  joint distribution is an $\varepsilon$-coarse correlated equilibrium.
+  In two-player zero-sum games, bound the saddle gap of the empirical
+  marginals by the sum of the two regret bounds.
+
+**Example.** Return to matching pennies. Compare the average strategies
+with the last action pair along a cycle.
+
+**Read.** Cesa-Bianchi & Lugosi, [*Prediction, Learning, and Games*, chs. 2 and 7](https://assets.cambridge.org/97805218/41085/toc/9780521841085_toc.pdf)
+and [the chapter on prediction and playing games](https://www.cambridge.org/core/books/abs/prediction-learning-and-games/prediction-and-playing-games/6187B5DAF837768D2F1302D8FE3100F8).
+
+### 5D Information-theoretic games
+
+- [ ] **Prove the garbling direction of Blackwell's comparison of experiments.**
+  For finite channels and randomized decision rules, compose a rule with
+  the garbling channel to reproduce its risk in every state. Deduce that
+  garbling cannot decrease optimal Bayes or minimax risk. Compare this with
+  the deterministic observation argument in 3A.
+
+**Example.** Compute the optimal error for distinguishing two equally likely
+states before and after a binary sensor is degraded.
+
+**Read.** Blackwell, [*Equivalent Comparisons of Experiments* (1953)](https://doi.org/10.1214/aoms/1177729032).
+For later work, see Polyanskiy & Wu, [MIT 6.441, ch. 4 on the capacity saddle point](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/62759bed38f742cf4ed72f344ba40a3e_MIT6_441S16_chapter_4.pdf#page=8).
+Treat the information radius of a fixed channel and a jammer choosing a
+channel under constraints as separate follow-up problems.
+
+## Completion checks
+
+For each implementation subphase, follow [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+1. Document assumptions in Lean, ending textbook/paper theorem docstrings with
+   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
+   Prove the main result and example without `sorry`, warnings, or new axioms.
+2. Export reusable theory through [Lean4Games.lean](Lean4Games.lean) and
+   examples through [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
+   Exercise the public result in [tests/Consumer.lean](tests/Consumer.lean)
+   and list the headline theorem in [Audit.lean](Audit.lean).
+3. After Lean changes, run `node website/build.mjs --refresh`, review the
+   catalog diff, then run `node check.mjs` and `git diff --check`.
+4. Once the checks pass, tick the subphase, link the proved result and
+   example, and update the [roadmap](ROADMAP.md). Record any new dependency
+   or assumption that affects the next subphase.

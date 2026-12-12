@@ -2,8 +2,10 @@
 
 Keep pull requests focused and reviewable in one sitting: a clean theorem, a
 reusable API lemma, a worked counterexample, or a documentation improvement is
-a great start. Check [ROADMAP.md](ROADMAP.md) for open milestones and open an
-issue to claim a theorem or discuss a new core definition before building on it.
+a great start. Check [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) for
+open subphases and milestones, and see [AGENTS.md](AGENTS.md) for concise rules
+for coding agents. Open an issue to claim a theorem or discuss a new core
+definition before building on it.
 
 ## Start a branch
 
@@ -27,8 +29,8 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 
 | While working on | Quick feedback from the repository root |
 |---|---|
-| One Lean module | `lake build Lean4Games.Core.TwoPlayer` (substitute your module) |
-| Full Lean + audit | `lake build` then `lake env lean -EhasSorry Audit.lean` |
+| One Lean module | `lake build --wfail Lean4Games.Core.TwoPlayer` (substitute your module) |
+| Full Lean + audit | `lake build --wfail` then `lake env lean -EhasSorry Audit.lean` |
 | Website only | `node --test website/test.mjs` or `node website/build.mjs --serve` |
 
 ### Library conventions
@@ -40,13 +42,18 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   [Lean4Games.lean](Lean4Games.lean). Keep worked games and counterexamples
   under `Lean4Games/Examples/` and re-export them in
   [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
-- **Lean 4 modules & minimal assumptions:** Use Lean 4's `module` header
+- **Lean 4 modules, linters & minimal assumptions:** Use Lean 4's `module` header
   (`module`, `public import`, `@[expose] public section`), keep declarations in
-  the `Lean4Games` namespace, reuse Mathlib first, and avoid adding `Fintype`
-  or `LinearOrder` assumptions where a `Preorder` or general type suffices.
-- **Docstrings power the website automatically:** Write a clear module header
-  (`/-! # Title ... -/`) and declaration docstrings (`/-- ... -/`). The
-  [inspector](website/Inspect.lean) extracts docstrings and Mathlib links
+  the `Lean4Games` namespace, reuse Mathlib first, and prefer `Finite` over
+  `Fintype` or `Preorder` over `LinearOrder` whenever the proof allows it.
+  [lakefile.toml](lakefile.toml) enables `relaxedAutoImplicit = false` and
+  `weak.linter.mathlibStandardSet = true`, and `node check.mjs` builds with
+  `--wfail`. Avoid explicit `@`-plumbing in public signatures.
+- **Docstrings & citations power the website automatically:** Write a clear module
+  header (`/-! # Title ... -/`) and declaration docstrings (`/-- ... -/`). For
+  textbook or paper results, end the docstring with
+  `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
+  The [inspector](website/Inspect.lean) extracts docstrings and Mathlib links
   directly from Lean — you do **not** need to edit `website/lib/notes.mjs` for
   new declarations or modules.
 - **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
@@ -65,8 +72,9 @@ generated HTML under `website/dist/` out of Git.
 
 ## Verify and submit
 
-Run `node check.mjs` before opening a pull request. It builds the library and
-examples with `-EhasSorry`, runs [Audit.lean](Audit.lean), compiles
+Run `node check.mjs` before opening a pull request. It checks module/export and
+statement conventions, builds the library and examples with `--wfail` and
+`-EhasSorry`, runs [Audit.lean](Audit.lean), compiles
 [tests/Consumer.lean](tests/Consumer.lean), confirms `website/catalog.json`
 matches Lean without modifying it, and runs all website tests.
 
