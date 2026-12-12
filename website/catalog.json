@@ -1,5 +1,5 @@
 {
-  "digest": "38c0ac279a24d9da944099eb8d5c5a24cb8a61fedbebffac6e3933266ea89730",
+  "digest": "a2c93ee47467deaf4364cfd960352a2bf13c23040776f1f5a6335f5429f72a14",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -7,7 +7,8 @@
         "Lean4Games.Core.StrategicGame",
         "Lean4Games.Core.TwoPlayer",
         "Lean4Games.Dynamics.Dominance",
-        "Lean4Games.Dynamics.Improvement"
+        "Lean4Games.Dynamics.Improvement",
+        "Lean4Games.ZeroSum.SaddlePoint"
       ],
       "items": [],
       "name": "Lean4Games"
@@ -1041,10 +1042,154 @@
     {
       "doc": "# Worked examples, benchmarks and counterexamples",
       "imports": [
+        "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.Examples.MatchingPenniesExit"
       ],
       "items": [],
       "name": "Lean4Games.Examples"
+    },
+    {
+      "doc": "# Matching pennies in cost form\n\nThe minimizer wants opposite signs and the maximizer wants equal signs.\nIf the second player observes the first move, the second player can force\nthe preferred outcome. The cost type is a parameter so the same game can\nbe played with real costs.",
+      "imports": [
+        "Lean4Games.ZeroSum.SaddlePoint",
+        "Mathlib.Algebra.Order.ZeroLEOne"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "Two Boolean signs cost one if they match and zero otherwise.",
+          "end": 23,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPennies.game",
+          "kind": "Definition",
+          "line": 22,
+          "type": "(C : Type u_1) → [Zero C] → [One C] → Lean4Games.ZeroSumGame Bool Bool C",
+          "uses": [
+            "Lean4Games.ZeroSumGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every column contains a zero because the minimizer can choose the opposite sign.",
+          "end": 33,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "instReflLe",
+              "Mathlib.Order.RelClasses"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "ZeroLEOneClass",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero",
+          "kind": "Theorem",
+          "line": 28,
+          "type": "∀ (C : Type u_1) [inst : Zero C] [inst_1 : One C] [inst_2 : LinearOrder C] [ZeroLEOneClass C],\n  (Lean4Games.Examples.MatchingPennies.game C).lowerValue = 0",
+          "uses": [
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_lowerValue_le_cost",
+            "Lean4Games.ZeroSumGame.le_lowerValue_iff",
+            "Lean4Games.ZeroSumGame.lowerValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every row contains a one because the maximizer can match the sign.",
+          "end": 41,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "instReflLe",
+              "Mathlib.Order.RelClasses"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "ZeroLEOneClass",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPennies.upperValue_eq_one",
+          "kind": "Theorem",
+          "line": 36,
+          "type": "∀ (C : Type u_1) [inst : Zero C] [inst_1 : One C] [inst_2 : LinearOrder C] [ZeroLEOneClass C],\n  (Lean4Games.Examples.MatchingPennies.game C).upperValue = 1",
+          "uses": [
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_cost_le_upperValue",
+            "Lean4Games.ZeroSumGame.upperValue",
+            "Lean4Games.ZeroSumGame.upperValue_le_iff"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Distinct costs give a strict value gap, so no pure saddle exists.",
+          "end": 46,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "ZeroLEOneClass",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPennies.no_pure_saddle",
+          "kind": "Theorem",
+          "line": 44,
+          "type": "∀ (C : Type u_1) [inst : Zero C] [inst_1 : One C] [inst_2 : LinearOrder C] [ZeroLEOneClass C] [NeZero 1],\n  ¬∃ u w, (Lean4Games.Examples.MatchingPennies.game C).IsSaddlePoint u w",
+          "uses": [
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero",
+            "Lean4Games.Examples.MatchingPennies.upperValue_eq_one",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.lowerValue",
+            "Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.MatchingPennies"
     },
     {
       "doc": "# Matching pennies with an exit\n\nThe row player can leave for a payoff of two, strictly dominating both original\nrows. Once they disappear, the column player prefers Left. Within the original\n2×2 square, four strictly profitable unilateral moves still form a cycle.",
@@ -1454,6 +1599,565 @@
         }
       ],
       "name": "Lean4Games.Examples.MatchingPenniesExit"
+    },
+    {
+      "doc": "# Pure saddle points and security values\n\nThe row player minimizes cost and the column player maximizes it. Interchanging\ncomponents of two saddles needs only a preorder. For finite nonempty action\ntypes, lattice operations suffice to compare the values. A linear order ensures\nthat each player has an action attaining their security bound.",
+      "imports": [
+        "Lean4Games.Core.TwoPlayer",
+        "Mathlib.Data.Finset.Lattice.Fold",
+        "Mathlib.Data.Fintype.EquivFin",
+        "Mathlib.Order.SaddlePoint"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A pure saddle is a Mathlib saddle on the full action sets.",
+          "end": 26,
+          "external": [
+            [
+              "IsSaddlePointOn",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.univ",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isSaddlePoint_iff_isSaddlePointOn",
+          "kind": "Theorem",
+          "line": 24,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Preorder C] (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ IsSaddlePointOn Set.univ Set.univ G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The row of either saddle and the column of the other form another saddle.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 2.1.",
+          "end": 35,
+          "external": [
+            [
+              "IsSaddlePointOn",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "IsSaddlePointOn.swap_left",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "IsSaddlePointOn.swap_right",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Set.mem_univ",
+              "Mathlib.Data.Set.Operations"
+            ],
+            [
+              "Set.univ",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.interchange",
+          "kind": "Theorem",
+          "line": 31,
+          "type": "∀ {U W : Type u} {C : Type v} {G : Lean4Games.ZeroSumGame U W C} {u u' : U} {w w' : W} [inst : Preorder C],\n  G.IsSaddlePoint u w → G.IsSaddlePoint u' w' → G.IsSaddlePoint u w' ∧ G.IsSaddlePoint u' w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "All pure saddles have the same cost, even for infinite action types.\n\nReference: LaValle, *Planning Algorithms* (2006), §9.3.2.",
+          "end": 42,
+          "external": [
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "PartialOrder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.cost_eq",
+          "kind": "Theorem",
+          "line": 40,
+          "type": "∀ {U W : Type u} {C : Type v} {G : Lean4Games.ZeroSumGame U W C} {u u' : U} {w w' : W} [inst : PartialOrder C],\n  G.IsSaddlePoint u w → G.IsSaddlePoint u' w' → G.cost u w = G.cost u' w'",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The lower value is the join of the column meets. For linearly ordered costs\nthis is the maximum, over columns, of the minimum cost in each column.",
+          "end": 56,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset.inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.lowerValue",
+          "kind": "Definition",
+          "line": 54,
+          "type": "{U W : Type u} →\n  {C : Type v} → [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Lattice C] → Lean4Games.ZeroSumGame U W C → C",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The upper value is the meet of the row joins. For linearly ordered costs\nthis is the minimum, over rows, of the maximum cost in each row.",
+          "end": 62,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset.inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.upperValue",
+          "kind": "Definition",
+          "line": 60,
+          "type": "{U W : Type u} →\n  {C : Type v} → [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Lattice C] → Lean4Games.ZeroSumGame U W C → C",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The lower value never exceeds the upper value. Each entry lies between\nthe meet of its column and the join of its row.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.1(iii).",
+          "end": 70,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.inf'_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.mem_univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.lowerValue_le_upperValue",
+          "kind": "Theorem",
+          "line": 68,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : Lattice C] (G : Lean4Games.ZeroSumGame U W C), G.lowerValue ≤ G.upperValue",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.lowerValue",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "At a pure saddle both values equal its cost.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.2(iii).",
+          "end": 82,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.inf'_le_of_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_sup'_of_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.mem_univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.values_eq",
+          "kind": "Theorem",
+          "line": 75,
+          "type": "∀ {U W : Type u} {C : Type v} {G : Lean4Games.ZeroSumGame U W C} {u : U} {w : W} [inst : Finite U] [inst_1 : Nonempty U]\n  [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Lattice C],\n  G.IsSaddlePoint u w → G.lowerValue = G.cost u w ∧ G.upperValue = G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.lowerValue",
+            "Lean4Games.ZeroSumGame.lowerValue_le_upperValue",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The maximizer can guarantee a cost of at least `c` exactly when `c` is at\nmost the lower value.",
+          "end": 93,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.le_lowerValue_iff",
+          "kind": "Theorem",
+          "line": 92,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C) {c : C}, c ≤ G.lowerValue ↔ ∃ w, ∀ (u : U), c ≤ G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.lowerValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The minimizer can guarantee a cost of at most `c` exactly when `c` is at\nleast the upper value.",
+          "end": 98,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.upperValue_le_iff",
+          "kind": "Theorem",
+          "line": 97,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C) {c : C}, G.upperValue ≤ c ↔ ∃ u, ∀ (w : W), G.cost u w ≤ c",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The maximizer has a pure action securing the lower value.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.1(ii).",
+          "end": 104,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.exists_lowerValue_le_cost",
+          "kind": "Theorem",
+          "line": 103,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C), ∃ w, ∀ (u : U), G.lowerValue ≤ G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.le_lowerValue_iff",
+            "Lean4Games.ZeroSumGame.lowerValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The minimizer has a pure action securing the upper value.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.1(ii).",
+          "end": 110,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.exists_cost_le_upperValue",
+          "kind": "Theorem",
+          "line": 109,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C), ∃ u, ∀ (w : W), G.cost u w ≤ G.upperValue",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.upperValue",
+            "Lean4Games.ZeroSumGame.upperValue_le_iff"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The lower and upper values coincide exactly when a pure saddle exists.\nWhen they coincide, any row and column securing the respective bounds work.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §2.2, Theorem 2.2.",
+          "end": 125,
+          "external": [
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff",
+          "kind": "Theorem",
+          "line": 116,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C), G.lowerValue = G.upperValue ↔ ∃ u w, G.IsSaddlePoint u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint.values_eq",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_cost_le_upperValue",
+            "Lean4Games.ZeroSumGame.exists_lowerValue_le_cost",
+            "Lean4Games.ZeroSumGame.lowerValue",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        }
+      ],
+      "name": "Lean4Games.ZeroSum.SaddlePoint"
     }
   ],
   "payoffs": [

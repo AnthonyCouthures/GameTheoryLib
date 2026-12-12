@@ -4,7 +4,7 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**Start with [1A](#1a-saddle-points-and-values).** The [roadmap](ROADMAP.md)
+**Next up is [1B, mixed strategies](#1b-mixed-strategies).** The [roadmap](ROADMAP.md)
 lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -32,23 +32,30 @@ from assumptions that guarantee extrema.
 
 ### 1A Saddle points and values
 
-- [ ] **Characterize pure saddle points by the value gap.** Relate
-  `G.IsSaddlePoint` to Mathlib's [`IsSaddlePointOn`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Order/SaddlePoint.lean)
-  on the full action sets under a preorder. Prove that the components of
-  two saddles can be interchanged.
+- [x] **Characterize pure saddle points by the value gap.** Under a preorder,
+  [`G.IsSaddlePoint` is equivalent](Lean4Games/ZeroSum/SaddlePoint.lean#L24)
+  to Mathlib's [`IsSaddlePointOn`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Order/SaddlePoint.lean)
+  on the full action sets. The [interchange theorem](Lean4Games/ZeroSum/SaddlePoint.lean#L31)
+  pairs either saddle's row with the other saddle's column.
 
-For finite nonempty action types and linearly ordered costs, prove
+For finite nonempty action types and linearly ordered costs, the
+[lower and upper values](Lean4Games/ZeroSum/SaddlePoint.lean#L54-L70) satisfy
 
 $$
 L = \max_w\min_u c(u,w) \le \min_u\max_w c(u,w) = H.
 $$
 
-Prove that $L=H$ exactly when a pure saddle exists and that every saddle
-has that cost. For the reverse direction, pair a row attaining $H$ with a
-column attaining $L$. These choices also give the players' security bounds.
+The [main theorem](Lean4Games/ZeroSum/SaddlePoint.lean#L116) states that
+$L=H$ exactly when a pure saddle exists. [Every saddle has that cost](Lean4Games/ZeroSum/SaddlePoint.lean#L75).
+When the values agree, the [security bounds](Lean4Games/ZeroSum/SaddlePoint.lean#L103-L110)
+give a saddle by pairing a row that guarantees at most $H$ with a column
+that guarantees at least $L$.
 
-**Example.** In a cost version of matching pennies, charge 1 for equal signs
-and 0 otherwise. Show $L=0$ and $H=1$. Reuse this game in 1B and 1C.
+**Example.** [Matching pennies](Lean4Games/Examples/MatchingPennies.lean#L22)
+costs 1 for equal signs and 0 otherwise. Every column contains a zero and
+every row contains a one, so [$L=0$ and $H=1$](Lean4Games/Examples/MatchingPennies.lean#L28-L46)
+and there is no pure saddle. The cost type is a parameter, so 1B and 1C
+can reuse `MatchingPennies.game ℝ`.
 
 **Read.** Başar & Olsder, [*Dynamic Noncooperative Game Theory*, 2nd ed., §§2.2–2.3](https://doi.org/10.1137/1.9781611971132.ch2)
 and LaValle, [*Planning Algorithms*, §9.3.2](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=14). (also in textbooks folder here if needed)

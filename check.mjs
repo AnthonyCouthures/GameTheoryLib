@@ -125,6 +125,10 @@ function checkConventions() {
     }
   }
 
+  if (/^\s*import\s+Lean4Games\.Examples\b/m.test(readNormalized('tests/Consumer.lean'))) {
+    errors.push('tests/Consumer.lean: must import only `Lean4Games` (put example checks in tests/ExamplesConsumer.lean)')
+  }
+
   if (errors.length) {
     console.error('\nConvention check failed:')
     for (const err of errors) console.error('  ' + err)
@@ -143,7 +147,9 @@ console.log('\nChecking Lean4Games module and style conventions')
 checkConventions()
 run('lake', 'build', '--wfail')
 run('lake', 'env', 'lean', '-EhasSorry', 'Audit.lean')
-run('lake', 'env', 'lean', '-EhasSorry', 'tests/Consumer.lean')
+for (const file of walkLean('tests').sort()) {
+  run('lake', 'env', 'lean', '-EhasSorry', file)
+}
 console.log('\nChecking website/catalog.json against the compiled library')
 checkCatalog()
 run(process.execPath, '--test', 'website/test.mjs')

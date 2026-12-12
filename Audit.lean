@@ -34,6 +34,12 @@ run_cmd do
 #print axioms Lean4Games.TwoPlayerGame.isNashEquilibrium_iff
 #print axioms Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium
 
+-- Zero-sum games
+#print axioms Lean4Games.ZeroSumGame.IsSaddlePoint.interchange
+#print axioms Lean4Games.ZeroSumGame.lowerValue_le_upperValue
+#print axioms Lean4Games.ZeroSumGame.IsSaddlePoint.values_eq
+#print axioms Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff
+
 -- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
@@ -45,6 +51,9 @@ run_cmd do
 #print axioms Lean4Games.isNash_iff_no_improvement
 
 -- Headline examples
+#print axioms Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero
+#print axioms Lean4Games.Examples.MatchingPennies.upperValue_eq_one
+#print axioms Lean4Games.Examples.MatchingPennies.no_pure_saddle
 #print axioms Lean4Games.Examples.MatchingPenniesExit.unique_nash
 #print axioms Lean4Games.Examples.MatchingPenniesExit.improvement_cycle
 #print axioms Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement
