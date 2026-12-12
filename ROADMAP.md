@@ -10,6 +10,10 @@ Theory*), Başar & Bernhard (*$H_\infty$-Optimal Control and Related Minimax
 Design Problems*), Isaacs (*Differential Games*), Bertsekas (*Dynamic
 Programming*), and Polyanskiy & Wu (*Information Theory*).
 
+The [research plan](PHASES.md) divides the next five phases into 18
+subphases with mathematical targets, examples and readings. Start with
+[1A, saddle points and values](PHASES.md#1a-saddle-points-and-values).
+
 ## Design Principles
 
 - **Anchor-theorem driven:** New abstractions are introduced to serve concrete
@@ -22,7 +26,7 @@ Programming*), and Polyanskiy & Wu (*Information Theory*).
   [Audit.lean](Audit.lean). Planned theorems live here rather than as `sorry`
   stubs in `Lean4Games/`.
 - **Reuse Mathlib first:** Wrap and build on Mathlib's `Order.SaddlePoint`,
-  `Topology.Sion`, `Analysis.Convex.StdSimplex`, `Topology.MetricSpace.Contracting`,
+  `Topology.Sion`, `Convexity.StdSimplex`, `Topology.MetricSpace.Contracting`,
   and `InformationTheory.KullbackLeibler` rather than duplicating general math.
 - **Counterexamples alongside theorems:** Pair major results with worked games
   that show why hypotheses (move order, information availability, strict vs.
@@ -36,9 +40,9 @@ Subdirectories are created progressively as theorems populate them:
 
 ```text
 Lean4Games/
-  Core/           Strategic games, best responses, Nash, two-player & zero-sum wrappers
+  Core/           Strategic games, best responses, Nash and two-player games
   ZeroSum/        Saddle points (wrapping Mathlib), mixed extensions, minimax (Sion / von Neumann)
-  Information/    Observation maps, invariance covering / bit-rate bounds, channels & KL minimax
+  Information/    Observations, limited feedback, decentralized teams and decision channels
   Dynamic/        Discrete-time dynamic games, feedback policies, Bellman–Isaacs DP, stochastic & LQ games
   Dynamics/       Dominance, improvement graphs, potential games, approachability & no-regret learning
   MathlibExtras/  General math lemmas staged for potential upstreaming to Mathlib
@@ -49,7 +53,7 @@ Lean4Games/
 
 Status legend: **Proved** (in `Lean4Games/` with zero `sorry`), **Next** (active target), **Planned**.
 
-### Current Baseline (Phases 0–2.5) · **Proved**
+### Established foundations · **Proved**
 
 | Module | Contents | Status |
 |---|---|---|
@@ -59,54 +63,41 @@ Status legend: **Proved** (in `Lean4Games/` with zero `sorry`), **Next** (active
 | `Lean4Games.Dynamics.Improvement` | Strict unilateral improvement (`Improves`), equilibrium = no outgoing improvement | Proved |
 | `Lean4Games.Examples.MatchingPenniesExit` | Six-outcome dominance-solvable game with an improvement cycle | Proved |
 
----
+### Five research phases
 
-### Phase 3 · Zero-Sum Minimax & Information-Constrained Invariance *(Preview `v0.1.0`)* · **Next**
+The numbering below starts with the first research phase. Earlier setup
+milestones 0–2.5 form the baseline above. The [subphase checklist](PHASES.md)
+tracks the individual results.
 
-| Target | Anchor Theorem / Deliverable | Status |
+| Phase | Main result | Status |
 |---|---|---|
-| `ZeroSum/SaddlePoint.lean` | Bridge `ZeroSumGame` to Mathlib's `IsSaddlePointOn` (`ℝ`/`EReal`), lower/upper values, interchangeability, security strategies | Planned |
-| `ZeroSum/Mixed.lean` | Mixed strategies on `stdSimplex ℝ`, bilinear expected cost, support/indifference characterization | Planned |
-| `ZeroSum/Minimax.lean` | **von Neumann Minimax Theorem** & continuous convex–concave saddle points via `Mathlib.Topology.Sion` | Planned |
-| `Information/Invariance.lean` | **Memoryless Safety Covering Theorem:** a $k$-message sensor–controller guarantees invariance of $S$ iff $S \subseteq \bigcup_{j=1}^k C_{u_j}$ | Planned |
-| `Examples/OneBitSafety.lean` | 2-state adversarial system $x_{k+1} = x_k + u_k + w_k$ on $\{-1, +1\}$ (0 bits fails, 1 bit guarantees safety) | Planned |
+| [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Relate pure saddles to the value gap, then prove mixed minimax via Sion | **Next** · 1A |
+| [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | Planned |
+| [3. Dynamic games](PHASES.md#3-dynamic-games) | Verify minimax and feedback Nash policies, then solve finite-horizon safety and reachability problems | Planned |
+| [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
+| [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
 
----
+The control results in Phase 4 build on the verification theorems in
+[3B](PHASES.md#3b-minimax-dynamic-programming) and
+[3C](PHASES.md#3c-feedback-nash-equilibria). The finite matrix game theorem in
+[1C](PHASES.md#1c-minimax-theorems) also supports discounted stochastic games
+and approachability. Information enters through the observations available to
+players, the communication needed for safety and the coordination of teams.
 
-### Phase 4 · Discrete-Time Dynamic Games & Feedback Information *(Major `v0.2.0`)* · **Planned**
+The provisional release goals follow subject coverage. The `v0.1.0` preview
+targets minimax and the safety cover in [3D](PHASES.md#3d-reachability-and-invariance).
+The `v0.2.0` milestone targets discrete-time dynamic programming and feedback.
 
-Develop dynamic information structures *alongside* discrete-time trajectories so definitions are validated directly by the dynamic programming proofs.
+### Further directions
 
-| Target | Anchor Theorem / Deliverable | Status |
-|---|---|---|
-| `Dynamic/Discrete.lean` | State evolution $x_{k+1} = f_k(x_k, u_k, w_k)$, trajectories, terminal + running costs | Planned |
-| `Information/Feedback.lean` | Open-loop, state-feedback, output-feedback & history policies; monotonicity under observation refinement | Planned |
-| `Dynamic/Bellman.lean` | **Finite-Horizon Minimax Dynamic Programming** ($V_k(x) = \min_u \max_w [\ell_k + V_{k+1}(f_k)]$) with explicit move order & optimal state-feedback policy | Planned |
-| `Dynamic/Reachability.lean` | Robust controlled invariance & finite-horizon safety/reachability games | Planned |
-| `Examples/ValueOfInformation.lean` | Worked dynamic examples showing open-loop $\neq$ feedback and strict value of state observation | Planned |
-
----
-
-### Phase 5+ · Parallel Research Tracks · **Planned**
-
-Once Phases 3 and 4 stabilize the core API, these tracks can advance independently:
-
-#### Track A · Stochastic, LQ & Differential Control Games
-- **Shapley's Theorem (1953):** Discounted zero-sum Markov/stochastic games via contraction of the Shapley operator (`Mathlib.Topology.MetricSpace.Contracting`).
-- **Linear-Quadratic (LQ) & $H_\infty$ Games:** Quadratic games, completing the square, coupled Difference Riccati Equations, feedback saddle points, and disturbance attenuation (evaluating interoperability with `ControlLib`).
-- **Differential Games (long-term):** Continuous-time trajectories, Isaacs' condition, and Hamilton–Jacobi–Isaacs verification theorems.
-
-#### Track B · Information-Theoretic Games
-- **Discrete Channel & KL Bridge:** Finite discrete channels (`PMF`/`stdSimplex ℝ`) linked to Mathlib's `InformationTheory.KullbackLeibler` and Data-Processing Inequality.
-- **Channel Capacity Minimax Theorem:** $C(W) = \max_{P_X} I(X; Y) = \min_{Q_Y} \max_x D_{\mathrm{KL}}(W(\cdot \mid x) \| Q_Y)$ via Phase 3's saddle-point machinery.
-- **Adversarial Jamming & Blackwell Order:** Mutual-information saddle points and garbling / informativeness monotonicity.
-
-#### Track C · Multi-Agent Dynamics & Learning
-- **Dominance Path Bound:** Bounded strictly improving best-reply path to the unique survivor in dominance-solvable games, plus order independence of strict dominance (with weak-dominance counterexample).
-- **Potential & Distributed-Control Games:** Monderer–Shapley (FIP $\implies$ pure Nash) and Rosenthal congestion games.
-- **Blackwell Approachability & No-Regret Learning:** Vector minimax via Hilbert projection, Hedge regret bound via KL potential, and convergence to Coarse Correlated & Minimax equilibria.
-
----
+- **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
+  path to the unique survivor in a dominance-solvable game. Study order
+  independence under strict dominance and give a weak-dominance counterexample.
+- **Continuous-time games.** Extend the discrete-time results to trajectories
+  in continuous time, Isaacs' condition and Hamilton–Jacobi–Isaacs verification.
+- **Channel capacity and jamming.** After the comparison of experiments in
+  [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
+  relative entropy, information radius and explicit adversarial channel models.
 
 ## Claiming an Item
 

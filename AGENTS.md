@@ -1,0 +1,83 @@
+# Instructions for coding agents
+
+**Lean4Games** is a Lean 4 + Mathlib library for game theory oriented toward
+dynamic games, control systems, optimization, and information theory.
+Read [PHASES.md](PHASES.md) for the research subphases, [ROADMAP.md](ROADMAP.md)
+for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor details.
+
+## Working on a subphase
+
+- Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
+- Before writing Lean code, inspect existing definitions, the subphase's readings,
+  and pinned Mathlib `v4.36.0` under `.lake/packages/mathlib`.
+- Write a short Markdown implementation plan for the subphase (target statement,
+  hypotheses, proof outline, worked example, and Lean file paths) before coding.
+- If pausing before completion, record the first unfinished proof in the subphase
+  notes; never commit `sorry` or `admit`.
+
+## Before writing a declaration
+
+- **Reuse Mathlib first.** Search Mathlib and `Lean4Games/` before defining anything
+  new; never restate a Mathlib lemma under a new name. In Mathlib `v4.36.0`, prefer
+  `Convexity.StdSimplex` over deprecated `stdSimplex`, and reuse `Order.SaddlePoint`,
+  `Topology.Sion`, `Topology.MetricSpace.Contracting`,
+  `InformationTheory.KullbackLeibler`, and `Probability.Kernel`.
+- **Module placement.** Place files under the matching pillar (`Core/`, `ZeroSum/`,
+  `Information/`, `Dynamic/`, `Dynamics/`, `MathlibExtras/`, or `Examples/`). Create
+  a new pillar directory only when adding proved code.
+- **Separate general math and definitions.** Put reusable analysis, matrix, or
+  measure-theory lemmas in `Lean4Games/MathlibExtras/` rather than inside game files.
+  As a pillar grows past one or two files, keep core definitions in `Defs.lean`.
+- **Keep theory and examples separate.** Re-export reusable theory modules in
+  [Lean4Games.lean](Lean4Games.lean). Place worked games and counterexamples under
+  `Lean4Games/Examples/` and re-export them only in
+  [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
+- **Lean 4 module header.** Every file under `Lean4Games/` starts with `module`,
+  uses `public import` only for dependencies needed in public signatures, carries a
+  `/-! # Title ... -/` module docstring, and opens `@[expose] public section` inside
+  `namespace Lean4Games`.
+
+## Writing statements
+
+- State the most general result the proof gives: prefer `Finite` over `Fintype` when
+  computable enumeration is unused, avoid `LinearOrder` where `Preorder` suffices,
+  and avoid baking finiteness into core definitions.
+- Delete unused hypotheses; never silence linters with `_`.
+- Prefer one fact per declaration: split statements with three or more `∧`-parts
+  unless bundling a small worked-example witness (such as an improvement cycle).
+- Do not put explicit `@`-plumbing in public declaration signatures.
+- Annotate numeric binders with their type (e.g. `∃ c > (0 : ℝ), ...`) so Lean does
+  not elaborate them as `ℕ`.
+- Never change an existing public declaration's statement without updating callers
+  and calling it out explicitly in the summary/PR.
+- **Zero `sorry`, zero `admit`, standard axioms only** (`propext`,
+  `Classical.choice`, `Quot.sound`). Keep [lean-toolchain](lean-toolchain) and
+  [lake-manifest.json](lake-manifest.json) unchanged unless intentionally updating
+  dependencies.
+
+## Documentation and citations
+
+- Give every module a `/-! # Title ... -/` header and every public definition,
+  structure, inductive type, and non-`@[simp]` theorem a `/-- ... -/` docstring.
+- For textbook or paper theorems, end the docstring with:
+  `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
+  Omit `Reference:` on internal helper lemmas.
+- The [website inspector](website/Inspect.lean) extracts docstrings and Mathlib links
+  automatically; do **not** edit `website/lib/notes.mjs` unless curating flagship
+  editorial text.
+
+## Editing and verification
+
+- Edit Lean files surgically; never run bulk regex or `sed` rewrites over Lean source.
+- Exercise new public theorems in [tests/Consumer.lean](tests/Consumer.lean) and list
+  headline/landmark theorems in [Audit.lean](Audit.lean) with `#print axioms`.
+- Before finishing any change, run from the repository root:
+
+```sh
+node website/build.mjs --refresh   # required after any Lean or lakefile change
+node check.mjs                     # conventions, lake build --wfail, Audit, Consumer, catalog, site tests
+git diff --check
+```
+
+- When a subphase passes all checks, tick it in [PHASES.md](PHASES.md), link the
+  proved result and example, and update [ROADMAP.md](ROADMAP.md).

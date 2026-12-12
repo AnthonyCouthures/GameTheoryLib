@@ -4,10 +4,11 @@
 foundations of game theory, with emphasis on **dynamic games, control systems,
 optimization, and information theory**.
 
-See the [roadmap](ROADMAP.md) for planned milestones (zero-sum minimax,
-information-constrained invariance, discrete-time dynamic programming,
-stochastic games, LQ/$H_\infty$ games, channel capacity saddle points, and
-multi-agent dynamics) and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
+The [five-phase plan](PHASES.md) covers zero-sum games, multi-agent
+equilibria, dynamic games, quadratic and decentralized control, and
+stochastic and repeated games. Each subphase pairs a theorem with an
+example and suggested reading. See the [roadmap](ROADMAP.md) for milestones
+and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
 ## Quick start
 

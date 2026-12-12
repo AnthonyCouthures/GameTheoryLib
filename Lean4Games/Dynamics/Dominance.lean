@@ -1,8 +1,9 @@
 module
 
 public import Lean4Games.Core.StrategicGame
-public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.EquivFin
+
+import Mathlib.Data.Finset.Max
 
 /-!
 # Iterated elimination of strictly dominated actions
@@ -120,10 +121,11 @@ theorem existsUnique_nash_of_bestReplies [Preorder U] (hG : G.IsDominanceSolvabl
 /-- With finite action sets and linearly ordered payoffs, the unique profile
 surviving iterated strict dominance elimination is the unique pure Nash
 equilibrium. The player set itself may be infinite. -/
-theorem existsUnique_nash_of_dominanceSolvable [LinearOrder U] [∀ i, Fintype (G.strategy i)]
+theorem existsUnique_nash_of_dominanceSolvable [LinearOrder U] [∀ i, Finite (G.strategy i)]
     (hG : G.IsDominanceSolvable) : ∃! σ : G.Profile, G.IsNashEquilibrium σ := by
   apply existsUnique_nash_of_bestReplies hG
   intro σ i
+  obtain ⟨_⟩ := nonempty_fintype (G.strategy i)
   obtain ⟨a, _, hmax⟩ := Finset.univ.exists_max_image
     (fun b => G.payoff (deviate σ i b) i) ⟨σ i, Finset.mem_univ _⟩
   exact ⟨a, fun b => hmax b (Finset.mem_univ b)⟩
