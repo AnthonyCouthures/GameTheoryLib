@@ -1,0 +1,8 @@
+/.lake/
+
+# Earlier work and project notes kept only in the local workspace.
+/pilot/
+/experiments/
+/archive/
+/PLAN.md
+/MATHEMATICS.md
