@@ -71,6 +71,14 @@ example [Fintype U] [Fintype W] :
 example (w : W) : G.expectedCost p (.single w) = p.iConvexComb fun u => G.cost u w := by
   rw [G.expectedCost_eq_iConvexComb_right, iConvexComb_single]
 
+example {ι : Type*} (r : MixedStrategy ι) (rows : ι → MixedStrategy U) :
+    G.expectedCost (r.iConvexComb rows) q = r.iConvexComb fun i => G.expectedCost (rows i) q :=
+  (G.isAffineMap_expectedCost_left q).map_iConvexComb r rows
+
+example {ι : Type*} (r : MixedStrategy ι) (cols : ι → MixedStrategy W) :
+    G.expectedCost p (r.iConvexComb cols) = r.iConvexComb fun i => G.expectedCost p (cols i) :=
+  (G.isAffineMap_expectedCost_right p).map_iConvexComb r cols
+
 example : G.mixedExtension.IsSaddlePoint p q ↔
     (∀ u ∈ p.weights.support, ∀ u',
       G.expectedCost (.single u) q ≤ G.expectedCost (.single u') q) ∧
@@ -88,3 +96,60 @@ example (h : G.mixedExtension.IsSaddlePoint p q) {u v : U}
     (Finsupp.mem_support_iff.mpr hu) v)
 
 end Mixed
+
+section Minimax
+
+variable {U W : Type u}
+
+example {C : Type*} [ConditionallyCompleteLattice C] {G : ZeroSumGame U W C}
+    {u : U} {w : W} (h : G.IsSaddlePoint u w)
+    (hrow : ∀ x, BddAbove (Set.range (G.cost x)))
+    (hcol : ∀ y, BddBelow (Set.range fun x => G.cost x y)) :
+    (⨆ y, ⨅ x, G.cost x y) = ⨅ x, ⨆ y, G.cost x y :=
+  (h.iSup_iInf_eq hcol).trans (h.iInf_iSup_eq hrow).symm
+
+variable (G : ZeroSumGame U W ℝ)
+
+-- A cost continuous on the feasible product supplies both slice hypotheses.
+example [TopologicalSpace U] [AddCommGroup U] [Module ℝ U]
+    [IsTopologicalAddGroup U] [ContinuousSMul ℝ U]
+    [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    [IsTopologicalAddGroup W] [ContinuousSMul ℝ W]
+    {X : Set U} {Y : Set W} (hX : X.Nonempty) (kX : IsCompact X)
+    (hY : Y.Nonempty) (kY : IsCompact Y)
+    (hc : ContinuousOn (Function.uncurry G.cost) (X ×ˢ Y))
+    (hconv : ∀ w ∈ Y, ConvexOn ℝ X (fun u => G.cost u w))
+    (hconc : ∀ u ∈ X, ConcaveOn ℝ Y (G.cost u)) :
+    ∃ u : X, ∃ w : Y, ∀ x : X, ∀ y : Y,
+      G.cost u y ≤ G.cost u w ∧ G.cost u w ≤ G.cost x w := by
+  obtain ⟨u, hu, w, hw, h⟩ := G.exists_isSaddlePointOn hX kX hY kY
+    (fun w hw => hc.comp (Continuous.prodMk_left w).continuousOn fun _ hx => ⟨hx, hw⟩)
+    (fun u hu => hc.comp (Continuous.prodMk_right u).continuousOn fun _ hy => ⟨hu, hy⟩)
+    hconv hconc
+  exact ⟨⟨u, hu⟩, ⟨w, hw⟩, fun x y => ⟨h u hu y y.2, h x x.2 w hw⟩⟩
+
+variable [Finite U] [Finite W]
+
+example (p p' : MixedStrategy U) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
+    ∃ r : MixedStrategy U,
+      (r.weights : U → ℝ) = a • (p.weights : U → ℝ) + b • (p'.weights : U → ℝ) :=
+  convex_range_weights (R := ℝ) U ⟨p, rfl⟩ ⟨p', rfl⟩ ha hb hab
+
+example (p : MixedStrategy U) : Continuous (G.expectedCost p) :=
+  G.continuous_expectedCost.uncurry_left p
+
+example {p : MixedStrategy U} {q : MixedStrategy W} (h : G.mixedExtension.IsSaddlePoint p q) :
+    G.expectedCost p q = ⨅ x, ⨆ y, G.expectedCost x y :=
+  (G.mixed_values_eq h).2.symm
+
+variable [Nonempty U] [Nonempty W]
+
+example : ∃ p q, ∀ p' q',
+    G.expectedCost p q' ≤ G.expectedCost p q ∧ G.expectedCost p q ≤ G.expectedCost p' q := by
+  obtain ⟨p, q, h⟩ := G.exists_mixed_saddlePoint
+  exact ⟨p, q, fun p' q' => ⟨h p q', h p' q⟩⟩
+
+example : (⨆ q, ⨅ p, G.mixedExtension.cost p q) = ⨅ p, ⨆ q, G.mixedExtension.cost p q :=
+  G.mixed_minimax
+
+end Minimax

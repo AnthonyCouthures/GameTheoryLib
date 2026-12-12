@@ -1,5 +1,5 @@
 {
-  "digest": "cd36a1ffc5ff5410d4435224c990ceb00124a6959cc72c23ca4544d861d273e8",
+  "digest": "a87da4f0ceba092157613a1c7cb5c8a01205735911ab69eeb10a2be70dfa37c6",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -9,6 +9,7 @@
         "Lean4Games.Dynamics.Dominance",
         "Lean4Games.Dynamics.Improvement",
         "Lean4Games.MathlibExtras.StdSimplex",
+        "Lean4Games.ZeroSum.Minimax",
         "Lean4Games.ZeroSum.MixedStrategy",
         "Lean4Games.ZeroSum.SaddlePoint"
       ],
@@ -1046,7 +1047,8 @@
       "imports": [
         "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.Examples.MatchingPenniesExit",
-        "Lean4Games.Examples.MixedMatchingPennies"
+        "Lean4Games.Examples.MixedMatchingPennies",
+        "Lean4Games.Examples.QuadraticMinimax"
       ],
       "items": [],
       "name": "Lean4Games.Examples"
@@ -1608,7 +1610,9 @@
       "imports": [
         "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.ZeroSum.MixedStrategy",
-        "Mathlib.Geometry.Convex.ConvexSpace.Barycenter"
+        "Mathlib.Algebra.Order.Archimedean.Real.Basic",
+        "Mathlib.Geometry.Convex.ConvexSpace.Barycenter",
+        "Lean4Games.ZeroSum.Minimax"
       ],
       "items": [
         {
@@ -1618,7 +1622,7 @@
             "propext"
           ],
           "doc": "Only pairs of equal signs contribute to the expected cost.",
-          "end": 25,
+          "end": 28,
           "external": [
             [
               "DFunLike.coe",
@@ -1671,7 +1675,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPennies.expectedCost_eq_sum_mul",
           "kind": "Theorem",
-          "line": 22,
+          "line": 25,
           "type": "∀ (p q : Lean4Games.MixedStrategy Bool),\n  (Lean4Games.Examples.MatchingPennies.game ℝ).expectedCost p q = ∑ b, p.weights b * q.weights b",
           "uses": [
             "Lean4Games.Examples.MatchingPennies.game",
@@ -1688,7 +1692,7 @@
             "propext"
           ],
           "doc": "A uniform row forces expected cost one half against every column mixture.",
-          "end": 33,
+          "end": 36,
           "external": [
             [
               "Convexity.StdSimplex.barycenter",
@@ -1757,7 +1761,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left",
           "kind": "Theorem",
-          "line": 28,
+          "line": 31,
           "type": "∀ (q : Lean4Games.MixedStrategy Bool),\n  (Lean4Games.Examples.MatchingPennies.game ℝ).expectedCost Convexity.StdSimplex.barycenter q = 1 / 2",
           "uses": [
             "Lean4Games.Examples.MatchingPennies.expectedCost_eq_sum_mul",
@@ -1773,7 +1777,7 @@
             "propext"
           ],
           "doc": "A uniform column forces expected cost one half against every row mixture.",
-          "end": 41,
+          "end": 44,
           "external": [
             [
               "Convexity.StdSimplex.barycenter",
@@ -1842,7 +1846,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPennies.expectedCost_uniform_right",
           "kind": "Theorem",
-          "line": 36,
+          "line": 39,
           "type": "∀ (p : Lean4Games.MixedStrategy Bool),\n  (Lean4Games.Examples.MatchingPennies.game ℝ).expectedCost p Convexity.StdSimplex.barycenter = 1 / 2",
           "uses": [
             "Lean4Games.Examples.MatchingPennies.expectedCost_eq_sum_mul",
@@ -1858,7 +1862,7 @@
             "propext"
           ],
           "doc": "Two independent fair signs form a saddle of the mixed game.",
-          "end": 46,
+          "end": 49,
           "external": [
             [
               "Convexity.StdSimplex.barycenter",
@@ -1891,7 +1895,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPennies.uniform_saddle",
           "kind": "Theorem",
-          "line": 44,
+          "line": 47,
           "type": "(Lean4Games.Examples.MatchingPennies.game ℝ).mixedExtension.IsSaddlePoint Convexity.StdSimplex.barycenter\n  Convexity.StdSimplex.barycenter",
           "uses": [
             "Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left",
@@ -1903,13 +1907,583 @@
             "Lean4Games.ZeroSumGame.expectedCost",
             "Lean4Games.ZeroSumGame.mixedExtension"
           ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The maximizing player can secure exactly one half by mixing.",
+          "end": 53,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.barycenter",
+              "Mathlib.Geometry.Convex.ConvexSpace.Barycenter"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "iSup",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPennies.mixed_maximin_eq_half",
+          "kind": "Theorem",
+          "line": 52,
+          "type": "⨆ q, ⨅ p, (Lean4Games.Examples.MatchingPennies.game ℝ).expectedCost p q = 1 / 2",
+          "uses": [
+            "Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left",
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.Examples.MatchingPennies.uniform_saddle",
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.mixed_values_eq"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Mixed minimax closes the pure value gap, giving both players value one half.",
+          "end": 57,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "iSup",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPennies.mixed_minimax_eq_half",
+          "kind": "Theorem",
+          "line": 56,
+          "type": "⨅ p, ⨆ q, (Lean4Games.Examples.MatchingPennies.game ℝ).expectedCost p q = 1 / 2",
+          "uses": [
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.Examples.MatchingPennies.mixed_maximin_eq_half",
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.mixed_minimax"
+          ]
         }
       ],
       "name": "Lean4Games.Examples.MixedMatchingPennies"
     },
     {
-      "doc": "# Extrema of weighted averages\n\nA convex combination attains the least or greatest possible average exactly\nwhen each index with positive weight attains the corresponding extremum.\nOnly the support of the weights needs to be finite.",
+      "doc": "# A quadratic game on the unit box\n\nThe controller can cancel any fixed disturbance by choosing its negative.\nThe disturbance can choose either endpoint. These deviations rule out every\nsaddle when the penalty is too small. At the threshold the disturbance's\nquadratic term vanishes and the origin is still a saddle.",
       "imports": [
+        "Lean4Games.ZeroSum.SaddlePoint",
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Order.Interval.Set.Basic",
+        "Lean4Games.ZeroSum.Minimax",
+        "Mathlib.Analysis.Convex.Mul",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Ring"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The controller minimizes the squared output and the disturbance pays a\nquadratic penalty. Both actions are restricted to `[-1, 1]` below.",
+          "end": 30,
+          "external": [
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.QuadraticMinimax.game",
+          "kind": "Definition",
+          "line": 29,
+          "type": "ℝ → Lean4Games.ZeroSumGame ℝ ℝ ℝ",
+          "uses": [
+            "Lean4Games.ZeroSumGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A saddle exists on the box exactly when the disturbance penalty makes\nthe cost concave in the disturbance.",
+          "end": 65,
+          "external": [
+            [
+              "AddGroup.existsAddOfLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE"
+            ],
+            [
+              "AddGroup.toOrderedSub",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "Algebra.to_smulCommClass",
+              "Mathlib.Algebra.Algebra.Basic"
+            ],
+            [
+              "CompactIccSpace.isCompact_Icc",
+              "Mathlib.Topology.Order.Compact"
+            ],
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConcaveOn.add_const",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConcaveOn.congr",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConcaveOn.sub",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConditionallyCompleteLinearOrder.toCompactIccSpace",
+              "Mathlib.Topology.Order.Compact"
+            ],
+            [
+              "ContinuousMul.to_continuousSMul",
+              "Mathlib.Topology.Algebra.Monoid"
+            ],
+            [
+              "ContinuousOn",
+              "Mathlib.Topology.Defs.Filter"
+            ],
+            [
+              "continuousOn_const",
+              "Mathlib.Topology.ContinuousOn"
+            ],
+            [
+              "continuousOn_id'",
+              "Mathlib.Topology.ContinuousOn"
+            ],
+            [
+              "ContinuousOn.add_const",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "ContinuousOn.const_add",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "ContinuousOn.const_mul",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "ContinuousOn.fun_pow",
+              "Mathlib.Topology.Algebra.Monoid"
+            ],
+            [
+              "ContinuousOn.fun_sub",
+              "Mathlib.Topology.Algebra.Group.Defs"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "convex_Icc",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "ConvexOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConvexOn.add",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConvexOn.add_const",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConvexOn.congr",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConvexOn.smul",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConvexOn.subset",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "even_two",
+              "Mathlib.Algebra.Ring.Parity"
+            ],
+            [
+              "Even.convexOn_pow",
+              "Mathlib.Analysis.Convex.Mul"
+            ],
+            [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "instIsTopologicalAddGroupReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "instIsTopologicalRingReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "instOrderTopologyReal",
+              "Mathlib.Topology.MetricSpace.Pseudo.Lemmas"
+            ],
+            [
+              "instSeparatelyContinuousAddOfContinuousAdd",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsSaddlePointOn",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "IsStrictOrderedModule.toIsOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "IsStrictOrderedRing.toIsStrictOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "IsTopologicalAddGroup.to_continuousSub",
+              "Mathlib.Topology.Algebra.Group.Defs"
+            ],
+            [
+              "IsTopologicalRing.toIsSemitopologicalRing",
+              "Mathlib.Topology.Algebra.Ring.Basic"
+            ],
+            [
+              "le_of_not_gt",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "LinearMap",
+              "Mathlib.Algebra.Module.LinearMap.Defs"
+            ],
+            [
+              "LinearMap.concaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "LinearMap.convexOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "LinearMap.id",
+              "Mathlib.Algebra.Module.LinearMap.Defs"
+            ],
+            [
+              "mul_nonneg",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "mul_one",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Nat.cast_one",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "Nat.instCharZero",
+              "Mathlib.Algebra.Ring.Nat"
+            ],
+            [
+              "neg_add_cancel",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "RingHom.id",
+              "Mathlib.Algebra.Ring.Hom.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Icc",
+              "Mathlib.Order.Interval.Set.Defs"
+            ],
+            [
+              "Set.mem_Icc",
+              "Mathlib.Order.Interval.Set.Defs"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.subset_univ",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.univ",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "sq_nonneg",
+              "Mathlib.Algebra.Order.Ring.Unbundled.Basic"
+            ],
+            [
+              "sub_nonneg",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "zero_pow",
+              "Mathlib.Algebra.GroupWithZero.Basic"
+            ],
+            [
+              "zero_sub",
+              "Mathlib.Algebra.Group.DivInvMonoid"
+            ]
+          ],
+          "id": "Lean4Games.Examples.QuadraticMinimax.exists_saddle_iff",
+          "kind": "Theorem",
+          "line": 36,
+          "type": "∀ {γ : ℝ},\n  (∃ u ∈ Set.Icc (-1) 1,\n      ∃ w ∈ Set.Icc (-1) 1,\n        IsSaddlePointOn (Set.Icc (-1) 1) (Set.Icc (-1) 1) (Lean4Games.Examples.QuadraticMinimax.game γ).cost u w) ↔\n    1 ≤ γ ^ 2",
+          "uses": [
+            "Lean4Games.Examples.QuadraticMinimax.game",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_isSaddlePointOn"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "For a nonnegative penalty parameter, the origin is a saddle exactly\nwhen `γ ≥ 1`. Equality is allowed because the maximizer then faces a flat row.",
+          "end": 78,
+          "external": [
+            [
+              "abs",
+              "Mathlib.Algebra.Order.Group.Unbundled.Abs"
+            ],
+            [
+              "add_zero",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "AddGroup.existsAddOfLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE"
+            ],
+            [
+              "AddGroup.toOrderedSub",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsSaddlePointOn",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "le_mul_of_one_le_left",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "MonoidWithZero",
+              "Mathlib.Algebra.GroupWithZero.Defs"
+            ],
+            [
+              "mul_one",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "MulZeroClass.mul_zero",
+              "Mathlib.Algebra.GroupWithZero.Defs"
+            ],
+            [
+              "Nat.cast_one",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "Nat.instCharZero",
+              "Mathlib.Algebra.Ring.Nat"
+            ],
+            [
+              "one_le_sq_iff₀",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "one_pow",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instZeroLEOneClass",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Icc",
+              "Mathlib.Order.Interval.Set.Defs"
+            ],
+            [
+              "sq_nonneg",
+              "Mathlib.Algebra.Order.Ring.Unbundled.Basic"
+            ],
+            [
+              "sub_nonpos",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "sub_self",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "sub_zero",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "zero_pow",
+              "Mathlib.Algebra.GroupWithZero.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.QuadraticMinimax.zero_saddle_iff",
+          "kind": "Theorem",
+          "line": 69,
+          "type": "∀ {γ : ℝ},\n  0 ≤ γ →\n    (IsSaddlePointOn (Set.Icc (-1) 1) (Set.Icc (-1) 1) (Lean4Games.Examples.QuadraticMinimax.game γ).cost 0 0 ↔ 1 ≤ γ)",
+          "uses": [
+            "Lean4Games.Examples.QuadraticMinimax.game",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.QuadraticMinimax"
+    },
+    {
+      "doc": "# Weighted averages and simplex geometry\n\nA convex combination attains the least or greatest possible average exactly\nwhen each index with positive weight attains the corresponding extremum.\nOnly the support of the weights needs to be finite. For finite index types\nwe also describe the simplex as a convex set of weight vectors.",
+      "imports": [
+        "Mathlib.Analysis.Convex.Basic",
         "Mathlib.Geometry.Convex.ConvexSpace.Module",
         "Mathlib.Algebra.Order.BigOperators.Group.Finset"
       ],
@@ -1920,8 +2494,124 @@
             "Quot.sound",
             "propext"
           ],
+          "doc": "On a finite index type, the simplex embeds as the intersection of the\ncoordinate half-spaces with the hyperplane of vectors summing to one.",
+          "end": 35,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "convex_halfSpace_ge",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "convex_hyperplane",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "convex_iInter",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "Convex.inter",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "Convexity.StdSimplex",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.range_toFun_comp_weights",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.smul_sum",
+              "Mathlib.Algebra.BigOperators.GroupWithZero.Action"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.sum_add_distrib",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+            ],
+            [
+              "Finset.sum_congr",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finsupp",
+              "Mathlib.Data.Finsupp.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "IsOrderedRing",
+              "Mathlib.Algebra.Order.Ring.Defs"
+            ],
+            [
+              "IsOrderedRing.toIsOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "PartialOrder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Semiring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.iInter",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Set.range",
+              "Mathlib.Data.Set.Operations"
+            ]
+          ],
+          "id": "Lean4Games.convex_range_weights",
+          "kind": "Theorem",
+          "line": 27,
+          "type": "∀ {R : Type u_2} [inst : Semiring R] [inst_1 : PartialOrder R] [IsOrderedRing R] (ι : Type u_3) [Finite ι],\n  Convex R (Set.range fun p => ⇑p.weights)",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
           "doc": "A mixture minimizes the average of `f` iff every index in its support minimizes `f`.",
-          "end": 58,
+          "end": 72,
           "external": [
             [
               "Convexity.iConvexComb",
@@ -2050,7 +2740,7 @@
           ],
           "id": "Lean4Games.iConvexComb_min_iff",
           "kind": "Theorem",
-          "line": 33,
+          "line": 47,
           "type": "∀ {ι : Type u_1} {R : Type u_2} [inst : Semiring R] [inst_1 : PartialOrder R] [inst_2 : IsStrictOrderedRing R]\n  (p : Convexity.StdSimplex R ι) (f : ι → R),\n  (∀ (q : Convexity.StdSimplex R ι), Convexity.iConvexComb p f ≤ Convexity.iConvexComb q f) ↔\n    ∀ i ∈ p.support, ∀ (j : ι), f i ≤ f j",
           "uses": []
         },
@@ -2061,7 +2751,7 @@
             "propext"
           ],
           "doc": "A mixture maximizes the average of `f` iff every index in its support maximizes `f`.",
-          "end": 68,
+          "end": 82,
           "external": [
             [
               "Convexity.iConvexComb",
@@ -2142,7 +2832,7 @@
           ],
           "id": "Lean4Games.iConvexComb_max_iff",
           "kind": "Theorem",
-          "line": 63,
+          "line": 77,
           "type": "∀ {ι : Type u_1} {R : Type u_2} [inst : Ring R] [inst_1 : PartialOrder R] [inst_2 : IsStrictOrderedRing R]\n  (p : Convexity.StdSimplex R ι) (f : ι → R),\n  (∀ (q : Convexity.StdSimplex R ι), Convexity.iConvexComb q f ≤ Convexity.iConvexComb p f) ↔\n    ∀ i ∈ p.support, ∀ (j : ι), f j ≤ f i",
           "uses": [
             "Lean4Games.iConvexComb_min_iff"
@@ -2150,6 +2840,775 @@
         }
       ],
       "name": "Lean4Games.MathlibExtras.StdSimplex"
+    },
+    {
+      "doc": "# Minimax for continuous and finite games\n\nThe minimizer chooses the first action. Separate continuity and convexity\nin that action, with continuity and concavity in the second, give a saddle\non compact feasible sets. For a finite game these sets are the ranges of\nthe two simplex embeddings and the cost is bilinear in their coordinates.",
+      "imports": [
+        "Lean4Games.ZeroSum.MixedStrategy",
+        "Lean4Games.ZeroSum.SaddlePoint",
+        "Mathlib.Analysis.Convex.Function",
+        "Mathlib.Geometry.Convex.ConvexSpace.Topology",
+        "Mathlib.Topology.Algebra.Ring.Real",
+        "Lean4Games.MathlibExtras.StdSimplex",
+        "Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex",
+        "Mathlib.LinearAlgebra.Matrix.SesquilinearForm",
+        "Mathlib.Topology.Sion"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A separately continuous convex–concave cost has a saddle on nonempty\ncompact action sets. Each slice hypothesis includes convexity of its domain.\nOnly feasible opponent actions enter the hypotheses.\n\nReference: Sion, *On general minimax theorems* (1958), Theorem 3.4.",
+          "end": 55,
+          "external": [
+            [
+              "AddCommGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConcaveOn.quasiconcaveOn",
+              "Mathlib.Analysis.Convex.Quasiconvex"
+            ],
+            [
+              "ContinuousOn",
+              "Mathlib.Topology.Defs.Filter"
+            ],
+            [
+              "ContinuousOn.lowerSemicontinuousOn",
+              "Mathlib.Topology.Semicontinuity.Basic"
+            ],
+            [
+              "ContinuousOn.upperSemicontinuousOn",
+              "Mathlib.Topology.Semicontinuity.Basic"
+            ],
+            [
+              "ContinuousSMul",
+              "Mathlib.Topology.Algebra.MulAction"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "ConvexOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConvexOn.quasiconvexOn",
+              "Mathlib.Analysis.Convex.Quasiconvex"
+            ],
+            [
+              "instOrderTopologyReal",
+              "Mathlib.Topology.MetricSpace.Pseudo.Lemmas"
+            ],
+            [
+              "IsCompact",
+              "Mathlib.Topology.Defs.Filter"
+            ],
+            [
+              "IsSaddlePointOn",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "IsStrictOrderedModule.toIsOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "IsStrictOrderedRing.toIsStrictOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "IsTopologicalAddGroup",
+              "Mathlib.Topology.Algebra.Group.Defs"
+            ],
+            [
+              "Module",
+              "Mathlib.Algebra.Module.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Sion.exists_isSaddlePointOn",
+              "Mathlib.Topology.Sion"
+            ],
+            [
+              "TopologicalSpace",
+              "Mathlib.Topology.Defs.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.exists_isSaddlePointOn",
+          "kind": "Theorem",
+          "line": 36,
+          "type": "∀ {U W : Type u} [inst : TopologicalSpace U] [inst_1 : AddCommGroup U] [inst_2 : _root_.Module ℝ U]\n  [IsTopologicalAddGroup U] [ContinuousSMul ℝ U] [inst_5 : TopologicalSpace W] [inst_6 : AddCommGroup W]\n  [inst_7 : _root_.Module ℝ W] [IsTopologicalAddGroup W] [ContinuousSMul ℝ W] (G : Lean4Games.ZeroSumGame U W ℝ)\n  {X : Set U} {Y : Set W},\n  X.Nonempty →\n    IsCompact X →\n      Y.Nonempty →\n        IsCompact Y →\n          (∀ w ∈ Y, ContinuousOn (fun u => G.cost u w) X) →\n            (∀ u ∈ X, ContinuousOn (G.cost u) Y) →\n              (∀ w ∈ Y, ConvexOn ℝ X fun u => G.cost u w) →\n                (∀ u ∈ X, ConcaveOn ℝ Y (G.cost u)) → ∃ u ∈ X, ∃ w ∈ Y, IsSaddlePointOn X Y G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "If each row is bounded above, the saddle cost is the infimum of the row suprema.",
+          "end": 68,
+          "external": [
+            [
+              "BddAbove",
+              "Mathlib.Order.Bounds.Defs"
+            ],
+            [
+              "ConditionallyCompleteLattice",
+              "Mathlib.Order.ConditionallyCompleteLattice.Defs"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "IsGreatest.csSup_eq",
+              "Mathlib.Order.ConditionallyCompletePartialOrder.Basic"
+            ],
+            [
+              "IsLeast.csInf_eq",
+              "Mathlib.Order.ConditionallyCompletePartialOrder.Basic"
+            ],
+            [
+              "iSup",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "le_ciSup",
+              "Mathlib.Order.ConditionallyCompleteLattice.Indexed"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "lowerBounds",
+              "Mathlib.Order.Bounds.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.forall_mem_range",
+              "Mathlib.Data.Set.Image"
+            ],
+            [
+              "Set.range",
+              "Mathlib.Data.Set.Operations"
+            ],
+            [
+              "upperBounds",
+              "Mathlib.Order.Bounds.Defs"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.iInf_iSup_eq",
+          "kind": "Theorem",
+          "line": 62,
+          "type": "∀ {U W : Type u} {C : Type u_1} [inst : ConditionallyCompleteLattice C] {G : Lean4Games.ZeroSumGame U W C} {u : U}\n  {w : W}, G.IsSaddlePoint u w → (∀ (x : U), BddAbove (Set.range (G.cost x))) → ⨅ x, ⨆ y, G.cost x y = G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "If each column is bounded below, the saddle cost is the supremum of the column infima.",
+          "end": 76,
+          "external": [
+            [
+              "BddBelow",
+              "Mathlib.Order.Bounds.Defs"
+            ],
+            [
+              "ConditionallyCompleteLattice",
+              "Mathlib.Order.ConditionallyCompleteLattice.Defs"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "iSup",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "Set.range",
+              "Mathlib.Data.Set.Operations"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.iSup_iInf_eq",
+          "kind": "Theorem",
+          "line": 71,
+          "type": "∀ {U W : Type u} {C : Type u_1} [inst : ConditionallyCompleteLattice C] {G : Lean4Games.ZeroSumGame U W C} {u : U}\n  {w : W},\n  G.IsSaddlePoint u w → (∀ (y : W), BddBelow (Set.range fun x => G.cost x y)) → ⨆ y, ⨅ x, G.cost x y = G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint.iInf_iSup_eq",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "For finite action types the expected cost is jointly continuous in the two mixtures.",
+          "end": 88,
+          "external": [
+            [
+              "Continuous",
+              "Mathlib.Topology.Defs.Basic"
+            ],
+            [
+              "continuous_finsetSum",
+              "Mathlib.Topology.Algebra.Monoid"
+            ],
+            [
+              "continuous_id'",
+              "Mathlib.Topology.Continuous"
+            ],
+            [
+              "continuous_mul",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "continuous_mul_const",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "Continuous.comp'",
+              "Mathlib.Topology.Continuous"
+            ],
+            [
+              "Continuous.fst",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.prodMk",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.snd",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Convexity.StdSimplex.continuous_weights_apply",
+              "Mathlib.Geometry.Convex.ConvexSpace.Topology"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finsupp",
+              "Mathlib.Data.Finsupp.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "instIsTopologicalRingReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "IsTopologicalRing.toIsSemitopologicalRing",
+              "Mathlib.Topology.Algebra.Ring.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.continuous_expectedCost",
+          "kind": "Theorem",
+          "line": 83,
+          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ), Continuous (Function.uncurry G.expectedCost)",
+          "uses": [
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.expectedCost_eq_sum"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "At any mixed saddle, the two real security values equal its expected cost.\nCompactness and continuity bound every row and column of the mixed game.",
+          "end": 98,
+          "external": [
+            [
+              "ConditionallyCompleteLinearOrder.toCompactIccSpace",
+              "Mathlib.Topology.Order.Compact"
+            ],
+            [
+              "Continuous",
+              "Mathlib.Topology.Defs.Basic"
+            ],
+            [
+              "Continuous.uncurry_left",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.uncurry_right",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Convexity.StdSimplex.compactSpace",
+              "Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "instClosedIciTopology",
+              "Mathlib.Topology.Order.OrderClosed"
+            ],
+            [
+              "instClosedIicTopology",
+              "Mathlib.Topology.Order.OrderClosed"
+            ],
+            [
+              "instIsTopologicalRingReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "instOrderTopologyReal",
+              "Mathlib.Topology.MetricSpace.Pseudo.Lemmas"
+            ],
+            [
+              "isCompact_range",
+              "Mathlib.Topology.Compactness.Compact"
+            ],
+            [
+              "IsCompact.bddAbove",
+              "Mathlib.Topology.Order.Compact"
+            ],
+            [
+              "IsCompact.bddBelow",
+              "Mathlib.Topology.Order.Compact"
+            ],
+            [
+              "iSup",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "OrderTopology.to_orderClosedTopology",
+              "Mathlib.Topology.Order.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set.range",
+              "Mathlib.Data.Set.Operations"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.mixed_values_eq",
+          "kind": "Theorem",
+          "line": 92,
+          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) {p : Lean4Games.MixedStrategy U}\n  {q : Lean4Games.MixedStrategy W},\n  G.mixedExtension.IsSaddlePoint p q →\n    ⨆ y, ⨅ x, G.expectedCost x y = G.expectedCost p q ∧ ⨅ x, ⨆ y, G.expectedCost x y = G.expectedCost p q",
+          "uses": [
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint.iInf_iSup_eq",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint.iSup_iInf_eq",
+            "Lean4Games.ZeroSumGame.continuous_expectedCost",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.mixedExtension"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Von Neumann's finite minimax theorem in saddle form. The row strategy\nguarantees at most the saddle cost and the column strategy guarantees at least\nthat cost against every opposing mixture.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.4.",
+          "end": 131,
+          "external": [
+            [
+              "Algebra.to_smulCommClass",
+              "Mathlib.Algebra.Algebra.Basic"
+            ],
+            [
+              "ConditionallyCompleteLinearOrder.toCompactIccSpace",
+              "Mathlib.Topology.Order.Compact"
+            ],
+            [
+              "Continuous",
+              "Mathlib.Topology.Defs.Basic"
+            ],
+            [
+              "continuous_apply",
+              "Mathlib.Topology.Constructions"
+            ],
+            [
+              "continuous_finsetSum",
+              "Mathlib.Topology.Algebra.Monoid"
+            ],
+            [
+              "continuous_id'",
+              "Mathlib.Topology.Continuous"
+            ],
+            [
+              "continuous_mul",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "continuous_mul_const",
+              "Mathlib.Topology.Algebra.Monoid.Defs"
+            ],
+            [
+              "Continuous.comp'",
+              "Mathlib.Topology.Continuous"
+            ],
+            [
+              "Continuous.continuousOn",
+              "Mathlib.Topology.ContinuousOn"
+            ],
+            [
+              "Continuous.fst",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.prodMk",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.snd",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.uncurry_left",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "Continuous.uncurry_right",
+              "Mathlib.Topology.Constructions.SumProd"
+            ],
+            [
+              "ContinuousMul.to_continuousSMul",
+              "Mathlib.Topology.Algebra.Monoid"
+            ],
+            [
+              "Convexity.StdSimplex",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.compactSpace",
+              "Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex"
+            ],
+            [
+              "Convexity.StdSimplex.instNonempty",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.isEmbedding_toFun_comp_weights",
+              "Mathlib.Geometry.Convex.ConvexSpace.Topology"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.sum_congr",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finsupp",
+              "Mathlib.Data.Finsupp.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "instContinuousSMulForall",
+              "Mathlib.Topology.Algebra.MulAction"
+            ],
+            [
+              "instIsTopologicalAddGroupReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "instIsTopologicalRingReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "instOrderTopologyReal",
+              "Mathlib.Topology.MetricSpace.Pseudo.Lemmas"
+            ],
+            [
+              "IsCompact",
+              "Mathlib.Topology.Defs.Filter"
+            ],
+            [
+              "isCompact_range",
+              "Mathlib.Topology.Compactness.Compact"
+            ],
+            [
+              "IsSaddlePointOn",
+              "Mathlib.Order.SaddlePoint"
+            ],
+            [
+              "IsTopologicalRing.toIsSemitopologicalRing",
+              "Mathlib.Topology.Algebra.Ring.Basic"
+            ],
+            [
+              "LinearEquiv",
+              "Mathlib.Algebra.Module.Equiv.Defs"
+            ],
+            [
+              "LinearMap",
+              "Mathlib.Algebra.Module.LinearMap.Defs"
+            ],
+            [
+              "LinearMap.concaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "LinearMap.convexOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "LinearMap.flip",
+              "Mathlib.LinearAlgebra.BilinearMap"
+            ],
+            [
+              "LinearMap.instSMulCommClass",
+              "Mathlib.Algebra.Module.LinearMap.Defs"
+            ],
+            [
+              "Matrix",
+              "Mathlib.LinearAlgebra.Matrix.Defs"
+            ],
+            [
+              "Matrix.of",
+              "Mathlib.LinearAlgebra.Matrix.Defs"
+            ],
+            [
+              "Matrix.toLinearMap₂'",
+              "Mathlib.LinearAlgebra.Matrix.SesquilinearForm"
+            ],
+            [
+              "Matrix.toLinearMap₂'_apply",
+              "Mathlib.LinearAlgebra.Matrix.SesquilinearForm"
+            ],
+            [
+              "mul_assoc",
+              "Mathlib.Algebra.Group.Semigroup"
+            ],
+            [
+              "OrderTopology.to_orderClosedTopology",
+              "Mathlib.Topology.Order.Basic"
+            ],
+            [
+              "Pi.isTopologicalAddGroup",
+              "Mathlib.Topology.Algebra.Group.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "RingHom.id",
+              "Mathlib.Algebra.Ring.Hom.Defs"
+            ],
+            [
+              "RingHomInvPair.ids",
+              "Mathlib.Algebra.Ring.CompTypeclasses"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.range",
+              "Mathlib.Data.Set.Operations"
+            ],
+            [
+              "Set.range_nonempty",
+              "Mathlib.Data.Set.Image"
+            ],
+            [
+              "SMulCommClass.symm",
+              "Mathlib.Algebra.Group.Action.Defs"
+            ],
+            [
+              "Topology.IsEmbedding.continuous",
+              "Mathlib.Topology.Maps.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.exists_mixed_saddlePoint",
+          "kind": "Theorem",
+          "line": 107,
+          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) [Nonempty U] [Nonempty W],\n  ∃ p q, G.mixedExtension.IsSaddlePoint p q",
+          "uses": [
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_isSaddlePointOn",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.expectedCost_eq_sum",
+            "Lean4Games.ZeroSumGame.mixedExtension",
+            "Lean4Games.ZeroSumGame.mixedExtension_cost",
+            "Lean4Games.convex_range_weights"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "In a finite nonempty game the mixed maximin equals the mixed minimax.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.4.",
+          "end": 140,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "iSup",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.mixed_minimax",
+          "kind": "Theorem",
+          "line": 136,
+          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) [Nonempty U] [Nonempty W],\n  ⨆ q, ⨅ p, G.expectedCost p q = ⨅ p, ⨆ q, G.expectedCost p q",
+          "uses": [
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.exists_mixed_saddlePoint",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.mixedExtension",
+            "Lean4Games.ZeroSumGame.mixed_values_eq"
+          ]
+        }
+      ],
+      "name": "Lean4Games.ZeroSum.Minimax"
     },
     {
       "doc": "# Mixed strategies and best responses\n\nThe players draw their actions independently. Holding the opponent's distribution\nfixed, a best response may randomize among tied optimal actions. Every action\nwith positive probability must itself be optimal.",
@@ -2425,6 +3884,10 @@
           "end": 64,
           "external": [
             [
+              "Algebra.to_smulCommClass",
+              "Mathlib.Algebra.Algebra.Basic"
+            ],
+            [
               "Convexity.iConvexComb",
               "Mathlib.Geometry.Convex.ConvexSpace.Defs"
             ],
@@ -2435,14 +3898,6 @@
             [
               "Convexity.IsModuleConvexSpace.of_module",
               "Mathlib.Geometry.Convex.ConvexSpace.Module"
-            ],
-            [
-              "instSMulCommClassOfIsScalarTower",
-              "Mathlib.Algebra.Group.Action.Defs"
-            ],
-            [
-              "IsScalarTower.left",
-              "Mathlib.Algebra.Group.Action.Defs"
             ],
             [
               "Real",
@@ -2474,8 +3929,107 @@
             "Quot.sound",
             "propext"
           ],
-          "doc": "Against a fixed column mixture, a row mixture minimizes expected cost iff\nevery row in its support does at least as well as every pure row.\n\nReference: LaValle, *Planning Algorithms* (2006), §9.3.3.",
+          "doc": "Mixing row strategies averages their costs against the fixed column strategy.",
+          "end": 69,
+          "external": [
+            [
+              "Convexity.ConvexSpace.AffineMap.isAffineMap",
+              "Mathlib.Geometry.Convex.ConvexSpace.AffineMap"
+            ],
+            [
+              "Convexity.iConvexComb",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.IsAffineMap",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.affineMapMk",
+              "Mathlib.Geometry.Convex.ConvexSpace.AffineMap"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isAffineMap_expectedCost_left",
+          "kind": "Theorem",
+          "line": 67,
+          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (q : Lean4Games.MixedStrategy W),\n  Convexity.IsAffineMap ℝ fun p => G.expectedCost p q",
+          "uses": [
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.expectedCost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Mixing column strategies averages their costs against the fixed row strategy.",
           "end": 75,
+          "external": [
+            [
+              "Convexity.ConvexSpace.AffineMap.isAffineMap",
+              "Mathlib.Geometry.Convex.ConvexSpace.AffineMap"
+            ],
+            [
+              "Convexity.iConvexComb",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.IsAffineMap",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.affineMapMk",
+              "Mathlib.Geometry.Convex.ConvexSpace.AffineMap"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isAffineMap_expectedCost_right",
+          "kind": "Theorem",
+          "line": 72,
+          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U),\n  Convexity.IsAffineMap ℝ (G.expectedCost p)",
+          "uses": [
+            "Lean4Games.MixedStrategy",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.expectedCost",
+            "Lean4Games.ZeroSumGame.expectedCost_eq_iConvexComb_right"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Against a fixed column mixture, a row mixture minimizes expected cost iff\nevery row in its support does at least as well as every pure row.\n\nReference: LaValle, *Planning Algorithms* (2006), §9.3.3.",
+          "end": 86,
           "external": [
             [
               "Convexity.iConvexComb",
@@ -2508,7 +4062,7 @@
           ],
           "id": "Lean4Games.ZeroSumGame.minimizes_expectedCost_iff",
           "kind": "Theorem",
-          "line": 70,
+          "line": 81,
           "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W),\n  (∀ (p' : Lean4Games.MixedStrategy U), G.expectedCost p q ≤ G.expectedCost p' q) ↔\n    ∀ u ∈ p.support,\n      ∀ (u' : U), G.expectedCost (Convexity.StdSimplex.single u) q ≤ G.expectedCost (Convexity.StdSimplex.single u') q",
           "uses": [
             "Lean4Games.MixedStrategy",
@@ -2525,7 +4079,7 @@
             "propext"
           ],
           "doc": "Against a fixed row mixture, a column mixture maximizes expected cost iff\nevery column in its support does at least as well as every pure column.\n\nReference: LaValle, *Planning Algorithms* (2006), §9.3.3.",
-          "end": 86,
+          "end": 97,
           "external": [
             [
               "Convexity.iConvexComb",
@@ -2558,7 +4112,7 @@
           ],
           "id": "Lean4Games.ZeroSumGame.maximizes_expectedCost_iff",
           "kind": "Theorem",
-          "line": 81,
+          "line": 92,
           "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W),\n  (∀ (q' : Lean4Games.MixedStrategy W), G.expectedCost p q' ≤ G.expectedCost p q) ↔\n    ∀ w ∈ q.support,\n      ∀ (w' : W), G.expectedCost p (Convexity.StdSimplex.single w') ≤ G.expectedCost p (Convexity.StdSimplex.single w)",
           "uses": [
             "Lean4Games.MixedStrategy",

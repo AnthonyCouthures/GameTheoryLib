@@ -63,6 +63,17 @@ theorem expectedCost_eq_iConvexComb_right :
     G.expectedCost p q = q.iConvexComb fun w => p.iConvexComb fun u => G.cost u w :=
   iConvexComb_comm p q G.cost
 
+/-- Mixing row strategies averages their costs against the fixed column strategy. -/
+theorem isAffineMap_expectedCost_left :
+    IsAffineMap ℝ (fun p => G.expectedCost p q) :=
+  (StdSimplex.affineMapMk (R := ℝ) fun u => q.iConvexComb (G.cost u)).isAffineMap
+
+/-- Mixing column strategies averages their costs against the fixed row strategy. -/
+theorem isAffineMap_expectedCost_right : IsAffineMap ℝ (G.expectedCost p) := by
+  change IsAffineMap ℝ (fun q => G.expectedCost p q)
+  simp_rw [expectedCost_eq_iConvexComb_right]
+  exact (StdSimplex.affineMapMk (R := ℝ) fun w => p.iConvexComb fun u => G.cost u w).isAffineMap
+
 /-- Against a fixed column mixture, a row mixture minimizes expected cost iff
 every row in its support does at least as well as every pure row.
 

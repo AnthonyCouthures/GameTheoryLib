@@ -4,7 +4,8 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**Next up is [1C, minimax theorems](#1c-minimax-theorems).** The [roadmap](ROADMAP.md)
+**[Phase 1](#1-zero-sum-games) is complete.** Next up is
+[2A, potential and congestion games](#2a-potential-and-congestion-games). The [roadmap](ROADMAP.md)
 lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -64,8 +65,8 @@ and LaValle, [*Planning Algorithms*, §9.3.2](https://msl.cs.uiuc.edu/~lavalle/p
 
 - [x] **Characterize mixed best responses by their support.** Against a fixed
   opponent, a mixture is optimal exactly when every action with positive
-  probability is optimal. The [row player minimizes expected cost](Lean4Games/ZeroSum/MixedStrategy.lean#L70)
-  and the [column player maximizes it](Lean4Games/ZeroSum/MixedStrategy.lean#L81).
+  probability is optimal. The [row player minimizes expected cost](Lean4Games/ZeroSum/MixedStrategy.lean#L81)
+  and the [column player maximizes it](Lean4Games/ZeroSum/MixedStrategy.lean#L92).
 
 The [mixed extension](Lean4Games/ZeroSum/MixedStrategy.lean#L25-L40) of a real-cost
 game uses independent draws. [Point masses recover the pure cost](Lean4Games/ZeroSum/MixedStrategy.lean#L49).
@@ -75,36 +76,47 @@ $$
 M(p,q)=\sum_u\sum_w p(u)q(w)c(u,w).
 $$
 
-The [support proof](Lean4Games/MathlibExtras/StdSimplex.lean#L33-L68) works for
+The [support proof](Lean4Games/MathlibExtras/StdSimplex.lean#L47-L82) works for
 arbitrary action types because [`Convexity.StdSimplex`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean)
 gives each mixture finite support. Only the displayed sum needs `Fintype`
 instances. The type of mixtures can be infinite even for two actions.
 
-**Example.** In 1A's matching pennies game, a [uniform row](Lean4Games/Examples/MixedMatchingPennies.lean#L28)
-or a [uniform column](Lean4Games/Examples/MixedMatchingPennies.lean#L36) forces
+**Example.** In 1A's matching pennies game, a [uniform row](Lean4Games/Examples/MixedMatchingPennies.lean#L31)
+or a [uniform column](Lean4Games/Examples/MixedMatchingPennies.lean#L39) forces
 expected cost $1/2$ against every opposing distribution. Together they
-form a [mixed saddle](Lean4Games/Examples/MixedMatchingPennies.lean#L44).
+form a [mixed saddle](Lean4Games/Examples/MixedMatchingPennies.lean#L47).
 
 **Read.** LaValle, [*Planning Algorithms*, §9.3.3](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=16).
 
 ### 1C Minimax theorems
 
-- [ ] **Prove von Neumann's finite minimax theorem via Sion.** First obtain a
-  saddle for a continuous real cost on nonempty compact convex action sets,
-  convex in the minimizing action and concave in the maximizing action.
-  Apply this to 1B's mixed extension to find $p^\star,q^\star$ with
+- [x] **Prove von Neumann's finite minimax theorem via Sion.** For finite
+  nonempty action types and real costs, the [mixed extension has a saddle](Lean4Games/ZeroSum/Minimax.lean#L107).
+  Its strategies $p^\star,q^\star$ satisfy
   $M(p^\star,q)\le M(p^\star,q^\star)\le M(p,q^\star)$ for every $p,q$.
 
-Use [`Sion.exists_isSaddlePointOn`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Topology/Sion.lean)
-on the ranges of the weight vectors. Use `StdSimplex.range_toFun_comp_weights`
-for convexity and the [compact simplex](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean)
-for compactness. Prove separate affinity and continuity of the expected cost.
+The [continuous theorem](Lean4Games/ZeroSum/Minimax.lean#L36) applies
+[`Sion.exists_isSaddlePointOn`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Topology/Sion.lean)
+to nonempty compact convex action sets in real topological vector spaces.
+The cost must be continuous in each action, convex in the minimizing action
+and concave in the maximizing action.
 
-**Example.** Recover the mixed value in 1B. On $[-1,1]^2$, test when
-$(0,0)$ is a saddle of $(u+w)^2-\gamma^2w^2$ for $\gamma\ge0$.
+Expected cost is [affine in each mixture](Lean4Games/ZeroSum/MixedStrategy.lean#L67-L75).
+For finite action types it is [jointly continuous](Lean4Games/ZeroSum/Minimax.lean#L83).
+The weight vectors form [convex sets](Lean4Games/MathlibExtras/StdSimplex.lean#L27)
+and inherit compactness from [Mathlib's simplex](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean).
+Applying the continuous theorem to the bilinear cost on these sets gives a
+mixed saddle. [Both security values equal its cost](Lean4Games/ZeroSum/Minimax.lean#L92),
+which proves the [minimax equality](Lean4Games/ZeroSum/Minimax.lean#L136).
+
+**Examples.** In [matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L52-L57)
+both mixed values are $1/2$. For $(u+w)^2-\gamma^2w^2$ on $[-1,1]^2$,
+[a saddle exists exactly when $\gamma^2\ge1$](Lean4Games/Examples/QuadraticMinimax.lean#L36).
+For $\gamma\ge0$, [the origin is a saddle exactly when $\gamma\ge1$](Lean4Games/Examples/QuadraticMinimax.lean#L69).
 
 **Read.** Sion, [*On general minimax theorems*, Theorem 3.4](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf)
-and Başar & Olsder, [§4.3](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
+and Başar & Olsder, [Theorem 2.4](https://doi.org/10.1137/1.9781611971132.ch2)
+and [§4.3, Theorem 4.6](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
 
 ## 2 Static non-zero-sum games
 

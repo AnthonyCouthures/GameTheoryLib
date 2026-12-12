@@ -2,7 +2,10 @@ module
 
 public import Lean4Games.Examples.MatchingPennies
 public import Lean4Games.ZeroSum.MixedStrategy
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
+
+import Lean4Games.ZeroSum.Minimax
 
 /-!
 # Mixed matching pennies
@@ -44,6 +47,14 @@ theorem expectedCost_uniform_right (p : MixedStrategy Bool) :
 theorem uniform_saddle : (game ℝ).mixedExtension.IsSaddlePoint .barycenter .barycenter := by
   intro p q
   exact (expectedCost_uniform_left q).le.trans (expectedCost_uniform_right p).ge
+
+/-- The maximizing player can secure exactly one half by mixing. -/
+theorem mixed_maximin_eq_half : (⨆ q, ⨅ p, (game ℝ).expectedCost p q) = 1 / 2 :=
+  ((game ℝ).mixed_values_eq uniform_saddle).1.trans (expectedCost_uniform_left .barycenter)
+
+/-- Mixed minimax closes the pure value gap, giving both players value one half. -/
+theorem mixed_minimax_eq_half : (⨅ p, ⨆ q, (game ℝ).expectedCost p q) = 1 / 2 :=
+  (game ℝ).mixed_minimax.symm.trans mixed_maximin_eq_half
 
 end
 

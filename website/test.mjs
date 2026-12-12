@@ -111,13 +111,15 @@ test('dependency graph preserves proof paths and provides pillar and module view
     assert.deepEqual(trace(d.id, id => edges.get(id)), trace(d.id, lean), d.id)
     assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
   }
-  // The graph omits the shortcut to MatchingPennies through MixedMatchingPennies.
+  // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
+    'module-Lean4Games.Examples.QuadraticMinimax',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
-    'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.MixedStrategy',
+    'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
   ])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.QuadraticMinimax'), ['module-Lean4Games.ZeroSum.Minimax'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
   assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPennies.no_pure_saddle'), [
@@ -129,6 +131,13 @@ test('dependency graph preserves proof paths and provides pillar and module view
     'Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left',
     'Lean4Games.Examples.MatchingPennies.expectedCost_uniform_right',
   ])
+  assert.deepEqual(edges.get('Lean4Games.ZeroSumGame.mixed_minimax'), [
+    'Lean4Games.ZeroSumGame.exists_mixed_saddlePoint', 'Lean4Games.ZeroSumGame.mixed_values_eq',
+  ])
+  assert.ok(edges.get('Lean4Games.ZeroSumGame.exists_mixed_saddlePoint')
+    .includes('Lean4Games.ZeroSumGame.exists_isSaddlePointOn'))
+  assert.ok(edges.get('Lean4Games.Examples.QuadraticMinimax.exists_saddle_iff')
+    .includes('Lean4Games.ZeroSumGame.exists_isSaddlePointOn'))
   assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.unique_nash'), [
     'Lean4Games.Examples.MatchingPenniesExit.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',
   ])

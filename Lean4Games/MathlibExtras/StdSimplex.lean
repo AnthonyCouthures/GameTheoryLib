@@ -1,15 +1,17 @@
 module
 
+public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Extrema of weighted averages
+# Weighted averages and simplex geometry
 
 A convex combination attains the least or greatest possible average exactly
 when each index with positive weight attains the corresponding extremum.
-Only the support of the weights needs to be finite.
+Only the support of the weights needs to be finite. For finite index types
+we also describe the simplex as a convex set of weight vectors.
 -/
 
 namespace Lean4Games
@@ -19,6 +21,18 @@ namespace Lean4Games
 open Convexity
 
 variable {ι R : Type*}
+
+/-- On a finite index type, the simplex embeds as the intersection of the
+coordinate half-spaces with the hyperplane of vectors summing to one. -/
+theorem convex_range_weights [Semiring R] [PartialOrder R] [IsOrderedRing R]
+    (ι : Type*) [Finite ι] :
+    Convex R (Set.range (fun p : StdSimplex R ι => (p.weights : ι → R))) := by
+  let := Fintype.ofFinite ι
+  rw [StdSimplex.range_toFun_comp_weights]
+  refine (convex_iInter fun i => convex_halfSpace_ge ?_ 0).inter (convex_hyperplane ?_ 1)
+  · exact ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+  · exact ⟨fun _ _ => Finset.sum_add_distrib, fun _ _ => by
+      simp only [Pi.smul_apply, Finset.smul_sum]⟩
 
 section Semiring
 

@@ -11,9 +11,11 @@ Design Problems*), Isaacs (*Differential Games*), Bertsekas (*Dynamic
 Programming*), and Polyanskiy & Wu (*Information Theory*).
 
 The [research plan](PHASES.md) covers 18 subphases with mathematical targets,
-examples and readings. [1A (saddle points and values)](PHASES.md#1a-saddle-points-and-values)
-and [1B (mixed strategies)](PHASES.md#1b-mixed-strategies) are complete.
-[1C (minimax theorems)](PHASES.md#1c-minimax-theorems) is next.
+examples and readings. All three zero-sum subphases are complete,
+from [saddle points and values](PHASES.md#1a-saddle-points-and-values)
+through [mixed strategies](PHASES.md#1b-mixed-strategies) and
+[minimax theorems](PHASES.md#1c-minimax-theorems).
+[2A (potential and congestion games)](PHASES.md#2a-potential-and-congestion-games) is next.
 
 ## Design Principles
 
@@ -72,8 +74,8 @@ tracks the individual results.
 
 | Phase | Main result | Status |
 |---|---|---|
-| [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B · **Next** · 1C |
-| [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | Planned |
+| [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
+| [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Next** · 2A · **Planned** · 2B, 2C |
 | [3. Dynamic games](PHASES.md#3-dynamic-games) | Verify minimax and feedback Nash policies, then solve finite-horizon safety and reachability problems | Planned |
 | [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
 | [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
@@ -86,10 +88,20 @@ saddle exists](Lean4Games/ZeroSum/SaddlePoint.lean#L116). In
 the lower value is 0 and the upper value is 1, so no pure saddle exists.
 
 In 1B, [`G.mixedExtension`](Lean4Games/ZeroSum/MixedStrategy.lean#L35-L40)
-uses the expected cost of independent draws. For [both players](Lean4Games/ZeroSum/MixedStrategy.lean#L66-L86),
+uses the expected cost of independent draws. For [both players](Lean4Games/ZeroSum/MixedStrategy.lean#L77-L97),
 a mixture is a best response exactly when all actions in its support are
-best responses. In [mixed matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L27-L46),
+best responses. In [mixed matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L30-L49),
 either uniform strategy forces cost $1/2$, so the uniform pair is a saddle.
+
+In 1C, [Sion's theorem gives a saddle](Lean4Games/ZeroSum/Minimax.lean#L36)
+for separately continuous convex–concave costs on nonempty compact convex
+action sets. For finite nonempty games with real costs, [von Neumann's
+theorem gives a mixed saddle](Lean4Games/ZeroSum/Minimax.lean#L107) and
+[equal security values](Lean4Games/ZeroSum/Minimax.lean#L136).
+[Matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L52-L57)
+has mixed value $1/2$. In the [quadratic game](Lean4Games/Examples/QuadraticMinimax.lean#L36-L78)
+on $[-1,1]^2$ with $\gamma\ge0$, a saddle exists exactly when $\gamma\ge1$,
+including the boundary where the maximizing player's cost is affine in $w$.
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and
