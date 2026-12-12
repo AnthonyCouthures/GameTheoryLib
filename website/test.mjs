@@ -1,7 +1,7 @@
-import './build.mjs'
+import { built } from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { catalog, root } from './lib/catalog.mjs'
 import { page, source } from './lib/html.mjs'
 
@@ -12,15 +12,14 @@ const decode = html => html.replace(/<[^>]*>/g, '').replaceAll('&lt;', '<')
   .replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&')
 
 test('each local page, script, image and fragment resolves', () => {
-  const files = new Set(readdirSync(dist))
-  const pages = new Map([...files].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
+  const pages = new Map([...built].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
   for (const [file, html] of pages) {
     assert.match(html, /<h1(?: |>)/, file)
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
       const [path, fragment] = url.split('#')
       const target = path || file
-      assert.ok(files.has(target), file + ' → ' + url)
+      assert.ok(built.has(target), file + ' → ' + url)
       if (fragment) {
         const dest = pages.get(target)
         assert.ok(dest.includes(`id="${fragment}"`) || dest.includes(`data-detail="${fragment}"`), file + ' → ' + url)

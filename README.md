@@ -5,6 +5,13 @@ dominated pure actions, is it a Nash equilibrium? **Yes**, for finite action
 sets and linearly ordered payoffs. It is the unique pure equilibrium. Players
 can still cycle while making strictly profitable unilateral moves.
 
+## Contribute
+
+Start with the [contribution guide](CONTRIBUTING.md) for branch, development
+and review instructions. With Git, [Lean via elan](https://lean-lang.org/install/)
+and Node.js 20 or newer, run `node check.mjs --cache` in a fresh checkout.
+Use `node check.mjs` for subsequent checks. No npm installation is needed.
+
 ## Explore locally
 
 With Node.js 20 or newer, run `node website/build.mjs` from the repository
@@ -38,10 +45,11 @@ EconCSLib files lack a `module` header, so Lean 4.36 rejects importing them
 from a file that starts with `module`. The [Lake configuration](lakefile.toml)
 uses `allowNonModules` to acknowledge the mix with mathlib's newer imports.
 
-The default build includes the example. [Audit.lean](Audit.lean) prints the
-axioms of all six library theorems and all seven example theorems. Compare
-the output with [the recorded results](#verification-results). A successful
-exit alone does not check the printed names.
+The default build includes the example and rejects unfinished proofs.
+[Audit.lean](Audit.lean) checks every project module and allows only
+`propext`, `Classical.choice` and `Quot.sound`. It prints a report for each
+listed theorem. The full contribution check verifies report coverage and
+compares the [catalog](website/catalog.json) with fresh data from Lean.
 
 ## A game with a cycle
 
@@ -103,19 +111,10 @@ rev = "COMMIT"
 name = "Consumer"
 ```
 
-Save this as `Consumer.lean`. It combines the two main results to show that
-exactly one profile has no outgoing improvement.
-
-```lean
-import Lean4Games
-
-example {N U : Type*} [DecidableEq N] [LinearOrder U]
-    (G : StrategicGame N U) [∀ i, Fintype (G.strategy i)]
-    (h : G.IsDominanceSolvable) :
-    ∃! σ : G.Profile, ¬ ∃ τ, Lean4Games.Improves G σ τ := by
-  simpa only [Lean4Games.isNash_iff_no_improvement] using
-    Lean4Games.existsUnique_nash_of_dominanceSolvable h
-```
+Copy [tests/Consumer.lean](tests/Consumer.lean) into `Consumer` as
+`Consumer.lean`. It combines the two main results to show that exactly one
+profile has no outgoing improvement. The contribution check compiles this
+file in the main checkout using just `import Lean4Games`.
 
 From `Consumer`, run `lake update` to create its own manifest, then
 `lake build`. To limit the initial download, set the environment variable
@@ -124,10 +123,10 @@ above before building.
 
 ## Verification results
 
-On Windows x64, a fresh local Git clone built all 13 theorems with an empty
-initial mathlib cache and no package overrides. The separate consumer built
-the proof above from the local Git commit. All ten dependency revisions
-matched the manifest in both projects.
+At the end of Phase 1, a fresh local Git clone on Windows x64 built all 13
+theorems with an empty initial mathlib cache and no package overrides.
+The separate consumer built the proof above from the local Git commit.
+All ten dependency revisions matched the manifest in both projects.
 
 The first nine reports matched the pilot line for line. We ran the pilot's
 original audit against its preserved compiled files and the pinned dependencies.

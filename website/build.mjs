@@ -12,7 +12,7 @@ const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
 const dist = root + 'website/dist/'
 mkdirSync(dist, { recursive: true })
-const built = new Set()
+export const built = new Set()
 function write(name, content) {
   if (built.has(name)) throw new Error('Duplicate output ' + name)
   built.add(name)

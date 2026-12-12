@@ -25,14 +25,16 @@ to set up the pinned toolchain and dependencies. Then run
 
 ```sh
 node website/build.mjs --refresh
-lake env lean Audit.lean
-node --test website/test.mjs
+node check.mjs
 ```
 
 The refresh runs `lake build` and [Inspect.lean](Inspect.lean), then writes
 [catalog.json](catalog.json) and rebuilds the pages. Review the catalog diff
-with the Lean change. Compare the printed axiom reports with the progress
-page. The site uses Lean’s `collectAxioms` on each declaration. The “In
+with the Lean change. The [full check](../CONTRIBUTING.md) compares a fresh
+inspection with the saved catalog without rewriting it. For site-only edits,
+run `node --test website/test.mjs` for quick feedback without Lean.
+
+The site uses Lean’s `collectAxioms` on each declaration. The “In
 audit” column separately records which theorems have a `#print axioms`
 command in [Audit.lean](../Audit.lean).
 
@@ -44,9 +46,9 @@ adding an import in the library.
 
 ## Extending the site
 
-- The inspector reads the modules reachable from its imports. Add an
-  import there for any new standalone module. The build checks coverage of
-  `Lean4Games/**/*.lean`. Add new theorems to the project’s axiom audit.
+- The inspector reads the modules reachable from its imports. The build checks
+  coverage of `Lean4Games/**/*.lean`. Follow the [contribution guide](../CONTRIBUTING.md)
+  when adding modules and axiom reports.
 - [notes.mjs](lib/notes.mjs) supplies reader-facing names, explanations
   and module introductions. New declarations fall back to their Lean name
   and type. Review the explanations when assumptions change.

@@ -10,5 +10,7 @@ rev = "388387b4a6482e89eb11198710752b1565396ce4"
 
 [[lean_lib]]
 name = "Lean4Games"
+# Reject unfinished proofs in this library, including anonymous examples.
+moreLeanArgs = ["-EhasSorry"]
 # Check the example on every build without pulling it into `import Lean4Games`.
 globs = ["Lean4Games.*"]

@@ -1,6 +1,27 @@
+import Lean
 import Lean4Games.Examples
 
-/-! # Axiom dependencies of the six library theorems and seven example theorems -/
+/-! # Axiom dependencies of the library and examples
+
+Check every project module and all its declarations, including private helpers.
+Keep individual reports below so changes to a theorem's assumptions are easy to review.
+-/
+
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let sources ← System.FilePath.walkDir "Lean4Games"
+  for path in sources.push "Lean4Games.lean" do
+    if path.extension == some "lean" then
+      let mod ← moduleNameOfFileName path none
+      unless env.header.moduleNames.contains mod do
+        throwError "Missing module {mod}. Add an import to Audit.lean."
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    unless (`Lean4Games).isPrefixOf mod do continue
+    for name in data.constNames do
+      for ax in ← collectAxioms name do
+        unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+          throwError "{name} depends on unexpected axiom {ax}"
 
 #print axioms Lean4Games.nash_eq_of_dominanceSolvable
 #print axioms Lean4Games.bestReply_survives_succ

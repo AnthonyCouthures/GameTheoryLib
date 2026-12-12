@@ -26,31 +26,41 @@ function fingerprint() {
   return hash.digest('hex')
 }
 
-function refresh(digest) {
+function inspect(digest) {
   const options = { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
-  execFileSync('lake', ['build'], { ...options, stdio: 'inherit' })
-  const output = execFileSync('lake', ['env', 'lean', 'website/Inspect.lean'], options)
+  const output = execFileSync('lake', ['env', 'lean', '-EhasSorry', 'website/Inspect.lean'], options)
   const lines = output.split(/\r?\n/)
   const files = lines.filter(s => s.startsWith('MODULE ')).map(s => JSON.parse(s.slice(7)))
   const payoffs = JSON.parse(lines.find(s => s.startsWith('PAYOFFS ')).slice(8))
   const ids = new Set(files.flatMap(m => m.items.map(d => d.id)))
   for (const m of files) {
     m.imports = [...new Set(m.imports.filter(name => name !== 'Init'))]
-    m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id))
+    m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
     for (const d of m.items) {
       // Only draw edges between declarations in the catalog.
       d.uses = d.uses.filter(id => id !== d.id && (ids.has(id) || !id.startsWith('Lean4Games.'))).sort()
       d.axioms.sort()
     }
   }
-  files.sort((a, b) => a.name.localeCompare(b.name))
+  files.sort((a, b) => a.name.localeCompare(b.name, 'en'))
   if (digest !== fingerprint()) throw new Error('Sources changed during inspection. Retry the refresh.')
   return { digest, files, payoffs }
 }
 
+const serialize = data => JSON.stringify(data, null, 2) + '\n'
+
+// After lake build, verify the entire snapshot without overwriting a contributor's edits.
+export function checkCatalog() {
+  const actual = inspect(fingerprint())
+  if (serialize(actual) !== read(snapshot)) {
+    throw new Error('website/catalog.json differs from Lean. Run node website/build.mjs --refresh and review the diff.')
+  }
+}
+
 export function catalog(rebuild = false) {
   const digest = fingerprint()
-  const data = rebuild ? refresh(digest) : JSON.parse(read(snapshot))
+  if (rebuild) execFileSync('lake', ['build'], { cwd: root, stdio: 'inherit' })
+  const data = rebuild ? inspect(digest) : JSON.parse(read(snapshot))
   if (data.digest !== digest) throw new Error('Lean inputs changed. Run node website/build.mjs --refresh')
   const files = data.files.map(m => {
     const path = m.name.replaceAll('.', '/') + '.lean'
@@ -81,7 +91,7 @@ export function catalog(rebuild = false) {
   const chapters = files.filter(m => m.items.length)
   for (const f of files) f.items = f.items.map(d => byId.get(d.id))
   chapters.sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
-  if (rebuild) writeFileSync(root + snapshot, JSON.stringify(data, null, 2) + '\n')
+  if (rebuild) writeFileSync(root + snapshot, serialize(data))
   const packages = JSON.parse(read('lake-manifest.json')).packages
   return { files, chapters, items, byId, audit, payoffs: data.payoffs,
     theorems: items.filter(d => d.kind === 'Theorem'),

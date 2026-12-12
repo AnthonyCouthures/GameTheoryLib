@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { codebox, count, esc, head, icon, layout, link, modulePage, page, refs, source } from './html.mjs'
 
 export function examples(data) {
@@ -97,14 +98,7 @@ lake env lean Audit.lean`)}
   <p>Keep the checked-in manifest to use the pinned dependencies. Compare the printed names with the <a href="progress.html#audit">axiom table</a>.</p>
   <h2>Combine the theorems</h2>
   <p>In a file at the project root, begin with a traditional import. The two main results together show that exactly one profile has no outgoing improvement.</p>
-  ${codebox('Example.lean', `import Lean4Games
-
-example {N U : Type*} [DecidableEq N] [LinearOrder U]
-    (G : StrategicGame N U) [∀ i, Fintype (G.strategy i)]
-    (h : G.IsDominanceSolvable) :
-    ∃! σ : G.Profile, ¬ ∃ τ, Lean4Games.Improves G σ τ := by
-  simpa only [Lean4Games.isNash_iff_no_improvement] using
-    Lean4Games.existsUnique_nash_of_dominanceSolvable h`)}
+  ${codebox('Example.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
   <p>Save as <code>Example.lean</code> and check it with <code>lake env lean Example.lean</code>. For a separate consumer project, see the repository README.</p></article>
   <aside><h3>In this proof</h3>${refs(['Improves','isNash_iff_no_improvement','existsUnique_nash_of_dominanceSolvable'].map(id => data.byId.get('Lean4Games.' + id)))}
   <h3>Worked example</h3><p>Use <code>import Lean4Games.Examples</code> to access the game and its proofs.</p>${link('examples.html', 'Explore the game')}</aside>
