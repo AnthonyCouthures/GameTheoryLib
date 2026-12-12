@@ -46,6 +46,18 @@ run_cmd do
 #print axioms Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff
 #print axioms Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue
 
+-- Continuous games and variational inequalities
+#print axioms Lean4Games.isMaxOn_iff_fderiv_nonpos
+#print axioms Lean4Games.metricProjection_eq_iff
+#print axioms Lean4Games.lipschitzWith_metricProjection
+#print axioms Lean4Games.SolvesVI.unique
+#print axioms Lean4Games.solvesVI_iff_isFixedPt
+#print axioms Lean4Games.contractingWith_projectedStep
+#print axioms Lean4Games.existsUnique_solvesVI
+#print axioms Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI
+#print axioms Lean4Games.ConstrainedGame.nash_eq_of_strictlyMonotone
+#print axioms Lean4Games.ConstrainedGame.existsUnique_isNashEquilibrium
+
 -- Zero-sum games
 #print axioms Lean4Games.ZeroSumGame.IsSaddlePoint.interchange
 #print axioms Lean4Games.ZeroSumGame.lowerValue_le_upperValue
@@ -97,3 +109,6 @@ run_cmd do
 #print axioms Lean4Games.Examples.Stackelberg.strict_advantage
 #print axioms Lean4Games.Examples.Stackelberg.tied_values
 #print axioms Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic
+#print axioms Lean4Games.Examples.CoupledQuadratic.stronglyMonotone
+#print axioms Lean4Games.Examples.CoupledQuadratic.lipschitz
+#print axioms Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff

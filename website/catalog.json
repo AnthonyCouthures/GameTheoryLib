@@ -1,5 +1,5 @@
 {
-  "digest": "d244173a5c778f7d3f35d1416407d03f76a80101cbc123495cbc64fe77bc0d27",
+  "digest": "965d960a90e4c9107df9bb7435fdeb3f6e426fbc3f7c9bea51c2da846ec09d67",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -8,12 +8,17 @@
         "Lean4Games.Core.Stackelberg",
         "Lean4Games.Core.StrategicGame",
         "Lean4Games.Core.TwoPlayer",
+        "Lean4Games.Core.VariationalInequality",
         "Lean4Games.Dynamics.Congestion",
         "Lean4Games.Dynamics.Defs",
         "Lean4Games.Dynamics.Dominance",
         "Lean4Games.Dynamics.Improvement",
         "Lean4Games.Dynamics.Potential",
+        "Lean4Games.MathlibExtras.FirstOrder",
+        "Lean4Games.MathlibExtras.MetricProjection",
+        "Lean4Games.MathlibExtras.PiL2",
         "Lean4Games.MathlibExtras.StdSimplex",
+        "Lean4Games.MathlibExtras.VariationalInequality",
         "Lean4Games.ZeroSum.Minimax",
         "Lean4Games.ZeroSum.MixedStrategy",
         "Lean4Games.ZeroSum.SaddlePoint",
@@ -23,30 +28,117 @@
       "name": "Lean4Games"
     },
     {
-      "doc": "# Pure commitments and follower responses\n\nThe row player commits first. The column player observes the row and maximizes\nthe column payoff. The tie rule compares row payoffs only among column best\nresponses. Both players choose pure actions.",
+      "doc": "# Constrained games and pure commitments\n\nA constrained game specifies payoffs on ambient action spaces so that one\ncan differentiate them even where a constraint binds. Actual deviations\nin the induced strategic game are always feasible.\n\nThe row player commits first. The column player observes the row and maximizes\nthe column payoff. The tie rule compares row payoffs only among column best\nresponses. Both players choose pure actions.",
       "imports": [
-        "Lean4Games.Core.TwoPlayer"
+        "Lean4Games.Core.TwoPlayer",
+        "Mathlib.Data.Set.Defs"
       ],
       "items": [
         {
           "axioms": [],
+          "doc": "A game with independent action constraints. The ambient spaces and the\nfeasible sets may differ between players.",
+          "end": 28,
+          "external": [],
+          "id": "Lean4Games.ConstrainedGame",
+          "kind": "Type",
+          "line": 24,
+          "type": "(N : Type u_1) → (N → Type u_2) → Type u_3 → Type (max (max u_1 u_2) u_3)",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "Feasible actions of each player.",
+          "end": 26,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.actions",
+          "kind": "Definition",
+          "line": 26,
+          "type": "{N : Type u_1} → {E : N → Type u_2} → {U : Type u_3} → Lean4Games.ConstrainedGame N E U → (i : N) → Set (E i)",
+          "uses": [
+            "Lean4Games.ConstrainedGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Payoffs on the ambient product of action spaces.",
+          "end": 28,
+          "external": [],
+          "id": "Lean4Games.ConstrainedGame.payoff",
+          "kind": "Definition",
+          "line": 28,
+          "type": "{N : Type u_1} → {E : N → Type u_2} → {U : Type u_3} → Lean4Games.ConstrainedGame N E U → ((i : N) → E i) → N → U",
+          "uses": [
+            "Lean4Games.ConstrainedGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Restrict each player's choices to the feasible actions.",
+          "end": 37,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.toStrategicGame",
+          "kind": "Definition",
+          "line": 35,
+          "type": "{N : Type u_1} → {U : Type u_2} → {E : N → Type u_3} → Lean4Games.ConstrainedGame N E U → Lean4Games.StrategicGame N U",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.payoff",
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Player `i`'s payoff as a function of their action with all opponents fixed.",
+          "end": 41,
+          "external": [
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.ownPayoff",
+          "kind": "Definition",
+          "line": 40,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    {E : N → Type u_3} → Lean4Games.ConstrainedGame N E U → [DecidableEq N] → ((i : N) → E i) → (i : N) → E i → U",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.payoff"
+          ]
+        },
+        {
+          "axioms": [],
           "doc": "How the follower resolves a tie between actions that maximize their own payoff.",
-          "end": 22,
+          "end": 50,
           "external": [],
           "id": "Lean4Games.TieBreaking",
           "kind": "Type",
-          "line": 18,
+          "line": 46,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "After observing row `a`, the follower cannot improve on column `b`.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Definition 3.26.",
-          "end": 32,
+          "end": 60,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
           "kind": "Definition",
-          "line": 31,
+          "line": 59,
           "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → A → B → Prop",
           "uses": [
             "Lean4Games.TwoPlayerGame",
@@ -56,11 +148,11 @@
         {
           "axioms": [],
           "doc": "A follower best response that realizes the chosen extreme of the leader's\npayoff among all best responses to the same commitment.",
-          "end": 40,
+          "end": 68,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
           "kind": "Definition",
-          "line": 36,
+          "line": 64,
           "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
           "uses": [
             "Lean4Games.TieBreaking",
@@ -72,11 +164,11 @@
         {
           "axioms": [],
           "doc": "The follower obeys the rule at the chosen row. Each row has a response\nunder that same rule giving the leader at most the equilibrium payoff.\nFor the pessimistic rule this realizes the leader's guaranteed payoff.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Definitions 3.27–3.28.",
-          "end": 49,
+          "end": 77,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
           "kind": "Definition",
-          "line": 47,
+          "line": 75,
           "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
           "uses": [
             "Lean4Games.TieBreaking",
@@ -1331,6 +1423,670 @@
       "name": "Lean4Games.Core.TwoPlayer"
     },
     {
+      "doc": "# Nash equilibria of concave games\n\nEach player maximizes a payoff over an independent feasible set in a real\nHilbert space. Positive weights preserve the individual optimality tests.\nUsing the Hilbert product norm makes their sum a single variational inequality.\nOnly the existence argument needs closed and nonempty action sets.",
+      "imports": [
+        "Lean4Games.Core.Defs",
+        "Lean4Games.MathlibExtras.VariationalInequality",
+        "Mathlib.Analysis.Calculus.Gradient.Basic",
+        "Mathlib.Analysis.Convex.Function",
+        "Mathlib.Analysis.InnerProductSpace.PiL2",
+        "Lean4Games.MathlibExtras.FirstOrder",
+        "Lean4Games.MathlibExtras.PiL2"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The product constraint in the ambient space with the `L²` norm.",
+          "end": 32,
+          "external": [
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.feasible",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{N : Type u_1} → {U : Type u_2} → {E : N → Type u_3} → Lean4Games.ConstrainedGame N E U → Set (PiLp 2 E)",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A strategic profile records feasibility in each coordinate. A point of\nthe feasible set records the same information for the whole vector.",
+          "end": 40,
+          "external": [
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.profileEquiv",
+          "kind": "Definition",
+          "line": 36,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → {E : N → Type u_3} → (G : Lean4Games.ConstrainedGame N E U) → G.toStrategicGame.Profile ≃ ↑G.feasible",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Nash optimality in the restricted game is maximization of each ambient\npayoff slice over its feasible set.",
+          "end": 62,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Eq.trans_le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "Function.apply_update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "IsMaxOn",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "isMaxOn_iff",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "LE.le.trans_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_isMaxOn",
+          "kind": "Theorem",
+          "line": 46,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : Preorder U]\n  (G : Lean4Games.ConstrainedGame N E U) (σ : G.toStrategicGame.Profile),\n  G.toStrategicGame.IsNashEquilibrium σ ↔\n    ∀ (i : N), IsMaxOn (G.ownPayoff (↑(G.profileEquiv σ)).ofLp i) (G.actions i) ↑(σ i)",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.ConstrainedGame.payoff",
+            "Lean4Games.ConstrainedGame.profileEquiv",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The negative own-action gradients, scaled by the player weights. The\nminus sign accounts for payoff maximization.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), §3, equation (3.9).",
+          "end": 74,
+          "external": [
+            [
+              "CompleteSpace",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "gradient",
+              "Mathlib.Analysis.Calculus.Gradient.Basic"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.weightedGradient",
+          "kind": "Definition",
+          "line": 72,
+          "type": "{N : Type u_1} →\n  {E : N → Type u_3} →\n    [DecidableEq N] →\n      [inst : (i : N) → NormedAddCommGroup (E i)] →\n        [(i : N) → InnerProductSpace ℝ (E i)] →\n          [∀ (i : N), CompleteSpace (E i)] → Lean4Games.ConstrainedGame N E ℝ → (N → ℝ) → PiLp 2 E → PiLp 2 E",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.ownPayoff"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The Nash inequalities are equivalent to the VI for any positive player\nweights. Each own-action slice only needs a derivative at the candidate,\nand opponents are held fixed at that profile.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2.",
+          "end": 97,
+          "external": [
+            [
+              "CompleteSpace",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ContinuousLinearMap",
+              "Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "DifferentiableAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Defs"
+            ],
+            [
+              "DifferentiableAt.hasFDerivAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Basic"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "fderiv",
+              "Mathlib.Analysis.Calculus.FDeriv.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "gradient",
+              "Mathlib.Analysis.Calculus.Gradient.Basic"
+            ],
+            [
+              "HasFDerivAt.hasFDerivWithinAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Basic"
+            ],
+            [
+              "inner_gradient_left",
+              "Mathlib.Analysis.Calculus.Gradient.Basic"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsMaxOn",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "mul_neg",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "mul_nonneg_iff_of_pos_left",
+              "Mathlib.Algebra.Order.Ring.Unbundled.Basic"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "neg_mul",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "neg_nonneg",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "real_inner_smul_left",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "RingHom.id",
+              "Mathlib.Algebra.Ring.Hom.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI",
+          "kind": "Theorem",
+          "line": 84,
+          "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    ∀ (σ : G.toStrategicGame.Profile),\n      (∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff (↑(G.profileEquiv σ)).ofLp i)) →\n        (∀ (i : N), DifferentiableAt ℝ (G.ownPayoff (↑(G.profileEquiv σ)).ofLp i) ↑(σ i)) →\n          (G.toStrategicGame.IsNashEquilibrium σ ↔\n            Lean4Games.SolvesVI G.feasible (G.weightedGradient r) (G.profileEquiv σ))",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_isMaxOn",
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.ConstrainedGame.profileEquiv",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.ConstrainedGame.weightedGradient",
+            "Lean4Games.SolvesVI",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.inner_sub_nonneg_on_pi_iff",
+            "Lean4Games.isMaxOn_iff_fderiv_nonpos"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Under strict monotonicity any two equilibria coincide. This conclusion\nrequires neither closedness nor an existence assumption.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), Theorem 2.",
+          "end": 116,
+          "external": [
+            [
+              "CompleteSpace",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "DifferentiableAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Defs"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "Equiv.injective",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.nash_eq_of_strictlyMonotone",
+          "kind": "Theorem",
+          "line": 110,
+          "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    (∀ x ∈ G.feasible, ∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff x.ofLp i)) →\n      (∀ x ∈ G.feasible, ∀ (i : N), DifferentiableAt ℝ (G.ownPayoff x.ofLp i) (x.ofLp i)) →\n        Lean4Games.StrictlyMonotoneOn G.feasible (G.weightedGradient r) →\n          ∀ {σ τ : G.toStrategicGame.Profile},\n            G.toStrategicGame.IsNashEquilibrium σ → G.toStrategicGame.IsNashEquilibrium τ → σ = τ",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI",
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.ConstrainedGame.profileEquiv",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.ConstrainedGame.weightedGradient",
+            "Lean4Games.SolvesVI",
+            "Lean4Games.SolvesVI.unique",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrictlyMonotoneOn"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Strong monotonicity and a Lipschitz bound on the feasible product give\na unique equilibrium by contraction of the projected gradient step.\nThe action sets can be unbounded.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2 and Theorem 2.3.3.",
+          "end": 141,
+          "external": [
+            [
+              "CompleteSpace",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "DifferentiableAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Defs"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "Equiv.existsUnique_congr",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsClosed",
+              "Mathlib.Topology.Defs.Basic"
+            ],
+            [
+              "isClosed_iInter",
+              "Mathlib.Topology.Basic"
+            ],
+            [
+              "IsClosed.isComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "IsClosed.preimage",
+              "Mathlib.Topology.Continuous"
+            ],
+            [
+              "LipschitzOnWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "PiLp.completeSpace",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "PiLp.continuous_apply",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.iInter",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.ofPred_forall",
+              "Mathlib.Data.Set.Lattice.Indexed"
+            ],
+            [
+              "WithLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.ConstrainedGame.existsUnique_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 124,
+          "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    (∀ x ∈ G.feasible, ∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff x.ofLp i)) →\n      (∀ x ∈ G.feasible, ∀ (i : N), DifferentiableAt ℝ (G.ownPayoff x.ofLp i) (x.ofLp i)) →\n        ∀ {m : ℝ} {L : NNReal},\n          (∀ (i : N), (G.actions i).Nonempty) →\n            (∀ (i : N), IsClosed (G.actions i)) →\n              Lean4Games.StronglyMonotoneOn G.feasible (G.weightedGradient r) m →\n                LipschitzOnWith L (G.weightedGradient r) G.feasible →\n                  0 < m → 0 < L → ∃! σ, G.toStrategicGame.IsNashEquilibrium σ",
+          "uses": [
+            "Lean4Games.ConstrainedGame",
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI",
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.ConstrainedGame.profileEquiv",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.ConstrainedGame.weightedGradient",
+            "Lean4Games.SolvesVI",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StronglyMonotoneOn",
+            "Lean4Games.existsUnique_solvesVI"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Core.VariationalInequality"
+    },
+    {
       "doc": "# Rosenthal's potential for unweighted congestion games\n\nPlayers maximize the negative of their total cost. The potential therefore\ncounts the negative cost of adding users one at a time to each resource.\nThe exact potential identity needs no order or monotonicity on costs.",
       "imports": [
         "Lean4Games.Dynamics.Defs",
@@ -2496,6 +3252,7 @@
     {
       "doc": "# Worked examples, benchmarks and counterexamples",
       "imports": [
+        "Lean4Games.Examples.CoupledQuadratic",
         "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.Examples.MatchingPenniesExit",
         "Lean4Games.Examples.MixedMatchingPennies",
@@ -2505,6 +3262,816 @@
       ],
       "items": [],
       "name": "Lean4Games.Examples"
+    },
+    {
+      "doc": "# Coupled quadratic costs on the unit square\n\nThe first player benefits from a larger second action. The second player\nprefers a smaller first action. These cross terms cancel in the monotonicity\ntest. At equilibrium the first player's upper constraint binds, while the\nsecond player chooses an interior action.",
+      "imports": [
+        "Lean4Games.Core.VariationalInequality",
+        "Mathlib.Analysis.Calculus.Deriv.Add",
+        "Mathlib.Analysis.Calculus.Deriv.Mul",
+        "Mathlib.Analysis.Calculus.Deriv.Pow",
+        "Mathlib.Analysis.Convex.Mul",
+        "Mathlib.Tactic.Linarith",
+        "Mathlib.Tactic.Ring"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With `a = x false` and `b = x true`, the players maximize the negatives\nof the costs `a² - (2+b)a` and `b² - (2-a)b` on the unit interval.",
+          "end": 32,
+          "external": [
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set.Icc",
+              "Mathlib.Order.Interval.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.game",
+          "kind": "Definition",
+          "line": 30,
+          "type": "Lean4Games.ConstrainedGame Bool (fun x => ℝ) ℝ",
+          "uses": [
+            "Lean4Games.ConstrainedGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The negative payoff gradients with both player weights equal to one.",
+          "end": 36,
+          "external": [
+            [
+              "EuclideanSpace",
+              "Mathlib.Analysis.InnerProductSpace.PiL2"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instCompleteSpace",
+              "Mathlib.Topology.UniformSpace.Real"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.field",
+          "kind": "Definition",
+          "line": 35,
+          "type": "EuclideanSpace ℝ Bool → EuclideanSpace ℝ Bool",
+          "uses": [
+            "Lean4Games.ConstrainedGame.weightedGradient",
+            "Lean4Games.Examples.CoupledQuadratic.game"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The field at `(a,b)` is `(2a - 2 - b, 2b - 2 + a)`.",
+          "end": 64,
+          "external": [
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "EuclideanSpace",
+              "Mathlib.Analysis.InnerProductSpace.PiL2"
+            ],
+            [
+              "gradient",
+              "Mathlib.Analysis.Calculus.Gradient.Basic"
+            ],
+            [
+              "HasDerivAt.hasGradientAt'",
+              "Mathlib.Analysis.Calculus.Gradient.Basic"
+            ],
+            [
+              "HasGradientAt.gradient",
+              "Mathlib.Analysis.Calculus.Gradient.Basic"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "neg_one_mul",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "neg_sub",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instCompleteSpace",
+              "Mathlib.Topology.UniformSpace.Real"
+            ],
+            [
+              "smul_eq_mul",
+              "Mathlib.Algebra.Group.Action.Defs"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.field_apply",
+          "kind": "Theorem",
+          "line": 61,
+          "type": "∀ (x : EuclideanSpace ℝ Bool) (i : Bool),\n  (Lean4Games.Examples.CoupledQuadratic.field x).ofLp i =\n    2 * x.ofLp i - if i = true then 2 - x.ofLp false else 2 + x.ofLp true",
+          "uses": [
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.Examples.CoupledQuadratic.field",
+            "Lean4Games.Examples.CoupledQuadratic.game"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The opposite cross terms cancel, giving strong monotonicity with modulus two.",
+          "end": 73,
+          "external": [
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.sum_bool",
+              "Mathlib.Data.Fintype.BigOperators"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "le_of_eq",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "real_inner_self_eq_norm_sq",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.inner_apply",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.stronglyMonotone",
+          "kind": "Theorem",
+          "line": 67,
+          "type": "Lean4Games.StronglyMonotoneOn Lean4Games.Examples.CoupledQuadratic.game.feasible\n  Lean4Games.Examples.CoupledQuadratic.field 2",
+          "uses": [
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.Examples.CoupledQuadratic.field",
+            "Lean4Games.Examples.CoupledQuadratic.field_apply",
+            "Lean4Games.Examples.CoupledQuadratic.game",
+            "Lean4Games.StronglyMonotoneOn"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The squared norm of every field difference is five times the squared\ndistance between the profiles.",
+          "end": 86,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "dist_eq_norm",
+              "Mathlib.Analysis.Normed.Group.Basic"
+            ],
+            [
+              "Dist.dist",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "EuclideanSpace",
+              "Mathlib.Analysis.InnerProductSpace.PiL2"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.sum_congr",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.sum_bool",
+              "Mathlib.Data.Fintype.BigOperators"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "le_of_eq",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "le_of_sq_le_sq",
+              "Mathlib.Algebra.Order.Ring.Abs"
+            ],
+            [
+              "LipschitzWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzWith.of_dist_le_mul",
+              "Mathlib.Topology.MetricSpace.Lipschitz"
+            ],
+            [
+              "mul_nonneg",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "mul_pow",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.coe_nonneg",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.coe_pow",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.sq_sqrt",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "NNReal.sqrt",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "NNReal.toReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "norm_nonneg",
+              "Mathlib.Analysis.Normed.Group.Basic"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "OrderIso",
+              "Mathlib.Order.Hom.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "real_inner_self_eq_norm_sq",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.inner_apply",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.lipschitz",
+          "kind": "Theorem",
+          "line": 77,
+          "type": "LipschitzWith (NNReal.sqrt 5) Lean4Games.Examples.CoupledQuadratic.field",
+          "uses": [
+            "Lean4Games.Examples.CoupledQuadratic.field",
+            "Lean4Games.Examples.CoupledQuadratic.field_apply"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The projected step contracts on the square, giving a unique equilibrium.",
+          "end": 93,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "EuclideanSpace",
+              "Mathlib.Analysis.InnerProductSpace.PiL2"
+            ],
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "HasDerivAt.differentiableAt",
+              "Mathlib.Analysis.Calculus.Deriv.Basic"
+            ],
+            [
+              "HasSolidNorm.orderClosedTopology",
+              "Mathlib.Analysis.Normed.Order.Lattice"
+            ],
+            [
+              "instHasSolidNormReal",
+              "Mathlib.Analysis.Normed.Order.Lattice"
+            ],
+            [
+              "isClosed_Icc",
+              "Mathlib.Topology.Order.OrderClosed"
+            ],
+            [
+              "LipschitzWith.lipschitzOnWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NeZero.charZero_one",
+              "Mathlib.Algebra.CharZero.Defs"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.instIsOrderedRing_1",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.instNontrivial",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.sqrt",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "OrderIso",
+              "Mathlib.Order.Hom.Basic"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instCompleteSpace",
+              "Mathlib.Topology.UniformSpace.Real"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instZeroLEOneClass",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Icc",
+              "Mathlib.Order.Interval.Set.Defs"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.nonempty_Icc",
+              "Mathlib.Order.Interval.Set.Basic"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ],
+            [
+              "zero_le_one",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ],
+            [
+              "zero_lt_one",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.unique_nash",
+          "kind": "Theorem",
+          "line": 89,
+          "type": "∃! σ, Lean4Games.Examples.CoupledQuadratic.game.toStrategicGame.IsNashEquilibrium σ",
+          "uses": [
+            "Lean4Games.ConstrainedGame.existsUnique_isNashEquilibrium",
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.Examples.CoupledQuadratic.field",
+            "Lean4Games.Examples.CoupledQuadratic.game",
+            "Lean4Games.Examples.CoupledQuadratic.lipschitz",
+            "Lean4Games.Examples.CoupledQuadratic.stronglyMonotone",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The first player chooses one and the second chooses one half.",
+          "end": 98,
+          "external": [
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.solution",
+          "kind": "Definition",
+          "line": 96,
+          "type": "Lean4Games.Examples.CoupledQuadratic.game.toStrategicGame.Profile",
+          "uses": [
+            "Lean4Games.ConstrainedGame.actions",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.Examples.CoupledQuadratic.game",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "At the candidate the field is `(-1/2, 0)`. The first coordinate of any\nfeasible displacement is nonpositive, so the VI holds.",
+          "end": 110,
+          "external": [
+            [
+              "AddMonoidWithOne",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.sum_bool",
+              "Mathlib.Data.Fintype.BigOperators"
+            ],
+            [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "le_of_not_gt",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "MulZeroClass.zero_mul",
+              "Mathlib.Algebra.GroupWithZero.Defs"
+            ],
+            [
+              "Nat.cast_one",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "neg_mul",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.inner_apply",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "sub_self",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.solution_solvesVI",
+          "kind": "Theorem",
+          "line": 102,
+          "type": "Lean4Games.SolvesVI Lean4Games.Examples.CoupledQuadratic.game.feasible Lean4Games.Examples.CoupledQuadratic.field\n  (Lean4Games.Examples.CoupledQuadratic.game.profileEquiv Lean4Games.Examples.CoupledQuadratic.solution)",
+          "uses": [
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.profileEquiv",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.Examples.CoupledQuadratic.field",
+            "Lean4Games.Examples.CoupledQuadratic.field_apply",
+            "Lean4Games.Examples.CoupledQuadratic.game",
+            "Lean4Games.Examples.CoupledQuadratic.solution",
+            "Lean4Games.SolvesVI",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The constrained equilibrium is exactly `(1, 1/2)`.",
+          "end": 117,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "ExistsUnique.unique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "HasDerivAt.differentiableAt",
+              "Mathlib.Analysis.Calculus.Deriv.Basic"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NeZero.charZero_one",
+              "Mathlib.Algebra.CharZero.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instCompleteSpace",
+              "Mathlib.Topology.UniformSpace.Real"
+            ],
+            [
+              "Real.instZeroLEOneClass",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ],
+            [
+              "zero_lt_one",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ]
+          ],
+          "id": "Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 113,
+          "type": "∀ (σ : Lean4Games.Examples.CoupledQuadratic.game.toStrategicGame.Profile),\n  Lean4Games.Examples.CoupledQuadratic.game.toStrategicGame.IsNashEquilibrium σ ↔\n    σ = Lean4Games.Examples.CoupledQuadratic.solution",
+          "uses": [
+            "Lean4Games.ConstrainedGame.feasible",
+            "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI",
+            "Lean4Games.ConstrainedGame.ownPayoff",
+            "Lean4Games.ConstrainedGame.profileEquiv",
+            "Lean4Games.ConstrainedGame.toStrategicGame",
+            "Lean4Games.ConstrainedGame.weightedGradient",
+            "Lean4Games.Examples.CoupledQuadratic.game",
+            "Lean4Games.Examples.CoupledQuadratic.solution",
+            "Lean4Games.Examples.CoupledQuadratic.solution_solvesVI",
+            "Lean4Games.Examples.CoupledQuadratic.unique_nash",
+            "Lean4Games.SolvesVI",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.CoupledQuadratic"
     },
     {
       "doc": "# Matching pennies in cost form\n\nThe minimizer wants opposite signs and the maximizer wants equal signs.\nIf the second player observes the first move, the second player can force\nthe preferred outcome. The cost type is a parameter so the same game can\nbe played with real costs.",
@@ -4518,6 +6085,722 @@
       "name": "Lean4Games.Examples.TwoRoute"
     },
     {
+      "doc": "# First-order optimality on a convex set\n\nFeasible line segments give the necessary directional inequalities, even at\na boundary point. Applying the same argument to the hypograph gives the\nsupporting inequality for a concave function.",
+      "imports": [
+        "Mathlib.Analysis.Calculus.FDeriv.Basic",
+        "Mathlib.Analysis.Convex.Function",
+        "Mathlib.Order.Filter.Extr",
+        "Mathlib.Analysis.Calculus.FDeriv.Add",
+        "Mathlib.Analysis.Calculus.FDeriv.Prod",
+        "Mathlib.Analysis.Calculus.LocalExtr.Basic"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A derivative within the domain of a concave function gives an upper\nbound on the gain from moving to any other point of the domain.",
+          "end": 40,
+          "external": [
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ConcaveOn.convex_hypograph",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ContinuousLinearMap",
+              "Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic"
+            ],
+            [
+              "ContinuousLinearMap.comp",
+              "Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic"
+            ],
+            [
+              "ContinuousLinearMap.fst",
+              "Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd"
+            ],
+            [
+              "ContinuousLinearMap.snd",
+              "Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd"
+            ],
+            [
+              "Convex.segment_subset",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "HasFDerivWithinAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Defs"
+            ],
+            [
+              "hasFDerivWithinAt_fst",
+              "Mathlib.Analysis.Calculus.FDeriv.Prod"
+            ],
+            [
+              "hasFDerivWithinAt_snd",
+              "Mathlib.Analysis.Calculus.FDeriv.Prod"
+            ],
+            [
+              "HasFDerivWithinAt.comp",
+              "Mathlib.Analysis.Calculus.FDeriv.Comp"
+            ],
+            [
+              "HasFDerivWithinAt.sub",
+              "Mathlib.Analysis.Calculus.FDeriv.Add"
+            ],
+            [
+              "instIsNormableSpace",
+              "Mathlib.Analysis.LocallyConvex.WithSeminorms"
+            ],
+            [
+              "instIsTopologicalRingReal",
+              "Mathlib.Topology.Algebra.Ring.Real"
+            ],
+            [
+              "instPolynormableSpaceOfIsNormableSpace",
+              "Mathlib.Analysis.LocallyConvex.WithSeminorms"
+            ],
+            [
+              "IsLocalMaxOn.hasFDerivWithinAt_nonpos",
+              "Mathlib.Analysis.Calculus.LocalExtr.Basic"
+            ],
+            [
+              "IsMaxOn",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "isMaxOn_iff",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "IsMaxOn.isLocalMaxOn",
+              "Mathlib.Topology.Order.LocalExtr"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsStrictOrderedModule.toIsOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "IsStrictOrderedRing.toIsStrictOrderedModule",
+              "Mathlib.Algebra.Order.Module.Defs"
+            ],
+            [
+              "IsTopologicalRing.toIsSemitopologicalRing",
+              "Mathlib.Topology.Algebra.Ring.Basic"
+            ],
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LE.le.trans_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedSpace",
+              "Mathlib.Analysis.Normed.Module.Basic"
+            ],
+            [
+              "PolynormableSpace.continuousSMul",
+              "Mathlib.Analysis.LocallyConvex.WithSeminorms"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "RingHom.id",
+              "Mathlib.Algebra.Ring.Hom.Defs"
+            ],
+            [
+              "RingHomCompTriple.ids",
+              "Mathlib.Algebra.Ring.CompTypeclasses"
+            ],
+            [
+              "segment",
+              "Mathlib.Analysis.Convex.Segment"
+            ],
+            [
+              "SeminormedAddCommGroup.toIsTopologicalAddGroup",
+              "Mathlib.Analysis.Normed.Group.Uniform"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.MapsTo",
+              "Mathlib.Data.Set.Operations"
+            ],
+            [
+              "sub_mem_posTangentConeAt_of_segment_subset",
+              "Mathlib.Analysis.Calculus.LocalExtr.Basic"
+            ],
+            [
+              "sub_nonpos",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "sub_self",
+              "Mathlib.Algebra.Group.Defs"
+            ]
+          ],
+          "id": "Lean4Games.sub_le_fderiv_of_concaveOn",
+          "kind": "Theorem",
+          "line": 28,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {s : Set E} {f : E → ℝ} {D : E →L[ℝ] ℝ}\n  {x y : E}, ConcaveOn ℝ s f → x ∈ s → HasFDerivWithinAt f D s x → y ∈ s → f y - f x ≤ D (y - x)",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A feasible point maximizes a concave function exactly when its derivative\nis nonpositive in every feasible direction. Differentiability within the\ndomain at the candidate alone suffices.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, §1.3.",
+          "end": 57,
+          "external": [
+            [
+              "ConcaveOn",
+              "Mathlib.Analysis.Convex.Function"
+            ],
+            [
+              "ContinuousLinearMap",
+              "Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "Convex.segment_subset",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "HasFDerivWithinAt",
+              "Mathlib.Analysis.Calculus.FDeriv.Defs"
+            ],
+            [
+              "IsLocalMaxOn.hasFDerivWithinAt_nonpos",
+              "Mathlib.Analysis.Calculus.LocalExtr.Basic"
+            ],
+            [
+              "IsMaxOn",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "isMaxOn_iff",
+              "Mathlib.Order.Filter.Extr"
+            ],
+            [
+              "IsMaxOn.isLocalMaxOn",
+              "Mathlib.Topology.Order.LocalExtr"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedSpace",
+              "Mathlib.Analysis.Normed.Module.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "RingHom.id",
+              "Mathlib.Algebra.Ring.Hom.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "sub_mem_posTangentConeAt_of_segment_subset",
+              "Mathlib.Analysis.Calculus.LocalExtr.Basic"
+            ],
+            [
+              "sub_nonpos",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ]
+          ],
+          "id": "Lean4Games.isMaxOn_iff_fderiv_nonpos",
+          "kind": "Theorem",
+          "line": 48,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {s : Set E} {f : E → ℝ} {D : E →L[ℝ] ℝ}\n  {x : E}, ConcaveOn ℝ s f → x ∈ s → HasFDerivWithinAt f D s x → (IsMaxOn f s x ↔ ∀ y ∈ s, D (y - x) ≤ 0)",
+          "uses": [
+            "Lean4Games.sub_le_fderiv_of_concaveOn"
+          ]
+        }
+      ],
+      "name": "Lean4Games.MathlibExtras.FirstOrder"
+    },
+    {
+      "doc": "# Metric projection onto a convex set\n\nMathlib's Hilbert projection theorem supplies a nearest point in any\nnonempty complete convex set. Its normal inequality determines that point\nuniquely and bounds the distance between two projections.",
+      "imports": [
+        "Mathlib.Analysis.InnerProductSpace.Projection.Minimal",
+        "Mathlib.Topology.MetricSpace.Lipschitz",
+        "Mathlib.Tactic.Linarith"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The nearest point of a nonempty complete convex set, with membership\nrecorded in the target type.",
+          "end": 29,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "exists_norm_eq_iInf_of_complete_convex",
+              "Mathlib.Analysis.InnerProductSpace.Projection.Minimal"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.metricProjection",
+          "kind": "Definition",
+          "line": 27,
+          "type": "{E : Type u_1} →\n  [inst : NormedAddCommGroup E] →\n    [inst_1 : InnerProductSpace ℝ E] → {K : Set E} → K.Nonempty → IsComplete K → Convex ℝ K → E → ↑K",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The residual of projection has nonpositive inner product with every\nfeasible displacement from the projected point.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 1.5.5(b).",
+          "end": 39,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "exists_norm_eq_iInf_of_complete_convex",
+              "Mathlib.Analysis.InnerProductSpace.Projection.Minimal"
+            ],
+            [
+              "iInf",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "norm_eq_iInf_iff_real_inner_le_zero",
+              "Mathlib.Analysis.InnerProductSpace.Projection.Minimal"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.metricProjection_inner_le_zero",
+          "kind": "Theorem",
+          "line": 36,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} (hne : K.Nonempty)\n  (hc : IsComplete K) (hv : Convex ℝ K) (x y : E),\n  y ∈ K → inner ℝ (x - ↑(Lean4Games.metricProjection hne hc hv x)) (y - ↑(Lean4Games.metricProjection hne hc hv x)) ≤ 0",
+          "uses": [
+            "Lean4Games.metricProjection"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The normal inequality also suffices to identify the projection.",
+          "end": 65,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "dist_eq_zero",
+              "Mathlib.Topology.MetricSpace.Defs"
+            ],
+            [
+              "dist_nonneg",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "dist_self",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "Dist.dist",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LE.le.trans_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.metricProjection_eq_iff",
+          "kind": "Theorem",
+          "line": 57,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} (hne : K.Nonempty)\n  (hc : IsComplete K) (hv : Convex ℝ K) (x : E) (p : ↑K),\n  Lean4Games.metricProjection hne hc hv x = p ↔ ∀ y ∈ K, inner ℝ (x - ↑p) (y - ↑p) ≤ 0",
+          "uses": [
+            "Lean4Games.metricProjection",
+            "Lean4Games.metricProjection_inner_le_zero"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Metric projection is nonexpansive.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 1.5.5(d).",
+          "end": 76,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "Dist.dist",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "LipschitzWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzWith.of_dist_le_mul",
+              "Mathlib.Topology.MetricSpace.Lipschitz"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.coe_one",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.toReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "one_mul",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.lipschitzWith_metricProjection",
+          "kind": "Theorem",
+          "line": 71,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} (hne : K.Nonempty)\n  (hc : IsComplete K) (hv : Convex ℝ K), LipschitzWith 1 (Lean4Games.metricProjection hne hc hv)",
+          "uses": [
+            "Lean4Games.metricProjection",
+            "Lean4Games.metricProjection_inner_le_zero"
+          ]
+        }
+      ],
+      "name": "Lean4Games.MathlibExtras.MetricProjection"
+    },
+    {
+      "doc": "# Feasible displacements in a finite Hilbert product\n\nThe inner product on `PiLp 2` sums the coordinate inner products. On a\nCartesian product one can test the sign of the sum one coordinate at a time.",
+      "imports": [
+        "Mathlib.Analysis.InnerProductSpace.PiL2"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A linear inequality on displacements from a point of a product set is\nequivalent to one inequality per coordinate. The sets need no convexity.",
+          "end": 41,
+          "external": [
+            [
+              "ENNReal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "fact_one_le_two_ennreal",
+              "Mathlib.Basic.ENNReal.Basic"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.mem_univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.sum_eq_single_of_mem",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+            ],
+            [
+              "Finset.sum_nonneg",
+              "Mathlib.Algebra.Order.BigOperators.Group.Finset"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Function.forall_update_iff",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.update_of_ne",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.update_self",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "inner_zero_right",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PiLp",
+              "Mathlib.Analysis.Normed.Lp.PiLp"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "sub_self",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "WithLp.ofLp",
+              "Mathlib.Analysis.Normed.Lp.WithLp"
+            ]
+          ],
+          "id": "Lean4Games.inner_sub_nonneg_on_pi_iff",
+          "kind": "Theorem",
+          "line": 24,
+          "type": "∀ {ι : Type u_1} [inst : Fintype ι] {E : ι → Type u_2} [inst_1 : (i : ι) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : ι) → InnerProductSpace ℝ (E i)] {s : (i : ι) → Set (E i)} {x : PiLp 2 E},\n  (∀ (i : ι), x.ofLp i ∈ s i) →\n    ∀ (v : PiLp 2 E),\n      (∀ (y : PiLp 2 E), (∀ (i : ι), y.ofLp i ∈ s i) → 0 ≤ inner ℝ v (y - x)) ↔\n        ∀ (i : ι), ∀ a ∈ s i, 0 ≤ inner ℝ (v.ofLp i) (a - x.ofLp i)",
+          "uses": []
+        }
+      ],
+      "name": "Lean4Games.MathlibExtras.PiL2"
+    },
+    {
       "doc": "# Weighted averages and simplex geometry\n\nA convex combination attains the least or greatest possible average exactly\nwhen each index with positive weight attains the corresponding extremum.\nOnly the support of the weights needs to be finite. For finite index types\nwe also describe the simplex as a convex set of weight vectors.",
       "imports": [
         "Mathlib.Analysis.Convex.Basic",
@@ -4877,6 +7160,1017 @@
         }
       ],
       "name": "Lean4Games.MathlibExtras.StdSimplex"
+    },
+    {
+      "doc": "# Variational inequalities and projected steps\n\nThe field only needs to satisfy the bounds on the feasible set. Strict\nmonotonicity gives uniqueness conditional on existence. For a strongly\nmonotone Lipschitz field the projected step contracts, so Banach's theorem\nalso supplies a solution on a nonempty complete convex set.",
+      "imports": [
+        "Lean4Games.MathlibExtras.MetricProjection",
+        "Mathlib.Topology.MetricSpace.Contracting",
+        "Mathlib.Tactic.Linarith"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A feasible point solves the variational inequality for `F` if every\nfeasible displacement has nonnegative inner product with the field there.",
+          "end": 29,
+          "external": [
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ]
+          ],
+          "id": "Lean4Games.SolvesVI",
+          "kind": "Definition",
+          "line": 28,
+          "type": "{E : Type u_1} → [inst : NormedAddCommGroup E] → [InnerProductSpace ℝ E] → (K : Set E) → (E → E) → ↑K → Prop",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Strict monotonicity of an operator in the inner-product sense.",
+          "end": 33,
+          "external": [
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.StrictlyMonotoneOn",
+          "kind": "Definition",
+          "line": 32,
+          "type": "{E : Type u_1} → [inst : NormedAddCommGroup E] → [InnerProductSpace ℝ E] → Set E → (E → E) → Prop",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A lower bound on the inner product of field and argument differences.\nA positive modulus `m` gives strong monotonicity.",
+          "end": 38,
+          "external": [
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.StronglyMonotoneOn",
+          "kind": "Definition",
+          "line": 37,
+          "type": "{E : Type u_1} → [inst : NormedAddCommGroup E] → [InnerProductSpace ℝ E] → Set E → (E → E) → ℝ → Prop",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A positive strong monotonicity modulus implies strict monotonicity.",
+          "end": 47,
+          "external": [
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "lt_of_lt_of_le",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "mul_pos",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "norm_pos_iff",
+              "Mathlib.Analysis.Normed.Group.Basic"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "sq_pos_of_pos",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "sub_ne_zero",
+              "Mathlib.Algebra.Group.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StronglyMonotoneOn.strict",
+          "kind": "Theorem",
+          "line": 43,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {m : ℝ},\n  Lean4Games.StronglyMonotoneOn K F m → 0 < m → Lean4Games.StrictlyMonotoneOn K F",
+          "uses": [
+            "Lean4Games.StrictlyMonotoneOn",
+            "Lean4Games.StronglyMonotoneOn"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Testing each solution against the other rules out two distinct solutions\nfor a strictly monotone field on any set.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
+          "end": 62,
+          "external": [
+            [
+              "addRightReflectLE_of_addLeftReflectLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "contravariant_lt_of_covariant_le",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "inner_neg_right",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "inner_sub_left",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "instIsRightCancelAddOfAddRightReflectLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Basic"
+            ],
+            [
+              "IsLeftCancelAdd.addLeftReflectLE_of_addLeftReflectLT",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsRightCancelAdd.addRightStrictMono_of_addRightMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LT.lt.not_ge",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "neg_nonneg",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "neg_sub",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "sub_pos",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ]
+          ],
+          "id": "Lean4Games.SolvesVI.unique",
+          "kind": "Theorem",
+          "line": 54,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {x y : ↑K},\n  Lean4Games.SolvesVI K F x → Lean4Games.SolvesVI K F y → Lean4Games.StrictlyMonotoneOn K F → x = y",
+          "uses": [
+            "Lean4Games.SolvesVI",
+            "Lean4Games.StrictlyMonotoneOn"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Take a forward step along `-F`, then project back into the feasible set.",
+          "end": 68,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.projectedStep",
+          "kind": "Definition",
+          "line": 67,
+          "type": "{E : Type u_1} →\n  [inst : NormedAddCommGroup E] →\n    [inst_1 : InnerProductSpace ℝ E] → {K : Set E} → K.Nonempty → IsComplete K → Convex ℝ K → (E → E) → ℝ → ↑K → ↑K",
+          "uses": [
+            "Lean4Games.metricProjection"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A positive step has exactly the VI solutions as fixed points.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1.",
+          "end": 79,
+          "external": [
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "Function.IsFixedPt",
+              "Mathlib.Logic.Function.Defs"
+            ],
+            [
+              "inner_neg_left",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "mul_nonneg_iff_of_pos_left",
+              "Mathlib.Algebra.Order.Ring.Unbundled.Basic"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "real_inner_smul_left",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "sub_right_comm",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "sub_self",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "zero_sub",
+              "Mathlib.Algebra.Group.DivInvMonoid"
+            ]
+          ],
+          "id": "Lean4Games.solvesVI_iff_isFixedPt",
+          "kind": "Theorem",
+          "line": 74,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {α : ℝ}\n  (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K),\n  0 < α → ∀ (x : ↑K), Lean4Games.SolvesVI K F x ↔ Function.IsFixedPt (Lean4Games.projectedStep hne hc hv F α) x",
+          "uses": [
+            "Lean4Games.SolvesVI",
+            "Lean4Games.metricProjection",
+            "Lean4Games.metricProjection_eq_iff",
+            "Lean4Games.projectedStep"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The factor on squared distances is `1 - 2αm + α²L²`. This estimate holds\nfor every nonnegative step size, even beyond the contraction range.",
+          "end": 97,
+          "external": [
+            [
+              "abs",
+              "Mathlib.Algebra.Order.Group.Unbundled.Abs"
+            ],
+            [
+              "abs_of_nonneg",
+              "Mathlib.Algebra.Order.Group.Unbundled.Abs"
+            ],
+            [
+              "AddGroup.existsAddOfLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "dist_eq_norm",
+              "Mathlib.Analysis.Normed.Group.Basic"
+            ],
+            [
+              "dist_nonneg",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "Dist.dist",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "Inner.inner",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "le_of_not_gt",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LipschitzOnWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzOnWith.dist_le_mul",
+              "Mathlib.Topology.MetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzWith.dist_le_mul",
+              "Mathlib.Topology.MetricSpace.Lipschitz"
+            ],
+            [
+              "mul_le_mul_of_nonneg_left",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
+              "Nat.cast_one",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.coe_one",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.toReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "norm_smul",
+              "Mathlib.Analysis.Normed.MulAction"
+            ],
+            [
+              "norm_sub_sq_real",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Norm.norm",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "NormedSpace.toNormSMulClass",
+              "Mathlib.Analysis.Normed.Module.Basic"
+            ],
+            [
+              "one_mul",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "pow_le_pow_left₀",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "real_inner_comm",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "real_inner_smul_right",
+              "Mathlib.Analysis.InnerProductSpace.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.norm_eq_abs",
+              "Mathlib.Analysis.Normed.Group.Real"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "smul_sub",
+              "Mathlib.Algebra.GroupWithZero.Action.Defs"
+            ],
+            [
+              "sq_nonneg",
+              "Mathlib.Algebra.Order.Ring.Unbundled.Basic"
+            ],
+            [
+              "sub_sub_sub_comm",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "Subtype.dist_eq",
+              "Mathlib.Topology.MetricSpace.Pseudo.Constructions"
+            ]
+          ],
+          "id": "Lean4Games.projectedStep_dist_sq_le",
+          "kind": "Theorem",
+          "line": 83,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {m α : ℝ}\n  {L : NNReal} (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K),\n  Lean4Games.StronglyMonotoneOn K F m →\n    LipschitzOnWith L F K →\n      0 ≤ α →\n        ∀ (x y : ↑K),\n          dist (Lean4Games.projectedStep hne hc hv F α x) (Lean4Games.projectedStep hne hc hv F α y) ^ 2 ≤\n            (1 - 2 * α * m + α ^ 2 * ↑L ^ 2) * dist x y ^ 2",
+          "uses": [
+            "Lean4Games.StronglyMonotoneOn",
+            "Lean4Games.lipschitzWith_metricProjection",
+            "Lean4Games.metricProjection",
+            "Lean4Games.projectedStep"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every step strictly between zero and `2m/L²` makes the projected map a\ncontraction. The real square root also handles a singleton feasible set.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1,\nequation (1.2).",
+          "end": 119,
+          "external": [
+            [
+              "AddGroup.existsAddOfLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.ExistsOfLE"
+            ],
+            [
+              "ContractingWith",
+              "Mathlib.Topology.MetricSpace.Contracting"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "dist_nonneg",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "Dist.dist",
+              "Mathlib.Topology.MetricSpace.Pseudo.Defs"
+            ],
+            [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "LipschitzOnWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzWith.of_dist_le_mul",
+              "Mathlib.Topology.MetricSpace.Lipschitz"
+            ],
+            [
+              "lt_div_iff₀",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "lt_of_not_ge",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "LT.lt.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "mul_lt_mul_of_pos_left",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
+              "MulPosReflectLE.toMulPosReflectLT",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "MulPosStrictMono.toMulPosReflectLE",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
+              "Nat.cast_one",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NeZero.charZero_one",
+              "Mathlib.Algebra.CharZero.Defs"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.coe_pos",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.toReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedAddMonoid",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instZeroLEOneClass",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.le_sqrt_of_sq_le",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Real.sqrt",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Real.sqrt_lt'",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Real.sqrt_mul'",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Real.sqrt_nonneg",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Real.sqrt_sq",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "sq_nonneg",
+              "Mathlib.Algebra.Order.Ring.Unbundled.Basic"
+            ],
+            [
+              "sq_pos_of_pos",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "zero_lt_one",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ]
+          ],
+          "id": "Lean4Games.contractingWith_projectedStep",
+          "kind": "Theorem",
+          "line": 105,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {m α : ℝ}\n  {L : NNReal} (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K),\n  Lean4Games.StronglyMonotoneOn K F m →\n    LipschitzOnWith L F K →\n      0 < L →\n        0 < α →\n          α < 2 * m / ↑L ^ 2 →\n            ContractingWith ⟨√(1 - 2 * α * m + α ^ 2 * ↑L ^ 2), ⋯⟩ (Lean4Games.projectedStep hne hc hv F α)",
+          "uses": [
+            "Lean4Games.StronglyMonotoneOn",
+            "Lean4Games.projectedStep",
+            "Lean4Games.projectedStep_dist_sq_le"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/L²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
+          "end": 137,
+          "external": [
+            [
+              "CompleteSpace",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "completeSpace_coe_iff_isComplete",
+              "Mathlib.Topology.UniformSpace.UniformEmbedding"
+            ],
+            [
+              "ContractingWith",
+              "Mathlib.Topology.MetricSpace.Contracting"
+            ],
+            [
+              "ContractingWith.fixedPoint",
+              "Mathlib.Topology.MetricSpace.Contracting"
+            ],
+            [
+              "ContractingWith.fixedPoint_isFixedPt",
+              "Mathlib.Topology.MetricSpace.Contracting"
+            ],
+            [
+              "ContractingWith.fixedPoint_unique",
+              "Mathlib.Topology.MetricSpace.Contracting"
+            ],
+            [
+              "Convex",
+              "Mathlib.Analysis.Convex.Basic"
+            ],
+            [
+              "div_lt_div_of_pos_right",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "div_pos",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Function.IsFixedPt",
+              "Mathlib.Logic.Function.Defs"
+            ],
+            [
+              "InnerProductSpace",
+              "Mathlib.Analysis.InnerProductSpace.Defs"
+            ],
+            [
+              "IsComplete",
+              "Mathlib.Topology.UniformSpace.Cauchy"
+            ],
+            [
+              "LipschitzOnWith",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "lt_of_not_ge",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "MulPosReflectLE.toMulPosReflectLT",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "MulPosStrictMono.toMulPosReflectLE",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
+              "Nat.cast_zero",
+              "Mathlib.Data.Nat.Cast.Defs"
+            ],
+            [
+              "Nat.instAtLeastTwoHAddOfNat",
+              "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NNReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.coe_pos",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NNReal.toReal",
+              "Mathlib.Basic.NNReal.Defs"
+            ],
+            [
+              "NormedAddCommGroup",
+              "Mathlib.Analysis.Normed.Group.Defs"
+            ],
+            [
+              "PosMulReflectLE.toPosMulReflectLT",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "PosMulStrictMono.toPosMulReflectLE",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
+              "Real",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.instIsStrictOrderedRing",
+              "Mathlib.Basic.Real.Basic"
+            ],
+            [
+              "Real.sqrt",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Real.sqrt_nonneg",
+              "Mathlib.Analysis.Real.Sqrt"
+            ],
+            [
+              "Ring",
+              "Mathlib.Algebra.Ring.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Nonempty.to_subtype",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "sq_pos_of_pos",
+              "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ]
+          ],
+          "id": "Lean4Games.existsUnique_solvesVI",
+          "kind": "Theorem",
+          "line": 127,
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {m : ℝ}\n  {L : NNReal},\n  K.Nonempty →\n    IsComplete K →\n      Convex ℝ K →\n        Lean4Games.StronglyMonotoneOn K F m → LipschitzOnWith L F K → 0 < m → 0 < L → ∃! x, Lean4Games.SolvesVI K F x",
+          "uses": [
+            "Lean4Games.SolvesVI",
+            "Lean4Games.StronglyMonotoneOn",
+            "Lean4Games.contractingWith_projectedStep",
+            "Lean4Games.projectedStep",
+            "Lean4Games.solvesVI_iff_isFixedPt"
+          ]
+        }
+      ],
+      "name": "Lean4Games.MathlibExtras.VariationalInequality"
     },
     {
       "doc": "# Minimax for continuous and finite games\n\nThe minimizer chooses the first action. Separate continuity and convexity\nin that action, with continuity and concavity in the second, give a saddle\non compact feasible sets. For a finite game these sets are the ranges of\nthe two simplex embeddings and the cost is bilinear in their coordinates.",

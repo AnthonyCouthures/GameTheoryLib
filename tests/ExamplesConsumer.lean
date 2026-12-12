@@ -68,6 +68,38 @@ example : tiedInvestment.toStrategicGame.IsNashEquilibrium (tiedInvestment.profi
 
 end Commitment
 
+section Coupled
+
+open CoupledQuadratic
+
+example : StrictlyMonotoneOn CoupledQuadratic.game.feasible field :=
+  stronglyMonotone.strict (by norm_num)
+
+example (x y : EuclideanSpace ℝ Bool) :
+    dist (field x) (field y) ≤ (NNReal.sqrt 5 : ℝ) * dist x y :=
+  lipschitz.dist_le_mul x y
+
+-- A binding upper constraint can leave a nonzero field at equilibrium.
+example : CoupledQuadratic.game.toStrategicGame.IsNashEquilibrium solution ∧
+    field (CoupledQuadratic.game.profileEquiv solution) false = -(1 / 2 : ℝ) := by
+  refine ⟨(CoupledQuadratic.isNashEquilibrium_iff solution).mpr rfl, ?_⟩
+  rw [field_apply]
+  change 2 * (1 : ℝ) - (2 + 1 / 2) = -(1 / 2 : ℝ)
+  norm_num
+
+example (y : CoupledQuadratic.game.feasible) :
+    let x := CoupledQuadratic.game.profileEquiv solution
+    0 ≤ inner ℝ (field x) (y.val - x.val) :=
+  solution_solvesVI y y.property
+
+example {σ : CoupledQuadratic.game.toStrategicGame.Profile}
+    (h : CoupledQuadratic.game.toStrategicGame.IsNashEquilibrium σ) :
+    (σ false).val = (1 : ℝ) ∧ (σ true).val = (1 / 2 : ℝ) := by
+  rw [unique_nash.unique h ((CoupledQuadratic.isNashEquilibrium_iff solution).mpr rfl)]
+  exact ⟨rfl, rfl⟩
+
+end Coupled
+
 example : TwoRoute.network.rosenthalPotential (fun i => i) -
     TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by
   rw [TwoRoute.potential_eq, TwoRoute.potential_eq]

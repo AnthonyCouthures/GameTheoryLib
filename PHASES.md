@@ -4,9 +4,8 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**[Phase 1](#1-zero-sum-games), [2A](#2a-potential-and-congestion-games) and
-[2B](#2b-stackelberg-games) are complete.** Next up is
-[2C, continuous games and variational inequalities](#2c-continuous-games-and-variational-inequalities).
+**[Phase 1](#1-zero-sum-games) and [Phase 2](#2-static-non-zero-sum-games) are complete.**
+Next up is [3A, dynamics and information structures](#3a-dynamics-and-information-structures).
 The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -172,7 +171,7 @@ and Marden & Shamma, *Game Theory and Distributed Control*, Handbook of Game The
   [earns at least as much as at any pure Nash equilibrium](Lean4Games/Core/Stackelberg.lean#L145).
 
 The leader commits to a row $a$. The follower observes it and chooses from
-the [best replies](Lean4Games/Core/Defs.lean#L31) $R(a)$. The [tie rule](Lean4Games/Core/Defs.lean#L36)
+the [best replies](Lean4Games/Core/Defs.lean#L59) $R(a)$. The [tie rule](Lean4Games/Core/Defs.lean#L64)
 compares the leader's payoffs among these replies. Under
 [optimism](Lean4Games/Core/Stackelberg.lean#L116), a row reaches a target
 if at least one best reply yields that much. Under
@@ -208,21 +207,44 @@ and [§§4.4–4.5 (continuous games and reaction functions)](https://epubs.siam
 
 ### 2C Continuous games and variational inequalities
 
-- [ ] **Characterize Nash equilibria by a variational inequality.** For
-  finitely many players, take a product of nonempty closed convex Euclidean
-  action sets. Assume each payoff is differentiable and concave in the
-  player's own action. Define the weighted negative payoff gradient by
-  $F_i=-r_i\nabla_i u_i$ with $r_i>0$. Prove that $x$ is Nash exactly when
-  $\langle F(x),y-x\rangle\ge0$ for every feasible $y$.
+- [x] **Characterize Nash equilibria by a variational inequality.** For
+  finitely many players, the [constrained game](Lean4Games/Core/Defs.lean#L24-L41)
+  restricts deviations to each player's own action set. These sets can lie in
+  different real Hilbert spaces, including Euclidean spaces. At a feasible
+  profile $x$, assume each payoff is concave in the player's own action on
+  its convex feasible set and differentiable in that action at $x_i$.
 
-Strict monotonicity of $F$ gives **at most one** equilibrium. Prove existence
-and uniqueness separately by contracting the projected gradient map when $F$
-is $m$-strongly monotone and $L$-Lipschitz, with $m,L>0$ and step size
-$0<\alpha<2m/L^2$. Stage the Euclidean metric-projection variational inequality
-and nonexpansiveness in `Lean4Games/MathlibExtras/` for reuse in 5B.
+For positive weights $r_i$, set [$F_i(x)=-r_i\nabla_i u_i(x)$](Lean4Games/Core/VariationalInequality.lean#L72).
+The [Nash characterization](Lean4Games/Core/VariationalInequality.lean#L84) is
 
-**Example.** For two coupled quadratic costs with interval constraints,
-verify the monotonicity bound and compute the equilibrium.
+$$
+x\text{ is Nash}\quad\Longleftrightarrow\quad
+\langle F(x),y-x\rangle\ge 0 \quad \text{for every feasible }y.
+$$
+
+[Summing the individual first-order tests](Lean4Games/MathlibExtras/PiL2.lean#L24)
+gives the inequality. A deviation in one coordinate recovers that
+[player's test](Lean4Games/MathlibExtras/FirstOrder.lean#L48), including at
+the boundary. Strict monotonicity of $F$ gives
+[at most one equilibrium](Lean4Games/Core/VariationalInequality.lean#L110).
+
+For nonempty closed action sets, assume these payoff conditions throughout
+the product $K$. If $F$ is $m$-strongly monotone and $L$-Lipschitz on $K$
+with $m,L>0$, there is [exactly one equilibrium](Lean4Games/Core/VariationalInequality.lean#L124).
+For $\alpha>0$, the [projection inequality](Lean4Games/MathlibExtras/MetricProjection.lean#L57)
+identifies solutions of the variational inequality with [fixed points](Lean4Games/MathlibExtras/VariationalInequality.lean#L74)
+of $x\mapsto P_K(x-\alpha F(x))$. [Nonexpansiveness](Lean4Games/MathlibExtras/MetricProjection.lean#L71)
+gives the [squared distance bound](Lean4Games/MathlibExtras/VariationalInequality.lean#L83)
+with factor $1-2\alpha m+\alpha^2L^2$.
+The map [contracts for every $0<\alpha<2m/L^2$](Lean4Games/MathlibExtras/VariationalInequality.lean#L105).
+
+**Example.** For [coupled quadratic costs](Lean4Games/Examples/CoupledQuadratic.lean#L30)
+$a^2-(2+b)a$ and $b^2-(2-a)b$ on $[0,1]^2$, the unit-weight field has
+[modulus $2$](Lean4Games/Examples/CoupledQuadratic.lean#L67) and
+[Lipschitz constant $\sqrt{5}$](Lean4Games/Examples/CoupledQuadratic.lean#L77).
+The [unique equilibrium is $(1,1/2)$](Lean4Games/Examples/CoupledQuadratic.lean#L113).
+There $F=(-1/2,0)$. Since $a=1$, every feasible displacement has a
+nonpositive first component and [satisfies the inequality](Lean4Games/Examples/CoupledQuadratic.lean#L102).
 
 **Read.** Rosen, [*Existence and Uniqueness of Equilibrium Points for Concave N-Person Games*](https://ntrs.nasa.gov/api/citations/19650010164/downloads/19650010164.pdf),
 Facchinei & Pang, [*Finite-Dimensional Variational Inequalities and Complementarity Problems*, vol. I](https://link.springer.com/book/10.1007/b97543),

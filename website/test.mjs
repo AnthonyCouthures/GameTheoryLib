@@ -113,9 +113,13 @@ test('dependency graph preserves proof paths and provides pillar and module view
   }
   // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
+    'module-Lean4Games.Examples.CoupledQuadratic',
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
     'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.Stackelberg',
     'module-Lean4Games.Examples.TwoRoute',
+  ])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.CoupledQuadratic'), [
+    'module-Lean4Games.Core.VariationalInequality',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
     'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
@@ -168,6 +172,11 @@ test('dependency graph preserves proof paths and provides pillar and module view
   const ties = trace('Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic', id => edges.get(id))
   assert.ok(ties.has('Lean4Games.Examples.Stackelberg.optimistic_equilibrium'))
   assert.ok(ties.has('Lean4Games.Examples.Stackelberg.pessimistic_equilibrium'))
+  const quadratic = trace('Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff', id => edges.get(id))
+  assert.ok(quadratic.has('Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI'))
+  assert.ok(quadratic.has('Lean4Games.isMaxOn_iff_fderiv_nonpos'))
+  assert.ok(quadratic.has('Lean4Games.contractingWith_projectedStep'))
+  assert.ok(quadratic.has('Lean4Games.lipschitzWith_metricProjection'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {
