@@ -34,6 +34,18 @@ run_cmd do
 #print axioms Lean4Games.TwoPlayerGame.isNashEquilibrium_iff
 #print axioms Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium
 
+-- Stackelberg games
+#print axioms Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium
+#print axioms Lean4Games.TwoPlayerGame.le_optimisticValue_iff
+#print axioms Lean4Games.TwoPlayerGame.le_pessimisticValue_iff
+#print axioms Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.nash_payoff_le
+#print axioms Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue
+#print axioms Lean4Games.TwoPlayerGame.nash_payoff_le_optimisticValue
+#print axioms Lean4Games.TwoPlayerGame.pessimisticValue_le_optimisticValue
+#print axioms Lean4Games.TwoPlayerGame.pessimisticValue_eq_optimisticValue
+#print axioms Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff
+#print axioms Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue
+
 -- Zero-sum games
 #print axioms Lean4Games.ZeroSumGame.IsSaddlePoint.interchange
 #print axioms Lean4Games.ZeroSumGame.lowerValue_le_upperValue
@@ -82,3 +94,6 @@ run_cmd do
 #print axioms Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement
 #print axioms Lean4Games.Examples.TwoRoute.isExactPotential
 #print axioms Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff
+#print axioms Lean4Games.Examples.Stackelberg.strict_advantage
+#print axioms Lean4Games.Examples.Stackelberg.tied_values
+#print axioms Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic

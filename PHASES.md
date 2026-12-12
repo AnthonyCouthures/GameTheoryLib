@@ -4,9 +4,10 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**[Phase 1](#1-zero-sum-games) and [2A](#2a-potential-and-congestion-games) are complete.**
-Next up is [2B, Stackelberg games](#2b-stackelberg-games). The [roadmap](ROADMAP.md)
-lists the existing Lean results. Each checkbox below marks one subphase.
+**[Phase 1](#1-zero-sum-games), [2A](#2a-potential-and-congestion-games) and
+[2B](#2b-stackelberg-games) are complete.** Next up is
+[2C, continuous games and variational inequalities](#2c-continuous-games-and-variational-inequalities).
+The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
 | Phase | Subphases | Main question |
@@ -163,17 +164,47 @@ and Marden & Shamma, *Game Theory and Distributed Control*, Handbook of Game The
 
 ### 2B Stackelberg games
 
-- [ ] **Compare commitment with simultaneous play.** For finite nonempty
-  actions, define optimistic and pessimistic tie-breaking among follower
-  best responses. Under a unique response to each commitment, prove that
-  the optimal leader payoff is at least the leader's payoff at any pure
-  Nash equilibrium. Recover the security value for a minimizing zero-sum leader.
+- [x] **Compare commitment with simultaneous play.** With finite nonempty
+  action types and linearly ordered payoffs, a [pure Stackelberg equilibrium
+  exists](Lean4Games/Core/Stackelberg.lean#L98) under either tie rule.
+  If the follower has a unique best reply to each row, [both rules give
+  the same value](Lean4Games/Core/Stackelberg.lean#L167). The leader
+  [earns at least as much as at any pure Nash equilibrium](Lean4Games/Core/Stackelberg.lean#L145).
 
-**Example.** Give a two-player game with a strict commitment advantage
-and a second game where breaking follower ties changes the leader's value.
+The leader commits to a row $a$. The follower observes it and chooses from
+the [best replies](Lean4Games/Core/Defs.lean#L31) $R(a)$. The [tie rule](Lean4Games/Core/Defs.lean#L36)
+compares the leader's payoffs among these replies. Under
+[optimism](Lean4Games/Core/Stackelberg.lean#L116), a row reaches a target
+if at least one best reply yields that much. Under
+[pessimism](Lean4Games/Core/Stackelberg.lean#L130), every best reply to
+that row must yield at least the target. The two leader values are
+
+$$
+V_{\mathrm{opt}} = \max_a \max_{b\in R(a)} u_1(a,b), \qquad
+V_{\mathrm{pess}} = \max_a \min_{b\in R(a)} u_1(a,b).
+$$
+
+The leader can always commit to the Nash row. For the [payoff comparison](Lean4Games/Core/Stackelberg.lean#L64),
+uniqueness at that row alone suffices. [Optimism needs no uniqueness](Lean4Games/Core/Stackelberg.lean#L152).
+
+In a zero-sum game with costs in a linearly ordered additive group, the
+follower maximizes cost in the chosen row. At equilibrium the minimizing
+leader [pays the upper security value](Lean4Games/ZeroSum/Stackelberg.lean#L39)
+$H = \min_u\max_w c(u,w)$. The [leader's payoff is $-H$](Lean4Games/ZeroSum/Stackelberg.lean#L59)
+under either rule, even without a pure saddle.
+
+**Examples.** In [investment and adoption](Lean4Games/Examples/Stackelberg.lean#L20),
+the [unique Nash outcome](Lean4Games/Examples/Stackelberg.lean#L34) pays the
+leader 1. Committing to invest induces adoption and [raises the payoff to 2](Lean4Games/Examples/Stackelberg.lean#L49-L58).
+Changing [one follower payoff](Lean4Games/Examples/Stackelberg.lean#L61)
+makes adoption without investment a [Nash outcome](Lean4Games/Examples/Stackelberg.lean#L72).
+The [optimistic leader](Lean4Games/Examples/Stackelberg.lean#L78) now skips investment,
+while the [pessimistic leader](Lean4Games/Examples/Stackelberg.lean#L85) still invests.
+Their [values are 3 and 2](Lean4Games/Examples/Stackelberg.lean#L92-L102), respectively.
+The pessimistic value is now below the Nash payoff of 3.
 
 **Read.** Başar & Olsder, [§3.6 (finite Stackelberg equilibria)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch3)
-and [§4.4–4.5 (infinite Stackelberg equilibria)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
+and [§§4.4–4.5 (continuous games and reaction functions)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
 
 ### 2C Continuous games and variational inequalities
 

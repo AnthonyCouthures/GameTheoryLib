@@ -11,6 +11,10 @@ example : ¬ ∃ u w, (game ℕ).IsSaddlePoint u w :=
 
 open Lean4Games
 
+-- Even without a pure saddle the follower matches the sign, costing the leader one.
+example (rule : TieBreaking) : (game ℤ).toTwoPlayerGame.stackelbergValue rule = -1 := by
+  rw [ZeroSumGame.stackelbergValue_eq_neg_upperValue, upperValue_eq_one]
+
 example (p q : MixedStrategy Bool) :
     (game ℝ).expectedCost p q = (game ℝ).expectedCost q p := by
   rw [expectedCost_eq_sum_mul, expectedCost_eq_sum_mul]
@@ -31,6 +35,38 @@ example :
   norm_num
 
 open Lean4Games.Examples Set
+
+section Commitment
+
+open Stackelberg
+
+example : investment.toStrategicGame.IsNashEquilibrium (investment.profile false false) ∧
+    investment.payoff₁ false false = 1 :=
+  ⟨(investment_nash_iff false false).mpr ⟨rfl, rfl⟩, rfl⟩
+
+example (rule : TieBreaking) : investment.payoff₁ false false < investment.stackelbergValue rule :=
+  strict_advantage rule ((investment_nash_iff false false).mpr ⟨rfl, rfl⟩)
+
+example : investment.stackelbergValue .pessimistic = 2 := by
+  rw [TwoPlayerGame.pessimisticValue_eq_optimisticValue unique_bestResponse, investment_value]
+
+example : ¬ ∃! b, tiedInvestment.IsFollowerBestResponse false b := by
+  intro hu
+  exact Bool.false_ne_true (hu.unique tied_best_responses.1 tied_best_responses.2)
+
+example : tiedInvestment.payoff₁ true true < tiedInvestment.payoff₁ false true := by
+  rw [pessimistic_equilibrium.payoff_eq_stackelbergValue,
+    optimistic_equilibrium.payoff_eq_stackelbergValue]
+  exact pessimistic_lt_optimistic
+
+-- A tie at the Nash row can invalidate the pessimistic payoff bound.
+example : tiedInvestment.toStrategicGame.IsNashEquilibrium (tiedInvestment.profile false true) ∧
+    tiedInvestment.stackelbergValue .pessimistic < tiedInvestment.payoff₁ false true := by
+  refine ⟨tied_nash, ?_⟩
+  rw [tied_values.2]
+  decide
+
+end Commitment
 
 example : TwoRoute.network.rosenthalPotential (fun i => i) -
     TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by

@@ -1,9 +1,11 @@
 {
-  "digest": "90ab33afb2ea52081801700bfc33c74edff2f6672aab1d54a7afd5ff50a6a81b",
+  "digest": "d244173a5c778f7d3f35d1416407d03f76a80101cbc123495cbc64fe77bc0d27",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
       "imports": [
+        "Lean4Games.Core.Defs",
+        "Lean4Games.Core.Stackelberg",
         "Lean4Games.Core.StrategicGame",
         "Lean4Games.Core.TwoPlayer",
         "Lean4Games.Dynamics.Congestion",
@@ -14,10 +16,667 @@
         "Lean4Games.MathlibExtras.StdSimplex",
         "Lean4Games.ZeroSum.Minimax",
         "Lean4Games.ZeroSum.MixedStrategy",
-        "Lean4Games.ZeroSum.SaddlePoint"
+        "Lean4Games.ZeroSum.SaddlePoint",
+        "Lean4Games.ZeroSum.Stackelberg"
       ],
       "items": [],
       "name": "Lean4Games"
+    },
+    {
+      "doc": "# Pure commitments and follower responses\n\nThe row player commits first. The column player observes the row and maximizes\nthe column payoff. The tie rule compares row payoffs only among column best\nresponses. Both players choose pure actions.",
+      "imports": [
+        "Lean4Games.Core.TwoPlayer"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "How the follower resolves a tie between actions that maximize their own payoff.",
+          "end": 22,
+          "external": [],
+          "id": "Lean4Games.TieBreaking",
+          "kind": "Type",
+          "line": 18,
+          "type": "Type",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "After observing row `a`, the follower cannot improve on column `b`.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Definition 3.26.",
+          "end": 32,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → A → B → Prop",
+          "uses": [
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A follower best response that realizes the chosen extreme of the leader's\npayoff among all best responses to the same commitment.",
+          "end": 40,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+          "kind": "Definition",
+          "line": 36,
+          "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "The follower obeys the rule at the chosen row. Each row has a response\nunder that same rule giving the leader at most the equilibrium payoff.\nFor the pessimistic rule this realizes the leader's guaranteed payoff.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Definitions 3.27–3.28.",
+          "end": 49,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+          "kind": "Definition",
+          "line": 47,
+          "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Core.Defs"
+    },
+    {
+      "doc": "# Stackelberg equilibria and the value of commitment\n\nThe leader can commit to the row of a pure Nash equilibrium. If the follower\nhas a unique best response there, this reproduces the Nash payoff. Under\noptimistic tie-breaking the leader can only gain from other best responses.\nFinite nonempty action types ensure that both tie rules attain an optimum.",
+      "imports": [
+        "Lean4Games.Core.Defs",
+        "Mathlib.Basic.ExistsUnique",
+        "Mathlib.Basic.Finite.Defs",
+        "Mathlib.Data.Fintype.Lattice",
+        "Mathlib.Data.Set.Finite.Lemmas"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "Two responses to the same commitment under the same rule are equally\ngood for the leader, even if the follower still has several choices.",
+          "end": 32,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergResponse.payoff_le",
+          "kind": "Theorem",
+          "line": 28,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a : A} {b y : B}\n  [inst : LE U], G.IsStackelbergResponse rule a b → G.IsStackelbergResponse rule a y → G.payoff₁ a b ≤ G.payoff₁ a y",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A unique best response satisfies either tie rule.",
+          "end": 43,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "ExistsUnique.unique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "le_refl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.IsFollowerBestResponse.isStackelbergResponse",
+          "kind": "Theorem",
+          "line": 39,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {a : A} {b : B} [inst : Preorder U],\n  G.IsFollowerBestResponse a b →\n    (∃! y, G.IsFollowerBestResponse a y) → ∀ (rule : Lean4Games.TieBreaking), G.IsStackelbergResponse rule a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "No commitment paired with a response under the same rule can beat\nthe leader's equilibrium payoff.",
+          "end": 50,
+          "external": [
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le",
+          "kind": "Theorem",
+          "line": 47,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A} {b y : B}\n  [inst : Preorder U],\n  G.IsStackelbergEquilibrium rule a b → G.IsStackelbergResponse rule x y → G.payoff₁ x y ≤ G.payoff₁ a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse.payoff_le",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Optimistic commitment does at least as well as any pair in which the\nfollower best responds, including a pure Nash equilibrium.",
+          "end": 58,
+          "external": [
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le_of_optimistic",
+          "kind": "Theorem",
+          "line": 54,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {a x : A} {b y : B} [inst : Preorder U],\n  G.IsStackelbergEquilibrium Lean4Games.TieBreaking.optimistic a b →\n    G.IsFollowerBestResponse x y → G.payoff₁ x y ≤ G.payoff₁ a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound"
+          ],
+          "doc": "Committing to the Nash row reproduces its outcome when the follower's\nbest response there is unique. Other rows may have ties.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Proposition 3.16.",
+          "end": 68,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.nash_payoff_le",
+          "kind": "Theorem",
+          "line": 64,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A} {b y : B}\n  [inst : Preorder U],\n  G.IsStackelbergEquilibrium rule a b →\n    G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n      (∃! z, G.IsFollowerBestResponse x z) → G.payoff₁ x y ≤ G.payoff₁ a b",
+          "uses": [
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse.isStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le",
+            "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "The leader's payoff is independent of the equilibrium chosen under a fixed rule.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Remark 3.17.",
+          "end": 78,
+          "external": [
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "PartialOrder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq",
+          "kind": "Theorem",
+          "line": 75,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A} {b y : B}\n  [inst : PartialOrder U],\n  G.IsStackelbergEquilibrium rule a b → G.IsStackelbergEquilibrium rule x y → G.payoff₁ a b = G.payoff₁ x y",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "First maximize the follower payoff, then optimize the leader payoff\nover the nonempty set of best responses. Only the column type must be finite.",
+          "end": 90,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finite.exists_max",
+              "Mathlib.Data.Fintype.Lattice"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.exists_max_image",
+              "Mathlib.Data.Set.Finite.Lemmas"
+            ],
+            [
+              "Set.exists_min_image",
+              "Mathlib.Data.Set.Finite.Lemmas"
+            ],
+            [
+              "Set.Nonempty",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.toFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Subtype.finite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.exists_isStackelbergResponse",
+          "kind": "Theorem",
+          "line": 84,
+          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [Finite B] [Nonempty B] (G : Lean4Games.TwoPlayerGame A B U)\n  (rule : Lean4Games.TieBreaking) (a : A), ∃ b, G.IsStackelbergResponse rule a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every finite nonempty game has a pure Stackelberg equilibrium under\neither tie rule. Choose a response in each row and maximize the resulting payoff.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 3.3.",
+          "end": 102,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finite.exists_max",
+              "Mathlib.Data.Fintype.Lattice"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+          "kind": "Theorem",
+          "line": 98,
+          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [Finite B] [Nonempty B] [Finite A] [Nonempty A]\n  (G : Lean4Games.TwoPlayerGame A B U) (rule : Lean4Games.TieBreaking), ∃ a b, G.IsStackelbergEquilibrium rule a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The optimal pure commitment payoff, evaluated at any equilibrium for the given rule.",
+          "end": 107,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.stackelbergValue",
+          "kind": "Definition",
+          "line": 105,
+          "type": "{A B : Type u} →\n  {U : Type v} →\n    [LinearOrder U] →\n      [Finite B] →\n        [Nonempty B] → [Finite A] → [Nonempty A] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → U",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every equilibrium realizes the value of its tie rule.",
+          "end": 112,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+          "kind": "Theorem",
+          "line": 110,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a : A} {b : B}\n  [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  G.IsStackelbergEquilibrium rule a b → G.payoff₁ a b = G.stackelbergValue rule",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Under optimism a target payoff is attainable exactly when some\ncommitment and one of its best replies give the leader at least that much.",
+          "end": 124,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.le_optimisticValue_iff",
+          "kind": "Theorem",
+          "line": 116,
+          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A]\n  [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U) {v : U},\n  v ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic ↔ ∃ a b, G.IsFollowerBestResponse a b ∧ v ≤ G.payoff₁ a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le_of_optimistic",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Under pessimism a target payoff is attainable exactly when one commitment\nguarantees it against every follower best reply.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Definition 3.27.",
+          "end": 139,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.le_pessimisticValue_iff",
+          "kind": "Theorem",
+          "line": 130,
+          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A]\n  [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U) {v : U},\n  v ≤ G.stackelbergValue Lean4Games.TieBreaking.pessimistic ↔\n    ∃ a, ∀ (b : B), G.IsFollowerBestResponse a b → v ≤ G.payoff₁ a b",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Either tie rule gives the leader at least the payoff at any pure Nash\nequilibrium with a unique follower best response to its row.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Proposition 3.16.",
+          "end": 149,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LE.le.trans_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue",
+          "kind": "Theorem",
+          "line": 145,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {x : A} {y : B} [inst : LinearOrder U]\n  [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A] (rule : Lean4Games.TieBreaking),\n  G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n    (∃! z, G.IsFollowerBestResponse x z) → G.payoff₁ x y ≤ G.stackelbergValue rule",
+          "uses": [
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.nash_payoff_le",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.stackelbergValue",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Under optimism the Nash payoff bound holds even if the follower is indifferent.",
+          "end": 155,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.nash_payoff_le_optimisticValue",
+          "kind": "Theorem",
+          "line": 152,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {x : A} {y : B} [inst : LinearOrder U]\n  [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n    G.payoff₁ x y ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "uses": [
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+            "Lean4Games.TwoPlayerGame.le_optimisticValue_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.stackelbergValue",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Optimistic tie-breaking can only increase the leader's optimal payoff.",
+          "end": 161,
+          "external": [
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.pessimisticValue_le_optimisticValue",
+          "kind": "Theorem",
+          "line": 158,
+          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A]\n  [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U),\n  G.stackelbergValue Lean4Games.TieBreaking.pessimistic ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.le_optimisticValue_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "If each row has a unique follower best response, tie-breaking leaves\nthe optimal leader payoff unchanged.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Remark 3.18.",
+          "end": 174,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "ExistsUnique.unique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.pessimisticValue_eq_optimisticValue",
+          "kind": "Theorem",
+          "line": 167,
+          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} [inst : LinearOrder U] [inst_1 : Finite B]\n  [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  (∀ (a : A), ∃! b, G.IsFollowerBestResponse a b) →\n    G.stackelbergValue Lean4Games.TieBreaking.pessimistic = G.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "uses": [
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.le_optimisticValue_iff",
+            "Lean4Games.TwoPlayerGame.le_pessimisticValue_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.pessimisticValue_le_optimisticValue",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Core.Stackelberg"
     },
     {
       "doc": "# Strategic games\n\nPlayers share a payoff scale `U`, while each player `i : N` can have their own\naction type `strategy i` (finite or infinite, discrete or continuous).\nOrder and finiteness assumptions are introduced only by the theorems that need them.",
@@ -1841,6 +2500,7 @@
         "Lean4Games.Examples.MatchingPenniesExit",
         "Lean4Games.Examples.MixedMatchingPennies",
         "Lean4Games.Examples.QuadraticMinimax",
+        "Lean4Games.Examples.Stackelberg",
         "Lean4Games.Examples.TwoRoute"
       ],
       "items": [],
@@ -3337,6 +3997,325 @@
         }
       ],
       "name": "Lean4Games.Examples.QuadraticMinimax"
+    },
+    {
+      "doc": "# Investment and adoption\n\nThe leader earns 3 if the follower adopts and 1 otherwise. Investment costs\nthe leader 1. In the first game the follower adopts exactly after investment.\nIn the second, adoption without investment also maximizes the follower's payoff.\nIn both games `true` means investing for the leader and adopting for the follower.",
+      "imports": [
+        "Lean4Games.Core.Stackelberg"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "The follower wants to match the investment decision. For either fixed\nadoption decision the leader would prefer to save the investment cost.",
+          "end": 22,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.investment",
+          "kind": "Definition",
+          "line": 20,
+          "type": "Lean4Games.TwoPlayerGame Bool Bool ℕ",
+          "uses": [
+            "Lean4Games.TwoPlayerGame"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "The follower adopts exactly when the leader invests.",
+          "end": 27,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.bestResponse_iff",
+          "kind": "Theorem",
+          "line": 25,
+          "type": "∀ (a b : Bool), Lean4Games.Examples.Stackelberg.investment.IsFollowerBestResponse a b ↔ b = a",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "The follower has exactly one best reply to each investment decision.",
+          "end": 31,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Stackelberg.unique_bestResponse",
+          "kind": "Theorem",
+          "line": 30,
+          "type": "∀ (a : Bool), ∃! b, Lean4Games.Examples.Stackelberg.investment.IsFollowerBestResponse a b",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.bestResponse_iff",
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Without commitment the unique Nash outcome has no investment and no adoption.",
+          "end": 39,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.investment_nash_iff",
+          "kind": "Theorem",
+          "line": 34,
+          "type": "∀ (a b : Bool),\n  Lean4Games.Examples.Stackelberg.investment.toStrategicGame.IsNashEquilibrium\n      (Lean4Games.Examples.Stackelberg.investment.profile a b) ↔\n    a = false ∧ b = false",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "Committing to invest induces adoption and is optimal under either rule.",
+          "end": 46,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.investment_equilibrium",
+          "kind": "Theorem",
+          "line": 42,
+          "type": "∀ (rule : Lean4Games.TieBreaking), Lean4Games.Examples.Stackelberg.investment.IsStackelbergEquilibrium rule true true",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.bestResponse_iff",
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.Examples.Stackelberg.unique_bestResponse",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse.isStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Adoption pays 3 and the investment costs 1.",
+          "end": 50,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Stackelberg.investment_value",
+          "kind": "Theorem",
+          "line": 49,
+          "type": "∀ (rule : Lean4Games.TieBreaking), Lean4Games.Examples.Stackelberg.investment.stackelbergValue rule = 2",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.Examples.Stackelberg.investment_equilibrium",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Commitment strictly improves on every pure Nash payoff for the leader.",
+          "end": 58,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Stackelberg.strict_advantage",
+          "kind": "Theorem",
+          "line": 53,
+          "type": "∀ (rule : Lean4Games.TieBreaking) {a b : Bool},\n  Lean4Games.Examples.Stackelberg.investment.toStrategicGame.IsNashEquilibrium\n      (Lean4Games.Examples.Stackelberg.investment.profile a b) →\n    Lean4Games.Examples.Stackelberg.investment.payoff₁ a b <\n      Lean4Games.Examples.Stackelberg.investment.stackelbergValue rule",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.Examples.Stackelberg.investment_nash_iff",
+            "Lean4Games.Examples.Stackelberg.investment_value",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.stackelbergValue",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Raise only the follower's payoff for adoption without investment from 0 to 1.",
+          "end": 63,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.tiedInvestment",
+          "kind": "Definition",
+          "line": 61,
+          "type": "Lean4Games.TwoPlayerGame Bool Bool ℕ",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.investment",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Without investment the follower is indifferent between adopting and declining.",
+          "end": 69,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.tied_best_responses",
+          "kind": "Theorem",
+          "line": 66,
+          "type": "Lean4Games.Examples.Stackelberg.tiedInvestment.IsFollowerBestResponse false false ∧\n  Lean4Games.Examples.Stackelberg.tiedInvestment.IsFollowerBestResponse false true",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.tiedInvestment",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Adoption without investment is now a Nash outcome, paying the leader 3.",
+          "end": 75,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.tied_nash",
+          "kind": "Theorem",
+          "line": 72,
+          "type": "Lean4Games.Examples.Stackelberg.tiedInvestment.toStrategicGame.IsNashEquilibrium\n  (Lean4Games.Examples.Stackelberg.tiedInvestment.profile false true)",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.tiedInvestment",
+            "Lean4Games.Examples.Stackelberg.tied_best_responses",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With favorable ties the leader can induce adoption for free.",
+          "end": 82,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.optimistic_equilibrium",
+          "kind": "Theorem",
+          "line": 78,
+          "type": "Lean4Games.Examples.Stackelberg.tiedInvestment.IsStackelbergEquilibrium Lean4Games.TieBreaking.optimistic false true",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.tiedInvestment",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With unfavorable ties the leader invests to ensure adoption.",
+          "end": 89,
+          "external": [],
+          "id": "Lean4Games.Examples.Stackelberg.pessimistic_equilibrium",
+          "kind": "Theorem",
+          "line": 85,
+          "type": "Lean4Games.Examples.Stackelberg.tiedInvestment.IsStackelbergEquilibrium Lean4Games.TieBreaking.pessimistic true true",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.tiedInvestment",
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The optimistic leader earns 3 and the pessimistic leader earns 2.",
+          "end": 96,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Stackelberg.tied_values",
+          "kind": "Theorem",
+          "line": 92,
+          "type": "Lean4Games.Examples.Stackelberg.tiedInvestment.stackelbergValue Lean4Games.TieBreaking.optimistic = 3 ∧\n  Lean4Games.Examples.Stackelberg.tiedInvestment.stackelbergValue Lean4Games.TieBreaking.pessimistic = 2",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.optimistic_equilibrium",
+            "Lean4Games.Examples.Stackelberg.pessimistic_equilibrium",
+            "Lean4Games.Examples.Stackelberg.tiedInvestment",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The follower tie changes the optimal commitment payoff strictly.",
+          "end": 102,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic",
+          "kind": "Theorem",
+          "line": 99,
+          "type": "Lean4Games.Examples.Stackelberg.tiedInvestment.stackelbergValue Lean4Games.TieBreaking.pessimistic <\n  Lean4Games.Examples.Stackelberg.tiedInvestment.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "uses": [
+            "Lean4Games.Examples.Stackelberg.tiedInvestment",
+            "Lean4Games.Examples.Stackelberg.tied_values",
+            "Lean4Games.TwoPlayerGame.stackelbergValue"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.Stackelberg"
     },
     {
       "doc": "# Two drivers on parallel roads\n\nBoth drivers travel between the same endpoints. Each chooses one of two\nroads and pays one unit per driver on that road. We use `Bool` to index the\ndrivers and also to name the two roads.",
@@ -5742,6 +6721,170 @@
         }
       ],
       "name": "Lean4Games.ZeroSum.SaddlePoint"
+    },
+    {
+      "doc": "# A minimizing leader and the upper security value\n\nIn a zero-sum game the follower observes the minimizing player's commitment\nand chooses a column of maximum cost in that row. Ties leave the cost unchanged.\nThe leader therefore secures the upper value even when there is no pure saddle.",
+      "imports": [
+        "Lean4Games.Core.Stackelberg",
+        "Lean4Games.ZeroSum.SaddlePoint"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "Every row maximizer satisfies both tie rules because all maximizers\ngive the leader the same payoff.",
+          "end": 30,
+          "external": [
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Eq.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "PartialOrder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isStackelbergResponse_iff",
+          "kind": "Theorem",
+          "line": 22,
+          "type": "∀ {U W : Type u} {C : Type v} (G : Lean4Games.ZeroSumGame U W C) [inst : PartialOrder C] [inst_1 : Neg C]\n  (rule : Lean4Games.TieBreaking) (u : U) (w : W),\n  G.toTwoPlayerGame.IsStackelbergResponse rule u w ↔ ∀ (y : W), G.cost u y ≤ G.cost u w",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.toTwoPlayerGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A Stackelberg outcome for the minimizing leader is exactly a row maximum\nwhose cost equals the upper security value. No pure saddle or unique reply is needed.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §§2.2 and 3.6.",
+          "end": 53,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "AddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Eq.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "le_of_neg_le_neg",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "neg_le_neg_iff",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 39,
+          "type": "∀ {U W : Type u} {C : Type v} (G : Lean4Games.ZeroSumGame U W C) [inst : AddGroup C] [inst_1 : LinearOrder C]\n  [AddLeftMono C] [AddRightMono C] [inst_4 : Finite U] [inst_5 : Nonempty U] [inst_6 : Finite W] [inst_7 : Nonempty W]\n  (rule : Lean4Games.TieBreaking) (u : U) (w : W),\n  G.toTwoPlayerGame.IsStackelbergEquilibrium rule u w ↔ (∀ (y : W), G.cost u y ≤ G.cost u w) ∧ G.cost u w = G.upperValue",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergResponse",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_cost_le_upperValue",
+            "Lean4Games.ZeroSumGame.isStackelbergResponse_iff",
+            "Lean4Games.ZeroSumGame.toTwoPlayerGame",
+            "Lean4Games.ZeroSumGame.upperValue",
+            "Lean4Games.ZeroSumGame.upperValue_le_iff"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The minimizing leader maximizes negative cost, so the optimal payoff\nis the negative of the upper value under either tie rule.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §§2.2 and 3.6.",
+          "end": 63,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "AddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue",
+          "kind": "Theorem",
+          "line": 59,
+          "type": "∀ {U W : Type u} {C : Type v} (G : Lean4Games.ZeroSumGame U W C) [inst : AddGroup C] [inst_1 : LinearOrder C]\n  [AddLeftMono C] [AddRightMono C] [inst_4 : Finite U] [inst_5 : Nonempty U] [inst_6 : Finite W] [inst_7 : Nonempty W]\n  (rule : Lean4Games.TieBreaking), G.toTwoPlayerGame.stackelbergValue rule = -G.upperValue",
+          "uses": [
+            "Lean4Games.TieBreaking",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
+            "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.stackelbergValue",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff",
+            "Lean4Games.ZeroSumGame.toTwoPlayerGame",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        }
+      ],
+      "name": "Lean4Games.ZeroSum.Stackelberg"
     }
   ],
   "payoffs": [

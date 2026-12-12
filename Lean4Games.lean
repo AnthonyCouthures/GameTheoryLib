@@ -1,5 +1,7 @@
 module
 
+public import Lean4Games.Core.Defs
+public import Lean4Games.Core.Stackelberg
 public import Lean4Games.Core.StrategicGame
 public import Lean4Games.Core.TwoPlayer
 public import Lean4Games.Dynamics.Congestion
@@ -11,6 +13,7 @@ public import Lean4Games.MathlibExtras.StdSimplex
 public import Lean4Games.ZeroSum.Minimax
 public import Lean4Games.ZeroSum.MixedStrategy
 public import Lean4Games.ZeroSum.SaddlePoint
+public import Lean4Games.ZeroSum.Stackelberg
 
 /-!
 # Lean4Games

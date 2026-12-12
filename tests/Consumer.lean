@@ -66,6 +66,74 @@ example [Finite R] [LinearOrder C] [AddRightStrictMono C]
 
 end Congestion
 
+section Stackelberg
+
+variable {A B : Type u} {U : Type v} {G : TwoPlayerGame A B U}
+  {rule : TieBreaking} {a x : A} {b y : B}
+
+-- Ties remaining after the rule cannot affect the payoff comparison.
+example [LE U] (h : G.IsStackelbergResponse rule a b) (h' : G.IsStackelbergResponse rule a y) :
+    G.payoff₁ a b ≤ G.payoff₁ a y :=
+  h.payoff_le h'
+
+example [Preorder U] (h : G.IsStackelbergEquilibrium rule a b)
+    (hy : G.IsFollowerBestResponse x y) (hu : ∃! z, G.IsFollowerBestResponse x z) :
+    G.payoff₁ x y ≤ G.payoff₁ a b :=
+  h.payoff_le (hy.isStackelbergResponse hu rule)
+
+example [Preorder U] (h : G.IsStackelbergEquilibrium rule a b)
+    (hn : G.toStrategicGame.IsNashEquilibrium (G.profile x y))
+    (hu : ∃! z, G.IsFollowerBestResponse x z) : G.payoff₁ x y ≤ G.payoff₁ a b :=
+  h.nash_payoff_le hn hu
+
+example [Preorder U] (h : G.IsStackelbergEquilibrium .optimistic a b)
+    (h' : G.IsStackelbergEquilibrium .pessimistic x y) : G.payoff₁ x y ≤ G.payoff₁ a b :=
+  h.payoff_le_of_optimistic h'.1.1
+
+example [PartialOrder U] (h : G.IsStackelbergEquilibrium rule a b)
+    (h' : G.IsStackelbergEquilibrium rule x y) : G.payoff₁ a b = G.payoff₁ x y :=
+  h.payoff_eq h'
+
+variable [LinearOrder U] [Finite B] [Nonempty B]
+
+-- A pessimistic response realizes a guarantee against every best reply to this row.
+example (G : TwoPlayerGame A B U) (a : A) :
+    ∃ b, G.IsFollowerBestResponse a b ∧ ∀ y, G.IsFollowerBestResponse a y →
+      G.payoff₁ a b ≤ G.payoff₁ a y :=
+  G.exists_isStackelbergResponse .pessimistic a
+
+variable [Finite A] [Nonempty A]
+
+example (G : TwoPlayerGame A B U) (rule : TieBreaking) :
+    ∃ a b, G.IsFollowerBestResponse a b ∧ G.payoff₁ a b = G.stackelbergValue rule := by
+  obtain ⟨a, b, h⟩ := G.exists_isStackelbergEquilibrium rule
+  exact ⟨a, b, h.1.1, h.payoff_eq_stackelbergValue⟩
+
+-- The usual global uniqueness hypothesis supplies the comparison at every Nash row.
+example (rule : TieBreaking) (hu : ∀ a, ∃! b, G.IsFollowerBestResponse a b)
+    (hn : G.toStrategicGame.IsNashEquilibrium (G.profile a b)) :
+    G.payoff₁ a b ≤ G.stackelbergValue rule :=
+  TwoPlayerGame.nash_payoff_le_stackelbergValue rule hn (hu a)
+
+example (hu : ∀ a, ∃! b, G.IsFollowerBestResponse a b)
+    (hn : G.toStrategicGame.IsNashEquilibrium (G.profile a b)) :
+    G.payoff₁ a b ≤ G.stackelbergValue .pessimistic := by
+  rw [TwoPlayerGame.pessimisticValue_eq_optimisticValue hu]
+  exact TwoPlayerGame.nash_payoff_le_optimisticValue hn
+
+-- With unique replies, any attainable target is also guaranteed.
+example (hu : ∀ a, ∃! b, G.IsFollowerBestResponse a b) {v : U}
+    (hv : ∃ a b, G.IsFollowerBestResponse a b ∧ v ≤ G.payoff₁ a b) :
+    ∃ a, ∀ b, G.IsFollowerBestResponse a b → v ≤ G.payoff₁ a b := by
+  rw [← G.le_pessimisticValue_iff, TwoPlayerGame.pessimisticValue_eq_optimisticValue hu]
+  exact G.le_optimisticValue_iff.mpr hv
+
+example (h : G.IsStackelbergEquilibrium .pessimistic a b) :
+    G.payoff₁ a b ≤ G.stackelbergValue .optimistic :=
+  h.payoff_eq_stackelbergValue.le.trans G.pessimisticValue_le_optimisticValue
+
+end Stackelberg
+
 example {U W : Type u} {C : Type v} [AddGroup C] [Preorder C] [AddLeftMono C] [AddRightMono C]
     (G : ZeroSumGame U W C) (u : U) (w : W) :
     G.IsSaddlePoint u w ↔
@@ -83,6 +151,11 @@ example [Preorder C] (h : IsSaddlePointOn Set.univ Set.univ G.cost u w)
 example [PartialOrder C] (h : G.IsSaddlePoint u w) (h' : G.IsSaddlePoint u' w') :
     G.cost u w' = G.cost u w :=
   (h.interchange h').1.cost_eq h
+
+example [PartialOrder C] [Neg C] :
+    G.toTwoPlayerGame.IsStackelbergResponse .optimistic u w ↔
+      G.toTwoPlayerGame.IsStackelbergResponse .pessimistic u w :=
+  (G.isStackelbergResponse_iff _ u w).trans (G.isStackelbergResponse_iff _ u w).symm
 
 variable [Finite U] [Nonempty U] [Finite W] [Nonempty W]
 
@@ -102,6 +175,23 @@ example [LinearOrder C] {c : C} (hu : ∃ u, ∀ w, G.cost u w ≤ c)
     (le_antisymm G.lowerValue_le_upperValue (hh.trans hl))
   obtain ⟨h₁, h₂⟩ := h.values_eq
   exact ⟨u, w, h, le_antisymm (h₂.ge.trans hh) (hl.trans h₁.le)⟩
+
+variable [AddGroup C] [LinearOrder C] [AddLeftMono C] [AddRightMono C]
+
+example (rule : TieBreaking) (h : G.IsSaddlePoint u w) :
+    G.toTwoPlayerGame.IsStackelbergEquilibrium rule u w :=
+  (G.isStackelbergEquilibrium_iff rule u w).mpr
+    ⟨((G.isSaddlePoint_iff u w).mp h).2, h.values_eq.2.symm⟩
+
+-- A Stackelberg commitment secures the upper value against every column.
+example {rule : TieBreaking} (h : G.toTwoPlayerGame.IsStackelbergEquilibrium rule u w) :
+    ∀ y, G.cost u y ≤ G.upperValue := by
+  obtain ⟨hw, heq⟩ := (G.isStackelbergEquilibrium_iff rule u w).mp h
+  exact fun y => (hw y).trans_eq heq
+
+example : G.toTwoPlayerGame.stackelbergValue .optimistic =
+    G.toTwoPlayerGame.stackelbergValue .pessimistic := by
+  rw [G.stackelbergValue_eq_neg_upperValue, G.stackelbergValue_eq_neg_upperValue]
 
 end ZeroSum
 

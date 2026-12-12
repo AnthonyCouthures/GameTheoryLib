@@ -114,7 +114,8 @@ test('dependency graph preserves proof paths and provides pillar and module view
   // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
-    'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.TwoRoute',
+    'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.Stackelberg',
+    'module-Lean4Games.Examples.TwoRoute',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
     'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
@@ -122,6 +123,10 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.QuadraticMinimax'), ['module-Lean4Games.ZeroSum.Minimax'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.Stackelberg'), ['module-Lean4Games.Core.Stackelberg'])
+  assert.deepEqual(modEdges.get('module-Lean4Games.ZeroSum.Stackelberg'), [
+    'module-Lean4Games.Core.Stackelberg', 'module-Lean4Games.ZeroSum.SaddlePoint',
+  ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.TwoRoute'), ['module-Lean4Games.Dynamics.Congestion'])
   assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPennies.no_pure_saddle'), [
     'Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero',
@@ -151,6 +156,18 @@ test('dependency graph preserves proof paths and provides pillar and module view
   const routes = trace('Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff', id => edges.get(id))
   assert.ok(routes.has('Lean4Games.CongestionGame.isExactPotential_rosenthalPotential'))
   assert.ok(routes.has('Lean4Games.Examples.TwoRoute.potential_eq'))
+  const commitment = trace('Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue', id => edges.get(id))
+  assert.ok(commitment.has('Lean4Games.TwoPlayerGame.isNashEquilibrium_iff'))
+  assert.ok(commitment.has('Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium'))
+  const security = trace('Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue', id => edges.get(id))
+  assert.ok(security.has('Lean4Games.ZeroSumGame.upperValue_le_iff'))
+  assert.ok(security.has('Lean4Games.ZeroSumGame.exists_cost_le_upperValue'))
+  const advantage = trace('Lean4Games.Examples.Stackelberg.strict_advantage', id => edges.get(id))
+  assert.ok(advantage.has('Lean4Games.Examples.Stackelberg.investment_nash_iff'))
+  assert.ok(advantage.has('Lean4Games.Examples.Stackelberg.investment_equilibrium'))
+  const ties = trace('Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic', id => edges.get(id))
+  assert.ok(ties.has('Lean4Games.Examples.Stackelberg.optimistic_equilibrium'))
+  assert.ok(ties.has('Lean4Games.Examples.Stackelberg.pessimistic_equilibrium'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {
