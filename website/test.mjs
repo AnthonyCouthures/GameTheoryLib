@@ -1,0 +1,98 @@
+import './build.mjs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { catalog, root } from './lib/catalog.mjs'
+import { page, source } from './lib/html.mjs'
+
+const data = catalog()
+const dist = root + 'website/dist/'
+const read = file => readFileSync(dist + file, 'utf8')
+const decode = html => html.replace(/<[^>]*>/g, '').replaceAll('&lt;', '<')
+  .replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&')
+
+test('each local page, script, image and fragment resolves', () => {
+  const files = new Set(readdirSync(dist))
+  const pages = new Map([...files].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
+  for (const [file, html] of pages) {
+    assert.match(html, /<h1(?: |>)/, file)
+    for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      if (url.startsWith('https://')) continue
+      const [path, fragment] = url.split('#')
+      const target = path || file
+      assert.ok(files.has(target), file + ' → ' + url)
+      if (fragment) {
+        const dest = pages.get(target)
+        assert.ok(dest.includes(`id="${fragment}"`) || dest.includes(`data-detail="${fragment}"`), file + ' → ' + url)
+      }
+    }
+  }
+})
+
+test('all local declarations have exact excerpts and source links', () => {
+  assert.equal(data.byId.size, data.items.length)
+  for (const f of data.files) {
+    assert.equal(read(f.name + '.lean'), f.source)
+    const lines = [...read(source(f)).matchAll(/class="line" id="L\d+"><a [^>]+>\d+<\/a>(.*)<\/span>/g)]
+    assert.equal(lines.map(m => decode(m[1])).join('\n'), f.source.trimEnd())
+  }
+  for (const d of data.items) {
+    const html = read(page(d))
+    const excerpt = [...html.matchAll(/<code>([\s\S]*?)<\/code>/g)].map(m => decode(m[1]))
+    const lines = d.file.source.split('\n')
+    assert.ok(lines[d.line - 1].includes(d.name) || d.kind === 'Instance', d.id)
+    assert.ok(excerpt.includes(lines.slice(d.line - 1, d.end).join('\n')), d.id)
+    assert.ok(excerpt.includes(d.type), d.id)
+    assert.ok(html.includes(source(d.file, d.line)), d.id)
+  }
+})
+
+test('every theorem is audited and axioms stay in the expected set', () => {
+  const audited = [...data.audit.matchAll(/^#print axioms\s+(\S+)/gm)].map(m => m[1])
+  assert.deepEqual(audited.sort(), data.theorems.map(d => d.id).sort())
+  for (const d of data.items) assert.deepEqual(d.unexpected, [], d.id)
+})
+
+test('the overview keeps the proof paths and separates declarations from module imports', () => {
+  const html = read('dependencies.html')
+  const edges = new Map([...html.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]
+    .map(([, id, uses]) => [id, uses.split(' ').filter(Boolean)]))
+  function trace(id, parents, seen = new Set()) {
+    for (const p of parents(id)) {
+      if (seen.has(p)) continue
+      seen.add(p)
+      trace(p, parents, seen)
+    }
+    return seen
+  }
+  for (const d of data.theorems) {
+    assert.ok(edges.has(d.id))
+    const lean = id => data.byId.get(id).dependencies.map(p => p.id).filter(p => edges.has(p))
+    assert.deepEqual(trace(d.id, id => edges.get(id)), trace(d.id, lean), d.id)
+    assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
+  }
+  assert.deepEqual(edges.get('module-Lean4Games.Examples'), ['module-Lean4Games'])
+  assert.deepEqual(edges.get('module-Lean4Games'), ['module-Lean4Games.Dominance', 'module-Lean4Games.Improvement'])
+  assert.deepEqual(edges.get('Lean4Games.Examples.unique_nash'), [
+    'Lean4Games.Examples.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',
+  ])
+})
+
+test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {
+  const board = data.payoffs
+  assert.deepEqual(board.slice(0, 2), [[[1,0],[0,1]], [[0,1],[1,0]]])
+  const rounds = ([rows, cols]) => [
+    rows.filter(r => !rows.some(s => cols.every(c => board[s][c][0] > board[r][c][0]))),
+    cols.filter(c => !cols.some(d => rows.every(r => board[r][d][1] > board[r][c][1]))),
+  ]
+  const first = rounds([[0,1,2], [0,1]])
+  assert.deepEqual(first, [[2], [0,1]])
+  assert.deepEqual(rounds(first), [[2], [0]])
+  assert.deepEqual(board[2], [[2,1], [2,0]])
+  const cycle = [0,1,3,2,0]
+  for (const [i, start] of cycle.slice(0, -1).entries()) {
+    const mover = 1 - i % 2
+    assert.equal(board.flat()[start][mover], 0)
+    assert.equal(board.flat()[cycle[i + 1]][mover], 1)
+  }
+})

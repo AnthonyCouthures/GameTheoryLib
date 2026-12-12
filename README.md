@@ -5,6 +5,12 @@ dominated pure actions, is it a Nash equilibrium? **Yes**, for finite action
 sets and linearly ordered payoffs. It is the unique pure equilibrium. Players
 can still cycle while making strictly profitable unilateral moves.
 
+## Explore locally
+
+With Node.js 20 or newer, run `node website/build.mjs` from the repository
+root and open `website/dist/index.html`. The [website guide](website/README.md)
+explains how to preview the site, refresh the catalog from Lean and test it.
+
 ## Build and check
 
 Install [Lean via elan](https://lean-lang.org/install/) and Git. Run these

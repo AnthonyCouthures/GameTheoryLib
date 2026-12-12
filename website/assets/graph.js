@@ -1,0 +1,108 @@
+{
+  const area = document.querySelector('.map-area')
+  const focus = document.querySelector('#focus')
+  const details = [...area.querySelectorAll('[data-detail]')]
+  const views = [...area.querySelectorAll('[data-view]')]
+  const links = [...document.querySelectorAll('.map-tools a')]
+  const small = matchMedia('(max-width: 800px)')
+  const edges = []
+  for (const view of views) {
+    const nodes = [...view.querySelectorAll('.node')]
+    const svg = view.querySelector('svg')
+    for (const node of nodes) {
+      const inputs = node.dataset.uses.split(' ').filter(Boolean)
+      const incoming = []
+      for (const id of inputs) {
+        const from = nodes.find(n => n.hash === '#' + id)
+        const edge = document.createElementNS(svg.namespaceURI, 'path')
+        edge.setAttribute('marker-end', 'url(#' + svg.querySelector('marker').id + ')')
+        svg.append(edge)
+        const via = [...view.querySelectorAll('[data-via]')].filter(el => el.dataset.via === id + ':' + node.hash.slice(1))
+        incoming.push({ view, from, node, edge, via })
+      }
+      // Route incoming arrows in the visual order of their last waypoint.
+      const last = line => line.via.at(-1) ?? line.from
+      incoming.sort((a, b) => last(a).compareDocumentPosition(last(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+      incoming.forEach((line, i) => {
+        const port = (i - (inputs.length - 1) / 2) * Math.min(28, 100 / inputs.length)
+        edges.push({ ...line, port })
+      })
+    }
+  }
+
+  function draw() {
+    const center = el => el.offsetLeft + el.offsetWidth / 2
+    for (const { view, from, node, edge, via, port } of edges) {
+      if (view.hidden) continue
+      let x = center(from), y = from.offsetTop + from.offsetHeight
+      let path = `M${x} ${y}`
+      for (const el of [...via, node]) {
+        const tx = center(el) + (el === node ? port : 0)
+        const ty = el.offsetTop - 2
+        const mid = (y + ty) / 2
+        path += ` C${x} ${mid} ${tx} ${mid} ${tx} ${ty}`
+        x = tx
+        y = el.offsetTop + el.offsetHeight
+        if (el !== node) path += ' V' + y
+      }
+      edge.setAttribute('d', path)
+    }
+  }
+
+  function selectNode() {
+    let id = location.hash.slice(1)
+    if (small.matches && (!id || id === 'proofs')) id = 'Lean4Games.Examples.unique_nash'
+    const detail = details.find(s => s.dataset.detail === id) ?? details[0]
+    const key = detail.dataset.detail
+    const node = [...area.querySelectorAll('.diagram .node')].find(n => n.hash === '#' + key)
+    const overview = node?.closest('[data-view]') ?? views.find(v => v.dataset.view === key)
+    const view = !overview || (small.matches && overview.dataset.view === 'proofs') ? views[2] : overview
+    for (const v of views) v.hidden = view !== v
+    for (const s of details) s.hidden = s !== detail
+    for (const a of links) a.classList.toggle('active', a.hash === (view.dataset.view === 'modules' ? '#modules' : '#proofs'))
+    focus.value = key.startsWith('module') ? 'proofs' : key
+    // Edges were emitted in topological order, so one reverse pass traces the proof.
+    const trace = new Set([node])
+    for (const { from, node: to, edge } of [...edges].reverse()) {
+      edge.classList.toggle('traced', trace.has(to))
+      if (trace.has(to)) trace.add(from)
+    }
+    for (const n of area.querySelectorAll('.node')) {
+      n.classList.toggle('selected', n === node)
+      n.classList.toggle('traced', trace.has(n))
+    }
+    for (const { edge, from, node: to } of edges) {
+      edge.classList.toggle('active', from === node || to === node)
+    }
+    if (view.dataset.view === 'local') {
+      // Definitions, types and instances outside the overview get a one-hop map.
+      view.replaceChildren()
+      const groups = [...detail.querySelectorAll('h4')].map(h => {
+        const group = document.createElement('div')
+        group.append(h.cloneNode(true))
+        for (let a = h.nextElementSibling; a && a.tagName !== 'H4'; a = a.nextElementSibling) {
+          group.append(a.cloneNode(true))
+        }
+        return group
+      })
+      const center = document.createElement('strong')
+      center.textContent = detail.querySelector('h2').textContent
+      view.append(groups[0], center, groups[1])
+    }
+    draw()
+    if (node && view !== views[2]) {
+      const pane = area.querySelector('.map')
+      pane.scrollLeft = node.offsetLeft - (pane.clientWidth - node.offsetWidth) / 2
+    }
+  }
+  focus.addEventListener('change', () => { location.hash = focus.value })
+  window.addEventListener('hashchange', () => {
+    selectNode()
+    if (matchMedia('(max-width: 1150px)').matches) {
+      document.querySelector('.map-tools').scrollIntoView({ block: 'nearest' })
+    }
+  })
+  small.addEventListener('change', selectNode)
+  new ResizeObserver(draw).observe(area)
+  selectNode()
+}
