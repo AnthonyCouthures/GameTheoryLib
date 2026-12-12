@@ -4,6 +4,8 @@ public import Lean4Games.Core.StrategicGame
 public import Lean4Games.Core.TwoPlayer
 public import Lean4Games.Dynamics.Dominance
 public import Lean4Games.Dynamics.Improvement
+public import Lean4Games.MathlibExtras.StdSimplex
+public import Lean4Games.ZeroSum.MixedStrategy
 public import Lean4Games.ZeroSum.SaddlePoint
 
 /-!

@@ -4,7 +4,7 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**Next up is [1B, mixed strategies](#1b-mixed-strategies).** The [roadmap](ROADMAP.md)
+**Next up is [1C, minimax theorems](#1c-minimax-theorems).** The [roadmap](ROADMAP.md)
 lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -62,18 +62,30 @@ and LaValle, [*Planning Algorithms*, §9.3.2](https://msl.cs.uiuc.edu/~lavalle/p
 
 ### 1B Mixed strategies
 
-- [ ] **Characterize mixed best responses by their support.** For finite
-  nonempty actions and real costs, define the expected cost of independent
-  draws $M(p,q)=\sum_{u,w}p(u)q(w)c(u,w)$. Prove that point masses recover
-  the pure game and that a mixture is optimal against a fixed opponent
-  exactly when every action in its support is optimal against that opponent.
+- [x] **Characterize mixed best responses by their support.** Against a fixed
+  opponent, a mixture is optimal exactly when every action with positive
+  probability is optimal. The [row player minimizes expected cost](Lean4Games/ZeroSum/MixedStrategy.lean#L70)
+  and the [column player maximizes it](Lean4Games/ZeroSum/MixedStrategy.lean#L81).
 
-**Example.** In 1A's game, either player's uniform distribution forces
-expected cost $1/2$ against every opposing distribution.
+The [mixed extension](Lean4Games/ZeroSum/MixedStrategy.lean#L25-L40) of a real-cost
+game uses independent draws. [Point masses recover the pure cost](Lean4Games/ZeroSum/MixedStrategy.lean#L49).
+For finite action types the [double-sum formula](Lean4Games/ZeroSum/MixedStrategy.lean#L57) gives
+
+$$
+M(p,q)=\sum_u\sum_w p(u)q(w)c(u,w).
+$$
+
+The [support proof](Lean4Games/MathlibExtras/StdSimplex.lean#L33-L68) works for
+arbitrary action types because [`Convexity.StdSimplex`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean)
+gives each mixture finite support. Only the displayed sum needs `Fintype`
+instances. The type of mixtures can be infinite even for two actions.
+
+**Example.** In 1A's matching pennies game, a [uniform row](Lean4Games/Examples/MixedMatchingPennies.lean#L28)
+or a [uniform column](Lean4Games/Examples/MixedMatchingPennies.lean#L36) forces
+expected cost $1/2$ against every opposing distribution. Together they
+form a [mixed saddle](Lean4Games/Examples/MixedMatchingPennies.lean#L44).
 
 **Read.** LaValle, [*Planning Algorithms*, §9.3.3](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=16).
-Use [`Convexity.StdSimplex`](https://github.com/leanprover-community/mathlib4/blob/v4.36.0/Mathlib/Geometry/Convex/ConvexSpace/Defs.lean)
-for weights. The type of mixtures can be infinite even for two actions.
 
 ### 1C Minimax theorems
 

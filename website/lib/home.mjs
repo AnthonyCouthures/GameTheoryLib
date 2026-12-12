@@ -37,7 +37,8 @@ function card(m) {
     <small>${counts.join(' <span>·</span> ') || count(m.items.length, 'declaration')}</small></a>`
 }
 
-function figure() {
+function figure(data) {
+  const mixed = data.byId.get('Lean4Games.Examples.MatchingPennies.uniform_saddle')
   return `<button class="figure" type="button" aria-label="Explore the payoff surface" aria-haspopup="dialog">
   <span class="surface"></span>
   <span class="caption"><i>Fig. 1</i> <span>Row payoff surface</span> ${icon('expand', 14)}</span></button>
@@ -49,7 +50,8 @@ function figure() {
     <div class="sliders"><label>x <input type="range" min="0" max="1" step="0.01" value="0.78"></label>
     <label>y <input type="range" min="0" max="1" step="0.01" value="0.71"></label></div>
     <output></output>
-    <p>The expected payoff is <i>u₁ = pq + (1 − p)(1 − q)</i>. The axes use <i>p = sin²(πx/2)</i> and <i>q = sin²(πy/2)</i> to show more detail near the corners. The mixed choices here illustrate the matrix. The Lean results concern pure actions.</p>
+    <p>The expected payoff is <i>u₁ = pq + (1 − p)(1 − q)</i>. The axes use <i>p = sin²(πx/2)</i> and <i>q = sin²(πy/2)</i> to show more detail near the corners.</p>
+    <p>Set either slider to 0.5 and move the other. The probability of a match stays at ½. The <a href="${modulePage(mixed.file)}">mixed matching pennies proofs</a> use this probability as the row player’s expected cost.</p>
   </dialog>`
 }
 
@@ -66,7 +68,7 @@ export function home(data) {
         <a class="button" href="dependencies.html">${icon('graph')} Dependency graph</a>
       </div>
     </div>
-    ${figure()}
+    ${figure(data)}
   </div></div>
   <div class="wrap">
     <section class="modules">

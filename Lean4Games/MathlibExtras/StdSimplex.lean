@@ -1,0 +1,72 @@
+module
+
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
+
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+/-!
+# Extrema of weighted averages
+
+A convex combination attains the least or greatest possible average exactly
+when each index with positive weight attains the corresponding extremum.
+Only the support of the weights needs to be finite.
+-/
+
+namespace Lean4Games
+
+@[expose] public section
+
+open Convexity
+
+variable {ι R : Type*}
+
+section Semiring
+
+variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+
+private theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
+    (h : ∀ i ∈ p.weights.support, f i ≤ g i) : p.iConvexComb f ≤ p.iConvexComb g := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+  exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (h i hi) (p.weights_nonneg i)
+
+/-- A mixture minimizes the average of `f` iff every index in its support minimizes `f`. -/
+theorem iConvexComb_min_iff (p : StdSimplex R ι) (f : ι → R) :
+    (∀ q : StdSimplex R ι, p.iConvexComb f ≤ q.iConvexComb f) ↔
+      ∀ i ∈ p.weights.support, ∀ j, f i ≤ f j := by
+  constructor
+  · intro h i hi j
+    let m := p.iConvexComb f
+    have hmin (k : ι) : m ≤ f k := by
+      simpa only [iConvexComb_single] using h (.single k)
+    suffices heq : m = f i from heq.ge.trans (hmin j)
+    by_contra hne
+    have hpos : 0 < p.weights i :=
+      (p.weights_nonneg i).lt_of_ne (Finsupp.mem_support_iff.mp hi).symm
+    have hlt : p.iConvexComb (fun _ => m) < p.iConvexComb f := by
+      simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+      exact Finset.sum_lt_sum (fun k _ => mul_le_mul_of_nonneg_left (hmin k) (p.weights_nonneg k))
+        ⟨i, hi, mul_lt_mul_of_pos_left ((hmin i).lt_of_ne hne) hpos⟩
+    rw [iConvexComb_const] at hlt
+    exact lt_irrefl m hlt
+  · intro h q
+    calc
+      p.iConvexComb f ≤ p.iConvexComb (fun _ => q.iConvexComb f) := by
+        refine iConvexComb_mono fun i hi => ?_
+        calc
+          f i = q.iConvexComb (fun _ => f i) := (iConvexComb_const q _).symm
+          _ ≤ q.iConvexComb f := iConvexComb_mono fun j _ => h i hi j
+      _ = q.iConvexComb f := iConvexComb_const p _
+
+end Semiring
+
+/-- A mixture maximizes the average of `f` iff every index in its support maximizes `f`. -/
+theorem iConvexComb_max_iff [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
+    (p : StdSimplex R ι) (f : ι → R) :
+    (∀ q : StdSimplex R ι, q.iConvexComb f ≤ p.iConvexComb f) ↔
+      ∀ i ∈ p.weights.support, ∀ j, f j ≤ f i := by
+  simpa only [iConvexComb_eq_sum, Finsupp.sum, smul_neg, Finset.sum_neg_distrib,
+    neg_le_neg_iff] using iConvexComb_min_iff p (fun i => -f i)
+
+end
+
+end Lean4Games

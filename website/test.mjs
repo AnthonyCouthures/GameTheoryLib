@@ -111,8 +111,12 @@ test('dependency graph preserves proof paths and provides pillar and module view
     assert.deepEqual(trace(d.id, id => edges.get(id)), trace(d.id, lean), d.id)
     assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
   }
+  // The graph omits the shortcut to MatchingPennies through MixedMatchingPennies.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
-    'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.Examples.MatchingPenniesExit',
+    'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
+  ])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
+    'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.MixedStrategy',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
@@ -120,6 +124,10 @@ test('dependency graph preserves proof paths and provides pillar and module view
     'Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero',
     'Lean4Games.Examples.MatchingPennies.upperValue_eq_one',
     'Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff',
+  ])
+  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPennies.uniform_saddle'), [
+    'Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left',
+    'Lean4Games.Examples.MatchingPennies.expectedCost_uniform_right',
   ])
   assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.unique_nash'), [
     'Lean4Games.Examples.MatchingPenniesExit.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',

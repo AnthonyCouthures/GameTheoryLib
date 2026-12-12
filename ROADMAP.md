@@ -12,7 +12,8 @@ Programming*), and Polyanskiy & Wu (*Information Theory*).
 
 The [research plan](PHASES.md) covers 18 subphases with mathematical targets,
 examples and readings. [1A (saddle points and values)](PHASES.md#1a-saddle-points-and-values)
-is complete. [1B (mixed strategies)](PHASES.md#1b-mixed-strategies) is next.
+and [1B (mixed strategies)](PHASES.md#1b-mixed-strategies) are complete.
+[1C (minimax theorems)](PHASES.md#1c-minimax-theorems) is next.
 
 ## Design Principles
 
@@ -71,7 +72,7 @@ tracks the individual results.
 
 | Phase | Main result | Status |
 |---|---|---|
-| [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles by the value gap, then prove mixed minimax via Sion | **Proved** · 1A · **Next** · 1B |
+| [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B · **Next** · 1C |
 | [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | Planned |
 | [3. Dynamic games](PHASES.md#3-dynamic-games) | Verify minimax and feedback Nash policies, then solve finite-horizon safety and reachability problems | Planned |
 | [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
@@ -83,6 +84,12 @@ linearly ordered costs, the [two security values coincide exactly when a pure
 saddle exists](Lean4Games/ZeroSum/SaddlePoint.lean#L116). In
 [`Lean4Games.Examples.MatchingPennies`](Lean4Games/Examples/MatchingPennies.lean),
 the lower value is 0 and the upper value is 1, so no pure saddle exists.
+
+In 1B, [`G.mixedExtension`](Lean4Games/ZeroSum/MixedStrategy.lean#L35-L40)
+uses the expected cost of independent draws. For [both players](Lean4Games/ZeroSum/MixedStrategy.lean#L66-L86),
+a mixture is a best response exactly when all actions in its support are
+best responses. In [mixed matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L27-L46),
+either uniform strategy forces cost $1/2$, so the uniform pair is a saddle.
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and

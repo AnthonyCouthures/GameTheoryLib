@@ -47,3 +47,44 @@ example [LinearOrder C] {c : C} (hu : ∃ u, ∀ w, G.cost u w ≤ c)
   exact ⟨u, w, h, le_antisymm (h₂.ge.trans hh) (hl.trans h₁.le)⟩
 
 end ZeroSum
+
+section Mixed
+
+open Convexity
+
+example {ι R : Type*} [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
+    (p q r : StdSimplex R ι) (f : ι → R)
+    (hmin : ∀ i ∈ p.weights.support, ∀ j, f i ≤ f j)
+    (hmax : ∀ i ∈ q.weights.support, ∀ j, f j ≤ f i) :
+    p.iConvexComb f ≤ r.iConvexComb f ∧ r.iConvexComb f ≤ q.iConvexComb f :=
+  ⟨(iConvexComb_min_iff p f).mpr hmin r, (iConvexComb_max_iff q f).mpr hmax r⟩
+
+variable {U W : Type u} (G : ZeroSumGame U W ℝ) (p : MixedStrategy U) (q : MixedStrategy W)
+
+example (u : U) (w : W) : G.mixedExtension.cost (.single u) (.single w) = G.cost u w := by
+  simp
+
+example [Fintype U] [Fintype W] :
+    G.mixedExtension.cost p q = ∑ u, ∑ w, p.weights u * q.weights w * G.cost u w :=
+  G.expectedCost_eq_sum p q
+
+example (w : W) : G.expectedCost p (.single w) = p.iConvexComb fun u => G.cost u w := by
+  rw [G.expectedCost_eq_iConvexComb_right, iConvexComb_single]
+
+example : G.mixedExtension.IsSaddlePoint p q ↔
+    (∀ u ∈ p.weights.support, ∀ u',
+      G.expectedCost (.single u) q ≤ G.expectedCost (.single u') q) ∧
+    (∀ w ∈ q.weights.support, ∀ w',
+      G.expectedCost p (.single w') ≤ G.expectedCost p (.single w)) := by
+  rw [G.mixedExtension.isSaddlePoint_iff]
+  exact and_congr (G.minimizes_expectedCost_iff p q) (G.maximizes_expectedCost_iff p q)
+
+example (h : G.mixedExtension.IsSaddlePoint p q) {u v : U}
+    (hlt : G.expectedCost (.single v) q < G.expectedCost (.single u) q) :
+    p.weights u = 0 := by
+  have hmin := ((G.mixedExtension.isSaddlePoint_iff p q).mp h).1
+  by_contra hu
+  exact hlt.not_ge ((G.minimizes_expectedCost_iff p q).mp hmin u
+    (Finsupp.mem_support_iff.mpr hu) v)
+
+end Mixed

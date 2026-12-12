@@ -39,6 +39,10 @@ run_cmd do
 #print axioms Lean4Games.ZeroSumGame.lowerValue_le_upperValue
 #print axioms Lean4Games.ZeroSumGame.IsSaddlePoint.values_eq
 #print axioms Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff
+#print axioms Lean4Games.ZeroSumGame.expectedCost_single_single
+#print axioms Lean4Games.ZeroSumGame.expectedCost_eq_sum
+#print axioms Lean4Games.ZeroSumGame.minimizes_expectedCost_iff
+#print axioms Lean4Games.ZeroSumGame.maximizes_expectedCost_iff
 
 -- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
@@ -54,6 +58,9 @@ run_cmd do
 #print axioms Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero
 #print axioms Lean4Games.Examples.MatchingPennies.upperValue_eq_one
 #print axioms Lean4Games.Examples.MatchingPennies.no_pure_saddle
+#print axioms Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left
+#print axioms Lean4Games.Examples.MatchingPennies.expectedCost_uniform_right
+#print axioms Lean4Games.Examples.MatchingPennies.uniform_saddle
 #print axioms Lean4Games.Examples.MatchingPenniesExit.unique_nash
 #print axioms Lean4Games.Examples.MatchingPenniesExit.improvement_cycle
 #print axioms Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement
