@@ -123,10 +123,11 @@ initial mathlib cache and no package overrides. The separate consumer built
 the proof above from the local Git commit. All ten dependency revisions
 matched the manifest in both projects.
 
-The first nine reports matched the original pilot line for line. The four
-remaining checks cover the intermediate results of the example. No report
-included `sorryAx` or any other unexpected axiom. Names below omit the
-`Lean4Games.` prefix.
+The first nine reports matched the pilot line for line. We ran the pilot's
+original audit against its preserved compiled files and the pinned dependencies.
+Its old override directory was unavailable. The four remaining checks cover
+the intermediate results of the example. No report included `sorryAx` or any
+other unexpected axiom. Names below omit the `Lean4Games.` prefix.
 
 | Axioms | Library theorems | Example theorems in `Examples` |
 |---|---|---|
