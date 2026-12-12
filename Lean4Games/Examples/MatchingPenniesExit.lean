@@ -8,7 +8,8 @@ public import Mathlib.Data.Finset.Insert
 
 The row player can leave for a payoff of two, strictly dominating both original
 rows. Once they disappear, the column player prefers Left. Within the original
-2×2 square, four strictly profitable unilateral moves still form a cycle.
+2×2 square, four strictly profitable unilateral moves still form a cycle,
+ruling out any potential that increases along every improvement.
 -/
 
 @[expose] public section
@@ -116,6 +117,20 @@ theorem improvement_cycle :
     ⟨TwoPlayer.col, Column.left, ?_, by decide⟩,
     ⟨TwoPlayer.row, Row.top, ?_, by decide⟩⟩
   all_goals simp [profile, game]
+
+/-- The four improvements would force a strict increase back to the initial
+potential value. This excludes every preordered potential scale. -/
+theorem no_generalizedOrdinalPotential (V : Type*) [Preorder V] :
+    ¬ ∃ Φ : game.Profile → V, game.IsGeneralizedOrdinalPotential Φ := by
+  rintro ⟨Φ, hΦ⟩
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := improvement_cycle
+  exact lt_irrefl _ (((hΦ h₁).trans (hΦ h₂)).trans ((hΦ h₃).trans (hΦ h₄)))
+
+/-- Even with a unique Nash equilibrium, the game has no ordinal potential. -/
+theorem not_isOrdinalPotentialGame (V : Type*) [Preorder V] :
+    ¬ game.IsOrdinalPotentialGame V := by
+  rintro ⟨Φ, hΦ⟩
+  exact no_generalizedOrdinalPotential V ⟨Φ, hΦ.isGeneralizedOrdinalPotential⟩
 
 /-- There is no strictly profitable unilateral deviation from `(Exit, Left)`. -/
 theorem no_exit_left_improvement : ¬ ∃ τ, game.Improves (profile .exit .left) τ :=

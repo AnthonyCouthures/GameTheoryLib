@@ -4,8 +4,8 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**[Phase 1](#1-zero-sum-games) is complete.** Next up is
-[2A, potential and congestion games](#2a-potential-and-congestion-games). The [roadmap](ROADMAP.md)
+**[Phase 1](#1-zero-sum-games) and [2A](#2a-potential-and-congestion-games) are complete.**
+Next up is [2B, Stackelberg games](#2b-stackelberg-games). The [roadmap](ROADMAP.md)
 lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -126,16 +126,36 @@ These three topics can proceed independently. Each builds on the existing
 
 ### 2A Potential and congestion games
 
-- [ ] **Prove convergence of strict improvements in finite potential games.**
-  Define exact and ordinal potentials. With a finite nonempty profile space,
-  show that every maximal strict improvement path ends at a pure Nash
-  equilibrium. Construct Rosenthal's exact potential for unweighted congestion
-  games with resource costs depending on load.
+- [x] **Prove convergence of strict improvements in finite potential games.**
+  On a finite profile space with linearly ordered payoffs, [every maximal
+  improvement path stabilizes at a pure Nash equilibrium](Lean4Games/Dynamics/Potential.lean#L89)
+  if a potential increases on every strict improvement. A [path exists from
+  every start](Lean4Games/Dynamics/Potential.lean#L51), so a nonempty profile
+  space [guarantees an equilibrium](Lean4Games/Dynamics/Potential.lean#L110).
 
-**Example.** Give a two-route network with a congestion potential. For a
-counterexample, use the [cycle in Matching Pennies with an Exit](Lean4Games/Examples/MatchingPenniesExit.lean)
-to show that this game admits no potential strictly increasing along
-[`Improves`](Lean4Games/Dynamics/Improvement.lean).
+[Exact potentials](Lean4Games/Dynamics/Defs.lean#L26-L32) reproduce unilateral
+payoff differences. [Ordinal potentials](Lean4Games/Dynamics/Defs.lean#L38-L44)
+preserve and reflect strict payoff gains. On an ordered additive group,
+[exactness implies ordinality](Lean4Games/Dynamics/Potential.lean#L24).
+Convergence needs only a [generalized ordinal potential](Lean4Games/Dynamics/Defs.lean#L50).
+Each move raises it, so [the number of moves is strictly less than the
+number of profiles](Lean4Games/Dynamics/Potential.lean#L66).
+A [maximal path](Lean4Games/Dynamics/Defs.lean#L55-L57) repeats its last
+profile once no strict improvement is possible.
+
+In an [unweighted congestion game](Lean4Games/Dynamics/Defs.lean#L65), a user
+of resource $r$ pays $c_r(\ell_r)$ at load $\ell_r$. Players maximize negative
+cost, so [Rosenthal's potential](Lean4Games/Dynamics/Congestion.lean#L43) is
+$-\sum_r\sum_{k=1}^{\ell_r}c_r(k)$. It is [exact](Lean4Games/Dynamics/Congestion.lean#L85)
+for finite player and resource types with costs in an additive commutative
+group. The costs need not be monotone in load.
+
+**Examples.** On [two parallel roads](Lean4Games/Examples/TwoRoute.lean#L22-L50),
+splitting the drivers raises the potential from $-3$ to $-2$. Exactly the
+split profiles are equilibria. In Matching Pennies with an Exit, the
+[four-move cycle](Lean4Games/Examples/MatchingPenniesExit.lean#L110)
+[rules out every strictly increasing potential](Lean4Games/Examples/MatchingPenniesExit.lean#L123)
+despite the unique equilibrium.
 
 **Read.** Monderer & Shapley, [*Potential Games*, §2](https://people.csail.mit.edu/jrennie/trg/papers/monderer-potential-96.pdf#page=5),
 Rosenthal, [*A Class of Games Possessing Pure-Strategy Nash Equilibria*](https://ranger.uta.edu/~weems/NOTES6319/PAPERSONE/rosenthal1973.pdf),

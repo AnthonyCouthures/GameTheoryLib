@@ -57,6 +57,14 @@ run_cmd do
 #print axioms Lean4Games.existsUnique_nash_of_bestReplies
 #print axioms Lean4Games.existsUnique_nash_of_dominanceSolvable
 #print axioms Lean4Games.isNash_iff_no_improvement
+#print axioms Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential
+#print axioms Lean4Games.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff
+#print axioms Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card
+#print axioms Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path
+#print axioms Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges
+#print axioms Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
+#print axioms Lean4Games.CongestionGame.isExactPotential_rosenthalPotential
+#print axioms Lean4Games.CongestionGame.exists_isNashEquilibrium
 
 -- Headline examples
 #print axioms Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero
@@ -70,4 +78,7 @@ run_cmd do
 #print axioms Lean4Games.Examples.QuadraticMinimax.zero_saddle_iff
 #print axioms Lean4Games.Examples.MatchingPenniesExit.unique_nash
 #print axioms Lean4Games.Examples.MatchingPenniesExit.improvement_cycle
+#print axioms Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential
 #print axioms Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement
+#print axioms Lean4Games.Examples.TwoRoute.isExactPotential
+#print axioms Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff

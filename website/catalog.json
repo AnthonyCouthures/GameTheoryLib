@@ -1,13 +1,16 @@
 {
-  "digest": "a87da4f0ceba092157613a1c7cb5c8a01205735911ab69eeb10a2be70dfa37c6",
+  "digest": "90ab33afb2ea52081801700bfc33c74edff2f6672aab1d54a7afd5ff50a6a81b",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
       "imports": [
         "Lean4Games.Core.StrategicGame",
         "Lean4Games.Core.TwoPlayer",
+        "Lean4Games.Dynamics.Congestion",
+        "Lean4Games.Dynamics.Defs",
         "Lean4Games.Dynamics.Dominance",
         "Lean4Games.Dynamics.Improvement",
+        "Lean4Games.Dynamics.Potential",
         "Lean4Games.MathlibExtras.StdSimplex",
         "Lean4Games.ZeroSum.Minimax",
         "Lean4Games.ZeroSum.MixedStrategy",
@@ -669,6 +672,462 @@
       "name": "Lean4Games.Core.TwoPlayer"
     },
     {
+      "doc": "# Rosenthal's potential for unweighted congestion games\n\nPlayers maximize the negative of their total cost. The potential therefore\ncounts the negative cost of adding users one at a time to each resource.\nThe exact potential identity needs no order or monotonicity on costs.",
+      "imports": [
+        "Lean4Games.Dynamics.Defs",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Defs",
+        "Mathlib.Algebra.Order.Group.Unbundled.Basic",
+        "Lean4Games.Dynamics.Potential",
+        "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Number of players using resource `r` under the profile `σ`.",
+          "end": 28,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.load",
+          "kind": "Definition",
+          "line": 27,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) → [Fintype N] → [DecidableEq R] → ((i : N) → G.strategy i) → R → ℕ",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.resources",
+            "Lean4Games.CongestionGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The player's total cost at the prevailing loads on their chosen resources.",
+          "end": 32,
+          "external": [
+            [
+              "AddCommMonoid",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.playerCost",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) →\n        [Fintype N] → [DecidableEq R] → [AddCommMonoid C] → ((i : N) → G.strategy i) → N → C",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.cost",
+            "Lean4Games.CongestionGame.load",
+            "Lean4Games.CongestionGame.resources",
+            "Lean4Games.CongestionGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The induced strategic game assigns the negative of each player's cost as payoff.",
+          "end": 37,
+          "external": [
+            [
+              "AddCommMonoid",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.toStrategicGame",
+          "kind": "Definition",
+          "line": 35,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      Lean4Games.CongestionGame N R C →\n        [Fintype N] → [DecidableEq R] → [AddCommMonoid C] → [Neg C] → Lean4Games.StrategicGame N C",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.playerCost",
+            "Lean4Games.CongestionGame.strategy",
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Sum the negative costs of the first through the last user of each resource.\nAn unused resource contributes zero regardless of its cost at load zero.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
+          "end": 44,
+          "external": [
+            [
+              "AddCommMonoid",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Finset.range",
+              "Mathlib.Data.Finset.Range"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.rosenthalPotential",
+          "kind": "Definition",
+          "line": 43,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) →\n        [inst : Fintype N] →\n          [inst_1 : DecidableEq R] →\n            [Fintype R] → [inst_3 : AddCommMonoid C] → [inst_4 : Neg C] → G.toStrategicGame.Profile → C",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.cost",
+            "Lean4Games.CongestionGame.load",
+            "Lean4Games.CongestionGame.toStrategicGame",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Rosenthal's potential reproduces the deviator's payoff change, including\nwhen the old and new actions share resources.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
+          "end": 90,
+          "external": [
+            [
+              "add_sub_add_left_eq_sub",
+              "Mathlib.Algebra.Group.Basic"
+            ],
+            [
+              "AddCommGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "Finset.range",
+              "Mathlib.Data.Finset.Range"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.update_eq_self",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.isExactPotential_rosenthalPotential",
+          "kind": "Theorem",
+          "line": 85,
+          "type": "∀ {N : Type u_1} {R : Type u_2} {C : Type u_3} (G : Lean4Games.CongestionGame N R C) [inst : Fintype N]\n  [inst_1 : DecidableEq R] [inst_2 : DecidableEq N] [inst_3 : AddCommGroup C] [inst_4 : Fintype R],\n  G.toStrategicGame.IsExactPotential G.rosenthalPotential",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.cost",
+            "Lean4Games.CongestionGame.rosenthalPotential",
+            "Lean4Games.CongestionGame.toStrategicGame",
+            "Lean4Games.StrategicGame.IsExactPotential",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every unweighted congestion game with a finite nonempty profile space\nand linearly ordered costs has a pure Nash equilibrium.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
+          "end": 103,
+          "external": [
+            [
+              "AddCommGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "AddRightStrictMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.exists_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 98,
+          "type": "∀ {N : Type u_1} {R : Type u_2} {C : Type u_3} (G : Lean4Games.CongestionGame N R C) [inst : Fintype N]\n  [inst_1 : DecidableEq R] [inst_2 : DecidableEq N] [inst_3 : AddCommGroup C] [Finite R] [inst_5 : LinearOrder C]\n  [AddRightStrictMono C] [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile],\n  ∃ σ, G.toStrategicGame.IsNashEquilibrium σ",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.isExactPotential_rosenthalPotential",
+            "Lean4Games.CongestionGame.rosenthalPotential",
+            "Lean4Games.CongestionGame.toStrategicGame",
+            "Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Dynamics.Congestion"
+    },
+    {
+      "doc": "# Potentials, improvement paths and congestion games\n\nA potential assigns a single value to a profile. Exactness concerns the size of\neach unilateral payoff change. For convergence it suffices to track the direction\nof strict improvements. None of the definitions requires finite action types.",
+      "imports": [
+        "Lean4Games.Dynamics.Improvement",
+        "Mathlib.Algebra.Group.Defs",
+        "Mathlib.Data.Finset.Defs"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "Every unilateral payoff change equals the change in the potential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.2) with unit weights.",
+          "end": 28,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsExactPotential",
+          "kind": "Definition",
+          "line": 26,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [AddGroup U] → (G.Profile → U) → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "An exact potential game admits a potential on its payoff scale.",
+          "end": 32,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsExactPotentialGame",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → Lean4Games.StrategicGame N U → [AddGroup U] → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsExactPotential",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A unilateral deviation raises the player's payoff exactly when it raises\nthe potential. The two quantities may use different scales.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.1).",
+          "end": 40,
+          "external": [],
+          "id": "Lean4Games.StrategicGame.IsOrdinalPotential",
+          "kind": "Definition",
+          "line": 38,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    {V : Type u_3} → [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [LT U] → [LT V] → (G.Profile → V) → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "An ordinal potential game admits an ordinal potential with values in `V`.",
+          "end": 44,
+          "external": [],
+          "id": "Lean4Games.StrategicGame.IsOrdinalPotentialGame",
+          "kind": "Definition",
+          "line": 43,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → Lean4Games.StrategicGame N U → [LT U] → (V : Type u_4) → [LT V] → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A generalized ordinal potential strictly increases along every improvement\nedge. It may also increase on a move that leaves the deviator indifferent.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.3).",
+          "end": 51,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+          "kind": "Definition",
+          "line": 50,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    {V : Type u_3} →\n      [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [Preorder U] → [LT V] → (G.Profile → V) → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A maximal path takes a strict improvement whenever one is available.\nRepresent a finite path by repeating its last profile forever.",
+          "end": 57,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsMaximalImprovementPath",
+          "kind": "Definition",
+          "line": 55,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [Preorder U] → (ℕ → G.Profile) → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "An unweighted congestion game. Each action selects a set of resources,\nand each user of a resource pays the same cost at a given load.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §1.",
+          "end": 71,
+          "external": [],
+          "id": "Lean4Games.CongestionGame",
+          "kind": "Type",
+          "line": 65,
+          "type": "Type u_1 → Type u_2 → Type u_3 → Type (max (max (max u_1 u_2) u_3) (u_4 + 1))",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Available actions for each player.",
+          "end": 67,
+          "external": [],
+          "id": "Lean4Games.CongestionGame.strategy",
+          "kind": "Definition",
+          "line": 67,
+          "type": "{N : Type u_1} → {R : Type u_2} → {C : Type u_3} → Lean4Games.CongestionGame N R C → N → Type u_4",
+          "uses": [
+            "Lean4Games.CongestionGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Resources used by the chosen action, each counted once.",
+          "end": 69,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.resources",
+          "kind": "Definition",
+          "line": 69,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} → {C : Type u_3} → (self : Lean4Games.CongestionGame N R C) → (i : N) → self.strategy i → Finset R",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Cost to one user of a resource as a function of its load.",
+          "end": 71,
+          "external": [],
+          "id": "Lean4Games.CongestionGame.cost",
+          "kind": "Definition",
+          "line": 71,
+          "type": "{N : Type u_1} → {R : Type u_2} → {C : Type u_3} → Lean4Games.CongestionGame N R C → R → ℕ → C",
+          "uses": [
+            "Lean4Games.CongestionGame"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Dynamics.Defs"
+    },
+    {
       "doc": "# Iterated elimination of strictly dominated actions\n\nEach round tests strict dominance against the same set of remaining profiles.\nThe key step is local: a best reply against a surviving profile survives one\nmore round. Neither this step nor uniqueness requires enumeration.",
       "imports": [
         "Lean4Games.Core.StrategicGame",
@@ -1043,12 +1502,346 @@
       "name": "Lean4Games.Dynamics.Improvement"
     },
     {
+      "doc": "# Convergence in potential games\n\nEvery strict improvement raises the potential, so a path cannot revisit a\nprofile. On a finite profile space this bounds the number of moves even\nwhen the players choose improvements in an arbitrary order.",
+      "imports": [
+        "Lean4Games.Dynamics.Defs",
+        "Mathlib.Algebra.Order.Group.Unbundled.Basic",
+        "Mathlib.SetTheory.Cardinal.Finite",
+        "Mathlib.Order.Fin.Basic"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "Equal payoff and potential differences have the same strict sign.",
+          "end": 27,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "AddRightStrictMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "sub_pos",
+              "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 24,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : AddGroup U]\n  [inst_2 : LT U] [AddRightStrictMono U] {Φ : G.Profile → U}, G.IsExactPotential Φ → G.IsOrdinalPotential Φ",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsExactPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "An exact potential also witnesses that the game is ordinal on its payoff scale.",
+          "end": 33,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "AddRightStrictMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsExactPotentialGame.isOrdinalPotentialGame",
+          "kind": "Theorem",
+          "line": 30,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : AddGroup U]\n  [inst_2 : LT U] [AddRightStrictMono U], G.IsExactPotentialGame → G.IsOrdinalPotentialGame U",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsExactPotential",
+            "Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential",
+            "Lean4Games.StrategicGame.IsExactPotentialGame",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotentialGame",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "An ordinal potential increases on all strict improvement edges.",
+          "end": 39,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential",
+          "kind": "Theorem",
+          "line": 36,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder U] [inst_2 : LT V] {Φ : G.Profile → V}, G.IsOrdinalPotential Φ → G.IsGeneralizedOrdinalPotential Φ",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Pure Nash equilibria are precisely the unilateral maxima of an ordinal potential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.1.",
+          "end": 47,
+          "external": [
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 44,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : LinearOrder U] [inst_2 : LinearOrder V] {Φ : G.Profile → V},\n  G.IsOrdinalPotential Φ →\n    ∀ (σ : G.Profile),\n      G.IsNashEquilibrium σ ↔ ∀ (i : N) (a : G.strategy i), Φ (Lean4Games.StrategicGame.deviate σ i a) ≤ Φ σ",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Starting from any profile, one can always continue improving until no\nmove is available. The path may be infinite in a general game.",
+          "end": 59,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.exists_maximalImprovementPath",
+          "kind": "Theorem",
+          "line": 51,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : Preorder U] (G : Lean4Games.StrategicGame N U)\n  (σ : G.Profile), ∃ p, p 0 = σ ∧ G.IsMaximalImprovementPath p",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsMaximalImprovementPath",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A path of `n` strict improvements visits `n + 1` distinct profiles.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemmas 2.3 and 2.5.",
+          "end": 72,
+          "external": [
+            [
+              "Fin.strictMono_iff_lt_succ",
+              "Mathlib.Order.Fin.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Function.Injective.of_comp",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Nat.card",
+              "Mathlib.SetTheory.Cardinal.Finite"
+            ],
+            [
+              "Nat.card_fin",
+              "Mathlib.SetTheory.Cardinal.Finite"
+            ],
+            [
+              "Nat.card_le_card_of_injective",
+              "Mathlib.SetTheory.Cardinal.Finite"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "StrictMono",
+              "Mathlib.Order.Monotone.Defs"
+            ],
+            [
+              "StrictMono.injective",
+              "Mathlib.Order.Monotone.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card",
+          "kind": "Theorem",
+          "line": 66,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : Preorder U],\n  G.IsGeneralizedOrdinalPotential Φ →\n    ∀ {n : ℕ} (p : Fin (n + 1) → G.Profile),\n      (∀ (i : Fin n), G.Improves (p i.castSucc) (p i.succ)) → n < Nat.card G.Profile",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "There is no infinite path consisting entirely of strict improvements.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5.",
+          "end": 81,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "lt_irrefl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Nat.card",
+              "Mathlib.SetTheory.Cardinal.Finite"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path",
+          "kind": "Theorem",
+          "line": 77,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : Preorder U],\n  G.IsGeneralizedOrdinalPotential Φ → ¬∃ p, ∀ (n : ℕ), G.Improves (p n) (p (n + 1))",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card",
+            "Lean4Games.StrategicGame.Profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every maximal improvement path reaches a pure Nash equilibrium in fewer\nmoves than there are profiles and remains there.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemmas 2.3 and 2.5.",
+          "end": 104,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "lt_irrefl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Nat.card",
+              "Mathlib.SetTheory.Cardinal.Finite"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges",
+          "kind": "Theorem",
+          "line": 89,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : LinearOrder U],\n  G.IsGeneralizedOrdinalPotential Φ →\n    ∀ {p : ℕ → G.Profile},\n      G.IsMaximalImprovementPath p → ∃ n < Nat.card G.Profile, G.IsNashEquilibrium (p n) ∧ ∀ m ≥ n, p m = p n",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card",
+            "Lean4Games.StrategicGame.IsMaximalImprovementPath",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.isNash_iff_no_improvement"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A nonempty finite profile space and a generalized ordinal potential\nguarantee a pure Nash equilibrium.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Corollary 2.2 and Lemma 2.5.",
+          "end": 115,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "Nat.card",
+              "Mathlib.SetTheory.Cardinal.Finite"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 110,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : LinearOrder U] [Nonempty G.Profile],\n  G.IsGeneralizedOrdinalPotential Φ → ∃ σ, G.IsNashEquilibrium σ",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges",
+            "Lean4Games.StrategicGame.IsMaximalImprovementPath",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.exists_maximalImprovementPath"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Dynamics.Potential"
+    },
+    {
       "doc": "# Worked examples, benchmarks and counterexamples",
       "imports": [
         "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.Examples.MatchingPenniesExit",
         "Lean4Games.Examples.MixedMatchingPennies",
-        "Lean4Games.Examples.QuadraticMinimax"
+        "Lean4Games.Examples.QuadraticMinimax",
+        "Lean4Games.Examples.TwoRoute"
       ],
       "items": [],
       "name": "Lean4Games.Examples"
@@ -1197,7 +1990,7 @@
       "name": "Lean4Games.Examples.MatchingPennies"
     },
     {
-      "doc": "# Matching pennies with an exit\n\nThe row player can leave for a payoff of two, strictly dominating both original\nrows. Once they disappear, the column player prefers Left. Within the original\n2×2 square, four strictly profitable unilateral moves still form a cycle.",
+      "doc": "# Matching pennies with an exit\n\nThe row player can leave for a payoff of two, strictly dominating both original\nrows. Once they disappear, the column player prefers Left. Within the original\n2×2 square, four strictly profitable unilateral moves still form a cycle,\nruling out any potential that increases along every improvement.",
       "imports": [
         "Lean4Games",
         "Mathlib.Data.Finset.Insert"
@@ -1206,22 +1999,22 @@
         {
           "axioms": [],
           "doc": "Actions available to the row player.",
-          "end": 23,
+          "end": 24,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.Row",
           "kind": "Type",
-          "line": 21,
+          "line": 22,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "",
-          "end": 23,
+          "end": 24,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqRow",
           "kind": "Instance",
-          "line": 23,
+          "line": 24,
           "type": "DecidableEq Lean4Games.Examples.MatchingPenniesExit.Row",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Row"
@@ -1230,22 +2023,22 @@
         {
           "axioms": [],
           "doc": "Actions available to the column player.",
-          "end": 28,
+          "end": 29,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.Column",
           "kind": "Type",
-          "line": 26,
+          "line": 27,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "",
-          "end": 28,
+          "end": 29,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqColumn",
           "kind": "Instance",
-          "line": 28,
+          "line": 29,
           "type": "DecidableEq Lean4Games.Examples.MatchingPenniesExit.Column",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column"
@@ -1258,7 +2051,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 32,
+          "end": 33,
           "external": [
             [
               "Finset",
@@ -1271,7 +2064,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeRow",
           "kind": "Instance",
-          "line": 30,
+          "line": 31,
           "type": "Fintype Lean4Games.Examples.MatchingPenniesExit.Row",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Row",
@@ -1285,7 +2078,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 36,
+          "end": 37,
           "external": [
             [
               "Finset",
@@ -1298,7 +2091,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeColumn",
           "kind": "Instance",
-          "line": 34,
+          "line": 35,
           "type": "Fintype Lean4Games.Examples.MatchingPenniesExit.Column",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1308,11 +2101,11 @@
         {
           "axioms": [],
           "doc": "Payoff matrix listing the row player's payoff first and the column player's second.",
-          "end": 45,
+          "end": 46,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.payoffs",
           "kind": "Definition",
-          "line": 39,
+          "line": 40,
           "type": "Lean4Games.Examples.MatchingPenniesExit.Row → Lean4Games.Examples.MatchingPenniesExit.Column → ℕ × ℕ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1322,11 +2115,11 @@
         {
           "axioms": [],
           "doc": "The six-outcome game packaged as a two-player game.",
-          "end": 50,
+          "end": 51,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
           "kind": "Definition",
-          "line": 48,
+          "line": 49,
           "type": "Lean4Games.TwoPlayerGame Lean4Games.Examples.MatchingPenniesExit.Row Lean4Games.Examples.MatchingPenniesExit.Column ℕ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1338,11 +2131,11 @@
         {
           "axioms": [],
           "doc": "Matching pennies with an exit viewed as a general `StrategicGame`.",
-          "end": 54,
+          "end": 55,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.game",
           "kind": "Definition",
-          "line": 53,
+          "line": 54,
           "type": "Lean4Games.StrategicGame Lean4Games.TwoPlayer ℕ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1360,7 +2153,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 59,
+          "end": 60,
           "external": [
             [
               "Fintype",
@@ -1369,7 +2162,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeStrategyTwoPlayerNatGame",
           "kind": "Instance",
-          "line": 56,
+          "line": 57,
           "type": "(i : Lean4Games.TwoPlayer) → Fintype (Lean4Games.Examples.MatchingPenniesExit.game.strategy i)",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1384,11 +2177,11 @@
         {
           "axioms": [],
           "doc": "Strategy profile determined by a row choice and a column choice.",
-          "end": 63,
+          "end": 64,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.profile",
           "kind": "Definition",
-          "line": 62,
+          "line": 63,
           "type": "Lean4Games.Examples.MatchingPenniesExit.Row →\n  Lean4Games.Examples.MatchingPenniesExit.Column → Lean4Games.Examples.MatchingPenniesExit.game.Profile",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1406,11 +2199,11 @@
             "propext"
           ],
           "doc": "`(Exit, Left)` is a pure Nash equilibrium of the game.",
-          "end": 71,
+          "end": 72,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
           "kind": "Theorem",
-          "line": 66,
+          "line": 67,
           "type": "Lean4Games.Examples.MatchingPenniesExit.game.IsNashEquilibrium\n  (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.exit\n    Lean4Games.Examples.MatchingPenniesExit.Column.left)",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1431,11 +2224,11 @@
         {
           "axioms": [],
           "doc": "Only `Exit` survives the first round of strict dominance elimination for Row.",
-          "end": 80,
+          "end": 81,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.row_after_one",
           "kind": "Theorem",
-          "line": 74,
+          "line": 75,
           "type": "∀ {r : Lean4Games.Examples.MatchingPenniesExit.Row},\n  Lean4Games.Examples.MatchingPenniesExit.game.Survives 1 Lean4Games.TwoPlayer.row r →\n    r = Lean4Games.Examples.MatchingPenniesExit.Row.exit",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1460,11 +2253,11 @@
             "propext"
           ],
           "doc": "Only `Left` survives the second round of strict dominance elimination for Column.",
-          "end": 92,
+          "end": 93,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.column_after_two",
           "kind": "Theorem",
-          "line": 83,
+          "line": 84,
           "type": "∀ {c : Lean4Games.Examples.MatchingPenniesExit.Column},\n  Lean4Games.Examples.MatchingPenniesExit.game.Survives 2 Lean4Games.TwoPlayer.col c →\n    c = Lean4Games.Examples.MatchingPenniesExit.Column.left",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1492,11 +2285,11 @@
             "propext"
           ],
           "doc": "Matching pennies with an exit is dominance-solvable, with unique survivor `(Exit, Left)`.",
-          "end": 101,
+          "end": 102,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.solvable",
           "kind": "Theorem",
-          "line": 95,
+          "line": 96,
           "type": "Lean4Games.Examples.MatchingPenniesExit.game.IsDominanceSolvable",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.column_after_two",
@@ -1520,7 +2313,7 @@
             "propext"
           ],
           "doc": "Matching pennies with an exit admits a unique pure Nash equilibrium.",
-          "end": 105,
+          "end": 106,
           "external": [
             [
               "ExistsUnique",
@@ -1533,7 +2326,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.unique_nash",
           "kind": "Theorem",
-          "line": 104,
+          "line": 105,
           "type": "∃! σ, Lean4Games.Examples.MatchingPenniesExit.game.IsNashEquilibrium σ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.game",
@@ -1553,11 +2346,11 @@
             "propext"
           ],
           "doc": "Four alternating unilateral deviations form a cycle of strict improvements\neven though the game is dominance-solvable with a unique pure Nash equilibrium.",
-          "end": 118,
+          "end": 119,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.improvement_cycle",
           "kind": "Theorem",
-          "line": 109,
+          "line": 110,
           "type": "Lean4Games.Examples.MatchingPenniesExit.game.Improves\n    (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n      Lean4Games.Examples.MatchingPenniesExit.Column.left)\n    (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n      Lean4Games.Examples.MatchingPenniesExit.Column.right) ∧\n  Lean4Games.Examples.MatchingPenniesExit.game.Improves\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n        Lean4Games.Examples.MatchingPenniesExit.Column.right)\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n        Lean4Games.Examples.MatchingPenniesExit.Column.right) ∧\n    Lean4Games.Examples.MatchingPenniesExit.game.Improves\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.right)\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.left) ∧\n      Lean4Games.Examples.MatchingPenniesExit.game.Improves\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.left)\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n          Lean4Games.Examples.MatchingPenniesExit.Column.left)",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -1583,12 +2376,77 @@
             "Quot.sound",
             "propext"
           ],
+          "doc": "The four improvements would force a strict increase back to the initial\npotential value. This excludes every preordered potential scale.",
+          "end": 127,
+          "external": [
+            [
+              "lt_irrefl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LT.lt.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential",
+          "kind": "Theorem",
+          "line": 123,
+          "type": "∀ (V : Type u_1) [inst : Preorder V], ¬∃ Φ, Lean4Games.Examples.MatchingPenniesExit.game.IsGeneralizedOrdinalPotential Φ",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.improvement_cycle",
+            "Lean4Games.Examples.MatchingPenniesExit.profile",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Even with a unique Nash equilibrium, the game has no ordinal potential.",
+          "end": 133,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.not_isOrdinalPotentialGame",
+          "kind": "Theorem",
+          "line": 130,
+          "type": "∀ (V : Type u_1) [inst : Preorder V], ¬Lean4Games.Examples.MatchingPenniesExit.game.IsOrdinalPotentialGame V",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential",
+            "Lean4Games.StrategicGame.IsOrdinalPotentialGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
           "doc": "There is no strictly profitable unilateral deviation from `(Exit, Left)`.",
-          "end": 122,
+          "end": 137,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement",
           "kind": "Theorem",
-          "line": 121,
+          "line": 136,
           "type": "¬∃ τ,\n    Lean4Games.Examples.MatchingPenniesExit.game.Improves\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.exit\n        Lean4Games.Examples.MatchingPenniesExit.Column.left)\n      τ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
@@ -2479,6 +3337,206 @@
         }
       ],
       "name": "Lean4Games.Examples.QuadraticMinimax"
+    },
+    {
+      "doc": "# Two drivers on parallel roads\n\nBoth drivers travel between the same endpoints. Each chooses one of two\nroads and pays one unit per driver on that road. We use `Bool` to index the\ndrivers and also to name the two roads.",
+      "imports": [
+        "Lean4Games.Dynamics.Congestion",
+        "Mathlib.Algebra.Order.Group.Int",
+        "Lean4Games.Dynamics.Potential",
+        "Mathlib.Data.Fintype.BigOperators"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Each route consists of one road whose cost equals its load.",
+          "end": 25,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.TwoRoute.network",
+          "kind": "Definition",
+          "line": 22,
+          "type": "Lean4Games.CongestionGame Bool Bool ℤ",
+          "uses": [
+            "Lean4Games.CongestionGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Each driver maximizes the negative of their travel cost.",
+          "end": 28,
+          "external": [],
+          "id": "Lean4Games.Examples.TwoRoute.game",
+          "kind": "Definition",
+          "line": 28,
+          "type": "Lean4Games.StrategicGame Bool ℤ",
+          "uses": [
+            "Lean4Games.CongestionGame.toStrategicGame",
+            "Lean4Games.Examples.TwoRoute.network",
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The network inherits Rosenthal's exact potential.",
+          "end": 32,
+          "external": [],
+          "id": "Lean4Games.Examples.TwoRoute.isExactPotential",
+          "kind": "Theorem",
+          "line": 31,
+          "type": "Lean4Games.Examples.TwoRoute.game.IsExactPotential Lean4Games.Examples.TwoRoute.network.rosenthalPotential",
+          "uses": [
+            "Lean4Games.CongestionGame.isExactPotential_rosenthalPotential",
+            "Lean4Games.CongestionGame.rosenthalPotential",
+            "Lean4Games.Examples.TwoRoute.game",
+            "Lean4Games.Examples.TwoRoute.network",
+            "Lean4Games.StrategicGame.IsExactPotential"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Sharing a road gives potential `-(1 + 2)`. Splitting gives `-(1 + 1)`.",
+          "end": 39,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.range",
+              "Mathlib.Data.Finset.Range"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.sum_congr",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.sum_bool",
+              "Mathlib.Data.Fintype.BigOperators"
+            ]
+          ],
+          "id": "Lean4Games.Examples.TwoRoute.potential_eq",
+          "kind": "Theorem",
+          "line": 35,
+          "type": "∀ (σ : Bool → Bool), Lean4Games.Examples.TwoRoute.network.rosenthalPotential σ = if σ false = σ true then -3 else -2",
+          "uses": [
+            "Lean4Games.CongestionGame.cost",
+            "Lean4Games.CongestionGame.load",
+            "Lean4Games.CongestionGame.resources",
+            "Lean4Games.CongestionGame.rosenthalPotential",
+            "Lean4Games.Examples.TwoRoute.network"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "From a shared road, the second driver can strictly improve by switching.",
+          "end": 46,
+          "external": [],
+          "id": "Lean4Games.Examples.TwoRoute.switch_improves",
+          "kind": "Theorem",
+          "line": 42,
+          "type": "Lean4Games.Examples.TwoRoute.game.Improves (fun x => false) fun i => i",
+          "uses": [
+            "Lean4Games.Examples.TwoRoute.game",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The two profiles that split the drivers across the roads are exactly the\npure Nash equilibria.",
+          "end": 61,
+          "external": [
+            [
+              "addRightReflectLE_of_addLeftReflectLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "contravariant_lt_of_covariant_le",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "instIsRightCancelAddOfAddRightReflectLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Basic"
+            ],
+            [
+              "Int.instAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Basic"
+            ],
+            [
+              "Int.instIsOrderedAddMonoid",
+              "Mathlib.Algebra.Order.Group.Int"
+            ],
+            [
+              "IsLeftCancelAdd.addLeftReflectLE_of_addLeftReflectLT",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "IsRightCancelAdd.addRightStrictMono_of_addRightMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 50,
+          "type": "∀ (σ : Bool → Bool), Lean4Games.Examples.TwoRoute.game.IsNashEquilibrium σ ↔ σ false ≠ σ true",
+          "uses": [
+            "Lean4Games.CongestionGame.rosenthalPotential",
+            "Lean4Games.Examples.TwoRoute.game",
+            "Lean4Games.Examples.TwoRoute.isExactPotential",
+            "Lean4Games.Examples.TwoRoute.network",
+            "Lean4Games.Examples.TwoRoute.potential_eq",
+            "Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.TwoRoute"
     },
     {
       "doc": "# Weighted averages and simplex geometry\n\nA convex combination attains the least or greatest possible average exactly\nwhen each index with positive weight attains the corresponding extremum.\nOnly the support of the weights needs to be finite. For finite index types\nwe also describe the simplex as a convex set of weight vectors.",

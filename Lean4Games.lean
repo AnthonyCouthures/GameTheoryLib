@@ -2,8 +2,11 @@ module
 
 public import Lean4Games.Core.StrategicGame
 public import Lean4Games.Core.TwoPlayer
+public import Lean4Games.Dynamics.Congestion
+public import Lean4Games.Dynamics.Defs
 public import Lean4Games.Dynamics.Dominance
 public import Lean4Games.Dynamics.Improvement
+public import Lean4Games.Dynamics.Potential
 public import Lean4Games.MathlibExtras.StdSimplex
 public import Lean4Games.ZeroSum.Minimax
 public import Lean4Games.ZeroSum.MixedStrategy

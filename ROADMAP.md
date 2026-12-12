@@ -15,7 +15,8 @@ examples and readings. All three zero-sum subphases are complete,
 from [saddle points and values](PHASES.md#1a-saddle-points-and-values)
 through [mixed strategies](PHASES.md#1b-mixed-strategies) and
 [minimax theorems](PHASES.md#1c-minimax-theorems).
-[2A (potential and congestion games)](PHASES.md#2a-potential-and-congestion-games) is next.
+[2A (potential and congestion games)](PHASES.md#2a-potential-and-congestion-games)
+is also complete. Next is [2B (Stackelberg games)](PHASES.md#2b-stackelberg-games).
 
 ## Design Principles
 
@@ -47,7 +48,7 @@ Lean4Games/
   ZeroSum/        Saddle points (wrapping Mathlib), mixed extensions, minimax (Sion / von Neumann)
   Information/    Observations, limited feedback, decentralized teams and decision channels
   Dynamic/        Discrete-time dynamic games, feedback policies, Bellman–Isaacs DP, stochastic & LQ games
-  Dynamics/       Dominance, improvement graphs, potential games, approachability & no-regret learning
+  Dynamics/       Dominance, improvement paths, potential and congestion games, approachability & no-regret learning
   MathlibExtras/  General math lemmas staged for potential upstreaming to Mathlib
   Examples/       Canonical games, control/info benchmarks and counterexamples
 ```
@@ -75,7 +76,7 @@ tracks the individual results.
 | Phase | Main result | Status |
 |---|---|---|
 | [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Next** · 2A · **Planned** · 2B, 2C |
+| [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Proved** · 2A · **Next** · 2B · **Planned** · 2C |
 | [3. Dynamic games](PHASES.md#3-dynamic-games) | Verify minimax and feedback Nash policies, then solve finite-horizon safety and reachability problems | Planned |
 | [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
 | [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
@@ -102,6 +103,17 @@ theorem gives a mixed saddle](Lean4Games/ZeroSum/Minimax.lean#L107) and
 has mixed value $1/2$. In the [quadratic game](Lean4Games/Examples/QuadraticMinimax.lean#L36-L78)
 on $[-1,1]^2$ with $\gamma\ge0$, a saddle exists exactly when $\gamma\ge1$,
 including the boundary where the maximizing player's cost is affine in $w$.
+
+In 2A, [every maximal strict improvement path](Lean4Games/Dynamics/Potential.lean#L89)
+in a finite potential game with linearly ordered payoffs reaches a pure Nash
+equilibrium in fewer moves than there are profiles. The proof only needs
+[strict increase along improvement edges](Lean4Games/Dynamics/Defs.lean#L50).
+[Rosenthal's exact potential](Lean4Games/Dynamics/Congestion.lean#L85) gives
+[pure equilibrium existence](Lean4Games/Dynamics/Congestion.lean#L98) for
+unweighted congestion games with finite nonempty profile spaces. On
+[two parallel roads](Lean4Games/Examples/TwoRoute.lean#L50) the equilibria
+split the drivers. In [matching pennies with an exit](Lean4Games/Examples/MatchingPenniesExit.lean#L105-L133),
+a unique equilibrium coexists with a cycle that rules out every such potential.
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and

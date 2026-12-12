@@ -114,7 +114,7 @@ test('dependency graph preserves proof paths and provides pillar and module view
   // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
-    'module-Lean4Games.Examples.QuadraticMinimax',
+    'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.TwoRoute',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
     'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
@@ -122,6 +122,7 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.QuadraticMinimax'), ['module-Lean4Games.ZeroSum.Minimax'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.TwoRoute'), ['module-Lean4Games.Dynamics.Congestion'])
   assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPennies.no_pure_saddle'), [
     'Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero',
     'Lean4Games.Examples.MatchingPennies.upperValue_eq_one',
@@ -141,6 +142,15 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.unique_nash'), [
     'Lean4Games.Examples.MatchingPenniesExit.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',
   ])
+  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential'), [
+    'Lean4Games.Examples.MatchingPenniesExit.improvement_cycle',
+  ])
+  const convergence = edges.get('Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges')
+  assert.ok(convergence.includes('Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card'))
+  assert.ok(convergence.includes('Lean4Games.isNash_iff_no_improvement'))
+  const routes = trace('Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff', id => edges.get(id))
+  assert.ok(routes.has('Lean4Games.CongestionGame.isExactPotential_rosenthalPotential'))
+  assert.ok(routes.has('Lean4Games.Examples.TwoRoute.potential_eq'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {

@@ -32,6 +32,32 @@ example :
 
 open Lean4Games.Examples Set
 
+example : TwoRoute.network.rosenthalPotential (fun i => i) -
+    TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by
+  rw [TwoRoute.potential_eq, TwoRoute.potential_eq]
+  decide
+
+example : TwoRoute.network.rosenthalPotential (fun _ => false) <
+    TwoRoute.network.rosenthalPotential (fun i => i) :=
+  TwoRoute.isExactPotential.isOrdinalPotential.isGeneralizedOrdinalPotential
+    TwoRoute.switch_improves
+
+example : TwoRoute.game.IsNashEquilibrium (fun i => !i) :=
+  (TwoRoute.isNashEquilibrium_iff _).mpr (by decide)
+
+example : ¬ TwoRoute.game.IsNashEquilibrium (fun _ => true) := by
+  rw [TwoRoute.isNashEquilibrium_iff]
+  decide
+
+-- Unique equilibrium does not imply the existence of an improvement potential.
+example : (∃! σ, MatchingPenniesExit.game.IsNashEquilibrium σ) ∧
+    ¬ MatchingPenniesExit.game.IsOrdinalPotentialGame ℝ :=
+  ⟨MatchingPenniesExit.unique_nash, MatchingPenniesExit.not_isOrdinalPotentialGame ℝ⟩
+
+example (Φ : MatchingPenniesExit.game.Profile → ℤ) :
+    ¬ MatchingPenniesExit.game.IsGeneralizedOrdinalPotential Φ :=
+  fun h => MatchingPenniesExit.no_generalizedOrdinalPotential ℤ ⟨Φ, h⟩
+
 example : IsSaddlePointOn (Icc (-1) 1) (Icc (-1) 1) (QuadraticMinimax.game 1).cost 0 0 :=
   (QuadraticMinimax.zero_saddle_iff zero_le_one).mpr le_rfl
 
