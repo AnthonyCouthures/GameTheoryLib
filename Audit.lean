@@ -1,10 +1,15 @@
 import Lean
 import Lean4Games.Examples
 
-/-! # Axiom dependencies of the library and examples
+/-! # Axiom audit for Lean4Games
 
-Check every project module and all its declarations, including private helpers.
-Keep individual reports below so changes to a theorem's assumptions are easy to review.
+The automated check below walks every `.lean` file in `Lean4Games/` and verifies
+that **all** declarations (public and private) depend only on Lean's standard
+axioms (`propext`, `Classical.choice`, and `Quot.sound`), with no `sorryAx` or
+custom axioms.
+
+Individual `#print axioms` commands below record headline theorems so axiom
+changes in key results remain visible during pull-request review.
 -/
 
 open Lean in
@@ -15,7 +20,7 @@ run_cmd do
     if path.extension == some "lean" then
       let mod ← moduleNameOfFileName path none
       unless env.header.moduleNames.contains mod do
-        throwError "Missing module {mod}. Add an import to Audit.lean."
+        throwError "Missing module {mod}. Add an import to Lean4Games.lean, Lean4Games/Examples.lean, or Audit.lean."
   for mod in env.header.moduleNames, data in env.header.moduleData do
     unless (`Lean4Games).isPrefixOf mod do continue
     for name in data.constNames do
@@ -23,19 +28,23 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "{name} depends on unexpected axiom {ax}"
 
+-- Core
+#print axioms Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse
+#print axioms Lean4Games.StrategicGame.IsStrictNashEquilibrium.isNashEquilibrium
+#print axioms Lean4Games.TwoPlayerGame.isNashEquilibrium_iff
+#print axioms Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium
+
+-- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
-#print axioms Lean4Games.IsNashEquilibrium.survives
+#print axioms Lean4Games.StrategicGame.IsNashEquilibrium.survives
 #print axioms Lean4Games.nash_eq_of_dominanceSolvable
 #print axioms Lean4Games.deviate_bestReply_survives
 #print axioms Lean4Games.existsUnique_nash_of_bestReplies
 #print axioms Lean4Games.existsUnique_nash_of_dominanceSolvable
 #print axioms Lean4Games.isNash_iff_no_improvement
-#print axioms Lean4Games.Examples.unique_nash
-#print axioms Lean4Games.Examples.improvement_cycle
-#print axioms Lean4Games.Examples.no_exit_left_improvement
 
-#print axioms Lean4Games.Examples.exit_left_nash
-#print axioms Lean4Games.Examples.row_after_one
-#print axioms Lean4Games.Examples.column_after_two
-#print axioms Lean4Games.Examples.solvable
+-- Headline examples
+#print axioms Lean4Games.Examples.MatchingPenniesExit.unique_nash
+#print axioms Lean4Games.Examples.MatchingPenniesExit.improvement_cycle
+#print axioms Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement

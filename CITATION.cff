@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Lean4Games: Formal Game Theory for Control, Dynamics and Information in Lean 4"
+message: "If you use Lean4Games in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Mohamad
+    given-names: Hassan
+    email: hassan.mohamad@univ-lorraine.fr
+repository-code: "https://github.com/hassanmunif/Lean4Games"
+license: Apache-2.0
+keywords:
+  - lean4
+  - mathlib
+  - game-theory
+  - control-theory
+  - information-theory
+  - dynamic-games
+  - formal-verification

@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { readFileSync, readdirSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { checkCatalog, root } from './website/lib/catalog.mjs'
 
@@ -11,10 +12,38 @@ function run(program, ...args) {
   if (status !== 0) process.exit(status ?? 1)
 }
 
+function walkLean(dir) {
+  return readdirSync(root + dir, { withFileTypes: true }).flatMap(entry => {
+    const file = dir + '/' + entry.name
+    if (entry.isDirectory()) return walkLean(file)
+    return entry.name.endsWith('.lean') ? [file] : []
+  })
+}
+
+/** Collect every direct `Mathlib.*` import across the package, tests, audit and inspector. */
+function collectMathlibImports() {
+  const files = [
+    'Lean4Games.lean',
+    ...walkLean('Lean4Games'),
+    'Audit.lean',
+    ...walkLean('tests'),
+    'website/Inspect.lean',
+  ]
+  const mods = new Set()
+  for (const file of files) {
+    const text = readFileSync(root + file, 'utf8')
+    for (const [, mod] of text.matchAll(/^\s*(?:public\s+)?import\s+(Mathlib(?:\.[A-Za-z0-9_']+)+)/gm)) {
+      mods.add(mod)
+    }
+  }
+  return [...mods].sort()
+}
+
 if (values.cache) {
-  run('lake', 'exe', 'cache', 'get', 'Mathlib.Logic.Function.Basic',
-    'Mathlib.Order.Defs.LinearOrder', 'Mathlib.Data.Finset.Max',
-    'Mathlib.Data.Fintype.Basic', 'Mathlib.Data.Finset.Insert')
+  const mathlibImports = collectMathlibImports()
+  if (mathlibImports.length) {
+    run('lake', 'exe', 'cache', 'get', ...mathlibImports)
+  }
 }
 
 run('lake', 'build')

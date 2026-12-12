@@ -1,90 +1,82 @@
 # Contributing to Lean4Games
 
-Keep a pull request small enough to review in one sitting. A short proof,
-an example that tests an assumption or a clearer explanation is a good start.
-Discuss a new definition or a dependency change before building on it.
+Keep pull requests focused and reviewable in one sitting: a clean theorem, a
+reusable API lemma, a worked counterexample, or a documentation improvement is
+a great start. Check [ROADMAP.md](ROADMAP.md) for open milestones and open an
+issue to claim a theorem or discuss a new core definition before building on it.
 
 ## Start a branch
 
-Use Git, [Lean via elan](https://lean-lang.org/install/) and Node.js 20 or
-newer. With access to the private repository, clone it once.
+Requirements: Git, [Lean via elan](https://lean-lang.org/install/), and
+Node.js 20 or newer (no `npm install` is needed).
 
 ```sh
 git clone https://github.com/hassanmunif/Lean4Games.git
 cd Lean4Games
-```
-
-Start each change from an up-to-date `main`. Choose a name for your branch
-that describes the work.
-
-```sh
 git switch main
 git pull --ff-only
-git switch -c clarify-best-replies
+git switch -c feat/my-theorem
 ```
 
-On a fresh checkout, run `node check.mjs --cache` from the repository root.
-It fetches the pinned dependencies and the relevant mathlib cache before
-running the checks. Keep `lean-toolchain` and `lake-manifest.json` in place.
-Reserve `lake update` for a deliberate dependency change. There are no npm
-dependencies.
+On a fresh checkout, run `node check.mjs --cache`. It automatically scans all
+`Mathlib.*` imports in the repository, downloads only the matching Mathlib cache
+files, and runs the full verification suite. Keep `lean-toolchain` and
+`lake-manifest.json` unchanged unless making an intentional dependency update.
 
 ## Develop
 
 | While working on | Quick feedback from the repository root |
 |---|---|
-| One Lean module | `lake build Lean4Games.Dominance` (substitute your module) |
-| Library and examples | `lake build` then `lake env lean Audit.lean` |
-| Website | `node --test website/test.mjs` or `node website/build.mjs --serve` |
+| One Lean module | `lake build Lean4Games.Core.TwoPlayer` (substitute your module) |
+| Full Lean + audit | `lake build` then `lake env lean -EhasSorry Audit.lean` |
+| Website only | `node --test website/test.mjs` or `node website/build.mjs --serve` |
 
-Follow the module headers and proof style in the [library](Lean4Games/).
-Keep game theory in the `Lean4Games` namespace and reuse mathlib for
-general mathematics. State the hypotheses in the theorem and explain
-why they matter.
+### Library conventions
 
-- Import reusable modules in [Lean4Games.lean](Lean4Games.lean). Keep worked
-  games behind separate imports such as [Examples](Lean4Games/Examples.lean).
-  If a new module is reachable from neither entry point, import it in both
-  [Audit.lean](Audit.lean) and [the inspector](website/Inspect.lean).
-- Add one `#print axioms Lean4Games.your_theorem` line to `Audit.lean` for
-  each new public theorem. Update the line when renaming or removing it.
-- After editing Lean package sources, the toolchain, Lake configuration,
-  manifest or inspector, run `node website/build.mjs --refresh`. Review
-  `git diff -- website/catalog.json` and include it with the change.
-  Keep generated pages in `website/dist` out of Git. The
-  [website guide](website/README.md) covers previewing and testing the UI.
+- **Pillar layout:** Place modules in the appropriate pillar (`Core/`,
+  `ZeroSum/`, `Information/`, `Dynamic/`, `Dynamics/`, `MathlibExtras/`, or
+  `Examples/`). Create new pillar directories only when adding actual proofs.
+- **Root vs. examples:** Re-export reusable theory modules in
+  [Lean4Games.lean](Lean4Games.lean). Keep worked games and counterexamples
+  under `Lean4Games/Examples/` and re-export them in
+  [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
+- **Lean 4 modules & minimal assumptions:** Use Lean 4's `module` header
+  (`module`, `public import`, `@[expose] public section`), keep declarations in
+  the `Lean4Games` namespace, reuse Mathlib first, and avoid adding `Fintype`
+  or `LinearOrder` assumptions where a `Preorder` or general type suffices.
+- **Docstrings power the website automatically:** Write a clear module header
+  (`/-! # Title ... -/`) and declaration docstrings (`/-- ... -/`). The
+  [inspector](website/Inspect.lean) extracts docstrings and Mathlib links
+  directly from Lean — you do **not** need to edit `website/lib/notes.mjs` for
+  new declarations or modules.
+- **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
+  declaration across all `Lean4Games/**/*.lean` files against
+  `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
+  `Audit.lean` only for **headline / landmark theorems**.
+- **Catalog refresh:** Whenever you edit Lean sources, the toolchain, Lake
+  configuration, or `website/Inspect.lean`, run:
+
+```sh
+node website/build.mjs --refresh
+```
+
+Review `git diff -- website/catalog.json` and include it in your commit. Keep
+generated HTML under `website/dist/` out of Git.
 
 ## Verify and submit
 
-Run `node check.mjs` before requesting review. It builds the library and
-examples, audits their axioms, compiles the [consumer example](tests/Consumer.lean),
-compares the saved catalog with Lean and runs the website tests. It leaves
-the tracked catalog untouched.
-
-If Lean reports `sorry` or `admit`, finish the proof. If the audit names
-an unexpected axiom, trace the indicated declaration and its dependencies.
-Explain changes to the use of `propext`, `Classical.choice` or `Quot.sound`
-in the pull request. Compare the output with the
-[verification results](README.md#verification-results).
-
-Inspect `git status --short` and stage just the intended files. This example
-assumes a docstring change in the dominance module and a refreshed catalog.
+Run `node check.mjs` before opening a pull request. It builds the library and
+examples with `-EhasSorry`, runs [Audit.lean](Audit.lean), compiles
+[tests/Consumer.lean](tests/Consumer.lean), confirms `website/catalog.json`
+matches Lean without modifying it, and runs all website tests.
 
 ```sh
-git add Lean4Games/Dominance.lean website/catalog.json
+git status --short
 git diff --cached --check
-git diff --cached
-git commit -m "Clarify which actions are available to a best reply"
-git push -u origin HEAD
 ```
 
-Open a pull request into `main`. Describe the change and the checks you ran.
-Use a draft for early feedback. Push follow-up commits to the same branch.
-If `main` changes the same Lean files, resolve those changes first and
-regenerate the catalog from the combined sources.
-
-The [Lean and website job](.github/workflows/check.yml) runs on pull requests
-into `main` and pushes to `main`. Before merging, review the statement,
-assumptions, examples and catalog diff as applicable, and wait for a passing
-check on the latest revision. If CI is unavailable, run the full check in a
-fresh checkout of that revision and record the result in the pull request.
+Open a pull request into `main` citing the textbook or paper reference for any
+new mathematical statement. The [Check workflow](.github/workflows/check.yml)
+runs `node check.mjs --cache` and verifies that tracked files stay clean.
+Merging to `main` automatically deploys the verified site via
+[pages.yml](.github/workflows/pages.yml).

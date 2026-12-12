@@ -22,13 +22,14 @@ test('each local page, script, image and fragment resolves', () => {
       assert.ok(built.has(target), file + ' → ' + url)
       if (fragment) {
         const dest = pages.get(target)
-        assert.ok(dest.includes(`id="${fragment}"`) || dest.includes(`data-detail="${fragment}"`), file + ' → ' + url)
+        const decoded = decodeURIComponent(fragment)
+        assert.ok(dest.includes(`id="${decoded}"`) || dest.includes(`data-detail="${decoded}"`), file + ' → ' + url)
       }
     }
   }
 })
 
-test('all local declarations have exact excerpts and source links', () => {
+test('all local declarations have exact excerpts, doc-backed summaries and source links', () => {
   assert.equal(data.byId.size, data.items.length)
   for (const f of data.files) {
     assert.equal(read(f.name + '.lean'), f.source)
@@ -43,38 +44,59 @@ test('all local declarations have exact excerpts and source links', () => {
     assert.ok(excerpt.includes(lines.slice(d.line - 1, d.end).join('\n')), d.id)
     assert.ok(excerpt.includes(d.type), d.id)
     assert.ok(html.includes(source(d.file, d.line)), d.id)
+    assert.ok(d.summary.length > 0, d.id)
   }
 })
 
-test('every theorem is audited and axioms stay in the expected set', () => {
+test('every declaration uses only expected axioms and headline audit reports are valid', () => {
   const audited = [...data.audit.matchAll(/^#print axioms\s+(\S+)/gm)].map(m => m[1])
-  assert.deepEqual(audited.sort(), data.theorems.map(d => d.id).sort())
+  assert.ok(audited.length > 0)
+  for (const id of audited) {
+    assert.ok(data.byId.has(id), 'Stale #print axioms entry in Audit.lean: ' + id)
+  }
   for (const d of data.items) assert.deepEqual(d.unexpected, [], d.id)
 })
 
-test('the game model and equilibrium survival proof are local and linked', () => {
-  const game = data.files.find(f => f.name === 'Lean4Games.StrategicGame')
-  const dominance = data.files.find(f => f.name === 'Lean4Games.Dominance')
+test('core game models, zero-sum bridge and dominance proofs are local and linked', () => {
+  const game = data.files.find(f => f.name === 'Lean4Games.Core.StrategicGame')
+  const twoPlayer = data.files.find(f => f.name === 'Lean4Games.Core.TwoPlayer')
+  const dominance = data.files.find(f => f.name === 'Lean4Games.Dynamics.Dominance')
   for (const [file, names] of [
-    [game, ['StrategicGame', 'StrategicGame.Profile', 'StrategicGame.deviate', 'IsNashEquilibrium']],
+    [game, ['StrategicGame', 'StrategicGame.Profile', 'StrategicGame.deviate',
+      'StrategicGame.IsBestResponse', 'StrategicGame.IsNashEquilibrium', 'StrategicGame.IsStrictNashEquilibrium']],
+    [twoPlayer, ['TwoPlayerGame', 'ZeroSumGame', 'ZeroSumGame.IsSaddlePoint',
+      'ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium']],
     [dominance, ['StrategicGame.StrictlyDominated', 'StrategicGame.Survives',
-      'StrategicGame.IsDominanceSolvable', 'IsNashEquilibrium.survives']],
+      'StrategicGame.IsDominanceSolvable', 'StrategicGame.IsNashEquilibrium.survives']],
   ]) {
     for (const name of names) {
       const item = data.byId.get('Lean4Games.' + name)
+      assert.ok(item, 'Missing declaration: ' + name)
       assert.equal(item.file, file, name)
       assert.ok(read(page(item)).includes(source(file, item.line)), name)
     }
   }
-  const proof = data.byId.get('Lean4Games.IsNashEquilibrium.survives')
+  const proof = data.byId.get('Lean4Games.StrategicGame.IsNashEquilibrium.survives')
   assert.ok(proof.uses.includes('Lean4Games.bestReply_survives_succ'))
   assert.ok(data.byId.get('Lean4Games.nash_eq_of_dominanceSolvable').uses.includes(proof.id))
 })
 
-test('the overview keeps the proof paths and separates declarations from module imports', () => {
+test('dependency graph preserves proof paths and provides pillar and module views', () => {
   const html = read('dependencies.html')
-  const edges = new Map([...html.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]
+  // Extract the main "proofs" overview and the "modules" view separately.
+  const proofsBlock = html.match(/<div data-view="proofs">([\s\S]*?)<\/div>\s*<div data-view="pillar-/)?.[1]
+  const modulesBlock = html.match(/<div data-view="modules" hidden>([\s\S]*?)<\/div>\s*<div data-view="local"/)?.[1]
+  assert.ok(proofsBlock, 'Missing proofs view')
+  assert.ok(modulesBlock, 'Missing modules view')
+  for (const pillar of data.pillars) {
+    assert.ok(html.includes(`data-view="pillar-${pillar}"`), 'Missing pillar view: ' + pillar)
+  }
+
+  const parseEdges = block => new Map([...block.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]
     .map(([, id, uses]) => [id, uses.split(' ').filter(Boolean)]))
+  const edges = parseEdges(proofsBlock)
+  const modEdges = parseEdges(modulesBlock)
+
   function trace(id, parents, seen = new Set()) {
     for (const p of parents(id)) {
       if (seen.has(p)) continue
@@ -84,15 +106,15 @@ test('the overview keeps the proof paths and separates declarations from module 
     return seen
   }
   for (const d of data.theorems) {
-    assert.ok(edges.has(d.id))
+    assert.ok(edges.has(d.id), 'Missing theorem node: ' + d.id)
     const lean = id => data.byId.get(id).dependencies.map(p => p.id).filter(p => edges.has(p))
     assert.deepEqual(trace(d.id, id => edges.get(id)), trace(d.id, lean), d.id)
     assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
   }
-  assert.deepEqual(edges.get('module-Lean4Games.Examples'), ['module-Lean4Games'])
-  assert.deepEqual(edges.get('module-Lean4Games'), ['module-Lean4Games.Dominance', 'module-Lean4Games.Improvement'])
-  assert.deepEqual(edges.get('Lean4Games.Examples.unique_nash'), [
-    'Lean4Games.Examples.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), ['module-Lean4Games.Examples.MatchingPenniesExit'])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
+  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.unique_nash'), [
+    'Lean4Games.Examples.MatchingPenniesExit.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',
   ])
 })
 

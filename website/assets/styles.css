@@ -202,6 +202,7 @@ output { display: block; margin-top: 12px; text-align: center; color: var(--blue
 .graph-page .intro { margin-bottom: 24px }
 .graph-page .intro p { max-width: none }
 .map-tools { justify-content: space-between; gap: 1rem; margin-bottom: 18px; flex-wrap: wrap }
+.map-filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
 .switch { display: inline-flex; gap: 3px; padding: 4px; background: var(--paper); border-color: var(--line) }
 .switch > * { white-space: nowrap; padding: 6px 15px; border-radius: 5px; font-weight: 500 }
 .switch .active, .switch [aria-pressed=true] { color: var(--blue); background: white; box-shadow: 0 1px 5px #14234822 }

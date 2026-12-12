@@ -36,7 +36,7 @@ export function library(data) {
     <div class="columns"><div>${listing(data.chapters.flatMap(m => m.items), data.chapters)}</div>
     <aside><h3>Browse by module</h3>
       <ul class="refs">${data.chapters.map(m => `<li><a href="${modulePage(m)}">${esc(m.label)} <span>${m.items.length}</span></a></li>`).join('')}</ul>
-      <h3>Using the library</h3><p><code>import Lean4Games</code> brings in StrategicGame, Dominance and Improvement. Import Examples separately for the six-outcome game.</p>
+      <h3>Using the library</h3><p><code>import Lean4Games</code> brings in all reusable theory modules. Worked games live separately under <code>Lean4Games.Examples</code>.</p>
       ${link('start.html', 'Get started')} ${link('dependencies.html#modules', 'Module imports', 'graph')}
     </aside></div></div>`)
 }
@@ -54,10 +54,10 @@ function importList(data, m) {
 
 export function moduleInfo(data, m) {
   const title = m.title ?? m.label
-  const intro = m.intro ?? (m.name === 'Lean4Games' ? 'The main import collects the reusable results. Examples have a separate import.' : m.name)
+  const intro = m.intro ?? (m.name === 'Lean4Games' ? 'The main import collects the reusable theory modules. Worked examples have a separate import.' : m.name)
   return layout(data, 'library', title, intro, `<div class="wrap page">
     ${head(title, intro, crumb(libraryCrumb, 'Module'))}
-    ${m.label === 'Examples' ? `<p class="walk-link">${link('examples.html', 'Walk through the game')}</p>` : ''}
+    ${m.name === 'Lean4Games.Examples.MatchingPenniesExit' ? `<p class="walk-link">${link('examples.html', 'Walk through the game')}</p>` : ''}
     <div class="columns"><div>
     ${codebox(m.path, 'import ' + m.name, source(m))}
     ${m.items.length ? listing(m.items) : `<h2>Modules</h2><ul class="refs">${importList(data, m)}</ul>`}
@@ -68,14 +68,11 @@ export function moduleInfo(data, m) {
 }
 
 function external(d) {
-  const rows = d.external.flatMap(id => {
-    const doc = id.startsWith('Function.update') ? 'Mathlib/Logic/Function/Basic'
-      : id === 'Finset.exists_max_image' ? 'Mathlib/Data/Finset/Max' : null
-    if (!doc) return []
-    const href = `${mathlibDocs}${doc}.html#${id}`
+  const rows = d.external.map(([id, mod]) => {
+    const href = `${mathlibDocs}${mod.replaceAll('.', '/')}.html#${id}`
     return `<li><a href="${href}"><code>${esc(id).replaceAll('.', '.<wbr>')}</code>${icon('north', 14)}</a></li>`
   })
-  return rows.length ? `<h3>Selected external references</h3><ul class="refs">${rows.join('')}</ul>` : ''
+  return rows.length ? `<h3>Mathlib references</h3><ul class="refs">${rows.join('')}</ul>` : ''
 }
 
 export function declaration(data, d) {
@@ -94,7 +91,7 @@ export function declaration(data, d) {
     ${link(source(d.file, d.line), 'Read in context', 'code')}
     </article>
     <aside>${link(graph(d), 'Dependency graph', 'graph')}
-      ${d.file.label === 'Examples' ? link('examples.html', 'Interactive example') : ''}
+      ${d.file.name === 'Lean4Games.Examples.MatchingPenniesExit' ? link('examples.html', 'Interactive example') : ''}
       ${relation('Depends on', d.dependencies)}${relation('Used by', d.usedBy)}
       ${external(d)}
       <h3>Axioms</h3><p class="${d.unexpected.length ? 'warning' : ''}">${esc(d.axioms.join(', ') || 'None')}</p>

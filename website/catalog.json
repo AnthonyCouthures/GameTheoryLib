@@ -1,24 +1,687 @@
 {
-  "digest": "dac4a77294ecab755ac743eb17ee67d893c114f435a29513761b7ac826f0a8e7",
+  "digest": "0ada2839eedd5a085e45ad62e0fef2882e90b86ccea43ec2ac09603ecbc68ae1",
   "files": [
     {
+      "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
       "imports": [
-        "Lean4Games.Dominance",
-        "Lean4Games.Improvement"
+        "Lean4Games.Core.StrategicGame",
+        "Lean4Games.Core.TwoPlayer",
+        "Lean4Games.Dynamics.Dominance",
+        "Lean4Games.Dynamics.Improvement"
       ],
       "items": [],
       "name": "Lean4Games"
     },
     {
+      "doc": "# Strategic games\n\nPlayers share a payoff scale `U`, while each player `i : N` can have their own\naction type `strategy i` (finite or infinite, discrete or continuous).\nOrder and finiteness assumptions are introduced only by the theorems that need them.",
       "imports": [
-        "Lean4Games.StrategicGame",
+        "Mathlib.Logic.Function.Basic",
+        "Mathlib.Order.Defs.LinearOrder"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "A strategic (normal-form) game with player type `N` and payoff type `U`.\nEach player `i` chooses an action from `strategy i`, and `payoff` evaluates\neach player's utility at a full profile.",
+          "end": 25,
+          "external": [],
+          "id": "Lean4Games.StrategicGame",
+          "kind": "Type",
+          "line": 21,
+          "type": "Type u_1 → Type u_2 → Type (max (max u_1 u_2) (u_3 + 1))",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "Available actions for each player.",
+          "end": 23,
+          "external": [],
+          "id": "Lean4Games.StrategicGame.strategy",
+          "kind": "Definition",
+          "line": 23,
+          "type": "{N : Type u_1} → {U : Type u_2} → Lean4Games.StrategicGame N U → N → Type u_3",
+          "uses": [
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Payoff assigned to each player at a strategy profile.",
+          "end": 25,
+          "external": [],
+          "id": "Lean4Games.StrategicGame.payoff",
+          "kind": "Definition",
+          "line": 25,
+          "type": "{N : Type u_1} → {U : Type u_2} → (self : Lean4Games.StrategicGame N U) → ((i : N) → self.strategy i) → N → U",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A strategy profile selects one action for each player.",
+          "end": 32,
+          "external": [],
+          "id": "Lean4Games.StrategicGame.Profile",
+          "kind": "Definition",
+          "line": 32,
+          "type": "{N : Type u_1} → {U : Type u_2} → Lean4Games.StrategicGame N U → Type (max u_1 u_3)",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Replace player `i`'s action in profile `σ` by `a`, keeping every other\nplayer's action unchanged.",
+          "end": 38,
+          "external": [
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.deviate",
+          "kind": "Definition",
+          "line": 36,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → {G : Lean4Games.StrategicGame N U} → [DecidableEq N] → G.Profile → (i : N) → G.strategy i → G.Profile",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 44,
+          "external": [
+            [
+              "Function.update_self",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.deviate_self",
+          "kind": "Theorem",
+          "line": 41,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {G : Lean4Games.StrategicGame N U} [inst : DecidableEq N] (σ : G.Profile) (i : N)\n  (a : G.strategy i), Lean4Games.StrategicGame.deviate σ i a i = a",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 50,
+          "external": [
+            [
+              "Function.update_of_ne",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.deviate_of_ne",
+          "kind": "Theorem",
+          "line": 47,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {G : Lean4Games.StrategicGame N U} [inst : DecidableEq N] (σ : G.Profile) {i j : N}\n  (a : G.strategy i), j ≠ i → Lean4Games.StrategicGame.deviate σ i a j = σ j",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "",
+          "end": 56,
+          "external": [
+            [
+              "Function.update_eq_self",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.deviate_eq_self",
+          "kind": "Theorem",
+          "line": 53,
+          "type": "∀ {N : Type u_1} {U : Type u_2} {G : Lean4Games.StrategicGame N U} [inst : DecidableEq N] (σ : G.Profile) (i : N),\n  Lean4Games.StrategicGame.deviate σ i (σ i) = σ",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Action `a` is a best response for player `i` at profile `σ` if no\nunilateral deviation gives player `i` a higher payoff.",
+          "end": 62,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsBestResponse",
+          "kind": "Definition",
+          "line": 60,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → (i : N) → G.strategy i → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A profile is a pure Nash equilibrium if every player's current action does\nat least as well as every unilateral deviation. Valid for any preorder on payoffs.",
+          "end": 68,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsNashEquilibrium",
+          "kind": "Definition",
+          "line": 66,
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A profile is a strict pure Nash equilibrium if every non-trivial unilateral\ndeviation strictly lowers the deviating player's payoff.",
+          "end": 74,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsStrictNashEquilibrium",
+          "kind": "Definition",
+          "line": 72,
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A profile is a pure Nash equilibrium if and only if every player is already\nplaying a best response to it.",
+          "end": 81,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse",
+          "kind": "Theorem",
+          "line": 78,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : Preorder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, G.IsNashEquilibrium σ ↔ ∀ (i : N), G.IsBestResponse σ i (σ i)",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.deviate_eq_self",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every strict pure Nash equilibrium is a pure Nash equilibrium.",
+          "end": 91,
+          "external": [
+            [
+              "le_of_lt",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsStrictNashEquilibrium.isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 84,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : Preorder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, G.IsStrictNashEquilibrium σ → G.IsNashEquilibrium σ",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.IsStrictNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.deviate_eq_self",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Core.StrategicGame"
+    },
+    {
+      "doc": "# Two-player and zero-sum games\n\nConvenience representations for two-player games (`TwoPlayerGame`) and\ncost-form zero-sum games (`ZeroSumGame`), with direct bridges into\n`StrategicGame`. Action types may be finite or continuous (such as subsets\nof Euclidean spaces or probability simplices).",
+      "imports": [
+        "Lean4Games.Core.StrategicGame",
+        "Mathlib.Algebra.Order.Group.Unbundled.Basic"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "The two player indices for a two-player game.",
+          "end": 23,
+          "external": [],
+          "id": "Lean4Games.TwoPlayer",
+          "kind": "Type",
+          "line": 20,
+          "type": "Type",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 23,
+          "external": [],
+          "id": "Lean4Games.instDecidableEqTwoPlayer",
+          "kind": "Instance",
+          "line": 23,
+          "type": "DecidableEq Lean4Games.TwoPlayer",
+          "uses": [
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A two-player strategic game with action types `A` and `B` in the same\nuniverse and payoff scale `U`.",
+          "end": 31,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame",
+          "kind": "Type",
+          "line": 27,
+          "type": "Type u → Type u → Type v → Type (max u v)",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "Payoff of the row player (player 1).",
+          "end": 29,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.payoff₁",
+          "kind": "Definition",
+          "line": 29,
+          "type": "{A B : Type u} → {U : Type v} → Lean4Games.TwoPlayerGame A B U → A → B → U",
+          "uses": [
+            "Lean4Games.TwoPlayerGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Payoff of the column player (player 2).",
+          "end": 31,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.payoff₂",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{A B : Type u} → {U : Type v} → Lean4Games.TwoPlayerGame A B U → A → B → U",
+          "uses": [
+            "Lean4Games.TwoPlayerGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Action type indexed by `TwoPlayer`.",
+          "end": 40,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.action",
+          "kind": "Definition",
+          "line": 38,
+          "type": "Type u → Type u → Lean4Games.TwoPlayer → Type u",
+          "uses": [
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "View a two-player game as a general `StrategicGame`.",
+          "end": 47,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.toStrategicGame",
+          "kind": "Definition",
+          "line": 43,
+          "type": "{A B : Type u} → {U : Type v} → Lean4Games.TwoPlayerGame A B U → Lean4Games.StrategicGame Lean4Games.TwoPlayer U",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.action",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Construct a strategy profile in `G.toStrategicGame` from a pair of actions.",
+          "end": 52,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.profile",
+          "kind": "Definition",
+          "line": 50,
+          "type": "{A B : Type u} → {U : Type v} → (G : Lean4Games.TwoPlayerGame A B U) → A → B → G.toStrategicGame.Profile",
+          "uses": [
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.toStrategicGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 56,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.profile_row",
+          "kind": "Theorem",
+          "line": 55,
+          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.profile a b Lean4Games.TwoPlayer.row = a",
+          "uses": [
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 60,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.profile_col",
+          "kind": "Theorem",
+          "line": 59,
+          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.profile a b Lean4Games.TwoPlayer.col = b",
+          "uses": [
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound"
+          ],
+          "doc": "",
+          "end": 66,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.deviate_row",
+          "kind": "Theorem",
+          "line": 63,
+          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a a' : A) (b : B),\n  Lean4Games.StrategicGame.deviate (G.profile a b) Lean4Games.TwoPlayer.row a' = G.profile a' b",
+          "uses": [
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound"
+          ],
+          "doc": "",
+          "end": 72,
+          "external": [],
+          "id": "Lean4Games.TwoPlayerGame.deviate_col",
+          "kind": "Theorem",
+          "line": 69,
+          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b b' : B),\n  Lean4Games.StrategicGame.deviate (G.profile a b) Lean4Games.TwoPlayer.col b' = G.profile a b'",
+          "uses": [
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound"
+          ],
+          "doc": "Pure Nash equilibrium in a two-player game reduces to two non-dependent\nbest-response inequalities.",
+          "end": 100,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 76,
+          "type": "∀ {A B : Type u} {U : Type v} [inst : Preorder U] (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.toStrategicGame.IsNashEquilibrium (G.profile a b) ↔\n    (∀ (a' : A), G.payoff₁ a' b ≤ G.payoff₁ a b) ∧ ∀ (b' : B), G.payoff₂ a b' ≤ G.payoff₂ a b",
+          "uses": [
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.TwoPlayerGame.deviate_col",
+            "Lean4Games.TwoPlayerGame.deviate_row",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A two-player zero-sum game in cost form: the minimizer (for example, a\ncontroller) chooses `u : U` to minimize `cost u w`, while the maximizer (for\nexample, a disturbance or adversary) chooses `w : W` to maximize `cost u w`.",
+          "end": 109,
+          "external": [],
+          "id": "Lean4Games.ZeroSumGame",
+          "kind": "Type",
+          "line": 107,
+          "type": "Type u → Type u → Type v → Type (max u v)",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "Cost incurred by the minimizer and gained by the maximizer.",
+          "end": 109,
+          "external": [],
+          "id": "Lean4Games.ZeroSumGame.cost",
+          "kind": "Definition",
+          "line": 109,
+          "type": "{U W : Type u} → {C : Type v} → Lean4Games.ZeroSumGame U W C → U → W → C",
+          "uses": [
+            "Lean4Games.ZeroSumGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "A pair `(u, w)` is a saddle point when neither the minimizer can reduce\nthe cost unilaterally nor the maximizer can increase it unilaterally.",
+          "end": 118,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.IsSaddlePoint",
+          "kind": "Definition",
+          "line": 117,
+          "type": "{U W : Type u} → {C : Type v} → [Preorder C] → Lean4Games.ZeroSumGame U W C → U → W → Prop",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Equivalent unilateral-deviation characterization of a saddle point.",
+          "end": 129,
+          "external": [
+            [
+              "le_trans",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isSaddlePoint_iff",
+          "kind": "Theorem",
+          "line": 121,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : Preorder C] (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ (∀ (u' : U), G.cost u w ≤ G.cost u' w) ∧ ∀ (w' : W), G.cost u w' ≤ G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "View a cost-form zero-sum game as a two-player payoff game where the\nminimizer maximizes `-cost` and the maximizer maximizes `cost`.",
+          "end": 135,
+          "external": [],
+          "id": "Lean4Games.ZeroSumGame.toTwoPlayerGame",
+          "kind": "Definition",
+          "line": 133,
+          "type": "{U W : Type u} → {C : Type v} → [Neg C] → Lean4Games.ZeroSumGame U W C → Lean4Games.TwoPlayerGame U W C",
+          "uses": [
+            "Lean4Games.TwoPlayerGame",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "View a cost-form zero-sum game as a general `StrategicGame`.",
+          "end": 139,
+          "external": [],
+          "id": "Lean4Games.ZeroSumGame.toStrategicGame",
+          "kind": "Definition",
+          "line": 138,
+          "type": "{U W : Type u} → {C : Type v} → [Neg C] → Lean4Games.ZeroSumGame U W C → Lean4Games.StrategicGame Lean4Games.TwoPlayer C",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.toTwoPlayerGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Saddle points of a zero-sum game coincide with pure Nash equilibria of\nthe induced two-player payoff game.",
+          "end": 149,
+          "external": [
+            [
+              "AddGroup",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "AddRightMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 143,
+          "type": "∀ {U W : Type u} {C : Type v} [inst : AddGroup C] [inst_1 : Preorder C] [AddLeftMono C] [AddRightMono C]\n  (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ G.toStrategicGame.IsNashEquilibrium (G.toTwoPlayerGame.profile u w)",
+          "uses": [
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.isSaddlePoint_iff",
+            "Lean4Games.ZeroSumGame.toStrategicGame",
+            "Lean4Games.ZeroSumGame.toTwoPlayerGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Core.TwoPlayer"
+    },
+    {
+      "doc": "# Iterated elimination of strictly dominated actions\n\nEach round tests strict dominance against the same set of remaining profiles.\nThe key step is local: a best reply against a surviving profile survives one\nmore round. Neither this step nor uniqueness requires enumeration.",
+      "imports": [
+        "Lean4Games.Core.StrategicGame",
         "Mathlib.Data.Finset.Max",
         "Mathlib.Data.Fintype.Basic"
       ],
       "items": [
         {
           "axioms": [],
+          "doc": "In the restriction `available`, one available pure action strictly beats `a`\nagainst every profile of available actions.",
           "end": 34,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.StrategicGame.StrictlyDominated",
           "kind": "Definition",
           "line": 31,
@@ -33,7 +696,14 @@
         },
         {
           "axioms": [],
+          "doc": "All actions start available. Each player removes strictly dominated\nactions simultaneously, using the previous round for both comparisons.",
           "end": 41,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.StrategicGame.Survives",
           "kind": "Definition",
           "line": 38,
@@ -45,7 +715,14 @@
         },
         {
           "axioms": [],
+          "doc": "A discarded action never returns in a later round.",
           "end": 48,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.StrategicGame.Survives.mono",
           "kind": "Theorem",
           "line": 44,
@@ -59,7 +736,18 @@
         },
         {
           "axioms": [],
+          "doc": "Exactly one profile survives every finite round of simultaneous elimination.",
           "end": 52,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.StrategicGame.IsDominanceSolvable",
           "kind": "Definition",
           "line": 51,
@@ -72,13 +760,29 @@
         },
         {
           "axioms": [],
-          "end": 73,
+          "doc": "A best reply to a profile surviving round `n` survives round `n + 1`.\nThe comparison is over the player's original set of strategies.",
+          "end": 72,
+          "external": [
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "not_lt_of_ge",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.bestReply_survives_succ",
           "kind": "Theorem",
           "line": 58,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U] {n : ℕ},\n  (∀ (j : N), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      (∀ (b : G.strategy i),\n          G.payoff (Lean4Games.StrategicGame.deviate σ i b) i ≤ G.payoff (Lean4Games.StrategicGame.deviate σ i a) i) →\n        G.Survives (n + 1) i a",
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U] {n : ℕ},\n  (∀ (j : N), G.Survives n j (σ j)) → ∀ {i : N} {a : G.strategy i}, G.IsBestResponse σ i a → G.Survives (n + 1) i a",
           "uses": [
             "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.StrictlyDominated",
             "Lean4Games.StrategicGame.Survives",
@@ -94,21 +798,25 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 84,
-          "id": "Lean4Games.IsNashEquilibrium.survives",
+          "doc": "Every pure Nash equilibrium survives all finite rounds of strict dominance\nelimination, because each player is already playing a best reply to it.",
+          "end": 81,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.IsNashEquilibrium.survives",
           "kind": "Theorem",
-          "line": 77,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U], Lean4Games.IsNashEquilibrium G σ → ∀ (n : ℕ) (i : N), G.Survives n i (σ i)",
+          "line": 76,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U], G.IsNashEquilibrium σ → ∀ (n : ℕ) (i : N), G.Survives n i (σ i)",
           "uses": [
-            "Function.update",
-            "Function.update_eq_self",
-            "Lean4Games.IsNashEquilibrium",
             "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.Survives",
-            "Lean4Games.StrategicGame.deviate",
-            "Lean4Games.StrategicGame.payoff",
-            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse",
             "Lean4Games.bestReply_survives_succ"
           ]
         },
@@ -118,37 +826,50 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 92,
+          "doc": "Any two pure Nash equilibria coincide when only one profile survives\niterated strict dominance elimination.",
+          "end": 90,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.nash_eq_of_dominanceSolvable",
           "kind": "Theorem",
-          "line": 87,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  G.IsDominanceSolvable → ∀ {τ : G.Profile}, Lean4Games.IsNashEquilibrium G σ → Lean4Games.IsNashEquilibrium G τ → σ = τ",
+          "line": 85,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  G.IsDominanceSolvable → ∀ {τ : G.Profile}, G.IsNashEquilibrium σ → G.IsNashEquilibrium τ → σ = τ",
           "uses": [
-            "Lean4Games.IsNashEquilibrium",
-            "Lean4Games.IsNashEquilibrium.survives",
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.IsNashEquilibrium.survives",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.Survives"
           ]
         },
         {
           "axioms": [],
-          "end": 105,
+          "doc": "Replacing one coordinate of an all-round survivor by a best reply produces\nanother all-round survivor.",
+          "end": 103,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.deviate_bestReply_survives",
           "kind": "Theorem",
-          "line": 95,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  (∀ (j : N) (n : ℕ), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      (∀ (b : G.strategy i),\n          G.payoff (Lean4Games.StrategicGame.deviate σ i b) i ≤ G.payoff (Lean4Games.StrategicGame.deviate σ i a) i) →\n        ∀ (j : N) (n : ℕ), G.Survives n j (Lean4Games.StrategicGame.deviate σ i a j)",
+          "line": 94,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  (∀ (j : N) (n : ℕ), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      G.IsBestResponse σ i a → ∀ (j : N) (n : ℕ), G.Survives n j (Lean4Games.StrategicGame.deviate σ i a j)",
           "uses": [
-            "Function.update",
-            "Function.update_of_ne",
-            "Function.update_self",
             "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.StrictlyDominated",
             "Lean4Games.StrategicGame.Survives",
             "Lean4Games.StrategicGame.deviate",
-            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.deviate_of_ne",
+            "Lean4Games.StrategicGame.deviate_self",
             "Lean4Games.StrategicGame.strategy",
             "Lean4Games.bestReply_survives_succ"
           ]
@@ -159,16 +880,28 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 121,
+          "doc": "With preordered payoffs and existence of best replies, a unique surviving\nprofile is the unique pure Nash equilibrium.",
+          "end": 118,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.existsUnique_nash_of_bestReplies",
           "kind": "Theorem",
-          "line": 111,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : Preorder U],\n  G.IsDominanceSolvable →\n    (∀ (σ : G.Profile) (i : N),\n        ∃ a,\n          ∀ (b : G.strategy i),\n            G.payoff (Lean4Games.StrategicGame.deviate σ i b) i ≤ G.payoff (Lean4Games.StrategicGame.deviate σ i a) i) →\n      ∃! σ, Lean4Games.IsNashEquilibrium G σ",
+          "line": 109,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : Preorder U],\n  G.IsDominanceSolvable → (∀ (σ : G.Profile) (i : N), ∃ a, G.IsBestResponse σ i a) → ∃! σ, G.IsNashEquilibrium σ",
           "uses": [
-            "Lean4Games.IsNashEquilibrium",
-            "Lean4Games.IsNashEquilibrium.survives",
             "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
             "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.IsNashEquilibrium.survives",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.Survives",
             "Lean4Games.StrategicGame.deviate",
@@ -183,16 +916,47 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 131,
+          "doc": "With finite action sets and linearly ordered payoffs, the unique profile\nsurviving iterated strict dominance elimination is the unique pure Nash\nequilibrium. The player set itself may be infinite.",
+          "end": 129,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.exists_max_image",
+              "Mathlib.Data.Finset.Max"
+            ],
+            [
+              "Finset.mem_univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
           "id": "Lean4Games.existsUnique_nash_of_dominanceSolvable",
           "kind": "Theorem",
-          "line": 125,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : LinearOrder U]\n  [(i : N) → Fintype (G.strategy i)], G.IsDominanceSolvable → ∃! σ, Lean4Games.IsNashEquilibrium G σ",
+          "line": 123,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : LinearOrder U]\n  [(i : N) → Fintype (G.strategy i)], G.IsDominanceSolvable → ∃! σ, G.IsNashEquilibrium σ",
           "uses": [
-            "Finset.exists_max_image",
-            "Lean4Games.IsNashEquilibrium",
             "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsBestResponse",
             "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.deviate",
             "Lean4Games.StrategicGame.payoff",
@@ -201,357 +965,27 @@
           ]
         }
       ],
-      "name": "Lean4Games.Dominance"
+      "name": "Lean4Games.Dynamics.Dominance"
     },
     {
+      "doc": "# Unilateral improvement dynamics\n\nA directed edge records a strictly profitable unilateral move. Players may\nchoose any strictly profitable action, even when another action pays more.",
       "imports": [
-        "Lean4Games",
-        "Mathlib.Data.Finset.Insert"
+        "Lean4Games.Core.StrategicGame"
       ],
       "items": [
         {
           "axioms": [],
-          "end": 20,
-          "id": "Lean4Games.Examples.Player",
-          "kind": "Type",
-          "line": 18,
-          "type": "Type",
-          "uses": []
-        },
-        {
-          "axioms": [],
-          "end": 20,
-          "id": "Lean4Games.Examples.instDecidableEqPlayer",
-          "kind": "Instance",
-          "line": 20,
-          "type": "DecidableEq Lean4Games.Examples.Player",
-          "uses": [
-            "Lean4Games.Examples.Player"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 24,
-          "id": "Lean4Games.Examples.Row",
-          "kind": "Type",
+          "doc": "A single player can unilaterally switch from `σ` to `τ` and strictly\nincrease their payoff.",
+          "end": 23,
+          "external": [
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.StrategicGame.Improves",
+          "kind": "Definition",
           "line": 22,
-          "type": "Type",
-          "uses": []
-        },
-        {
-          "axioms": [],
-          "end": 24,
-          "id": "Lean4Games.Examples.instDecidableEqRow",
-          "kind": "Instance",
-          "line": 24,
-          "type": "DecidableEq Lean4Games.Examples.Row",
-          "uses": [
-            "Lean4Games.Examples.Row"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 28,
-          "id": "Lean4Games.Examples.Column",
-          "kind": "Type",
-          "line": 26,
-          "type": "Type",
-          "uses": []
-        },
-        {
-          "axioms": [],
-          "end": 28,
-          "id": "Lean4Games.Examples.instDecidableEqColumn",
-          "kind": "Instance",
-          "line": 28,
-          "type": "DecidableEq Lean4Games.Examples.Column",
-          "uses": [
-            "Lean4Games.Examples.Column"
-          ]
-        },
-        {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 32,
-          "id": "Lean4Games.Examples.instFintypeRow",
-          "kind": "Instance",
-          "line": 30,
-          "type": "Fintype Lean4Games.Examples.Row",
-          "uses": [
-            "Lean4Games.Examples.Row",
-            "Lean4Games.Examples.instDecidableEqRow"
-          ]
-        },
-        {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 36,
-          "id": "Lean4Games.Examples.instFintypeColumn",
-          "kind": "Instance",
-          "line": 34,
-          "type": "Fintype Lean4Games.Examples.Column",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.instDecidableEqColumn"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 44,
-          "id": "Lean4Games.Examples.payoffs",
-          "kind": "Definition",
-          "line": 38,
-          "type": "Lean4Games.Examples.Row → Lean4Games.Examples.Column → ℕ × ℕ",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Row"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 48,
-          "id": "Lean4Games.Examples.action",
-          "kind": "Definition",
-          "line": 46,
-          "type": "Lean4Games.Examples.Player → Type",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.Row"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 54,
-          "id": "Lean4Games.Examples.game",
-          "kind": "Definition",
-          "line": 50,
-          "type": "Lean4Games.StrategicGame Lean4Games.Examples.Player ℕ",
-          "uses": [
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.action",
-            "Lean4Games.Examples.payoffs",
-            "Lean4Games.StrategicGame"
-          ]
-        },
-        {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 59,
-          "id": "Lean4Games.Examples.instFintypeStrategyPlayerNatGame",
-          "kind": "Instance",
-          "line": 56,
-          "type": "(i : Lean4Games.Examples.Player) → Fintype (Lean4Games.Examples.game.strategy i)",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.Row",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instFintypeColumn",
-            "Lean4Games.Examples.instFintypeRow",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 63,
-          "id": "Lean4Games.Examples.profile",
-          "kind": "Definition",
-          "line": 61,
-          "type": "Lean4Games.Examples.Row → Lean4Games.Examples.Column → Lean4Games.Examples.game.Profile",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.Row",
-            "Lean4Games.Examples.game",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 75,
-          "id": "Lean4Games.Examples.exit_left_nash",
-          "kind": "Theorem",
-          "line": 65,
-          "type": "Lean4Games.IsNashEquilibrium Lean4Games.Examples.game\n  (Lean4Games.Examples.profile Lean4Games.Examples.Row.exit Lean4Games.Examples.Column.left)",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.Row",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.profile",
-            "Lean4Games.IsNashEquilibrium",
-            "Lean4Games.StrategicGame.deviate",
-            "Lean4Games.StrategicGame.payoff",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 83,
-          "id": "Lean4Games.Examples.row_after_one",
-          "kind": "Theorem",
-          "line": 77,
-          "type": "∀ {r : Lean4Games.Examples.Row},\n  Lean4Games.Examples.game.Survives 1 Lean4Games.Examples.Player.row r → r = Lean4Games.Examples.Row.exit",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.Row",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.instDecidableEqRow",
-            "Lean4Games.Examples.payoffs",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.StrategicGame.StrictlyDominated",
-            "Lean4Games.StrategicGame.Survives",
-            "Lean4Games.StrategicGame.deviate",
-            "Lean4Games.StrategicGame.payoff",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 94,
-          "id": "Lean4Games.Examples.column_after_two",
-          "kind": "Theorem",
-          "line": 85,
-          "type": "∀ {c : Lean4Games.Examples.Column},\n  Lean4Games.Examples.game.Survives 2 Lean4Games.Examples.Player.column c → c = Lean4Games.Examples.Column.left",
-          "uses": [
-            "Lean4Games.Examples.Column",
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.Row",
-            "Lean4Games.Examples.exit_left_nash",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.payoffs",
-            "Lean4Games.Examples.profile",
-            "Lean4Games.Examples.row_after_one",
-            "Lean4Games.IsNashEquilibrium.survives",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.StrategicGame.StrictlyDominated",
-            "Lean4Games.StrategicGame.Survives",
-            "Lean4Games.StrategicGame.deviate",
-            "Lean4Games.StrategicGame.payoff",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 102,
-          "id": "Lean4Games.Examples.solvable",
-          "kind": "Theorem",
-          "line": 96,
-          "type": "Lean4Games.Examples.game.IsDominanceSolvable",
-          "uses": [
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.column_after_two",
-            "Lean4Games.Examples.exit_left_nash",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.profile",
-            "Lean4Games.Examples.row_after_one",
-            "Lean4Games.IsNashEquilibrium.survives",
-            "Lean4Games.StrategicGame.IsDominanceSolvable",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.StrategicGame.Survives",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 105,
-          "id": "Lean4Games.Examples.unique_nash",
-          "kind": "Theorem",
-          "line": 104,
-          "type": "∃! σ, Lean4Games.IsNashEquilibrium Lean4Games.Examples.game σ",
-          "uses": [
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.instFintypeStrategyPlayerNatGame",
-            "Lean4Games.Examples.solvable",
-            "Lean4Games.IsNashEquilibrium",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.existsUnique_nash_of_dominanceSolvable"
-          ]
-        },
-        {
-          "axioms": [
-            "Quot.sound"
-          ],
-          "end": 120,
-          "id": "Lean4Games.Examples.improvement_cycle",
-          "kind": "Theorem",
-          "line": 109,
-          "type": "Lean4Games.Improves Lean4Games.Examples.game\n    (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.left)\n    (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.right) ∧\n  Lean4Games.Improves Lean4Games.Examples.game\n      (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.right)\n      (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.right) ∧\n    Lean4Games.Improves Lean4Games.Examples.game\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.right)\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.left) ∧\n      Lean4Games.Improves Lean4Games.Examples.game\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.left)\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.left)",
-          "uses": [
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.profile",
-            "Lean4Games.Improves",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.StrategicGame.deviate",
-            "Lean4Games.StrategicGame.payoff",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 123,
-          "id": "Lean4Games.Examples.no_exit_left_improvement",
-          "kind": "Theorem",
-          "line": 122,
-          "type": "¬∃ τ,\n    Lean4Games.Improves Lean4Games.Examples.game\n      (Lean4Games.Examples.profile Lean4Games.Examples.Row.exit Lean4Games.Examples.Column.left) τ",
-          "uses": [
-            "Lean4Games.Examples.Player",
-            "Lean4Games.Examples.exit_left_nash",
-            "Lean4Games.Examples.game",
-            "Lean4Games.Examples.instDecidableEqPlayer",
-            "Lean4Games.Examples.profile",
-            "Lean4Games.Improves",
-            "Lean4Games.IsNashEquilibrium",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.isNash_iff_no_improvement"
-          ]
-        }
-      ],
-      "name": "Lean4Games.Examples"
-    },
-    {
-      "imports": [
-        "Lean4Games.StrategicGame"
-      ],
-      "items": [
-        {
-          "axioms": [],
-          "end": 22,
-          "id": "Lean4Games.Improves",
-          "kind": "Definition",
-          "line": 21,
           "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → G.Profile → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -563,15 +997,30 @@
         },
         {
           "axioms": [],
-          "end": 32,
+          "doc": "With linearly ordered payoffs, pure Nash equilibria are precisely the\nstrategy profiles with no outgoing unilateral improvement edge.",
+          "end": 33,
+          "external": [
+            [
+              "le_of_not_gt",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "not_lt_of_ge",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
           "id": "Lean4Games.isNash_iff_no_improvement",
           "kind": "Theorem",
-          "line": 26,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LinearOrder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, Lean4Games.IsNashEquilibrium G σ ↔ ¬∃ τ, Lean4Games.Improves G σ τ",
+          "line": 27,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LinearOrder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, G.IsNashEquilibrium σ ↔ ¬∃ τ, G.Improves σ τ",
           "uses": [
-            "Lean4Games.Improves",
-            "Lean4Games.IsNashEquilibrium",
             "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.deviate",
             "Lean4Games.StrategicGame.payoff",
@@ -579,89 +1028,419 @@
           ]
         }
       ],
-      "name": "Lean4Games.Improvement"
+      "name": "Lean4Games.Dynamics.Improvement"
     },
     {
+      "doc": "# Worked examples, benchmarks and counterexamples",
       "imports": [
-        "Mathlib.Logic.Function.Basic",
-        "Mathlib.Order.Defs.LinearOrder"
+        "Lean4Games.Examples.MatchingPenniesExit"
+      ],
+      "items": [],
+      "name": "Lean4Games.Examples"
+    },
+    {
+      "doc": "# Matching pennies with an exit\n\nThe row player can leave for a payoff of two, strictly dominating both original\nrows. Once they disappear, the column player prefers Left. Within the original\n2×2 square, four strictly profitable unilateral moves still form a cycle.",
+      "imports": [
+        "Lean4Games",
+        "Mathlib.Data.Finset.Insert"
       ],
       "items": [
         {
           "axioms": [],
-          "end": 21,
-          "id": "Lean4Games.StrategicGame",
+          "doc": "Actions available to the row player.",
+          "end": 23,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.Row",
           "kind": "Type",
-          "line": 19,
-          "type": "Type u_1 → Type u_2 → Type (max (max u_1 u_2) (u_3 + 1))",
+          "line": 21,
+          "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
-          "end": 20,
-          "id": "Lean4Games.StrategicGame.strategy",
-          "kind": "Definition",
-          "line": 20,
-          "type": "{N : Type u_1} → {U : Type u_2} → Lean4Games.StrategicGame N U → N → Type u_3",
+          "doc": "",
+          "end": 23,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqRow",
+          "kind": "Instance",
+          "line": 23,
+          "type": "DecidableEq Lean4Games.Examples.MatchingPenniesExit.Row",
           "uses": [
-            "Lean4Games.StrategicGame"
+            "Lean4Games.Examples.MatchingPenniesExit.Row"
           ]
         },
         {
           "axioms": [],
-          "end": 21,
-          "id": "Lean4Games.StrategicGame.payoff",
-          "kind": "Definition",
-          "line": 21,
-          "type": "{N : Type u_1} → {U : Type u_2} → (self : Lean4Games.StrategicGame N U) → ((i : N) → self.strategy i) → N → U",
-          "uses": [
-            "Lean4Games.StrategicGame",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [],
+          "doc": "Actions available to the column player.",
           "end": 28,
-          "id": "Lean4Games.StrategicGame.Profile",
-          "kind": "Definition",
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.Column",
+          "kind": "Type",
+          "line": 26,
+          "type": "Type",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 28,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqColumn",
+          "kind": "Instance",
           "line": 28,
-          "type": "{N : Type u_1} → {U : Type u_2} → Lean4Games.StrategicGame N U → Type (max u_1 u_3)",
+          "type": "DecidableEq Lean4Games.Examples.MatchingPenniesExit.Column",
           "uses": [
-            "Lean4Games.StrategicGame",
-            "Lean4Games.StrategicGame.strategy"
+            "Lean4Games.Examples.MatchingPenniesExit.Column"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "",
+          "end": 32,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeRow",
+          "kind": "Instance",
+          "line": 30,
+          "type": "Fintype Lean4Games.Examples.MatchingPenniesExit.Row",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqRow"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "",
+          "end": 36,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeColumn",
+          "kind": "Instance",
+          "line": 34,
+          "type": "Fintype Lean4Games.Examples.MatchingPenniesExit.Column",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqColumn"
           ]
         },
         {
           "axioms": [],
-          "end": 33,
-          "id": "Lean4Games.StrategicGame.deviate",
-          "kind": "Definition",
-          "line": 31,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} → {G : Lean4Games.StrategicGame N U} → [DecidableEq N] → G.Profile → (i : N) → G.strategy i → G.Profile",
-          "uses": [
-            "Function.update",
-            "Lean4Games.StrategicGame",
-            "Lean4Games.StrategicGame.Profile",
-            "Lean4Games.StrategicGame.strategy"
-          ]
-        },
-        {
-          "axioms": [],
-          "end": 41,
-          "id": "Lean4Games.IsNashEquilibrium",
+          "doc": "Payoff matrix listing the row player's payoff first and the column player's second.",
+          "end": 45,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.payoffs",
           "kind": "Definition",
           "line": 39,
-          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
+          "type": "Lean4Games.Examples.MatchingPenniesExit.Row → Lean4Games.Examples.MatchingPenniesExit.Column → ℕ × ℕ",
           "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "The six-outcome game packaged as a two-player game.",
+          "end": 50,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
+          "kind": "Definition",
+          "line": 48,
+          "type": "Lean4Games.TwoPlayerGame Lean4Games.Examples.MatchingPenniesExit.Row Lean4Games.Examples.MatchingPenniesExit.Column ℕ",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.payoffs",
+            "Lean4Games.TwoPlayerGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Matching pennies with an exit viewed as a general `StrategicGame`.",
+          "end": 54,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.game",
+          "kind": "Definition",
+          "line": 53,
+          "type": "Lean4Games.StrategicGame Lean4Games.TwoPlayer ℕ",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
             "Lean4Games.StrategicGame",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.toStrategicGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "",
+          "end": 59,
+          "external": [
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeStrategyTwoPlayerNatGame",
+          "kind": "Instance",
+          "line": 56,
+          "type": "(i : Lean4Games.TwoPlayer) → Fintype (Lean4Games.Examples.MatchingPenniesExit.game.strategy i)",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.instFintypeColumn",
+            "Lean4Games.Examples.MatchingPenniesExit.instFintypeRow",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Strategy profile determined by a row choice and a column choice.",
+          "end": 63,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.profile",
+          "kind": "Definition",
+          "line": 62,
+          "type": "Lean4Games.Examples.MatchingPenniesExit.Row →\n  Lean4Games.Examples.MatchingPenniesExit.Column → Lean4Games.Examples.MatchingPenniesExit.game.Profile",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.profile"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "`(Exit, Left)` is a pure Nash equilibrium of the game.",
+          "end": 71,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
+          "kind": "Theorem",
+          "line": 66,
+          "type": "Lean4Games.Examples.MatchingPenniesExit.game.IsNashEquilibrium\n  (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.exit\n    Lean4Games.Examples.MatchingPenniesExit.Column.left)",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.profile",
+            "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
+            "Lean4Games.TwoPlayerGame.payoff₁",
+            "Lean4Games.TwoPlayerGame.payoff₂",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Only `Exit` survives the first round of strict dominance elimination for Row.",
+          "end": 80,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.row_after_one",
+          "kind": "Theorem",
+          "line": 74,
+          "type": "∀ {r : Lean4Games.Examples.MatchingPenniesExit.Row},\n  Lean4Games.Examples.MatchingPenniesExit.game.Survives 1 Lean4Games.TwoPlayer.row r →\n    r = Lean4Games.Examples.MatchingPenniesExit.Row.exit",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqRow",
+            "Lean4Games.Examples.MatchingPenniesExit.payoffs",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Only `Left` survives the second round of strict dominance elimination for Column.",
+          "end": 92,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.column_after_two",
+          "kind": "Theorem",
+          "line": 83,
+          "type": "∀ {c : Lean4Games.Examples.MatchingPenniesExit.Column},\n  Lean4Games.Examples.MatchingPenniesExit.game.Survives 2 Lean4Games.TwoPlayer.col c →\n    c = Lean4Games.Examples.MatchingPenniesExit.Column.left",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.payoffs",
+            "Lean4Games.Examples.MatchingPenniesExit.profile",
+            "Lean4Games.Examples.MatchingPenniesExit.row_after_one",
+            "Lean4Games.StrategicGame.IsNashEquilibrium.survives",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Matching pennies with an exit is dominance-solvable, with unique survivor `(Exit, Left)`.",
+          "end": 101,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.solvable",
+          "kind": "Theorem",
+          "line": 95,
+          "type": "Lean4Games.Examples.MatchingPenniesExit.game.IsDominanceSolvable",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.column_after_two",
+            "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.profile",
+            "Lean4Games.Examples.MatchingPenniesExit.row_after_one",
+            "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.IsNashEquilibrium.survives",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Matching pennies with an exit admits a unique pure Nash equilibrium.",
+          "end": 105,
+          "external": [
+            [
+              "ExistsUnique",
+              "Mathlib.Basic.ExistsUnique"
+            ]
+          ],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.unique_nash",
+          "kind": "Theorem",
+          "line": 104,
+          "type": "∃! σ, Lean4Games.Examples.MatchingPenniesExit.game.IsNashEquilibrium σ",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.instFintypeStrategyTwoPlayerNatGame",
+            "Lean4Games.Examples.MatchingPenniesExit.solvable",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.existsUnique_nash_of_dominanceSolvable",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Four alternating unilateral deviations form a cycle of strict improvements\neven though the game is dominance-solvable with a unique pure Nash equilibrium.",
+          "end": 118,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.improvement_cycle",
+          "kind": "Theorem",
+          "line": 109,
+          "type": "Lean4Games.Examples.MatchingPenniesExit.game.Improves\n    (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n      Lean4Games.Examples.MatchingPenniesExit.Column.left)\n    (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n      Lean4Games.Examples.MatchingPenniesExit.Column.right) ∧\n  Lean4Games.Examples.MatchingPenniesExit.game.Improves\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n        Lean4Games.Examples.MatchingPenniesExit.Column.right)\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n        Lean4Games.Examples.MatchingPenniesExit.Column.right) ∧\n    Lean4Games.Examples.MatchingPenniesExit.game.Improves\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.right)\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.left) ∧\n      Lean4Games.Examples.MatchingPenniesExit.game.Improves\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.left)\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n          Lean4Games.Examples.MatchingPenniesExit.Column.left)",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.Column",
+            "Lean4Games.Examples.MatchingPenniesExit.Row",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.profile",
+            "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
+            "Lean4Games.StrategicGame.Improves",
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.deviate",
             "Lean4Games.StrategicGame.payoff",
-            "Lean4Games.StrategicGame.strategy"
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.TwoPlayerGame.deviate_col",
+            "Lean4Games.TwoPlayerGame.deviate_row",
+            "Lean4Games.TwoPlayerGame.profile",
+            "Lean4Games.TwoPlayerGame.toStrategicGame",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "There is no strictly profitable unilateral deviation from `(Exit, Left)`.",
+          "end": 122,
+          "external": [],
+          "id": "Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement",
+          "kind": "Theorem",
+          "line": 121,
+          "type": "¬∃ τ,\n    Lean4Games.Examples.MatchingPenniesExit.game.Improves\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.exit\n        Lean4Games.Examples.MatchingPenniesExit.Column.left)\n      τ",
+          "uses": [
+            "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
+            "Lean4Games.Examples.MatchingPenniesExit.game",
+            "Lean4Games.Examples.MatchingPenniesExit.profile",
+            "Lean4Games.StrategicGame.Improves",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer",
+            "Lean4Games.isNash_iff_no_improvement"
           ]
         }
       ],
-      "name": "Lean4Games.StrategicGame"
+      "name": "Lean4Games.Examples.MatchingPenniesExit"
     }
   ],
   "payoffs": [

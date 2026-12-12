@@ -1,6 +1,13 @@
 module
 
-public import Lean4Games.Dominance
-public import Lean4Games.Improvement
+public import Lean4Games.Core.StrategicGame
+public import Lean4Games.Core.TwoPlayer
+public import Lean4Games.Dynamics.Dominance
+public import Lean4Games.Dynamics.Improvement
 
-/-! # Finite strategic games, elimination and unilateral improvements -/
+/-!
+# Lean4Games
+
+Formal foundations of game theory in Lean 4 on top of Mathlib, oriented toward
+dynamic games, control systems, optimization, and information theory.
+-/

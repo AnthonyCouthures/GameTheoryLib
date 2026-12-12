@@ -2,9 +2,10 @@ export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<',
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
 export const repo = 'https://github.com/hassanmunif/Lean4Games'
-export const page = d => `${encodeURIComponent(d.id)}.html`
-export const modulePage = f => `module-${encodeURIComponent(f.name)}.html`
-export const source = (f, line) => `source-${encodeURIComponent(f.name)}.html${line ? '#L' + line : ''}`
+const slug = id => id.replace(/[^A-Za-z0-9._-]/g, c => '_' + c.codePointAt(0).toString(16) + '_')
+export const page = d => `${slug(d.id)}.html`
+export const modulePage = f => `module-${slug(f.name)}.html`
+export const source = (f, line) => `source-${slug(f.name)}.html${line ? '#L' + line : ''}`
 export const graph = d => `dependencies.html#${encodeURIComponent(d.id)}`
 
 const paths = {
@@ -68,7 +69,7 @@ export const crumb = (...pieces) => `<div class="crumb">${pieces.join('<span>/</
 export const head = (title, text, before = '') => `<div class="intro">${before}<h1>${esc(title)}</h1><p>${esc(text)}</p></div>`
 
 export function highlight(code) {
-  return code.split(/(\/-[\s\S]*?-\/|--[^\n]*|\b(?:import|open|theorem|instance|inductive|deriving|def|by|where|fun|variable|namespace|section|end|example|match|with|if|then|else|have|let|obtain|intro|exact|apply|refine|cases|using|simpa|only|simp|rw|rfl|decide|constructor|trivial)\b|∀|∃!?|→|↔|¬|∧|:=)/g)
+  return code.split(/(\/-[\s\S]*?-\/|--[^\n]*|\b(?:module|public|private|import|open|structure|abbrev|theorem|lemma|instance|inductive|deriving|def|by|where|fun|variable|namespace|section|end|example|match|with|if|then|else|have|let|obtain|intro|exact|apply|refine|cases|using|simpa|only|simp|dsimp|rw|rfl|decide|constructor|trivial|change|subst|exfalso|all_goals)\b|∀|∃!?|→|↔|¬|∧|:=)/g)
     .map((token, i) => i % 2 ? `<span class="${token.includes('-') ? 'comment' : 'keyword'}">${esc(token)}</span>` : esc(token)).join('')
 }
 

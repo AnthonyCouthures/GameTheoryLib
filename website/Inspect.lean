@@ -21,23 +21,44 @@ private def inspectPackage : MetaM Unit := do
         | .opaqueInfo _ => pure "Opaque"
         | .axiomInfo _ => pure "Axiom"
         | _ => continue
-      let refs := info.getUsedConstantsAsSet.toList.filter fun n =>
-        (`Lean4Games).isPrefixOf n || n == `Finset.exists_max_image ||
-        [`Function.update, `Function.update_self, `Function.update_of_ne,
-          `Function.update_eq_self].contains n
+      let mut localRefs : Array String := #[]
+      let mut externalRefs : Array (String × String) := #[]
+      for n in info.getUsedConstantsAsSet.toList do
+        if (`Lean4Games).isPrefixOf n then
+          localRefs := localRefs.push n.toString
+        else if let some idx := env.getModuleIdxFor? n then
+          let srcMod := env.header.moduleNames[idx]!
+          if (`Mathlib).isPrefixOf srcMod then
+            unless ← isAutoDeclOrPrivate_Internal n do
+              if let some extInfo := env.find? n then
+                let keep ← match extInfo with
+                  | .thmInfo _ => pure true
+                  | .inductInfo _ => pure true
+                  | .defnInfo _ => pure !(← Meta.isInstance n)
+                  | _ => pure false
+                if keep then
+                  externalRefs := externalRefs.push (n.toString, srcMod.toString)
+      let doc ← findDocString? env name
+      let extJson := externalRefs.map fun (n, m) => Json.arr #[toJson n, toJson m]
       items := items.push <| Json.mkObj [
         ("id", toJson name.toString), ("kind", toJson kind),
         ("line", toJson loc.selectionRange.pos.line), ("end", toJson loc.range.endPos.line),
         ("type", toJson (← Meta.ppExpr info.type).pretty),
-        ("uses", toJson (refs.map Name.toString)),
+        ("doc", toJson (doc.getD "")),
+        ("uses", toJson localRefs),
+        ("external", .arr extJson),
         ("axioms", toJson ((← collectAxioms name).map Name.toString))]
     let imports := data.imports.map fun i => i.module.toString
+    let modDoc := match getModuleDoc? env mod with
+      | some docs => String.intercalate "\n\n" (docs.toList.map ModuleDoc.doc)
+      | none => ""
     let result := Json.mkObj [("name", toJson mod.toString),
+      ("doc", toJson modDoc),
       ("imports", toJson imports), ("items", .arr items)]
     IO.println ("MODULE " ++ result.compress)
 
 #eval inspectPackage
 
-open Lean4Games.Examples in
+open Lean4Games.Examples.MatchingPenniesExit in
 #eval IO.println ("PAYOFFS " ++ (toJson
   ([Row.top, .bottom, .exit].map fun r => [Column.left, .right].map (payoffs r))).compress)

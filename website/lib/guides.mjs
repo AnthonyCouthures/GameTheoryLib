@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { codebox, count, esc, head, icon, layout, link, modulePage, page, refs, source } from './html.mjs'
+import { codebox, count, esc, head, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
 
 export function examples(data) {
   const title = 'Matching pennies with an exit'
   const intro = 'One profile survives elimination, yet players can keep making profitable moves forever. Compare the two processes on the same board.'
-  const ex = data.files.find(f => f.label === 'Examples')
+  const ex = data.files.find(f => f.name === 'Lean4Games.Examples.MatchingPenniesExit')
   const rows = ['Top', 'Bottom', 'Exit']
-  const result = name => data.byId.get('Lean4Games.Examples.' + name)
+  const result = name => data.byId.get('Lean4Games.Examples.MatchingPenniesExit.' + name)
   const steps = [
     [
       ['Start with all six profiles', 'In each round, both players discard actions strictly beaten by another remaining action against every remaining choice of the opponent.', 'payoffs'],
@@ -42,20 +42,20 @@ export function examples(data) {
     <div class="columns"><article><h2>Why the cycle matters</h2>
       <p>Elimination reasons about which actions can survive. An improvement path records moves that players actually choose in the original game. Players can keep choosing an action that pays more than their current one even when a better alternative exists.</p>
       <p>The four moves disprove the claim that every sequence of strict improvements must terminate in a dominance-solvable game. They leave open what happens if players always choose a best reply.</p>
-      ${link(modulePage(ex), 'Explore the Examples module')}</article>
+      ${link(modulePage(ex), 'Explore the MatchingPenniesExit module')}</article>
     <aside><h3>Related proofs</h3>${refs(['exit_left_nash', 'solvable', 'unique_nash', 'improvement_cycle', 'no_exit_left_improvement'].map(result))}</aside></div>
     </div>`, ['example'])
 }
 
 export function progress(data) {
   const title = 'Library progress'
-  const intro = 'Lean4Games defines strategic games and elimination locally on top of mathlib. The counts and axiom lists below come from the compiled Lean declarations.'
+  const intro = 'Lean4Games is built on top of Mathlib with zero sorrys and strict axiom checks. Counts and axiom tables below come directly from the compiled Lean declarations.'
   const { theorems, items, chapters } = data
-  const main = theorems.filter(d => d.file.label !== 'Examples').length
+  const main = theorems.filter(d => d.file.pillar !== 'Examples').length
   const unexpected = items.filter(d => d.unexpected.length)
   const stats = [[chapters.length, 'Content modules'], [main, 'Library theorems'],
     [theorems.length - main, 'Example theorems'], [items.filter(d => d.kind === 'Definition').length, 'Definitions']]
-  const audit = theorems.filter(d => d.audited).length
+  const headline = theorems.filter(d => d.audited).length
   return layout(data, 'progress', title, intro, `<div class="wrap page">
     ${head(title, intro)}
     <div class="stats">${stats.map(([n, name]) => `<div><strong>${n}</strong>${name}</div>`).join('')}</div>
@@ -66,18 +66,21 @@ export function progress(data) {
       <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}">${esc(m.label)}</a></th>
         ${['Theorem','Definition','Type','Instance'].map(kind => `<td>${m.items.filter(d => d.kind === kind).length}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <h2 id="audit">Axiom audit</h2>
-    <p>Lean reports the axioms used by each proof, including those inherited through its dependencies. The audit file lists ${audit} of ${count(theorems.length, 'theorem')}.</p>
+    <p>Every declaration in <code>Lean4Games</code> (public and private) is automatically checked against Lean’s standard axioms by <code>Audit.lean</code>. In addition, ${headline} of ${count(theorems.length, 'theorem')} have explicit headline <code>#print axioms</code> reports.</p>
     ${unexpected.length ? `<p class="warning">Review unexpected axioms in these declarations.</p>${refs(unexpected)}` :
     `<p class="good">${icon('shield', 20)} No sorryAx or unexpected axioms across ${count(items.length, 'declaration')}.</p>`}
     <div class="table-wrap"><table class="audit">
-    <thead><tr><th>Theorem</th><th>Axioms</th><th>In audit</th></tr></thead>
+    <thead><tr><th>Theorem</th><th>Axioms</th><th>Headline report</th></tr></thead>
     <tbody>${theorems.map(d => `<tr><th><a href="${page(d)}">${esc(d.title)}</a></th>
-      <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>
+      <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Yes' : 'Auto-swept'}</td></tr>`).join('')}</tbody></table></div>
     </article><aside>
+    <h3>Roadmap</h3>
+    <p>Planned theorems live in <code>ROADMAP.md</code> rather than as <code>sorry</code> stubs inside the library.</p>
+    ${link(`${repo}/blob/main/ROADMAP.md`, 'View ROADMAP.md', 'north')}
     <h3>Check the library</h3>
-    <p>Run <code>node check.mjs</code> to build the package, check the axiom reports, compile a consumer example and verify this catalog.</p>
+    <p>Run <code>node check.mjs</code> to build the package, run the full axiom sweep, compile the consumer tests, and verify this catalog.</p>
     ${link('start.html', 'Try the library')}
-    <h3>Build details</h3><p>Lean ${esc(data.lean)}<br>mathlib</p>
+    <h3>Build details</h3><p>Lean ${esc(data.lean)}<br>Mathlib</p>
     ${link(source({ name: 'Audit' }), 'Inspect Audit.lean', 'code')}
     <h3>Expected axioms</h3>
     <p><code>propext</code> identifies equivalent propositions.</p>
@@ -88,19 +91,17 @@ export function progress(data) {
 
 export function start(data) {
   const title = 'Get started'
-  const intro = 'Use Lean4Games in a local checkout with Git and the pinned Lean toolchain.'
+  const intro = 'Use Lean4Games in a local checkout with Git, Lean via elan, and Node.js 20 or newer.'
   return layout(data, '', title, intro, `<div class="wrap page">${head(title, intro)}
-  <div class="columns"><article><h2>Build the package</h2>
-  <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a> and Git. From the repository root, fetch the required mathlib cache, build the library with its example, and print the axiom reports.</p>
-  ${codebox('Terminal', `lake exe cache get Mathlib.Logic.Function.Basic Mathlib.Order.Defs.LinearOrder Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Basic Mathlib.Data.Finset.Insert
-lake build
-lake env lean Audit.lean`)}
-  <p>Keep the checked-in manifest to use the pinned dependencies. Compare the printed names with the <a href="progress.html#audit">axiom table</a>.</p>
-  <h2>Combine the theorems</h2>
-  <p>Import the library and open the Lean4Games namespace. The two main results together show that exactly one profile has no outgoing improvement.</p>
-  ${codebox('Example.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
-  <p>Save as <code>Example.lean</code> and check it with <code>lake env lean Example.lean</code>. For a separate consumer project, see the repository README.</p></article>
-  <aside><h3>In this proof</h3>${refs(['Improves','isNash_iff_no_improvement','existsUnique_nash_of_dominanceSolvable'].map(id => data.byId.get('Lean4Games.' + id)))}
-  <h3>Worked example</h3><p>Use <code>import Lean4Games.Examples</code> to access the game and its proofs.</p>${link('examples.html', 'Explore the game')}</aside>
+  <div class="columns"><article><h2>Build and verify the package</h2>
+  <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a>, Git, and Node.js 20+. In a fresh checkout, run the verification script with <code>--cache</code> to fetch only the Mathlib modules imported by Lean4Games, build the library and examples, run the axiom audit, and check the site:</p>
+  ${codebox('Terminal', `node check.mjs --cache`)}
+  <p>For subsequent runs without re-fetching cache, run <code>node check.mjs</code>. Keep the checked-in manifest to use the pinned dependencies.</p>
+  <h2>Use the library</h2>
+  <p>Import the library and open the <code>Lean4Games</code> namespace. The consumer test below combines dominance solvability, improvement dynamics, and cost-form zero-sum saddle points:</p>
+  ${codebox('Consumer.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
+  <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code>. For using Lean4Games in a separate project, see the repository README.</p></article>
+  <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','isNash_iff_no_improvement','existsUnique_nash_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium'].map(id => data.byId.get('Lean4Games.' + id)))}
+  <h3>Worked example</h3><p>Use <code>import Lean4Games.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the game')}</aside>
   </div></div>`)
 }

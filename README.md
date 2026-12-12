@@ -1,74 +1,43 @@
 # Lean4Games
 
-If exactly one strategy profile survives iterated elimination of strictly
-dominated pure actions, is it a Nash equilibrium? **Yes**, for finite action
-sets and linearly ordered payoffs. It is the unique pure equilibrium. Players
-can still cycle while making strictly profitable unilateral moves.
+**Lean4Games** is an open-source Lean 4 + Mathlib library for the mathematical
+foundations of game theory, with emphasis on **dynamic games, control systems,
+optimization, and information theory**.
 
-## Contribute
+See the [roadmap](ROADMAP.md) for planned milestones (zero-sum minimax,
+information-constrained invariance, discrete-time dynamic programming,
+stochastic games, LQ/$H_\infty$ games, channel capacity saddle points, and
+multi-agent dynamics) and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
-Start with the [contribution guide](CONTRIBUTING.md) for branch, development
-and review instructions. With Git, [Lean via elan](https://lean-lang.org/install/)
-and Node.js 20 or newer, run `node check.mjs --cache` in a fresh checkout.
-Use `node check.mjs` for subsequent checks. No npm installation is needed.
+## Quick start
+
+With Git, [Lean via elan](https://lean-lang.org/install/) and Node.js 20 or
+newer, run the full check from the repository root:
+
+```sh
+node check.mjs --cache   # first run: fetches only the Mathlib modules we import
+node check.mjs           # subsequent runs
+```
+
+No `npm install` is needed. `node check.mjs` builds the library and examples
+with `-EhasSorry`, runs the whole-package axiom sweep in [Audit.lean](Audit.lean),
+compiles the public-import [consumer test](tests/Consumer.lean), verifies
+[website/catalog.json](website/catalog.json) against Lean, and runs the website
+test suite.
+
+The [toolchain](lean-toolchain) pins Lean `v4.36.0` and
+[Mathlib `v4.36.0`](https://github.com/leanprover-community/mathlib4/tree/v4.36.0)
+as the sole direct dependency. Keep [lake-manifest.json](lake-manifest.json) in
+place and reserve `lake update` for deliberate dependency updates.
 
 ## Explore locally
 
-With Node.js 20 or newer, run `node website/build.mjs` from the repository
-root and open `website/dist/index.html`. The [website guide](website/README.md)
-explains how to preview the site, refresh the catalog from Lean and test it.
+Run `node website/build.mjs --serve` (or double-click [serve.bat](serve.bat) on
+Windows) to preview the searchable catalog, interactive proof dependency graph,
+and worked examples locally. See [website/README.md](website/README.md) for
+details.
 
-## Build and check
-
-Install [Lean via elan](https://lean-lang.org/install/) and Git. Run these
-commands in the checkout containing `lean-toolchain`. For a clean test,
-first run `git clone --no-local . ../check/Lean4Games` and change into
-`../check/Lean4Games`. Set `MATHLIB_CACHE_DIR` to an empty directory to
-test the download from scratch. The first run needs network access to
-GitHub and the mathlib cache.
-
-```sh
-lake exe cache get Mathlib.Logic.Function.Basic Mathlib.Order.Defs.LinearOrder Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Basic Mathlib.Data.Finset.Insert
-lake build
-lake env lean Audit.lean
-```
-
-The first command limits the download to the mathlib modules we use and
-their imports. The [toolchain](lean-toolchain) selects Lean v4.36.0.
-[mathlib v4.36.0](https://github.com/leanprover-community/mathlib4/tree/v4.36.0)
-is the only direct dependency. The [manifest](lake-manifest.json) pins it
-and its eight dependencies. Keep it when building and reserve `lake update`
-for dependency changes.
-
-The default build includes the example and rejects unfinished proofs.
-[Audit.lean](Audit.lean) checks every project module and allows only
-`propext`, `Classical.choice` and `Quot.sound`. It prints a report for each
-listed theorem. The full contribution check verifies report coverage and
-compares the [catalog](website/catalog.json) with fresh data from Lean.
-
-## A game with a cycle
-
-In [the example](Lean4Games/Examples.lean) each cell gives the row player's
-payoff first. Exit strictly dominates Top and Bottom. Once both disappear,
-Left strictly dominates Right. The unique equilibrium is **(Exit, Left)**.
-
-| Row action | Left | Right |
-|---|---:|---:|
-| Top | (1, 0) | (0, 1) |
-| Bottom | (0, 1) | (1, 0) |
-| Exit | **(2, 1)** | (2, 0) |
-
-In the original game the column player can start the following cycle.
-Every move raises the mover's payoff from 0 to 1. On either row move the
-player could instead get 2 by choosing Exit.
-
-```text
-(Top, Left)     → (Top, Right)
-     ↑                  ↓
-(Bottom, Left)  ← (Bottom, Right)
-```
-
-## Library
+## Library structure
 
 ```lean
 import Lean4Games
@@ -76,69 +45,72 @@ import Lean4Games
 open Lean4Games
 ```
 
-The main import brings in the reusable definitions and results. Games and
-equilibria now live in `Lean4Games`. In existing code, open this namespace or
-qualify `Lean4Games.StrategicGame` and `Lean4Games.IsNashEquilibrium`.
-Use `import Lean4Games.Examples` for the game above.
+`import Lean4Games` brings in all reusable theory modules. Worked games and
+counterexamples live separately behind `import Lean4Games.Examples`.
 
-* [StrategicGame](Lean4Games/StrategicGame.lean) defines games, strategy
-  profiles, unilateral deviations and pure Nash equilibrium. Each player
-  can have a different type of actions.
-* [Dominance](Lean4Games/Dominance.lean) defines strict dominance on the
-  remaining actions and simultaneous elimination rounds. Every pure
-  equilibrium survives all rounds. A best reply against a surviving
-  profile also survives, since a proposed dominator would have to beat it at
-  that profile. Thus replacing any action of the unique survivor by a best
-  reply leaves the profile unchanged. The general proof assumes best replies
-  exist. The finite theorem obtains them by maximizing over each player's
-  actions. The player set itself can be infinite.
-* [Improvement](Lean4Games/Improvement.lean) defines a strictly profitable
-  unilateral move. For linearly ordered payoffs, a profile is a pure Nash
-  equilibrium exactly when no such move is available.
+- [Core/StrategicGame.lean](Lean4Games/Core/StrategicGame.lean):
+  general `StrategicGame N U` (supporting both finite and continuous action
+  spaces), `Profile`, `deviate`, `IsBestResponse`, `IsNashEquilibrium`, and
+  `IsStrictNashEquilibrium`.
+- [Core/TwoPlayer.lean](Lean4Games/Core/TwoPlayer.lean):
+  `TwoPlayerGame A B U` and cost-form `ZeroSumGame U W C` (controller vs.
+  disturbance) with saddle points and equivalence to two-player Nash equilibrium.
+- [Dynamics/Dominance.lean](Lean4Games/Dynamics/Dominance.lean):
+  strict dominance, simultaneous iterated elimination (`Survives`), and
+  existence/uniqueness of pure Nash equilibrium for dominance-solvable games
+  (allowing infinitely many players).
+- [Dynamics/Improvement.lean](Lean4Games/Dynamics/Improvement.lean):
+  strict unilateral improvement edges (`Improves`) and equivalence between pure
+  Nash equilibria and sink profiles for linearly ordered payoffs.
+- [Examples/MatchingPenniesExit.lean](Lean4Games/Examples/MatchingPenniesExit.lean):
+  a six-outcome dominance-solvable game showing that a unique pure Nash
+  equilibrium can coexist with a strictly profitable improvement cycle.
 
-## Try the library in a separate project
+### Worked example: matching pennies with an exit
 
-Create an empty directory called `Consumer` next to the `Lean4Games` checkout.
-Copy [lean-toolchain](lean-toolchain) into it. In `Consumer`, create
-`lakefile.toml` as follows, replacing `COMMIT` with the full output of
-`git -C ../Lean4Games rev-parse HEAD`. Lake will fetch that commit from
-the local repository.
+Each cell gives the row player's payoff first. `Exit` strictly dominates `Top`
+and `Bottom`; once both disappear, `Left` strictly dominates `Right`, leaving
+**(Exit, Left)** as the unique pure Nash equilibrium — yet the four cells of
+the original 2×2 subgame form a cycle of strictly improving unilateral moves:
 
-```toml
-name = "Consumer"
-defaultTargets = ["Consumer"]
+| Row action | Left | Right |
+|---|---:|---:|
+| Top | (1, 0) | (0, 1) |
+| Bottom | (0, 1) | (1, 0) |
+| Exit | **(2, 1)** | (2, 0) |
 
-[[require]]
-name = "Lean4Games"
-git = "../Lean4Games"
-rev = "COMMIT"
-
-[[lean_lib]]
-name = "Consumer"
+```text
+(Top, Left)     → (Top, Right)
+     ↑                  ↓
+(Bottom, Left)  ← (Bottom, Right)
 ```
 
-Copy [tests/Consumer.lean](tests/Consumer.lean) into `Consumer` as
-`Consumer.lean`. It combines the two main results to show that exactly one
-profile has no outgoing improvement. The contribution check compiles this
-file in the main checkout using just `import Lean4Games`.
+## Use Lean4Games in another project
 
-From `Consumer`, run `lake update` to create its own manifest, then
-`lake build`. To limit the initial download, set the environment variable
-`MATHLIB_NO_CACHE_ON_UPDATE=1` for that update and run the cache command
-above before building.
+Copy [lean-toolchain](lean-toolchain) into your downstream project and add
+`Lean4Games` to `lakefile.toml` (replacing `COMMIT` with a commit SHA from
+`git rev-parse HEAD`):
 
-## Verification results
+```toml
+[[require]]
+name = "Lean4Games"
+git = "https://github.com/hassanmunif/Lean4Games"
+rev = "COMMIT"
+```
 
-The [audit](Audit.lean) covers eight library theorems and seven example
-theorems. No report included `sorryAx` or an unexpected axiom. Names below
-omit the `Lean4Games.` prefix.
+See [tests/Consumer.lean](tests/Consumer.lean) for a minimal downstream usage
+example checked on every CI run.
 
-| Axioms | Library theorems | Example theorems in `Examples` |
-|---|---|---|
-| None | `StrategicGame.Survives.mono`, `bestReply_survives_succ`, `deviate_bestReply_survives`, `isNash_iff_no_improvement` | `exit_left_nash`, `row_after_one`, `no_exit_left_improvement` |
-| `Quot.sound` | — | `improvement_cycle` |
-| `propext`, `Classical.choice`, `Quot.sound` | `IsNashEquilibrium.survives`, `nash_eq_of_dominanceSolvable`, `existsUnique_nash_of_bestReplies`, `existsUnique_nash_of_dominanceSolvable` | `unique_nash`, `column_after_two`, `solvable` |
+## Verification
 
-The [Phase 1 results](https://github.com/hassanmunif/Lean4Games/blob/9fcd7b4cabf1bf25e535f3857ccd756e6ff4b6c6/README.md#verification-results)
-record the earlier pilot comparison and downstream build before the game
-definitions moved into Lean4Games.
+- **No unfinished proofs:** [lakefile.toml](lakefile.toml) passes `-EhasSorry`
+  to every `Lean4Games` target.
+- **Whole-package axiom sweep:** [Audit.lean](Audit.lean) walks every `.lean`
+  file under `Lean4Games/` and verifies that every declaration (public and
+  private) uses only Lean's standard axioms (`propext`, `Classical.choice`,
+  `Quot.sound`), and prints explicit reports for headline theorems.
+
+## License and citation
+
+Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). If you use
+Lean4Games in research, please cite it using [CITATION.cff](CITATION.cff).

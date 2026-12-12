@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { execFile } from 'node:child_process'
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname } from 'node:path'
 import { catalog, root } from './lib/catalog.mjs'
@@ -11,6 +12,7 @@ import { examples, progress, start } from './lib/guides.mjs'
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
 const dist = root + 'website/dist/'
+rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
 export const built = new Set()
 function write(name, content) {
@@ -41,11 +43,27 @@ console.log(`Built ${data.items.length} declarations in website/dist/index.html`
 
 if (process.argv.includes('--serve')) {
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.html': 'text/html', '.lean': 'text/plain' }
-  const port = Number(process.env.PORT ?? 4173)
-  createServer((req, res) => {
+  const host = '127.0.0.1'
+  const open = process.platform === 'win32' && process.argv.includes('--open')
+  const server = createServer((req, res) => {
     const file = req.url.slice(1).split('?')[0] || 'index.html'
     if (!built.has(file)) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(file)] + '; charset=utf-8', 'Cache-Control': 'no-store' })
     res.end(readFileSync(dist + file))
-  }).listen(port, '127.0.0.1', () => console.log(`Local preview at http://127.0.0.1:${port}/`))
+  })
+  // A second double-click should never open an unrelated service on the default port.
+  server.once('error', error => {
+    if (open && !process.env.PORT && error.code === 'EADDRINUSE') server.listen(0, host)
+    else throw error
+  })
+  server.once('listening', () => {
+    const url = `http://${host}:${server.address().port}/`
+    console.log(`Local preview at ${url}  Press Ctrl+C to stop.`)
+    if (open) {
+      execFile('cmd.exe', ['/d', '/c', 'start', '', url], { windowsHide: true }, error => {
+        if (error) console.warn(`Could not open the browser. Open ${url} manually.`)
+      })
+    }
+  })
+  server.listen(Number(process.env.PORT ?? 4173), host)
 }
