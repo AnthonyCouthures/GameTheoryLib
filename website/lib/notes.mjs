@@ -1,5 +1,9 @@
 // Exposition is editorial. Names, types, imports, edges and axiom lists come from Lean.
 export const modules = {
+  'Lean4Games.StrategicGame': {
+    order: 0, title: 'Strategic games', summary: 'Players, their actions and payoffs, unilateral deviations, and pure Nash equilibrium.',
+    intro: 'Each player chooses an action from their own set. A profile collects those choices. To test equilibrium, change one choice at a time and compare the payoffs of the player who moves.',
+  },
   'Lean4Games.Dominance': {
     order: 1, title: 'Dominance', summary: 'Strict dominance, iterated elimination, and the uniqueness of Nash equilibrium.',
     intro: 'Start with every pure action. In each round, simultaneously remove any action that another remaining action strictly beats against every surviving profile. A game is dominance-solvable when exactly one profile survives every round.',
@@ -15,10 +19,37 @@ export const modules = {
 }
 
 const library = {
+  StrategicGame: [
+    'Strategic game',
+    'A type of actions for each player and a payoff for every player at each profile.',
+    'The player type and the payoff type are parameters. Individual action types may differ, as they do for Row and Column in the worked example.',
+  ],
+  'StrategicGame.strategy': ['Available actions', 'Each player has a type of actions, which can vary from player to player.'],
+  'StrategicGame.payoff': ['Player payoffs', 'Given a full strategy profile and a player, return that player’s payoff.'],
+  'StrategicGame.Profile': ['Strategy profile', 'One action for every player, with each choice taken from that player’s own action type.'],
+  'StrategicGame.deviate': ['Unilateral deviation', 'Replace one player’s action and leave every other player’s choice unchanged.'],
+  IsNashEquilibrium: [
+    'Pure Nash equilibrium',
+    'Every player’s current payoff is at least as high as the payoff from any unilateral deviation.',
+    'The weak inequality makes sense for a preorder. The equivalence with absence of profitable moves uses a linear order.',
+  ],
+  'StrategicGame.StrictlyDominated': [
+    'Strict dominance in a restriction',
+    'One remaining action pays strictly more than the given action against every remaining profile.',
+    'The same alternative must work against every possible choice of the opponents. A tie at even one remaining profile rules out that alternative.',
+  ],
+  'StrategicGame.Survives': ['Survival through a round', 'Start with every action and eliminate strictly dominated actions simultaneously in each round.'],
+  'StrategicGame.Survives.mono': ['Survival in earlier rounds', 'An action available in round n was available in every earlier round.', 'Each step keeps a subset of the previous actions. Apply this fact once for each intervening round.'],
+  'StrategicGame.IsDominanceSolvable': ['Dominance solvability', 'Exactly one profile survives all finite rounds of simultaneous elimination.'],
+  'IsNashEquilibrium.survives': [
+    'Equilibria survive every round',
+    'Every action played at a pure Nash equilibrium survives all finite rounds.',
+    'Initially every action is available. If the profile survives a round, each player is already playing a best reply to it. The best-reply lemma keeps all these actions for one more round.',
+  ],
   nash_eq_of_dominanceSolvable: [
     'At most one pure equilibrium',
     'If exactly one profile survives all rounds, any two pure Nash equilibria coincide.',
-    'Every equilibrium survives each round by the Nash survival theorem in EconCSLib. Both profiles must therefore equal the unique survivor. A preorder on payoffs suffices. Existence of an equilibrium is a separate question.',
+    'Every equilibrium survives each round. Both profiles must therefore equal the unique survivor. A preorder on payoffs suffices. Existence of an equilibrium is a separate question.',
   ],
   bestReply_survives_succ: [
     'Best replies survive one more round',

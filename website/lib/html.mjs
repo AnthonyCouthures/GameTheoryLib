@@ -53,7 +53,7 @@ ${brand}
 <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav">${icon('menu', 22)}</button>
 </div></div></header>
 <main id="main">${body}</main>
-<footer><div class="wrap foot">${brand}<span>Lean ${esc(data.lean)} · mathlib · EconCSLib</span>
+<footer><div class="wrap foot">${brand}<span>Lean ${esc(data.lean)} · mathlib</span>
 <a href="start.html">Get started</a><a href="progress.html">Verification</a><a href="${repo}">GitHub ${icon('north', 14)}</a></div></footer>
 <dialog id="finder" aria-label="Search the library">
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off" autofocus>

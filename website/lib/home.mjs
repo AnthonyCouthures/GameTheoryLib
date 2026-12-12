@@ -1,6 +1,10 @@
 import { count, esc, graph, icon, layout, link, modulePage, page } from './html.mjs'
 
 const drawings = {
+  StrategicGame: `<path fill="#e1e9ff" stroke="none" d="M36 16h19v19H36z"/>
+    <path d="M17 16h38v38H17zM17 35h38M36 16v38"/>
+    <path d="M1 25.5h11m-5-5 5 5-5 5M45.5 1v10m-5-5 5 5 5-5"/>
+    <circle cx="45.5" cy="25.5" r="4" fill="currentColor"/>`,
   Dominance: `<path fill="#e1e9ff" d="m3 40 33-15 33 15-33 15z"/>
     <path d="m3 40 33-15 33 15-33 15zM14 35l33 15m-22-20 33 15M14 45l33-15M25 50l33-15"/>
     <path fill="#f3f6ff" d="m14 23 22-10 22 10-22 10z"/>
@@ -16,10 +20,10 @@ const drawings = {
     <text x="24" y="47">2,1</text><text x="48" y="47">2,0</text></g>`,
 }
 function card(m) {
-  const counts = ['Theorem', 'Definition'].map(kind => {
+  const counts = ['Theorem', 'Definition', 'Type'].map(kind => {
     const n = m.items.filter(d => d.kind === kind).length
     return n ? count(n, kind.toLowerCase()) : ''
-  }).filter(Boolean)
+  }).filter(Boolean).slice(0, 2)
   const art = drawings[m.label]
   return `<a class="module-card" href="${modulePage(m)}">
     <div>${art ? `<svg aria-hidden="true" viewBox="0 0 72 58" width="64" height="52" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round">${art}</svg>` : icon('book', 44)}

@@ -1,9 +1,11 @@
 import { esc, head, icon, layout, link, modulePage, page, refs, source } from './html.mjs'
 
 // Hints move nodes within a rank. The rank and the edges themselves come from Lean.
-const order = ['bestReply_survives_succ', 'row_after_one', 'exit_left_nash', 'Improves', 'nash_eq_of_dominanceSolvable',
-  'deviate_bestReply_survives', 'column_after_two', 'isNash_iff_no_improvement', 'improvement_cycle',
-  'existsUnique_nash_of_bestReplies', 'solvable', 'no_exit_left_improvement']
+const order = ['mono', 'bestReply_survives_succ', 'deviate_bestReply_survives',
+  'existsUnique_nash_of_bestReplies', 'existsUnique_nash_of_dominanceSolvable',
+  'survives', 'nash_eq_of_dominanceSolvable', 'column_after_two', 'solvable',
+  'row_after_one', 'exit_left_nash', 'Improves', 'isNash_iff_no_improvement',
+  'no_exit_left_improvement', 'improvement_cycle']
 function diagram(nodes) {
   const ids = new Set(nodes.map(d => d.id))
   const parents = d => d.dependencies.filter(p => ids.has(p.id))
@@ -21,18 +23,17 @@ function diagram(nodes) {
   for (const d of nodes) (rows[depth(d)] ??= []).push(d)
   // Omit shortcuts only in the overview. The inspector retains every direct edge.
   const uses = d => parents(d).filter(p => !parents(d).some(q => ancestors.get(q).has(p)))
-  for (const row of rows) row.sort((a,b) => order.indexOf(a.name) - order.indexOf(b.name))
   // Reserve space for edges spanning multiple ranks, so they never pass behind a node.
   for (const d of nodes) {
     for (const p of uses(d)) {
       for (let i = depth(p) + 1; i < depth(d); i++) {
-        const row = rows[i]
-        const before = rows[depth(p)]
-        const fraction = (before.indexOf(p) + .5) / before.length
-        row.splice(Math.round(row.length * fraction), 0, { via: p.id + ':' + d.id })
+        rows[i].push({ via: p.id + ':' + d.id, name: p.name, target: d.name })
       }
     }
   }
+  // Keep long edges in source order. When they branch, follow the order of the targets.
+  for (const row of rows) row.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)
+    || order.indexOf(a.target) - order.indexOf(b.target))
   return `<div class="diagram">
     <svg aria-hidden="true"><defs><marker id="tip-${nodes[0].kind}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="context-stroke" d="M0 0 6 3 0 6Z"/></marker></defs></svg>
     ${rows.map(row => `<div class="rank">${row.map(d => d.via ? `<span data-via="${esc(d.via)}"></span>` :
@@ -77,7 +78,7 @@ export function dependencies(data) {
       <aside class="inspector" aria-live="polite">
         <section data-detail="proofs"><h2>Results</h2><p>The map connects theorems and the improvement relation. An arrow means the result uses the earlier declaration in its type or proof.</p>
         <p>For clarity, the map omits arrows already implied by a longer path. Select a result to see every direct reference in the catalog.</p>
-        <p>The lemma about at most one equilibrium stands alone because the stronger theorem proves uniqueness directly.</p>${link('library.html', 'Browse the library')}</section>
+        <p>Trace equilibrium survival back to the best-reply lemma, or follow it forward to the example.</p>${link('library.html', 'Browse the library')}</section>
         <section data-detail="modules" hidden><h2>Module imports</h2><p>Each arrow indicates a direct import within Lean4Games. The main module brings in the reusable results. Examples imports the main module.</p><p>Open a module to see the external imports too.</p></section>
         ${[...data.items, ...modules].map(details).join('')}
       </aside>

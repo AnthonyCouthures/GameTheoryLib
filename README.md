@@ -28,22 +28,17 @@ test the download from scratch. The first run needs network access to
 GitHub and the mathlib cache.
 
 ```sh
-lake exe cache get Mathlib.Tactic.Linarith Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Basic
+lake exe cache get Mathlib.Logic.Function.Basic Mathlib.Order.Defs.LinearOrder Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Basic Mathlib.Data.Finset.Insert
 lake build
 lake env lean Audit.lean
 ```
 
-The first command limits the download to the mathlib imports used by the
-library and its dependencies. The [toolchain](lean-toolchain) selects Lean
-v4.36.0. [EconCSLib](https://github.com/gametheoryinlean/EconCSLib/tree/388387b4a6482e89eb11198710752b1565396ce4)
-provides the strategic game definitions and requires mathlib v4.36.0.
-The [manifest](lake-manifest.json) locks all ten dependencies to Git commits.
-Keep it when building. Reserve `lake update` here for dependency changes.
-
-Use traditional imports in files that import Lean4Games. The pinned
-EconCSLib files lack a `module` header, so Lean 4.36 rejects importing them
-from a file that starts with `module`. The [Lake configuration](lakefile.toml)
-uses `allowNonModules` to acknowledge the mix with mathlib's newer imports.
+The first command limits the download to the mathlib modules we use and
+their imports. The [toolchain](lean-toolchain) selects Lean v4.36.0.
+[mathlib v4.36.0](https://github.com/leanprover-community/mathlib4/tree/v4.36.0)
+is the only direct dependency. The [manifest](lake-manifest.json) pins it
+and its eight dependencies. Keep it when building and reserve `lake update`
+for dependency changes.
 
 The default build includes the example and rejects unfinished proofs.
 [Audit.lean](Audit.lean) checks every project module and allows only
@@ -75,12 +70,23 @@ player could instead get 2 by choosing Exit.
 
 ## Library
 
-`import Lean4Games` brings in the two proof files. Use
-`import Lean4Games.Examples` for the game above.
+```lean
+import Lean4Games
 
-* [Dominance](Lean4Games/Dominance.lean) uses simultaneous rounds of
-  [strict dominance elimination](https://github.com/gametheoryinlean/EconCSLib/blob/388387b4a6482e89eb11198710752b1565396ce4/EconCSLib/GameTheory/StrategicGame/IESDS.lean).
-  Every pure equilibrium survives all rounds. A best reply against a surviving
+open Lean4Games
+```
+
+The main import brings in the reusable definitions and results. Games and
+equilibria now live in `Lean4Games`. In existing code, open this namespace or
+qualify `Lean4Games.StrategicGame` and `Lean4Games.IsNashEquilibrium`.
+Use `import Lean4Games.Examples` for the game above.
+
+* [StrategicGame](Lean4Games/StrategicGame.lean) defines games, strategy
+  profiles, unilateral deviations and pure Nash equilibrium. Each player
+  can have a different type of actions.
+* [Dominance](Lean4Games/Dominance.lean) defines strict dominance on the
+  remaining actions and simultaneous elimination rounds. Every pure
+  equilibrium survives all rounds. A best reply against a surviving
   profile also survives, since a proposed dominator would have to beat it at
   that profile. Thus replacing any action of the unique survivor by a best
   reply leaves the profile unchanged. The general proof assumes best replies
@@ -123,24 +129,16 @@ above before building.
 
 ## Verification results
 
-At the end of Phase 1, a fresh local Git clone on Windows x64 built all 13
-theorems with an empty initial mathlib cache and no package overrides.
-The separate consumer built the proof above from the local Git commit.
-All ten dependency revisions matched the manifest in both projects.
-
-The first nine reports matched the pilot line for line. We ran the pilot's
-original audit against its preserved compiled files and the pinned dependencies.
-Its old override directory was unavailable. The four remaining checks cover
-the intermediate results of the example. No report included `sorryAx` or any
-other unexpected axiom. Names below omit the `Lean4Games.` prefix.
+The [audit](Audit.lean) covers eight library theorems and seven example
+theorems. No report included `sorryAx` or an unexpected axiom. Names below
+omit the `Lean4Games.` prefix.
 
 | Axioms | Library theorems | Example theorems in `Examples` |
 |---|---|---|
-| None | `bestReply_survives_succ` | `exit_left_nash`, `row_after_one` |
-| `propext` | `deviate_bestReply_survives`, `isNash_iff_no_improvement` | `no_exit_left_improvement` |
+| None | `StrategicGame.Survives.mono`, `bestReply_survives_succ`, `deviate_bestReply_survives`, `isNash_iff_no_improvement` | `exit_left_nash`, `row_after_one`, `no_exit_left_improvement` |
 | `Quot.sound` | — | `improvement_cycle` |
-| `propext`, `Classical.choice`, `Quot.sound` | `nash_eq_of_dominanceSolvable`, `existsUnique_nash_of_bestReplies`, `existsUnique_nash_of_dominanceSolvable` | `unique_nash`, `column_after_two`, `solvable` |
+| `propext`, `Classical.choice`, `Quot.sound` | `IsNashEquilibrium.survives`, `nash_eq_of_dominanceSolvable`, `existsUnique_nash_of_bestReplies`, `existsUnique_nash_of_dominanceSolvable` | `unique_nash`, `column_after_two`, `solvable` |
 
-The only warnings came from EconCSLib. They concern traditional imports in
-`Basic.lean` and `IESDS.lean`, and one unused `simp` argument in `IESDS.lean`.
-No check was blocked.
+The [Phase 1 results](https://github.com/hassanmunif/Lean4Games/blob/9fcd7b4cabf1bf25e535f3857ccd756e6ff4b6c6/README.md#verification-results)
+record the earlier pilot comparison and downstream build before the game
+definitions moved into Lean4Games.

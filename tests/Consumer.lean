@@ -1,5 +1,7 @@
 import Lean4Games
 
+open Lean4Games
+
 example {N U : Type*} [DecidableEq N] [LinearOrder U]
     (G : StrategicGame N U) [∀ i, Fintype (G.strategy i)]
     (h : G.IsDominanceSolvable) :

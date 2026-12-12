@@ -49,7 +49,7 @@ export function examples(data) {
 
 export function progress(data) {
   const title = 'Library progress'
-  const intro = 'Phase 1 established a reproducible local package. The counts and axiom lists below come from the compiled Lean declarations.'
+  const intro = 'Lean4Games defines strategic games and elimination locally on top of mathlib. The counts and axiom lists below come from the compiled Lean declarations.'
   const { theorems, items, chapters } = data
   const main = theorems.filter(d => d.file.label !== 'Examples').length
   const unexpected = items.filter(d => d.unexpected.length)
@@ -74,10 +74,10 @@ export function progress(data) {
     <tbody>${theorems.map(d => `<tr><th><a href="${page(d)}">${esc(d.title)}</a></th>
       <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>
     </article><aside>
-    <h3>Phase 1 · Complete</h3>
-    <p>A clean checkout built with pinned dependencies. A separate Lean project imported the library and combined the two main results.</p>
+    <h3>Check the library</h3>
+    <p>Run <code>node check.mjs</code> to build the package, check the axiom reports, compile a consumer example and verify this catalog.</p>
     ${link('start.html', 'Try the library')}
-    <h3>Build details</h3><p>Lean ${esc(data.lean)}<br>mathlib · EconCSLib</p>
+    <h3>Build details</h3><p>Lean ${esc(data.lean)}<br>mathlib</p>
     ${link(source({ name: 'Audit' }), 'Inspect Audit.lean', 'code')}
     <h3>Expected axioms</h3>
     <p><code>propext</code> identifies equivalent propositions.</p>
@@ -92,12 +92,12 @@ export function start(data) {
   return layout(data, '', title, intro, `<div class="wrap page">${head(title, intro)}
   <div class="columns"><article><h2>Build the package</h2>
   <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a> and Git. From the repository root, fetch the required mathlib cache, build the library with its example, and print the axiom reports.</p>
-  ${codebox('Terminal', `lake exe cache get Mathlib.Tactic.Linarith Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Basic
+  ${codebox('Terminal', `lake exe cache get Mathlib.Logic.Function.Basic Mathlib.Order.Defs.LinearOrder Mathlib.Data.Finset.Max Mathlib.Data.Fintype.Basic Mathlib.Data.Finset.Insert
 lake build
 lake env lean Audit.lean`)}
   <p>Keep the checked-in manifest to use the pinned dependencies. Compare the printed names with the <a href="progress.html#audit">axiom table</a>.</p>
   <h2>Combine the theorems</h2>
-  <p>In a file at the project root, begin with a traditional import. The two main results together show that exactly one profile has no outgoing improvement.</p>
+  <p>Import the library and open the Lean4Games namespace. The two main results together show that exactly one profile has no outgoing improvement.</p>
   ${codebox('Example.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
   <p>Save as <code>Example.lean</code> and check it with <code>lake env lean Example.lean</code>. For a separate consumer project, see the repository README.</p></article>
   <aside><h3>In this proof</h3>${refs(['Improves','isNash_iff_no_improvement','existsUnique_nash_of_dominanceSolvable'].map(id => data.byId.get('Lean4Games.' + id)))}

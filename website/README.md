@@ -61,9 +61,9 @@ adding an import in the library.
 - The [results graph](lib/dependencies.mjs) includes the theorems and
   `Improves`. It suppresses redundant arrows when a longer path already
   connects the same nodes. The detail panel keeps all direct local links.
-  The module view uses imports within the package. External references
-  are selective. Check the [EconCSLib line links](lib/library.mjs) if the
-  pinned dependency changes.
+  The module view uses imports within the package. Game definitions and
+  elimination rules link to local sources. The [external links](lib/library.mjs)
+  cover selected mathlib results.
 - The [example](lib/guides.mjs) uses the evaluated Lean payoff pairs.
   Its walkthrough, the miniature illustrations and the mixed-strategy
   surface on the overview are editorial. Review them if the game changes.

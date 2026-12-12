@@ -1,4 +1,6 @@
-import EconCSLib.GameTheory.StrategicGame.NashEquilibrium
+module
+
+public import Lean4Games.StrategicGame
 
 /-!
 # Unilateral improvement
@@ -7,9 +9,11 @@ An edge records a strictly profitable unilateral move. Players may choose
 any profitable action, even when another action would pay more.
 -/
 
-open StrategicGame
+@[expose] public section
 
 namespace Lean4Games
+
+open StrategicGame
 
 variable {N U : Type*} [DecidableEq N]
 

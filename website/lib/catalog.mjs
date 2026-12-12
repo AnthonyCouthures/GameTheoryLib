@@ -92,9 +92,7 @@ export function catalog(rebuild = false) {
   for (const f of files) f.items = f.items.map(d => byId.get(d.id))
   chapters.sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
   if (rebuild) writeFileSync(root + snapshot, serialize(data))
-  const packages = JSON.parse(read('lake-manifest.json')).packages
   return { files, chapters, items, byId, audit, payoffs: data.payoffs,
     theorems: items.filter(d => d.kind === 'Theorem'),
-    lean: read('lean-toolchain').trim().split(':v').at(-1),
-    econ: packages.find(p => p.name === 'EconCSLib').rev }
+    lean: read('lean-toolchain').trim().split(':v').at(-1) }
 }

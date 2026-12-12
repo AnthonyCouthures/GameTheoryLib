@@ -1,12 +1,10 @@
 name = "Lean4Games"
 defaultTargets = ["Lean4Games"]
-# The pinned EconCSLib uses traditional imports. We also import mathlib modules.
-allowNonModules = true
 
 [[require]]
-name = "EconCSLib"
-git = "https://github.com/gametheoryinlean/EconCSLib.git"
-rev = "388387b4a6482e89eb11198710752b1565396ce4"
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Lean4Games"

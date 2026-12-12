@@ -22,8 +22,9 @@ private def inspectPackage : MetaM Unit := do
         | .axiomInfo _ => pure "Axiom"
         | _ => continue
       let refs := info.getUsedConstantsAsSet.toList.filter fun n =>
-        (`Lean4Games).isPrefixOf n || (`StrategicGame).isPrefixOf n ||
-        (`IsNashEquilibrium).isPrefixOf n || n == `Finset.exists_max_image
+        (`Lean4Games).isPrefixOf n || n == `Finset.exists_max_image ||
+        [`Function.update, `Function.update_self, `Function.update_of_ne,
+          `Function.update_eq_self].contains n
       items := items.push <| Json.mkObj [
         ("id", toJson name.toString), ("kind", toJson kind),
         ("line", toJson loc.selectionRange.pos.line), ("end", toJson loc.range.endPos.line),

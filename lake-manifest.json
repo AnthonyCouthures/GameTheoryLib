@@ -3,27 +3,15 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
-      "url": "https://github.com/gametheoryinlean/EconCSLib.git",
-      "type": "git",
-      "subDir": null,
-      "scope": "",
-      "rev": "388387b4a6482e89eb11198710752b1565396ce4",
-      "name": "EconCSLib",
-      "manifestFile": "lake-manifest.json",
-      "inputRev": "388387b4a6482e89eb11198710752b1565396ce4",
-      "inherited": false,
-      "configFile": "lakefile.toml"
-    },
-    {
       "url": "https://github.com/leanprover-community/mathlib4",
       "type": "git",
       "subDir": null,
-      "scope": "leanprover-community",
+      "scope": "",
       "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "name": "mathlib",
       "manifestFile": "lake-manifest.json",
       "inputRev": "v4.36.0",
-      "inherited": true,
+      "inherited": false,
       "configFile": "lakefile.lean"
     },
     {

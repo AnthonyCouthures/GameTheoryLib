@@ -36,17 +36,18 @@ export function library(data) {
     <div class="columns"><div>${listing(data.chapters.flatMap(m => m.items), data.chapters)}</div>
     <aside><h3>Browse by module</h3>
       <ul class="refs">${data.chapters.map(m => `<li><a href="${modulePage(m)}">${esc(m.label)} <span>${m.items.length}</span></a></li>`).join('')}</ul>
-      <h3>Using the library</h3><p><code>import Lean4Games</code> brings in Dominance and Improvement. Import Examples separately for the six-outcome game.</p>
+      <h3>Using the library</h3><p><code>import Lean4Games</code> brings in StrategicGame, Dominance and Improvement. Import Examples separately for the six-outcome game.</p>
       ${link('start.html', 'Get started')} ${link('dependencies.html#modules', 'Module imports', 'graph')}
     </aside></div></div>`)
 }
 
+const mathlibDocs = 'https://leanprover-community.github.io/mathlib4_docs/'
+
 function importList(data, m) {
   return m.imports.map(name => {
     const local = data.files.find(f => f.name === name)
-    const href = local ? modulePage(local) : name.startsWith('Mathlib.') ?
-      `https://leanprover-community.github.io/mathlib4_docs/${name.replaceAll('.', '/')}.html` :
-      `https://github.com/gametheoryinlean/EconCSLib/blob/${data.econ}/${name.replaceAll('.', '/')}.lean`
+    if (!local && !name.startsWith('Mathlib.')) return `<li><code>${esc(name)}</code></li>`
+    const href = local ? modulePage(local) : mathlibDocs + name.replaceAll('.', '/') + '.html'
     return `<li><a href="${href}"><code>${esc(name)}</code>${icon(local ? 'arrow' : 'north', 14)}</a></li>`
   }).join('')
 }
@@ -66,27 +67,12 @@ export function moduleInfo(data, m) {
     ${link(source(m), 'Lean source', 'code')}</aside></div></div>`)
 }
 
-// Line numbers in the pinned EconCSLib revision.
-const foundations = {
-  'StrategicGame': ['Basic', 33],
-  'StrategicGame.Profile': ['Basic', 49],
-  'StrategicGame.deviate': ['Basic', 53],
-  'StrategicGame.Profile.deviate_same': ['Basic', 75],
-  'StrategicGame.Profile.deviate_of_ne': ['Basic', 81],
-  'StrategicGame.Survives': ['IESDS', 40],
-  'StrategicGame.Survives.prev': ['IESDS', 49],
-  'StrategicGame.Survives.mono': ['IESDS', 54],
-  'StrategicGame.IsNashEquilibrium.survives': ['IESDS', 65],
-  'StrategicGame.IsDominanceSolvable': ['IESDS', 88],
-  IsNashEquilibrium: ['NashEquilibrium', 28],
-}
-
-function external(data, d) {
+function external(d) {
   const rows = d.external.flatMap(id => {
-    const loc = foundations[id]
-    if (!loc && id !== 'Finset.exists_max_image') return []
-    const href = loc ? `https://github.com/gametheoryinlean/EconCSLib/blob/${data.econ}/EconCSLib/GameTheory/StrategicGame/${loc[0]}.lean#L${loc[1]}`
-      : 'https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Finset/Max.html#Finset.exists_max_image'
+    const doc = id.startsWith('Function.update') ? 'Mathlib/Logic/Function/Basic'
+      : id === 'Finset.exists_max_image' ? 'Mathlib/Data/Finset/Max' : null
+    if (!doc) return []
+    const href = `${mathlibDocs}${doc}.html#${id}`
     return `<li><a href="${href}"><code>${esc(id).replaceAll('.', '.<wbr>')}</code>${icon('north', 14)}</a></li>`
   })
   return rows.length ? `<h3>Selected external references</h3><ul class="refs">${rows.join('')}</ul>` : ''
@@ -110,7 +96,7 @@ export function declaration(data, d) {
     <aside>${link(graph(d), 'Dependency graph', 'graph')}
       ${d.file.label === 'Examples' ? link('examples.html', 'Interactive example') : ''}
       ${relation('Depends on', d.dependencies)}${relation('Used by', d.usedBy)}
-      ${external(data, d)}
+      ${external(d)}
       <h3>Axioms</h3><p class="${d.unexpected.length ? 'warning' : ''}">${esc(d.axioms.join(', ') || 'None')}</p>
       ${isThm ? link('progress.html#audit', 'Verification details') : ''}
     </aside></div></div>`)

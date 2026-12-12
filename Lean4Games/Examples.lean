@@ -1,5 +1,7 @@
-import Lean4Games
-import Mathlib.Data.Finset.Insert
+module
+
+public import Lean4Games
+public import Mathlib.Data.Finset.Insert
 
 /-!
 # Matching pennies with an exit
@@ -9,7 +11,7 @@ strictly dominated. Once they are removed, the column player prefers left.
 Within the original square the four strict improvements still form a cycle.
 -/
 
-open StrategicGame
+@[expose] public section
 
 namespace Lean4Games.Examples
 

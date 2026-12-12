@@ -91,7 +91,7 @@ footer { border-top: 1px solid var(--line); color: var(--text) }
 .figure:hover .caption, .figure:hover .caption i { color: var(--blue) }
 .modules { padding-block: 49px 68px }
 .section-top { justify-content: space-between; gap: 1rem; margin-bottom: 25px; flex-wrap: wrap }
-.cards, .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px }
+.cards, .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px }
 .module-card { display: flex; flex-direction: column; padding: 26px 28px 24px; border: 1px solid var(--line); border-radius: 13px;
   box-shadow: 0 3px 8px #13225004; background: linear-gradient(140deg, #f8faff 0%, white 70%) }
 .module-card:hover { border-color: #a4b4f7; box-shadow: 0 5px 20px #334db611 }
@@ -273,6 +273,7 @@ output { display: block; margin-top: 12px; text-align: center; color: var(--blue
 .audit code { white-space: normal; overflow-wrap: normal }
 
 @media (max-width: 1150px) {
+  .cards { grid-template-columns: repeat(2, 1fr) }
   .wrap { width: 91% }
   .lead h1 { font-size: 7vw }
   .lead .button { padding: .77rem .96rem }

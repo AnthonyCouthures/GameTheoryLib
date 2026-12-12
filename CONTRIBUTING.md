@@ -37,9 +37,10 @@ dependencies.
 | Library and examples | `lake build` then `lake env lean Audit.lean` |
 | Website | `node --test website/test.mjs` or `node website/build.mjs --serve` |
 
-Use traditional imports and follow the naming and proof style in the
-[library](Lean4Games/). State the hypotheses in the theorem and explain
-why they matter. Look for existing results in mathlib and EconCSLib first.
+Follow the module headers and proof style in the [library](Lean4Games/).
+Keep game theory in the `Lean4Games` namespace and reuse mathlib for
+general mathematics. State the hypotheses in the theorem and explain
+why they matter.
 
 - Import reusable modules in [Lean4Games.lean](Lean4Games.lean). Keep worked
   games behind separate imports such as [Examples](Lean4Games/Examples.lean).
@@ -63,8 +64,8 @@ the tracked catalog untouched.
 If Lean reports `sorry` or `admit`, finish the proof. If the audit names
 an unexpected axiom, trace the indicated declaration and its dependencies.
 Explain changes to the use of `propext`, `Classical.choice` or `Quot.sound`
-in the pull request. The [known EconCSLib warnings](README.md#verification-results)
-do not fail these checks.
+in the pull request. Compare the output with the
+[verification results](README.md#verification-results).
 
 Inspect `git status --short` and stage just the intended files. This example
 assumes a docstring change in the dominance module and a refreshed catalog.

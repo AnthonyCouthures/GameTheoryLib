@@ -1,5 +1,5 @@
 {
-  "digest": "4828e251c3d6b9b9aa5a3921fb5d6138b0da2e222503bdb055e77aab543f5524",
+  "digest": "dac4a77294ecab755ac743eb17ee67d893c114f435a29513761b7ac826f0a8e7",
   "files": [
     {
       "imports": [
@@ -11,68 +11,146 @@
     },
     {
       "imports": [
-        "EconCSLib.GameTheory.StrategicGame.IESDS",
+        "Lean4Games.StrategicGame",
         "Mathlib.Data.Finset.Max",
         "Mathlib.Data.Fintype.Basic"
       ],
       "items": [
         {
-          "axioms": [
-            "Classical.choice",
-            "Quot.sound",
-            "propext"
-          ],
-          "end": 29,
-          "id": "Lean4Games.nash_eq_of_dominanceSolvable",
-          "kind": "Theorem",
-          "line": 24,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : StrategicGame N U} {σ : G.Profile} [inst_1 : Preorder U],\n  G.IsDominanceSolvable → ∀ {τ : G.Profile}, IsNashEquilibrium G σ → IsNashEquilibrium G τ → σ = τ",
+          "axioms": [],
+          "end": 34,
+          "id": "Lean4Games.StrategicGame.StrictlyDominated",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] →\n      [Preorder U] →\n        (G : Lean4Games.StrategicGame N U) → ((i : N) → G.strategy i → Prop) → (i : N) → G.strategy i → Prop",
           "uses": [
-            "IsNashEquilibrium",
-            "StrategicGame",
-            "StrategicGame.IsDominanceSolvable",
-            "StrategicGame.IsNashEquilibrium.survives",
-            "StrategicGame.Profile",
-            "StrategicGame.Survives"
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 41,
+          "id": "Lean4Games.StrategicGame.Survives",
+          "kind": "Definition",
+          "line": 38,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → ℕ → (i : N) → G.strategy i → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
           "axioms": [],
           "end": 48,
+          "id": "Lean4Games.StrategicGame.Survives.mono",
+          "kind": "Theorem",
+          "line": 44,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : Preorder U] {i : N}\n  {a : G.strategy i} {m n : ℕ}, G.Survives n i a → m ≤ n → G.Survives m i a",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 52,
+          "id": "Lean4Games.StrategicGame.IsDominanceSolvable",
+          "kind": "Definition",
+          "line": 51,
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → Lean4Games.StrategicGame N U → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.Survives"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 73,
           "id": "Lean4Games.bestReply_survives_succ",
           "kind": "Theorem",
-          "line": 33,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : StrategicGame N U} {σ : G.Profile} [inst_1 : Preorder U]\n  {n : ℕ},\n  (∀ (j : N), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      (∀ (b : G.strategy i), G.payoff (StrategicGame.deviate σ i b) i ≤ G.payoff (StrategicGame.deviate σ i a) i) →\n        G.Survives (n + 1) i a",
+          "line": 58,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U] {n : ℕ},\n  (∀ (j : N), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      (∀ (b : G.strategy i),\n          G.payoff (Lean4Games.StrategicGame.deviate σ i b) i ≤ G.payoff (Lean4Games.StrategicGame.deviate σ i a) i) →\n        G.Survives (n + 1) i a",
           "uses": [
-            "StrategicGame",
-            "StrategicGame.Profile",
-            "StrategicGame.Survives",
-            "StrategicGame.Survives.mono",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.Survives.mono",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
           "axioms": [
+            "Classical.choice",
+            "Quot.sound",
             "propext"
           ],
-          "end": 61,
+          "end": 84,
+          "id": "Lean4Games.IsNashEquilibrium.survives",
+          "kind": "Theorem",
+          "line": 77,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U], Lean4Games.IsNashEquilibrium G σ → ∀ (n : ℕ) (i : N), G.Survives n i (σ i)",
+          "uses": [
+            "Function.update",
+            "Function.update_eq_self",
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.bestReply_survives_succ"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "end": 92,
+          "id": "Lean4Games.nash_eq_of_dominanceSolvable",
+          "kind": "Theorem",
+          "line": 87,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  G.IsDominanceSolvable → ∀ {τ : G.Profile}, Lean4Games.IsNashEquilibrium G σ → Lean4Games.IsNashEquilibrium G τ → σ = τ",
+          "uses": [
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.IsNashEquilibrium.survives",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.Survives"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 105,
           "id": "Lean4Games.deviate_bestReply_survives",
           "kind": "Theorem",
-          "line": 51,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : StrategicGame N U} {σ : G.Profile} [inst_1 : Preorder U],\n  (∀ (j : N) (n : ℕ), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      (∀ (b : G.strategy i), G.payoff (StrategicGame.deviate σ i b) i ≤ G.payoff (StrategicGame.deviate σ i a) i) →\n        ∀ (j : N) (n : ℕ), G.Survives n j (StrategicGame.deviate σ i a j)",
+          "line": 95,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  (∀ (j : N) (n : ℕ), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      (∀ (b : G.strategy i),\n          G.payoff (Lean4Games.StrategicGame.deviate σ i b) i ≤ G.payoff (Lean4Games.StrategicGame.deviate σ i a) i) →\n        ∀ (j : N) (n : ℕ), G.Survives n j (Lean4Games.StrategicGame.deviate σ i a j)",
           "uses": [
-            "Lean4Games.bestReply_survives_succ",
-            "StrategicGame",
-            "StrategicGame.Profile",
-            "StrategicGame.Profile.deviate_of_ne",
-            "StrategicGame.Profile.deviate_same",
-            "StrategicGame.Survives",
-            "StrategicGame.Survives.prev",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Function.update",
+            "Function.update_of_ne",
+            "Function.update_self",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.bestReply_survives_succ"
           ]
         },
         {
@@ -81,22 +159,22 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 77,
+          "end": 121,
           "id": "Lean4Games.existsUnique_nash_of_bestReplies",
           "kind": "Theorem",
-          "line": 67,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : StrategicGame N U} [inst_1 : Preorder U],\n  G.IsDominanceSolvable →\n    (∀ (σ : G.Profile) (i : N),\n        ∃ a,\n          ∀ (b : G.strategy i), G.payoff (StrategicGame.deviate σ i b) i ≤ G.payoff (StrategicGame.deviate σ i a) i) →\n      ∃! σ, IsNashEquilibrium G σ",
+          "line": 111,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : Preorder U],\n  G.IsDominanceSolvable →\n    (∀ (σ : G.Profile) (i : N),\n        ∃ a,\n          ∀ (b : G.strategy i),\n            G.payoff (Lean4Games.StrategicGame.deviate σ i b) i ≤ G.payoff (Lean4Games.StrategicGame.deviate σ i a) i) →\n      ∃! σ, Lean4Games.IsNashEquilibrium G σ",
           "uses": [
-            "IsNashEquilibrium",
-            "Lean4Games.deviate_bestReply_survives",
-            "StrategicGame",
-            "StrategicGame.IsDominanceSolvable",
-            "StrategicGame.IsNashEquilibrium.survives",
-            "StrategicGame.Profile",
-            "StrategicGame.Survives",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.IsNashEquilibrium.survives",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.deviate_bestReply_survives"
           ]
         },
         {
@@ -105,21 +183,21 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 87,
+          "end": 131,
           "id": "Lean4Games.existsUnique_nash_of_dominanceSolvable",
           "kind": "Theorem",
-          "line": 81,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : StrategicGame N U} [inst_1 : LinearOrder U]\n  [(i : N) → Fintype (G.strategy i)], G.IsDominanceSolvable → ∃! σ, IsNashEquilibrium G σ",
+          "line": 125,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : LinearOrder U]\n  [(i : N) → Fintype (G.strategy i)], G.IsDominanceSolvable → ∃! σ, Lean4Games.IsNashEquilibrium G σ",
           "uses": [
             "Finset.exists_max_image",
-            "IsNashEquilibrium",
-            "Lean4Games.existsUnique_nash_of_bestReplies",
-            "StrategicGame",
-            "StrategicGame.IsDominanceSolvable",
-            "StrategicGame.Profile",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.existsUnique_nash_of_bestReplies"
           ]
         }
       ],
@@ -133,19 +211,19 @@
       "items": [
         {
           "axioms": [],
-          "end": 18,
+          "end": 20,
           "id": "Lean4Games.Examples.Player",
           "kind": "Type",
-          "line": 16,
+          "line": 18,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
-          "end": 18,
+          "end": 20,
           "id": "Lean4Games.Examples.instDecidableEqPlayer",
           "kind": "Instance",
-          "line": 18,
+          "line": 20,
           "type": "DecidableEq Lean4Games.Examples.Player",
           "uses": [
             "Lean4Games.Examples.Player"
@@ -153,19 +231,19 @@
         },
         {
           "axioms": [],
-          "end": 22,
+          "end": 24,
           "id": "Lean4Games.Examples.Row",
           "kind": "Type",
-          "line": 20,
+          "line": 22,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
-          "end": 22,
+          "end": 24,
           "id": "Lean4Games.Examples.instDecidableEqRow",
           "kind": "Instance",
-          "line": 22,
+          "line": 24,
           "type": "DecidableEq Lean4Games.Examples.Row",
           "uses": [
             "Lean4Games.Examples.Row"
@@ -173,19 +251,19 @@
         },
         {
           "axioms": [],
-          "end": 26,
+          "end": 28,
           "id": "Lean4Games.Examples.Column",
           "kind": "Type",
-          "line": 24,
+          "line": 26,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
-          "end": 26,
+          "end": 28,
           "id": "Lean4Games.Examples.instDecidableEqColumn",
           "kind": "Instance",
-          "line": 26,
+          "line": 28,
           "type": "DecidableEq Lean4Games.Examples.Column",
           "uses": [
             "Lean4Games.Examples.Column"
@@ -197,10 +275,10 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 30,
+          "end": 32,
           "id": "Lean4Games.Examples.instFintypeRow",
           "kind": "Instance",
-          "line": 28,
+          "line": 30,
           "type": "Fintype Lean4Games.Examples.Row",
           "uses": [
             "Lean4Games.Examples.Row",
@@ -213,10 +291,10 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 34,
+          "end": 36,
           "id": "Lean4Games.Examples.instFintypeColumn",
           "kind": "Instance",
-          "line": 32,
+          "line": 34,
           "type": "Fintype Lean4Games.Examples.Column",
           "uses": [
             "Lean4Games.Examples.Column",
@@ -225,10 +303,10 @@
         },
         {
           "axioms": [],
-          "end": 42,
+          "end": 44,
           "id": "Lean4Games.Examples.payoffs",
           "kind": "Definition",
-          "line": 36,
+          "line": 38,
           "type": "Lean4Games.Examples.Row → Lean4Games.Examples.Column → ℕ × ℕ",
           "uses": [
             "Lean4Games.Examples.Column",
@@ -237,10 +315,10 @@
         },
         {
           "axioms": [],
-          "end": 46,
+          "end": 48,
           "id": "Lean4Games.Examples.action",
           "kind": "Definition",
-          "line": 44,
+          "line": 46,
           "type": "Lean4Games.Examples.Player → Type",
           "uses": [
             "Lean4Games.Examples.Column",
@@ -250,17 +328,16 @@
         },
         {
           "axioms": [],
-          "end": 52,
+          "end": 54,
           "id": "Lean4Games.Examples.game",
           "kind": "Definition",
-          "line": 48,
-          "type": "StrategicGame Lean4Games.Examples.Player ℕ",
+          "line": 50,
+          "type": "Lean4Games.StrategicGame Lean4Games.Examples.Player ℕ",
           "uses": [
             "Lean4Games.Examples.Player",
             "Lean4Games.Examples.action",
             "Lean4Games.Examples.payoffs",
-            "StrategicGame",
-            "StrategicGame.mk"
+            "Lean4Games.StrategicGame"
           ]
         },
         {
@@ -269,10 +346,10 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 57,
+          "end": 59,
           "id": "Lean4Games.Examples.instFintypeStrategyPlayerNatGame",
           "kind": "Instance",
-          "line": 54,
+          "line": 56,
           "type": "(i : Lean4Games.Examples.Player) → Fintype (Lean4Games.Examples.game.strategy i)",
           "uses": [
             "Lean4Games.Examples.Column",
@@ -281,51 +358,51 @@
             "Lean4Games.Examples.game",
             "Lean4Games.Examples.instFintypeColumn",
             "Lean4Games.Examples.instFintypeRow",
-            "StrategicGame.strategy"
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
           "axioms": [],
-          "end": 61,
+          "end": 63,
           "id": "Lean4Games.Examples.profile",
           "kind": "Definition",
-          "line": 59,
+          "line": 61,
           "type": "Lean4Games.Examples.Row → Lean4Games.Examples.Column → Lean4Games.Examples.game.Profile",
           "uses": [
             "Lean4Games.Examples.Column",
             "Lean4Games.Examples.Player",
             "Lean4Games.Examples.Row",
             "Lean4Games.Examples.game",
-            "StrategicGame.Profile",
-            "StrategicGame.strategy"
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
           "axioms": [],
-          "end": 73,
+          "end": 75,
           "id": "Lean4Games.Examples.exit_left_nash",
           "kind": "Theorem",
-          "line": 63,
-          "type": "IsNashEquilibrium Lean4Games.Examples.game\n  (Lean4Games.Examples.profile Lean4Games.Examples.Row.exit Lean4Games.Examples.Column.left)",
+          "line": 65,
+          "type": "Lean4Games.IsNashEquilibrium Lean4Games.Examples.game\n  (Lean4Games.Examples.profile Lean4Games.Examples.Row.exit Lean4Games.Examples.Column.left)",
           "uses": [
-            "IsNashEquilibrium",
             "Lean4Games.Examples.Column",
             "Lean4Games.Examples.Player",
             "Lean4Games.Examples.Row",
             "Lean4Games.Examples.game",
             "Lean4Games.Examples.instDecidableEqPlayer",
             "Lean4Games.Examples.profile",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
           "axioms": [],
-          "end": 81,
+          "end": 83,
           "id": "Lean4Games.Examples.row_after_one",
           "kind": "Theorem",
-          "line": 75,
+          "line": 77,
           "type": "∀ {r : Lean4Games.Examples.Row},\n  Lean4Games.Examples.game.Survives 1 Lean4Games.Examples.Player.row r → r = Lean4Games.Examples.Row.exit",
           "uses": [
             "Lean4Games.Examples.Column",
@@ -335,11 +412,12 @@
             "Lean4Games.Examples.instDecidableEqPlayer",
             "Lean4Games.Examples.instDecidableEqRow",
             "Lean4Games.Examples.payoffs",
-            "StrategicGame.Profile",
-            "StrategicGame.Survives",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
@@ -348,10 +426,10 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 92,
+          "end": 94,
           "id": "Lean4Games.Examples.column_after_two",
           "kind": "Theorem",
-          "line": 83,
+          "line": 85,
           "type": "∀ {c : Lean4Games.Examples.Column},\n  Lean4Games.Examples.game.Survives 2 Lean4Games.Examples.Player.column c → c = Lean4Games.Examples.Column.left",
           "uses": [
             "Lean4Games.Examples.Column",
@@ -363,12 +441,13 @@
             "Lean4Games.Examples.payoffs",
             "Lean4Games.Examples.profile",
             "Lean4Games.Examples.row_after_one",
-            "StrategicGame.IsNashEquilibrium.survives",
-            "StrategicGame.Profile",
-            "StrategicGame.Survives",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.IsNashEquilibrium.survives",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.StrictlyDominated",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
@@ -377,10 +456,10 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 100,
+          "end": 102,
           "id": "Lean4Games.Examples.solvable",
           "kind": "Theorem",
-          "line": 94,
+          "line": 96,
           "type": "Lean4Games.Examples.game.IsDominanceSolvable",
           "uses": [
             "Lean4Games.Examples.Player",
@@ -390,11 +469,11 @@
             "Lean4Games.Examples.instDecidableEqPlayer",
             "Lean4Games.Examples.profile",
             "Lean4Games.Examples.row_after_one",
-            "StrategicGame.IsDominanceSolvable",
-            "StrategicGame.IsNashEquilibrium.survives",
-            "StrategicGame.Profile",
-            "StrategicGame.Survives",
-            "StrategicGame.strategy"
+            "Lean4Games.IsNashEquilibrium.survives",
+            "Lean4Games.StrategicGame.IsDominanceSolvable",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.Survives",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
@@ -403,30 +482,30 @@
             "Quot.sound",
             "propext"
           ],
-          "end": 103,
+          "end": 105,
           "id": "Lean4Games.Examples.unique_nash",
           "kind": "Theorem",
-          "line": 102,
-          "type": "∃! σ, IsNashEquilibrium Lean4Games.Examples.game σ",
+          "line": 104,
+          "type": "∃! σ, Lean4Games.IsNashEquilibrium Lean4Games.Examples.game σ",
           "uses": [
-            "IsNashEquilibrium",
             "Lean4Games.Examples.Player",
             "Lean4Games.Examples.game",
             "Lean4Games.Examples.instDecidableEqPlayer",
             "Lean4Games.Examples.instFintypeStrategyPlayerNatGame",
             "Lean4Games.Examples.solvable",
-            "Lean4Games.existsUnique_nash_of_dominanceSolvable",
-            "StrategicGame.Profile"
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.existsUnique_nash_of_dominanceSolvable"
           ]
         },
         {
           "axioms": [
             "Quot.sound"
           ],
-          "end": 118,
+          "end": 120,
           "id": "Lean4Games.Examples.improvement_cycle",
           "kind": "Theorem",
-          "line": 107,
+          "line": 109,
           "type": "Lean4Games.Improves Lean4Games.Examples.game\n    (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.left)\n    (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.right) ∧\n  Lean4Games.Improves Lean4Games.Examples.game\n      (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.right)\n      (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.right) ∧\n    Lean4Games.Improves Lean4Games.Examples.game\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.right)\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.left) ∧\n      Lean4Games.Improves Lean4Games.Examples.game\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.bottom Lean4Games.Examples.Column.left)\n        (Lean4Games.Examples.profile Lean4Games.Examples.Row.top Lean4Games.Examples.Column.left)",
           "uses": [
             "Lean4Games.Examples.Player",
@@ -434,31 +513,29 @@
             "Lean4Games.Examples.instDecidableEqPlayer",
             "Lean4Games.Examples.profile",
             "Lean4Games.Improves",
-            "StrategicGame.Profile",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
-          "axioms": [
-            "propext"
-          ],
-          "end": 121,
+          "axioms": [],
+          "end": 123,
           "id": "Lean4Games.Examples.no_exit_left_improvement",
           "kind": "Theorem",
-          "line": 120,
+          "line": 122,
           "type": "¬∃ τ,\n    Lean4Games.Improves Lean4Games.Examples.game\n      (Lean4Games.Examples.profile Lean4Games.Examples.Row.exit Lean4Games.Examples.Column.left) τ",
           "uses": [
-            "IsNashEquilibrium",
             "Lean4Games.Examples.Player",
             "Lean4Games.Examples.exit_left_nash",
             "Lean4Games.Examples.game",
             "Lean4Games.Examples.instDecidableEqPlayer",
             "Lean4Games.Examples.profile",
             "Lean4Games.Improves",
-            "Lean4Games.isNash_iff_no_improvement",
-            "StrategicGame.Profile"
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.isNash_iff_no_improvement"
           ]
         }
       ],
@@ -466,45 +543,125 @@
     },
     {
       "imports": [
-        "EconCSLib.GameTheory.StrategicGame.NashEquilibrium"
+        "Lean4Games.StrategicGame"
       ],
       "items": [
         {
           "axioms": [],
-          "end": 18,
+          "end": 22,
           "id": "Lean4Games.Improves",
           "kind": "Definition",
-          "line": 17,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : StrategicGame N U) → G.Profile → G.Profile → Prop",
+          "line": 21,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → G.Profile → Prop",
           "uses": [
-            "StrategicGame",
-            "StrategicGame.Profile",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         },
         {
-          "axioms": [
-            "propext"
-          ],
-          "end": 28,
+          "axioms": [],
+          "end": 32,
           "id": "Lean4Games.isNash_iff_no_improvement",
           "kind": "Theorem",
-          "line": 22,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LinearOrder U] {G : StrategicGame N U} {σ : G.Profile},\n  IsNashEquilibrium G σ ↔ ¬∃ τ, Lean4Games.Improves G σ τ",
+          "line": 26,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LinearOrder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, Lean4Games.IsNashEquilibrium G σ ↔ ¬∃ τ, Lean4Games.Improves G σ τ",
           "uses": [
-            "IsNashEquilibrium",
             "Lean4Games.Improves",
-            "StrategicGame",
-            "StrategicGame.Profile",
-            "StrategicGame.deviate",
-            "StrategicGame.payoff",
-            "StrategicGame.strategy"
+            "Lean4Games.IsNashEquilibrium",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
           ]
         }
       ],
       "name": "Lean4Games.Improvement"
+    },
+    {
+      "imports": [
+        "Mathlib.Logic.Function.Basic",
+        "Mathlib.Order.Defs.LinearOrder"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "end": 21,
+          "id": "Lean4Games.StrategicGame",
+          "kind": "Type",
+          "line": 19,
+          "type": "Type u_1 → Type u_2 → Type (max (max u_1 u_2) (u_3 + 1))",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "end": 20,
+          "id": "Lean4Games.StrategicGame.strategy",
+          "kind": "Definition",
+          "line": 20,
+          "type": "{N : Type u_1} → {U : Type u_2} → Lean4Games.StrategicGame N U → N → Type u_3",
+          "uses": [
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 21,
+          "id": "Lean4Games.StrategicGame.payoff",
+          "kind": "Definition",
+          "line": 21,
+          "type": "{N : Type u_1} → {U : Type u_2} → (self : Lean4Games.StrategicGame N U) → ((i : N) → self.strategy i) → N → U",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 28,
+          "id": "Lean4Games.StrategicGame.Profile",
+          "kind": "Definition",
+          "line": 28,
+          "type": "{N : Type u_1} → {U : Type u_2} → Lean4Games.StrategicGame N U → Type (max u_1 u_3)",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 33,
+          "id": "Lean4Games.StrategicGame.deviate",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → {G : Lean4Games.StrategicGame N U} → [DecidableEq N] → G.Profile → (i : N) → G.strategy i → G.Profile",
+          "uses": [
+            "Function.update",
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        },
+        {
+          "axioms": [],
+          "end": 41,
+          "id": "Lean4Games.IsNashEquilibrium",
+          "kind": "Definition",
+          "line": 39,
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
+          "uses": [
+            "Lean4Games.StrategicGame",
+            "Lean4Games.StrategicGame.Profile",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        }
+      ],
+      "name": "Lean4Games.StrategicGame"
     }
   ],
   "payoffs": [

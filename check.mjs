@@ -12,9 +12,9 @@ function run(program, ...args) {
 }
 
 if (values.cache) {
-  run('lake', 'exe', 'cache', 'get', 'Mathlib.Tactic.Linarith',
-    'Mathlib.Algebra.BigOperators.Group.Finset.Basic', 'Mathlib.Data.Finset.Max',
-    'Mathlib.Data.Fintype.Basic')
+  run('lake', 'exe', 'cache', 'get', 'Mathlib.Logic.Function.Basic',
+    'Mathlib.Order.Defs.LinearOrder', 'Mathlib.Data.Finset.Max',
+    'Mathlib.Data.Fintype.Basic', 'Mathlib.Data.Finset.Insert')
 }
 
 run('lake', 'build')

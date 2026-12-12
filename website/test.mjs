@@ -52,6 +52,25 @@ test('every theorem is audited and axioms stay in the expected set', () => {
   for (const d of data.items) assert.deepEqual(d.unexpected, [], d.id)
 })
 
+test('the game model and equilibrium survival proof are local and linked', () => {
+  const game = data.files.find(f => f.name === 'Lean4Games.StrategicGame')
+  const dominance = data.files.find(f => f.name === 'Lean4Games.Dominance')
+  for (const [file, names] of [
+    [game, ['StrategicGame', 'StrategicGame.Profile', 'StrategicGame.deviate', 'IsNashEquilibrium']],
+    [dominance, ['StrategicGame.StrictlyDominated', 'StrategicGame.Survives',
+      'StrategicGame.IsDominanceSolvable', 'IsNashEquilibrium.survives']],
+  ]) {
+    for (const name of names) {
+      const item = data.byId.get('Lean4Games.' + name)
+      assert.equal(item.file, file, name)
+      assert.ok(read(page(item)).includes(source(file, item.line)), name)
+    }
+  }
+  const proof = data.byId.get('Lean4Games.IsNashEquilibrium.survives')
+  assert.ok(proof.uses.includes('Lean4Games.bestReply_survives_succ'))
+  assert.ok(data.byId.get('Lean4Games.nash_eq_of_dominanceSolvable').uses.includes(proof.id))
+})
+
 test('the overview keeps the proof paths and separates declarations from module imports', () => {
   const html = read('dependencies.html')
   const edges = new Map([...html.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]

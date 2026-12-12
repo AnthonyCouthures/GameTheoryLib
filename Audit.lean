@@ -23,8 +23,10 @@ run_cmd do
         unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "{name} depends on unexpected axiom {ax}"
 
-#print axioms Lean4Games.nash_eq_of_dominanceSolvable
+#print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
+#print axioms Lean4Games.IsNashEquilibrium.survives
+#print axioms Lean4Games.nash_eq_of_dominanceSolvable
 #print axioms Lean4Games.deviate_bestReply_survives
 #print axioms Lean4Games.existsUnique_nash_of_bestReplies
 #print axioms Lean4Games.existsUnique_nash_of_dominanceSolvable
