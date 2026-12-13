@@ -44,6 +44,7 @@ function localizeSubpage(html, selfHref) {
     .replaceAll('href="examples.html"', 'href="../examples.html"')
     .replaceAll('href="progress.html"', 'href="../progress.html"')
     .replaceAll('href="start.html"', 'href="../start.html"')
+    .replaceAll('href="blueprint.pdf"', 'href="../blueprint.pdf"')
     .replaceAll('href="docs/index.html"', selfHref === 'docs' ? 'href="index.html"' : 'href="../docs/index.html"')
     .replaceAll('href="blueprint/index.html"', selfHref === 'blueprint' ? 'href="index.html"' : 'href="../blueprint/index.html"')
 }

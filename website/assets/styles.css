@@ -83,6 +83,8 @@ footer { border-top: 1px solid var(--line); color: var(--text) }
 .lead h1 { font-size: clamp(3.2rem, 5.1vw, 4.75rem); letter-spacing: -.048em; line-height: 1.03; margin-left: -.03em }
 .lead h1 em { font-weight: 400; color: var(--blue); letter-spacing: -.042em }
 .lead p { max-width: 485px; font-size: clamp(1.06rem, 1.32vw, 1.2rem); line-height: 1.62; letter-spacing: -.012em; margin: 22px 0 28px; text-wrap: pretty }
+.hero-note { margin-top: 16px; font-size: .92rem; color: var(--muted) }
+.hero-note .link { font-size: .92rem; margin-left: 4px }
 .figure { display: flex; flex-direction: column; justify-content: center; gap: 8px; width: 100%; color: var(--text); border-radius: 8px; position: relative; left: 3% }
 .surface, .surface svg, .preview svg { display: block; width: 100%; height: auto }
 .axis { fill: #243359; font: italic 22px var(--serif) }

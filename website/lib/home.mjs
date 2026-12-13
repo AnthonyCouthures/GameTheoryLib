@@ -89,6 +89,7 @@ export function home(data) {
         <a class="button" href="${blueprintIndex}">${icon('layers')} Blueprint</a>
         <a class="button" href="dependencies.html">${icon('graph')} Dependencies</a>
       </div>
+      <div class="hero-note">Also available as a printable monograph: ${link(blueprintPdf, 'blueprint.pdf')}</div>
     </div>
     ${figure(data)}
   </div></div>
