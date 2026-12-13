@@ -31,16 +31,16 @@ jobs:
           auto-config: false
           use-mathlib-cache: false
           use-github-cache: false
-      - name: Cache compiled doc-gen4 toolchain dependencies
+      - name: Cache doc-gen4 toolchain packages and build artifacts
         uses: actions/cache@v4
         with:
           path: |
-            .lake/packages/doc-gen4/.lake
-            .lake/packages/leansqlite/.lake
-            .lake/packages/MD4Lean/.lake
-            .lake/packages/UnicodeBasic/.lake
-            .lake/packages/BibtexQuery/.lake
-          key: ${{ runner.os }}-docgen4-${{ hashFiles('lean-toolchain', 'docbuild/lake-manifest.json') }}
+            .lake/packages/doc-gen4
+            .lake/packages/leansqlite
+            .lake/packages/MD4Lean
+            .lake/packages/UnicodeBasic
+            .lake/packages/BibtexQuery
+          key: ${{ runner.os }}-docgen4-v2-${{ hashFiles('lean-toolchain', 'docbuild/lake-manifest.json') }}
       - name: Fetch Mathlib cache and build Lean4Games
         run: node check.mjs --cache
       - name: Build compact doc-gen4 API documentation
