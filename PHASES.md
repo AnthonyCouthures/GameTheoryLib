@@ -144,7 +144,7 @@ number of profiles](Lean4Games/Dynamics/Potential.lean#L66).
 A [maximal path](Lean4Games/Dynamics/Defs.lean#L55-L57) repeats its last
 profile once no strict improvement is possible.
 
-In an [unweighted congestion game](Lean4Games/Dynamics/Defs.lean#L65), a user
+In an [unweighted congestion game](Lean4Games/Dynamics/Congestion.lean), a user
 of resource $r$ pays $c_r(\ell_r)$ at load $\ell_r$. Players maximize negative
 cost, so [Rosenthal's potential](Lean4Games/Dynamics/Congestion.lean#L43) is
 $-\sum_r\sum_{k=1}^{\ell_r}c_r(k)$. It is [exact](Lean4Games/Dynamics/Congestion.lean#L85)
@@ -172,7 +172,7 @@ and Marden & Shamma, *Game Theory and Distributed Control*, Handbook of Game The
   [earns at least as much as at any pure Nash equilibrium](Lean4Games/Core/Stackelberg.lean#L145).
 
 The leader commits to a row $a$. The follower observes it and chooses from
-the [best replies](Lean4Games/Core/Defs.lean#L59) $R(a)$. The [tie rule](Lean4Games/Core/Defs.lean#L64)
+the [best replies](Lean4Games/Core/Stackelberg.lean) $R(a)$. The [tie rule](Lean4Games/Core/Stackelberg.lean)
 compares the leader's payoffs among these replies. Under
 [optimism](Lean4Games/Core/Stackelberg.lean#L116), a row reaches a target
 if at least one best reply yields that much. Under
@@ -209,7 +209,7 @@ and [§§4.4–4.5 (continuous games and reaction functions)](https://epubs.siam
 ### 2C Continuous games and variational inequalities
 
 - [x] **Characterize Nash equilibria by a variational inequality.** For
-  finitely many players, the [constrained game](Lean4Games/Core/Defs.lean#L24-L41)
+  finitely many players, the [constrained game](Lean4Games/Core/ConstrainedGame.lean)
   restricts deviations to each player's own action set. These sets can lie in
   different real Hilbert spaces, including Euclidean spaces. At a feasible
   profile $x$, assume each payoff is concave in the player's own action on
@@ -418,7 +418,7 @@ can preserve $S$ with $k\ge1$ noiseless messages [exactly when $k$ actions
 cover $S$](Lean4Games/Information/InvariantCover.lean#L46). The cover condition is
 $S\subseteq\bigcup_{j<k} C_{u_j}$, where the [region of action $u$](Lean4Games/Information/InvariantCover.lean#L23)
 is $C_u=\{x\in S\mid\forall w,\ f(x,u,w)\in S\}$. Reusing the same
-[encoder and decoder at every step](Lean4Games/Information/InvariantCover.lean#L61)
+[encoder and decoder at every step](Lean4Games/Dynamic/Reachability.lean)
 keeps the entire trajectory in $S$.
 
 **Example.** For [integer dynamics](Lean4Games/Examples/SignInvariance.lean#L23-L26)

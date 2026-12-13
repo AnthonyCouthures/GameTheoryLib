@@ -1,6 +1,7 @@
 module
 
-public import Lean4Games.Core.Defs
+public import Lean4Games.Core.ConstrainedGame
+public import Lean4Games.Core.MixedStrategy
 public import Lean4Games.Core.Stackelberg
 public import Lean4Games.Core.StrategicGame
 public import Lean4Games.Core.TwoPlayer

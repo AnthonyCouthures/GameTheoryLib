@@ -34,8 +34,8 @@ run_cmd do
 #print axioms Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse
 #print axioms Lean4Games.TwoPlayerGame.isNashEquilibrium_iff
 #print axioms Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium
-#print axioms Lean4Games.existsUnique_nash_of_dominanceSolvable
-#print axioms Lean4Games.isNash_iff_no_improvement
+#print axioms Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable
+#print axioms Lean4Games.StrategicGame.isNashEquilibrium_iff_no_improvement
 
 -- Phase 1 · Zero-sum games (1A–1C)
 #print axioms Lean4Games.ZeroSumGame.IsSaddlePoint.interchange
@@ -63,6 +63,7 @@ run_cmd do
 -- Phase 3 · Dynamic games and information (3A–3D)
 #print axioms Lean4Games.DynamicGame.Refinement.canGuarantee
 #print axioms Lean4Games.DynamicGame.Refinement.upperValue_le
+#print axioms Lean4Games.DynamicGame.isFeedbackSaddle_of_stageSaddle
 #print axioms Lean4Games.DynamicGame.isSaddlePoint_of_stageSaddle
 #print axioms Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le
 #print axioms Lean4Games.DynamicGame.isFeedbackNash_of_stageNash

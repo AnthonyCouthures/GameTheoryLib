@@ -121,9 +121,9 @@ unweighted congestion games with finite nonempty profile spaces. On
 split the drivers. In [matching pennies with an exit](Lean4Games/Examples/MatchingPenniesExit.lean#L105-L133),
 a unique equilibrium coexists with a cycle that rules out every such potential.
 
-In 2B, [pure Stackelberg equilibria exist](Lean4Games/Core/Stackelberg.lean#L98)
+In 2B, [pure Stackelberg equilibria exist](Lean4Games/Core/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
-[optimistic and pessimistic tie-breaking](Lean4Games/Core/Defs.lean#L64-L77).
+[optimistic and pessimistic tie-breaking](Lean4Games/Core/Stackelberg.lean).
 The [leader earns at least the pure Nash payoff](Lean4Games/Core/Stackelberg.lean#L145)
 when the follower's best reply to the Nash row is unique. In a zero-sum
 game the [minimizing leader pays the upper security value](Lean4Games/ZeroSum/Stackelberg.lean#L39-L63).

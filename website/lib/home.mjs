@@ -56,7 +56,7 @@ function figure(data) {
 }
 
 export function home(data) {
-  const main = data.byId.get('Lean4Games.existsUnique_nash_of_dominanceSolvable')
+  const main = data.byId.get('Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable')
   const intro = 'Lean4Games is a Lean 4 + Mathlib library for the mathematical foundations of game theory, oriented toward dynamic games, control systems, optimization, and information theory.'
   return layout(data, 'index', 'Game theory, formalized', intro, `
   <div class="hero"><div class="wrap hero-grid">

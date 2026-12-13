@@ -1,6 +1,6 @@
 module
 
-public import Lean4Games.Dynamic.Guarantees
+public import Lean4Games.Dynamic.Defs
 
 import Mathlib.Tactic.Choose
 
@@ -54,24 +54,6 @@ theorem canMaintainWith_iff_cover (hk : 0 < k) :
       Set.mem_iUnion.mp (hcover hx)
     choose! encode he using h
     exact ⟨encode, u, fun x hx => (he x hx).2⟩
-
-/-- Reusing the same encoder and decoder keeps every trajectory safe if
-their decoded control preserves the constraint at each step. The message
-alphabet, disturbance observations and stage transitions are arbitrary. -/
-theorem trajectory_mem_of_invariant_code {T : ℕ} {C M : Type*} {Y : Fin T → Type*}
-    (G : DynamicGame T X (U × W) C) {S : Set X} {x₀ : X}
-    (encode : X → M) (decode : M → U)
-    (h : ∀ t x, x ∈ S → ∀ w, G.transition t x (decode (encode x), w) ∈ S)
-    (hx : x₀ ∈ S) (J : AdversaryObservation X U W Y) (q : Policy Y W)
-    (s : Fin (T + 1)) :
-    (G.trajectory x₀ (jointAction (outputFeedback (fun _ => encode)) J
-      (fun _ => decode) q) s).state ∈ S := by
-  induction s using Fin.induction with
-  | zero => exact hx
-  | succ t ih =>
-    let play := jointAction (outputFeedback (fun _ => encode)) J (fun _ => decode) q
-    let k := G.trajectory x₀ play t.castSucc
-    exact h t k.state ih (play t k).2
 
 end
 

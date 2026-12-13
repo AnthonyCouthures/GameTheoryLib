@@ -14,19 +14,15 @@ The key step is local: a best reply against a surviving profile survives one
 more round. Neither this step nor uniqueness requires enumeration.
 -/
 
-namespace Lean4Games
+namespace Lean4Games.StrategicGame
 
 @[expose] public section
-
-open StrategicGame
 
 variable {N U : Type*} [DecidableEq N] {G : StrategicGame N U} {σ : G.Profile}
 
 section LT
 
 variable [LT U]
-
-namespace StrategicGame
 
 /-- In the restriction `available`, one available pure action strictly beats `a`
 against every profile of available actions. -/
@@ -52,8 +48,6 @@ theorem Survives.mono {i : N} {a : G.strategy i} {m n : ℕ}
 /-- Exactly one profile survives every finite round of simultaneous elimination. -/
 def IsDominanceSolvable (G : StrategicGame N U) : Prop :=
   ∃! σ : G.Profile, ∀ i n, G.Survives n i (σ i)
-
-end StrategicGame
 
 end LT
 
@@ -81,7 +75,7 @@ theorem bestReply_survives_succ {n : ℕ} (hσ : ∀ j, G.Survives n j (σ j))
 
 /-- Every pure Nash equilibrium survives all finite rounds of strict dominance
 elimination, because each player is already playing a best reply to it. -/
-theorem StrategicGame.IsNashEquilibrium.survives (h : G.IsNashEquilibrium σ)
+theorem IsNashEquilibrium.survives (h : G.IsNashEquilibrium σ)
     (n : ℕ) (i : N) : G.Survives n i (σ i) := by
   induction n generalizing i with
   | zero => trivial
@@ -90,7 +84,7 @@ theorem StrategicGame.IsNashEquilibrium.survives (h : G.IsNashEquilibrium σ)
 
 /-- Any two pure Nash equilibria coincide when only one profile survives
 iterated strict dominance elimination. -/
-theorem nash_eq_of_dominanceSolvable (hG : G.IsDominanceSolvable)
+theorem isNashEquilibrium_eq_of_dominanceSolvable (hG : G.IsDominanceSolvable)
     {τ : G.Profile} (hσ : G.IsNashEquilibrium σ) (hτ : G.IsNashEquilibrium τ) :
     σ = τ := by
   obtain ⟨ρ, _, huniq⟩ := hG
@@ -114,7 +108,7 @@ end Preorder
 
 /-- With preordered payoffs and existence of best replies, a unique surviving
 profile is the unique pure Nash equilibrium. -/
-theorem existsUnique_nash_of_bestReplies [Preorder U] (hG : G.IsDominanceSolvable)
+theorem existsUnique_isNashEquilibrium_of_bestReplies [Preorder U] (hG : G.IsDominanceSolvable)
     (hbest : ∀ (σ : G.Profile) (i : N), ∃ a : G.strategy i, G.IsBestResponse σ i a) :
     ∃! σ : G.Profile, G.IsNashEquilibrium σ := by
   obtain ⟨σ, hσ, huniq⟩ := hG
@@ -128,13 +122,14 @@ theorem existsUnique_nash_of_bestReplies [Preorder U] (hG : G.IsDominanceSolvabl
 /-- With finite action sets and linearly ordered payoffs, the unique profile
 surviving iterated strict dominance elimination is the unique pure Nash
 equilibrium. The player set itself may be infinite. -/
-theorem existsUnique_nash_of_dominanceSolvable [LinearOrder U] [∀ i, Finite (G.strategy i)]
-    (hG : G.IsDominanceSolvable) : ∃! σ : G.Profile, G.IsNashEquilibrium σ := by
-  apply existsUnique_nash_of_bestReplies hG
+theorem existsUnique_isNashEquilibrium_of_dominanceSolvable [LinearOrder U]
+    [∀ i, Finite (G.strategy i)] (hG : G.IsDominanceSolvable) :
+    ∃! σ : G.Profile, G.IsNashEquilibrium σ := by
+  apply existsUnique_isNashEquilibrium_of_bestReplies hG
   intro σ i
   have : Nonempty (G.strategy i) := ⟨σ i⟩
   exact Finite.exists_max fun b => G.payoff (deviate σ i b) i
 
 end
 
-end Lean4Games
+end Lean4Games.StrategicGame

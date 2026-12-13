@@ -1,30 +1,23 @@
 module
 
+public import Lean4Games.Core.MixedStrategy
 public import Lean4Games.Core.TwoPlayer
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
 import Lean4Games.MathlibExtras.StdSimplex
 
 /-!
-# Mixed strategies and best responses
+# Mixed strategies and best responses in zero-sum games
 
 The players draw their actions independently. Holding the opponent's distribution
 fixed, a best response may randomize among tied optimal actions. Every action
 with positive probability must itself be optimal.
 -/
 
-namespace Lean4Games
+namespace Lean4Games.ZeroSumGame
 
 @[expose] public section
 
 open Convexity
-
-/-- A mixed strategy is a finitely supported probability distribution on actions.
-The pure action `a` is represented by `StdSimplex.single a`. -/
-abbrev MixedStrategy (A : Type*) := StdSimplex ℝ A
-
-namespace ZeroSumGame
 
 variable {U : Type u} {W : Type v} (G : ZeroSumGame U W ℝ)
 
@@ -96,8 +89,6 @@ theorem maximizes_expectedCost_iff :
   simpa only [expectedCost_eq_iConvexComb_right, iConvexComb_single] using
     iConvexComb_max_iff q (fun w => p.iConvexComb fun u => G.cost u w)
 
-end ZeroSumGame
-
 end
 
-end Lean4Games
+end Lean4Games.ZeroSumGame

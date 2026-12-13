@@ -9,8 +9,8 @@ example {N U : Type*} [DecidableEq N] [LinearOrder U]
     (G : StrategicGame N U) [∀ i, Fintype (G.strategy i)]
     (h : G.IsDominanceSolvable) :
     ∃! σ : G.Profile, ¬ ∃ τ, G.Improves σ τ := by
-  simpa only [isNash_iff_no_improvement] using
-    existsUnique_nash_of_dominanceSolvable h
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable h
 
 section Potential
 
@@ -65,6 +65,6 @@ example (σ : ∀ i, G.strategy i) (i : N) (a : G.strategy i) :
 example [LinearOrder C] [AddRightStrictMono C]
     [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile] :
     ∃ σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
-  simpa only [isNash_iff_no_improvement] using G.exists_isNashEquilibrium
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using G.exists_isNashEquilibrium
 
 end Congestion

@@ -80,6 +80,19 @@ section Simultaneous
 
 variable {V : Fin (T + 1) → X → C} {p : Fin T → X → U} {q : Fin T → X → W}
 
+/-- A pair of state-feedback policies forms a feedback saddle if, starting
+from every history, neither player can beat the other by switching to any
+history-dependent policy.
+
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),
+§6.2.1, Definition 6.1. -/
+def IsFeedbackSaddle [Add C] [LE C] (p : Fin T → X → U) (q : Fin T → X → W) : Prop :=
+  ∀ (s : Fin (T + 1)) (h : History X (U × W) s)
+    (p' : (t : Fin T) → History X (U × W) t → U)
+    (q' : (t : Fin T) → History X (U × W) t → W),
+    G.costToGo (jointAction stateFeedback (simultaneous fullHistory) p q') s h ≤
+      G.costToGo (jointAction fullHistory (simultaneous stateFeedback) p' q) s h
+
 /-- At simultaneous stage saddles attaining the proposed values, each
 feedback policy secures its side of the value against every unilateral
 history-dependent deviation, even after an off-path history.
@@ -100,6 +113,20 @@ theorem costToGo_bounds_of_stageSaddle [Add C] [Preorder C] [AddLeftMono C]
    G.le_costToGo_of_response (fun t xu => q t xu.1) (V := V) (fun x => (congrFun hT x).le)
     (fun t x u => (hv t x).symm.trans_le (hs t x u (q t x))) fullHistory p' s h⟩
 
+/-- If the simultaneous continuation games have saddles of cost `V` at every
+time and state, the two feedback policies form a feedback saddle after every
+history, even against history-dependent deviations.
+
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),
+Corollary 6.2. -/
+theorem isFeedbackSaddle_of_stageSaddle [Add C] [Preorder C] [AddLeftMono C]
+    (hT : V (Fin.last T) = G.terminalCost)
+    (hs : ∀ t x, (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x))
+    (hv : ∀ t x, (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) :
+    G.IsFeedbackSaddle p q := fun s h p' q' =>
+  let bounds := G.costToGo_bounds_of_stageSaddle hT hs hv p' q' s h
+  bounds.1.trans bounds.2
+
 /-- If the simultaneous continuation games have saddles of cost `V` at
 every time and state, the two feedback policies form a saddle for the
 whole horizon. The action spaces may be unbounded.
@@ -115,10 +142,10 @@ theorem isSaddlePoint_of_stageSaddle [AddCommMonoid C] [Preorder C]
     (x₀ : X) :
     (G.policyGame x₀ stateFeedback (simultaneous stateFeedback)).IsSaddlePoint p q := by
   intro p' q'
-  have bounds := G.costToGo_bounds_of_stageSaddle hT hs hv
-    (fun t h => p' t h.state) (fun t h => q' t h.state) 0 ⟨Fin.elim0, x₀⟩
-  rw [costToGo_zero, costToGo_zero] at bounds
-  exact bounds.1.trans bounds.2
+  have h := G.isFeedbackSaddle_of_stageSaddle hT hs hv 0 ⟨Fin.elim0, x₀⟩
+    (fun t h => p' t h.state) (fun t h => q' t h.state)
+  rw [costToGo_zero, costToGo_zero] at h
+  exact h
 
 end Simultaneous
 

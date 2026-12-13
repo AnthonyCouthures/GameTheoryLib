@@ -106,6 +106,14 @@ section Trajectories
 
 variable {T : ℕ} {C : Type*} (G : DynamicGame T X (U × W) C) (x₀ : X)
 
+/-- One state policy keeps every trajectory inside `S` from time zero
+through the terminal state against every history-dependent response
+observing the current control. -/
+def CanStaySafe (S : Set X) : Prop :=
+  ∃ p : Fin T → X → U, ∀ q : (t : Fin T) → History X (U × W) t × U → W,
+    ∀ s, (G.trajectory x₀ (jointAction stateFeedback (controllerFirst fullHistory) p q)
+      s).state ∈ S
+
 /-- One state policy forces a visit to a possibly time-dependent target.
 The arrival time may depend on the response. Safety includes the arrival
 state and imposes no condition on later states. -/
@@ -206,10 +214,7 @@ trajectory safe from time zero through the terminal state.
 
 Reference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1. -/
 theorem mem_safetySet_iff :
-    x₀ ∈ safetySet f S T ↔
-      ∃ p : Fin T → X → U, ∀ q : (t : Fin T) → History X (U × W) t × U → W,
-        ∀ s, (G.trajectory x₀ (jointAction stateFeedback (controllerFirst fullHistory) p q)
-          s).state ∈ S := by
+    x₀ ∈ safetySet f S T ↔ G.CanStaySafe x₀ S := by
   let target (s : Fin (T + 1)) := if s = Fin.last T then S else ∅
   have h : G.CanReachSafely x₀ S target ↔ x₀ ∈ safetySet f S T := by
     apply G.canReachSafely_iff_of_recursion x₀ (V := fun s => safetySet f S s.rev.val)
@@ -229,6 +234,24 @@ theorem mem_safetySet_iff :
     exact ⟨Fin.last T, by simpa [target] using hs (Fin.last T), fun s _ => hs s⟩
 
 end Trajectories
+
+/-- Reusing the same encoder and decoder keeps every trajectory safe if
+their decoded control preserves the constraint at each step. The message
+alphabet, disturbance observations and stage transitions are arbitrary. -/
+theorem trajectory_mem_of_invariant_code {T : ℕ} {C M : Type*} {Y : Fin T → Type*}
+    (G : DynamicGame T X (U × W) C) {S : Set X} {x₀ : X}
+    (encode : X → M) (decode : M → U)
+    (h : ∀ t x, x ∈ S → ∀ w, G.transition t x (decode (encode x), w) ∈ S)
+    (hx : x₀ ∈ S) (J : AdversaryObservation X U W Y) (q : Policy Y W)
+    (s : Fin (T + 1)) :
+    (G.trajectory x₀ (jointAction (outputFeedback (fun _ => encode)) J
+      (fun _ => decode) q) s).state ∈ S := by
+  induction s using Fin.induction with
+  | zero => exact hx
+  | succ t ih =>
+    let play := jointAction (outputFeedback (fun _ => encode)) J (fun _ => decode) q
+    let k := G.trajectory x₀ play t.castSucc
+    exact h t k.state ih (play t k).2
 
 end
 

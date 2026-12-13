@@ -1,31 +1,26 @@
 module
 
-public import Lean4Games.Core.StrategicGame
+public import Lean4Games.Dynamics.Defs
 public import Mathlib.Order.Defs.LinearOrder
 
 /-!
 # Unilateral improvement dynamics
 
-A directed edge records a strictly profitable unilateral move. Players may
-choose any strictly profitable action, even when another action pays more.
+A directed edge records a strictly profitable unilateral move. For linearly
+ordered payoffs, pure Nash equilibria are precisely the sink profiles with no
+outgoing improvement edge.
 -/
 
-namespace Lean4Games
+namespace Lean4Games.StrategicGame
 
 @[expose] public section
 
-open StrategicGame
-
 variable {N U : Type*} [DecidableEq N]
-
-/-- A single player can unilaterally switch from `σ` to `τ` and strictly
-increase their payoff. -/
-def StrategicGame.Improves [LT U] (G : StrategicGame N U) (σ τ : G.Profile) : Prop :=
-  ∃ (i : N) (a : G.strategy i), τ = deviate σ i a ∧ G.payoff σ i < G.payoff τ i
 
 /-- With linearly ordered payoffs, pure Nash equilibria are precisely the
 strategy profiles with no outgoing unilateral improvement edge. -/
-theorem isNash_iff_no_improvement [LinearOrder U] {G : StrategicGame N U} {σ : G.Profile} :
+theorem isNashEquilibrium_iff_no_improvement [LinearOrder U]
+    {G : StrategicGame N U} {σ : G.Profile} :
     G.IsNashEquilibrium σ ↔ ¬ ∃ τ, G.Improves σ τ := by
   constructor
   · rintro h ⟨τ, i, a, rfl, hlt⟩
@@ -35,4 +30,4 @@ theorem isNash_iff_no_improvement [LinearOrder U] {G : StrategicGame N U} {σ : 
 
 end
 
-end Lean4Games
+end Lean4Games.StrategicGame

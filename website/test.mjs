@@ -78,8 +78,8 @@ test('core game models, zero-sum bridge and dominance proofs are local and linke
     }
   }
   const proof = data.byId.get('Lean4Games.StrategicGame.IsNashEquilibrium.survives')
-  assert.ok(proof.uses.includes('Lean4Games.bestReply_survives_succ'))
-  assert.ok(data.byId.get('Lean4Games.nash_eq_of_dominanceSolvable').uses.includes(proof.id))
+  assert.ok(proof.uses.includes('Lean4Games.StrategicGame.bestReply_survives_succ'))
+  assert.ok(data.byId.get('Lean4Games.StrategicGame.isNashEquilibrium_eq_of_dominanceSolvable').uses.includes(proof.id))
 })
 
 test('dependency graph preserves proof paths and provides pillar and module views', () => {

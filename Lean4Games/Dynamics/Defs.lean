@@ -1,24 +1,28 @@
 module
 
-public import Lean4Games.Dynamics.Improvement
+public import Lean4Games.Core.StrategicGame
 public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Data.Finset.Defs
 
 /-!
-# Potentials, improvement paths and congestion games
+# Improvement edges, paths and potentials
 
-A potential assigns a single value to a profile. Exactness concerns the size of
-each unilateral payoff change. For convergence it suffices to track the direction
-of strict improvements. None of the definitions requires finite action types.
+A directed edge records a strictly profitable unilateral move. A potential
+assigns a single value to each profile: exactness matches unilateral payoff
+differences, ordinality matches strict gains, and convergence needs only
+strict increase along improvement edges. None of the definitions requires
+finite action types.
 -/
 
-namespace Lean4Games
+namespace Lean4Games.StrategicGame
 
 @[expose] public section
 
-namespace StrategicGame
-
 variable {N U V : Type*} [DecidableEq N] (G : StrategicGame N U)
+
+/-- A single player can unilaterally switch from `σ` to `τ` and strictly
+increase their payoff. -/
+def Improves [LT U] (σ τ : G.Profile) : Prop :=
+  ∃ (i : N) (a : G.strategy i), τ = deviate σ i a ∧ G.payoff σ i < G.payoff τ i
 
 /-- Every unilateral payoff change equals the change in the potential.
 
@@ -56,20 +60,6 @@ def IsMaximalImprovementPath [LT U] (p : ℕ → G.Profile) : Prop :=
   ∀ n, G.Improves (p n) (p (n + 1)) ∨
     (¬ ∃ τ, G.Improves (p n) τ) ∧ p (n + 1) = p n
 
-end StrategicGame
-
-/-- An unweighted congestion game. Each action selects a set of resources,
-and each user of a resource pays the same cost at a given load.
-
-Reference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §1. -/
-structure CongestionGame (N R C : Type*) where
-  /-- Available actions for each player. -/
-  strategy : N → Type*
-  /-- Resources used by the chosen action, each counted once. -/
-  resources : ∀ i, strategy i → Finset R
-  /-- Cost to one user of a resource as a function of its load. -/
-  cost : R → ℕ → C
-
 end
 
-end Lean4Games
+end Lean4Games.StrategicGame

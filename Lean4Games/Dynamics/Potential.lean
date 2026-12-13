@@ -2,8 +2,10 @@ module
 
 public import Lean4Games.Dynamics.Defs
 public import Mathlib.Algebra.Order.Group.Unbundled.Basic
+public import Mathlib.Order.Defs.LinearOrder
 public import Mathlib.SetTheory.Cardinal.Finite
 
+import Lean4Games.Dynamics.Improvement
 import Mathlib.Order.Fin.Basic
 
 /-!
@@ -94,7 +96,7 @@ theorem IsGeneralizedOrdinalPotential.converges (hΦ : G.IsGeneralizedOrdinalPot
     exact lt_irrefl _ (hΦ.length_lt_card (n := Nat.card G.Profile) (fun i => p i)
       fun i => h i i.isLt)
   have h := ((hp n).resolve_left hstop).1
-  refine ⟨n, hn, isNash_iff_no_improvement.mpr h, ?_⟩
+  refine ⟨n, hn, isNashEquilibrium_iff_no_improvement.mpr h, ?_⟩
   intro m hm
   induction hm with
   | refl => rfl

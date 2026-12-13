@@ -71,16 +71,16 @@ const curated = {
     'Every action played at a pure Nash equilibrium survives all finite rounds of strict dominance elimination.',
     'If a profile survives round n, each player is already playing a best reply to it, so the best-reply lemma preserves every coordinate into round n + 1.',
   ],
-  'Lean4Games.bestReply_survives_succ': [
+  'Lean4Games.StrategicGame.bestReply_survives_succ': [
     'Best replies survive one more round',
     'If a profile survives round n, any best reply to it survives round n + 1.',
     'An action strictly dominating the best reply would have to beat it at that surviving profile. Induction rules out elimination through round n + 1 using only a preorder.',
   ],
-  'Lean4Games.existsUnique_nash_of_bestReplies': [
+  'Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_bestReplies': [
     'Uniqueness given best replies',
     'With preordered payoffs and a best reply at every profile, a unique survivor is the unique pure Nash equilibrium.',
   ],
-  'Lean4Games.existsUnique_nash_of_dominanceSolvable': [
+  'Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable': [
     'Unique Nash equilibrium by dominance',
     'With finite action sets and linearly ordered payoffs, a unique survivor of strict dominance elimination is the unique pure Nash equilibrium.',
     'The player set may be infinite. Maximizing over each player’s finite action set supplies the best reply required by the abstract theorem.',
@@ -89,7 +89,7 @@ const curated = {
     'Strict unilateral improvement',
     'One player changes their action while everyone else holds fixed, strictly increasing their payoff.',
   ],
-  'Lean4Games.isNash_iff_no_improvement': [
+  'Lean4Games.StrategicGame.isNashEquilibrium_iff_no_improvement': [
     'Equilibrium and no improvement',
     'For linearly ordered payoffs, a profile is a pure Nash equilibrium exactly when it has no outgoing improvement.',
   ],

@@ -101,7 +101,7 @@ export function start(data) {
   <p>Import the library and open the <code>Lean4Games</code> namespace. The quickstart consumer test below exercises dominance solvability, zero-sum saddle points, mixed minimax, and finite-horizon minimax dynamic programming:</p>
   ${codebox('Consumer.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
   <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code> (pillar-specific API suites also live under <code>tests/</code>). For using Lean4Games in a separate project, see the repository README.</p></article>
-  <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','isNash_iff_no_improvement','existsUnique_nash_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium','ZeroSumGame.mixed_minimax','DynamicGame.canGuarantee_iff_minimaxValue_le'].map(id => data.byId.get('Lean4Games.' + id)))}
+  <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','StrategicGame.isNashEquilibrium_iff_no_improvement','StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium','ZeroSumGame.mixed_minimax','DynamicGame.canGuarantee_iff_minimaxValue_le'].map(id => data.byId.get('Lean4Games.' + id)))}
   <h3>Worked example</h3><p>Use <code>import Lean4Games.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the game')}</aside>
   </div></div>`)
 }

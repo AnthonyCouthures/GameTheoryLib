@@ -109,7 +109,7 @@ theorem solvable : game.IsDominanceSolvable := by
 
 /-- Matching pennies with an exit admits a unique pure Nash equilibrium. -/
 theorem unique_nash : ∃! σ : game.Profile, game.IsNashEquilibrium σ :=
-  existsUnique_nash_of_dominanceSolvable solvable
+  existsUnique_isNashEquilibrium_of_dominanceSolvable solvable
 
 /-- Four alternating unilateral deviations form a cycle of strict improvements
 even though the game is dominance-solvable with a unique pure Nash equilibrium. -/
@@ -140,7 +140,7 @@ theorem not_isOrdinalPotentialGame (V : Type*) [Preorder V] :
 
 /-- There is no strictly profitable unilateral deviation from `(Exit, Left)`. -/
 theorem no_exit_left_improvement : ¬ ∃ τ, game.Improves (profile .exit .left) τ :=
-  isNash_iff_no_improvement.mp exit_left_nash
+  isNashEquilibrium_iff_no_improvement.mp exit_left_nash
 
 end
 

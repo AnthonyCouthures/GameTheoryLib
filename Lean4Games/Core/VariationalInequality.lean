@@ -1,6 +1,6 @@
 module
 
-public import Lean4Games.Core.Defs
+public import Lean4Games.Core.ConstrainedGame
 public import Lean4Games.MathlibExtras.VariationalInequality
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Convex.Function
@@ -109,7 +109,8 @@ requires neither closedness nor an existence assumption.
 
 Reference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave
 N-Person Games* (1965), Theorem 2. -/
-theorem nash_eq_of_strictlyMonotone (hmono : StrictlyMonotoneOn G.feasible (G.weightedGradient r))
+theorem isNashEquilibrium_eq_of_strictlyMonotone
+    (hmono : StrictlyMonotoneOn G.feasible (G.weightedGradient r))
     {σ τ : G.toStrategicGame.Profile} (hσ : G.toStrategicGame.IsNashEquilibrium σ)
     (hτ : G.toStrategicGame.IsNashEquilibrium τ) : σ = τ := by
   have test (s : G.toStrategicGame.Profile) :=

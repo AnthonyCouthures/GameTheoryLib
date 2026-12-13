@@ -133,6 +133,14 @@ example [Add C] [Preorder C] [AddLeftMono C] (q : Fin T → X × U → W)
     (controllerFirst fullHistory) q' s h).trans
       (G.le_costToGo_of_response q (V := V) (fun x => (congrFun hT x).le) hq fullHistory p' s h)
 
+-- Simultaneous stage saddles certify a feedback saddle after every history.
+example {X : Type*} (G : DynamicGame T X (ℝ × ℝ) ℝ) (V : Fin (T + 1) → X → ℝ)
+    (p q : Fin T → X → ℝ) (hT : V (Fin.last T) = G.terminalCost)
+    (hs : ∀ t x, (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x))
+    (hv : ∀ t x, (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) :
+    G.IsFeedbackSaddle p q :=
+  G.isFeedbackSaddle_of_stageSaddle hT hs hv
+
 -- Simultaneous saddles need no finite action spaces or bounds on costs.
 example {X : Type*} (G : DynamicGame T X (ℝ × ℝ) ℝ) (V : Fin (T + 1) → X → ℝ)
     (p q : Fin T → X → ℝ) (hT : V (Fin.last T) = G.terminalCost)
@@ -297,12 +305,8 @@ example {n : ℕ} (hD : D ⊆ S) (hn : n ≤ T) (hx : x ∈ reachSet f S D n) :
 -- A memoryless code guarantees safety through the terminal time against a
 -- response that can inspect the complete history and the current control.
 example (hc : CanMaintainWith f S k) (hx : x ∈ S) :
-    ∃ p : Fin T → X → U, ∀ q : (t : Fin T) → History X (U × W) t × U → W,
-      (G.trajectory x (jointAction stateFeedback (controllerFirst fullHistory) p q)
-        (Fin.last T)).state ∈ S := by
-  have hw := hc.isControlledInvariant.subset_safetySet Set.Subset.rfl T hx
-  obtain ⟨p, hp⟩ := (G.mem_safetySet_iff x hf).mp hw
-  exact ⟨p, fun q => hp q (Fin.last T)⟩
+    G.CanStaySafe x S :=
+  (G.mem_safetySet_iff x hf).mp (hc.isControlledInvariant.subset_safetySet Set.Subset.rfl T hx)
 
 -- Use the very same code at every time, independently of what the disturbance observes.
 example {Y : Fin T → Type*} (hc : CanMaintainWith f S k) (hx : x ∈ S)

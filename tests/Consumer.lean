@@ -7,8 +7,8 @@ example {N U : Type*} [DecidableEq N] [LinearOrder U]
     (G : StrategicGame N U) [∀ i, Finite (G.strategy i)]
     (h : G.IsDominanceSolvable) :
     ∃! σ : G.Profile, ¬ ∃ τ, G.Improves σ τ := by
-  simpa only [isNash_iff_no_improvement] using
-    existsUnique_nash_of_dominanceSolvable h
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable h
 
 -- Cost-form zero-sum saddle points coincide with two-player Nash equilibria.
 example {U W : Type u} {C : Type v} [AddGroup C] [Preorder C] [AddLeftMono C] [AddRightMono C]

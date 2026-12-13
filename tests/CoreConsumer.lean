@@ -161,14 +161,14 @@ example {σ : G.toStrategicGame.Profile} (hn : G.toStrategicGame.IsNashEquilibri
 example (hs : StrictlyMonotoneOn G.feasible (G.weightedGradient r))
     {σ τ : G.toStrategicGame.Profile} (hσ : G.toStrategicGame.IsNashEquilibrium σ)
     (hτ : G.toStrategicGame.IsNashEquilibrium τ) (i : N) : σ i = τ i :=
-  congrFun (G.nash_eq_of_strictlyMonotone hr hconc hd hs hσ hτ) i
+  congrFun (G.isNashEquilibrium_eq_of_strictlyMonotone hr hconc hd hs hσ hτ) i
 
 example {m : ℝ} {L : ℝ≥0} (hm : 0 < m)
     (hne : ∀ i, (G.actions i).Nonempty) (hc : ∀ i, IsClosed (G.actions i))
     (hmono : StronglyMonotoneOn G.feasible (G.weightedGradient r) m)
     (hlip : LipschitzWith L (G.weightedGradient r)) :
     ∃! σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
-  simpa only [isNash_iff_no_improvement] using
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
     G.existsUnique_isNashEquilibrium hr hconc hd hne hc hmono hlip.lipschitzOnWith hm
 
 end ContinuousGames

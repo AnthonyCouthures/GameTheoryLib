@@ -4,6 +4,7 @@ public import Lean4Games.Dynamics.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Group.Unbundled.Basic
 public import Mathlib.Data.Finset.Union
+public import Mathlib.Order.Defs.LinearOrder
 
 import Lean4Games.Dynamics.Potential
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -17,11 +18,25 @@ The exact potential identity needs no order, monotonicity, or finiteness on
 the ambient resource type.
 -/
 
-namespace Lean4Games.CongestionGame
+namespace Lean4Games
 
 @[expose] public section
 
 open Finset
+
+/-- An unweighted congestion game. Each action selects a set of resources,
+and each user of a resource pays the same cost at a given load.
+
+Reference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §1. -/
+structure CongestionGame (N R C : Type*) where
+  /-- Available actions for each player. -/
+  strategy : N → Type*
+  /-- Resources used by the chosen action, each counted once. -/
+  resources : ∀ i, strategy i → Finset R
+  /-- Cost to one user of a resource as a function of its load. -/
+  cost : R → ℕ → C
+
+namespace CongestionGame
 
 variable {N R C : Type*} (G : CongestionGame N R C) [Fintype N] [DecidableEq R]
 
@@ -143,6 +158,8 @@ theorem exists_isNashEquilibrium [LinearOrder C] [AddRightStrictMono C]
   have h := G.isExactPotential_rosenthalPotential.isOrdinalPotential
   exact h.isGeneralizedOrdinalPotential.exists_isNashEquilibrium
 
+end CongestionGame
+
 end
 
-end Lean4Games.CongestionGame
+end Lean4Games
