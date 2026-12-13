@@ -49,13 +49,14 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   [lakefile.toml](lakefile.toml) enables `relaxedAutoImplicit = false` and
   `weak.linter.mathlibStandardSet = true`, and `node check.mjs` builds with
   `--wfail`. Avoid explicit `@`-plumbing in public signatures.
-- **Docstrings & citations power the website automatically:** Write a clear module
-  header (`/-! # Title ... -/`) and declaration docstrings (`/-- ... -/`). For
-  textbook or paper results, end the docstring with
+- **Docstrings & citations power API docs and the website automatically:** Write a
+  clear module header (`/-! # Title ... -/`) and declaration docstrings
+  (`/-- ... -/`). For textbook or paper results, end the docstring with
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
-  The [inspector](website/Inspect.lean) extracts docstrings and Mathlib links
-  directly from Lean — you do **not** need to edit `website/lib/notes.mjs` for
-  new declarations or modules.
+  `doc-gen4` (under `docbuild/`) generates the full `/docs/` API reference and
+  [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
+  dependencies — you do **not** need to edit `website/lib/notes.mjs` for new
+  declarations or modules.
 - **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
   declaration across all `Lean4Games/**/*.lean` files against
   `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in

@@ -2,10 +2,10 @@ export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<',
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
 export const repo = 'https://github.com/hassanmunif/Lean4Games'
-const slug = id => id.replace(/[^A-Za-z0-9._-]/g, c => '_' + c.codePointAt(0).toString(16) + '_')
-export const page = d => `${slug(d.id)}.html`
-export const modulePage = f => `module-${slug(f.name)}.html`
-export const source = (f, line) => `source-${slug(f.name)}.html${line ? '#L' + line : ''}`
+export const docsIndex = 'docs/index.html'
+export const modulePage = f => `docs/${f.name.replaceAll('.', '/')}.html`
+export const page = d => `${modulePage(d.file)}#${d.id}`
+export const source = (f, line) => `${repo}/blob/main/${f.path}${line ? '#L' + line : ''}`
 export const graph = d => `dependencies.html#${encodeURIComponent(d.id)}`
 
 const paths = {
@@ -15,7 +15,7 @@ const paths = {
   search: 'M16.5 16.5 21 21M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   graph: 'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm15 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 8v3.5M4.5 15.5v-4h15v4',
   code: 'm7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16',
-  copy: 'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1',
+  copy: 'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0 2-2 2ZM15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1',
   menu: 'M2 5h20M2 12h20M2 19h20',
   close: 'M5 5l14 14m0-14L5 19',
   check: 'm4 12 5 5L20 6',
@@ -30,7 +30,13 @@ export function icon(name, size = 18) {
     ? 'fill="currentColor"' : 'stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}><path d="${paths[name]}"/></svg>`
 }
 
-const nav = { index: 'Overview', library: 'Library', dependencies: 'Dependencies', examples: 'Examples', progress: 'Progress' }
+const nav = [
+  ['index', 'index.html', 'Overview'],
+  ['docs', docsIndex, 'Docs'],
+  ['dependencies', 'dependencies.html', 'Dependencies'],
+  ['examples', 'examples.html', 'Examples'],
+  ['progress', 'progress.html', 'Progress'],
+]
 const brand = '<a class="brand" href="index.html"><img width="35" height="35" src="mark.svg" alt="">Lean4Games</a>'
 export function layout(data, active, title, description, body, scripts = []) {
   return `<!doctype html>
@@ -46,8 +52,8 @@ ${['search-index', 'site', ...scripts].map(s => `<script defer src="${s}.js"></s
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar">
 ${brand}
-<nav id="nav" aria-label="Main">${Object.entries(nav).map(([id, name]) =>
-  `<a ${id === active ? 'aria-current="page"' : ''} href="${id}.html">${name}</a>`).join('')}</nav>
+<nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
+  `<a ${id === active ? 'aria-current="page"' : ''} href="${href}">${name}</a>`).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search')}<span>Search…</span><kbd>/</kbd></button>
 <a class="github" href="${repo}" aria-label="Lean4Games on GitHub" title="GitHub repository">${icon('github', 23)}</a>
@@ -55,7 +61,7 @@ ${brand}
 </div></div></header>
 <main id="main">${body}</main>
 <footer><div class="wrap foot">${brand}<span>Lean ${esc(data.lean)} · mathlib</span>
-<a href="start.html">Get started</a><a href="progress.html">Verification</a><a href="${repo}">GitHub ${icon('north', 14)}</a></div></footer>
+<a href="${docsIndex}">API docs</a><a href="start.html">Get started</a><a href="progress.html">Verification</a><a href="${repo}">GitHub ${icon('north', 14)}</a></div></footer>
 <dialog id="finder" aria-label="Search the library">
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off" autofocus>
 <button data-close aria-label="Close search">${icon('close')}</button></div>
@@ -65,7 +71,6 @@ ${brand}
 
 export const link = (href, label, glyph = 'arrow') =>
   `<a class="link" href="${href}">${esc(label)} ${icon(glyph, 16)}</a>`
-export const crumb = (...pieces) => `<div class="crumb">${pieces.join('<span>/</span>')}</div>`
 export const head = (title, text, before = '') => `<div class="intro">${before}<h1>${esc(title)}</h1><p>${esc(text)}</p></div>`
 
 export function highlight(code) {

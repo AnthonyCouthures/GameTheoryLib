@@ -79,9 +79,10 @@ footer { border-top: 1px solid var(--line); color: var(--text) }
   mask-image: linear-gradient(90deg, transparent 30%, #0009 60%, #000b 86%, #0004) }
 .hero-grid { position: relative; display: grid; grid-template-columns: 46% 54%; align-items: center; padding-block: clamp(62px, 5.2vw, 83px) }
 .lead { position: relative; z-index: 1 }
-.lead h1 { font-size: clamp(4.5rem, 6.78vw, 6.55rem); letter-spacing: -.052em; line-height: .99; margin-left: -.033em }
-.lead h1 em { font-weight: 400; color: var(--blue); letter-spacing: -.045em }
-.lead p { max-width: 485px; font-size: clamp(1.09rem, 1.38vw, 1.24rem); line-height: 1.62; letter-spacing: -.012em; margin: 25px 0 30px; text-wrap: pretty }
+.hero-meta { display: inline-flex; align-items: center; font: 500 .84rem/1.4 var(--mono); color: var(--blue); background: var(--wash); border: 1px solid #d4dffa; border-radius: 999px; padding: 5px 12px; margin-bottom: 18px }
+.lead h1 { font-size: clamp(3.2rem, 5.1vw, 4.75rem); letter-spacing: -.048em; line-height: 1.03; margin-left: -.03em }
+.lead h1 em { font-weight: 400; color: var(--blue); letter-spacing: -.042em }
+.lead p { max-width: 485px; font-size: clamp(1.06rem, 1.32vw, 1.2rem); line-height: 1.62; letter-spacing: -.012em; margin: 22px 0 28px; text-wrap: pretty }
 .figure { display: flex; flex-direction: column; justify-content: center; gap: 8px; width: 100%; color: var(--text); border-radius: 8px; position: relative; left: 3% }
 .surface, .surface svg, .preview svg { display: block; width: 100%; height: auto }
 .axis { fill: #243359; font: italic 22px var(--serif) }
@@ -295,7 +296,7 @@ output { display: block; margin-top: 12px; text-align: center; color: var(--blue
 @media (max-width: 1150px) {
   .cards, .pillar-grid, .examples-grid { grid-template-columns: repeat(2, 1fr) }
   .wrap { width: 91% }
-  .lead h1 { font-size: 7vw }
+  .lead h1 { font-size: clamp(2.8rem, 6vw, 4.2rem) }
   .lead .button { padding: .77rem .96rem }
   .bar { gap: 14px }
   nav { gap: 18px }
@@ -334,7 +335,7 @@ output { display: block; margin-top: 12px; text-align: center; color: var(--blue
   nav a { padding-block: 11px; font-size: 1rem }
   nav [aria-current]::after { display: none }
   .hero-grid { grid-template-columns: 1fr; padding-block: 48px 30px; gap: 30px }
-  .lead h1 { font-size: clamp(3.55rem, 11vw, 5.2rem) }
+  .lead h1 { font-size: clamp(2.8rem, 9.5vw, 4.1rem) }
   .lead { text-align: center }
   .lead p { max-width: 445px; margin: 19px auto 23px; font-size: 1.06rem }
   .lead .actions { justify-content: center }

@@ -1,4 +1,4 @@
-import { esc, head, icon, layout, link, modulePage, page, refs, source } from './html.mjs'
+import { docsIndex, esc, head, layout, link, modulePage, page, refs, source } from './html.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -44,24 +44,7 @@ function diagram(nodes, viewId) {
         <small>${esc(d.file.label)}</small>${esc(d.title)}</a>`).join('')}</div>`).join('')}</div>`
 }
 
-function details(d) {
-  const isModule = d.kind === 'Module'
-  function group(title, list) {
-    return `<h4>${title}</h4>${list.length ? list.map(dep =>
-      `<a href="#${esc(dep.id)}">${esc(dep.title)} ${icon('arrow', 14)}</a>`).join('') : '<p>None in the catalog.</p>'}`
-  }
-  return `<section data-detail="${esc(d.id)}" hidden>
-    <div class="eyebrow">${esc(d.kind)}</div><h2>${esc(d.title)}</h2>
-    <p>${esc(d.summary)}</p>
-    ${link(isModule ? modulePage(d.file) : page(d), isModule ? 'Open module' : 'Read declaration')}
-    ${link(source(d.file, d.line), 'Lean source', 'code')}
-    ${group(isModule ? 'Imports' : 'Depends on', d.dependencies)}${group(isModule ? 'Imported by' : 'Used by', d.usedBy)}
-    </section>`
-}
-
-export function dependencies(data) {
-  const title = 'Dependency graph'
-  const intro = 'Follow arrows from prerequisites to results. Filter by library pillar or select any node to trace its proof.'
+function buildGraphModel(data) {
   const proofs = data.items.filter(d => d.kind === 'Theorem')
   const proofSet = new Set(proofs.map(d => d.id))
   const pillarViews = data.pillars.map(pillar => {
@@ -89,6 +72,44 @@ export function dependencies(data) {
     m.dependencies = modules.filter(f => m.file.imports.includes(f.name))
     m.usedBy = modules.filter(f => f.file.imports.includes(m.name))
   }
+  return { proofs, pillarViews, modules }
+}
+
+/** Compact JSON payload for the dependency inspector, avoiding thousands of hidden DOM nodes. */
+export function graphData(data) {
+  const { pillarViews, modules } = buildGraphModel(data)
+  const pillars = {}
+  for (const p of pillarViews) pillars[p.id] = [p.pillar, p.owned.length]
+  const nodes = {}
+  for (const d of data.items) {
+    nodes[d.id] = [
+      d.kind,
+      d.title,
+      d.summary,
+      page(d),
+      source(d.file, d.line),
+      d.dependencies.map(p => p.id),
+      d.usedBy.map(u => u.id),
+    ]
+  }
+  for (const m of modules) {
+    nodes[m.id] = [
+      'Module',
+      m.title,
+      m.summary,
+      modulePage(m.file),
+      source(m.file),
+      m.dependencies.map(p => p.id),
+      m.usedBy.map(u => u.id),
+    ]
+  }
+  return { pillars, nodes }
+}
+
+export function dependencies(data) {
+  const title = 'Dependency graph'
+  const intro = 'Follow arrows from prerequisites to results. Filter by library pillar or select any node to trace its proof and jump directly into API docs.'
+  const { proofs, pillarViews, modules } = buildGraphModel(data)
 
   const optgroups = data.chapters.map(m =>
     `<optgroup label="${esc(m.label)}">${m.items.map(d =>
@@ -118,14 +139,9 @@ export function dependencies(data) {
         <div data-view="local" hidden></div>
       </div>
       <aside class="inspector" aria-live="polite">
-        <section data-detail="proofs"><h2>All results</h2><p>The map connects theorems across all pillars. An arrow means a result uses an earlier declaration in its type or proof.</p>
-        <p>Use the pillar filter to inspect one subject area with its direct prerequisites, or select a node to trace its proof chain.</p>${link('library.html', 'Browse the library')}</section>
-        ${pillarViews.map(p => `<section data-detail="${esc(p.id)}" hidden><div class="eyebrow">Pillar</div><h2>${esc(p.pillar)}</h2>
-          <p>Showing ${p.owned.length} result${p.owned.length === 1 ? '' : 's'} in <code>Lean4Games.${esc(p.pillar)}</code> together with direct prerequisites from other pillars.</p>
-          ${link('#proofs', 'Show all pillars')}</section>`).join('')}
-        <section data-detail="modules" hidden><h2>Module imports</h2><p>Each arrow indicates a direct import within Lean4Games. The root module exports reusable theory while worked examples stay behind <code>Lean4Games.Examples</code>.</p></section>
-        ${[...data.items, ...modules].map(details).join('')}
+        <section><h2>All results</h2><p>The map connects theorems across all pillars. An arrow means a result uses an earlier declaration in its type or proof.</p>
+        <p>Use the pillar filter to inspect one subject area with its direct prerequisites, or select a node to trace its proof chain.</p>${link(docsIndex, 'Browse API docs')}</section>
       </aside>
     </div>
-    <noscript>${refs(proofs)}</noscript></div>`, ['graph'])
+    <noscript>${refs(proofs)}</noscript></div>`, ['graph-data', 'graph'])
 }

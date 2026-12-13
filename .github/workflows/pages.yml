@@ -17,6 +17,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,7 +25,27 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Build and verify static site from checked catalog
+      - name: Install the pinned Lean toolchain
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Cache compiled doc-gen4 toolchain dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/packages/doc-gen4/.lake
+            .lake/packages/leansqlite/.lake
+            .lake/packages/MD4Lean/.lake
+            .lake/packages/UnicodeBasic/.lake
+            .lake/packages/BibtexQuery/.lake
+          key: ${{ runner.os }}-docgen4-${{ hashFiles('lean-toolchain', 'docbuild/lake-manifest.json') }}
+      - name: Fetch Mathlib cache and build Lean4Games
+        run: node check.mjs --cache
+      - name: Build doc-gen4 API documentation
+        run: node docbuild/build.mjs
+      - name: Build static site with API docs and verify all doc links
         run: node --test website/test.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

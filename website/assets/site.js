@@ -18,7 +18,7 @@
   }
   for (const button of document.querySelectorAll('.copy')) {
     button.addEventListener('click', async () => {
-      const code = button.closest('.identifier,.codebox').querySelector('code')
+      const code = button.closest('.codebox').querySelector('code')
       const label = button.querySelector('span')
       try {
         await navigator.clipboard.writeText(code.textContent)
@@ -93,31 +93,4 @@
       show()
     }
   })
-
-  const query = document.querySelector('#query')
-  if (query) {
-    const clear = document.querySelector('#clear')
-    const controls = [...document.querySelectorAll('.filters :is(input,select)')]
-    const rows = [...document.querySelectorAll('.entries li')]
-    function filter() {
-      const module = document.querySelector('#modules')?.value
-      const kind = document.querySelector('#kinds').value
-      let n = 0
-      for (const row of rows) {
-        row.hidden = (module && row.dataset.module !== module) || (kind && row.dataset.kind !== kind)
-          || !match(row.textContent + ' ' + row.dataset.id, query.value)
-        if (!row.hidden) n++
-      }
-      document.querySelector('.found span').textContent = n + (n === 1 ? ' declaration' : ' declarations')
-      document.querySelector('#empty').hidden = n !== 0
-      clear.hidden = !controls.some(c => c.value)
-    }
-    for (const c of controls) c.addEventListener('input', filter)
-    clear.addEventListener('click', () => {
-      for (const c of controls) c.value = ''
-      filter()
-      query.focus()
-    })
-    window.addEventListener('pageshow', filter)
-  }
 }

@@ -4,6 +4,7 @@ import { execFile, execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { modulePage, page } from './html.mjs'
 import { descriptions, modules } from './notes.mjs'
 
 const execFileAsync = promisify(execFile)
@@ -56,7 +57,6 @@ function parseDeclDoc(raw) {
   }
   return {
     summary: body[0],
-    explanation: body.length > 1 ? body.slice(1).join(' ') : undefined,
     reference: refs.length ? refs.join(' ') : undefined,
   }
 }
@@ -80,34 +80,18 @@ function parseInspectOutput(output, digest) {
   const files = lines.filter(s => s.startsWith('MODULE ')).map(s => JSON.parse(s.slice(7)))
   const payoffs = JSON.parse(lines.find(s => s.startsWith('PAYOFFS ')).slice(8))
   const ids = new Set(files.flatMap(m => m.items.map(d => d.id)))
-  const allExternals = new Map()
   for (const m of files) {
     m.imports = [...new Set(m.imports.filter(name => name !== 'Init'))]
     m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
     for (const d of m.items) {
       // Only draw local edges between declarations in the catalog.
       d.uses = [...new Set(d.uses.filter(id => id !== d.id && ids.has(id)))].sort()
-      const extMap = new Map()
-      for (const [id, mod] of d.external ?? []) {
-        if (!mod.startsWith('Mathlib.Tactic.') && !extMap.has(id)) {
-          extMap.set(id, mod)
-          if (!allExternals.has(id)) allExternals.set(id, mod)
-        }
-      }
-      d.external = [...extMap.keys()].sort((a, b) => a.localeCompare(b, 'en'))
       d.axioms = [...new Set(d.axioms)].sort()
-    }
-  }
-  const externals = [...allExternals.entries()].sort((a, b) => a[0].localeCompare(b[0], 'en'))
-  const extIndex = new Map(externals.map(([id], i) => [id, i]))
-  for (const m of files) {
-    for (const d of m.items) {
-      d.external = d.external.map(id => extIndex.get(id))
     }
   }
   files.sort((a, b) => a.name.localeCompare(b.name, 'en'))
   if (digest !== fingerprint()) throw new Error('Sources changed during inspection. Retry the refresh.')
-  return { digest, externals, files, payoffs }
+  return { digest, files, payoffs }
 }
 
 function inspect(digest, leanEnv) {
@@ -130,11 +114,6 @@ async function inspectAsync(digest, leanEnv) {
 function serialize(data) {
   const j = JSON.stringify
   const lines = ['{', `  "digest": ${j(data.digest)},`]
-  lines.push('  "externals": [')
-  data.externals.forEach((entry, i) => {
-    lines.push(`    ${j(entry)}${i + 1 < data.externals.length ? ',' : ''}`)
-  })
-  lines.push('  ],')
   lines.push('  "files": [')
   data.files.forEach((m, mi) => {
     lines.push('    {')
@@ -150,11 +129,8 @@ function serialize(data) {
         lines.push(`          "id": ${j(d.id)},`)
         lines.push(`          "kind": ${j(d.kind)},`)
         lines.push(`          "line": ${d.line},`)
-        lines.push(`          "end": ${d.end},`)
-        lines.push(`          "type": ${j(d.type)},`)
         lines.push(`          "doc": ${j(d.doc)},`)
         lines.push(`          "uses": ${j(d.uses)},`)
-        lines.push(`          "external": ${j(d.external)},`)
         lines.push(`          "axioms": ${j(d.axioms)}`)
         lines.push(`        }${di + 1 < m.items.length ? ',' : ''}`)
       })
@@ -183,6 +159,13 @@ export async function checkCatalogAsync(leanEnv) {
   }
 }
 
+export function searchIndex({ chapters, items }) {
+  return [
+    ...chapters.map(m => [m.title ?? m.label, m.name, 'Module', modulePage(m), m.summary]),
+    ...items.map(d => [d.title, d.id, d.kind, page(d), d.summary]),
+  ]
+}
+
 const pillarOrder = {
   Core: 100,
   ZeroSum: 200,
@@ -199,7 +182,6 @@ export function catalog(rebuild = false) {
   if (rebuild) execFileSync('lake', ['build'], { cwd: root, stdio: 'inherit' })
   const data = rebuild ? inspect(digest) : JSON.parse(read(snapshot))
   if (data.digest !== digest) throw new Error('Lean inputs changed. Run node website/build.mjs --refresh')
-  const extTable = data.externals ?? []
   const files = data.files.map(m => {
     const path = m.name.replaceAll('.', '/') + '.lean'
     const label = m.name === 'Lean4Games' ? 'Lean4Games' : m.name.replace(/^Lean4Games\./, '')
@@ -224,14 +206,11 @@ export function catalog(rebuild = false) {
   const items = files.flatMap(file => file.items.map(raw => {
     const d = { ...raw, file, name: raw.id.split('.').at(-1) }
     const fromDoc = parseDeclDoc(raw.doc)
-    const [title, summary, explanation] = descriptions[d.id] ?? []
-    const external = (raw.external ?? []).map(entry => typeof entry === 'number' ? extTable[entry] : entry).filter(Boolean)
+    const [title, summary] = descriptions[d.id] ?? []
     return {
       ...d,
-      external,
       title: title ?? d.name,
-      summary: summary ?? fromDoc.summary ?? d.type,
-      explanation: explanation ?? fromDoc.explanation,
+      summary: summary ?? fromDoc.summary ?? d.id,
       reference: fromDoc.reference,
     }
   }))
@@ -244,7 +223,6 @@ export function catalog(rebuild = false) {
   for (const d of items) {
     d.dependencies = d.uses.map(id => byId.get(id)).filter(Boolean)
     d.usedBy = []
-    d.external = d.external ?? []
     d.audited = audited.has(d.id)
     d.unexpected = d.axioms.filter(a => !['propext', 'Quot.sound', 'Classical.choice'].includes(a))
   }

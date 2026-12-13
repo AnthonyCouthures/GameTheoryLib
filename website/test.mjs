@@ -1,61 +1,107 @@
-import { built } from './build.mjs'
+import { built, docGenOut, hasBuiltDocs } from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { catalog, root } from './lib/catalog.mjs'
-import { page, source } from './lib/html.mjs'
+import { existsSync, readFileSync } from 'node:fs'
+import { catalog, root, searchIndex } from './lib/catalog.mjs'
+import { graphData } from './lib/dependencies.mjs'
+import { modulePage, page, source } from './lib/html.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
 const read = file => readFileSync(dist + file, 'utf8')
-const decode = html => html.replace(/<[^>]*>/g, '').replaceAll('&lt;', '<')
-  .replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&')
+const gData = graphData(data)
+const sIndex = searchIndex(data)
+
+function validDocHref(url) {
+  const [path, fragment] = url.split('#')
+  if (path === 'docs/index.html') return true
+  const validMods = new Set(data.files.map(f => modulePage(f)))
+  if (!validMods.has(path)) return false
+  if (fragment && !data.byId.has(decodeURIComponent(fragment))) return false
+  return true
+}
 
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map([...built].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
+  const docCache = new Map()
+  const readDoc = rel => {
+    if (!docCache.has(rel)) docCache.set(rel, readFileSync(docGenOut + rel, 'utf8'))
+    return docCache.get(rel)
+  }
+
   for (const [file, html] of pages) {
     assert.match(html, /<h1(?: |>)/, file)
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
+      if (file === 'docs/index.html') {
+        if (url.startsWith('../')) {
+          const up = url.slice(3).split('#')[0]
+          assert.ok(built.has(up), file + ' → ' + url)
+          continue
+        }
+        if (url === 'index.html') continue
+      }
       const [path, fragment] = url.split('#')
       const target = path || file
+      if (path.startsWith('docs/')) {
+        assert.ok(validDocHref(url), file + ' → ' + url)
+        if (hasBuiltDocs) {
+          const rel = path.slice(5)
+          assert.ok(existsSync(docGenOut + rel), `Missing doc-gen4 page ${rel} referenced from ${file}`)
+          if (fragment) {
+            const decoded = decodeURIComponent(fragment)
+            assert.ok(readDoc(rel).includes(`id="${decoded}"`), `Missing doc-gen4 anchor #${decoded} in ${rel}`)
+          }
+        }
+        continue
+      }
       assert.ok(built.has(target), file + ' → ' + url)
       if (fragment) {
         const dest = pages.get(target)
         const decoded = decodeURIComponent(fragment)
-        assert.ok(dest.includes(`id="${decoded}"`) || dest.includes(`data-detail="${decoded}"`), file + ' → ' + url)
+        const inGraph = target === 'dependencies.html' && (
+          decoded === 'proofs' || decoded === 'modules' || Boolean(gData.pillars[decoded]) || Boolean(gData.nodes[decoded])
+        )
+        assert.ok(dest.includes(`id="${decoded}"`) || inGraph, file + ' → ' + url)
       }
     }
   }
 })
 
-test('all local declarations have exact excerpts, doc-backed summaries and source links', () => {
+test('all declarations have doc-backed summaries, valid source lines, and doc-gen4 links', () => {
   assert.equal(data.byId.size, data.items.length)
   assert.equal(data.byId.get('Lean4Games.DynamicGame.instFiniteHistory').kind, 'Instance')
-  for (const f of data.files) {
-    assert.equal(read(f.name + '.lean'), f.source)
-    const lines = [...read(source(f)).matchAll(/class="line" id="L\d+"><a [^>]+>\d+<\/a>(.*)<\/span>/g)]
-    assert.equal(lines.map(m => decode(m[1])).join('\n'), f.source.trimEnd())
+
+  const docCache = new Map()
+  const readDoc = rel => {
+    if (!docCache.has(rel)) docCache.set(rel, readFileSync(docGenOut + rel, 'utf8'))
+    return docCache.get(rel)
   }
+
   for (const d of data.items) {
-    const html = read(page(d))
-    const excerpt = [...html.matchAll(/<code>([\s\S]*?)<\/code>/g)].map(m => decode(m[1]))
     const lines = d.file.source.split('\n')
     assert.ok(lines[d.line - 1].includes(d.name) || d.kind === 'Instance', d.id)
-    assert.ok(excerpt.includes(lines.slice(d.line - 1, d.end).join('\n')), d.id)
-    assert.ok(excerpt.includes(d.type), d.id)
-    assert.ok(html.includes(source(d.file, d.line)), d.id)
     assert.ok(d.summary.length > 0, d.id)
-    assert.ok(!html.includes('<h2>Proof idea</h2><p>Reference:'), d.id)
-    assert.ok(!html.includes('<h2>Interpretation</h2><p>Reference:'), d.id)
     if (d.doc.includes('Reference:')) {
       assert.ok(d.reference, 'Expected parsed reference: ' + d.id)
-      assert.ok(html.includes('<h2>Reference</h2>'), 'Missing Reference heading: ' + d.id)
+    }
+    assert.ok(gData.nodes[d.id], 'Missing graph-data node: ' + d.id)
+    assert.equal(gData.nodes[d.id][3], page(d))
+    assert.equal(gData.nodes[d.id][4], source(d.file, d.line))
+    if (hasBuiltDocs) {
+      const rel = modulePage(d.file).slice(5)
+      assert.ok(existsSync(docGenOut + rel), `Missing doc-gen4 file for module ${d.file.name}`)
+      assert.ok(readDoc(rel).includes(`id="${d.id}"`), `Missing doc-gen4 anchor for ${d.id} in ${rel}`)
     }
   }
+
+  for (const [, , , url] of sIndex) {
+    assert.ok(validDocHref(url), 'Invalid search-index doc link: ' + url)
+  }
+
   const examplesHtml = read('examples.html')
   for (const m of data.chapters.filter(c => c.pillar === 'Examples')) {
-    assert.ok(examplesHtml.includes(`module-${m.name}.html`), 'Missing example link on examples.html: ' + m.name)
+    assert.ok(examplesHtml.includes(modulePage(m)), 'Missing example doc link on examples.html: ' + m.name)
   }
 })
 
@@ -68,7 +114,7 @@ test('every declaration uses only expected axioms and headline audit reports are
   for (const d of data.items) assert.deepEqual(d.unexpected, [], d.id)
 })
 
-test('core game models, zero-sum bridge and dominance proofs are local and linked', () => {
+test('core game models, zero-sum bridge and dominance proofs are cataloged and linked', () => {
   const game = data.files.find(f => f.name === 'Lean4Games.Core.StrategicGame')
   const twoPlayer = data.files.find(f => f.name === 'Lean4Games.Core.TwoPlayer')
   const dominance = data.files.find(f => f.name === 'Lean4Games.Dynamics.Dominance')
@@ -84,7 +130,6 @@ test('core game models, zero-sum bridge and dominance proofs are local and linke
       const item = data.byId.get('Lean4Games.' + name)
       assert.ok(item, 'Missing declaration: ' + name)
       assert.equal(item.file, file, name)
-      assert.ok(read(page(item)).includes(source(file, item.line)), name)
     }
   }
   const proof = data.byId.get('Lean4Games.StrategicGame.IsNashEquilibrium.survives')
@@ -92,8 +137,12 @@ test('core game models, zero-sum bridge and dominance proofs are local and linke
   assert.ok(data.byId.get('Lean4Games.StrategicGame.isNashEquilibrium_eq_of_dominanceSolvable').uses.includes(proof.id))
 })
 
-test('dependency graph preserves proof paths and provides pillar and module views', () => {
+test('dependency graph preserves proof paths, stays compact, and provides pillar and module views', () => {
   const html = read('dependencies.html')
+  // Inspector panels are rendered dynamically from graph-data.js rather than stamped into hidden HTML.
+  assert.ok(!html.includes('data-detail='), 'dependencies.html should not embed hidden inspector sections')
+  assert.ok(html.length < 400_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
+
   // Extract the main "proofs" overview and the "modules" view separately.
   const proofsBlock = html.match(/<div data-view="proofs">([\s\S]*?)<\/div>\s*<div data-view="pillar-/)?.[1]
   const modulesBlock = html.match(/<div data-view="modules" hidden>([\s\S]*?)<\/div>\s*<div data-view="local"/)?.[1]
@@ -130,6 +179,7 @@ test('dependency graph preserves proof paths and provides pillar and module view
   for (const f of data.files) {
     const id = 'module-' + f.name
     assert.ok(modEdges.has(id), 'Missing module node: ' + id)
+    assert.ok(gData.nodes[id], 'Missing graph-data module node: ' + id)
     assert.deepEqual(trace(id, m => modEdges.get(m)), trace(id, leanMod), id)
     assert.ok(modEdges.get(id).every(dep => leanMod(id).includes(dep)), id)
   }

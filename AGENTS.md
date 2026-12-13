@@ -62,9 +62,10 @@ for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor details.
 - For textbook or paper theorems, end the docstring with:
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
   Omit `Reference:` on internal helper lemmas.
-- The [website inspector](website/Inspect.lean) extracts docstrings and Mathlib links
-  automatically; do **not** edit `website/lib/notes.mjs` unless curating flagship
-  editorial text.
+- `doc-gen4` (under `docbuild/`) builds the `/docs/` API reference and
+  [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
+  dependencies automatically; do **not** edit `website/lib/notes.mjs` unless
+  curating flagship display titles.
 
 ## Editing and verification
 

@@ -35,9 +35,10 @@ place and reserve `lake update` for deliberate dependency updates.
 ## Explore locally
 
 Run `node website/build.mjs --serve` (or double-click [serve.bat](serve.bat) on
-Windows) to preview the searchable catalog, interactive proof dependency graph,
-and worked examples locally. See [website/README.md](website/README.md) for
-details.
+Windows) to preview the landing page, interactive pillar-filtered dependency
+graph, worked examples, and axiom audit locally. To also generate the full
+`doc-gen4` API reference under `/docs/` locally, run `node docbuild/build.mjs`
+first. See [website/README.md](website/README.md) for details.
 
 ## Library structure
 

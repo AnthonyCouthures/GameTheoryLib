@@ -1,5 +1,6 @@
-// Optional editorial metadata. By default, titles, summaries, and explanations
-// are extracted automatically from Lean module and declaration docstrings.
+// Optional editorial metadata for pillar summaries, module ordering, and
+// short display titles in the dependency graph and quick search.
+// Contributors do NOT need to add entries here for new Lean declarations.
 export const pillarMeta = {
   Core: {
     title: 'Core game models',
@@ -77,13 +78,11 @@ export const modules = {
   },
 }
 
-// Optional curated titles and expanded explanations for flagship declarations.
-// Contributors do NOT need to add entries here for new Lean declarations.
+// Optional short display titles and summaries for flagship declarations.
 const curated = {
   'Lean4Games.StrategicGame': [
     'Strategic game',
     'A type of actions for each player and a payoff for every player at each profile.',
-    'The player type and payoff scale are parameters, with no finiteness assumption, supporting both discrete games and continuous action spaces.',
   ],
   'Lean4Games.StrategicGame.IsBestResponse': [
     'Best response',
@@ -92,7 +91,6 @@ const curated = {
   'Lean4Games.StrategicGame.IsNashEquilibrium': [
     'Pure Nash equilibrium',
     'Every player’s current action does at least as well as every unilateral deviation.',
-    'The weak inequality makes sense for any preorder on payoffs. Equivalence with absence of profitable moves uses a linear order.',
   ],
   'Lean4Games.StrategicGame.IsStrictNashEquilibrium': [
     'Strict pure Nash equilibrium',
@@ -105,7 +103,6 @@ const curated = {
   'Lean4Games.ZeroSumGame': [
     'Zero-sum game (cost form)',
     'A minimizer (controller) and maximizer (disturbance) interacting over a shared cost function.',
-    'Cost minimization aligns directly with control-theoretic minimax formulations and bridges to two-player Nash equilibrium via negation.',
   ],
   'Lean4Games.ZeroSumGame.IsSaddlePoint': [
     'Saddle point',
@@ -118,12 +115,10 @@ const curated = {
   'Lean4Games.StrategicGame.IsNashEquilibrium.survives': [
     'Equilibria survive every round',
     'Every action played at a pure Nash equilibrium survives all finite rounds of strict dominance elimination.',
-    'If a profile survives round n, each player is already playing a best reply to it, so the best-reply lemma preserves every coordinate into round n + 1.',
   ],
   'Lean4Games.StrategicGame.bestReply_survives_succ': [
     'Best replies survive one more round',
     'If a profile survives round n, any best reply to it survives round n + 1.',
-    'An action strictly dominating the best reply would have to beat it at that surviving profile. Induction rules out elimination through round n + 1 using only a preorder.',
   ],
   'Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_bestReplies': [
     'Uniqueness given best replies',
@@ -132,7 +127,6 @@ const curated = {
   'Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable': [
     'Unique Nash equilibrium by dominance',
     'With finite action sets and linearly ordered payoffs, a unique survivor of strict dominance elimination is the unique pure Nash equilibrium.',
-    'The player set may be infinite. Maximizing over each player’s finite action set supplies the best reply required by the abstract theorem.',
   ],
   'Lean4Games.StrategicGame.Improves': [
     'Strict unilateral improvement',

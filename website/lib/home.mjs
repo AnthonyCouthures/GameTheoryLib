@@ -1,4 +1,4 @@
-import { count, esc, graph, icon, layout, link, modulePage, page } from './html.mjs'
+import { count, docsIndex, esc, graph, icon, layout, link, modulePage, page } from './html.mjs'
 import { pillarMeta } from './notes.mjs'
 
 const pillarArt = {
@@ -77,13 +77,15 @@ export function home(data) {
   const intro = 'Lean4Games is a Lean 4 + Mathlib library for the mathematical foundations of game theory, oriented toward dynamic games, control systems, optimization, and information theory.'
   const grouped = data.pillars.map(pillar => [pillar, data.chapters.filter(m => m.pillar === pillar)])
     .filter(([, mods]) => mods.length)
+  const metaLine = `Lean ${data.lean} · Mathlib · ${count(data.chapters.length, 'module')} · ${count(data.theorems.length, 'theorem')} · Zero sorry`
   return layout(data, 'index', 'Game theory, formalized', intro, `
   <div class="hero"><div class="wrap hero-grid">
     <div class="lead">
+      <div class="hero-meta">${esc(metaLine)}</div>
       <h1>Game theory,<br><em>formalized.</em></h1>
       <p>${intro}</p>
       <div class="actions">
-        <a class="button primary" href="library.html">Explore library ${icon('arrow')}</a>
+        <a class="button primary" href="${docsIndex}">${icon('book')} API documentation ${icon('arrow')}</a>
         <a class="button" href="dependencies.html">${icon('graph')} Dependency graph</a>
       </div>
     </div>
@@ -91,12 +93,12 @@ export function home(data) {
   </div></div>
   <div class="wrap">
     <section class="modules">
-      <div class="section-top"><h2>Library pillars</h2>${link('library.html', `View all ${data.items.length} declarations`)}</div>
+      <div class="section-top"><h2>Library pillars</h2>${link(docsIndex, `Browse all ${data.items.length} declarations in docs`)}</div>
       <div class="pillar-grid">${grouped.map(([p, mods]) => pillarCard(p, mods)).join('')}</div>
     </section>
     <section class="feature">
       <div><span class="eyebrow">Featured theorem</span><h2>Von Neumann’s finite minimax theorem</h2>
-      <p>${esc(main.summary)} Proved via Sion’s minimax theorem on compact convex probability simplices.</p>${link(page(main), 'Read the theorem')}</div>
+      <p>${esc(main.summary)} Proved via Sion’s minimax theorem on compact convex probability simplices.</p>${link(page(main), 'Read in API docs')}</div>
       <div class="formula"><div>(⨆ q, ⨅ p, G.expectedCost p q) = ⨅ p, ⨆ q, G.expectedCost p q</div>
       <a href="${graph(main)}">${icon('graph')} Trace the proof</a></div>
     </section>
