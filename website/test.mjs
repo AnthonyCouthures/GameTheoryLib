@@ -118,7 +118,8 @@ test('dependency graph preserves proof paths and provides pillar and module view
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.Minimax',
     'module-Lean4Games.Examples.MixedMatchingPennies',
     'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.SignCancellation',
-    'module-Lean4Games.Examples.Stackelberg', 'module-Lean4Games.Examples.TwoRoute',
+    'module-Lean4Games.Examples.SignInvariance', 'module-Lean4Games.Examples.Stackelberg',
+    'module-Lean4Games.Examples.TwoRoute',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.BackupPower'), [
     'module-Lean4Games.Core.TwoPlayer', 'module-Lean4Games.Dynamic.FeedbackNash',
@@ -135,6 +136,9 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.QuadraticMinimax'), ['module-Lean4Games.ZeroSum.Minimax'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.SignCancellation'), [
     'module-Lean4Games.Dynamic.Guarantees', 'module-Lean4Games.Examples.MatchingPennies',
+  ])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.SignInvariance'), [
+    'module-Lean4Games.Dynamic.Reachability', 'module-Lean4Games.Information.InvariantCover',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
@@ -210,6 +214,19 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.ok(feedback.has('Lean4Games.DynamicGame.profileRule_update'))
   assert.ok(edges.get('Lean4Games.Examples.BackupPower.plan_not_nash_at_outage')
     .includes('Lean4Games.Examples.BackupPower.repair_improves'))
+  for (const result of ['mem_safetySet_iff', 'mem_reachSet_iff']) {
+    assert.ok(edges.get('Lean4Games.DynamicGame.' + result)
+      .includes('Lean4Games.DynamicGame.canReachSafely_iff_of_recursion'))
+  }
+  const invariant = trace('Lean4Games.DynamicGame.isGreatest_safetySet', id => edges.get(id))
+  assert.ok(invariant.has('Lean4Games.DynamicGame.safetySet_stabilizes'))
+  assert.ok(invariant.has('Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet'))
+  const cover = trace('Lean4Games.Examples.SignInvariance.one_message_fails', id => edges.get(id))
+  assert.ok(cover.has('Lean4Games.DynamicGame.canMaintainWith_iff_cover'))
+  assert.ok(cover.has('Lean4Games.Examples.SignInvariance.safeRegion_eq'))
+  const safety = trace('Lean4Games.Examples.SignInvariance.safetySet_eq', id => edges.get(id))
+  assert.ok(safety.has('Lean4Games.Examples.SignInvariance.two_messages_suffice'))
+  assert.ok(safety.has('Lean4Games.Examples.SignInvariance.transition_encode'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {

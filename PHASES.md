@@ -4,11 +4,9 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games),
-[3A](#3a-dynamics-and-information-structures),
-[3B](#3b-minimax-dynamic-programming) and
-[3C](#3c-feedback-nash-equilibria) are complete.**
-Next up is [3D, reachability and invariance](#3d-reachability-and-invariance).
+**[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games)
+and [Phase 3](#3-dynamic-games) are complete.**
+Next up is [4A, quadratic games](#4a-quadratic-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -387,24 +385,52 @@ for discrete-time open-loop and feedback equilibria.
 
 ### 3D Reachability and invariance
 
-- [ ] **Characterize the states from which safety can be enforced.** Define
-  $\mathrm{Pre}(K)=\{x\mid\exists u\,\forall w,\ f(x,u,w)\in K\}$.
-  Prove the finite-horizon safety recursion $K_0=S$,
-  $K_{n+1}=S\cap\mathrm{Pre}(K_n)$. To reach $G\subseteq S$ within
-  $n$ steps while staying safe until arrival, prove $R_0=G$ and
-  $R_{n+1}=G\cup(S\cap\mathrm{Pre}(R_n))$.
-  For finite state spaces, prove stabilization at the greatest controlled
-  invariant subset of $S$.
+- [x] **Characterize the states from which safety can be enforced.**
+  The controller observes the state and moves first. The disturbance
+  sees the full history and the current control. For nonempty action
+  types, the [backward recursion](Lean4Games/Dynamic/Reachability.lean#L122)
+  characterizes exactly when one state policy works against every response.
 
-For a memoryless encoder observing the state, prove that $k\ge1$ noiseless
-messages suffice for invariance exactly when some $k$ actions satisfy
-$S\subseteq\bigcup_{j<k} C_{u_j}$, where
-$C_u=\{x\in S\mid\forall w,\ f(x,u,w)\in S\}$.
+For $x^+=f(x,u,w)$ the [controlled predecessor](Lean4Games/Dynamic/Defs.lean#L182)
+is $\mathrm{Pre}(K)=\{x\mid\exists u\,\forall w,\ f(x,u,w)\in K\}$.
+The [safety sets](Lean4Games/Dynamic/Reachability.lean#L34-L42) and
+[reachability sets](Lean4Games/Dynamic/Reachability.lean#L45-L51) satisfy
 
-**Example.** Take $x\in\mathbb Z$, $S=U=W=\{-1,1\}$ and $x^+=x+u+w$.
-One message fails. Two suffice because $u=-x$ gives $x^+=w$.
+$$
+\begin{aligned}
+K_0 &= S, & K_{n+1} &= S\cap\mathrm{Pre}(K_n),\\
+R_0 &= G, & R_{n+1} &= G\cup(S\cap\mathrm{Pre}(R_n)).
+\end{aligned}
+$$
 
-**Read.** Blanchini & Miani, [*Set-Theoretic Methods in Control*, ch. 4](https://link.springer.com/book/10.1007/978-3-319-17933-9)
+From $K_n$ the controller can [stay safe through time $n$](Lean4Games/Dynamic/Reachability.lean#L208).
+For $G\subseteq S$, membership in $R_n$ means the controller can
+[reach $G$ by time $n$](Lean4Games/Dynamic/Reachability.lean#L195) while
+staying safe through arrival. The arrival time may depend on the response.
+Every [controlled invariant subset](Lean4Games/Dynamic/Defs.lean#L189)
+of $S$ [survives every safety round](Lean4Games/Dynamic/Reachability.lean#L68).
+For finite $S$ the sets [stabilize within $|S|$ rounds](Lean4Games/Dynamic/Reachability.lean#L78)
+at the [greatest such subset](Lean4Games/Dynamic/Reachability.lean#L97),
+even when the state space is infinite.
+
+A [memoryless encoder and decoder](Lean4Games/Information/InvariantCover.lean#L31)
+can preserve $S$ with $k\ge1$ noiseless messages [exactly when $k$ actions
+cover $S$](Lean4Games/Information/InvariantCover.lean#L46). The cover condition is
+$S\subseteq\bigcup_{j<k} C_{u_j}$, where the [region of action $u$](Lean4Games/Information/InvariantCover.lean#L23)
+is $C_u=\{x\in S\mid\forall w,\ f(x,u,w)\in S\}$. Reusing the same
+[encoder and decoder at every step](Lean4Games/Information/InvariantCover.lean#L61)
+keeps the entire trajectory in $S$.
+
+**Example.** For [integer dynamics](Lean4Games/Examples/SignInvariance.lean#L23-L26)
+$x^+=x+u+w$ with $S=U=W=\{-1,1\}$, each action [protects only the
+opposite sign](Lean4Games/Examples/SignInvariance.lean#L30).
+[One message fails](Lean4Games/Examples/SignInvariance.lean#L47).
+[Two suffice](Lean4Games/Examples/SignInvariance.lean#L74) because
+the [code](Lean4Games/Examples/SignInvariance.lean#L57-L69) chooses
+$u=-x$, leaving $x^+=w$. Both signs [stay safe at every horizon](Lean4Games/Examples/SignInvariance.lean#L80),
+but the controller cannot [force a safe visit to the other sign](Lean4Games/Examples/SignInvariance.lean#L86).
+
+**Read.** Blanchini & Miani, [*Set-Theoretic Methods in Control*, chs. 4–5](https://link.springer.com/book/10.1007/978-3-319-17933-9)
 and Tomar, Rungger & Zamani, [*Invariance Feedback Entropy of Uncertain Control Systems*, §§4.1 and 6.2](https://arxiv.org/pdf/1706.05242).
 
 ## 4 Quadratic and decentralized games

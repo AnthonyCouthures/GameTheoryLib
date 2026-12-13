@@ -9,11 +9,13 @@ public import Lean4Games.Dynamic.Defs
 public import Lean4Games.Dynamic.FeedbackNash
 public import Lean4Games.Dynamic.Guarantees
 public import Lean4Games.Dynamic.Minimax
+public import Lean4Games.Dynamic.Reachability
 public import Lean4Games.Dynamics.Congestion
 public import Lean4Games.Dynamics.Defs
 public import Lean4Games.Dynamics.Dominance
 public import Lean4Games.Dynamics.Improvement
 public import Lean4Games.Dynamics.Potential
+public import Lean4Games.Information.InvariantCover
 public import Lean4Games.Information.Observation
 public import Lean4Games.MathlibExtras.FirstOrder
 public import Lean4Games.MathlibExtras.MetricProjection

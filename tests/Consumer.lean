@@ -647,3 +647,80 @@ example (hs : ∀ (t : Fin T) x i (a : A i),
   exact hi
 
 end FeedbackNash
+
+section Safety
+
+open DynamicGame
+
+variable {T k : ℕ} {X U W C : Type*} (f : X → U → W → X) (S D : Set X) (x : X)
+
+-- One control works for every disturbance, even on infinite action spaces.
+example : x ∈ safetySet f S 1 ↔ x ∈ S ∧ ∃ u, ∀ w, f x u w ∈ S := by
+  rw [safetySet_succ, safetySet_zero]
+  rfl
+
+-- A control that buys a longer safe continuation also buys a shorter one.
+example {m n : ℕ} (hmn : m ≤ n) :
+    controlledPre f (safetySet f S n) ⊆ controlledPre f (safetySet f S m) :=
+  controlledPre_mono f (safetySet_antitone f S hmn)
+
+-- For a finite state type the cardinality of the whole space is also a valid bound.
+example [Finite X] :
+    IsGreatest {K | K ⊆ S ∧ IsControlledInvariant f K} (safetySet f S (Nat.card X)) := by
+  obtain ⟨n, hn, h⟩ := safetySet_stabilizes f S S.toFinite
+  rw [h _ (hn.trans (Set.ncard_le_card S)), ← h _ hn]
+  exact isGreatest_safetySet f S S.toFinite
+
+-- Overlapping regions and unused messages are allowed.
+example (hk : 0 < k) (u : Fin k → U) (hc : S ⊆ ⋃ j, safeRegion f S (u j)) :
+    S ⊆ safetySet f S T :=
+  ((canMaintainWith_iff_cover f S k hk).mpr ⟨u, hc⟩).isControlledInvariant.subset_safetySet
+    Set.Subset.rfl T
+
+variable [Nonempty U] [Nonempty W]
+
+-- With no moves, both the safety constraint and the target must hold now.
+example (G : DynamicGame 0 X (U × W) C) :
+    G.CanReachSafely x S (fun _ => D) ↔ x ∈ S ∩ D :=
+  G.canReachSafely_iff_of_recursion x (V := fun _ => S ∩ D) rfl (fun t => Fin.elim0 t)
+
+-- A goal already reached needs no safe exit.
+example (G : DynamicGame 1 X (U × W) C)
+    (hf : ∀ t y u w, G.transition t y (u, w) = f y u w) (hD : D ⊆ S) :
+    G.CanReachSafely x S (fun _ => D) ↔ x ∈ D ∨ (x ∈ S ∧ ∃ u, ∀ w, f x u w ∈ D) := by
+  rw [← G.mem_reachSet_iff x hf hD, reachSet_succ, reachSet_zero]
+  rfl
+
+variable (G : DynamicGame T X (U × W) C)
+  (hf : ∀ t y u w, G.transition t y (u, w) = f y u w)
+
+include hf
+
+-- The same target can be reached with a later deadline.
+example {n : ℕ} (hD : D ⊆ S) (hn : n ≤ T) (hx : x ∈ reachSet f S D n) :
+    G.CanReachSafely x S (fun _ => D) :=
+  (G.mem_reachSet_iff x hf hD).mp (reachSet_monotone f S D hn hx)
+
+-- A memoryless code guarantees safety through the terminal time against a
+-- response that can inspect the complete history and the current control.
+example (hc : CanMaintainWith f S k) (hx : x ∈ S) :
+    ∃ p : Fin T → X → U, ∀ q : (t : Fin T) → History X (U × W) t × U → W,
+      (G.trajectory x (jointAction stateFeedback (controllerFirst fullHistory) p q)
+        (Fin.last T)).state ∈ S := by
+  have hw := hc.isControlledInvariant.subset_safetySet Set.Subset.rfl T hx
+  obtain ⟨p, hp⟩ := (G.mem_safetySet_iff x hf).mp hw
+  exact ⟨p, fun q => hp q (Fin.last T)⟩
+
+-- Use the very same code at every time, independently of what the disturbance observes.
+example {Y : Fin T → Type*} (hc : CanMaintainWith f S k) (hx : x ∈ S)
+    (J : AdversaryObservation X U W Y) :
+    ∃ (encode : X → Fin k) (decode : Fin k → U), ∀ (q : Policy Y W) (s : Fin (T + 1)),
+      (G.trajectory x (jointAction (outputFeedback (fun _ => encode)) J
+        (fun _ => decode) q) s).state ∈ S := by
+  obtain ⟨encode, decode, h⟩ := hc
+  refine ⟨encode, decode, G.trajectory_mem_of_invariant_code encode decode ?_ hx J⟩
+  intro t y hy w
+  rw [hf]
+  exact h y hy w
+
+end Safety

@@ -18,10 +18,11 @@ through [mixed strategies](PHASES.md#1b-mixed-strategies) and
 Phase 2 is also complete, covering [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
 [Stackelberg games](PHASES.md#2b-stackelberg-games) and
 [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities).
-In Phase 3, [3A (dynamics and information structures)](PHASES.md#3a-dynamics-and-information-structures),
-[3B (minimax dynamic programming)](PHASES.md#3b-minimax-dynamic-programming) and
-[3C (feedback Nash equilibria)](PHASES.md#3c-feedback-nash-equilibria) are complete.
-Next is [3D (reachability and invariance)](PHASES.md#3d-reachability-and-invariance).
+Phase 3 is complete, covering [dynamics and information structures](PHASES.md#3a-dynamics-and-information-structures),
+[minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
+[feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria) and
+[reachability and invariance](PHASES.md#3d-reachability-and-invariance).
+Next is [4A (quadratic games)](PHASES.md#4a-quadratic-games).
 
 ## Design Principles
 
@@ -51,8 +52,8 @@ Subdirectories are created progressively as theorems populate them:
 Lean4Games/
   Core/           Strategic, two-player and constrained games, Nash and Stackelberg equilibria, variational inequalities
   ZeroSum/        Saddle points, security values, minimizing leaders, mixed extensions and minimax (Sion / von Neumann)
-  Information/    Observations, limited feedback, decentralized teams and decision channels
-  Dynamic/        Discrete-time dynamic games, feedback policies, Bellman–Isaacs DP, stochastic & LQ games
+  Information/    Observations, invariant covers, limited feedback, decentralized teams and decision channels
+  Dynamic/        Discrete-time games, feedback, dynamic programming, reachability and invariance, stochastic & LQ games
   Dynamics/       Dominance, improvement paths, potential and congestion games, approachability & no-regret learning
   MathlibExtras/  General math lemmas staged for potential upstreaming to Mathlib
   Examples/       Canonical games, control/info benchmarks and counterexamples
@@ -82,8 +83,8 @@ tracks the individual results.
 |---|---|---|
 | [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Proved** · 2A, 2B, 2C |
-| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A, 3B, 3C · **Next** · 3D |
-| [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
+| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A, 3B, 3C, 3D |
+| [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | **Next** · 4A |
 | [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
 
 In 1A, [`Lean4Games.ZeroSum.SaddlePoint`](Lean4Games/ZeroSum/SaddlePoint.lean)
@@ -179,6 +180,19 @@ In [backup power](Lean4Games/Examples/BackupPower.lean#L29), the
 [fails after an outage](Lean4Games/Examples/BackupPower.lean#L70).
 The [feedback equilibrium](Lean4Games/Examples/BackupPower.lean#L103)
 prescribes the same maintenance and adds a repair if both users skip it.
+
+In 3D, the controller sees the state before choosing an action. The
+disturbance sees that action and the full history. With nonempty action
+types, the [controlled predecessor](Lean4Games/Dynamic/Defs.lean#L182)
+determines which starts allow [safety through the deadline](Lean4Games/Dynamic/Reachability.lean#L208)
+or [safe arrival at a target by then](Lean4Games/Dynamic/Reachability.lean#L195).
+For finite $S$, [at most $|S|$ rounds](Lean4Games/Dynamic/Reachability.lean#L78)
+give its [greatest controlled invariant subset](Lean4Games/Dynamic/Reachability.lean#L97).
+A memoryless encoder with $k\ge1$ messages suffices exactly when
+[the safe regions of $k$ actions cover $S$](Lean4Games/Information/InvariantCover.lean#L46).
+In the [integer sign example](Lean4Games/Examples/SignInvariance.lean#L23-L30),
+[one message fails](Lean4Games/Examples/SignInvariance.lean#L47) and
+[two suffice](Lean4Games/Examples/SignInvariance.lean#L74).
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and

@@ -8,13 +8,13 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Finite.Prod
 
 /-!
-# Finite-horizon trajectories and costs
+# Finite-horizon trajectories, costs and winning sets
 
 A decision at time `t` can use the current state and the preceding `t`
 state and joint-action pairs. The trajectory records one such history at
 each time, including the terminal time when no further action is taken.
-The cost to go starts at any such history and charges only the remaining moves
-and the terminal cost.
+The cost to go charges only the remaining moves and the terminal cost.
+For stationary transitions, safety and reachability depend only on the states.
 -/
 
 namespace Lean4Games
@@ -170,6 +170,37 @@ theorem costToGo_eq_of_feedback [Add C] {p : Fin T → X → A} {V : Fin (T + 1)
   | cast t ih =>
     rw [costToGo_castSucc, ih]
     exact hv t h.state
+
+section WinningSets
+
+variable {U W : Type*} (f : X → U → W → X)
+
+/-- States from which a single control forces the next state into `K`.
+The disturbance may observe that control before choosing its response.
+
+Reference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1. -/
+def controlledPre (K : Set X) : Set X :=
+  {x | ∃ u, ∀ w, f x u w ∈ K}
+
+/-- At every state in `K`, some control keeps all possible successors in `K`.
+
+Reference: Tomar, Rungger & Zamani, *Invariance Feedback Entropy of Uncertain
+Control Systems* (2019), §4.3. -/
+def IsControlledInvariant (K : Set X) : Prop :=
+  K ⊆ controlledPre f K
+
+/-- Work backward from `S` for `n` moves, requiring safety also at the current state.
+
+Reference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1. -/
+def safetySet (S : Set X) (n : ℕ) : Set X :=
+  (fun K => S ∩ controlledPre f K)^[n] S
+
+/-- States from which the controller can force arrival in `D` within `n` moves,
+staying in `S` before arrival. A state already in `D` needs no further move. -/
+def reachSet (S D : Set X) (n : ℕ) : Set X :=
+  (fun R => D ∪ (S ∩ controlledPre f R))^[n] D
+
+end WinningSets
 
 end DynamicGame
 

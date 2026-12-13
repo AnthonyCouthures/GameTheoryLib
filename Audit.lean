@@ -92,6 +92,17 @@ run_cmd do
 #print axioms Lean4Games.DynamicGame.le_costToGo_of_stageNash
 #print axioms Lean4Games.DynamicGame.isFeedbackNash_of_stageNash
 
+-- Reachability, safety and communication
+#print axioms Lean4Games.DynamicGame.safetySet_succ
+#print axioms Lean4Games.DynamicGame.reachSet_succ
+#print axioms Lean4Games.DynamicGame.canReachSafely_iff_of_recursion
+#print axioms Lean4Games.DynamicGame.mem_safetySet_iff
+#print axioms Lean4Games.DynamicGame.mem_reachSet_iff
+#print axioms Lean4Games.DynamicGame.safetySet_stabilizes
+#print axioms Lean4Games.DynamicGame.isGreatest_safetySet
+#print axioms Lean4Games.DynamicGame.canMaintainWith_iff_cover
+#print axioms Lean4Games.DynamicGame.trajectory_mem_of_invariant_code
+
 -- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
@@ -142,3 +153,8 @@ run_cmd do
 #print axioms Lean4Games.Examples.BackupPower.plan_nash
 #print axioms Lean4Games.Examples.BackupPower.plan_not_nash_at_outage
 #print axioms Lean4Games.Examples.BackupPower.feedback_nash
+#print axioms Lean4Games.Examples.SignInvariance.one_message_fails
+#print axioms Lean4Games.Examples.SignInvariance.transition_encode
+#print axioms Lean4Games.Examples.SignInvariance.two_messages_suffice
+#print axioms Lean4Games.Examples.SignInvariance.safetySet_eq
+#print axioms Lean4Games.Examples.SignInvariance.reachSet_singleton

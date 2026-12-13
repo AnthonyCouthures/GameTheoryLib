@@ -1,5 +1,5 @@
 {
-  "digest": "0af791e96db2abec48903620aba1e64431f508969a441a882209a2b0706f17c8",
+  "digest": "dc68b27a975d2edb14229bdc1be65eadbfa78393f593ea12f396204ae5c9aacc",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -13,11 +13,13 @@
         "Lean4Games.Dynamic.FeedbackNash",
         "Lean4Games.Dynamic.Guarantees",
         "Lean4Games.Dynamic.Minimax",
+        "Lean4Games.Dynamic.Reachability",
         "Lean4Games.Dynamics.Congestion",
         "Lean4Games.Dynamics.Defs",
         "Lean4Games.Dynamics.Dominance",
         "Lean4Games.Dynamics.Improvement",
         "Lean4Games.Dynamics.Potential",
+        "Lean4Games.Information.InvariantCover",
         "Lean4Games.Information.Observation",
         "Lean4Games.MathlibExtras.FirstOrder",
         "Lean4Games.MathlibExtras.MetricProjection",
@@ -2092,7 +2094,7 @@
       "name": "Lean4Games.Core.VariationalInequality"
     },
     {
-      "doc": "# Finite-horizon trajectories and costs\n\nA decision at time `t` can use the current state and the preceding `t`\nstate and joint-action pairs. The trajectory records one such history at\neach time, including the terminal time when no further action is taken.\nThe cost to go starts at any such history and charges only the remaining moves\nand the terminal cost.",
+      "doc": "# Finite-horizon trajectories, costs and winning sets\n\nA decision at time `t` can use the current state and the preceding `t`\nstate and joint-action pairs. The trajectory records one such history at\neach time, including the terminal time when no further action is taken.\nThe cost to go charges only the remaining moves and the terminal cost.\nFor stationary transitions, safety and reachability depend only on the states.",
       "imports": [
         "Mathlib.Algebra.BigOperators.Group.Finset.Defs",
         "Mathlib.Data.Fin.Tuple.Basic",
@@ -2621,6 +2623,84 @@
             "Lean4Games.DynamicGame.stageCost",
             "Lean4Games.DynamicGame.terminalCost",
             "Lean4Games.DynamicGame.transition"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "States from which a single control forces the next state into `K`.\nThe disturbance may observe that control before choosing its response.\n\nReference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1.",
+          "end": 183,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.controlledPre",
+          "kind": "Definition",
+          "line": 182,
+          "type": "{X : Type u_1} → {U : Type u_4} → {W : Type u_5} → (X → U → W → X) → Set X → Set X",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "At every state in `K`, some control keeps all possible successors in `K`.\n\nReference: Tomar, Rungger & Zamani, *Invariance Feedback Entropy of Uncertain\nControl Systems* (2019), §4.3.",
+          "end": 190,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.IsControlledInvariant",
+          "kind": "Definition",
+          "line": 189,
+          "type": "{X : Type u_1} → {U : Type u_4} → {W : Type u_5} → (X → U → W → X) → Set X → Prop",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "Work backward from `S` for `n` moves, requiring safety also at the current state.\n\nReference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1.",
+          "end": 196,
+          "external": [
+            [
+              "Nat.iterate",
+              "Mathlib.Logic.Function.Iterate"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.safetySet",
+          "kind": "Definition",
+          "line": 195,
+          "type": "{X : Type u_1} → {U : Type u_4} → {W : Type u_5} → (X → U → W → X) → Set X → ℕ → Set X",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "States from which the controller can force arrival in `D` within `n` moves,\nstaying in `S` before arrival. A state already in `D` needs no further move.",
+          "end": 201,
+          "external": [
+            [
+              "Nat.iterate",
+              "Mathlib.Logic.Function.Iterate"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.reachSet",
+          "kind": "Definition",
+          "line": 200,
+          "type": "{X : Type u_1} → {U : Type u_4} → {W : Type u_5} → (X → U → W → X) → Set X → Set X → ℕ → Set X",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre"
           ]
         }
       ],
@@ -3858,6 +3938,563 @@
       "name": "Lean4Games.Dynamic.Minimax"
     },
     {
+      "doc": "# Safety and reachability under state feedback\n\nThe controller sees the state and moves first. The disturbance sees the\nwhole history and the current control. A safe trajectory stays in the\nconstraint set through the deadline. A trajectory reaching a target only\nhas to stay safe through arrival.\n\nThe backward sets count remaining moves. Finiteness of the safe set alone\nbounds the number of rounds needed to find its greatest controlled invariant\nsubset.",
+      "imports": [
+        "Lean4Games.Dynamic.Guarantees",
+        "Mathlib.Data.Set.Card",
+        "Mathlib.Order.Iterate",
+        "Mathlib.Tactic.Choose"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A control forcing entry into a smaller set also works for a larger one.",
+          "end": 31,
+          "external": [
+            [
+              "Monotone",
+              "Mathlib.Order.Monotone.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.controlledPre_mono",
+          "kind": "Theorem",
+          "line": 29,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X), Monotone (Lean4Games.DynamicGame.controlledPre f)",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 34,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.safetySet_zero",
+          "kind": "Theorem",
+          "line": 34,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S : Set X),\n  Lean4Games.DynamicGame.safetySet f S 0 = S",
+          "uses": [
+            "Lean4Games.DynamicGame.safetySet"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "One extra move requires safety now and a control that forces the\nnext state into the previous safety set.\n\nReference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1.",
+          "end": 42,
+          "external": [
+            [
+              "Function.iterate_succ_apply'",
+              "Mathlib.Logic.Function.Iterate"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.safetySet_succ",
+          "kind": "Theorem",
+          "line": 40,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S : Set X) (n : ℕ),\n  Lean4Games.DynamicGame.safetySet f S (n + 1) =\n    S ∩ Lean4Games.DynamicGame.controlledPre f (Lean4Games.DynamicGame.safetySet f S n)",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.safetySet"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "",
+          "end": 45,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.reachSet_zero",
+          "kind": "Theorem",
+          "line": 45,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S D : Set X),\n  Lean4Games.DynamicGame.reachSet f S D 0 = D",
+          "uses": [
+            "Lean4Games.DynamicGame.reachSet"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Stop at the target, or stay safe now and force arrival within the\nremaining budget of moves.",
+          "end": 51,
+          "external": [
+            [
+              "Function.iterate_succ_apply'",
+              "Mathlib.Logic.Function.Iterate"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.reachSet_succ",
+          "kind": "Theorem",
+          "line": 49,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S D : Set X) (n : ℕ),\n  Lean4Games.DynamicGame.reachSet f S D (n + 1) =\n    D ∪ S ∩ Lean4Games.DynamicGame.controlledPre f (Lean4Games.DynamicGame.reachSet f S D n)",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.reachSet"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A longer safety requirement can only remove states.",
+          "end": 57,
+          "external": [
+            [
+              "Antitone",
+              "Mathlib.Order.Monotone.Defs"
+            ],
+            [
+              "Monotone",
+              "Mathlib.Order.Monotone.Defs"
+            ],
+            [
+              "Monotone.antitone_iterate_of_map_le",
+              "Mathlib.Order.Iterate"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.inter_subset_inter_right",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.inter_subset_left",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.safetySet_antitone",
+          "kind": "Theorem",
+          "line": 54,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S : Set X),\n  Antitone (Lean4Games.DynamicGame.safetySet f S)",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.controlledPre_mono",
+            "Lean4Games.DynamicGame.safetySet"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Extra time to reach the target can only add states.",
+          "end": 64,
+          "external": [
+            [
+              "Monotone",
+              "Mathlib.Order.Monotone.Defs"
+            ],
+            [
+              "Monotone.monotone_iterate_of_le_map",
+              "Mathlib.Order.Iterate"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.inter_subset_inter_right",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.subset_union_left",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.union_subset_union_right",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.reachSet_monotone",
+          "kind": "Theorem",
+          "line": 60,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S D : Set X),\n  Monotone (Lean4Games.DynamicGame.reachSet f S D)",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.controlledPre_mono",
+            "Lean4Games.DynamicGame.reachSet"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Every controlled invariant subset of the constraint survives every\nfinite horizon, with no restriction on the state or action types.",
+          "end": 74,
+          "external": [
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.subset_inter",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet",
+          "kind": "Theorem",
+          "line": 68,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {f : X → U → W → X} {S K : Set X},\n  Lean4Games.DynamicGame.IsControlledInvariant f K → K ⊆ S → ∀ (n : ℕ), K ⊆ Lean4Games.DynamicGame.safetySet f S n",
+          "uses": [
+            "Lean4Games.DynamicGame.IsControlledInvariant",
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.controlledPre_mono",
+            "Lean4Games.DynamicGame.safetySet",
+            "Lean4Games.DynamicGame.safetySet_succ"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Each strict decrease removes at least one safe state. Once two\nsuccessive sets agree, the recursion repeats that set forever.",
+          "end": 91,
+          "external": [
+            [
+              "Antitone",
+              "Mathlib.Order.Monotone.Defs"
+            ],
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Eq.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Nat.stabilises_of_antitone",
+              "Mathlib.Order.Monotone.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.eq_of_subset_of_ncard_le",
+              "Mathlib.Data.Set.Card"
+            ],
+            [
+              "Set.Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Set.Finite.subset",
+              "Mathlib.Data.Set.Finite.Basic"
+            ],
+            [
+              "Set.ncard",
+              "Mathlib.Data.Set.Card"
+            ],
+            [
+              "Set.ncard_le_ncard",
+              "Mathlib.Data.Set.Card"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.safetySet_stabilizes",
+          "kind": "Theorem",
+          "line": 78,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S : Set X),\n  S.Finite → ∃ n ≤ S.ncard, ∀ m ≥ n, Lean4Games.DynamicGame.safetySet f S m = Lean4Games.DynamicGame.safetySet f S n",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.safetySet",
+            "Lean4Games.DynamicGame.safetySet_antitone"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "After at most the number of safe states, the safety set is the greatest\ncontrolled invariant subset of `S`. The ambient state space may be infinite.\n\nReference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §§5.1 and 5.3.",
+          "end": 103,
+          "external": [
+            [
+              "Eq.subset",
+              "Mathlib.Order.RelClasses"
+            ],
+            [
+              "IsGreatest",
+              "Mathlib.Order.Bounds.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Set.inter_subset_left",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.inter_subset_right",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.ncard",
+              "Mathlib.Data.Set.Card"
+            ],
+            [
+              "upperBounds",
+              "Mathlib.Order.Bounds.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.isGreatest_safetySet",
+          "kind": "Theorem",
+          "line": 97,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S : Set X),\n  S.Finite →\n    IsGreatest {K | K ⊆ S ∧ Lean4Games.DynamicGame.IsControlledInvariant f K}\n      (Lean4Games.DynamicGame.safetySet f S S.ncard)",
+          "uses": [
+            "Lean4Games.DynamicGame.IsControlledInvariant",
+            "Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet",
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.safetySet",
+            "Lean4Games.DynamicGame.safetySet_stabilizes",
+            "Lean4Games.DynamicGame.safetySet_succ"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "One state policy forces a visit to a possibly time-dependent target.\nThe arrival time may depend on the response. Safety includes the arrival\nstate and imposes no condition on later states.",
+          "end": 115,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.CanReachSafely",
+          "kind": "Definition",
+          "line": 112,
+          "type": "{X : Type u_1} →\n  {U : Type u_2} →\n    {W : Type u_3} →\n      {T : ℕ} → {C : Type u_4} → Lean4Games.DynamicGame T X (U × W) C → X → Set X → (Fin (T + 1) → Set X) → Prop",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.controllerFirst",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.trajectory"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A backward recursion with a stopping option characterizes exactly the\nstates from which feedback can force safe arrival. The disturbance observes\nthe whole history and the current control. No finiteness is required.",
+          "end": 185,
+          "external": [
+            [
+              "Function.sometimes",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.sometimes_spec",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "le_antisymm",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "le_refl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "le_rfl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LE.le.lt_or_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LT.lt.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LT.lt.trans_le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.inter_subset_inter_right",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.inter_subset_left",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.subset_union_left",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.canReachSafely_iff_of_recursion",
+          "kind": "Theorem",
+          "line": 122,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {T : ℕ} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  (x₀ : X) [Nonempty U] [Nonempty W] {S : Set X} {target V : Fin (T + 1) → Set X},\n  V (Fin.last T) = S ∩ target (Fin.last T) →\n    (∀ (t : Fin T),\n        V t.castSucc =\n          S ∩\n            (target t.castSucc ∪\n              Lean4Games.DynamicGame.controlledPre (fun x u w => G.transition t x (u, w)) (V t.succ))) →\n      (G.CanReachSafely x₀ S target ↔ x₀ ∈ V 0)",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.CanReachSafely",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.controllerFirst",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.trajectory",
+            "Lean4Games.DynamicGame.transition"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The reachability iteration allows arrival at any time up to the\ndeadline, including time zero. With a safe target this is precisely the\nstate-feedback guarantee on the forward trajectory.",
+          "end": 202,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.inter_eq_self_of_subset_right",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.inter_union_distrib_left",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.mem_reachSet_iff",
+          "kind": "Theorem",
+          "line": 195,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {T : ℕ} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  (x₀ : X) [Nonempty U] [Nonempty W] {f : X → U → W → X} {S D : Set X},\n  (∀ (t : Fin T) (x : X) (u : U) (w : W), G.transition t x (u, w) = f x u w) →\n    D ⊆ S → (x₀ ∈ Lean4Games.DynamicGame.reachSet f S D T ↔ G.CanReachSafely x₀ S fun x => D)",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.CanReachSafely",
+            "Lean4Games.DynamicGame.canReachSafely_iff_of_recursion",
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.reachSet",
+            "Lean4Games.DynamicGame.reachSet_succ",
+            "Lean4Games.DynamicGame.transition"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Membership in the safety iteration means one state policy keeps every\ntrajectory safe from time zero through the terminal state.\n\nReference: Blanchini & Miani, *Set-Theoretic Methods in Control* (2nd ed.), §5.1.",
+          "end": 229,
+          "external": [
+            [
+              "inf_of_le_left",
+              "Mathlib.Order.Defs.Lattice"
+            ],
+            [
+              "instReflLe",
+              "Mathlib.Order.RelClasses"
+            ],
+            [
+              "LT.lt.ne",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.empty_union",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.mem_safetySet_iff",
+          "kind": "Theorem",
+          "line": 208,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {T : ℕ} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  (x₀ : X) [Nonempty U] [Nonempty W] {f : X → U → W → X} {S : Set X},\n  (∀ (t : Fin T) (x : X) (u : U) (w : W), G.transition t x (u, w) = f x u w) →\n    (x₀ ∈ Lean4Games.DynamicGame.safetySet f S T ↔\n      ∃ p,\n        ∀ (q : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t × U → W) (s : Fin (T + 1)),\n          (G.trajectory x₀\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback\n                  (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.fullHistory) p q)\n                s).state ∈\n            S)",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.CanReachSafely",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.canReachSafely_iff_of_recursion",
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.controllerFirst",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.safetySet",
+            "Lean4Games.DynamicGame.safetySet_succ",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.trajectory",
+            "Lean4Games.DynamicGame.transition"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Dynamic.Reachability"
+    },
+    {
       "doc": "# Rosenthal's potential for unweighted congestion games\n\nPlayers maximize the negative of their total cost. The potential therefore\ncounts the negative cost of adding users one at a time to each resource.\nThe exact potential identity needs no order or monotonicity on costs.",
       "imports": [
         "Lean4Games.Dynamics.Defs",
@@ -5031,6 +5668,7 @@
         "Lean4Games.Examples.MixedMatchingPennies",
         "Lean4Games.Examples.QuadraticMinimax",
         "Lean4Games.Examples.SignCancellation",
+        "Lean4Games.Examples.SignInvariance",
         "Lean4Games.Examples.Stackelberg",
         "Lean4Games.Examples.TwoRoute"
       ],
@@ -8194,6 +8832,349 @@
       "name": "Lean4Games.Examples.SignCancellation"
     },
     {
+      "doc": "# Keeping an integer state at either sign\n\nBoth actions are signs. Adding the control and the disturbance to the\nstate can take it outside the two safe integers. Sending the current sign\nlets the controller cancel it. The disturbance then chooses the next sign,\nso preserving the pair does not guarantee a visit to a particular sign.",
+      "imports": [
+        "Lean4Games.Information.InvariantCover",
+        "Lean4Games.Dynamic.Reachability"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "The two safe integers also form the control and disturbance spaces.",
+          "end": 23,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.safe",
+          "kind": "Definition",
+          "line": 23,
+          "type": "Set ℤ",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "The state evolves in all of `ℤ`, so a bad action can leave the safe set.",
+          "end": 26,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.transition",
+          "kind": "Definition",
+          "line": 26,
+          "type": "ℤ → ↑Lean4Games.Examples.SignInvariance.safe → ↑Lean4Games.Examples.SignInvariance.safe → ℤ",
+          "uses": [
+            "Lean4Games.Examples.SignInvariance.safe"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Each action protects exactly the opposite sign. Testing both extremes\nof the disturbance forces the state and the control to cancel.",
+          "end": 44,
+          "external": [
+            [
+              "neg_add_cancel",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.ext",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.mem_singleton_iff",
+              "Mathlib.Data.Set.Insert"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.safeRegion_eq",
+          "kind": "Theorem",
+          "line": 30,
+          "type": "∀ (u : ↑Lean4Games.Examples.SignInvariance.safe),\n  Lean4Games.DynamicGame.safeRegion Lean4Games.Examples.SignInvariance.transition\n      Lean4Games.Examples.SignInvariance.safe u =\n    {-↑u}",
+          "uses": [
+            "Lean4Games.DynamicGame.safeRegion",
+            "Lean4Games.Examples.SignInvariance.safe",
+            "Lean4Games.Examples.SignInvariance.transition"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With one message both signs would have to belong to the same singleton.",
+          "end": 54,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.iUnion",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Set.mem_iUnion",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Set.mem_singleton_iff",
+              "Mathlib.Data.Set.Insert"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.one_message_fails",
+          "kind": "Theorem",
+          "line": 47,
+          "type": "¬Lean4Games.DynamicGame.CanMaintainWith Lean4Games.Examples.SignInvariance.transition\n    Lean4Games.Examples.SignInvariance.safe 1",
+          "uses": [
+            "Lean4Games.DynamicGame.CanMaintainWith",
+            "Lean4Games.DynamicGame.canMaintainWith_iff_cover",
+            "Lean4Games.DynamicGame.safeRegion",
+            "Lean4Games.Examples.SignInvariance.safe",
+            "Lean4Games.Examples.SignInvariance.safeRegion_eq",
+            "Lean4Games.Examples.SignInvariance.transition"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "Message zero reports the negative sign.",
+          "end": 57,
+          "external": [],
+          "id": "Lean4Games.Examples.SignInvariance.encode",
+          "kind": "Definition",
+          "line": 57,
+          "type": "ℤ → Fin 2",
+          "uses": []
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "The decoder applies the opposite sign.",
+          "end": 61,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.decode",
+          "kind": "Definition",
+          "line": 60,
+          "type": "Fin 2 → ↑Lean4Games.Examples.SignInvariance.safe",
+          "uses": [
+            "Lean4Games.Examples.SignInvariance.safe"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "The code realizes the control `u = -x` on both safe states.",
+          "end": 66,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.decode_encode",
+          "kind": "Theorem",
+          "line": 64,
+          "type": "∀ {x : ℤ},\n  x ∈ Lean4Games.Examples.SignInvariance.safe →\n    ↑(Lean4Games.Examples.SignInvariance.decode (Lean4Games.Examples.SignInvariance.encode x)) = -x",
+          "uses": [
+            "Lean4Games.Examples.SignInvariance.decode",
+            "Lean4Games.Examples.SignInvariance.encode",
+            "Lean4Games.Examples.SignInvariance.safe"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "After cancellation the next state equals the disturbance.",
+          "end": 71,
+          "external": [
+            [
+              "add_neg_cancel",
+              "Mathlib.Algebra.Group.Defs"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.transition_encode",
+          "kind": "Theorem",
+          "line": 69,
+          "type": "∀ {x : ℤ},\n  x ∈ Lean4Games.Examples.SignInvariance.safe →\n    ∀ (w : ↑Lean4Games.Examples.SignInvariance.safe),\n      Lean4Games.Examples.SignInvariance.transition x\n          (Lean4Games.Examples.SignInvariance.decode (Lean4Games.Examples.SignInvariance.encode x)) w =\n        ↑w",
+          "uses": [
+            "Lean4Games.Examples.SignInvariance.decode",
+            "Lean4Games.Examples.SignInvariance.decode_encode",
+            "Lean4Games.Examples.SignInvariance.encode",
+            "Lean4Games.Examples.SignInvariance.safe",
+            "Lean4Games.Examples.SignInvariance.transition"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "Two messages suffice to keep the state safe against either disturbance.",
+          "end": 77,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.two_messages_suffice",
+          "kind": "Theorem",
+          "line": 74,
+          "type": "Lean4Games.DynamicGame.CanMaintainWith Lean4Games.Examples.SignInvariance.transition\n  Lean4Games.Examples.SignInvariance.safe 2",
+          "uses": [
+            "Lean4Games.DynamicGame.CanMaintainWith",
+            "Lean4Games.Examples.SignInvariance.decode",
+            "Lean4Games.Examples.SignInvariance.encode",
+            "Lean4Games.Examples.SignInvariance.safe",
+            "Lean4Games.Examples.SignInvariance.transition",
+            "Lean4Games.Examples.SignInvariance.transition_encode"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Both signs survive every round of the safety recursion.",
+          "end": 82,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.Subset.antisymm",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.Subset.rfl",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.safetySet_eq",
+          "kind": "Theorem",
+          "line": 80,
+          "type": "∀ (n : ℕ),\n  Lean4Games.DynamicGame.safetySet Lean4Games.Examples.SignInvariance.transition Lean4Games.Examples.SignInvariance.safe\n      n =\n    Lean4Games.Examples.SignInvariance.safe",
+          "uses": [
+            "Lean4Games.DynamicGame.CanMaintainWith.isControlledInvariant",
+            "Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet",
+            "Lean4Games.DynamicGame.safetySet",
+            "Lean4Games.DynamicGame.safetySet_antitone",
+            "Lean4Games.Examples.SignInvariance.safe",
+            "Lean4Games.Examples.SignInvariance.transition",
+            "Lean4Games.Examples.SignInvariance.two_messages_suffice"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "No control forces a particular next state. For a singleton target the\nonly winning start is the target itself, regardless of the horizon.",
+          "end": 97,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.Elem",
+              "Mathlib.Data.Set.CoeSort"
+            ],
+            [
+              "Set.subset_union_left",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.Subset.antisymm",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.Subset.rfl",
+              "Mathlib.Data.Set.Basic"
+            ],
+            [
+              "Set.union_subset",
+              "Mathlib.Data.Set.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.SignInvariance.reachSet_singleton",
+          "kind": "Theorem",
+          "line": 86,
+          "type": "∀ (a : ℤ) (n : ℕ),\n  Lean4Games.DynamicGame.reachSet Lean4Games.Examples.SignInvariance.transition Lean4Games.Examples.SignInvariance.safe\n      {a} n =\n    {a}",
+          "uses": [
+            "Lean4Games.DynamicGame.controlledPre",
+            "Lean4Games.DynamicGame.reachSet",
+            "Lean4Games.DynamicGame.reachSet_succ",
+            "Lean4Games.Examples.SignInvariance.safe",
+            "Lean4Games.Examples.SignInvariance.transition"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.SignInvariance"
+    },
+    {
       "doc": "# Investment and adoption\n\nThe leader earns 3 if the follower adopts and 1 otherwise. Investment costs\nthe leader 1. In the first game the follower adopts exactly after investment.\nIn the second, adoption without investment also maximizes the follower's payoff.\nIn both games `true` means investing for the leader and adopting for the follower.",
       "imports": [
         "Lean4Games.Core.Stackelberg"
@@ -8711,6 +9692,135 @@
         }
       ],
       "name": "Lean4Games.Examples.TwoRoute"
+    },
+    {
+      "doc": "# Noiseless messages for invariance\n\nThe encoder sees the current state and sends one symbol. The controller\nuses only that symbol, with the same decoder at every step. The disturbance\ncan respond to the decoded action. A symbol can serve several states when\none action protects all of them.",
+      "imports": [
+        "Lean4Games.Dynamic.Guarantees",
+        "Mathlib.Tactic.Choose"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "The safe states at which action `u` keeps every successor in `S`.",
+          "end": 24,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.safeRegion",
+          "kind": "Definition",
+          "line": 23,
+          "type": "{X : Type u_1} → {U : Type u_2} → {W : Type u_3} → (X → U → W → X) → Set X → U → Set X",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "A fixed encoder and decoder with `k` messages preserve `S` at each step.\nThe encoder is defined on the whole state space, including outside `S`.\n\nReference: Tomar, Rungger & Zamani, *Invariance Feedback Entropy of Uncertain\nControl Systems* (2019), §6.2.",
+          "end": 32,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.CanMaintainWith",
+          "kind": "Definition",
+          "line": 31,
+          "type": "{X : Type u_1} → {U : Type u_2} → {W : Type u_3} → (X → U → W → X) → Set X → ℕ → Prop",
+          "uses": []
+        },
+        {
+          "axioms": [],
+          "doc": "A memoryless code supplies a safe control at every state of `S`.",
+          "end": 38,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.CanMaintainWith.isControlledInvariant",
+          "kind": "Theorem",
+          "line": 35,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {f : X → U → W → X} {S : Set X} {k : ℕ},\n  Lean4Games.DynamicGame.CanMaintainWith f S k → Lean4Games.DynamicGame.IsControlledInvariant f S",
+          "uses": [
+            "Lean4Games.DynamicGame.CanMaintainWith",
+            "Lean4Games.DynamicGame.IsControlledInvariant"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A positive number of messages suffices exactly when the corresponding\nactions cover the safe set. Regions may overlap and actions may repeat.\nAn unused state outside `S` can be assigned any message.\n\nReference: Tomar, Rungger & Zamani, *Invariance Feedback Entropy of Uncertain\nControl Systems* (2019), §§4.1 and 6.2.",
+          "end": 56,
+          "external": [
+            [
+              "Function.sometimes",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.sometimes_spec",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ],
+            [
+              "Set.iUnion",
+              "Mathlib.Order.SetNotation"
+            ],
+            [
+              "Set.mem_iUnion",
+              "Mathlib.Order.SetNotation"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.canMaintainWith_iff_cover",
+          "kind": "Theorem",
+          "line": 46,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} (f : X → U → W → X) (S : Set X) (k : ℕ),\n  0 < k → (Lean4Games.DynamicGame.CanMaintainWith f S k ↔ ∃ u, S ⊆ ⋃ j, Lean4Games.DynamicGame.safeRegion f S (u j))",
+          "uses": [
+            "Lean4Games.DynamicGame.CanMaintainWith",
+            "Lean4Games.DynamicGame.safeRegion"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "Reusing the same encoder and decoder keeps every trajectory safe if\ntheir decoded control preserves the constraint at each step. The message\nalphabet, disturbance observations and stage transitions are arbitrary.",
+          "end": 74,
+          "external": [
+            [
+              "Set",
+              "Mathlib.Data.Set.Defs"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.trajectory_mem_of_invariant_code",
+          "kind": "Theorem",
+          "line": 61,
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {T : ℕ} {C : Type u_4} {M : Type u_5} {Y : Fin T → Type u_6}\n  (G : Lean4Games.DynamicGame T X (U × W) C) {S : Set X} {x₀ : X} (encode : X → M) (decode : M → U),\n  (∀ (t : Fin T), ∀ x ∈ S, ∀ (w : W), G.transition t x (decode (encode x), w) ∈ S) →\n    x₀ ∈ S →\n      ∀ (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y) (q : Lean4Games.DynamicGame.Policy Y W)\n        (s : Fin (T + 1)),\n        (G.trajectory x₀\n              (Lean4Games.DynamicGame.jointAction (Lean4Games.DynamicGame.outputFeedback fun x => encode) J\n                (fun x => decode) q)\n              s).state ∈\n          S",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.AdversaryObservation",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.outputFeedback",
+            "Lean4Games.DynamicGame.trajectory",
+            "Lean4Games.DynamicGame.transition"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Information.InvariantCover"
     },
     {
       "doc": "# Observations and policies\n\nAn observation selects the information available at each decision time.\nThe signal type can grow with the history. A decoder from a finer signal\nto a coarser one lets the controller run any policy for the coarser signal.",

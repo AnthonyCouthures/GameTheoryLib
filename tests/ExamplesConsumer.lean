@@ -217,6 +217,47 @@ example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row
 
 end Backup
 
+section Invariance
+
+open DynamicGame SignInvariance
+
+-- No fixed action can protect both states.
+example : ¬ ∃ u, safe ⊆ safeRegion transition safe u := by
+  rintro ⟨u, hu⟩
+  apply one_message_fails
+  exact (canMaintainWith_iff_cover _ _ _ Nat.zero_lt_one).mpr
+    ⟨fun _ => u, fun x hx => Set.mem_iUnion.mpr ⟨0, hu hx⟩⟩
+
+example : ∃ u : Fin 2 → safe, safe ⊆ ⋃ j, safeRegion transition safe (u j) :=
+  (canMaintainWith_iff_cover _ _ _ (by decide : 0 < 2)).mp two_messages_suffice
+
+example (j : Fin 2) : safeRegion transition safe (decode j) = {-(decode j).val} :=
+  safeRegion_eq _
+
+example (x : safe) : (decode (encode x)).val + x.val = 0 := by
+  rw [decode_encode x.property, neg_add_cancel]
+
+-- Run the same encoder and decoder on the forward trajectory at every time.
+example {T : ℕ} {C : Type*} (G : DynamicGame T ℤ (safe × safe) C)
+    (hf : ∀ t x u w, G.transition t x (u, w) = transition x u w)
+    (x : safe) (q : (t : Fin T) → History ℤ (safe × safe) t × safe → safe)
+    (s : Fin (T + 1)) :
+    (G.trajectory x (jointAction (outputFeedback (fun _ => encode))
+      (controllerFirst fullHistory) (fun _ => decode) q) s).state ∈ safe := by
+  refine G.trajectory_mem_of_invariant_code encode decode ?_ x.property
+    (controllerFirst fullHistory) q s
+  intro t y hy w
+  rw [hf, transition_encode hy]
+  exact w.property
+
+-- Safety for arbitrarily many steps does not force a visit to the other sign.
+example (n : ℕ) :
+    (-1 : ℤ) ∈ safetySet transition safe n ∧ (-1 : ℤ) ∉ reachSet transition safe {1} n := by
+  rw [safetySet_eq, reachSet_singleton]
+  simp [safe]
+
+end Invariance
+
 example : TwoRoute.network.rosenthalPotential (fun i => i) -
     TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by
   rw [TwoRoute.potential_eq, TwoRoute.potential_eq]
