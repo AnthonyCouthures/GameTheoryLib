@@ -1,0 +1,20 @@
+\chapter{Stochastic and Repeated Games}
+\label{chap:stochastic}
+
+Phase~5 extends the library to stochastic transitions, repeated play, no-regret
+learning, and information-theoretic comparisons of decision
+channels~\cite{PolyanskiyWu2025}.
+
+\section{Planned milestones (5A--5D)}
+
+\begin{theorem}[Value of discounted zero-sum stochastic games]
+  \label{thm:shapley-value}
+  \uses{thm:von-neumann}
+  \notready
+  In a finite-state, finite-action zero-sum stochastic game with discount factor
+  $\beta \in [0, 1)$, the Shapley Bellman operator on bounded value functions is a
+  $\beta$-contraction in the supremum norm. Its unique fixed point is the value
+  of the discounted game, and stationary mixed strategies attaining the one-step
+  minimax values of Theorem~\ref{thm:von-neumann} at each state form a saddle
+  point.
+\end{theorem}

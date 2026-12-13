@@ -1,0 +1,44 @@
+% Macros specific to the printable PDF monograph (print.tex).
+% Provides clean print renderings for leanblueprint annotations and verifies
+% that all \uses / \proves targets resolve to real LaTeX labels.
+
+\def\UrlBreaks{\do\.\do\_\do\/}
+\newcommand{\leanmod}[1]{{\normalfont\small\nolinkurl{#1}}}
+
+\newcommand{\discussion}[1]{}
+\newcommand{\leanok}{\unskip}
+\newcommand{\mathlibok}{\unskip}
+\newcommand{\notready}{%
+  \par\nopagebreak\vspace{0.15em}%
+  {\normalfont\footnotesize\color{accentmuted}\textsc{Status:}\nobreakspace Planned (not yet formalized in Lean)}%
+  \par\nopagebreak\vspace{0.25em}\noindent\ignorespaces
+}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\lean}{m}
+ {
+  \par\nopagebreak\vspace{0.15em}
+  {\normalfont\footnotesize\color{accentmuted}\raggedright\noindent
+   \textsc{Lean:}\nobreakspace
+   \seq_set_from_clist:Nn \l_tmpa_seq { #1 }
+   \seq_clear:N \l_tmpb_seq
+   \seq_map_inline:Nn \l_tmpa_seq
+    {
+     \seq_put_right:Nn \l_tmpb_seq
+      { \href{https://hassanmunif.github.io/Lean4Games/docs/find/\#doc/##1}{\nolinkurl{##1}} }
+    }
+   \seq_use:Nn \l_tmpb_seq { ,\space }
+   \par}
+  \nopagebreak\vspace{0.25em}\noindent\ignorespaces
+ }
+\NewDocumentCommand{\uses}{m}
+ {
+  \clist_map_inline:nn { #1 } { \vphantom{\ref{##1}} }
+  \ignorespaces
+ }
+\NewDocumentCommand{\proves}{m}
+ {
+  \clist_map_inline:nn { #1 } { \vphantom{\ref{##1}} }
+  \ignorespaces
+ }
+\ExplSyntaxOff

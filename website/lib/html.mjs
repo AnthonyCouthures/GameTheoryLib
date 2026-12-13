@@ -3,6 +3,8 @@ export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<',
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
 export const repo = 'https://github.com/hassanmunif/Lean4Games'
 export const docsIndex = 'docs/index.html'
+export const blueprintIndex = 'blueprint/index.html'
+export const blueprintPdf = 'blueprint.pdf'
 export const modulePage = f => `docs/${f.name.replaceAll('.', '/')}.html`
 export const page = d => `${modulePage(d.file)}#${d.id}`
 export const source = (f, line) => `${repo}/blob/main/${f.path}${line ? '#L' + line : ''}`
@@ -33,6 +35,7 @@ export function icon(name, size = 18) {
 const nav = [
   ['index', 'index.html', 'Overview'],
   ['docs', docsIndex, 'Docs'],
+  ['blueprint', blueprintIndex, 'Blueprint'],
   ['dependencies', 'dependencies.html', 'Dependencies'],
   ['examples', 'examples.html', 'Examples'],
   ['progress', 'progress.html', 'Progress'],
@@ -61,7 +64,7 @@ ${brand}
 </div></div></header>
 <main id="main">${body}</main>
 <footer><div class="wrap foot">${brand}<span>Lean ${esc(data.lean)} · mathlib</span>
-<a href="${docsIndex}">API docs</a><a href="start.html">Get started</a><a href="progress.html">Verification</a><a href="${repo}">GitHub ${icon('north', 14)}</a></div></footer>
+<a href="${docsIndex}">API docs</a><a href="${blueprintIndex}">Blueprint</a><a href="start.html">Get started</a><a href="progress.html">Verification</a><a href="${repo}">GitHub ${icon('north', 14)}</a></div></footer>
 <dialog id="finder" aria-label="Search the library">
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off" autofocus>
 <button data-close aria-label="Close search">${icon('close')}</button></div>

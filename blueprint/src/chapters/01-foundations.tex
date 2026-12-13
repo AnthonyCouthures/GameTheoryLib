@@ -1,0 +1,199 @@
+\chapter{Foundations of Strategic Games}
+\label{chap:foundations}
+
+This chapter introduces the core normal-form game models in \texttt{Lean4Games.Core}
+and the baseline dominance and improvement theorems in \texttt{Lean4Games.Dynamics}.
+Action sets are arbitrary types without built-in finiteness, allowing the same
+definitions to serve discrete matrix games, probability simplices, and continuous
+control spaces.
+
+\section{Strategic games, best responses, and Nash equilibria}
+
+\begin{definition}[Strategic game]
+  \label{def:strategic-game}
+  \lean{Lean4Games.StrategicGame}
+  \leanok
+  A \emph{strategic (normal-form) game} $G$ with player type $N$ and payoff scale $U$
+  consists of an action type $A_i$ for each player $i \in N$ together with a payoff
+  function $u : \bigl(\prod_{i \in N} A_i\bigr) \to N \to U$.
+  An element $\sigma \in \prod_{i \in N} A_i$ is called a \emph{strategy profile}.
+  Given a profile $\sigma$, a player $i \in N$, and an alternative action $a \in A_i$,
+  we write $\dev{\sigma}{i}{a}$ for the unilateral deviation replacing coordinate $i$
+  by $a$ while keeping every other player's action fixed.
+\end{definition}
+
+\begin{definition}[Best response and pure Nash equilibrium]
+  \label{def:nash-eq}
+  \lean{Lean4Games.StrategicGame.IsBestResponse, Lean4Games.StrategicGame.IsNashEquilibrium}
+  \leanok
+  \uses{def:strategic-game}
+  Let $G$ be a strategic game whose payoff scale $U$ carries a relation $\le$.
+  \begin{enumerate}
+    \item An action $a \in A_i$ is a \emph{best response} for player $i$ at profile
+          $\sigma$ if $u_i\dev{\sigma}{i}{b} \le u_i\dev{\sigma}{i}{a}$ for all
+          $b \in A_i$.
+    \item A profile $\sigma$ is a \emph{pure Nash equilibrium} if
+          $u_i\dev{\sigma}{i}{a} \le u_i(\sigma)$ for every player $i \in N$ and
+          every deviation $a \in A_i$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proposition}[Best-response characterization]
+  \label{prop:nash-iff-br}
+  \lean{Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse}
+  \leanok
+  \uses{def:nash-eq}
+  A profile $\sigma$ is a pure Nash equilibrium of $G$ if and only if $\sigma_i$
+  is a best response for every player $i \in N$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq}
+  Replacing coordinate $i$ of $\sigma$ by $\sigma_i$ leaves $\sigma$ unchanged,
+  so the unilateral-deviation inequality $u_i\dev{\sigma}{i}{a} \le u_i(\sigma)$
+  is definitionally identical to the best-response condition for $\sigma_i$.
+\end{proof}
+
+\section{Cost-form zero-sum games and saddle points}
+
+To align with control-theoretic minimax formulations~\cite{BasarOlsder1999,BasarBernhard1995},
+two-player zero-sum games are represented directly in cost form: a minimizer
+(controller) chooses $u \in U$ and a maximizer (disturbance or adversary) chooses
+$w \in W$.
+
+\begin{definition}[Zero-sum game and saddle point]
+  \label{def:saddle-point}
+  \lean{Lean4Games.ZeroSumGame, Lean4Games.ZeroSumGame.IsSaddlePoint}
+  \leanok
+  A \emph{cost-form zero-sum game} $G = (U, W, c)$ consists of action types $U, W$
+  and a cost function $c : U \to W \to C$. When $C$ carries a relation $\le$, a
+  pair $(u, w) \in U \times W$ is a \emph{saddle point} if
+  \[
+    c(u, w') \le c(u', w) \qquad \text{for all } u' \in U,\; w' \in W.
+  \]
+\end{definition}
+
+\begin{proposition}[Saddle points equal zero-sum Nash equilibria]
+  \label{prop:saddle-iff-nash}
+  \lean{Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium}
+  \leanok
+  \uses{def:nash-eq, def:saddle-point}
+  Suppose $(C, +, \le)$ is a preordered additive group with monotone addition.
+  A pair $(u, w)$ is a saddle point of $G = (U, W, c)$ if and only if $(u, w)$
+  is a pure Nash equilibrium of the induced two-player strategic game with payoffs
+  $u_1 = -c$ and $u_2 = c$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:saddle-point}
+  Under a preorder, $c(u, w') \le c(u', w)$ for all $u', w'$ is equivalent to the
+  pair of unilateral inequalities $c(u, w) \le c(u', w)$ and $c(u, w') \le c(u, w)$.
+  Negating the first inequality in an ordered additive group gives
+  $-c(u', w) \le -c(u, w)$, matching the row player's Nash condition.
+\end{proof}
+
+\section{Iterated strict dominance and improvement dynamics}
+
+\begin{definition}[Iterated elimination of strictly dominated actions]
+  \label{def:dominance-solvable}
+  \lean{Lean4Games.StrategicGame.StrictlyDominated, Lean4Games.StrategicGame.Survives, Lean4Games.StrategicGame.IsDominanceSolvable}
+  \leanok
+  \uses{def:strategic-game}
+  Let $G$ be a strategic game with a strict order $<$ on $U$. Relative to a family
+  of available action predicates $S_i \subseteq A_i$, action $a \in A_i$ is
+  \emph{strictly dominated} if there exists $b \in S_i$ such that
+  $u_i\dev{\sigma}{i}{a} < u_i\dev{\sigma}{i}{b}$ for every profile $\sigma$ with
+  $\sigma_j \in S_j$ for all $j$.
+
+  Define the surviving sets inductively by $S_i^{(0)} = A_i$ and
+  \[
+    S_i^{(n+1)} = \bigl\{a \in S_i^{(n)} : a \text{ is not strictly dominated in } S^{(n)}\bigr\}.
+  \]
+  The game $G$ is \emph{dominance-solvable} if there exists a unique profile
+  $\sigma$ satisfying $\sigma_i \in S_i^{(n)}$ for all $i \in N$ and $n \in \N$.
+\end{definition}
+
+\begin{lemma}[Best replies survive one more round]
+  \label{lem:best-reply-survives}
+  \lean{Lean4Games.StrategicGame.bestReply_survives_succ}
+  \leanok
+  \uses{def:nash-eq, def:dominance-solvable}
+  Suppose $U$ is preordered. If every coordinate of $\sigma$ survives round $n$
+  and $a \in A_i$ is a best response for player $i$ at $\sigma$, then $a$ survives
+  round $n + 1$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:dominance-solvable}
+  We show by induction on $m \le n + 1$ that $a \in S_i^{(m)}$. The base case
+  $m = 0$ is immediate. For $m + 1 \le n + 1$, monotonicity of survival ensures
+  that $\sigma$ survives round $m$. Any action $b$ strictly dominating $a$ in
+  $S^{(m)}$ would yield $u_i\dev{\sigma}{i}{a} < u_i\dev{\sigma}{i}{b}$,
+  contradicting that $a$ is a best response to $\sigma$.
+\end{proof}
+
+\begin{theorem}[Uniqueness and existence of Nash equilibrium under dominance solvability]
+  \label{thm:dominance-unique-nash}
+  \lean{Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable}
+  \leanok
+  \uses{def:nash-eq, def:dominance-solvable, lem:best-reply-survives}
+  Let $G$ be a dominance-solvable strategic game with finite action types $A_i$
+  (for arbitrarily many, possibly infinitely many, players $i \in N$) and linearly
+  ordered payoffs $U$. Then $G$ admits a unique pure Nash equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:nash-iff-br, lem:best-reply-survives}
+  By induction using Lemma~\ref{lem:best-reply-survives} and
+  Proposition~\ref{prop:nash-iff-br}, every pure Nash equilibrium survives every
+  round, so dominance solvability immediately forces uniqueness. Conversely, let
+  $\sigma^\star$ be the unique profile surviving all rounds. Since each $A_i$ is
+  finite and nonempty (as $\sigma^\star_i \in A_i$) and $U$ is linearly ordered,
+  every player $i$ has a best response $a_i$ to $\sigma^\star$. By
+  Lemma~\ref{lem:best-reply-survives}, $\dev{\sigma^\star}{i}{a_i}$ also survives
+  every round, hence equals $\sigma^\star$; thus $\sigma^\star$ is a pure Nash
+  equilibrium.
+\end{proof}
+
+\begin{proposition}[Improvement sinks and dominance counterexample]
+  \label{prop:matching-pennies-exit}
+  \lean{Lean4Games.StrategicGame.Improves, Lean4Games.StrategicGame.isNashEquilibrium_iff_no_improvement, Lean4Games.Examples.MatchingPenniesExit.solvable, Lean4Games.Examples.MatchingPenniesExit.unique_nash, Lean4Games.Examples.MatchingPenniesExit.improvement_cycle}
+  \leanok
+  \uses{thm:dominance-unique-nash}
+  With linearly ordered payoffs, a profile is a pure Nash equilibrium if and only
+  if it admits no strictly profitable unilateral deviation. Nevertheless,
+  dominance solvability does not preclude cycles of strictly improving unilateral
+  moves: in \emph{matching pennies with an exit}
+  \begin{center}
+  \begin{tabular}{l|cc}
+    \hline
+    Row $\backslash$ Column & Left & Right \\
+    \hline
+    Top    & $(1, 0)$ & $(0, 1)$ \\
+    Bottom & $(0, 1)$ & $(1, 0)$ \\
+    Exit   & $(2, 1)$ & $(2, 0)$ \\
+    \hline
+  \end{tabular}
+  \end{center}
+  iterated elimination leaves $(\mathrm{Exit}, \mathrm{Left})$ as the unique
+  pure Nash equilibrium, yet the four profiles in the $2 \times 2$ subgame form a
+  strictly improving cycle
+  $(\mathrm{Top}, \mathrm{Left}) \to (\mathrm{Top}, \mathrm{Right}) \to
+   (\mathrm{Bottom}, \mathrm{Right}) \to (\mathrm{Bottom}, \mathrm{Left}) \to
+   (\mathrm{Top}, \mathrm{Left})$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:dominance-unique-nash}
+  The sink characterization follows directly from the definition of linear order.
+  In the six-outcome game, $\mathrm{Exit}$ strictly dominates $\mathrm{Top}$ and
+  $\mathrm{Bottom}$ in round~$1$, after which $\mathrm{Left}$ strictly dominates
+  $\mathrm{Right}$ in round~$2$; Theorem~\ref{thm:dominance-unique-nash} yields
+  uniqueness of the pure equilibrium. Each step around the $2 \times 2$ cycle
+  raises the moving player's payoff from $0$ to $1$.
+\end{proof}

@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  docs:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,17 +43,83 @@ jobs:
           key: ${{ runner.os }}-docgen4-${{ hashFiles('lean-toolchain', 'docbuild/lake-manifest.json') }}
       - name: Fetch Mathlib cache and build Lean4Games
         run: node check.mjs --cache
-      - name: Build doc-gen4 API documentation
+      - name: Build compact doc-gen4 API documentation
         run: node docbuild/build.mjs
-      - name: Build static site with API docs and verify all doc links
-        run: node --test website/test.mjs
+      - name: Upload doc-gen4 output
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc-gen4-output
+          path: docbuild/.lake/build/doc
+          retention-days: 1
+
+  blueprint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install TeX Live, Graphviz, and leanblueprint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            graphviz libgraphviz-dev pkg-config python3-venv \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-bibtex-extra latexmk
+          python3 -m venv /tmp/bp-venv
+          /tmp/bp-venv/bin/pip install --upgrade pip leanblueprint
+      - name: Build blueprint.pdf and web blueprint
+        run: |
+          node blueprint/build.mjs
+          /tmp/bp-venv/bin/leanblueprint web
+          test -f blueprint/blueprint.pdf
+          test -f blueprint/web/index.html
+      - name: Upload blueprint output
+        uses: actions/upload-artifact@v4
+        with:
+          name: blueprint-output
+          path: |
+            blueprint/blueprint.pdf
+            blueprint/web
+          retention-days: 1
+
+  assemble:
+    needs: [docs, blueprint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Download doc-gen4 output
+        uses: actions/download-artifact@v4
+        with:
+          name: doc-gen4-output
+          path: docbuild/.lake/build/doc
+      - name: Download blueprint output
+        uses: actions/download-artifact@v4
+        with:
+          name: blueprint-output
+          path: blueprint
+      - name: Assemble site and verify all docs and blueprint links
+        run: |
+          node --test website/test.mjs
+          test -f website/dist/docs/index.html
+          test -f website/dist/blueprint/index.html
+          test -f website/dist/blueprint.pdf
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist
 
   deploy:
-    needs: build
+    needs: assemble
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

@@ -1,0 +1,31 @@
+% Printable PDF monograph entry point -> compiles to blueprint.pdf.
+\documentclass[11pt, a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{expl3}
+\usepackage{xcolor}
+\usepackage{amssymb, amsthm, mathtools}
+\usepackage[colorlinks=true, linkcolor=accentblue, urlcolor=accentblue, citecolor=accentblue]{hyperref}
+
+\definecolor{accentblue}{HTML}{2743B8}
+\definecolor{accentmuted}{HTML}{5A667E}
+
+\input{macros/common}
+\input{macros/print}
+
+\title{\textbf{Lean4Games Blueprint}\\[0.4em]
+  \large Formal Foundations of Dynamic Games, Control, Optimization, and Information}
+\author{Lean4Games Contributors}
+\date{Lean 4.36.0 + Mathlib}
+
+\begin{document}
+\pagenumbering{roman}
+\maketitle
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\input{content}
+\end{document}

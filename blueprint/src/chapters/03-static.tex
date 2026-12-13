@@ -1,0 +1,28 @@
+\chapter{Static Non-Zero-Sum Games}
+\label{chap:static}
+
+Phase~2 of Lean4Games is fully formalized in Lean with zero \texttt{sorry}; this
+chapter will be expanded from the current summary stub to full LaTeX proofs in
+a follow-up pass. Full machine-checked statements are available now in the
+\href{https://hassanmunif.github.io/Lean4Games/docs/}{API documentation}:
+\begin{itemize}
+  \item \textbf{Potential and congestion games (2A):} Exact, ordinal, and
+        generalized ordinal potentials~\cite{MondererShapley1996}, finite-path
+        convergence to pure Nash equilibria, and Rosenthal's exact potential for
+        unweighted congestion games~\cite{Rosenthal1973}
+        (\leanmod{Lean4Games.Dynamics.Potential},
+        \leanmod{Lean4Games.Dynamics.Congestion},
+        \leanmod{Lean4Games.Examples.TwoRoute}).
+  \item \textbf{Stackelberg games (2B):} Optimistic and pessimistic leader
+        security values, commitment advantage over pure Nash equilibria,
+        unique-best-response collapse, and zero-sum leader/upper-value identity
+        (\leanmod{Lean4Games.Core.Stackelberg},
+        \leanmod{Lean4Games.ZeroSum.Stackelberg},
+        \leanmod{Lean4Games.Examples.Stackelberg}).
+  \item \textbf{Continuous games and variational inequalities (2C):} Hilbert-space
+        metric projection nonexpansiveness, projected fixed-point equivalence,
+        Banach existence/uniqueness for strongly monotone Lipschitz VIs, and
+        coupled quadratic equilibria (\leanmod{Lean4Games.Core.ConstrainedGame},
+        \leanmod{Lean4Games.Core.VariationalInequality},
+        \leanmod{Lean4Games.Examples.CoupledQuadratic}).
+\end{itemize}

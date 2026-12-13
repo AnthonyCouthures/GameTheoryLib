@@ -1,0 +1,226 @@
+\chapter{Zero-Sum Games and Minimax Theory}
+\label{chap:zerosum}
+
+This chapter develops Phase~1 of Lean4Games: pure security values and saddle-point
+interchangeability (\texttt{Lean4Games.ZeroSum.SaddlePoint}), mixed extensions and
+support optimality (\texttt{Lean4Games.ZeroSum.MixedStrategy}), and Sion's and
+von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
+
+\section{Pure saddle points and security values}
+
+\begin{theorem}[Interchangeability and value uniqueness]
+  \label{thm:saddle-interchange}
+  \lean{Lean4Games.ZeroSumGame.IsSaddlePoint.interchange, Lean4Games.ZeroSumGame.IsSaddlePoint.cost_eq}
+  \leanok
+  \uses{def:saddle-point}
+  Let $G = (U, W, c)$ be a zero-sum game with arbitrary action types $U, W$.
+  If $(u, w)$ and $(u', w')$ are saddle points of $G$, then:
+  \begin{enumerate}
+    \item under a preorder on $C$, both $(u, w')$ and $(u', w)$ are also saddle
+          points~\cite[Corollary~2.1]{BasarOlsder1999};
+    \item under a partial order on $C$, $c(u, w) = c(u', w')$~\cite[\S9.3.2]{LaValle2006}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:saddle-point}
+  By definition of saddle point, for all $a \in U$ and $b \in W$,
+  $c(u, b) \le c(u, w) \le c(u', w) \le c(u', w') \le c(a, w')$,
+  establishing that $(u, w')$ is a saddle point (and symmetrically for $(u', w)$).
+  Comparing $c(u, w) \le c(u', w) \le c(u', w')$ and the reverse chain gives
+  $c(u, w) = c(u', w')$ by antisymmetry.
+\end{proof}
+
+\begin{definition}[Finite lower and upper security values]
+  \label{def:security-values}
+  \lean{Lean4Games.ZeroSumGame.lowerValue, Lean4Games.ZeroSumGame.upperValue}
+  \leanok
+  \uses{def:saddle-point}
+  For a zero-sum game $G = (U, W, c)$ with finite nonempty action types $U, W$
+  and lattice-ordered costs $C$, the \emph{lower value} and \emph{upper value} are
+  \[
+    \ValLow(G) = \sup_{w \in W} \inf_{u \in U} c(u, w),
+    \qquad
+    \ValHigh(G) = \inf_{u \in U} \sup_{w \in W} c(u, w).
+  \]
+\end{definition}
+
+\begin{lemma}[Weak minimax inequality]
+  \label{lem:lower-le-upper}
+  \lean{Lean4Games.ZeroSumGame.lowerValue_le_upperValue}
+  \leanok
+  \uses{def:security-values}
+  For any finite nonempty zero-sum game with lattice-ordered costs,
+  $\ValLow(G) \le \ValHigh(G)$~\cite[Theorem~2.1(iii)]{BasarOlsder1999}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:security-values}
+  For every pair $(u, w) \in U \times W$,
+  $\inf_{a \in U} c(a, w) \le c(u, w) \le \sup_{b \in W} c(u, b)$.
+  Taking the infimum over $u$ on the right and the supremum over $w$ on the left
+  yields $\ValLow(G) \le \ValHigh(G)$.
+\end{proof}
+
+\begin{theorem}[Pure saddle characterization by the value gap]
+  \label{thm:pure-saddle-iff}
+  \lean{Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff}
+  \leanok
+  \uses{def:saddle-point, def:security-values, lem:lower-le-upper}
+  Let $G = (U, W, c)$ have finite nonempty action types and linearly ordered costs.
+  Then $\ValLow(G) = \ValHigh(G)$ if and only if $G$ admits a pure saddle
+  point~\cite[\S2.2, Theorem~2.2]{BasarOlsder1999}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:lower-le-upper}
+  If $(u, w)$ is a saddle point, then $c(u, w) \le \ValLow(G)$ and
+  $\ValHigh(G) \le c(u, w)$, so Lemma~\ref{lem:lower-le-upper} forces
+  $\ValLow(G) = c(u, w) = \ValHigh(G)$. Conversely, because $U, W$ are finite and
+  $C$ is linearly ordered, there exist $u^\star \in U$ with
+  $c(u^\star, w) \le \ValHigh(G)$ for all $w$ and $w^\star \in W$ with
+  $\ValLow(G) \le c(u, w^\star)$ for all $u$. When $\ValLow(G) = \ValHigh(G)$,
+  chaining these bounds gives $c(u^\star, w) \le c(u, w^\star)$ for all $u, w$.
+\end{proof}
+
+\begin{proposition}[Pure value gap in matching pennies]
+  \label{prop:matching-pennies-no-pure}
+  \lean{Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero, Lean4Games.Examples.MatchingPennies.upperValue_eq_one, Lean4Games.Examples.MatchingPennies.no_pure_saddle}
+  \leanok
+  \uses{thm:pure-saddle-iff}
+  In cost-form matching pennies on $\mathrm{Bool} \times \mathrm{Bool}$ with
+  $c(u, w) = 1$ if $u = w$ and $0$ otherwise, we have $\ValLow = 0 < 1 = \ValHigh$,
+  and therefore no pure saddle point exists.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pure-saddle-iff}
+  Every column contains a $0$ (by choosing $u = \neg w$) and every row contains a
+  $1$ (by choosing $w = u$), giving $\ValLow = 0$ and $\ValHigh = 1$. Applying
+  Theorem~\ref{thm:pure-saddle-iff} rules out any pure saddle point.
+\end{proof}
+
+\section{Mixed strategies and support optimality}
+
+\begin{definition}[Mixed extension of a zero-sum game]
+  \label{def:mixed-extension}
+  \lean{Lean4Games.MixedStrategy, Lean4Games.ZeroSumGame.expectedCost, Lean4Games.ZeroSumGame.mixedExtension}
+  \leanok
+  \uses{def:saddle-point}
+  For any action type $A$, a \emph{mixed strategy} $p \in \DeltaSimp(A)$ is a
+  finitely supported real probability distribution on $A$ (formalized via
+  Mathlib's \texttt{Convexity.StdSimplex}). Given $G = (U, W, c)$ with real costs,
+  its \emph{mixed extension} assigns to $(p, q) \in \DeltaSimp(U) \times \DeltaSimp(W)$
+  the expected cost under independent draws~\cite[\S9.3.3]{LaValle2006}:
+  \[
+    M(p, q) = \sum_{u \in \supp(p)} \sum_{w \in \supp(q)} p(u)\, q(w)\, c(u, w).
+  \]
+\end{definition}
+
+\begin{theorem}[Support characterization of mixed best responses]
+  \label{thm:mixed-br-support}
+  \lean{Lean4Games.ZeroSumGame.minimizes_expectedCost_iff, Lean4Games.ZeroSumGame.maximizes_expectedCost_iff}
+  \leanok
+  \uses{def:mixed-extension}
+  Let $G = (U, W, c)$ be a real zero-sum game with arbitrary (possibly infinite)
+  action types, and fix $p \in \DeltaSimp(U)$, $q \in \DeltaSimp(W)$.
+  \begin{enumerate}
+    \item $p$ minimizes $p' \mapsto M(p', q)$ over $\DeltaSimp(U)$ if and only if
+          every pure action $u \in \supp(p)$ satisfies
+          $M(\delta_u, q) \le M(\delta_{u'}, q)$ for all $u' \in U$.
+    \item $q$ maximizes $q' \mapsto M(p, q')$ over $\DeltaSimp(W)$ if and only if
+          every pure action $w \in \supp(q)$ satisfies
+          $M(p, \delta_{w'}) \le M(p, \delta_w)$ for all $w' \in W$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension}
+  Holding $q$ fixed, $M(p, q)$ is a finite convex combination of the pure row costs
+  $M(\delta_u, q)$ weighted by $p(u) > 0$ on $\supp(p)$. A convex combination attains
+  the minimum over all point masses if and only if every positively weighted term
+  attains that minimum. The column statement is symmetric by Fubini commutativity
+  of finite convex combinations.
+\end{proof}
+
+\section{Sion's and von Neumann's minimax theorems}
+
+\begin{theorem}[Continuous convex--concave saddle theorem]
+  \label{thm:sion-saddle}
+  \lean{Lean4Games.ZeroSumGame.exists_isSaddlePointOn}
+  \leanok
+  \uses{def:saddle-point}
+  Let $U, W$ be real topological vector spaces, let $X \subseteq U$ and
+  $Y \subseteq W$ be nonempty compact convex sets, and let $G = (U, W, c)$ have
+  real cost such that $u \mapsto c(u, w)$ is continuous and convex on $X$ for
+  every $w \in Y$, and $w \mapsto c(u, w)$ is continuous and concave on $Y$ for
+  every $u \in X$. Then there exists a saddle point $(u^\star, w^\star) \in X \times Y$
+  on $X \times Y$~\cite[Theorem~3.4]{Sion1958}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:saddle-point}
+  Convexity and concavity imply quasiconvexity and quasiconcavity, while
+  continuity implies lower and upper semicontinuity respectively. The existence
+  of a saddle point on $X \times Y$ follows directly from Mathlib's formalization
+  of Sion's minimax theorem.
+\end{proof}
+
+\begin{theorem}[Von Neumann's finite minimax theorem]
+  \label{thm:von-neumann}
+  \lean{Lean4Games.ZeroSumGame.exists_mixed_saddlePoint, Lean4Games.ZeroSumGame.mixed_minimax}
+  \leanok
+  \uses{def:mixed-extension, thm:sion-saddle}
+  Let $G = (U, W, c)$ be a real zero-sum game with finite nonempty action types.
+  Then its mixed extension admits a saddle point $(p^\star, q^\star) \in
+  \DeltaSimp(U) \times \DeltaSimp(W)$, and the mixed security values coincide:
+  \[
+    \sup_{q \in \DeltaSimp(W)} \inf_{p \in \DeltaSimp(U)} M(p, q)
+    \;=\;
+    \inf_{p \in \DeltaSimp(U)} \sup_{q \in \DeltaSimp(W)} M(p, q)
+  \]
+  \cite[Theorem~2.4]{BasarOlsder1999}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension, thm:sion-saddle}
+  Embedding $\DeltaSimp(U) \hookrightarrow \R^U$ and $\DeltaSimp(W) \hookrightarrow \R^W$
+  produces nonempty compact convex sets on which $M$ is bilinear (hence jointly
+  continuous, convex in $p$, and concave in $q$). Theorem~\ref{thm:sion-saddle}
+  supplies a mixed saddle $(p^\star, q^\star)$. Joint continuity and compactness
+  guarantee that every row is bounded above and every column is bounded below,
+  so both real security values equal $M(p^\star, q^\star)$.
+\end{proof}
+
+\begin{proposition}[Worked minimax examples]
+  \label{prop:minimax-examples}
+  \lean{Lean4Games.Examples.MatchingPennies.uniform_saddle, Lean4Games.Examples.MatchingPennies.mixed_minimax_eq_half, Lean4Games.Examples.QuadraticMinimax.exists_saddle_iff, Lean4Games.Examples.QuadraticMinimax.zero_saddle_iff}
+  \leanok
+  \uses{thm:sion-saddle, thm:von-neumann}
+  \begin{enumerate}
+    \item In mixed matching pennies, pairing uniform distributions on $\mathrm{Bool}$
+          forms a mixed saddle and closes the pure value gap to $1/2$.
+    \item On $[-1, 1]^2$, the quadratic game
+          $c_\gamma(u, w) = (u + w)^2 - \gamma^2 w^2$ admits a saddle point if and
+          only if $\gamma^2 \ge 1$; for $\gamma \ge 0$, the origin $(0, 0)$ is a
+          saddle point if and only if $\gamma \ge 1$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:sion-saddle, thm:von-neumann}
+  For matching pennies, either uniform strategy fixes the match probability at
+  $1/2$ against every opposing mixture. For the quadratic game, $\gamma^2 \ge 1$
+  makes $w \mapsto c_\gamma(u, w)$ concave so Theorem~\ref{thm:sion-saddle} applies
+  (including the affine boundary $\gamma = 1$), whereas for $\gamma^2 < 1$
+  cancelling the disturbance via $u = -w$ and testing $w = \pm 1$ rules out every
+  saddle.
+\end{proof}

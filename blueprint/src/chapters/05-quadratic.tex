@@ -1,0 +1,32 @@
+\chapter{Quadratic and Decentralized Games}
+\label{chap:quadratic}
+
+Phase~4 is the next active research target in \texttt{PHASES.md}. Planned
+theorems appear below without \texttt{\textbackslash leanok} tags (and live here
+rather than as \texttt{sorry} stubs in Lean) so the blueprint dependency graph
+tracks upcoming milestones alongside proved foundations.
+
+\section{Planned milestones (4A--4D)}
+
+\begin{theorem}[Finite-horizon linear-quadratic Riccati saddle]
+  \label{thm:lq-riccati-saddle}
+  \uses{def:saddle-point}
+  \notready
+  Consider a finite-horizon discrete-time linear system
+  $x_{t+1} = A_t x_t + B_t u_t + D_t w_t$ with quadratic stage and terminal
+  cost $J(u, w) = x_T^\top Q_T x_T + \sum_{t=0}^{T-1} (x_t^\top Q_t x_t +
+  u_t^\top R_t u_t - \gamma^2 w_t^\top w_t)$. Whenever the discrete-time
+  generalized Riccati recursion remains well-posed with positive-definite
+  minimization and maximization curvature matrices at every stage, the induced
+  linear state-feedback laws form a feedback saddle point~\cite[Ch.~6]{BasarOlsder1999}.
+\end{theorem}
+
+\begin{theorem}[Finite-horizon $H^\infty$ disturbance attenuation bound]
+  \label{thm:hinf-gain-bound}
+  \uses{thm:lq-riccati-saddle}
+  \notready
+  Under the Riccati existence conditions of Theorem~\ref{thm:lq-riccati-saddle}
+  at attenuation level $\gamma > 0$, the Riccati state-feedback controller
+  guarantees an $\ell^2$-gain bound of at most $\gamma$ from disturbance to
+  regulated output~\cite{BasarBernhard1995}.
+\end{theorem}

@@ -1,7 +1,16 @@
-import { built, docGenOut, hasBuiltDocs } from './build.mjs'
+import {
+  blueprintPdfOut,
+  blueprintWebOut,
+  built,
+  docGenOut,
+  hasBuiltBlueprintPdf,
+  hasBuiltBlueprintWeb,
+  hasBuiltDocs,
+} from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { modulePage, page, source } from './lib/html.mjs'
@@ -21,6 +30,16 @@ function validDocHref(url) {
   return true
 }
 
+function walkTex(dir) {
+  const out = []
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walkTex(full))
+    else if (entry.name.endsWith('.tex')) out.push(full)
+  }
+  return out
+}
+
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map([...built].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
   const docCache = new Map()
@@ -31,11 +50,24 @@ test('each local page, script, image and fragment resolves', () => {
 
   for (const [file, html] of pages) {
     assert.match(html, /<h1(?: |>)/, file)
+    const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
-      if (file === 'docs/index.html') {
+      if (isSubpage) {
         if (url.startsWith('../')) {
           const up = url.slice(3).split('#')[0]
+          if (up === 'blueprint.pdf') {
+            if (hasBuiltBlueprintPdf) assert.ok(existsSync(dist + 'blueprint.pdf'), file + ' → ' + url)
+            continue
+          }
+          if (up.startsWith('docs/')) {
+            assert.ok(validDocHref(url.slice(3)), file + ' → ' + url)
+            continue
+          }
+          if (up.startsWith('blueprint/')) {
+            assert.ok(built.has(up) || (hasBuiltBlueprintWeb && existsSync(blueprintWebOut + up.slice(10))), file + ' → ' + url)
+            continue
+          }
           assert.ok(built.has(up), file + ' → ' + url)
           continue
         }
@@ -43,6 +75,10 @@ test('each local page, script, image and fragment resolves', () => {
       }
       const [path, fragment] = url.split('#')
       const target = path || file
+      if (path === 'blueprint.pdf') {
+        if (hasBuiltBlueprintPdf) assert.ok(existsSync(dist + 'blueprint.pdf'), file + ' → ' + url)
+        continue
+      }
       if (path.startsWith('docs/')) {
         assert.ok(validDocHref(url), file + ' → ' + url)
         if (hasBuiltDocs) {
@@ -52,6 +88,14 @@ test('each local page, script, image and fragment resolves', () => {
             const decoded = decodeURIComponent(fragment)
             assert.ok(readDoc(rel).includes(`id="${decoded}"`), `Missing doc-gen4 anchor #${decoded} in ${rel}`)
           }
+        }
+        continue
+      }
+      if (path.startsWith('blueprint/')) {
+        if (hasBuiltBlueprintWeb) {
+          assert.ok(existsSync(blueprintWebOut + path.slice(10)), `Missing web blueprint page ${path}`)
+        } else {
+          assert.ok(built.has(path), file + ' → ' + url)
         }
         continue
       }
@@ -65,6 +109,62 @@ test('each local page, script, image and fragment resolves', () => {
         assert.ok(dest.includes(`id="${decoded}"`) || inGraph, file + ' → ' + url)
       }
     }
+  }
+})
+
+test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and built artifacts are valid', () => {
+  const srcDir = join(root, 'blueprint', 'src')
+  const texFiles = walkTex(srcDir)
+  assert.ok(texFiles.length > 0, 'Expected LaTeX files under blueprint/src/')
+
+  const labels = new Set()
+  const parsed = []
+  for (const file of texFiles) {
+    // Strip LaTeX comments (unescaped `%` to end of line) before scanning macros.
+    const text = readFileSync(file, 'utf8')
+      .split(/\r?\n/)
+      .map(line => line.replace(/(?<!\\)%.*$/, ''))
+      .join('\n')
+    parsed.push({ file, text })
+    for (const [, lbl] of text.matchAll(/\\label\{([^}]+)\}/g)) {
+      labels.add(lbl.trim())
+    }
+  }
+
+  let leanDeclCount = 0
+  let usesCount = 0
+  for (const { file, text } of parsed) {
+    // Macro files define `\lean` / `\uses` themselves using `#1`.
+    if (file.replaceAll('\\', '/').includes('/macros/')) continue
+
+    for (const [, raw] of text.matchAll(/\\lean\{([^}]+)\}/g)) {
+      for (const decl of raw.split(',').map(s => s.trim()).filter(Boolean)) {
+        leanDeclCount++
+        assert.ok(data.byId.has(decl), `Blueprint \\lean{${decl}} not found in Lean4Games catalog (${file})`)
+      }
+    }
+    for (const [, raw] of text.matchAll(/\\(?:uses|proves)\{([^}]+)\}/g)) {
+      for (const lbl of raw.split(',').map(s => s.trim()).filter(Boolean)) {
+        usesCount++
+        assert.ok(labels.has(lbl), `Blueprint \\uses/\\proves label "${lbl}" has no matching \\label (${file})`)
+      }
+    }
+    for (const [, inc] of text.matchAll(/\\input\{([^}]+)\}/g)) {
+      const target = join(srcDir, inc.endsWith('.tex') ? inc : inc + '.tex')
+      assert.ok(existsSync(target), `Blueprint \\input{${inc}} target missing (${file})`)
+    }
+  }
+
+  assert.ok(leanDeclCount >= 10, `Expected curated \\lean declarations in blueprint, found ${leanDeclCount}`)
+  assert.ok(usesCount >= 5, `Expected \\uses edges in blueprint, found ${usesCount}`)
+
+  if (hasBuiltBlueprintPdf) {
+    const head = readFileSync(dist + 'blueprint.pdf').subarray(0, 5).toString('ascii')
+    assert.equal(head, '%PDF-', 'website/dist/blueprint.pdf should be a valid PDF')
+    assert.ok(existsSync(blueprintPdfOut))
+  }
+  if (hasBuiltBlueprintWeb) {
+    assert.ok(existsSync(dist + 'blueprint/index.html'), 'Expected copied web blueprint index')
   }
 })
 

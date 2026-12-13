@@ -1,0 +1,19 @@
+/* Blueprint visual accents aligned with Lean4Games. */
+
+div.theorem_thmcontent,
+div.proposition_thmcontent {
+  border-left: .15rem solid #304ed8;
+}
+
+div.lemma_thmcontent,
+div.corollary_thmcontent {
+  border-left: .1rem solid #5c76e8;
+}
+
+div.definition_thmcontent {
+  border-left: .12rem solid #007161;
+}
+
+div.proof_content {
+  border-left: .08rem solid #8c98b3;
+}

@@ -1,0 +1,22 @@
+% Shared mathematical macros and theorem environments used by both web.tex and print.tex.
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Standard mathematical notation (compatible with both pdfLaTeX and plasTeX/MathJax).
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\DeltaSimp}{\Delta}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dev}[3]{(#1_{-#2},\, #3)}
+\newcommand{\ValLow}{\underline{V}}
+\newcommand{\ValHigh}{\overline{V}}

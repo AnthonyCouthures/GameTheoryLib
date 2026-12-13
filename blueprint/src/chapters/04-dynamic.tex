@@ -1,0 +1,31 @@
+\chapter{Dynamic Games and Information Structures}
+\label{chap:dynamic}
+
+Phase~3 of Lean4Games is fully formalized in Lean with zero \texttt{sorry}; full
+LaTeX exposition will be added incrementally. Machine-checked statements live in
+the \href{https://hassanmunif.github.io/Lean4Games/docs/}{API documentation}:
+\begin{itemize}
+  \item \textbf{Dynamics and causal observations (3A):} Finite-horizon
+        trajectories, costs-to-go, observation refinement decoders, and
+        monotonicity of worst-case guarantees under finer information
+        (\leanmod{Lean4Games.Information.Observation},
+        \leanmod{Lean4Games.Dynamic.Defs},
+        \leanmod{Lean4Games.Dynamic.Guarantees},
+        \leanmod{Lean4Games.Examples.SignCancellation}).
+  \item \textbf{Minimax dynamic programming (3B):} Stage-wise continuation
+        games, backward verification inequalities~\cite[\S1.6]{Bertsekas2017},
+        feedback saddle-point verification~\cite[\S6.2.1]{BasarOlsder1999}, and
+        exact finite-horizon minimax value characterization
+        (\leanmod{Lean4Games.Dynamic.Minimax},
+        \leanmod{Lean4Games.Examples.Minimax}).
+  \item \textbf{Feedback Nash equilibria (3C):} Multi-player finite-horizon
+        feedback Nash verification from stage-wise continuation Nash equilibria
+        (\leanmod{Lean4Games.Dynamic.FeedbackNash},
+        \leanmod{Lean4Games.Examples.BackupPower}).
+  \item \textbf{Reachability, safety, and invariance covers (3D):} Controlled
+        safety and reachability recursions, finite-state stabilization, and
+        necessary and sufficient noiseless invariance-cover conditions
+        (\leanmod{Lean4Games.Dynamic.Reachability},
+        \leanmod{Lean4Games.Information.InvariantCover},
+        \leanmod{Lean4Games.Examples.SignInvariance}).
+\end{itemize}

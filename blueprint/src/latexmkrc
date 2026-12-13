@@ -1,0 +1,4 @@
+# Configure latexmk for building blueprint/print/print.pdf via `leanblueprint pdf`.
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode -synctex=1 %O %S';
+@default_files = ('print.tex');

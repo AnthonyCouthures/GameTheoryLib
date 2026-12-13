@@ -1,4 +1,4 @@
-import { count, docsIndex, esc, graph, icon, layout, link, modulePage, page } from './html.mjs'
+import { blueprintIndex, blueprintPdf, count, docsIndex, esc, graph, icon, layout, link, modulePage, page } from './html.mjs'
 import { pillarMeta } from './notes.mjs'
 
 const pillarArt = {
@@ -86,7 +86,8 @@ export function home(data) {
       <p>${intro}</p>
       <div class="actions">
         <a class="button primary" href="${docsIndex}">${icon('book')} API documentation ${icon('arrow')}</a>
-        <a class="button" href="dependencies.html">${icon('graph')} Dependency graph</a>
+        <a class="button" href="${blueprintIndex}">${icon('layers')} Blueprint</a>
+        <a class="button" href="dependencies.html">${icon('graph')} Dependencies</a>
       </div>
     </div>
     ${figure(data)}
@@ -102,6 +103,6 @@ export function home(data) {
       <div class="formula"><div>(⨆ q, ⨅ p, G.expectedCost p q) = ⨅ p, ⨆ q, G.expectedCost p q</div>
       <a href="${graph(main)}">${icon('graph')} Trace the proof</a></div>
     </section>
-    <div class="quick">${link('start.html', 'Get started with Lean4Games')}${link('examples.html', 'Browse all worked examples')}${link('progress.html', 'Check library progress')}</div>
+    <div class="quick">${link('start.html', 'Get started with Lean4Games')}${link(blueprintPdf, 'Read blueprint PDF')}${link('examples.html', 'Browse all worked examples')}${link('progress.html', 'Check library progress')}</div>
   </div>`, ['surface'])
 }
