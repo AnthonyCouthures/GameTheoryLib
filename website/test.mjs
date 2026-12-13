@@ -114,11 +114,14 @@ test('dependency graph preserves proof paths and provides pillar and module view
   }
   // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
-    'module-Lean4Games.Examples.CoupledQuadratic',
+    'module-Lean4Games.Examples.BackupPower', 'module-Lean4Games.Examples.CoupledQuadratic',
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.Minimax',
     'module-Lean4Games.Examples.MixedMatchingPennies',
     'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.SignCancellation',
     'module-Lean4Games.Examples.Stackelberg', 'module-Lean4Games.Examples.TwoRoute',
+  ])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.BackupPower'), [
+    'module-Lean4Games.Core.TwoPlayer', 'module-Lean4Games.Dynamic.FeedbackNash',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.CoupledQuadratic'), [
     'module-Lean4Games.Core.VariationalInequality',
@@ -200,6 +203,13 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.ok(timing.has('Lean4Games.DynamicGame.minimaxValue_one'))
   assert.ok(timing.has('Lean4Games.Examples.MatchingPennies.upperValue_eq_one'))
   assert.ok(timing.has('Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero'))
+  const feedback = trace('Lean4Games.Examples.BackupPower.feedback_nash', id => edges.get(id))
+  assert.ok(feedback.has('Lean4Games.DynamicGame.isFeedbackNash_of_stageNash'))
+  assert.ok(feedback.has('Lean4Games.DynamicGame.costToGo_eq_of_feedback'))
+  assert.ok(feedback.has('Lean4Games.DynamicGame.le_costToGo_of_stageNash'))
+  assert.ok(feedback.has('Lean4Games.DynamicGame.profileRule_update'))
+  assert.ok(edges.get('Lean4Games.Examples.BackupPower.plan_not_nash_at_outage')
+    .includes('Lean4Games.Examples.BackupPower.repair_improves'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {

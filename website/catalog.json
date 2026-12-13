@@ -1,5 +1,5 @@
 {
-  "digest": "aacb6414b9ec62843e4375891b0f4dca3c70aae39e973a564e708b23259d36f7",
+  "digest": "0af791e96db2abec48903620aba1e64431f508969a441a882209a2b0706f17c8",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -10,6 +10,7 @@
         "Lean4Games.Core.TwoPlayer",
         "Lean4Games.Core.VariationalInequality",
         "Lean4Games.Dynamic.Defs",
+        "Lean4Games.Dynamic.FeedbackNash",
         "Lean4Games.Dynamic.Guarantees",
         "Lean4Games.Dynamic.Minimax",
         "Lean4Games.Dynamics.Congestion",
@@ -2595,9 +2596,310 @@
             "Lean4Games.DynamicGame.totalCost_eq_sum",
             "Lean4Games.DynamicGame.trajectory"
           ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A feedback rule realizes the proposed cost from every history if its\none-step costs agree with the recursion and the terminal cost is correct.\nThis identity needs no order or optimality assumption.",
+          "end": 172,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.costToGo_eq_of_feedback",
+          "kind": "Theorem",
+          "line": 163,
+          "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C) [inst : Add C]\n  {p : Fin T → X → A} {V : Fin (T + 1) → X → C},\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x) →\n      ∀ (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X A ↑s),\n        G.costToGo (fun t k => p t k.state) s h = V s h.state",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_castSucc",
+            "Lean4Games.DynamicGame.costToGo_last",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.transition"
+          ]
         }
       ],
       "name": "Lean4Games.Dynamic.Defs"
+    },
+    {
+      "doc": "# Feedback Nash equilibria\n\nPlayers observe a public state and act simultaneously. A single transition\nupdates the state, while each player pays their own component of the cost.\nThe stage game and the game of policies use the dual order so that maximizing\na payoff means minimizing that cost.\n\nThe proposed policies use only time and state. A deviator may use the entire\nhistory, including all earlier joint actions. Verification starts at any\nhistory, even one the proposed policies never reach.",
+      "imports": [
+        "Lean4Games.Core.StrategicGame",
+        "Lean4Games.Information.Observation",
+        "Mathlib.Algebra.Notation.Pi.Defs",
+        "Mathlib.Algebra.Order.Monoid.Unbundled.Defs",
+        "Mathlib.Order.OrderDual",
+        "Mathlib.Algebra.Order.Monoid.Unbundled.Basic"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "Evaluate each player's policy on the same signal, before any player\nobserves the others' current actions.",
+          "end": 36,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.profileRule",
+          "kind": "Definition",
+          "line": 34,
+          "type": "{T : ℕ} →\n  {N : Type u_1} →\n    {X : Type u_2} →\n      {A : N → Type u_4} →\n        {Y : Fin T → Type u_5} →\n          Lean4Games.DynamicGame.Observation X ((i : N) → A i) Y →\n            ((i : N) → Lean4Games.DynamicGame.Policy Y (A i)) → Lean4Games.DynamicGame.JointRule T X ((i : N) → A i)",
+          "uses": [
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.Observation",
+            "Lean4Games.DynamicGame.Policy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Changing one policy changes just that player's action at each history.",
+          "end": 44,
+          "external": [
+            [
+              "Function.apply_update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.profileRule_update",
+          "kind": "Theorem",
+          "line": 39,
+          "type": "∀ {T : ℕ} {N : Type u_1} {X : Type u_2} {A : N → Type u_4} {Y : Fin T → Type u_5} [inst : DecidableEq N]\n  (I : Lean4Games.DynamicGame.Observation X ((i : N) → A i) Y) (p : (i : N) → Lean4Games.DynamicGame.Policy Y (A i))\n  (i : N) (d : Lean4Games.DynamicGame.Policy Y (A i)),\n  Lean4Games.DynamicGame.profileRule I (Function.update p i d) = fun t h =>\n    Function.update (Lean4Games.DynamicGame.profileRule I p t h) i (d t (I t h))",
+          "uses": [
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.Observation",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.profileRule"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The normal form starting at a given history. Each player chooses a\npolicy for observation `I` and pays only costs still to come. In particular,\n`openLoop` gives time-only plans and `fullHistory` permits all causal rules.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§§6.2.1–6.2.2.",
+          "end": 57,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.toDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.subgame",
+          "kind": "Definition",
+          "line": 54,
+          "type": "{T : ℕ} →\n  {N : Type u_1} →\n    {X : Type u_2} →\n      {C : Type u_3} →\n        {A : N → Type u_4} →\n          {Y : Fin T → Type u_5} →\n            Lean4Games.DynamicGame T X ((i : N) → A i) (N → C) →\n              [Add C] →\n                Lean4Games.DynamicGame.Observation X ((i : N) → A i) Y →\n                  (s : Fin (T + 1)) →\n                    Lean4Games.DynamicGame.History X ((i : N) → A i) ↑s → Lean4Games.StrategicGame N Cᵒᵈ",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.Observation",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.profileRule",
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound"
+          ],
+          "doc": "Each player pays the current stage cost plus their proposed continuation\ncost at the state reached by the joint action.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, equation (6.16).",
+          "end": 66,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.toDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.stageGame",
+          "kind": "Definition",
+          "line": 64,
+          "type": "{T : ℕ} →\n  {N : Type u_1} →\n    {X : Type u_2} →\n      {C : Type u_3} →\n        {A : N → Type u_4} →\n          Lean4Games.DynamicGame T X ((i : N) → A i) (N → C) →\n            [Add C] → Fin T → X → (X → N → C) → Lean4Games.StrategicGame N Cᵒᵈ",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.StrategicGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A state-feedback profile is Nash after every history, allowing each\nplayer to deviate to any history-dependent policy for the remaining horizon.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Definition 6.2.",
+          "end": 77,
+          "external": [
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.IsFeedbackNash",
+          "kind": "Definition",
+          "line": 75,
+          "type": "{T : ℕ} →\n  {N : Type u_1} →\n    {X : Type u_2} →\n      {C : Type u_3} →\n        {A : N → Type u_4} →\n          Lean4Games.DynamicGame T X ((i : N) → A i) (N → C) →\n            [Add C] → [DecidableEq N] → [Preorder C] → (Fin T → X → (i : N) → A i) → Prop",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.subgame",
+            "Lean4Games.StrategicGame.IsNashEquilibrium"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A player who changes actions throughout the remaining horizon pays at\nleast the proposed cost. At each step the induction follows the new history\ncreated by the deviation, so the other players react to the new state.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Theorem 6.6.",
+          "end": 104,
+          "external": [
+            [
+              "add_le_add_right",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Basic"
+            ],
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "le_refl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.le_costToGo_of_stageNash",
+          "kind": "Theorem",
+          "line": 92,
+          "type": "∀ {T : ℕ} {N : Type u_1} {X : Type u_2} {C : Type u_3} {A : N → Type u_4}\n  (G : Lean4Games.DynamicGame T X ((i : N) → A i) (N → C)) [inst : Add C] [inst_1 : DecidableEq N] [inst_2 : Preorder C]\n  [AddLeftMono C] {p : Fin T → X → (i : N) → A i} {V : Fin (T + 1) → X → N → C},\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.stageGame t x (V t.succ)).IsNashEquilibrium (p t x)) →\n      (∀ (t : Fin T) (x : X), G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x) →\n        ∀ (i : N) (d : (t : Fin T) → Lean4Games.DynamicGame.History X ((j : N) → A j) ↑t → A i) (s : Fin (T + 1))\n          (h : Lean4Games.DynamicGame.History X ((j : N) → A j) ↑s),\n          V s h.state i ≤ G.costToGo (fun t k => Function.update (p t k.state) i (d t k)) s h i",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_castSucc",
+            "Lean4Games.DynamicGame.costToGo_last",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.stageGame",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.StrategicGame.IsNashEquilibrium"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "If the simultaneous actions are Nash in every stage game and realize\nthe proposed values, the feedback policies are Nash in every subgame.\nPlayers, states and actions need no finiteness assumptions.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Theorem 6.6.",
+          "end": 119,
+          "external": [
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.isFeedbackNash_of_stageNash",
+          "kind": "Theorem",
+          "line": 112,
+          "type": "∀ {T : ℕ} {N : Type u_1} {X : Type u_2} {C : Type u_3} {A : N → Type u_4}\n  (G : Lean4Games.DynamicGame T X ((i : N) → A i) (N → C)) [inst : Add C] [inst_1 : DecidableEq N] [inst_2 : Preorder C]\n  [AddLeftMono C] {p : Fin T → X → (i : N) → A i} {V : Fin (T + 1) → X → N → C},\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.stageGame t x (V t.succ)).IsNashEquilibrium (p t x)) →\n      (∀ (t : Fin T) (x : X), G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x) →\n        G.IsFeedbackNash p",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.IsFeedbackNash",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_eq_of_feedback",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.le_costToGo_of_stageNash",
+            "Lean4Games.DynamicGame.profileRule",
+            "Lean4Games.DynamicGame.profileRule_update",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.stageGame",
+            "Lean4Games.DynamicGame.subgame",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Dynamic.FeedbackNash"
     },
     {
       "doc": "# Worst-case guarantees under finer observations\n\nThe controller chooses an action from its signal. A fixed observation map\ndetermines what the adversary sees of the history and the current control.\nDecoding the controller's signal preserves both actions on every history,\nso the same adversary policy produces the same play at every time.",
@@ -4721,6 +5023,7 @@
     {
       "doc": "# Worked examples, benchmarks and counterexamples",
       "imports": [
+        "Lean4Games.Examples.BackupPower",
         "Lean4Games.Examples.CoupledQuadratic",
         "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.Examples.MatchingPenniesExit",
@@ -4733,6 +5036,339 @@
       ],
       "items": [],
       "name": "Lean4Games.Examples"
+    },
+    {
+      "doc": "# Backup power for two users\n\nEither user can prevent an outage for 1. If both skip maintenance, either\ncan restore power for 2. An unresolved outage costs each user 4. The users\nact simultaneously at each of the two decisions.\n\nThe open-loop plan assigns maintenance to Row and schedules no repair.\nFeedback agrees on the resulting path but tells Row to restore power if\nthe first decision leaves both users in the dark.",
+      "imports": [
+        "Lean4Games.Core.TwoPlayer",
+        "Lean4Games.Dynamic.FeedbackNash",
+        "Mathlib.Algebra.Order.Group.Nat",
+        "Mathlib.Tactic.FinCases"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The public state is `true` during an outage. A `true` action means\npaying for maintenance at time zero or for a repair at time one.",
+          "end": 32,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.game",
+          "kind": "Definition",
+          "line": 29,
+          "type": "Lean4Games.DynamicGame 2 Bool (Lean4Games.TwoPlayer → Bool) (Lean4Games.TwoPlayer → ℕ)",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [],
+          "doc": "The users start with power and no past moves.",
+          "end": 35,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.start",
+          "kind": "Definition",
+          "line": 35,
+          "type": "Lean4Games.DynamicGame.History Bool (Lean4Games.TwoPlayer → Bool) 0",
+          "uses": [
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Both users skip maintenance, so a repair is needed at the second decision.",
+          "end": 39,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.outage",
+          "kind": "Definition",
+          "line": 38,
+          "type": "Lean4Games.DynamicGame.History Bool (Lean4Games.TwoPlayer → Bool) 1",
+          "uses": [
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.start",
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "Row alone maintains. Neither user schedules a repair.",
+          "end": 43,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.plan",
+          "kind": "Definition",
+          "line": 42,
+          "type": "Lean4Games.TwoPlayer → Fin 2 → Unit → Bool",
+          "uses": [
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Column already pays zero. Row pays one, and skipping maintenance would\ncost at least two even if Row also changed the scheduled repair.",
+          "end": 54,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Fintype.complete",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.elems",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.Examples.BackupPower.plan_nash",
+          "kind": "Theorem",
+          "line": 47,
+          "type": "(Lean4Games.Examples.BackupPower.game.subgame Lean4Games.DynamicGame.openLoop 0\n      Lean4Games.Examples.BackupPower.start).IsNashEquilibrium\n  Lean4Games.Examples.BackupPower.plan",
+          "uses": [
+            "Lean4Games.DynamicGame.openLoop",
+            "Lean4Games.DynamicGame.subgame",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.plan",
+            "Lean4Games.Examples.BackupPower.start",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The outage is reachable, but following the plan prevents it.",
+          "end": 59,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.outage_off_path",
+          "kind": "Theorem",
+          "line": 57,
+          "type": "Lean4Games.Examples.BackupPower.outage.state ≠\n  (Lean4Games.Examples.BackupPower.game.trajectory Lean4Games.Examples.BackupPower.start.state\n      (Lean4Games.DynamicGame.profileRule Lean4Games.DynamicGame.openLoop Lean4Games.Examples.BackupPower.plan) 1).state",
+          "uses": [
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.openLoop",
+            "Lean4Games.DynamicGame.profileRule",
+            "Lean4Games.DynamicGame.trajectory",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.outage",
+            "Lean4Games.Examples.BackupPower.plan",
+            "Lean4Games.Examples.BackupPower.start",
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "After skipped maintenance, Row can unilaterally replace a loss of four\nby a repair costing two.",
+          "end": 67,
+          "external": [
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ]
+          ],
+          "id": "Lean4Games.Examples.BackupPower.repair_improves",
+          "kind": "Theorem",
+          "line": 63,
+          "type": "Lean4Games.Examples.BackupPower.game.costToGo\n      (Lean4Games.DynamicGame.profileRule Lean4Games.DynamicGame.openLoop Lean4Games.Examples.BackupPower.plan) 1\n      Lean4Games.Examples.BackupPower.outage Lean4Games.TwoPlayer.row =\n    4 ∧\n  Lean4Games.Examples.BackupPower.game.costToGo\n      (Lean4Games.DynamicGame.profileRule Lean4Games.DynamicGame.openLoop\n        (Function.update Lean4Games.Examples.BackupPower.plan Lean4Games.TwoPlayer.row fun x x_1 => true))\n      1 Lean4Games.Examples.BackupPower.outage Lean4Games.TwoPlayer.row =\n    2",
+          "uses": [
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.openLoop",
+            "Lean4Games.DynamicGame.profileRule",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.outage",
+            "Lean4Games.Examples.BackupPower.plan",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Even a time-only change is profitable in the off-path subgame.",
+          "end": 78,
+          "external": [
+            [
+              "Function.update",
+              "Mathlib.Logic.Function.Basic"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.Examples.BackupPower.plan_not_nash_at_outage",
+          "kind": "Theorem",
+          "line": 70,
+          "type": "¬(Lean4Games.Examples.BackupPower.game.subgame Lean4Games.DynamicGame.openLoop 1\n        Lean4Games.Examples.BackupPower.outage).IsNashEquilibrium\n    Lean4Games.Examples.BackupPower.plan",
+          "uses": [
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.openLoop",
+            "Lean4Games.DynamicGame.profileRule",
+            "Lean4Games.DynamicGame.subgame",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.outage",
+            "Lean4Games.Examples.BackupPower.plan",
+            "Lean4Games.Examples.BackupPower.repair_improves",
+            "Lean4Games.StrategicGame.IsNashEquilibrium",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Row maintains and, if necessary, restores power. Column never pays.",
+          "end": 82,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.feedback",
+          "kind": "Definition",
+          "line": 81,
+          "type": "Fin 2 → Bool → Lean4Games.TwoPlayer → Bool",
+          "uses": [
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Before the deadline only Row incurs a cost, paying one for prevention\nor two for a needed repair. At the deadline the terminal charge applies.",
+          "end": 88,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.value",
+          "kind": "Definition",
+          "line": 86,
+          "type": "Fin 3 → Bool → Lean4Games.TwoPlayer → ℕ",
+          "uses": [
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Following feedback realizes the proposed costs even after an outage.",
+          "end": 99,
+          "external": [],
+          "id": "Lean4Games.Examples.BackupPower.feedback_cost",
+          "kind": "Theorem",
+          "line": 97,
+          "type": "∀ (s : Fin 3) (h : Lean4Games.DynamicGame.History Bool (Lean4Games.TwoPlayer → Bool) ↑s),\n  Lean4Games.Examples.BackupPower.game.costToGo (fun t k => Lean4Games.Examples.BackupPower.feedback t k.state) s h =\n    Lean4Games.Examples.BackupPower.value s h.state",
+          "uses": [
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_eq_of_feedback",
+            "Lean4Games.Examples.BackupPower.feedback",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.value",
+            "Lean4Games.TwoPlayer"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The two feedback policies are Nash initially and after every first move,\neven against deviations that use the entire past.",
+          "end": 107,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Fintype.complete",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.elems",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "IsOrderedAddMonoid.toAddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Defs"
+            ],
+            [
+              "Nat.instIsOrderedAddMonoid",
+              "Mathlib.Algebra.Order.Group.Nat"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.Examples.BackupPower.feedback_nash",
+          "kind": "Theorem",
+          "line": 103,
+          "type": "Lean4Games.Examples.BackupPower.game.IsFeedbackNash Lean4Games.Examples.BackupPower.feedback",
+          "uses": [
+            "Lean4Games.DynamicGame.IsFeedbackNash",
+            "Lean4Games.DynamicGame.isFeedbackNash_of_stageNash",
+            "Lean4Games.DynamicGame.stageGame",
+            "Lean4Games.Examples.BackupPower.feedback",
+            "Lean4Games.Examples.BackupPower.game",
+            "Lean4Games.Examples.BackupPower.value",
+            "Lean4Games.StrategicGame.deviate",
+            "Lean4Games.StrategicGame.payoff",
+            "Lean4Games.StrategicGame.strategy",
+            "Lean4Games.TwoPlayer",
+            "Lean4Games.instDecidableEqTwoPlayer"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.BackupPower"
     },
     {
       "doc": "# Coupled quadratic costs on the unit square\n\nThe first player benefits from a larger second action. The second player\nprefers a smaller first action. These cross terms cancel in the monotonicity\ntest. At equilibrium the first player's upper constraint binds, while the\nsecond player chooses an interior action.",

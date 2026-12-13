@@ -157,6 +157,20 @@ theorem costToGo_zero [AddCommMonoid C] :
   rw [totalCost_eq_sum, split (Fin.last T), costToGo_last]
   rfl
 
+/-- A feedback rule realizes the proposed cost from every history if its
+one-step costs agree with the recursion and the terminal cost is correct.
+This identity needs no order or optimality assumption. -/
+theorem costToGo_eq_of_feedback [Add C] {p : Fin T → X → A} {V : Fin (T + 1) → X → C}
+    (hT : V (Fin.last T) = G.terminalCost)
+    (hv : ∀ t x, G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x)
+    (s : Fin (T + 1)) (h : History X A s) :
+    G.costToGo (fun t k => p t k.state) s h = V s h.state := by
+  induction s using Fin.reverseInduction with
+  | last => rw [costToGo_last, hT]
+  | cast t ih =>
+    rw [costToGo_castSucc, ih]
+    exact hv t h.state
+
 end DynamicGame
 
 end

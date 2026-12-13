@@ -18,9 +18,10 @@ through [mixed strategies](PHASES.md#1b-mixed-strategies) and
 Phase 2 is also complete, covering [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
 [Stackelberg games](PHASES.md#2b-stackelberg-games) and
 [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities).
-In Phase 3, [3A (dynamics and information structures)](PHASES.md#3a-dynamics-and-information-structures)
-and [3B (minimax dynamic programming)](PHASES.md#3b-minimax-dynamic-programming)
-are complete. Next is [3C (feedback Nash equilibria)](PHASES.md#3c-feedback-nash-equilibria).
+In Phase 3, [3A (dynamics and information structures)](PHASES.md#3a-dynamics-and-information-structures),
+[3B (minimax dynamic programming)](PHASES.md#3b-minimax-dynamic-programming) and
+[3C (feedback Nash equilibria)](PHASES.md#3c-feedback-nash-equilibria) are complete.
+Next is [3D (reachability and invariance)](PHASES.md#3d-reachability-and-invariance).
 
 ## Design Principles
 
@@ -81,7 +82,7 @@ tracks the individual results.
 |---|---|---|
 | [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Proved** · 2A, 2B, 2C |
-| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A, 3B · **Next** · 3C |
+| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A, 3B, 3C · **Next** · 3D |
 | [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
 | [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
 
@@ -164,8 +165,20 @@ even for infinitely many states. With simultaneous moves, [stage saddles
 give a feedback saddle](Lean4Games/Dynamic/Minimax.lean#L109) on arbitrary
 action spaces. In [one-stage matching pennies](Lean4Games/Examples/Minimax.lean#L33-L58),
 the value is 1 when the controller moves first and 0 when it moves second.
-The [cost to go from any history](Lean4Games/Dynamic/Defs.lean#L122-L142)
-is available for 3C.
+
+In 3C, the [cost to go from any history](Lean4Games/Dynamic/Defs.lean#L122-L142)
+records each player's remaining cost. Players move simultaneously. If a
+state-feedback profile is Nash in each [stage game](Lean4Games/Dynamic/FeedbackNash.lean#L64)
+and realizes the proposed costs with the correct terminal condition, it
+is [Nash after every history](Lean4Games/Dynamic/FeedbackNash.lean#L112).
+The [deviation bound](Lean4Games/Dynamic/FeedbackNash.lean#L92) allows a
+player to use the entire past. It applies to unbounded action spaces,
+including those in [4C](PHASES.md#4c-non-zero-sum-lq-games).
+In [backup power](Lean4Games/Examples/BackupPower.lean#L29), the
+[initial open-loop equilibrium](Lean4Games/Examples/BackupPower.lean#L47)
+[fails after an outage](Lean4Games/Examples/BackupPower.lean#L70).
+The [feedback equilibrium](Lean4Games/Examples/BackupPower.lean#L103)
+prescribes the same maintenance and adds a repair if both users skip it.
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and

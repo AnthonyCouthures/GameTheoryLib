@@ -87,6 +87,11 @@ run_cmd do
 #print axioms Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse
 #print axioms Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le
 
+-- Feedback Nash equilibria
+#print axioms Lean4Games.DynamicGame.costToGo_eq_of_feedback
+#print axioms Lean4Games.DynamicGame.le_costToGo_of_stageNash
+#print axioms Lean4Games.DynamicGame.isFeedbackNash_of_stageNash
+
 -- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
@@ -134,3 +139,6 @@ run_cmd do
 #print axioms Lean4Games.Examples.Minimax.controllerLeads_value
 #print axioms Lean4Games.Examples.Minimax.disturbanceLeads_value
 #print axioms Lean4Games.Examples.Minimax.move_order_gap
+#print axioms Lean4Games.Examples.BackupPower.plan_nash
+#print axioms Lean4Games.Examples.BackupPower.plan_not_nash_at_outage
+#print axioms Lean4Games.Examples.BackupPower.feedback_nash

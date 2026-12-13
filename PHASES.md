@@ -5,9 +5,10 @@ control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
 **[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games),
-[3A](#3a-dynamics-and-information-structures) and
-[3B](#3b-minimax-dynamic-programming) are complete.**
-Next up is [3C, feedback Nash equilibria](#3c-feedback-nash-equilibria).
+[3A](#3a-dynamics-and-information-structures),
+[3B](#3b-minimax-dynamic-programming) and
+[3C](#3c-feedback-nash-equilibria) are complete.**
+Next up is [3D, reachability and invariance](#3d-reachability-and-invariance).
 The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -347,20 +348,41 @@ For simultaneous play see Başar & Olsder, [Corollary 6.2](https://epubs.siam.or
 
 ### 3C Feedback Nash equilibria
 
-- [ ] **Verify a non-zero-sum equilibrium after every history.** For a
-  deterministic finite-horizon game with publicly observed states and
-  simultaneous actions, take a proposed feedback profile and each player's
-  continuation cost $V_{i,t}$. Require terminal agreement and, at every
-  time and state, Nash optimality for the stage costs
-  $\ell_{i,t}(x,a)+V_{i,t+1}(f_t(x,a))$. Require the equilibrium costs to
-  equal $V_{i,t}(x)$. Prove by backward induction that no unilateral
-  history-dependent deviation improves any player's cost in any subgame.
+- [x] **Verify a non-zero-sum equilibrium after every history.** Players
+  observe the public state and move simultaneously. A proposed feedback
+  profile $p_t(x)$ is [Nash in every subgame](Lean4Games/Dynamic/FeedbackNash.lean#L112)
+  if it is Nash in each [stage game](Lean4Games/Dynamic/FeedbackNash.lean#L64)
+  and realizes the proposed continuation costs. For each player $i$, set
 
-**Example.** Give a two-stage shared-state game in which an open-loop Nash
-plan ceases to be optimal after an off-path state. Verify a feedback
-equilibrium at both the initial and off-path states. Reuse this theorem in 4C.
+$$
+Q_{i,t}(x,a)=\ell_{i,t}(x,a)+V_{i,t+1}(f_t(x,a)).
+$$
 
-**Read.** Başar & Olsder, [ch. 6, §§6.2.1–6.2.2 and 6.3](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6)
+Assume $V_{i,T}=g_i$ and $Q_{i,t}(x,p_t(x))=V_{i,t}(x)$ at every time
+and state. These equalities alone [identify the remaining costs](Lean4Games/Dynamic/Defs.lean#L163)
+under the proposed policies. For the Nash comparison, costs are preordered
+and adding a fixed stage cost on the left preserves inequalities. Each player
+may have a different action type. No player, state or action set needs to be finite.
+
+A [unilateral change of policy](Lean4Games/Dynamic/FeedbackNash.lean#L39) replaces
+only that player's action at each history. The proof applies the stage Nash
+inequality to the new action and the induction hypothesis to the history
+that action produces. The [deviator pays at least $V_{i,t}(x)$](Lean4Games/Dynamic/FeedbackNash.lean#L92)
+even when using the entire past. This proves [feedback Nash optimality](Lean4Games/Dynamic/FeedbackNash.lean#L75)
+including after histories the proposed policies never reach.
+
+**Example.** In [backup power](Lean4Games/Examples/BackupPower.lean#L29),
+either user can prevent an outage for 1. In the [initial open-loop equilibrium](Lean4Games/Examples/BackupPower.lean#L47),
+Row performs maintenance and neither user schedules a repair. If both skip
+maintenance, the [resulting outage](Lean4Games/Examples/BackupPower.lean#L38-L39)
+is [off the equilibrium path](Lean4Games/Examples/BackupPower.lean#L57).
+Row can [cut the cost from 4 to 2](Lean4Games/Examples/BackupPower.lean#L63),
+so the [plan fails in that subgame](Lean4Games/Examples/BackupPower.lean#L70).
+The [feedback rule](Lean4Games/Examples/BackupPower.lean#L81) directs Row
+to maintain and to repair if necessary. It [realizes the proposed costs](Lean4Games/Examples/BackupPower.lean#L97)
+and is [Nash after every history](Lean4Games/Examples/BackupPower.lean#L103).
+
+**Read.** Başar & Olsder, [§§6.2.1–6.2.2, Theorem 6.6 and §6.3](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6)
 for discrete-time open-loop and feedback equilibria.
 
 ### 3D Reachability and invariance

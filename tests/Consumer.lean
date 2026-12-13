@@ -586,3 +586,64 @@ example [Finite X] [AddCommMonoid C] [LinearOrder C] [AddLeftMono C] :
   exact le_antisymm ((bounds _).mpr le_rfl) ((bounds _).mp le_rfl)
 
 end MinimaxFeedback
+
+section FeedbackNash
+
+open DynamicGame
+
+variable {T : ℕ} {N X C : Type*} {A : N → Type*} [DecidableEq N]
+  (G : DynamicGame T X (∀ i, A i) (N → C))
+  (p : Fin T → X → ∀ i, A i) (V : Fin (T + 1) → X → N → C)
+
+-- A deviation can use more information than the proposed state rules.
+example (i : N) (d : (t : Fin T) → History X (∀ j, A j) t → A i)
+    (t : Fin T) (h : History X (∀ j, A j) t) :
+    profileRule fullHistory (Function.update
+      (fun j (u : Fin T) (k : History X (∀ j, A j) u) => p u k.state j) i d) t h =
+      Function.update (p t h.state) i (d t h) := by
+  rw [profileRule_update]
+  rfl
+
+-- At time zero the verified vector is the sum along the forward trajectory.
+example [AddCommMonoid C] (hT : V (Fin.last T) = G.terminalCost)
+    (hv : ∀ t x, G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x)
+    (x₀ : X) :
+    G.totalCost x₀ (fun t h => p t h.state) = V 0 x₀ := by
+  rw [← costToGo_zero]
+  exact G.costToGo_eq_of_feedback hT hv 0 ⟨Fin.elim0, x₀⟩
+
+variable [Add C] [Preorder C] [AddLeftMono C]
+
+-- With no moves, every rule is Nash regardless of the terminal cost.
+example (G : DynamicGame 0 X (∀ i, A i) (N → C)) (p : Fin 0 → X → ∀ i, A i) :
+    G.IsFeedbackNash p :=
+  G.isFeedbackNash_of_stageNash (V := fun _ => G.terminalCost) rfl
+    (fun t => Fin.elim0 t) (fun t => Fin.elim0 t)
+
+variable (hT : V (Fin.last T) = G.terminalCost)
+  (hv : ∀ t x, G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x)
+
+include hT hv
+
+-- Compare actual costs, with no total order or finite action spaces.
+example (hs : ∀ t x, (G.stageGame t x (V t.succ)).IsNashEquilibrium (p t x))
+    (s : Fin (T + 1)) (h : History X (∀ j, A j) s)
+    (i : N) (d : (t : Fin T) → History X (∀ j, A j) t → A i) :
+    G.costToGo (fun t k => p t k.state) s h i ≤
+      G.costToGo (fun t k => Function.update (p t k.state) i (d t k)) s h i := by
+  rw [G.costToGo_eq_of_feedback hT hv]
+  exact G.le_costToGo_of_stageNash hT hs hv i d s h
+
+-- Stage inequalities in cost order suffice for the strategic game of all history policies.
+example (hs : ∀ (t : Fin T) x i (a : A i),
+      let b := Function.update (p t x) i a
+      V t.castSucc x i ≤ G.stageCost t x b i + V t.succ (G.transition t x b) i)
+    (s : Fin (T + 1)) (h : History X (∀ i, A i) s) :
+    (G.subgame fullHistory s h).IsNashEquilibrium (fun i t k => p t k.state i) := by
+  refine G.isFeedbackNash_of_stageNash (p := p) hT ?_ hv s h
+  intro t x i a
+  have hi := hs t x i a
+  rw [← hv t x] at hi
+  exact hi
+
+end FeedbackNash

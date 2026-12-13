@@ -183,6 +183,40 @@ example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
 
 end MoveOrder
 
+section Backup
+
+open DynamicGame BackupPower
+
+-- The same plan passes the initial test but fails after a reachable outage.
+example : (BackupPower.game.subgame openLoop 0 start).IsNashEquilibrium plan ∧
+    ¬ (BackupPower.game.subgame openLoop 1 outage).IsNashEquilibrium plan :=
+  ⟨plan_nash, plan_not_nash_at_outage⟩
+
+example : (BackupPower.game.trajectory start.state (profileRule openLoop plan) 1).state = false :=
+  Bool.eq_false_of_ne_true outage_off_path.symm
+
+example :
+    BackupPower.game.costToGo (profileRule openLoop (Function.update plan .row (fun _ _ => true)))
+        1 outage .row < BackupPower.game.costToGo (profileRule openLoop plan) 1 outage .row := by
+  rw [repair_improves.2, repair_improves.1]
+  decide
+
+-- Evaluate the very same feedback policies in both subgames.
+example : (BackupPower.game.subgame fullHistory 0 start).IsNashEquilibrium
+    (fun i t k => feedback t k.state i) :=
+  feedback_nash 0 start
+
+example : (BackupPower.game.subgame fullHistory 1 outage).IsNashEquilibrium
+    (fun i t k => feedback t k.state i) :=
+  feedback_nash 1 outage
+
+example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row = 1 ∧
+    BackupPower.game.costToGo (fun t h => feedback t h.state) 1 outage .row = 2 := by
+  rw [feedback_cost, feedback_cost]
+  decide
+
+end Backup
+
 example : TwoRoute.network.rosenthalPotential (fun i => i) -
     TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by
   rw [TwoRoute.potential_eq, TwoRoute.potential_eq]
