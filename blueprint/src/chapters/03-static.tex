@@ -1,28 +1,558 @@
 \chapter{Static Non-Zero-Sum Games}
 \label{chap:static}
 
-Phase~2 of Lean4Games is fully formalized in Lean with zero \texttt{sorry}; this
-chapter will be expanded from the current summary stub to full LaTeX proofs in
-a follow-up pass. Full machine-checked statements are available now in the
-\href{https://hassanmunif.github.io/Lean4Games/docs/}{API documentation}:
+This chapter develops Phase~2 of Lean4Games:
 \begin{itemize}
-  \item \textbf{Potential and congestion games (2A):} Exact, ordinal, and
-        generalized ordinal potentials~\cite{MondererShapley1996}, finite-path
-        convergence to pure Nash equilibria, and Rosenthal's exact potential for
-        unweighted congestion games~\cite{Rosenthal1973}
-        (\leanmod{Lean4Games.Dynamics.Potential},
-        \leanmod{Lean4Games.Dynamics.Congestion},
-        \leanmod{Lean4Games.Examples.TwoRoute}).
-  \item \textbf{Stackelberg games (2B):} Optimistic and pessimistic leader
-        security values, commitment advantage over pure Nash equilibria,
-        unique-best-response collapse, and zero-sum leader/upper-value identity
-        (\leanmod{Lean4Games.Core.Stackelberg},
-        \leanmod{Lean4Games.ZeroSum.Stackelberg},
-        \leanmod{Lean4Games.Examples.Stackelberg}).
-  \item \textbf{Continuous games and variational inequalities (2C):} Hilbert-space
-        metric projection nonexpansiveness, projected fixed-point equivalence,
-        Banach existence/uniqueness for strongly monotone Lipschitz VIs, and
-        coupled quadratic equilibria (\leanmod{Lean4Games.Core.ConstrainedGame},
-        \leanmod{Lean4Games.Core.VariationalInequality},
-        \leanmod{Lean4Games.Examples.CoupledQuadratic}).
+  \item \textbf{Potential and congestion games:}
+        \leanmod{Lean4Games.Dynamics.Potential},
+        \leanmod{Lean4Games.Dynamics.Congestion}.
+  \item \textbf{Stackelberg games and commitment:}
+        \leanmod{Lean4Games.Core.Stackelberg},
+        \leanmod{Lean4Games.ZeroSum.Stackelberg}.
+  \item \textbf{Continuous games and variational inequalities:}
+        \leanmod{Lean4Games.MathlibExtras.MetricProjection},
+        \leanmod{Lean4Games.MathlibExtras.VariationalInequality},
+        \leanmod{Lean4Games.Core.ConstrainedGame},
+        \leanmod{Lean4Games.Core.VariationalInequality}.
 \end{itemize}
+
+\section{Potential and congestion games}
+
+\begin{definition}[Potential functions and maximal improvement paths]
+  \label{def:potential-games}
+  \lean{Lean4Games.StrategicGame.IsExactPotential, Lean4Games.StrategicGame.IsOrdinalPotential, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential, Lean4Games.StrategicGame.IsMaximalImprovementPath}
+  \leanok
+  \uses{def:strategic-game, prop:matching-pennies-exit}
+  Let $G$ be a strategic game with player type $N$, payoff scale $U$, and profile
+  space $\mathrm{Profile}(G) = \prod_{i \in N} A_i$.
+  \begin{enumerate}
+    \item When $U$ is an additive group, a function $\Phi : \mathrm{Profile}(G) \to U$
+          is an \emph{exact potential}~\cite[\S2, eq.~(2.2)]{MondererShapley1996} if
+          \[
+            \Phi\dev{\sigma}{i}{a} - \Phi(\sigma)
+            \;=\;
+            u_i\dev{\sigma}{i}{a} - u_i(\sigma)
+          \]
+          for every profile $\sigma$, player $i \in N$, and action $a \in A_i$.
+    \item Given strict orders $<$ on $U$ and on an arbitrary scale $V$, a function
+          $\Phi : \mathrm{Profile}(G) \to V$ is an \emph{ordinal
+          potential}~\cite[\S2, eq.~(2.1)]{MondererShapley1996} if
+          \[
+            u_i(\sigma) < u_i\dev{\sigma}{i}{a}
+            \;\Longleftrightarrow\;
+            \Phi(\sigma) < \Phi\dev{\sigma}{i}{a}
+          \]
+          for all $\sigma, i, a$, and a \emph{generalized ordinal
+          potential}~\cite[\S2, eq.~(2.3)]{MondererShapley1996} if every strict
+          improvement edge $\sigma \to \tau$ satisfies $\Phi(\sigma) < \Phi(\tau)$.
+    \item A sequence $p : \N \to \mathrm{Profile}(G)$ is a \emph{maximal
+          improvement path} if for every $n \in \N$, either $p(n) \to p(n + 1)$
+          is a strict unilateral improvement, or $p(n)$ admits no strict
+          improvement and $p(n + 1) = p(n)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proposition}[Potential hierarchy and ordinal Nash characterization]
+  \label{prop:potential-hierarchy}
+  \lean{Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential, Lean4Games.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential, Lean4Games.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff}
+  \leanok
+  \uses{def:nash-eq, def:potential-games}
+  Let $G$ be a strategic game.
+  \begin{enumerate}
+    \item If $U$ is an additive group with a strict order satisfying right-strict
+          monotonicity of addition, every exact potential is an ordinal potential.
+    \item Every ordinal potential is a generalized ordinal potential.
+    \item If $U$ and $V$ are linearly ordered and $\Phi : \mathrm{Profile}(G) \to V$
+          is an ordinal potential, then $\sigma$ is a pure Nash equilibrium of $G$
+          if and only if $\Phi\dev{\sigma}{i}{a} \le \Phi(\sigma)$ for every
+          $i \in N$ and $a \in A_i$~\cite[Lemma~2.1]{MondererShapley1996}.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:potential-games}
+  In an ordered additive group with right-strictly-monotone addition,
+  $u_i(\sigma) < u_i\dev{\sigma}{i}{a}$ is equivalent to
+  $0 < u_i\dev{\sigma}{i}{a} - u_i(\sigma) = \Phi\dev{\sigma}{i}{a} - \Phi(\sigma)$,
+  which is equivalent to $\Phi(\sigma) < \Phi\dev{\sigma}{i}{a}$.
+  The forward implication of the ordinal condition immediately yields strict
+  increase along every improvement edge. Finally, under linear orders,
+  $u_i\dev{\sigma}{i}{a} \le u_i(\sigma)$ is the negation of
+  $u_i(\sigma) < u_i\dev{\sigma}{i}{a}$, hence equivalent to
+  $\Phi\dev{\sigma}{i}{a} \le \Phi(\sigma)$.
+\end{proof}
+
+\begin{theorem}[Finite-path convergence and equilibrium existence]
+  \label{thm:potential-convergence}
+  \lean{Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium}
+  \leanok
+  \uses{def:nash-eq, def:potential-games, prop:matching-pennies-exit}
+  Let $G$ be a strategic game with finite profile space $\mathrm{Profile}(G)$ and
+  a generalized ordinal potential $\Phi : \mathrm{Profile}(G) \to V$ taking values
+  in a preorder $V$.
+  \begin{enumerate}
+    \item Every path of $n$ strict improvements visits $n + 1$ distinct profiles,
+          so $n < |\mathrm{Profile}(G)|$, and no infinite strict improvement path
+          exists~\cite[\S2, Lemmas~2.3 and~2.5]{MondererShapley1996}.
+    \item If $U$ is linearly ordered, every maximal improvement path $p$ reaches
+          a pure Nash equilibrium at some step $n < |\mathrm{Profile}(G)|$ and
+          satisfies $p(m) = p(n)$ for all $m \ge n$.
+    \item If $U$ is linearly ordered and $\mathrm{Profile}(G)$ is nonempty, then
+          $G$ admits a pure Nash equilibrium~\cite[Corollary~2.2]{MondererShapley1996}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games, prop:matching-pennies-exit}
+  Along any finite strict improvement path $p_0 \to p_1 \to \dots \to p_n$,
+  the composite $\Phi \circ p$ is strictly increasing in the preorder $V$.
+  Hence $p$ is injective, so $n + 1 \le |\mathrm{Profile}(G)|$, i.e.,
+  $n < |\mathrm{Profile}(G)|$. Taking $n = |\mathrm{Profile}(G)|$ rules out
+  infinite strict improvement paths and forces any maximal improvement path to
+  fail to improve at some step $n < |\mathrm{Profile}(G)|$. By definition of a
+  maximal path, $p(n)$ admits no strict improvement, so it is a pure Nash
+  equilibrium by Proposition~\ref{prop:matching-pennies-exit}, and induction shows
+  $p(m) = p(n)$ for all $m \ge n$. Starting a maximal path from an arbitrary
+  profile (constructed recursively by classical choice) yields a pure Nash
+  equilibrium.
+\end{proof}
+
+\begin{definition}[Unweighted congestion game and Rosenthal's potential]
+  \label{def:congestion-game}
+  \lean{Lean4Games.CongestionGame, Lean4Games.CongestionGame.load, Lean4Games.CongestionGame.playerCost, Lean4Games.CongestionGame.rosenthalPotential}
+  \leanok
+  \uses{def:strategic-game}
+  An \emph{unweighted congestion game}~\cite[\S1]{Rosenthal1973} with finite
+  player type $N$, resource type $R$ (arbitrary, possibly infinite), and cost
+  scale $C$ specifies for each player $i \in N$ an action type $A_i$, a finite
+  resource subset $R_i(a) \subseteq R$ for each $a \in A_i$, and a resource cost
+  function $c_r : \N \to C$ for each $r \in R$. For a profile $\sigma$, define
+  the load of $r$, player $i$'s cost, and the finite set of used resources by
+  \[
+    \ell_r(\sigma) = \bigl|\{i \in N : r \in R_i(\sigma_i)\}\bigr|,
+    \qquad
+    c_i(\sigma) = \sum_{r \in R_i(\sigma_i)} c_r(\ell_r(\sigma)),
+    \qquad
+    U(\sigma) = \bigcup_{i \in N} R_i(\sigma_i).
+  \]
+  The induced strategic game assigns each player $i$ the payoff $-c_i(\sigma)$.
+  \emph{Rosenthal's potential}~\cite[\S2]{Rosenthal1973} is defined by
+  \[
+    \Phi(\sigma) = -\sum_{r \in U(\sigma)} \sum_{k = 1}^{\ell_r(\sigma)} c_r(k).
+  \]
+\end{definition}
+
+\begin{theorem}[Rosenthal's exact potential and congestion equilibrium]
+  \label{thm:rosenthal-potential}
+  \lean{Lean4Games.CongestionGame.isExactPotential_rosenthalPotential, Lean4Games.CongestionGame.exists_isNashEquilibrium}
+  \leanok
+  \uses{def:potential-games, prop:potential-hierarchy, thm:potential-convergence, def:congestion-game}
+  Let $G$ be an unweighted congestion game with finite player type $N$, arbitrary
+  resource type $R$, and costs in an additive commutative group $C$.
+  \begin{enumerate}
+    \item Rosenthal's potential $\Phi$ is an exact potential of the induced
+          strategic game, without requiring any order or monotonicity on the
+          cost functions~\cite[\S2]{Rosenthal1973}.
+    \item If $C$ is linearly ordered with right-strictly-monotone addition and
+          the profile space is finite and nonempty, then $G$ admits a pure Nash
+          equilibrium.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:potential-hierarchy, thm:potential-convergence, def:congestion-game}
+  Fix a profile $\sigma$, a player $i \in N$, and a deviation $a \in A_i$.
+  Let $\ell_r^{-i}(\sigma)$ and $U_{-i}(\sigma)$ denote the load and used
+  resources of players $j \ne i$. Under $\tau = \dev{\sigma}{i}{a}$, we have
+  $U(\tau) = U_{-i}(\sigma) \cup R_i(a)$ and
+  $\ell_r(\tau) = \ell_r^{-i}(\sigma) + \mathbf{1}_{r \in R_i(a)}$.
+  Extending the inner sum for $\ell_r^{-i}(\sigma)$ over $U(\tau)$ adds only
+  empty sums where $\ell_r^{-i}(\sigma) = 0$, and splitting off the top summand
+  $k = \ell_r(\tau)$ for each $r \in R_i(a)$ yields the decomposition
+  \[
+    \Phi\dev{\sigma}{i}{a}
+    \;=\;
+    -\sum_{r \in U_{-i}(\sigma)} \sum_{k=1}^{\ell_r^{-i}(\sigma)} c_r(k)
+    \;-\; c_i\dev{\sigma}{i}{a}.
+  \]
+  The first term is independent of $a$; taking the difference against $a = \sigma_i$
+  cancels it identically, giving
+  $\Phi\dev{\sigma}{i}{a} - \Phi(\sigma) = (-c_i\dev{\sigma}{i}{a}) - (-c_i(\sigma))$.
+  Part~(2) follows immediately from Proposition~\ref{prop:potential-hierarchy}
+  and Theorem~\ref{thm:potential-convergence}.
+\end{proof}
+
+\begin{proposition}[Two-route congestion and a non-potential cycle]
+  \label{prop:potential-examples}
+  \lean{Lean4Games.Examples.TwoRoute.potential_eq, Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff, Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential}
+  \leanok
+  \uses{prop:matching-pennies-exit, thm:potential-convergence, thm:rosenthal-potential}
+  \begin{enumerate}
+    \item Consider two drivers choosing independently between two parallel roads
+          whose latency equals load, $c_r(n) = n \in \Z$. Rosenthal's potential
+          evaluates to $-3$ on shared-road profiles and $-2$ on split profiles,
+          and a profile is a pure Nash equilibrium if and only if the two drivers
+          choose distinct roads.
+    \item Matching pennies with an exit (Proposition~\ref{prop:matching-pennies-exit})
+          admits no generalized ordinal potential into any preorder $V$, despite
+          being dominance-solvable with a unique pure Nash equilibrium.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:matching-pennies-exit, prop:potential-hierarchy, thm:rosenthal-potential}
+  For the two-route network, sharing one road yields $-(1 + 2) = -3$ whereas
+  splitting yields $-(1 + 1) = -2$, so Proposition~\ref{prop:potential-hierarchy}
+  identifies the split profiles as precisely the unilateral maxima of $\Phi$.
+  In matching pennies with an exit, any generalized ordinal potential $\Phi$
+  would satisfy $\Phi(\sigma_0) < \Phi(\sigma_1) < \Phi(\sigma_2) < \Phi(\sigma_3) < \Phi(\sigma_0)$
+  along the four-move improvement cycle of Proposition~\ref{prop:matching-pennies-exit},
+  contradicting irreflexivity of $<$ in a preorder.
+\end{proof}
+
+\section{Stackelberg games and the value of commitment}
+
+\begin{definition}[Stackelberg responses, equilibria, and leader values]
+  \label{def:stackelberg}
+  \lean{Lean4Games.TieBreaking, Lean4Games.TwoPlayerGame.IsFollowerBestResponse, Lean4Games.TwoPlayerGame.IsStackelbergResponse, Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium, Lean4Games.TwoPlayerGame.stackelbergValue}
+  \leanok
+  \uses{def:strategic-game}
+  Let $G = (A, B, u_1, u_2)$ be a two-player game with payoff scale $(U, \le)$,
+  where the row player (leader) commits to $a \in A$ before the column player
+  (follower) chooses $b \in B$.
+  \begin{enumerate}
+    \item The follower's best-response set to $a \in A$ is
+          $R(a) = \{b \in B : \forall b' \in B,\, u_2(a, b') \le u_2(a, b)\}$~\cite[Definition~3.26]{BasarOlsder1999}.
+    \item Given a tie-breaking rule $\rho \in \{\mathrm{opt}, \mathrm{pess}\}$,
+          an action $b \in R(a)$ is a \emph{$\rho$-Stackelberg response} to $a$
+          if $u_1(a, b') \le u_1(a, b)$ for all $b' \in R(a)$ when
+          $\rho = \mathrm{opt}$ (\emph{optimistic}), and
+          $u_1(a, b) \le u_1(a, b')$ for all $b' \in R(a)$ when
+          $\rho = \mathrm{pess}$ (\emph{pessimistic}).
+    \item A pair $(a, b) \in A \times B$ is a \emph{$\rho$-Stackelberg equilibrium}
+          if $b$ is a $\rho$-Stackelberg response to $a$ and every $a' \in A$
+          admits a $\rho$-Stackelberg response $b' \in B$ with
+          $u_1(a', b') \le u_1(a, b)$~\cite[Definitions~3.27--3.28]{BasarOlsder1999}.
+    \item When $A, B$ are finite nonempty and $U$ is linearly ordered, the
+          \emph{$\rho$-Stackelberg value} $V_\rho(G) \in U$ is the leader's payoff
+          at a $\rho$-Stackelberg equilibrium.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Existence, value uniqueness, and attainment characterizations]
+  \label{thm:stackelberg-existence}
+  \lean{Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq, Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium, Lean4Games.TwoPlayerGame.le_optimisticValue_iff, Lean4Games.TwoPlayerGame.le_pessimisticValue_iff}
+  \leanok
+  \uses{def:stackelberg}
+  Let $G = (A, B, u_1, u_2)$ be a two-player game and fix
+  $\rho \in \{\mathrm{opt}, \mathrm{pess}\}$.
+  \begin{enumerate}
+    \item Under a partial order on $U$, any two $\rho$-Stackelberg equilibria
+          $(a, b)$ and $(x, y)$ give the leader the same payoff:
+          $u_1(a, b) = u_1(x, y)$~\cite[Remark~3.17]{BasarOlsder1999}.
+    \item If $A, B$ are finite and nonempty and $U$ is linearly ordered, then $G$
+          admits a pure $\rho$-Stackelberg equilibrium~\cite[Theorem~3.3]{BasarOlsder1999}.
+          Moreover, for every $v \in U$,
+          \begin{align*}
+            v \le V_{\mathrm{opt}}(G)
+            &\;\Longleftrightarrow\;
+            \exists a \in A,\; \exists b \in R(a),\; v \le u_1(a, b), \\
+            v \le V_{\mathrm{pess}}(G)
+            &\;\Longleftrightarrow\;
+            \exists a \in A,\; \forall b \in R(a),\; v \le u_1(a, b).
+          \end{align*}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:stackelberg}
+  Under a fixed tie rule, any two $\rho$-responses $b, y$ to the same commitment
+  $a$ satisfy $u_1(a, b) \le u_1(a, y)$; combining this with the equilibrium
+  maximality condition gives $u_1(x, y) \le u_1(a, b)$ and symmetrically
+  $u_1(a, b) \le u_1(x, y)$, yielding equality by antisymmetry.
+  For existence on finite nonempty $A, B$ with linearly ordered $U$, each
+  best-response set $R(a)$ is finite and nonempty, so $u_1(a, \cdot)$ attains
+  both its maximum and minimum on $R(a)$; selecting one $\rho$-response $f(a)$
+  per row and maximizing $a \mapsto u_1(a, f(a))$ over finite nonempty $A$
+  produces a $\rho$-Stackelberg equilibrium. The two threshold equivalences follow
+  by comparing against an equilibrium realizing $V_\rho(G)$.
+\end{proof}
+
+\begin{theorem}[Commitment advantage over Nash and unique-reply collapse]
+  \label{thm:stackelberg-commitment}
+  \lean{Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue, Lean4Games.TwoPlayerGame.nash_payoff_le_optimisticValue, Lean4Games.TwoPlayerGame.pessimisticValue_le_optimisticValue, Lean4Games.TwoPlayerGame.pessimisticValue_eq_optimisticValue}
+  \leanok
+  \uses{def:nash-eq, thm:stackelberg-existence}
+  Let $G = (A, B, u_1, u_2)$ have finite nonempty action types and linearly
+  ordered payoffs.
+  \begin{enumerate}
+    \item $V_{\mathrm{pess}}(G) \le V_{\mathrm{opt}}(G)$, with equality whenever
+          $R(a)$ is a singleton for every $a \in A$~\cite[Remark~3.18]{BasarOlsder1999}.
+    \item For every pure Nash equilibrium $(x, y)$ of $G$,
+          $u_1(x, y) \le V_{\mathrm{opt}}(G)$ unconditionally, and
+          $u_1(x, y) \le V_{\mathrm{pess}}(G)$ whenever $R(x) = \{y\}$ is unique
+          at the Nash row~\cite[Proposition~3.16]{BasarOlsder1999}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, thm:stackelberg-existence}
+  Every pessimistic equilibrium $(a, b)$ satisfies $b \in R(a)$, so the optimistic
+  threshold criterion of Theorem~\ref{thm:stackelberg-existence} gives
+  $V_{\mathrm{pess}}(G) \le V_{\mathrm{opt}}(G)$. When each $R(a)$ is a
+  singleton, the row achieving $V_{\mathrm{opt}}(G)$ admits only that single best
+  response, certifying $V_{\mathrm{opt}}(G) \le V_{\mathrm{pess}}(G)$.
+  At any pure Nash equilibrium $(x, y)$, we have $y \in R(x)$, giving
+  $u_1(x, y) \le V_{\mathrm{opt}}(G)$ directly; if $R(x) = \{y\}$, then $y$ is
+  also a pessimistic response to $x$, so committing to $x$ guarantees at least
+  $u_1(x, y)$ under pessimism as well.
+\end{proof}
+
+\begin{theorem}[Zero-sum Stackelberg value equals the negated upper security value]
+  \label{thm:zerosum-stackelberg}
+  \lean{Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff, Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue}
+  \leanok
+  \uses{def:security-values, def:stackelberg, thm:stackelberg-existence}
+  Let $G = (U, W, c)$ be a cost-form zero-sum game with finite nonempty action
+  types and costs in a linearly ordered additive group $C$ with monotone addition,
+  viewed as a two-player game with leader payoff $-c$ and follower payoff $c$.
+  Under either tie rule $\rho \in \{\mathrm{opt}, \mathrm{pess}\}$:
+  \begin{enumerate}
+    \item $(u, w)$ is a $\rho$-Stackelberg equilibrium if and only if
+          $c(u, y) \le c(u, w)$ for all $y \in W$ and $c(u, w) = \ValHigh(G)$;
+    \item $V_\rho(G) = -\ValHigh(G)$, without requiring a pure saddle point or
+          unique follower best responses~\cite[\S\S2.2 and~3.6]{BasarOlsder1999}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:security-values, thm:stackelberg-existence}
+  Because the follower maximizes $c(u, \cdot)$ while the leader maximizes
+  $-c(u, \cdot)$, every pair of follower best responses to $u$ yields the exact
+  same cost and therefore the same leader payoff; thus every row maximizer
+  satisfies both tie rules. A row $u$ with row maximum $c(u, w)$ maximizes
+  $-c(u, w)$ over $u$ if and only if $c(u, w)$ minimizes the row maxima, i.e.,
+  equals $\ValHigh(G)$. Evaluating the leader payoff $-c(u, w)$ at any
+  $\rho$-Stackelberg equilibrium gives $V_\rho(G) = -\ValHigh(G)$.
+\end{proof}
+
+\begin{proposition}[Investment--adoption advantage and tie-breaking gap]
+  \label{prop:stackelberg-examples}
+  \lean{Lean4Games.Examples.Stackelberg.investment_equilibrium, Lean4Games.Examples.Stackelberg.strict_advantage, Lean4Games.Examples.Stackelberg.tied_values, Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic}
+  \leanok
+  \uses{thm:stackelberg-commitment}
+  Consider the two-player investment--adoption game on $\mathrm{Bool} \times \mathrm{Bool}$
+  where the leader chooses whether to invest (cost $1$) and earns $3$ if the
+  follower adopts and $1$ otherwise:
+  \begin{center}
+  \begin{tabular}{l|cc}
+    \hline
+    Invest $\backslash$ Adopt & Decline & Adopt \\
+    \hline
+    No invest & $(1, 1)$ & $(3, 0)$ \\
+    Invest    & $(0, 0)$ & $(2, 1)$ \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \begin{enumerate}
+    \item Each leader row has a unique follower best response. The unique pure
+          Nash equilibrium is $(\mathrm{No\ invest}, \mathrm{Decline})$ with
+          leader payoff $1$, whereas $(\mathrm{Invest}, \mathrm{Adopt})$ is a
+          Stackelberg equilibrium with value $V_{\mathrm{pess}} = V_{\mathrm{opt}} = 2$,
+          strictly outperforming Nash play.
+    \item Raising the follower payoff at $(\mathrm{No\ invest}, \mathrm{Adopt})$
+          from $0$ to $1$ creates a follower tie in the first row and turns
+          $(\mathrm{No\ invest}, \mathrm{Adopt})$ into a pure Nash equilibrium
+          paying the leader $3$. In this modified game,
+          $V_{\mathrm{pess}} = 2 < 3 = V_{\mathrm{opt}}$, showing both strict
+          separation of tie rules and the necessity of uniqueness at the Nash row
+          in Theorem~\ref{thm:stackelberg-commitment}(2).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stackelberg-commitment}
+  Both claims follow by direct verification over the four action pairs: in the
+  first game $R(a) = \{a\}$, so committing to invest forces adoption and payoff
+  $2 > 1$; in the tied variant $R(\mathrm{false}) = \{\mathrm{false}, \mathrm{true}\}$,
+  so an optimistic leader skips investment for payoff $3$, while a pessimistic
+  leader must still invest to avoid the worst-case reply paying $1$.
+\end{proof}
+
+\section{Continuous games and variational inequalities}
+
+\begin{lemma}[Metric projection normal inequality and nonexpansiveness]
+  \label{lem:metric-projection}
+  \lean{Lean4Games.metricProjection, Lean4Games.metricProjection_inner_le_zero, Lean4Games.metricProjection_eq_iff, Lean4Games.lipschitzWith_metricProjection}
+  \leanok
+  Let $K$ be a nonempty complete convex subset of a real inner product space $E$.
+  For every $x \in E$, there is a unique nearest point $P_K(x) \in K$,
+  characterized among $p \in K$ by the normal inequality
+  \[
+    p = P_K(x)
+    \;\Longleftrightarrow\;
+    \forall y \in K,\; \langle x - p,\, y - p \rangle \le 0,
+  \]
+  and the metric projection $P_K : E \to K$ is $1$-Lipschitz
+  (nonexpansive)~\cite[Theorem~1.5.5]{FacchineiPang2003}:
+  $\|P_K(x) - P_K(y)\| \le \|x - y\|$ for all $x, y \in E$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Mathlib's Hilbert projection theorem supplies a minimizer $P_K(x) \in K$
+  satisfying the normal inequality. Given any $p, q \in K$ satisfying
+  $\langle x - p, q - p \rangle \le 0$ and $\langle y - q, p - q \rangle \le 0$,
+  adding the two inequalities yields
+  $\|p - q\|^2 \le \langle x - y, p - q \rangle \le \|x - y\|\,\|p - q\|$ by
+  Cauchy--Schwarz, hence $\|p - q\| \le \|x - y\|$. Setting $y = x$ proves
+  uniqueness and sufficiency of the normal inequality; taking $p = P_K(x)$ and
+  $q = P_K(y)$ establishes $1$-Lipschitz continuity.
+\end{proof}
+
+\begin{definition}[Variational inequalities, monotonicity, and projected step]
+  \label{def:vi-monotone}
+  \lean{Lean4Games.SolvesVI, Lean4Games.StrictlyMonotoneOn, Lean4Games.StronglyMonotoneOn, Lean4Games.projectedStep}
+  \leanok
+  \uses{lem:metric-projection}
+  Let $E$ be a real inner product space, $K \subseteq E$, and $F : E \to E$.
+  \begin{enumerate}
+    \item A point $x \in K$ \emph{solves the variational inequality}
+          $\operatorname{VI}(K, F)$ if $\langle F(x), y - x \rangle \ge 0$ for all
+          $y \in K$.
+    \item $F$ is \emph{strictly monotone} on $K$ if
+          $\langle F(x) - F(y), x - y \rangle > 0$ for all distinct $x, y \in K$,
+          and \emph{$m$-strongly monotone} on $K$ if
+          $\langle F(x) - F(y), x - y \rangle \ge m \|x - y\|^2$ for all
+          $x, y \in K$.
+    \item When $K$ is nonempty, complete, and convex and $\alpha \in \R$, the
+          \emph{projected forward step} $T_\alpha : K \to K$ is defined by
+          $T_\alpha(x) = P_K(x - \alpha F(x))$.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Uniqueness and Banach contraction existence for monotone VIs]
+  \label{thm:vi-existence-uniqueness}
+  \lean{Lean4Games.SolvesVI.unique, Lean4Games.solvesVI_iff_isFixedPt, Lean4Games.contractingWith_projectedStep, Lean4Games.existsUnique_solvesVI}
+  \leanok
+  \uses{lem:metric-projection, def:vi-monotone}
+  Let $K$ be a subset of a real inner product space $E$ and $F : E \to E$.
+  \begin{enumerate}
+    \item If $F$ is strictly monotone on $K$, then $\operatorname{VI}(K, F)$
+          admits at most one solution~\cite[Theorem~2.3.3]{FacchineiPang2003}.
+    \item Assume $K$ is nonempty, complete, and convex. For any $\alpha > 0$,
+          $x \in K$ solves $\operatorname{VI}(K, F)$ if and only if
+          $T_\alpha(x) = x$~\cite[\S1]{Lohawech2018}.
+    \item Under the same assumptions on $K$, if $F$ is $m$-strongly monotone and
+          $L$-Lipschitz on $K$ with $L > 0$, then for every
+          $0 < \alpha < 2m / L^2$, the map $T_\alpha : K \to K$ is a contraction
+          with constant $\sqrt{1 - 2\alpha m + \alpha^2 L^2} < 1$~\cite[\S1, eq.~(1.2)]{Lohawech2018}.
+          Consequently, whenever $m > 0$ (for any $L \ge 0$),
+          $\operatorname{VI}(K, F)$ admits a unique solution~\cite[Theorem~2.3.3]{FacchineiPang2003}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:metric-projection, def:vi-monotone}
+  For~(1), if $x \ne y$ both solve $\operatorname{VI}(K, F)$, testing $x$ at $y$
+  and $y$ at $x$ gives $\langle F(x) - F(y), x - y \rangle \le 0$, contradicting
+  strict monotonicity.
+  For~(2), Lemma~\ref{lem:metric-projection} identifies $P_K(x - \alpha F(x)) = x$
+  with $\langle -\alpha F(x), y - x \rangle \le 0$ for all $y \in K$; dividing by
+  $\alpha > 0$ recovers $\operatorname{VI}(K, F)$.
+  For~(3), nonexpansiveness of $P_K$ (Lemma~\ref{lem:metric-projection}) yields
+  \begin{align*}
+    \|T_\alpha(x) - T_\alpha(y)\|^2
+    &\le \|(x - y) - \alpha (F(x) - F(y))\|^2 \\
+    &= \|x - y\|^2 - 2\alpha \langle F(x) - F(y), x - y \rangle
+       + \alpha^2 \|F(x) - F(y)\|^2 \\
+    &\le (1 - 2\alpha m + \alpha^2 L^2)\|x - y\|^2.
+  \end{align*}
+  For $0 < \alpha < 2m / L^2$, the contraction factor is strictly less than $1$.
+  Replacing $L$ by $L' = \max(L, 1) > 0$ and setting $\alpha = m / (L')^2$ places
+  $\alpha$ inside $(0, 2m / (L')^2)$, so Banach's fixed-point theorem on the
+  complete nonempty metric space $K$ supplies a unique fixed point, hence a unique
+  solution of $\operatorname{VI}(K, F)$.
+\end{proof}
+
+\begin{theorem}[Variational inequality theory for concave constrained games]
+  \label{thm:constrained-game-vi}
+  \lean{Lean4Games.ConstrainedGame, Lean4Games.ConstrainedGame.feasible, Lean4Games.ConstrainedGame.weightedGradient, Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI, Lean4Games.ConstrainedGame.isNashEquilibrium_eq_of_strictlyMonotone, Lean4Games.ConstrainedGame.existsUnique_isNashEquilibrium}
+  \leanok
+  \uses{def:nash-eq, def:vi-monotone, thm:vi-existence-uniqueness}
+  Let $G$ be a constrained game with finite player set $N$, where each player
+  $i \in N$ chooses an action in a feasible set $K_i \subseteq E_i$ inside a real
+  Hilbert space $E_i$, and payoffs $u_i : (\prod_{j \in N} E_j) \to \R$ are
+  defined on the ambient product. Equip $E = \prod_{i \in N} E_i$ with the
+  $\ell^2$ Hilbert product norm and set $K = \prod_{i \in N} K_i$. For positive
+  player weights $r_i > 0$, define the \emph{weighted pseudogradient}~\cite[\S3, eq.~(3.9)]{Rosen1965}
+  \[
+    F_r(x)_i \;=\; -r_i \nabla_i u_i(x), \qquad i \in N.
+  \]
+  \begin{enumerate}
+    \item If at a feasible profile $x \in K$ each own-action slice
+          $a \mapsto u_i\dev{x}{i}{a}$ is concave on $K_i$ and differentiable at
+          $x_i$, then $x$ is a pure Nash equilibrium of $G$ if and only if $x$
+          solves $\operatorname{VI}(K, F_r)$~\cite[Proposition~1.4.2]{FacchineiPang2003}.
+    \item If those concavity and differentiability conditions hold at every
+          $x \in K$ and $F_r$ is strictly monotone on $K$, then $G$ has at most
+          one pure Nash equilibrium~\cite[Theorem~2]{Rosen1965}.
+    \item If in addition each $K_i$ is nonempty and closed (possibly unbounded)
+          and $F_r$ is $m$-strongly monotone ($m > 0$) and $L$-Lipschitz on $K$,
+          then $G$ admits a unique pure Nash equilibrium~\cite[Theorem~2.3.3]{FacchineiPang2003}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:nash-iff-br, thm:vi-existence-uniqueness}
+  For a concave differentiable slice $f_i(a) = u_i\dev{x}{i}{a}$ on a convex set
+  $K_i$, $x_i$ maximizes $f_i$ over $K_i$ if and only if the directional
+  derivative satisfies $\langle \nabla f_i(x_i), a - x_i \rangle \le 0$ for all
+  $a \in K_i$. Multiplying by $-r_i < 0$ yields
+  $\langle F_r(x)_i, a - x_i \rangle \ge 0$. Because $K = \prod_i K_i$ is a
+  Cartesian product in the $\ell^2$ inner product, the joint condition
+  $\sum_{i \in N} \langle F_r(x)_i, y_i - x_i \rangle \ge 0$ for all $y \in K$
+  holds if and only if each coordinate condition holds (summing gives sufficiency;
+  testing unilateral deviations recovers necessity). Thus Nash equilibria coincide
+  with solutions of $\operatorname{VI}(K, F_r)$. Parts~(2) and~(3) then follow
+  from Theorem~\ref{thm:vi-existence-uniqueness}, noting that closedness of each
+  $K_i$ in a Hilbert space makes the product $K$ closed, hence complete.
+\end{proof}
+
+\begin{proposition}[Coupled quadratic game with an active boundary constraint]
+  \label{prop:coupled-quadratic}
+  \lean{Lean4Games.Examples.CoupledQuadratic.stronglyMonotone, Lean4Games.Examples.CoupledQuadratic.lipschitz, Lean4Games.Examples.CoupledQuadratic.unique_nash, Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff}
+  \leanok
+  \uses{thm:constrained-game-vi}
+  Let two players choose $(a, b) \in [0, 1]^2$ to maximize
+  $u_1(a, b) = (2 + b)a - a^2$ and $u_2(a, b) = (2 - a)b - b^2$.
+  With unit weights $r \equiv 1$, the pseudogradient
+  $F(a, b) = (2a - 2 - b,\, 2b - 2 + a)$ is $2$-strongly monotone and
+  $\sqrt{5}$-Lipschitz on $[0, 1]^2$, and $(1, 1/2)$ is the unique pure Nash
+  equilibrium.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:constrained-game-vi}
+  For any $(a, b)$ and $(a', b')$, the skew-symmetric cross terms cancel in the
+  inner product:
+  $\langle F(a, b) - F(a', b'),\, (a - a', b - b') \rangle = 2(a - a')^2 + 2(b - b')^2$,
+  while $\|F(a, b) - F(a', b')\|^2 = 5((a - a')^2 + (b - b')^2)$.
+  Theorem~\ref{thm:constrained-game-vi}(3) therefore guarantees a unique pure
+  Nash equilibrium. At $(a, b) = (1, 1/2)$, we have $F(1, 1/2) = (-1/2, 0)$, so
+  for every $(y_1, y_2) \in [0, 1]^2$,
+  $\langle F(1, 1/2), (y_1 - 1, y_2 - 1/2) \rangle = -\frac{1}{2}(y_1 - 1) \ge 0$.
+  By Theorem~\ref{thm:constrained-game-vi}(1), $(1, 1/2)$ is the unique
+  equilibrium.
+\end{proof}

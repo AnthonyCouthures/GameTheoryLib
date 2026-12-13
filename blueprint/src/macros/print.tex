@@ -3,7 +3,7 @@
 % that all \uses / \proves targets resolve to real LaTeX labels.
 
 \def\UrlBreaks{\do\.\do\_\do\/}
-\newcommand{\leanmod}[1]{{\normalfont\small\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1.5em}
 
 \newcommand{\discussion}[1]{}
 \newcommand{\leanok}{\unskip}
@@ -15,6 +15,14 @@
 }
 
 \ExplSyntaxOn
+\NewDocumentCommand{\leanmod}{m}
+ {
+  {\normalfont\small\ttfamily
+   \tl_set:Nn \l_tmpa_tl { #1 }
+   \tl_replace_all:Nnn \l_tmpa_tl { . } { .\allowbreak }
+   \tl_replace_all:Nnn \l_tmpa_tl { _ } { \_\allowbreak }
+   \tl_use:N \l_tmpa_tl}
+ }
 \NewDocumentCommand{\lean}{m}
  {
   \par\nopagebreak\vspace{0.15em}

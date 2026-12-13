@@ -1,31 +1,622 @@
 \chapter{Dynamic Games and Information Structures}
 \label{chap:dynamic}
 
-Phase~3 of Lean4Games is fully formalized in Lean with zero \texttt{sorry}; full
-LaTeX exposition will be added incrementally. Machine-checked statements live in
-the \href{https://hassanmunif.github.io/Lean4Games/docs/}{API documentation}:
+This chapter develops Phase~3 of Lean4Games:
 \begin{itemize}
-  \item \textbf{Dynamics and causal observations (3A):} Finite-horizon
-        trajectories, costs-to-go, observation refinement decoders, and
-        monotonicity of worst-case guarantees under finer information
-        (\leanmod{Lean4Games.Information.Observation},
+  \item \textbf{Dynamics and causal observations:}
         \leanmod{Lean4Games.Dynamic.Defs},
-        \leanmod{Lean4Games.Dynamic.Guarantees},
-        \leanmod{Lean4Games.Examples.SignCancellation}).
-  \item \textbf{Minimax dynamic programming (3B):} Stage-wise continuation
-        games, backward verification inequalities~\cite[\S1.6]{Bertsekas2017},
-        feedback saddle-point verification~\cite[\S6.2.1]{BasarOlsder1999}, and
-        exact finite-horizon minimax value characterization
-        (\leanmod{Lean4Games.Dynamic.Minimax},
-        \leanmod{Lean4Games.Examples.Minimax}).
-  \item \textbf{Feedback Nash equilibria (3C):} Multi-player finite-horizon
-        feedback Nash verification from stage-wise continuation Nash equilibria
-        (\leanmod{Lean4Games.Dynamic.FeedbackNash},
-        \leanmod{Lean4Games.Examples.BackupPower}).
-  \item \textbf{Reachability, safety, and invariance covers (3D):} Controlled
-        safety and reachability recursions, finite-state stabilization, and
-        necessary and sufficient noiseless invariance-cover conditions
-        (\leanmod{Lean4Games.Dynamic.Reachability},
-        \leanmod{Lean4Games.Information.InvariantCover},
-        \leanmod{Lean4Games.Examples.SignInvariance}).
+        \leanmod{Lean4Games.Information.Observation},
+        \leanmod{Lean4Games.Dynamic.Guarantees}.
+  \item \textbf{Minimax dynamic programming and feedback saddles:}
+        \leanmod{Lean4Games.Dynamic.Minimax}.
+  \item \textbf{Multi-player feedback Nash equilibria:}
+        \leanmod{Lean4Games.Dynamic.FeedbackNash}.
+  \item \textbf{Safety, reachability, and invariance covers:}
+        \leanmod{Lean4Games.Dynamic.Reachability},
+        \leanmod{Lean4Games.Information.InvariantCover}.
 \end{itemize}
+
+\section{Finite-horizon dynamics and causal observations}
+
+\begin{definition}[Finite-horizon dynamic game, histories, and costs]
+  \label{def:dynamic-game}
+  \lean{Lean4Games.DynamicGame, Lean4Games.DynamicGame.History, Lean4Games.DynamicGame.JointRule, Lean4Games.DynamicGame.trajectory, Lean4Games.DynamicGame.totalCost, Lean4Games.DynamicGame.costToGo, Lean4Games.DynamicGame.costToGo_zero}
+  \leanok
+  A \emph{deterministic $T$-stage dynamic game}~\cite[\S5.2, Definitions~5.1 and~5.3]{BasarOlsder1999}
+  with state type $X$, joint action type $A$, and cost scale $C$ consists of
+  transitions $f_t : X \times A \to X$, stage costs $\ell_t : X \times A \to C$
+  for each stage $t \in \{0, \dots, T - 1\}$, and a terminal cost $g : X \to C$.
+  \begin{enumerate}
+    \item A \emph{history} $h \in \mathcal{H}_s$ at time $s \in \{0, \dots, T\}$
+          records the chronological tuple of the $s$ preceding state--action pairs
+          together with the current state $x_s = h.\mathrm{state} \in X$.
+    \item A \emph{causal joint rule} $\pi$ assigns to each $t < T$ and
+          $h \in \mathcal{H}_t$ an action $\pi_t(h) \in A$. Starting from
+          $x_0 \in X$, $\pi$ generates the forward trajectory of histories
+          $h_0 = (\emptyset, x_0)$ and $h_{t+1} = (h_t \mathbin{\Vert} (x_t, a_t),\, f_t(x_t, a_t))$
+          with $a_t = \pi_t(h_t)$.
+    \item When $(C, +)$ is an additive commutative monoid, the \emph{total cost}
+          from $x_0$ is
+          \[
+            J(x_0, \pi)
+            \;=\;
+            \sum_{t=0}^{T-1} \ell_t(x_t, a_t) + g(x_T).
+          \]
+          More generally, for any additive type $(C, +)$, the \emph{cost-to-go}
+          $J_s(\pi, h)$ from any stage $s \in \{0, \dots, T\}$ and history
+          $h \in \mathcal{H}_s$ (including off-path histories) is defined backward
+          by $J_T(\pi, h) = g(h.\mathrm{state})$ and
+          $J_t(\pi, h) = \ell_t(h.\mathrm{state}, \pi_t(h)) + J_{t+1}(\pi, h^+)$.
+          At $s = 0$, $J_0(\pi, (\emptyset, x_0)) = J(x_0, \pi)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Causal observations, policies, and refinements]
+  \label{def:observation-refinement}
+  \lean{Lean4Games.DynamicGame.Observation, Lean4Games.DynamicGame.Policy, Lean4Games.DynamicGame.openLoop, Lean4Games.DynamicGame.stateFeedback, Lean4Games.DynamicGame.outputFeedback, Lean4Games.DynamicGame.fullHistory, Lean4Games.DynamicGame.Refinement, Lean4Games.DynamicGame.Refinement.lift}
+  \leanok
+  \uses{def:dynamic-game}
+  Fix a horizon $T$, state type $X$, joint action type $A$, and time-indexed
+  signal types $(Y_t)_{t < T}$.
+  \begin{enumerate}
+    \item A \emph{causal observation} is a family of maps
+          $I_t : \mathcal{H}_t \to Y_t$~\cite[\S5.2, Definition~5.1]{BasarOlsder1999},
+          and a \emph{policy} for $I$ with actions in $U$ is a family
+          $p_t : Y_t \to U$~\cite[\S II]{BertsekasRhodes1973}. Standard instances
+          are \emph{open-loop} ($Y_t = \{()\}$), \emph{output feedback}
+          ($I_t(h) = \psi_t(h.\mathrm{state})$ for a sensor $\psi_t$),
+          \emph{state feedback} ($I_t(h) = h.\mathrm{state}$), and
+          \emph{full history} ($I_t(h) = h$).
+    \item A \emph{refinement} $r$ from a finer observation $I_{\mathrm{fine}}$
+          (signals $Y_t$) to a coarser observation $I_{\mathrm{coarse}}$
+          (signals $Z_t$) consists of history-independent decoders
+          $d_t : Y_t \to Z_t$ such that
+          $d_t(I_{\mathrm{fine}, t}(h)) = I_{\mathrm{coarse}, t}(h)$ for all
+          $t < T$ and $h \in \mathcal{H}_t$. Every coarse policy $p$ lifts to the
+          fine policy $(r.\mathrm{lift}(p))_t = p_t \circ d_t$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Move order, worst-case guarantees, and policy normal form]
+  \label{def:adversary-guarantees}
+  \lean{Lean4Games.DynamicGame.AdversaryObservation, Lean4Games.DynamicGame.simultaneous, Lean4Games.DynamicGame.controllerFirst, Lean4Games.DynamicGame.jointAction, Lean4Games.DynamicGame.CanGuarantee, Lean4Games.DynamicGame.policyGame}
+  \leanok
+  \uses{def:saddle-point, def:observation-refinement}
+  Consider a two-player dynamic game with joint action type $A = U \times W$.
+  \begin{enumerate}
+    \item An \emph{adversary observation} is a family
+          $J_t : \mathcal{H}_t \times U \to V_t$ capturing both what the
+          disturbance knows about the history and whether it sees the current
+          control $u$: \emph{simultaneous} play sets $J_t(h, u) = I'_t(h)$,
+          whereas \emph{controller-first} play sets $J_t(h, u) = (I'_t(h), u)$.
+    \item Pairing a controller policy $p$ for $I$ with an adversary policy $q$
+          for $J$ produces the joint rule
+          $\pi_t(h) = \bigl(p_t(I_t(h)),\, q_t(J_t(h, p_t(I_t(h))))\bigr)$.
+          Evaluating total cost at $x_0$ defines the zero-sum \emph{policy game}
+          $G_{x_0}(I, J)$~\cite[\S5.2, p.~221]{BasarOlsder1999}.
+    \item Given $(C, +, \le)$, the controller \emph{can guarantee} cost bound
+          $c \in C$ from $x_0$ under $(I, J)$ if there exists a single policy $p$
+          such that $J(x_0, \mathrm{jointAction}(I, J, p, q)) \le c$ for every
+          admissible adversary policy $q$~\cite[\S II]{BertsekasRhodes1973}.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Monotonicity of worst-case guarantees under finer observations]
+  \label{thm:refinement-guarantees}
+  \lean{Lean4Games.DynamicGame.Refinement.trajectory_lift, Lean4Games.DynamicGame.Refinement.totalCost_lift, Lean4Games.DynamicGame.Refinement.canGuarantee, Lean4Games.DynamicGame.Refinement.upperValue_le}
+  \leanok
+  \uses{def:security-values, def:adversary-guarantees}
+  Let $G$ be a $T$-stage dynamic game with $A = U \times W$, fix an initial
+  state $x_0 \in X$ and an adversary observation $J$, and let $r$ be a refinement
+  from $I_{\mathrm{fine}}$ to $I_{\mathrm{coarse}}$.
+  \begin{enumerate}
+    \item For every coarse policy $p$ and adversary policy $q$, the lifted policy
+          $r.\mathrm{lift}(p)$ produces the exact same trajectory and total cost
+          as $p$ against $q$.
+    \item If $(C, +, \le)$ is a preordered additive commutative monoid, any bound
+          $c$ that the controller can guarantee under $I_{\mathrm{coarse}}$ can
+          also be guaranteed under $I_{\mathrm{fine}}$ (with no finiteness or
+          attainment assumptions).
+    \item If the policy spaces are finite and nonempty and $C$ is a lattice, then
+          \[
+            \ValHigh\bigl(G_{x_0}(I_{\mathrm{fine}}, J)\bigr)
+            \;\le\;
+            \ValHigh\bigl(G_{x_0}(I_{\mathrm{coarse}}, J)\bigr).
+          \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:security-values, def:adversary-guarantees}
+  For every stage $t < T$ and every history $h \in \mathcal{H}_t$, the decoder
+  identity yields
+  \[
+    (r.\mathrm{lift}(p))_t\bigl(I_{\mathrm{fine}, t}(h)\bigr)
+    \;=\;
+    p_t\bigl(I_{\mathrm{coarse}, t}(h)\bigr).
+  \]
+  Hence the induced joint rules are equal as functions on all histories, so they
+  generate identical trajectories and identical total costs against every fixed
+  adversary policy $q$. If $p$ guarantees $c$ under $I_{\mathrm{coarse}}$, then
+  $r.\mathrm{lift}(p)$ guarantees $c$ under $I_{\mathrm{fine}}$. In the finite
+  lattice case, lifting maps each coarse row to a fine row with identical column
+  costs, so taking the infimum over fine rows cannot exceed the infimum over
+  coarse rows.
+\end{proof}
+
+\begin{proposition}[Strict advantage of state feedback in sign cancellation]
+  \label{prop:sign-cancellation}
+  \lean{Lean4Games.Examples.SignCancellation.openLoop_upperValue, Lean4Games.Examples.SignCancellation.feedback_upperValue, Lean4Games.Examples.SignCancellation.feedback_lt_openLoop}
+  \leanok
+  \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
+  Consider the two-stage sign cancellation game on $X = \mathrm{Option\ Bool}$
+  with $U = W = \mathrm{Bool}$, zero stage costs, and terminal cost $1$ for a
+  nonzero residual ($\mathrm{some}\ b$) and $0$ for zero ($\mathrm{none}$):
+  at $t = 0$ the disturbance sets $x_1 = \mathrm{some}\ w_0$, and at $t = 1$
+  the controller clears the state to $\mathrm{none}$ if and only if
+  $u_1 \ne w_0$. Starting from $x_0 = \mathrm{none}$ against a simultaneous
+  open-loop disturbance:
+  \[
+    \ValHigh\bigl(G_{x_0}(\mathrm{stateFeedback}, \mathrm{sim}(\mathrm{openLoop}))\bigr)
+    \;=\; 0
+    \;<\; 1 \;=\;
+    \ValHigh\bigl(G_{x_0}(\mathrm{openLoop}, \mathrm{sim}(\mathrm{openLoop}))\bigr).
+  \]
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
+  Under open-loop play the total cost equals the matching-pennies cost of
+  $(u_1, w_0)$; for any fixed plan $p$, setting $w_0 = p_1(())$ forces terminal
+  cost $1$, giving upper value $1$. Under state feedback, the single law
+  $p_t(x) = \neg(\mathrm{getD}(x, \mathrm{false}))$ cancels both disturbance
+  signs for cost $0$, strictly improving on open-loop play.
+\end{proof}
+
+\section{Minimax dynamic programming and feedback saddles}
+
+\begin{theorem}[One-step minimax verification bounds]
+  \label{thm:dp-verification}
+  \lean{Lean4Games.DynamicGame.continuationGame, Lean4Games.DynamicGame.costToGo_le_of_control, Lean4Games.DynamicGame.le_costToGo_of_response}
+  \leanok
+  \uses{def:saddle-point, def:adversary-guarantees}
+  Let $G$ be a $T$-stage dynamic game with $A = U \times W$ and preordered
+  additive costs $(C, +, \le)$ satisfying left monotonicity of addition, and let
+  $V_s : X \to C$ ($s = 0, \dots, T$) be proposed value functions. For each
+  stage $t < T$, state $x \in X$, and continuation function $v : X \to C$, define
+  the one-stage \emph{continuation game} $G_{t, x}(v)$ on $U \times W$ with cost
+  \[
+    c_{t, x, v}(u, w) \;=\; \ell_t(x, u, w) + v\bigl(f_t(x, u, w)\bigr).
+  \]
+  On arbitrary (possibly infinite) state and action spaces~\cite[\S1.6]{Bertsekas2017}:
+  \begin{enumerate}
+    \item \emph{Upper bound:} If $g(x) \le V_T(x)$ for all $x$ and a state
+          feedback policy $p_t(x)$ satisfies
+          $c_{t, x, V_{t+1}}(p_t(x), w) \le V_t(x)$ for all $t, x, w$, then
+          \[
+            J_s\bigl(\mathrm{jointAction}(\mathrm{stateFeedback}, J, p, q),\, h\bigr)
+            \;\le\; V_s(h.\mathrm{state})
+          \]
+          for every adversary observation $J$, adversary policy $q$, stage $s$,
+          and history $h \in \mathcal{H}_s$.
+    \item \emph{Lower bound:} If $V_T(x) \le g(x)$ for all $x$ and a response
+          policy $q_t(x, u)$ satisfies
+          $V_t(x) \le c_{t, x, V_{t+1}}(u, q_t(x, u))$ for all $t, x, u$, then
+          \[
+            V_s(h.\mathrm{state})
+            \;\le\;
+            J_s\bigl(\mathrm{jointAction}(I, \mathrm{controllerFirst}(\mathrm{stateFeedback}), p, q),\, h\bigr)
+          \]
+          for every controller observation $I$, controller policy $p$, stage $s$,
+          and history $h \in \mathcal{H}_s$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:adversary-guarantees}
+  Part~(1) proceeds by backward induction on $s \in \{0, \dots, T\}$. At $s = T$,
+  $J_T(\pi, h) = g(h.\mathrm{state}) \le V_T(h.\mathrm{state})$. At stage $t < T$,
+  applying the induction hypothesis to the successor history $h^+$ and using left
+  monotonicity of addition gives
+  \[
+    J_t(\pi, h)
+    = \ell_t(x, p_t(x), w) + J_{t+1}(\pi, h^+)
+    \le \ell_t(x, p_t(x), w) + V_{t+1}(f_t(x, p_t(x), w))
+    \le V_t(x),
+  \]
+  where $x = h.\mathrm{state}$ and $w$ is the adversary's action at $h$.
+  Part~(2) is the exact order-dual instance of the same backward induction
+  applied in $C^{\mathrm{op}}$.
+\end{proof}
+
+\begin{theorem}[Stage-saddle verification of feedback and horizon saddles]
+  \label{thm:feedback-saddle-verification}
+  \lean{Lean4Games.DynamicGame.IsFeedbackSaddle, Lean4Games.DynamicGame.costToGo_bounds_of_stageSaddle, Lean4Games.DynamicGame.isFeedbackSaddle_of_stageSaddle, Lean4Games.DynamicGame.isSaddlePoint_of_stageSaddle}
+  \leanok
+  \uses{def:saddle-point, thm:dp-verification}
+  Under the hypotheses of Theorem~\ref{thm:dp-verification}, call a pair of
+  state-feedback policies $(p, q)$ a \emph{feedback saddle}~\cite[Definition~6.1]{BasarOlsder1999}
+  if for every stage $s \in \{0, \dots, T\}$, every history $h \in \mathcal{H}_s$,
+  and all history-dependent policies $p', q'$,
+  \[
+    J_s\bigl(\mathrm{jointAction}(\mathrm{state}, \mathrm{sim}(\mathrm{fullHist}), p, q'),\, h\bigr)
+    \;\le\;
+    J_s\bigl(\mathrm{jointAction}(\mathrm{fullHist}, \mathrm{sim}(\mathrm{state}), p', q),\, h\bigr).
+  \]
+  Suppose $V_T = g$ and at every stage $t < T$ and state $x \in X$,
+  $(p_t(x), q_t(x))$ is a saddle point of $G_{t, x}(V_{t+1})$ with value
+  $c_{t, x, V_{t+1}}(p_t(x), q_t(x)) = V_t(x)$. Then~\cite[Corollary~6.2]{BasarOlsder1999}:
+  \begin{enumerate}
+    \item From every stage $s$ and history $h$ (including off-path histories),
+          $p$ keeps cost-to-go at most $V_s(h.\mathrm{state})$ against every
+          history-dependent $q'$, while $q$ keeps cost-to-go at least
+          $V_s(h.\mathrm{state})$ against every history-dependent $p'$; hence
+          $(p, q)$ is a feedback saddle.
+    \item If $(C, +)$ is an additive commutative monoid, then for every initial
+          state $x_0 \in X$, $(p, q)$ is a saddle point of the full-horizon
+          simultaneous state-feedback policy game
+          $G_{x_0}(\mathrm{stateFeedback}, \mathrm{sim}(\mathrm{stateFeedback}))$,
+          with no finiteness or boundedness restriction on $U$ or $W$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:saddle-point, thm:dp-verification}
+  At each $(t, x)$, the stage saddle inequalities yield both
+  $c_{t, x, V_{t+1}}(p_t(x), w) \le V_t(x)$ for all $w \in W$ and
+  $V_t(x) \le c_{t, x, V_{t+1}}(u, q_t(x))$ for all $u \in U$.
+  Applying parts~(1) and~(2) of Theorem~\ref{thm:dp-verification} (noting that
+  ignoring the current control in $q_t(x)$ is a valid response policy) produces
+  both cost-to-go bounds; transitivity gives the feedback saddle inequality.
+  Restricting $s = 0$, $h = (\emptyset, x_0)$, and state-feedback deviations
+  $p', q'$ recovers the full-horizon saddle via $J_0 = J$.
+\end{proof}
+
+\begin{theorem}[Finite-action minimax recursion and guarantee characterization]
+  \label{thm:minimax-dp}
+  \lean{Lean4Games.DynamicGame.minimaxValue, Lean4Games.DynamicGame.minimaxValue_castSucc, Lean4Games.DynamicGame.minimaxControl, Lean4Games.DynamicGame.worstResponse, Lean4Games.DynamicGame.costToGo_minimaxControl_le, Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse, Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le}
+  \leanok
+  \uses{def:security-values, thm:dp-verification}
+  Let $G$ be a $T$-stage dynamic game with finite nonempty action types $U, W$
+  and arbitrary (possibly infinite) state type $X$. When $C$ is a lattice with
+  addition, define the \emph{minimax value functions} $V_s : X \to C$ backward
+  from $V_T = g$ by~\cite[\S1.6, eqs.~(1.22)--(1.23)]{Bertsekas2017}
+  \[
+    V_t(x) \;=\; \ValHigh\bigl(G_{t, x}(V_{t+1})\bigr)
+    \;=\; \inf_{u \in U} \sup_{w \in W} \bigl(\ell_t(x, u, w) + V_{t+1}(f_t(x, u, w))\bigr).
+  \]
+  Assume now that $(C, +, \le)$ is a linearly ordered additive type with
+  left-monotone addition.
+  \begin{enumerate}
+    \item There exist a state-feedback policy $p^\star = \mathrm{minimaxControl}$
+          and a control-observing response policy $q^\star = \mathrm{worstResponse}$
+          such that from every stage $s$ and history $h$, $p^\star$ keeps
+          cost-to-go at most $V_s(h.\mathrm{state})$ against every adversary
+          observation and policy, while $q^\star$ forces cost-to-go at least
+          $V_s(h.\mathrm{state})$ against every controller observation and policy.
+    \item If in addition $(C, +)$ is an additive commutative monoid, then for
+          every initial state $x_0 \in X$ and threshold $c \in C$,
+          \begin{align*}
+            &G.\mathrm{CanGuarantee}\bigl(x_0,\, \mathrm{stateFeedback},\,
+             \mathrm{controllerFirst}(\mathrm{stateFeedback}),\, c\bigr) \\
+            &\qquad\Longleftrightarrow\;
+            V_0(x_0) \le c.
+          \end{align*}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:security-values, thm:dp-verification}
+  Since $U$ and $W$ are finite nonempty and $C$ is linearly ordered, at every
+  $(t, x)$ there exist $p^\star_t(x) \in U$ securing $c_{t, x, V_{t+1}}(p^\star_t(x), w) \le V_t(x)$
+  for all $w \in W$, and for each $u \in U$ a row maximizer $q^\star_t(x, u) \in W$
+  enforcing $V_t(x) \le c_{t, x, V_{t+1}}(u, q^\star_t(x, u))$.
+  Theorem~\ref{thm:dp-verification} immediately yields both cost-to-go bounds.
+  Evaluating at $s = 0$ and $h = (\emptyset, x_0)$ using $J_0 = J$ shows that
+  $p^\star$ guarantees any $c \ge V_0(x_0)$, while testing any candidate policy
+  against $q^\star$ shows that any guaranteed bound satisfies $V_0(x_0) \le c$.
+\end{proof}
+
+\begin{proposition}[Move-order gap in one-stage minimax matching pennies]
+  \label{prop:minimax-move-order}
+  \lean{Lean4Games.Examples.Minimax.zero_stage, Lean4Games.Examples.Minimax.controllerLeads_value, Lean4Games.Examples.Minimax.disturbanceLeads_value, Lean4Games.Examples.Minimax.move_order_gap}
+  \leanok
+  \uses{thm:minimax-dp, prop:matching-pennies-no-pure}
+  Consider the game whose transition writes the cost-form matching-pennies payoff
+  on $\mathrm{Bool} \times \mathrm{Bool}$ into the state, with zero stage cost
+  and identity terminal cost.
+  \begin{enumerate}
+    \item With horizon $T = 0$, $V_0(x) = x$ for every $x \in \N$.
+    \item With horizon $T = 1$, when the controller moves first the minimax
+          recursion recovers $\ValHigh = 1$; reversing move order (by swapping
+          actions and dualizing the cost order) recovers $\ValLow = 0 < 1$,
+          demonstrating the strict move-order value gap.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:minimax-dp, prop:matching-pennies-no-pure}
+  The one-stage recursion evaluates the upper security value of matching pennies
+  when the controller leads, and the order-dual upper value (i.e., lower value)
+  when the disturbance leads; Proposition~\ref{prop:matching-pennies-no-pure}
+  gives $\ValLow = 0 < 1 = \ValHigh$.
+\end{proof}
+
+\section{Multi-player feedback Nash equilibria}
+
+\begin{definition}[Dynamic subgames, stage games, and feedback Nash equilibrium]
+  \label{def:feedback-nash}
+  \lean{Lean4Games.DynamicGame.profileRule, Lean4Games.DynamicGame.subgame, Lean4Games.DynamicGame.stageGame, Lean4Games.DynamicGame.IsFeedbackNash}
+  \leanok
+  \uses{def:nash-eq, def:observation-refinement}
+  Let $G$ be a $T$-stage dynamic game with player type $N$, joint action type
+  $A = \prod_{i \in N} A_i$, and cost profiles in $N \to C$ (where each player
+  minimizes their component, formalized as maximizing in the dual order
+  $C^{\mathrm{op}}$).
+  \begin{enumerate}
+    \item Given a common observation $I$ and a policy profile
+          $p = (p_i)_{i \in N}$, the joint rule $\pi = \mathrm{profileRule}(I, p)$
+          evaluates each $p_i$ simultaneously on $I_t(h)$. For any stage
+          $s \in \{0, \dots, T\}$ and history $h \in \mathcal{H}_s$, the
+          \emph{subgame} $G_{I, s, h}$ is the normal-form strategic game in which
+          each player $i$ chooses a policy for $I$ to minimize their cost-to-go
+          $J_{s, i}(\pi, h)$~\cite[\S\S6.2.1--6.2.2]{BasarOlsder1999}.
+    \item Given continuation values $v : X \to N \to C$, the \emph{stage game}
+          at $(t, x)$ assigns to joint action $a \in \prod_i A_i$ player~$i$'s
+          cost $\ell_{t, i}(x, a) + v_i(f_t(x, a))$~\cite[\S6.2.2, eq.~(6.16)]{BasarOlsder1999}.
+    \item A state-feedback profile $p_t(x) \in \prod_{i \in N} A_i$ is a
+          \emph{feedback Nash equilibrium} if for every stage $s$ and every
+          history $h \in \mathcal{H}_s$, the induced state-feedback policies
+          form a pure Nash equilibrium of the full-history subgame
+          $G_{\mathrm{fullHistory}, s, h}$~\cite[Definition~6.2]{BasarOlsder1999}.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Stage-Nash verification of feedback Nash equilibria]
+  \label{thm:feedback-nash-verification}
+  \lean{Lean4Games.DynamicGame.costToGo_eq_of_feedback, Lean4Games.DynamicGame.le_costToGo_of_stageNash, Lean4Games.DynamicGame.isFeedbackNash_of_stageNash}
+  \leanok
+  \uses{def:feedback-nash}
+  Let $G$ be a $T$-stage multi-player dynamic game with preordered additive
+  costs $(C, +, \le)$ satisfying left monotonicity of addition, and arbitrary
+  (possibly infinite) player, state, and action types. Suppose a state-feedback
+  profile $p_t(x)$ and value functions $V_s : X \to N \to C$ satisfy:
+  \begin{enumerate}
+    \item $V_T = g$;
+    \item $\ell_t(x, p_t(x)) + V_{t+1}(f_t(x, p_t(x))) = V_t(x)$ for all
+          $t < T$ and $x \in X$;
+    \item $p_t(x)$ is a pure Nash equilibrium of the stage game at $(t, x)$ with
+          continuation value $V_{t+1}$ for all $t < T$ and $x \in X$.
+  \end{enumerate}
+  Then following $p$ realizes cost-to-go $V_s(h.\mathrm{state})$ from every
+  history $h$, every unilateral history-dependent deviation by player $i$ incurs
+  cost-to-go at least $V_{s, i}(h.\mathrm{state})$, and therefore $p$ is a
+  feedback Nash equilibrium~\cite[Theorem~6.6]{BasarOlsder1999}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:feedback-nash}
+  Backward induction on $s$ using conditions~(1) and~(2) establishes that
+  following $p$ yields cost-to-go $V_s(h.\mathrm{state})$ from every history
+  $h \in \mathcal{H}_s$. Now fix a player $i \in N$ and any history-dependent
+  deviation $d$. Updating only player~$i$'s policy replaces only coordinate $i$
+  of the joint action at every history, while opponents continue to react via
+  $p$ to the resulting deviated state. Backward induction on $s$ using
+  condition~(3) and left monotonicity of addition shows that at stage $t$,
+  \begin{align*}
+    V_{t, i}(x)
+    &= \ell_{t, i}\bigl(x, p_t(x)\bigr) + V_{t+1, i}\bigl(f_t(x, p_t(x))\bigr) \\
+    &\le \ell_{t, i}(x, a) + V_{t+1, i}\bigl(f_t(x, a)\bigr)
+     \le \ell_{t, i}(x, a) + J_{t+1, i}(h^+),
+  \end{align*}
+  where $a = \dev{p_t(x)}{i}{d_t(h)}$. Hence player~$i$'s cost-to-go under $d$
+  is at least $V_{s, i}(h.\mathrm{state})$, verifying Nash optimality in every
+  subgame.
+\end{proof}
+
+\begin{proposition}[Open-loop versus feedback Nash equilibria in backup power]
+  \label{prop:backup-power}
+  \lean{Lean4Games.Examples.BackupPower.plan_nash, Lean4Games.Examples.BackupPower.outage_off_path, Lean4Games.Examples.BackupPower.plan_not_nash_at_outage, Lean4Games.Examples.BackupPower.feedback_nash}
+  \leanok
+  \uses{thm:feedback-nash-verification}
+  Consider two users over $T = 2$ stages sharing a public outage state
+  $x \in \mathrm{Bool}$. At $t = 0$, either user may prevent an outage at cost
+  $1$; if both skip maintenance, an outage occurs at $t = 1$ and either user may
+  repair it at cost $2$; an unresolved outage at $t = 2$ costs each user $4$.
+  \begin{enumerate}
+    \item The open-loop plan where Row maintains at $t = 0$ and neither user
+          schedules a repair is a pure Nash equilibrium of the initial open-loop
+          subgame, yet fails to be Nash in the off-path outage subgame at $t = 1$,
+          where Row can reduce cost from $4$ to $2$ by repairing.
+    \item The state-feedback profile in which Row maintains at $t = 0$ and
+          repairs whenever an outage is present at $t = 1$ (while Column never
+          pays) is a feedback Nash equilibrium after every history, even against
+          full-history deviations.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:feedback-nash-verification}
+  In the open-loop game from $t = 0$, Column already incurs $0$ and Row pays
+  $1$, whereas skipping maintenance costs Row at least $2$; however, after the
+  off-path outage history at $t = 1$, switching to a repair strictly improves
+  Row's cost-to-go from $4$ to $2$. For the feedback profile, defining
+  continuation values $V_{0, \mathrm{Row}} = 1$,
+  $V_{1, \mathrm{Row}}(\mathrm{true}) = 2$,
+  $V_{1, \mathrm{Row}}(\mathrm{false}) = 0$, and $V_{s, \mathrm{Col}} = 0$ for
+  $s < 2$ satisfies every stage-Nash condition, so
+  Theorem~\ref{thm:feedback-nash-verification} establishes feedback Nash
+  optimality.
+\end{proof}
+
+\section{Controlled safety, reachability, and invariance covers}
+
+\begin{definition}[Controlled predecessor, invariance, safety, and reachability sets]
+  \label{def:controlled-invariance}
+  \lean{Lean4Games.DynamicGame.controlledPre, Lean4Games.DynamicGame.IsControlledInvariant, Lean4Games.DynamicGame.safetySet, Lean4Games.DynamicGame.reachSet}
+  \leanok
+  \uses{def:dynamic-game}
+  Let $f : X \times U \times W \to X$ be a stationary transition and
+  $S, D \subseteq X$ be constraint and target sets~\cite[\S5.1]{BlanchiniMiani2015}.
+  \begin{enumerate}
+    \item The \emph{controlled predecessor} of $K \subseteq X$ is
+          \[
+            \Pre(K) \;=\; \bigl\{x \in X : \exists u \in U,\, \forall w \in W,\, f(x, u, w) \in K\bigr\}.
+          \]
+    \item A set $K \subseteq X$ is \emph{controlled invariant} if
+          $K \subseteq \Pre(K)$~\cite[\S IV-C]{TomarRunggerZamani2021}.
+    \item The $n$-step \emph{safety sets} $K_n$ and \emph{reachability sets}
+          $R_n$ are defined recursively for $n \in \N$ by
+          \[
+            K_0 = S, \quad K_{n+1} = S \cap \Pre(K_n),
+            \qquad
+            R_0 = D, \quad R_{n+1} = D \cup \bigl(S \cap \Pre(R_n)\bigr).
+          \]
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Finite stabilization at the greatest controlled invariant subset]
+  \label{thm:greatest-controlled-invariant}
+  \lean{Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet, Lean4Games.DynamicGame.safetySet_stabilizes, Lean4Games.DynamicGame.isGreatest_safetySet}
+  \leanok
+  \uses{def:controlled-invariance}
+  Let $f : X \times U \times W \to X$ and $S \subseteq X$.
+  \begin{enumerate}
+    \item Every controlled invariant subset $K \subseteq S$ satisfies
+          $K \subseteq K_n$ for all $n \in \N$, with no finiteness assumptions on
+          $X, U, W$, or $S$.
+    \item If $S$ is finite (even when the ambient state space $X$ is infinite),
+          there exists $n \le |S|$ such that $K_m = K_n$ for all $m \ge n$, and
+          $K_{|S|}$ is the greatest controlled invariant subset of
+          $S$~\cite[\S\S5.1 and~5.3]{BlanchiniMiani2015}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:controlled-invariance}
+  Monotonicity of $\Pre$ implies by induction that any controlled invariant
+  $K \subseteq S$ satisfies $K \subseteq K_n$ for every $n$. Likewise, $(K_n)$
+  is antitone. When $S$ is finite, the cardinalities $|K_n|$ form an antitone
+  sequence in $\N$ bounded above by $|S|$; once $|K_i| = |K_{i+1}|$, finiteness
+  forces $K_i = K_{i+1}$ and therefore $K_{i+1} = S \cap \Pre(K_i) = S \cap \Pre(K_{i+1}) = K_{i+2}$.
+  Thus the sequence stabilizes at some $n \le |S|$, giving
+  $K_{|S|} = S \cap \Pre(K_{|S|})$, so $K_{|S|}$ is a controlled invariant subset
+  of $S$ containing every other one.
+\end{proof}
+
+\begin{theorem}[Trajectory characterization of safe reachability and safety]
+  \label{thm:reachability-safety-iff}
+  \lean{Lean4Games.DynamicGame.CanStaySafe, Lean4Games.DynamicGame.CanReachSafely, Lean4Games.DynamicGame.canReachSafely_iff_of_recursion, Lean4Games.DynamicGame.mem_reachSet_iff, Lean4Games.DynamicGame.mem_safetySet_iff}
+  \leanok
+  \uses{def:adversary-guarantees, def:controlled-invariance}
+  Let $G$ be a $T$-stage dynamic game with nonempty action types $U, W$ (no
+  finiteness required), where the controller uses state feedback and the
+  disturbance observes the full history and the current control.
+  \begin{enumerate}
+    \item Given a constraint $S \subseteq X$ and time-indexed targets
+          $D_s \subseteq X$ ($s = 0, \dots, T$), suppose $(V_s)_{s=0}^T$ satisfies
+          $V_T = S \cap D_T$ and
+          $V_t = S \cap (D_t \cup \Pre_t(V_{t+1}))$ for all $t < T$. Then there
+          exists a state-feedback policy forcing every trajectory from $x_0$ to
+          visit $D_\tau$ at some response-dependent time $\tau \le T$ while
+          remaining in $S$ for all $s \le \tau$ if and only if $x_0 \in V_0$.
+    \item When $G$ has stationary transition $f$: if $D \subseteq S$, then
+          $x_0 \in R_T$ if and only if safe arrival in $D$ within $T$ steps is
+          enforceable; and unconditionally, $x_0 \in K_T$ if and only if staying
+          in $S$ at every time $s \in \{0, \dots, T\}$ is
+          enforceable~\cite[\S5.1]{BlanchiniMiani2015}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:adversary-guarantees, def:controlled-invariance}
+  For~(1), if $x_0 \in V_0$, classical choice selects a control $p_t(x)$ forcing
+  entry into $V_{t+1}$ whenever $x \in \Pre_t(V_{t+1})$. If a trajectory under
+  $p$ never visits $D_s$ before time $T$, induction shows $x_s \in V_s \subseteq S$
+  for all $s$, culminating in $x_T \in V_T = S \cap D_T$. Conversely, if
+  $x_0 \notin V_0$, classical choice selects a spoiling disturbance $r_t(x, u)$
+  escaping $V_{t+1}$ whenever $x \notin \Pre_t(V_{t+1})$; induction along any
+  safe prefix keeps $x_s \notin V_s$, ruling out arrival in $S \cap D_\tau \subseteq V_\tau$.
+  Part~(2) specializes~(1) to $V_s = R_{T - s}$ with constant target $D$, and to
+  $V_s = K_{T - s}$ with terminal-only target $D_T = S$ and $D_t = \emptyset$
+  for $t < T$.
+\end{proof}
+
+\begin{theorem}[Noiseless invariance coding and action-cover characterization]
+  \label{thm:invariant-cover}
+  \lean{Lean4Games.DynamicGame.safeRegion, Lean4Games.DynamicGame.CanMaintainWith, Lean4Games.DynamicGame.CanMaintainWith.isControlledInvariant, Lean4Games.DynamicGame.canMaintainWith_iff_cover, Lean4Games.DynamicGame.trajectory_mem_of_invariant_code}
+  \leanok
+  \uses{def:observation-refinement, def:controlled-invariance}
+  For a stationary transition $f : X \times U \times W \to X$ and set
+  $S \subseteq X$, define the \emph{safe region} of control $u \in U$ by
+  $C_u = \{x \in S : \forall w \in W,\, f(x, u, w) \in S\}$. Say that $S$
+  \emph{can be maintained with $k$ noiseless messages} if there exist an encoder
+  $e : X \to \mathrm{Fin}\,k$ and decoder $d : \mathrm{Fin}\,k \to U$ such that
+  $f(x, d(e(x)), w) \in S$ for all $x \in S$ and $w \in W$~\cite[\S VI-B]{TomarRunggerZamani2021}.
+  \begin{enumerate}
+    \item If $S$ can be maintained with $k$ messages, then $S$ is controlled
+          invariant. Moreover, reusing any step-invariant encoder--decoder pair
+          as memoryless output feedback keeps every finite-horizon trajectory
+          starting in $S$ inside $S$ against any adversary observation and policy.
+    \item For every integer $k \ge 1$, $S$ can be maintained with $k$ noiseless
+          messages if and only if there exist $k$ actions
+          $u_0, \dots, u_{k-1} \in U$ whose safe regions cover $S$:
+          \[
+            S \;\subseteq\; \bigcup_{j = 0}^{k - 1} C_{u_j}
+          \]
+          \cite[\S\S IV-A and~VI-B]{TomarRunggerZamani2021}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:observation-refinement, def:controlled-invariance}
+  For~(1), $d(e(x))$ witnesses $x \in \Pre(S)$ for each $x \in S$, and forward
+  induction along the trajectory preserves membership in $S$ at every stage.
+  For~(2), any maintaining pair $(e, d)$ covers $S$ by the regions $C_{d(j)}$
+  since $x \in C_{d(e(x))}$ for all $x \in S$. Conversely, given a cover
+  $S \subseteq \bigcup_{j < k} C_{u_j}$ with $k \ge 1$ (so $\mathrm{Fin}\,k$ is
+  nonempty, allowing an arbitrary code outside $S$), choosing for each $x \in S$
+  an index $e(x) \in \mathrm{Fin}\,k$ with $x \in C_{u_{e(x)}}$ yields a
+  maintaining encoder--decoder pair $(e, u)$.
+\end{proof}
+
+\begin{proposition}[Integer sign invariance, minimum alphabet, and unreachability]
+  \label{prop:sign-invariance}
+  \lean{Lean4Games.Examples.SignInvariance.safeRegion_eq, Lean4Games.Examples.SignInvariance.one_message_fails, Lean4Games.Examples.SignInvariance.two_messages_suffice, Lean4Games.Examples.SignInvariance.safetySet_eq, Lean4Games.Examples.SignInvariance.reachSet_singleton}
+  \leanok
+  \uses{thm:greatest-controlled-invariant, thm:reachability-safety-iff, thm:invariant-cover}
+  Consider the integer transition $f(x, u, w) = x + u + w$ on $X = \Z$ with
+  constraint and action sets $S = U = W = \{-1, 1\}$.
+  \begin{enumerate}
+    \item Each control protects only the opposite sign: $C_u = \{-u\}$. Hence
+          $S$ cannot be maintained with $1$ message, while $2$ messages suffice
+          (encoding the sign of $x$ and decoding $u = -x$).
+    \item The safety sets satisfy $K_n = \{-1, 1\}$ for every $n \in \N$, whereas
+          for every singleton target $\{a\}$, $R_n = \{a\}$ for every $n \in \N$:
+          invariance of $\{-1, 1\}$ is enforceable for arbitrarily long horizons,
+          yet no policy can force arrival at a prescribed sign.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:greatest-controlled-invariant, thm:invariant-cover}
+  Testing both disturbance values $w = \pm 1$ forces $x + u = 0$, hence
+  $C_u = \{-u\}$. By Theorem~\ref{thm:invariant-cover}(2), a single message can
+  cover only one singleton and cannot cover $\{-1, 1\}$, whereas two messages
+  cover both signs. Since $S$ is controlled invariant,
+  Theorem~\ref{thm:greatest-controlled-invariant}(1) yields $K_n = S$ for all
+  $n$. Finally, no control fixes $x + u + w = a$ for both $w = \pm 1$, so
+  $\Pre(\{a\}) = \emptyset$ and induction yields $R_n = \{a\}$ for all $n$.
+\end{proof}
