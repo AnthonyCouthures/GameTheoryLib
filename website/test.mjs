@@ -31,6 +31,7 @@ test('each local page, script, image and fragment resolves', () => {
 
 test('all local declarations have exact excerpts, doc-backed summaries and source links', () => {
   assert.equal(data.byId.size, data.items.length)
+  assert.equal(data.byId.get('Lean4Games.DynamicGame.instFiniteHistory').kind, 'Instance')
   for (const f of data.files) {
     assert.equal(read(f.name + '.lean'), f.source)
     const lines = [...read(source(f)).matchAll(/class="line" id="L\d+"><a [^>]+>\d+<\/a>(.*)<\/span>/g)]
@@ -115,8 +116,8 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
     'module-Lean4Games.Examples.CoupledQuadratic',
     'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
-    'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.Stackelberg',
-    'module-Lean4Games.Examples.TwoRoute',
+    'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.SignCancellation',
+    'module-Lean4Games.Examples.Stackelberg', 'module-Lean4Games.Examples.TwoRoute',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.CoupledQuadratic'), [
     'module-Lean4Games.Core.VariationalInequality',
@@ -125,6 +126,9 @@ test('dependency graph preserves proof paths and provides pillar and module view
     'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.QuadraticMinimax'), ['module-Lean4Games.ZeroSum.Minimax'])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.SignCancellation'), [
+    'module-Lean4Games.Dynamic.Guarantees', 'module-Lean4Games.Examples.MatchingPennies',
+  ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.Stackelberg'), ['module-Lean4Games.Core.Stackelberg'])
@@ -177,6 +181,12 @@ test('dependency graph preserves proof paths and provides pillar and module view
   assert.ok(quadratic.has('Lean4Games.isMaxOn_iff_fderiv_nonpos'))
   assert.ok(quadratic.has('Lean4Games.contractingWith_projectedStep'))
   assert.ok(quadratic.has('Lean4Games.lipschitzWith_metricProjection'))
+  const guarantee = trace('Lean4Games.DynamicGame.Refinement.canGuarantee', id => edges.get(id))
+  assert.ok(guarantee.has('Lean4Games.DynamicGame.Refinement.lift_observe'))
+  assert.ok(guarantee.has('Lean4Games.DynamicGame.Refinement.jointAction_lift'))
+  const signs = trace('Lean4Games.Examples.SignCancellation.feedback_lt_openLoop', id => edges.get(id))
+  assert.ok(signs.has('Lean4Games.Examples.SignCancellation.openLoop_forced'))
+  assert.ok(signs.has('Lean4Games.Examples.SignCancellation.cancel_cost'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {

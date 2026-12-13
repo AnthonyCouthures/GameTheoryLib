@@ -5,11 +5,14 @@ public import Lean4Games.Core.Stackelberg
 public import Lean4Games.Core.StrategicGame
 public import Lean4Games.Core.TwoPlayer
 public import Lean4Games.Core.VariationalInequality
+public import Lean4Games.Dynamic.Defs
+public import Lean4Games.Dynamic.Guarantees
 public import Lean4Games.Dynamics.Congestion
 public import Lean4Games.Dynamics.Defs
 public import Lean4Games.Dynamics.Dominance
 public import Lean4Games.Dynamics.Improvement
 public import Lean4Games.Dynamics.Potential
+public import Lean4Games.Information.Observation
 public import Lean4Games.MathlibExtras.FirstOrder
 public import Lean4Games.MathlibExtras.MetricProjection
 public import Lean4Games.MathlibExtras.PiL2

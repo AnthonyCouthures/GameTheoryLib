@@ -100,6 +100,35 @@ example {σ : CoupledQuadratic.game.toStrategicGame.Profile}
 
 end Coupled
 
+section Information
+
+open DynamicGame SignCancellation
+
+-- A single law works against both first signs. Every fixed plan can be defeated.
+example : (∀ q, feedbackGame.cost cancel q = 0) ∧
+    ∀ p, ∃ q, openLoopGame.cost p q = 1 :=
+  ⟨cancel_cost, openLoop_forced⟩
+
+example (p q : Fin 2 → Unit → Bool) (h : p 1 () ≠ q 0 ()) : openLoopGame.cost p q = 0 := by
+  rw [openLoop_cost]
+  simp [MatchingPennies.game, h]
+
+-- The cost bound transfers from state feedback to full history.
+example : SignCancellation.game.CanGuarantee none fullHistory (simultaneous openLoop) 0 :=
+  (historyRefines stateFeedback).canGuarantee
+    ((SignCancellation.game.upperValue_le_iff_canGuarantee none stateFeedback
+      (simultaneous openLoop)).mp feedback_upperValue.le)
+
+example : ¬ SignCancellation.game.CanGuarantee none openLoop (simultaneous openLoop) 0 := by
+  rw [← upperValue_le_iff_canGuarantee]
+  intro h
+  exact feedback_lt_openLoop.not_ge (h.trans (Nat.zero_le _))
+
+example : openLoopGame.upperValue = feedbackGame.upperValue + 1 := by
+  rw [openLoop_upperValue, feedback_upperValue]
+
+end Information
+
 example : TwoRoute.network.rosenthalPotential (fun i => i) -
     TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by
   rw [TwoRoute.potential_eq, TwoRoute.potential_eq]

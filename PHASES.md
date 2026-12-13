@@ -4,8 +4,9 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**[Phase 1](#1-zero-sum-games) and [Phase 2](#2-static-non-zero-sum-games) are complete.**
-Next up is [3A, dynamics and information structures](#3a-dynamics-and-information-structures).
+**[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games)
+and [3A](#3a-dynamics-and-information-structures) are complete.**
+Next up is [3B, minimax dynamic programming](#3b-minimax-dynamic-programming).
 The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -258,16 +259,40 @@ then use stronger hypotheses when constructing optimal policies.
 
 ### 3A Dynamics and information structures
 
-- [ ] **Show that finer observations preserve worst-case guarantees.** Define
-  trajectories for $x_{t+1}=f_t(x_t,a_t)$ with joint action $a_t$, stage costs
-  and terminal costs. Compare open-loop, state-feedback, output-feedback and
-  history-dependent policies. If a coarse observation is a function of a finer
-  one, compose policies to reproduce every coarse trajectory. Hold the
-  adversary's information and move order fixed.
+- [x] **Show that finer observations preserve worst-case guarantees.**
+  If a controller can keep the cost at most $c$ against every adversary
+  policy, it [can still guarantee $c$](Lean4Games/Dynamic/Guarantees.lean#L84)
+  when it can recover the old signal from the new one. The adversary keeps
+  the same information and [move order](Lean4Games/Dynamic/Guarantees.lean#L23-L33).
 
-**Example.** A first disturbance sets the state to either sign. A controller
-must cancel that sign on the next step. Prove a strict difference between
-open-loop and state-feedback costs.
+At time $t$ the [history](Lean4Games/Dynamic/Defs.lean#L37) contains the
+current state and the preceding $t$ state and joint-action pairs. The
+[trajectory](Lean4Games/Dynamic/Defs.lean#L57-L71) follows
+$x_{t+1}=f_t(x_t,a_t)$. Its [total cost](Lean4Games/Dynamic/Defs.lean#L100)
+is $\sum_{t<T}\ell_t(x_t,a_t)+g(x_T)$, which reduces to $g(x_0)$
+[when $T=0$](Lean4Games/Dynamic/Defs.lean#L110).
+
+For fixed $x_0$, an [open-loop plan](Lean4Games/Information/Observation.lean#L33)
+uses time alone. [Output feedback](Lean4Games/Information/Observation.lean#L41)
+can ignore the sensor reading to run that plan. A controller observing the
+state can compute the reading, and a controller observing the full history
+can read the current state. In each case a [decoder](Lean4Games/Information/Observation.lean#L79-L92)
+$d_t$ recovers the coarse signal from the fine one. The
+[lifted policy](Lean4Games/Information/Observation.lean#L68) $p_t\circ d_t$
+reproduces [every trajectory prefix](Lean4Games/Dynamic/Guarantees.lean#L55)
+against each fixed adversary policy. This argument needs no finiteness or
+attainment. For finite nonempty policy spaces, the [upper security value
+cannot increase](Lean4Games/Dynamic/Guarantees.lean#L116).
+
+**Example.** In [sign cancellation](Lean4Games/Examples/SignCancellation.lean#L28)
+the first disturbance sets the state to either sign. The controller must
+choose the opposite sign on the second move. For each fixed controller plan,
+the disturbance can [match its second sign](Lean4Games/Examples/SignCancellation.lean#L58).
+One [feedback law cancels both signs](Lean4Games/Examples/SignCancellation.lean#L74-L80).
+The optimal worst-case cost [falls strictly](Lean4Games/Examples/SignCancellation.lean#L87)
+from [1](Lean4Games/Examples/SignCancellation.lean#L64) to
+[0](Lean4Games/Examples/SignCancellation.lean#L83). In both games the
+disturbance uses an open-loop plan and moves simultaneously with the controller.
 
 **Read.** Başar & Olsder, [ch. 5](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch5)
 and Bertsekas & Rhodes, [*Sufficiently Informative Functions and the Minimax Feedback Control of Uncertain Dynamic Systems*, §§II and IV](https://web.mit.edu/dimitrib/www/Sufficiently_Informative.pdf).

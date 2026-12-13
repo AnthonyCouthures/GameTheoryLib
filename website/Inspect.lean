@@ -15,7 +15,8 @@ private def inspectPackage : MetaM Unit := do
       let some info := env.find? name | continue
       let some loc ← findDeclarationRanges? name | continue
       let kind ← match info with
-        | .thmInfo _ => pure "Theorem"
+        -- Proposition-valued instances such as `Finite` are stored as theorems.
+        | .thmInfo _ => pure (if ← Meta.isInstance name then "Instance" else "Theorem")
         | .inductInfo _ => pure "Type"
         | .defnInfo _ => pure (if ← Meta.isInstance name then "Instance" else "Definition")
         | .opaqueInfo _ => pure "Opaque"

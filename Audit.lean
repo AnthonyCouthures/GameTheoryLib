@@ -72,6 +72,11 @@ run_cmd do
 #print axioms Lean4Games.ZeroSumGame.mixed_values_eq
 #print axioms Lean4Games.ZeroSumGame.mixed_minimax
 
+-- Finite-horizon games and observations
+#print axioms Lean4Games.DynamicGame.Refinement.trajectory_lift
+#print axioms Lean4Games.DynamicGame.Refinement.canGuarantee
+#print axioms Lean4Games.DynamicGame.Refinement.upperValue_le
+
 -- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
@@ -112,3 +117,6 @@ run_cmd do
 #print axioms Lean4Games.Examples.CoupledQuadratic.stronglyMonotone
 #print axioms Lean4Games.Examples.CoupledQuadratic.lipschitz
 #print axioms Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff
+#print axioms Lean4Games.Examples.SignCancellation.openLoop_upperValue
+#print axioms Lean4Games.Examples.SignCancellation.feedback_upperValue
+#print axioms Lean4Games.Examples.SignCancellation.feedback_lt_openLoop

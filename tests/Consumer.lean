@@ -399,3 +399,103 @@ example : (⨆ q, ⨅ p, G.mixedExtension.cost p q) = ⨅ p, ⨆ q, G.mixedExten
   G.mixed_minimax
 
 end Minimax
+
+section Trajectories
+
+open DynamicGame
+
+variable {T : ℕ} {X A C : Type*} (G : DynamicGame T X A C) (x₀ : X)
+  (play : JointRule T X A)
+
+example : (G.trajectory x₀ play 0).state = x₀ := by simp
+
+example (t : Fin T) :
+    let h := G.trajectory x₀ play t.castSucc
+    (G.trajectory x₀ play t.succ).state = G.transition t h.state (play t h) := by
+  rw [trajectory_succ]
+
+-- A completed history stores the action chosen on the corresponding prefix.
+example (t : Fin T) :
+    ((G.trajectory x₀ play (Fin.last T)).past t).2 =
+      play t (G.trajectory x₀ play t.castSucc) :=
+  congrArg Prod.snd (G.trajectory_past x₀ play (Fin.last T) t)
+
+variable [AddCommMonoid C]
+
+example (G : DynamicGame 0 X A C) (play : JointRule 0 X A) :
+    G.totalCost x₀ play = G.terminalCost x₀ := by simp
+
+-- With one decision the stage cost uses the old state and the terminal cost the new one.
+example (G : DynamicGame 1 X A C) (play : JointRule 1 X A) :
+    let a := play 0 ⟨Fin.elim0, x₀⟩
+    G.totalCost x₀ play = G.stageCost 0 x₀ a + G.terminalCost (G.transition 0 x₀ a) := by
+  rw [totalCost_eq_sum, Fin.sum_univ_one]
+  rfl
+
+end Trajectories
+
+section Observations
+
+open DynamicGame
+
+variable {T : ℕ} {X U W C : Type*} {Y Z V : Fin T → Type*}
+  (G : DynamicGame T X (U × W) C) (x₀ : X)
+  {fine : Observation X (U × W) Y} {coarse : Observation X (U × W) Z}
+  (r : Refinement fine coarse) (p : Policy Z U)
+
+example (t : Fin T) (h : History X (U × W) t) :
+    r.lift p t (fine t h) = p t (coarse t h) :=
+  r.lift_observe p t h
+
+-- Even an adversary who sees the current action responds identically.
+example (q : Fin T → X × U → W) :
+    jointAction fine (controllerFirst stateFeedback) (r.lift p) q =
+      jointAction coarse (controllerFirst stateFeedback) p q :=
+  r.jointAction_lift _ p q
+
+example (q : (t : Fin T) → History X (U × W) t → W) (s : Fin (T + 1)) :
+    G.trajectory x₀ (jointAction fine (simultaneous fullHistory) (r.lift p) q) s =
+      G.trajectory x₀ (jointAction coarse (simultaneous fullHistory) p q) s :=
+  congrFun (r.trajectory_lift G x₀ _ p q) s
+
+variable [AddCommMonoid C] (J : AdversaryObservation X U W V)
+
+example (q : Policy V W) :
+    G.totalCost x₀ (jointAction fine J (r.lift p) q) =
+      G.totalCost x₀ (jointAction coarse J p q) :=
+  r.totalCost_lift G x₀ J p q
+
+-- Compare all four information structures with one fixed adversary.
+example [LE C] (sensor : (t : Fin T) → X → Y t) {c : C}
+    (h : G.CanGuarantee x₀ openLoop J c) : G.CanGuarantee x₀ fullHistory J c := by
+  have ho := (refinesOpenLoop (outputFeedback sensor)).canGuarantee h
+  have hs := (stateRefinesOutput sensor).canGuarantee ho
+  exact (historyRefines stateFeedback).canGuarantee hs
+
+example [LE C] (sensor : (t : Fin T) → X → Y t) {c : C}
+    (h : G.CanGuarantee x₀ (outputFeedback sensor) J c) :
+    G.CanGuarantee x₀ fullHistory J c :=
+  ((historyRefines stateFeedback).trans (stateRefinesOutput sensor)).canGuarantee h
+
+end Observations
+
+section PolicyValues
+
+open DynamicGame
+
+variable {T : ℕ} {X U W : Type u} {C : Type*} [AddCommMonoid C]
+  [Finite X] [Finite U] [Finite W] [Nonempty U] [Nonempty W]
+  (G : DynamicGame T X (U × W) C) (x₀ : X)
+
+example [LinearOrder C] :
+    G.CanGuarantee x₀ stateFeedback (controllerFirst stateFeedback)
+      (G.policyGame x₀ stateFeedback (controllerFirst stateFeedback)).upperValue :=
+  (G.upperValue_le_iff_canGuarantee x₀ _ _).mp le_rfl
+
+-- Finiteness of history-dependent policies follows from the underlying spaces.
+example [Lattice C] :
+    (G.policyGame x₀ fullHistory (simultaneous stateFeedback)).upperValue ≤
+      (G.policyGame x₀ stateFeedback (simultaneous stateFeedback)).upperValue :=
+  (historyRefines stateFeedback).upperValue_le G x₀ (simultaneous stateFeedback)
+
+end PolicyValues
