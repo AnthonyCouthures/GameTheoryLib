@@ -26,11 +26,11 @@ example [LinearOrder U] [LinearOrder V] (h : G.IsOrdinalPotential Φ)
 
 variable [Finite G.Profile] [Preorder V]
 
-example [Preorder U] (h : G.IsOrdinalPotential Φ) {n : ℕ} (p : Fin (n + 1) → G.Profile)
+example [LT U] (h : G.IsOrdinalPotential Φ) {n : ℕ} (p : Fin (n + 1) → G.Profile)
     (hp : ∀ i : Fin n, G.Improves (p i.castSucc) (p i.succ)) : n < Nat.card G.Profile :=
   h.isGeneralizedOrdinalPotential.length_lt_card p hp
 
-example [Preorder U] (h : G.IsGeneralizedOrdinalPotential Φ) (p : ℕ → G.Profile) :
+example [LT U] (h : G.IsGeneralizedOrdinalPotential Φ) (p : ℕ → G.Profile) :
     ¬ ∀ n, G.Improves (p n) (p (n + 1)) :=
   fun hp => h.no_infinite_improvement_path ⟨p, hp⟩
 
@@ -56,13 +56,13 @@ section Congestion
 variable {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]
     (G : CongestionGame N R C)
 
--- Potential gain is the player's saving, also for actions using multiple resources.
-example [Fintype R] (σ : ∀ i, G.strategy i) (i : N) (a : G.strategy i) :
+-- Potential gain is the player's saving, without assuming a finite resource type.
+example (σ : ∀ i, G.strategy i) (i : N) (a : G.strategy i) :
     G.rosenthalPotential (Function.update σ i a) - G.rosenthalPotential σ =
       G.playerCost σ i - G.playerCost (Function.update σ i a) i :=
   (G.isExactPotential_rosenthalPotential σ i a).trans (neg_sub_neg _ _)
 
-example [Finite R] [LinearOrder C] [AddRightStrictMono C]
+example [LinearOrder C] [AddRightStrictMono C]
     [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile] :
     ∃ σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
   simpa only [isNash_iff_no_improvement] using G.exists_isNashEquilibrium

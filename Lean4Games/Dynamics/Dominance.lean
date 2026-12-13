@@ -1,9 +1,10 @@
 module
 
 public import Lean4Games.Core.StrategicGame
-public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Order.Defs.LinearOrder
 
-import Mathlib.Data.Finset.Max
+import Mathlib.Data.Fintype.Lattice
 
 /-!
 # Iterated elimination of strictly dominated actions
@@ -13,17 +14,17 @@ The key step is local: a best reply against a surviving profile survives one
 more round. Neither this step nor uniqueness requires enumeration.
 -/
 
-@[expose] public section
-
 namespace Lean4Games
+
+@[expose] public section
 
 open StrategicGame
 
 variable {N U : Type*} [DecidableEq N] {G : StrategicGame N U} {σ : G.Profile}
 
-section Preorder
+section LT
 
-variable [Preorder U]
+variable [LT U]
 
 namespace StrategicGame
 
@@ -53,6 +54,12 @@ def IsDominanceSolvable (G : StrategicGame N U) : Prop :=
   ∃! σ : G.Profile, ∀ i n, G.Survives n i (σ i)
 
 end StrategicGame
+
+end LT
+
+section Preorder
+
+variable [Preorder U]
 
 /-- A best reply to a profile surviving round `n` survives round `n + 1`.
 The comparison is over the player's original set of strategies. -/
@@ -125,9 +132,9 @@ theorem existsUnique_nash_of_dominanceSolvable [LinearOrder U] [∀ i, Finite (G
     (hG : G.IsDominanceSolvable) : ∃! σ : G.Profile, G.IsNashEquilibrium σ := by
   apply existsUnique_nash_of_bestReplies hG
   intro σ i
-  obtain ⟨_⟩ := nonempty_fintype (G.strategy i)
-  obtain ⟨a, _, hmax⟩ := Finset.univ.exists_max_image
-    (fun b => G.payoff (deviate σ i b) i) ⟨σ i, Finset.mem_univ _⟩
-  exact ⟨a, fun b => hmax b (Finset.mem_univ b)⟩
+  have : Nonempty (G.strategy i) := ⟨σ i⟩
+  exact Finite.exists_max fun b => G.payoff (deviate σ i b) i
+
+end
 
 end Lean4Games

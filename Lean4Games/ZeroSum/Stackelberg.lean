@@ -15,7 +15,7 @@ namespace Lean4Games.ZeroSumGame
 
 @[expose] public section
 
-variable {U W : Type u} {C : Type v} (G : ZeroSumGame U W C)
+variable {U : Type u} {W : Type v} {C : Type w} (G : ZeroSumGame U W C)
 
 /-- Every row maximizer satisfies both tie rules because all maximizers
 give the leader the same payoff. -/

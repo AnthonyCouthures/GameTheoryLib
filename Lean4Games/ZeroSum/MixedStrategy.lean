@@ -26,7 +26,7 @@ abbrev MixedStrategy (A : Type*) := StdSimplex ℝ A
 
 namespace ZeroSumGame
 
-variable {U W : Type u} (G : ZeroSumGame U W ℝ)
+variable {U : Type u} {W : Type v} (G : ZeroSumGame U W ℝ)
 
 /-- Expected cost of independent draws. First average each row against `q`,
 then average the resulting row costs against `p`.

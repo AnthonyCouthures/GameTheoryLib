@@ -57,9 +57,11 @@ theorem isNashEquilibrium_iff_isMaxOn [Preorder U] (G : ConstrainedGame N E U)
   rw [isMaxOn_iff]
   constructor
   · intro hn a ha
-    exact (h i ⟨a, ha⟩).symm.trans_le ((hn ⟨a, ha⟩).trans_eq (h i (σ i)))
+    rw [← h i ⟨a, ha⟩, ← h i (σ i)]
+    exact hn ⟨a, ha⟩
   · intro hm a
-    exact (h i a).trans_le ((hm a.val a.property).trans_eq (h i (σ i)).symm)
+    rw [h i a, h i (σ i)]
+    exact hm a.val a.property
 
 variable [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
   [∀ i, CompleteSpace (E i)]
@@ -124,7 +126,7 @@ Complementarity Problems* (2003), vol. I, Proposition 1.4.2 and Theorem 2.3.3. -
 theorem existsUnique_isNashEquilibrium {m : ℝ} {L : ℝ≥0}
     (hne : ∀ i, (G.actions i).Nonempty) (hc : ∀ i, IsClosed (G.actions i))
     (hmono : StronglyMonotoneOn G.feasible (G.weightedGradient r) m)
-    (hlip : LipschitzOnWith L (G.weightedGradient r) G.feasible) (hm : 0 < m) (hL : 0 < L) :
+    (hlip : LipschitzOnWith L (G.weightedGradient r) G.feasible) (hm : 0 < m) :
     ∃! σ, G.toStrategicGame.IsNashEquilibrium σ := by
   obtain ⟨x, hx⟩ := Classical.axiomOfChoice hne
   have hx' : toLp 2 x ∈ G.feasible := hx
@@ -138,7 +140,7 @@ theorem existsUnique_isNashEquilibrium {m : ℝ} {L : ℝ≥0}
     (q := SolvesVI G.feasible (G.weightedGradient r)) fun σ =>
       G.isNashEquilibrium_iff_solvesVI hr σ (hconc _ (G.profileEquiv σ).property)
         (hd _ (G.profileEquiv σ).property)).mpr ?_
-  exact existsUnique_solvesVI ⟨_, hx'⟩ hclosed.isComplete hv hmono hlip hm hL
+  exact existsUnique_solvesVI ⟨_, hx'⟩ hclosed.isComplete hv hmono hlip hm
 
 end
 

@@ -51,7 +51,7 @@ inductive TieBreaking where
 
 namespace TwoPlayerGame
 
-variable {A B : Type u} {U : Type v} [LE U] (G : TwoPlayerGame A B U)
+variable {A : Type u} {B : Type v} {U : Type w} [LE U] (G : TwoPlayerGame A B U)
 
 /-- After observing row `a`, the follower cannot improve on column `b`.
 

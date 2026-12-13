@@ -71,15 +71,35 @@ theorem iConvexComb_min_iff (p : StdSimplex R ι) (f : ι → R) :
           _ ≤ q.iConvexComb f := iConvexComb_mono fun j _ => h i hi j
       _ = q.iConvexComb f := iConvexComb_const p _
 
-end Semiring
-
 /-- A mixture maximizes the average of `f` iff every index in its support maximizes `f`. -/
-theorem iConvexComb_max_iff [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
-    (p : StdSimplex R ι) (f : ι → R) :
+theorem iConvexComb_max_iff (p : StdSimplex R ι) (f : ι → R) :
     (∀ q : StdSimplex R ι, q.iConvexComb f ≤ p.iConvexComb f) ↔
       ∀ i ∈ p.weights.support, ∀ j, f j ≤ f i := by
-  simpa only [iConvexComb_eq_sum, Finsupp.sum, smul_neg, Finset.sum_neg_distrib,
-    neg_le_neg_iff] using iConvexComb_min_iff p (fun i => -f i)
+  constructor
+  · intro h i hi j
+    let m := p.iConvexComb f
+    have hmax (k : ι) : f k ≤ m := by
+      simpa only [iConvexComb_single] using h (.single k)
+    suffices heq : f i = m from (hmax j).trans heq.ge
+    by_contra hne
+    have hpos : 0 < p.weights i :=
+      (p.weights_nonneg i).lt_of_ne (Finsupp.mem_support_iff.mp hi).symm
+    have hlt : p.iConvexComb f < p.iConvexComb (fun _ => m) := by
+      simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+      exact Finset.sum_lt_sum (fun k _ => mul_le_mul_of_nonneg_left (hmax k) (p.weights_nonneg k))
+        ⟨i, hi, mul_lt_mul_of_pos_left ((hmax i).lt_of_ne hne) hpos⟩
+    rw [iConvexComb_const] at hlt
+    exact lt_irrefl m hlt
+  · intro h q
+    calc
+      q.iConvexComb f ≤ q.iConvexComb (fun _ => p.iConvexComb f) := by
+        refine iConvexComb_mono fun j _ => ?_
+        calc
+          f j = p.iConvexComb (fun _ => f j) := (iConvexComb_const p _).symm
+          _ ≤ p.iConvexComb f := iConvexComb_mono fun i hi => h i hi j
+      _ = p.iConvexComb f := iConvexComb_const q _
+
+end Semiring
 
 end
 

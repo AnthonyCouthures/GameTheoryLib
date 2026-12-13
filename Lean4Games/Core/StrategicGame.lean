@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Logic.Function.Basic
-public import Mathlib.Order.Defs.LinearOrder
+public import Mathlib.Order.Defs.PartialOrder
 
 /-!
 # Strategic games
@@ -11,9 +11,9 @@ action type `strategy i` (finite or infinite, discrete or continuous).
 Order and finiteness assumptions are introduced only by the theorems that need them.
 -/
 
-@[expose] public section
-
 namespace Lean4Games
+
+@[expose] public section
 
 /-- A strategic (normal-form) game with player type `N` and payoff type `U`.
 Each player `i` chooses an action from `strategy i`, and `payoff` evaluates
@@ -57,25 +57,25 @@ theorem deviate_eq_self {G : StrategicGame N U} [DecidableEq N]
 
 /-- Action `a` is a best response for player `i` at profile `σ` if no
 unilateral deviation gives player `i` a higher payoff. -/
-def IsBestResponse [DecidableEq N] [Preorder U] (G : StrategicGame N U)
+def IsBestResponse [DecidableEq N] [LE U] (G : StrategicGame N U)
     (σ : G.Profile) (i : N) (a : G.strategy i) : Prop :=
   ∀ b : G.strategy i, G.payoff (deviate σ i b) i ≤ G.payoff (deviate σ i a) i
 
 /-- A profile is a pure Nash equilibrium if every player's current action does
-at least as well as every unilateral deviation. Valid for any preorder on payoffs. -/
-def IsNashEquilibrium [DecidableEq N] [Preorder U] (G : StrategicGame N U)
+at least as well as every unilateral deviation. -/
+def IsNashEquilibrium [DecidableEq N] [LE U] (G : StrategicGame N U)
     (σ : G.Profile) : Prop :=
   ∀ i (a : G.strategy i), G.payoff (deviate σ i a) i ≤ G.payoff σ i
 
 /-- A profile is a strict pure Nash equilibrium if every non-trivial unilateral
 deviation strictly lowers the deviating player's payoff. -/
-def IsStrictNashEquilibrium [DecidableEq N] [Preorder U] (G : StrategicGame N U)
+def IsStrictNashEquilibrium [DecidableEq N] [LT U] (G : StrategicGame N U)
     (σ : G.Profile) : Prop :=
   ∀ i (a : G.strategy i), a ≠ σ i → G.payoff (deviate σ i a) i < G.payoff σ i
 
 /-- A profile is a pure Nash equilibrium if and only if every player is already
 playing a best response to it. -/
-theorem isNashEquilibrium_iff_isBestResponse [DecidableEq N] [Preorder U]
+theorem isNashEquilibrium_iff_isBestResponse [DecidableEq N] [LE U]
     {G : StrategicGame N U} {σ : G.Profile} :
     G.IsNashEquilibrium σ ↔ ∀ i, G.IsBestResponse σ i (σ i) := by
   simp only [IsNashEquilibrium, IsBestResponse, deviate_eq_self]
@@ -91,5 +91,7 @@ theorem IsStrictNashEquilibrium.isNashEquilibrium [DecidableEq N] [Preorder U]
   · exact le_of_lt (h i a ha)
 
 end StrategicGame
+
+end
 
 end Lean4Games

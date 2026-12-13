@@ -90,8 +90,7 @@ theorem Refinement.canGuarantee [LE C] (r : Refinement fine coarse) {c : C}
 
 section PolicyGame
 
-variable {U W : Type u} {Y Z V : Fin T → Type u}
-  (G : DynamicGame T X (U × W) C) (x₀ : X)
+variable (G : DynamicGame T X (U × W) C) (x₀ : X)
 
 /-- The normal form at a fixed initial state. Each player selects a complete
 policy before the trajectory is evaluated.
@@ -116,14 +115,9 @@ theorem upperValue_le_iff_canGuarantee [LinearOrder C] (I : Observation X (U × 
 theorem Refinement.upperValue_le [Lattice C] [Finite (Policy Z U)] [Nonempty (Policy Z U)]
     {fine : Observation X (U × W) Y} {coarse : Observation X (U × W) Z}
     (J : AdversaryObservation X U W V) (r : Refinement fine coarse) :
-    (G.policyGame x₀ fine J).upperValue ≤ (G.policyGame x₀ coarse J).upperValue := by
-  classical
-  let := Fintype.ofFinite (Policy Y U)
-  let := Fintype.ofFinite (Policy Z U)
-  let := Fintype.ofFinite (Policy V W)
-  refine Finset.le_inf' _ _ fun p _ =>
-    Finset.inf'_le_of_le _ (Finset.mem_univ (r.lift p)) ?_
-  simp only [policyGame, r.totalCost_lift, le_refl]
+    (G.policyGame x₀ fine J).upperValue ≤ (G.policyGame x₀ coarse J).upperValue :=
+  ZeroSumGame.upperValue_le_of_map r.lift fun p q => by
+    simp only [policyGame, r.totalCost_lift, le_refl]
 
 end PolicyGame
 

@@ -95,7 +95,7 @@ end Observations
 
 section PolicyValues
 
-variable {T : ℕ} {X U W : Type u} {C : Type*} [AddCommMonoid C]
+variable {T : ℕ} {X U W C : Type*} [AddCommMonoid C]
   [Finite X] [Finite U] [Finite W] [Nonempty U] [Nonempty W]
   (G : DynamicGame T X (U × W) C) (x₀ : X)
 
@@ -114,7 +114,7 @@ end PolicyValues
 
 section FeedbackVerification
 
-variable {T : ℕ} {X U W : Type u} {C : Type*}
+variable {T : ℕ} {X U W C : Type*}
   (G : DynamicGame T X (U × W) C) (V : Fin (T + 1) → X → C)
   (p : Fin T → X → U)
 
@@ -134,7 +134,7 @@ example [Add C] [Preorder C] [AddLeftMono C] (q : Fin T → X × U → W)
       (G.le_costToGo_of_response q (V := V) (fun x => (congrFun hT x).le) hq fullHistory p' s h)
 
 -- Simultaneous saddles need no finite action spaces or bounds on costs.
-example {X : Type} (G : DynamicGame T X (ℝ × ℝ) ℝ) (V : Fin (T + 1) → X → ℝ)
+example {X : Type*} (G : DynamicGame T X (ℝ × ℝ) ℝ) (V : Fin (T + 1) → X → ℝ)
     (p q : Fin T → X → ℝ) (hT : V (Fin.last T) = G.terminalCost)
     (hs : ∀ t x, (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x))
     (hv : ∀ t x, (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x)
@@ -151,7 +151,7 @@ end FeedbackVerification
 
 section MinimaxFeedback
 
-variable {T : ℕ} {X U W : Type u} {C : Type*} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
+variable {T : ℕ} {X U W C : Type*} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
   (G : DynamicGame T X (U × W) C) (x₀ : X)
 
 example [Add C] [Lattice C] (G : DynamicGame 1 X (U × W) C) :

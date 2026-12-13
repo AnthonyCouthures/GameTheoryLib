@@ -3,6 +3,7 @@ module
 public import Lean4Games.Core.Defs
 public import Mathlib.Basic.ExistsUnique
 public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Order.Defs.LinearOrder
 
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Data.Set.Finite.Lemmas
@@ -20,7 +21,7 @@ namespace Lean4Games.TwoPlayerGame
 
 @[expose] public section
 
-variable {A B : Type u} {U : Type v} {G : TwoPlayerGame A B U}
+variable {A : Type u} {B : Type v} {U : Type w} {G : TwoPlayerGame A B U}
   {rule : TieBreaking} {a x : A} {b y : B}
 
 /-- Two responses to the same commitment under the same rule are equally
@@ -61,7 +62,8 @@ theorem IsStackelbergEquilibrium.payoff_le_of_optimistic
 best response there is unique. Other rows may have ties.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Proposition 3.16. -/
-theorem IsStackelbergEquilibrium.nash_payoff_le (h : G.IsStackelbergEquilibrium rule a b)
+theorem IsStackelbergEquilibrium.nash_payoff_le {A B : Type u} {G : TwoPlayerGame A B U}
+    {a x : A} {b y : B} (h : G.IsStackelbergEquilibrium rule a b)
     (hn : G.toStrategicGame.IsNashEquilibrium (G.profile x y))
     (hu : ∃! z, G.IsFollowerBestResponse x z) : G.payoff₁ x y ≤ G.payoff₁ a b := by
   have hy : G.IsFollowerBestResponse x y := ((G.isNashEquilibrium_iff x y).mp hn).2
@@ -142,14 +144,16 @@ theorem le_pessimisticValue_iff (G : TwoPlayerGame A B U) {v : U} :
 equilibrium with a unique follower best response to its row.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Proposition 3.16. -/
-theorem nash_payoff_le_stackelbergValue (rule : TieBreaking)
+theorem nash_payoff_le_stackelbergValue {A B : Type u} [Finite A] [Nonempty A]
+    [Finite B] [Nonempty B] {G : TwoPlayerGame A B U} {x : A} {y : B} (rule : TieBreaking)
     (hn : G.toStrategicGame.IsNashEquilibrium (G.profile x y))
     (hu : ∃! z, G.IsFollowerBestResponse x z) : G.payoff₁ x y ≤ G.stackelbergValue rule := by
   obtain ⟨a, b, h⟩ := G.exists_isStackelbergEquilibrium rule
   exact (h.nash_payoff_le hn hu).trans_eq h.payoff_eq_stackelbergValue
 
 /-- Under optimism the Nash payoff bound holds even if the follower is indifferent. -/
-theorem nash_payoff_le_optimisticValue
+theorem nash_payoff_le_optimisticValue {A B : Type u} [Finite A] [Nonempty A]
+    [Finite B] [Nonempty B] {G : TwoPlayerGame A B U} {x : A} {y : B}
     (hn : G.toStrategicGame.IsNashEquilibrium (G.profile x y)) :
     G.payoff₁ x y ≤ G.stackelbergValue .optimistic :=
   G.le_optimisticValue_iff.mpr ⟨x, y, ((G.isNashEquilibrium_iff x y).mp hn).2, le_rfl⟩

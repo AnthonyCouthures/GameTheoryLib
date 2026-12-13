@@ -12,9 +12,9 @@ cost-form zero-sum games (`ZeroSumGame`), with direct bridges into
 of Euclidean spaces or probability simplices).
 -/
 
-@[expose] public section
-
 namespace Lean4Games
+
+@[expose] public section
 
 /-- The two player indices for a two-player game. -/
 inductive TwoPlayer where
@@ -22,9 +22,8 @@ inductive TwoPlayer where
   | col
   deriving DecidableEq
 
-/-- A two-player strategic game with action types `A` and `B` in the same
-universe and payoff scale `U`. -/
-structure TwoPlayerGame (A B : Type u) (U : Type v) where
+/-- A two-player strategic game with action types `A` and `B` and payoff scale `U`. -/
+structure TwoPlayerGame (A : Type u) (B : Type v) (U : Type w) where
   /-- Payoff of the row player (player 1). -/
   payoff₁ : A → B → U
   /-- Payoff of the column player (player 2). -/
@@ -32,7 +31,7 @@ structure TwoPlayerGame (A B : Type u) (U : Type v) where
 
 namespace TwoPlayerGame
 
-variable {A B : Type u} {U : Type v}
+variable {A B : Type u} {U : Type w}
 
 /-- Action type indexed by `TwoPlayer`. -/
 def action (A B : Type u) : TwoPlayer → Type u
@@ -73,7 +72,7 @@ theorem deviate_col (G : TwoPlayerGame A B U) (a : A) (b b' : B) :
 
 /-- Pure Nash equilibrium in a two-player game reduces to two non-dependent
 best-response inequalities. -/
-theorem isNashEquilibrium_iff [Preorder U] (G : TwoPlayerGame A B U) (a : A) (b : B) :
+theorem isNashEquilibrium_iff [LE U] (G : TwoPlayerGame A B U) (a : A) (b : B) :
     G.toStrategicGame.IsNashEquilibrium (G.profile a b) ↔
       (∀ a' : A, G.payoff₁ a' b ≤ G.payoff₁ a b) ∧
       (∀ b' : B, G.payoff₂ a b' ≤ G.payoff₂ a b) := by
@@ -104,17 +103,19 @@ end TwoPlayerGame
 /-- A two-player zero-sum game in cost form: the minimizer (for example, a
 controller) chooses `u : U` to minimize `cost u w`, while the maximizer (for
 example, a disturbance or adversary) chooses `w : W` to maximize `cost u w`. -/
-structure ZeroSumGame (U W : Type u) (C : Type v) where
+structure ZeroSumGame (U : Type u) (W : Type v) (C : Type w) where
   /-- Cost incurred by the minimizer and gained by the maximizer. -/
   cost : U → W → C
 
 namespace ZeroSumGame
 
-variable {U W : Type u} {C : Type v}
+section General
+
+variable {U : Type u} {W : Type v} {C : Type w}
 
 /-- A pair `(u, w)` is a saddle point when neither the minimizer can reduce
 the cost unilaterally nor the maximizer can increase it unilaterally. -/
-def IsSaddlePoint [Preorder C] (G : ZeroSumGame U W C) (u : U) (w : W) : Prop :=
+def IsSaddlePoint [LE C] (G : ZeroSumGame U W C) (u : U) (w : W) : Prop :=
   ∀ u' : U, ∀ w' : W, G.cost u w' ≤ G.cost u' w
 
 /-- Equivalent unilateral-deviation characterization of a saddle point. -/
@@ -134,6 +135,12 @@ def toTwoPlayerGame [Neg C] (G : ZeroSumGame U W C) : TwoPlayerGame U W C where
   payoff₁ u w := -G.cost u w
   payoff₂ u w := G.cost u w
 
+end General
+
+section Strategic
+
+variable {U W : Type u} {C : Type w}
+
 /-- View a cost-form zero-sum game as a general `StrategicGame`. -/
 def toStrategicGame [Neg C] (G : ZeroSumGame U W C) : StrategicGame TwoPlayer C :=
   G.toTwoPlayerGame.toStrategicGame
@@ -148,6 +155,10 @@ theorem isSaddlePoint_iff_isNashEquilibrium [AddGroup C] [Preorder C]
   rw [isSaddlePoint_iff, TwoPlayerGame.isNashEquilibrium_iff]
   simp [toTwoPlayerGame]
 
+end Strategic
+
 end ZeroSumGame
+
+end
 
 end Lean4Games

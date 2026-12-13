@@ -12,7 +12,7 @@ example {U W : Type u} {C : Type v} [AddGroup C] [Preorder C] [AddLeftMono C] [A
 
 section ZeroSum
 
-variable {U W : Type u} {C : Type v} (G : ZeroSumGame U W C) {u u' : U} {w w' : W}
+variable {U : Type u} {W : Type v} {C : Type w} (G : ZeroSumGame U W C) {u u' : U} {w w' : W}
 
 example [Preorder C] (h : IsSaddlePointOn Set.univ Set.univ G.cost u w)
     (h' : G.IsSaddlePoint u' w') : G.IsSaddlePoint u w' ∧ G.IsSaddlePoint u' w :=
@@ -69,14 +69,14 @@ section Mixed
 
 open Convexity
 
-example {ι R : Type*} [Ring R] [PartialOrder R] [IsStrictOrderedRing R]
+example {ι R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
     (p q r : StdSimplex R ι) (f : ι → R)
     (hmin : ∀ i ∈ p.weights.support, ∀ j, f i ≤ f j)
     (hmax : ∀ i ∈ q.weights.support, ∀ j, f j ≤ f i) :
     p.iConvexComb f ≤ r.iConvexComb f ∧ r.iConvexComb f ≤ q.iConvexComb f :=
   ⟨(iConvexComb_min_iff p f).mpr hmin r, (iConvexComb_max_iff q f).mpr hmax r⟩
 
-variable {U W : Type u} (G : ZeroSumGame U W ℝ) (p : MixedStrategy U) (q : MixedStrategy W)
+variable {U : Type u} {W : Type v} (G : ZeroSumGame U W ℝ) (p : MixedStrategy U) (q : MixedStrategy W)
 
 example (u : U) (w : W) : G.mixedExtension.cost (.single u) (.single w) = G.cost u w := by
   simp
@@ -116,7 +116,7 @@ end Mixed
 
 section Minimax
 
-variable {U W : Type u}
+variable {U : Type u} {W : Type v}
 
 example {C : Type*} [ConditionallyCompleteLattice C] {G : ZeroSumGame U W C}
     {u : U} {w : W} (h : G.IsSaddlePoint u w)

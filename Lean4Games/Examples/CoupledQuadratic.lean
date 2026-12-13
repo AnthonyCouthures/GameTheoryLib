@@ -90,7 +90,7 @@ theorem unique_nash : ∃! σ, game.toStrategicGame.IsNashEquilibrium σ :=
   game.existsUnique_isNashEquilibrium (r := fun _ => 1) (fun _ => zero_lt_one)
     (fun x _ => concave x) (fun x _ i => (deriv_ownPayoff x i).differentiableAt)
     (fun _ => nonempty_Icc.mpr zero_le_one) (fun _ => isClosed_Icc)
-    stronglyMonotone lipschitz.lipschitzOnWith (by norm_num) (by simp)
+    stronglyMonotone lipschitz.lipschitzOnWith (by norm_num)
 
 /-- The first player chooses one and the second chooses one half. -/
 noncomputable def solution : game.toStrategicGame.Profile

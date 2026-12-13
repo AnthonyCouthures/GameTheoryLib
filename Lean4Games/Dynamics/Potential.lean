@@ -33,7 +33,7 @@ theorem IsExactPotentialGame.isOrdinalPotentialGame [AddGroup U] [LT U] [AddRigh
   exact ⟨Φ, hΦ.isOrdinalPotential⟩
 
 /-- An ordinal potential increases on all strict improvement edges. -/
-theorem IsOrdinalPotential.isGeneralizedOrdinalPotential [Preorder U] [LT V]
+theorem IsOrdinalPotential.isGeneralizedOrdinalPotential [LT U] [LT V]
     {Φ : G.Profile → V} (hΦ : G.IsOrdinalPotential Φ) : G.IsGeneralizedOrdinalPotential Φ := by
   rintro σ τ ⟨i, a, rfl, h⟩
   exact (hΦ σ i a).mp h
@@ -48,7 +48,7 @@ theorem IsOrdinalPotential.isNashEquilibrium_iff [LinearOrder U] [LinearOrder V]
 
 /-- Starting from any profile, one can always continue improving until no
 move is available. The path may be infinite in a general game. -/
-theorem exists_maximalImprovementPath [Preorder U] (G : StrategicGame N U) (σ : G.Profile) :
+theorem exists_maximalImprovementPath [LT U] (G : StrategicGame N U) (σ : G.Profile) :
     ∃ p, p 0 = σ ∧ G.IsMaximalImprovementPath p := by
   have step (s : G.Profile) : ∃ t, G.Improves s t ∨ (¬ ∃ τ, G.Improves s τ) ∧ t = s := by
     by_cases h : ∃ τ, G.Improves s τ
@@ -63,7 +63,7 @@ variable [Preorder V] {Φ : G.Profile → V} [Finite G.Profile]
 /-- A path of `n` strict improvements visits `n + 1` distinct profiles.
 
 Reference: Monderer & Shapley, *Potential Games* (1996), §2, Lemmas 2.3 and 2.5. -/
-theorem IsGeneralizedOrdinalPotential.length_lt_card [Preorder U]
+theorem IsGeneralizedOrdinalPotential.length_lt_card [LT U]
     (hΦ : G.IsGeneralizedOrdinalPotential Φ) {n : ℕ} (p : Fin (n + 1) → G.Profile)
     (hp : ∀ i : Fin n, G.Improves (p i.castSucc) (p i.succ)) : n < Nat.card G.Profile := by
   have h : StrictMono (Φ ∘ p) := Fin.strictMono_iff_lt_succ.mpr fun i => hΦ (hp i)
@@ -74,7 +74,7 @@ theorem IsGeneralizedOrdinalPotential.length_lt_card [Preorder U]
 /-- There is no infinite path consisting entirely of strict improvements.
 
 Reference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5. -/
-theorem IsGeneralizedOrdinalPotential.no_infinite_improvement_path [Preorder U]
+theorem IsGeneralizedOrdinalPotential.no_infinite_improvement_path [LT U]
     (hΦ : G.IsGeneralizedOrdinalPotential Φ) :
     ¬ ∃ p : ℕ → G.Profile, ∀ n, G.Improves (p n) (p (n + 1)) := by
   rintro ⟨p, hp⟩

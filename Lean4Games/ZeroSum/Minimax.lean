@@ -26,7 +26,7 @@ namespace Lean4Games.ZeroSumGame
 
 open Convexity
 
-variable {U W : Type u}
+variable {U : Type u} {W : Type v}
 
 /-- A separately continuous convex–concave cost has a saddle on nonempty
 compact action sets. Each slice hypothesis includes convexity of its domain.

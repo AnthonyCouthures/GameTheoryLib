@@ -107,10 +107,10 @@ example {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
   hx.unique hy (h.strict hm)
 
 example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K)
-    (hm : 0 < m) (hL : 0 < L) (hα : 0 < α) :
+    (hm : 0 < m) (hα : 0 < α) :
     ∃! x : K, Function.IsFixedPt (projectedStep hne hc hv F α) x := by
   simp_rw [← solvesVI_iff_isFixedPt hne hc hv hα]
-  exact existsUnique_solvesVI hne hc hv h hlip hm hL
+  exact existsUnique_solvesVI hne hc hv h hlip hm
 
 -- The estimate applies even for a step too large to guarantee contraction.
 example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K)
@@ -163,12 +163,12 @@ example (hs : StrictlyMonotoneOn G.feasible (G.weightedGradient r))
     (hτ : G.toStrategicGame.IsNashEquilibrium τ) (i : N) : σ i = τ i :=
   congrFun (G.nash_eq_of_strictlyMonotone hr hconc hd hs hσ hτ) i
 
-example {m : ℝ} {L : ℝ≥0} (hm : 0 < m) (hL : 0 < L)
+example {m : ℝ} {L : ℝ≥0} (hm : 0 < m)
     (hne : ∀ i, (G.actions i).Nonempty) (hc : ∀ i, IsClosed (G.actions i))
     (hmono : StronglyMonotoneOn G.feasible (G.weightedGradient r) m)
     (hlip : LipschitzWith L (G.weightedGradient r)) :
     ∃! σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
   simpa only [isNash_iff_no_improvement] using
-    G.existsUnique_isNashEquilibrium hr hconc hd hne hc hmono hlip.lipschitzOnWith hm hL
+    G.existsUnique_isNashEquilibrium hr hconc hd hne hc hmono hlip.lipschitzOnWith hm
 
 end ContinuousGames

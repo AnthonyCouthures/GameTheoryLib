@@ -47,12 +47,12 @@ def IsOrdinalPotentialGame [LT U] (V : Type*) [LT V] : Prop :=
 edge. It may also increase on a move that leaves the deviator indifferent.
 
 Reference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.3). -/
-def IsGeneralizedOrdinalPotential [Preorder U] [LT V] (Φ : G.Profile → V) : Prop :=
+def IsGeneralizedOrdinalPotential [LT U] [LT V] (Φ : G.Profile → V) : Prop :=
   ∀ ⦃σ τ⦄, G.Improves σ τ → Φ σ < Φ τ
 
 /-- A maximal path takes a strict improvement whenever one is available.
 Represent a finite path by repeating its last profile forever. -/
-def IsMaximalImprovementPath [Preorder U] (p : ℕ → G.Profile) : Prop :=
+def IsMaximalImprovementPath [LT U] (p : ℕ → G.Profile) : Prop :=
   ∀ n, G.Improves (p n) (p (n + 1)) ∨
     (¬ ∃ τ, G.Improves (p n) τ) ∧ p (n + 1) = p n
 

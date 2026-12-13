@@ -18,13 +18,13 @@ example {U W : Type u} {C : Type v} [AddGroup C] [Preorder C] [AddLeftMono C] [A
   G.isSaddlePoint_iff_isNashEquilibrium u w
 
 -- Every finite nonempty real zero-sum game has equal mixed maximin and minimax values.
-example {U W : Type u} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
+example {U : Type u} {W : Type v} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
     (G : ZeroSumGame U W ℝ) :
     (⨆ q, ⨅ p, G.expectedCost p q) = ⨅ p, ⨆ q, G.expectedCost p q :=
   G.mixed_minimax
 
 -- Finite-horizon minimax dynamic programming characterizes achievable worst-case cost bounds.
-example {T : ℕ} {X U W : Type u} {C : Type*} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
+example {T : ℕ} {X U W C : Type*} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
     [AddCommMonoid C] [LinearOrder C] [AddLeftMono C]
     (G : DynamicGame T X (U × W) C) (x₀ : X) {c : C} :
     G.CanGuarantee x₀ DynamicGame.stateFeedback

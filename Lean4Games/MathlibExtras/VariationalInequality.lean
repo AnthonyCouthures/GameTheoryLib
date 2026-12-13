@@ -120,19 +120,22 @@ theorem contractingWith_projectedStep (hmono : StronglyMonotoneOn K F m)
 
 include hne hc hv in
 /-- A strongly monotone Lipschitz field on a nonempty complete convex set
-has a unique VI solution. The step `m/L²` lies inside the contraction range.
+has a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.
 
 Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
 Complementarity Problems* (2003), vol. I, Theorem 2.3.3. -/
 theorem existsUnique_solvesVI (hmono : StronglyMonotoneOn K F m)
-    (hlip : LipschitzOnWith L F K) (hm : 0 < m) (hL : 0 < L) :
+    (hlip : LipschitzOnWith L F K) (hm : 0 < m) :
     ∃! x : K, SolvesVI K F x := by
   let : Nonempty K := hne.to_subtype
   let : CompleteSpace K := completeSpace_coe_iff_isComplete.mpr hc
-  have hsq := sq_pos_of_pos (NNReal.coe_pos.mpr hL)
+  let L' : ℝ≥0 := max L 1
+  have hL' : 0 < L' := lt_of_lt_of_le zero_lt_one (le_max_right L 1)
+  have hsq := sq_pos_of_pos (NNReal.coe_pos.mpr hL')
   have hα := div_pos hm hsq
   have hstep := div_lt_div_of_pos_right (show m < 2 * m by linarith) hsq
-  have h := contractingWith_projectedStep hne hc hv hmono hlip hL hα hstep
+  have h := contractingWith_projectedStep hne hc hv hmono
+    (hlip.weaken (le_max_left L 1)) hL' hα hstep
   simp_rw [solvesVI_iff_isFixedPt hne hc hv hα]
   exact ⟨_, h.fixedPoint_isFixedPt, fun _ => h.fixedPoint_unique⟩
 

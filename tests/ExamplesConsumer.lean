@@ -1,3 +1,4 @@
+import Lean4Games
 import Lean4Games.Examples
 
 open Lean4Games.Examples.MatchingPennies

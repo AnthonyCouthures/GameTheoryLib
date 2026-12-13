@@ -1,7 +1,13 @@
 module
 
-public import Lean4Games
+public import Lean4Games.Core.TwoPlayer
+public import Lean4Games.Dynamics.Defs
+public import Lean4Games.Dynamics.Dominance
+public import Lean4Games.Dynamics.Improvement
 public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.Fintype.Defs
+
+import Lean4Games.Dynamics.Potential
 
 /-!
 # Matching pennies with an exit
@@ -12,9 +18,9 @@ rows. Once they disappear, the column player prefers Left. Within the original
 ruling out any potential that increases along every improvement.
 -/
 
-@[expose] public section
-
 namespace Lean4Games.Examples.MatchingPenniesExit
+
+@[expose] public section
 
 open Lean4Games StrategicGame
 
@@ -135,5 +141,7 @@ theorem not_isOrdinalPotentialGame (V : Type*) [Preorder V] :
 /-- There is no strictly profitable unilateral deviation from `(Exit, Left)`. -/
 theorem no_exit_left_improvement : ¬ ∃ τ, game.Improves (profile .exit .left) τ :=
   isNash_iff_no_improvement.mp exit_left_nash
+
+end
 
 end Lean4Games.Examples.MatchingPenniesExit

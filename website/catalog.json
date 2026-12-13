@@ -1,5 +1,5 @@
 {
-  "digest": "1daf54ca90ddbe523dc5934ce0c36ebff5e1e972b9d803a9fce0e726ebf6e033",
+  "digest": "a9035b45d5c7baa09ed4131d1a8c0a6b94d64818be012f4887c9cc2b57782b83",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -146,7 +146,7 @@
           "id": "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
           "kind": "Definition",
           "line": 59,
-          "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → A → B → Prop",
+          "type": "{A : Type u} → {B : Type v} → {U : Type w} → [LE U] → Lean4Games.TwoPlayerGame A B U → A → B → Prop",
           "uses": [
             "Lean4Games.TwoPlayerGame",
             "Lean4Games.TwoPlayerGame.payoff₂"
@@ -160,7 +160,7 @@
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergResponse",
           "kind": "Definition",
           "line": 64,
-          "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
+          "type": "{A : Type u} →\n  {B : Type v} → {U : Type w} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -176,7 +176,7 @@
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",
           "kind": "Definition",
           "line": 75,
-          "type": "{A B : Type u} → {U : Type v} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
+          "type": "{A : Type u} →\n  {B : Type v} → {U : Type w} → [LE U] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → A → B → Prop",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -193,6 +193,7 @@
         "Lean4Games.Core.Defs",
         "Mathlib.Basic.ExistsUnique",
         "Mathlib.Basic.Finite.Defs",
+        "Mathlib.Order.Defs.LinearOrder",
         "Mathlib.Data.Fintype.Lattice",
         "Mathlib.Data.Set.Finite.Lemmas"
       ],
@@ -200,12 +201,12 @@
         {
           "axioms": [],
           "doc": "Two responses to the same commitment under the same rule are equally\ngood for the leader, even if the follower still has several choices.",
-          "end": 32,
+          "end": 33,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergResponse.payoff_le",
           "kind": "Theorem",
-          "line": 28,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a : A} {b y : B}\n  [inst : LE U], G.IsStackelbergResponse rule a b → G.IsStackelbergResponse rule a y → G.payoff₁ a b ≤ G.payoff₁ a y",
+          "line": 29,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a : A}\n  {b y : B} [inst : LE U],\n  G.IsStackelbergResponse rule a b → G.IsStackelbergResponse rule a y → G.payoff₁ a b ≤ G.payoff₁ a y",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -217,7 +218,7 @@
         {
           "axioms": [],
           "doc": "A unique best response satisfies either tie rule.",
-          "end": 43,
+          "end": 44,
           "external": [
             [
               "ExistsUnique",
@@ -238,8 +239,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.IsFollowerBestResponse.isStackelbergResponse",
           "kind": "Theorem",
-          "line": 39,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {a : A} {b : B} [inst : Preorder U],\n  G.IsFollowerBestResponse a b →\n    (∃! y, G.IsFollowerBestResponse a y) → ∀ (rule : Lean4Games.TieBreaking), G.IsStackelbergResponse rule a b",
+          "line": 40,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} {a : A} {b : B} [inst : Preorder U],\n  G.IsFollowerBestResponse a b →\n    (∃! y, G.IsFollowerBestResponse a y) → ∀ (rule : Lean4Games.TieBreaking), G.IsStackelbergResponse rule a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -251,7 +252,7 @@
         {
           "axioms": [],
           "doc": "No commitment paired with a response under the same rule can beat\nthe leader's equilibrium payoff.",
-          "end": 50,
+          "end": 51,
           "external": [
             [
               "LE.le.trans",
@@ -264,8 +265,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le",
           "kind": "Theorem",
-          "line": 47,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A} {b y : B}\n  [inst : Preorder U],\n  G.IsStackelbergEquilibrium rule a b → G.IsStackelbergResponse rule x y → G.payoff₁ x y ≤ G.payoff₁ a b",
+          "line": 48,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A}\n  {b y : B} [inst : Preorder U],\n  G.IsStackelbergEquilibrium rule a b → G.IsStackelbergResponse rule x y → G.payoff₁ x y ≤ G.payoff₁ a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -278,7 +279,7 @@
         {
           "axioms": [],
           "doc": "Optimistic commitment does at least as well as any pair in which the\nfollower best responds, including a pure Nash equilibrium.",
-          "end": 58,
+          "end": 59,
           "external": [
             [
               "LE.le.trans",
@@ -291,8 +292,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_le_of_optimistic",
           "kind": "Theorem",
-          "line": 54,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {a x : A} {b y : B} [inst : Preorder U],\n  G.IsStackelbergEquilibrium Lean4Games.TieBreaking.optimistic a b →\n    G.IsFollowerBestResponse x y → G.payoff₁ x y ≤ G.payoff₁ a b",
+          "line": 55,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} {a x : A} {b y : B} [inst : Preorder U],\n  G.IsStackelbergEquilibrium Lean4Games.TieBreaking.optimistic a b →\n    G.IsFollowerBestResponse x y → G.payoff₁ x y ≤ G.payoff₁ a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -307,7 +308,7 @@
             "Quot.sound"
           ],
           "doc": "Committing to the Nash row reproduces its outcome when the follower's\nbest response there is unique. Other rows may have ties.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Proposition 3.16.",
-          "end": 68,
+          "end": 70,
           "external": [
             [
               "ExistsUnique",
@@ -320,8 +321,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.nash_payoff_le",
           "kind": "Theorem",
-          "line": 64,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A} {b y : B}\n  [inst : Preorder U],\n  G.IsStackelbergEquilibrium rule a b →\n    G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n      (∃! z, G.IsFollowerBestResponse x z) → G.payoff₁ x y ≤ G.payoff₁ a b",
+          "line": 65,
+          "type": "∀ {U : Type w} {rule : Lean4Games.TieBreaking} [inst : Preorder U] {A B : Type u} {G : Lean4Games.TwoPlayerGame A B U}\n  {a x : A} {b y : B},\n  G.IsStackelbergEquilibrium rule a b →\n    G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n      (∃! z, G.IsFollowerBestResponse x z) → G.payoff₁ x y ≤ G.payoff₁ a b",
           "uses": [
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.TieBreaking",
@@ -342,7 +343,7 @@
         {
           "axioms": [],
           "doc": "The leader's payoff is independent of the equilibrium chosen under a fixed rule.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Remark 3.17.",
-          "end": 78,
+          "end": 80,
           "external": [
             [
               "le_antisymm",
@@ -355,8 +356,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq",
           "kind": "Theorem",
-          "line": 75,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A} {b y : B}\n  [inst : PartialOrder U],\n  G.IsStackelbergEquilibrium rule a b → G.IsStackelbergEquilibrium rule x y → G.payoff₁ a b = G.payoff₁ x y",
+          "line": 77,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a x : A}\n  {b y : B} [inst : PartialOrder U],\n  G.IsStackelbergEquilibrium rule a b → G.IsStackelbergEquilibrium rule x y → G.payoff₁ a b = G.payoff₁ x y",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -373,7 +374,7 @@
             "propext"
           ],
           "doc": "First maximize the follower payoff, then optimize the leader payoff\nover the nonempty set of best responses. Only the column type must be finite.",
-          "end": 90,
+          "end": 92,
           "external": [
             [
               "Finite",
@@ -414,8 +415,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.exists_isStackelbergResponse",
           "kind": "Theorem",
-          "line": 84,
-          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [Finite B] [Nonempty B] (G : Lean4Games.TwoPlayerGame A B U)\n  (rule : Lean4Games.TieBreaking) (a : A), ∃ b, G.IsStackelbergResponse rule a b",
+          "line": 86,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} [inst : LinearOrder U] [Finite B] [Nonempty B]\n  (G : Lean4Games.TwoPlayerGame A B U) (rule : Lean4Games.TieBreaking) (a : A), ∃ b, G.IsStackelbergResponse rule a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -432,7 +433,7 @@
             "propext"
           ],
           "doc": "Every finite nonempty game has a pure Stackelberg equilibrium under\neither tie rule. Choose a response in each row and maximize the resulting payoff.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 3.3.",
-          "end": 102,
+          "end": 104,
           "external": [
             [
               "Finite",
@@ -449,8 +450,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium",
           "kind": "Theorem",
-          "line": 98,
-          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [Finite B] [Nonempty B] [Finite A] [Nonempty A]\n  (G : Lean4Games.TwoPlayerGame A B U) (rule : Lean4Games.TieBreaking), ∃ a b, G.IsStackelbergEquilibrium rule a b",
+          "line": 100,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} [inst : LinearOrder U] [Finite B] [Nonempty B] [Finite A] [Nonempty A]\n  (G : Lean4Games.TwoPlayerGame A B U) (rule : Lean4Games.TieBreaking), ∃ a b, G.IsStackelbergEquilibrium rule a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -467,7 +468,7 @@
             "propext"
           ],
           "doc": "The optimal pure commitment payoff, evaluated at any equilibrium for the given rule.",
-          "end": 107,
+          "end": 109,
           "external": [
             [
               "Finite",
@@ -480,8 +481,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.stackelbergValue",
           "kind": "Definition",
-          "line": 105,
-          "type": "{A B : Type u} →\n  {U : Type v} →\n    [LinearOrder U] →\n      [Finite B] →\n        [Nonempty B] → [Finite A] → [Nonempty A] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → U",
+          "line": 107,
+          "type": "{A : Type u} →\n  {B : Type v} →\n    {U : Type w} →\n      [LinearOrder U] →\n        [Finite B] →\n          [Nonempty B] → [Finite A] → [Nonempty A] → Lean4Games.TwoPlayerGame A B U → Lean4Games.TieBreaking → U",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -497,7 +498,7 @@
             "propext"
           ],
           "doc": "Every equilibrium realizes the value of its tie rule.",
-          "end": 112,
+          "end": 114,
           "external": [
             [
               "Finite",
@@ -510,8 +511,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue",
           "kind": "Theorem",
-          "line": 110,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a : A} {b : B}\n  [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  G.IsStackelbergEquilibrium rule a b → G.payoff₁ a b = G.stackelbergValue rule",
+          "line": 112,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} {rule : Lean4Games.TieBreaking} {a : A}\n  {b : B} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  G.IsStackelbergEquilibrium rule a b → G.payoff₁ a b = G.stackelbergValue rule",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -529,7 +530,7 @@
             "propext"
           ],
           "doc": "Under optimism a target payoff is attainable exactly when some\ncommitment and one of its best replies give the leader at least that much.",
-          "end": 124,
+          "end": 126,
           "external": [
             [
               "Finite",
@@ -546,8 +547,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.le_optimisticValue_iff",
           "kind": "Theorem",
-          "line": 116,
-          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A]\n  [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U) {v : U},\n  v ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic ↔ ∃ a b, G.IsFollowerBestResponse a b ∧ v ≤ G.payoff₁ a b",
+          "line": 118,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B]\n  [inst_3 : Finite A] [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U) {v : U},\n  v ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic ↔ ∃ a b, G.IsFollowerBestResponse a b ∧ v ≤ G.payoff₁ a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -568,7 +569,7 @@
             "propext"
           ],
           "doc": "Under pessimism a target payoff is attainable exactly when one commitment\nguarantees it against every follower best reply.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Definition 3.27.",
-          "end": 139,
+          "end": 141,
           "external": [
             [
               "Finite",
@@ -585,8 +586,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.le_pessimisticValue_iff",
           "kind": "Theorem",
-          "line": 130,
-          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A]\n  [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U) {v : U},\n  v ≤ G.stackelbergValue Lean4Games.TieBreaking.pessimistic ↔\n    ∃ a, ∀ (b : B), G.IsFollowerBestResponse a b → v ≤ G.payoff₁ a b",
+          "line": 132,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B]\n  [inst_3 : Finite A] [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U) {v : U},\n  v ≤ G.stackelbergValue Lean4Games.TieBreaking.pessimistic ↔\n    ∃ a, ∀ (b : B), G.IsFollowerBestResponse a b → v ≤ G.payoff₁ a b",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -606,7 +607,7 @@
             "propext"
           ],
           "doc": "Either tie rule gives the leader at least the payoff at any pure Nash\nequilibrium with a unique follower best response to its row.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Proposition 3.16.",
-          "end": 149,
+          "end": 152,
           "external": [
             [
               "ExistsUnique",
@@ -627,8 +628,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue",
           "kind": "Theorem",
-          "line": 145,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {x : A} {y : B} [inst : LinearOrder U]\n  [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A] (rule : Lean4Games.TieBreaking),\n  G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n    (∃! z, G.IsFollowerBestResponse x z) → G.payoff₁ x y ≤ G.stackelbergValue rule",
+          "line": 147,
+          "type": "∀ {U : Type w} [inst : LinearOrder U] {A B : Type u} [inst_1 : Finite A] [inst_2 : Nonempty A] [inst_3 : Finite B]\n  [inst_4 : Nonempty B] {G : Lean4Games.TwoPlayerGame A B U} {x : A} {y : B} (rule : Lean4Games.TieBreaking),\n  G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n    (∃! z, G.IsFollowerBestResponse x z) → G.payoff₁ x y ≤ G.stackelbergValue rule",
           "uses": [
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.TieBreaking",
@@ -653,7 +654,7 @@
             "propext"
           ],
           "doc": "Under optimism the Nash payoff bound holds even if the follower is indifferent.",
-          "end": 155,
+          "end": 159,
           "external": [
             [
               "Finite",
@@ -670,8 +671,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.nash_payoff_le_optimisticValue",
           "kind": "Theorem",
-          "line": 152,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} {x : A} {y : B} [inst : LinearOrder U]\n  [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n    G.payoff₁ x y ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "line": 155,
+          "type": "∀ {U : Type w} [inst : LinearOrder U] {A B : Type u} [inst_1 : Finite A] [inst_2 : Nonempty A] [inst_3 : Finite B]\n  [inst_4 : Nonempty B] {G : Lean4Games.TwoPlayerGame A B U} {x : A} {y : B},\n  G.toStrategicGame.IsNashEquilibrium (G.profile x y) →\n    G.payoff₁ x y ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic",
           "uses": [
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.TwoPlayer",
@@ -694,7 +695,7 @@
             "propext"
           ],
           "doc": "Optimistic tie-breaking can only increase the leader's optimal payoff.",
-          "end": 161,
+          "end": 165,
           "external": [
             [
               "Eq.ge",
@@ -711,8 +712,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.pessimisticValue_le_optimisticValue",
           "kind": "Theorem",
-          "line": 158,
-          "type": "∀ {A B : Type u} {U : Type v} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B] [inst_3 : Finite A]\n  [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U),\n  G.stackelbergValue Lean4Games.TieBreaking.pessimistic ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "line": 162,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} [inst : LinearOrder U] [inst_1 : Finite B] [inst_2 : Nonempty B]\n  [inst_3 : Finite A] [inst_4 : Nonempty A] (G : Lean4Games.TwoPlayerGame A B U),\n  G.stackelbergValue Lean4Games.TieBreaking.pessimistic ≤ G.stackelbergValue Lean4Games.TieBreaking.optimistic",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame",
@@ -733,7 +734,7 @@
             "propext"
           ],
           "doc": "If each row has a unique follower best response, tie-breaking leaves\nthe optimal leader payoff unchanged.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Remark 3.18.",
-          "end": 174,
+          "end": 178,
           "external": [
             [
               "ExistsUnique",
@@ -762,8 +763,8 @@
           ],
           "id": "Lean4Games.TwoPlayerGame.pessimisticValue_eq_optimisticValue",
           "kind": "Theorem",
-          "line": 167,
-          "type": "∀ {A B : Type u} {U : Type v} {G : Lean4Games.TwoPlayerGame A B U} [inst : LinearOrder U] [inst_1 : Finite B]\n  [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  (∀ (a : A), ∃! b, G.IsFollowerBestResponse a b) →\n    G.stackelbergValue Lean4Games.TieBreaking.pessimistic = G.stackelbergValue Lean4Games.TieBreaking.optimistic",
+          "line": 171,
+          "type": "∀ {A : Type u} {B : Type v} {U : Type w} {G : Lean4Games.TwoPlayerGame A B U} [inst : LinearOrder U] [inst_1 : Finite B]\n  [inst_2 : Nonempty B] [inst_3 : Finite A] [inst_4 : Nonempty A],\n  (∀ (a : A), ∃! b, G.IsFollowerBestResponse a b) →\n    G.stackelbergValue Lean4Games.TieBreaking.pessimistic = G.stackelbergValue Lean4Games.TieBreaking.optimistic",
           "uses": [
             "Lean4Games.TwoPlayerGame",
             "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
@@ -781,7 +782,7 @@
       "doc": "# Strategic games\n\nPlayers share a payoff scale `U`, while each player `i : N` can have their own\naction type `strategy i` (finite or infinite, discrete or continuous).\nOrder and finiteness assumptions are introduced only by the theorems that need them.",
       "imports": [
         "Mathlib.Logic.Function.Basic",
-        "Mathlib.Order.Defs.LinearOrder"
+        "Mathlib.Order.Defs.PartialOrder"
       ],
       "items": [
         {
@@ -927,16 +928,11 @@
           "axioms": [],
           "doc": "Action `a` is a best response for player `i` at profile `σ` if no\nunilateral deviation gives player `i` a higher payoff.",
           "end": 62,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.IsBestResponse",
           "kind": "Definition",
           "line": 60,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → (i : N) → G.strategy i → Prop",
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] → [LE U] → (G : Lean4Games.StrategicGame N U) → G.Profile → (i : N) → G.strategy i → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Profile",
@@ -947,18 +943,13 @@
         },
         {
           "axioms": [],
-          "doc": "A profile is a pure Nash equilibrium if every player's current action does\nat least as well as every unilateral deviation. Valid for any preorder on payoffs.",
+          "doc": "A profile is a pure Nash equilibrium if every player's current action does\nat least as well as every unilateral deviation.",
           "end": 68,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.IsNashEquilibrium",
           "kind": "Definition",
           "line": 66,
-          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [LE U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Profile",
@@ -971,16 +962,11 @@
           "axioms": [],
           "doc": "A profile is a strict pure Nash equilibrium if every non-trivial unilateral\ndeviation strictly lowers the deviating player's payoff.",
           "end": 74,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.IsStrictNashEquilibrium",
           "kind": "Definition",
           "line": 72,
-          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [LT U] → (G : Lean4Games.StrategicGame N U) → G.Profile → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Profile",
@@ -997,16 +983,11 @@
           ],
           "doc": "A profile is a pure Nash equilibrium if and only if every player is already\nplaying a best response to it.",
           "end": 81,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse",
           "kind": "Theorem",
           "line": 78,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : Preorder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, G.IsNashEquilibrium σ ↔ ∀ (i : N), G.IsBestResponse σ i (σ i)",
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LE U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, G.IsNashEquilibrium σ ↔ ∀ (i : N), G.IsBestResponse σ i (σ i)",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.IsBestResponse",
@@ -1087,24 +1068,24 @@
         },
         {
           "axioms": [],
-          "doc": "A two-player strategic game with action types `A` and `B` in the same\nuniverse and payoff scale `U`.",
-          "end": 31,
+          "doc": "A two-player strategic game with action types `A` and `B` and payoff scale `U`.",
+          "end": 30,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame",
           "kind": "Type",
-          "line": 27,
-          "type": "Type u → Type u → Type v → Type (max u v)",
+          "line": 26,
+          "type": "Type u → Type v → Type w → Type (max (max u v) w)",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "Payoff of the row player (player 1).",
-          "end": 29,
+          "end": 28,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.payoff₁",
           "kind": "Definition",
-          "line": 29,
-          "type": "{A B : Type u} → {U : Type v} → Lean4Games.TwoPlayerGame A B U → A → B → U",
+          "line": 28,
+          "type": "{A : Type u} → {B : Type v} → {U : Type w} → Lean4Games.TwoPlayerGame A B U → A → B → U",
           "uses": [
             "Lean4Games.TwoPlayerGame"
           ]
@@ -1112,12 +1093,12 @@
         {
           "axioms": [],
           "doc": "Payoff of the column player (player 2).",
-          "end": 31,
+          "end": 30,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.payoff₂",
           "kind": "Definition",
-          "line": 31,
-          "type": "{A B : Type u} → {U : Type v} → Lean4Games.TwoPlayerGame A B U → A → B → U",
+          "line": 30,
+          "type": "{A : Type u} → {B : Type v} → {U : Type w} → Lean4Games.TwoPlayerGame A B U → A → B → U",
           "uses": [
             "Lean4Games.TwoPlayerGame"
           ]
@@ -1125,11 +1106,11 @@
         {
           "axioms": [],
           "doc": "Action type indexed by `TwoPlayer`.",
-          "end": 40,
+          "end": 39,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.action",
           "kind": "Definition",
-          "line": 38,
+          "line": 37,
           "type": "Type u → Type u → Lean4Games.TwoPlayer → Type u",
           "uses": [
             "Lean4Games.TwoPlayer"
@@ -1138,12 +1119,12 @@
         {
           "axioms": [],
           "doc": "View a two-player game as a general `StrategicGame`.",
-          "end": 47,
+          "end": 46,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.toStrategicGame",
           "kind": "Definition",
-          "line": 43,
-          "type": "{A B : Type u} → {U : Type v} → Lean4Games.TwoPlayerGame A B U → Lean4Games.StrategicGame Lean4Games.TwoPlayer U",
+          "line": 42,
+          "type": "{A B : Type u} → {U : Type w} → Lean4Games.TwoPlayerGame A B U → Lean4Games.StrategicGame Lean4Games.TwoPlayer U",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.TwoPlayer",
@@ -1156,12 +1137,12 @@
         {
           "axioms": [],
           "doc": "Construct a strategy profile in `G.toStrategicGame` from a pair of actions.",
-          "end": 52,
+          "end": 51,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.profile",
           "kind": "Definition",
-          "line": 50,
-          "type": "{A B : Type u} → {U : Type v} → (G : Lean4Games.TwoPlayerGame A B U) → A → B → G.toStrategicGame.Profile",
+          "line": 49,
+          "type": "{A B : Type u} → {U : Type w} → (G : Lean4Games.TwoPlayerGame A B U) → A → B → G.toStrategicGame.Profile",
           "uses": [
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.strategy",
@@ -1173,12 +1154,12 @@
         {
           "axioms": [],
           "doc": "",
-          "end": 56,
+          "end": 55,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.profile_row",
           "kind": "Theorem",
-          "line": 55,
-          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.profile a b Lean4Games.TwoPlayer.row = a",
+          "line": 54,
+          "type": "∀ {A B : Type u} {U : Type w} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.profile a b Lean4Games.TwoPlayer.row = a",
           "uses": [
             "Lean4Games.StrategicGame.strategy",
             "Lean4Games.TwoPlayer",
@@ -1190,12 +1171,12 @@
         {
           "axioms": [],
           "doc": "",
-          "end": 60,
+          "end": 59,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.profile_col",
           "kind": "Theorem",
-          "line": 59,
-          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.profile a b Lean4Games.TwoPlayer.col = b",
+          "line": 58,
+          "type": "∀ {A B : Type u} {U : Type w} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.profile a b Lean4Games.TwoPlayer.col = b",
           "uses": [
             "Lean4Games.StrategicGame.strategy",
             "Lean4Games.TwoPlayer",
@@ -1209,12 +1190,12 @@
             "Quot.sound"
           ],
           "doc": "",
-          "end": 66,
+          "end": 65,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.deviate_row",
           "kind": "Theorem",
-          "line": 63,
-          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a a' : A) (b : B),\n  Lean4Games.StrategicGame.deviate (G.profile a b) Lean4Games.TwoPlayer.row a' = G.profile a' b",
+          "line": 62,
+          "type": "∀ {A B : Type u} {U : Type w} (G : Lean4Games.TwoPlayerGame A B U) (a a' : A) (b : B),\n  Lean4Games.StrategicGame.deviate (G.profile a b) Lean4Games.TwoPlayer.row a' = G.profile a' b",
           "uses": [
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.deviate",
@@ -1231,12 +1212,12 @@
             "Quot.sound"
           ],
           "doc": "",
-          "end": 72,
+          "end": 71,
           "external": [],
           "id": "Lean4Games.TwoPlayerGame.deviate_col",
           "kind": "Theorem",
-          "line": 69,
-          "type": "∀ {A B : Type u} {U : Type v} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b b' : B),\n  Lean4Games.StrategicGame.deviate (G.profile a b) Lean4Games.TwoPlayer.col b' = G.profile a b'",
+          "line": 68,
+          "type": "∀ {A B : Type u} {U : Type w} (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b b' : B),\n  Lean4Games.StrategicGame.deviate (G.profile a b) Lean4Games.TwoPlayer.col b' = G.profile a b'",
           "uses": [
             "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.deviate",
@@ -1253,17 +1234,12 @@
             "Quot.sound"
           ],
           "doc": "Pure Nash equilibrium in a two-player game reduces to two non-dependent\nbest-response inequalities.",
-          "end": 100,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "end": 99,
+          "external": [],
           "id": "Lean4Games.TwoPlayerGame.isNashEquilibrium_iff",
           "kind": "Theorem",
-          "line": 76,
-          "type": "∀ {A B : Type u} {U : Type v} [inst : Preorder U] (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.toStrategicGame.IsNashEquilibrium (G.profile a b) ↔\n    (∀ (a' : A), G.payoff₁ a' b ≤ G.payoff₁ a b) ∧ ∀ (b' : B), G.payoff₂ a b' ≤ G.payoff₂ a b",
+          "line": 75,
+          "type": "∀ {A B : Type u} {U : Type w} [inst : LE U] (G : Lean4Games.TwoPlayerGame A B U) (a : A) (b : B),\n  G.toStrategicGame.IsNashEquilibrium (G.profile a b) ↔\n    (∀ (a' : A), G.payoff₁ a' b ≤ G.payoff₁ a b) ∧ ∀ (b' : B), G.payoff₂ a b' ≤ G.payoff₂ a b",
           "uses": [
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.StrategicGame.Profile",
@@ -1284,23 +1260,23 @@
         {
           "axioms": [],
           "doc": "A two-player zero-sum game in cost form: the minimizer (for example, a\ncontroller) chooses `u : U` to minimize `cost u w`, while the maximizer (for\nexample, a disturbance or adversary) chooses `w : W` to maximize `cost u w`.",
-          "end": 109,
+          "end": 108,
           "external": [],
           "id": "Lean4Games.ZeroSumGame",
           "kind": "Type",
-          "line": 107,
-          "type": "Type u → Type u → Type v → Type (max u v)",
+          "line": 106,
+          "type": "Type u → Type v → Type w → Type (max (max u v) w)",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "Cost incurred by the minimizer and gained by the maximizer.",
-          "end": 109,
+          "end": 108,
           "external": [],
           "id": "Lean4Games.ZeroSumGame.cost",
           "kind": "Definition",
-          "line": 109,
-          "type": "{U W : Type u} → {C : Type v} → Lean4Games.ZeroSumGame U W C → U → W → C",
+          "line": 108,
+          "type": "{U : Type u} → {W : Type v} → {C : Type w} → Lean4Games.ZeroSumGame U W C → U → W → C",
           "uses": [
             "Lean4Games.ZeroSumGame"
           ]
@@ -1308,17 +1284,12 @@
         {
           "axioms": [],
           "doc": "A pair `(u, w)` is a saddle point when neither the minimizer can reduce\nthe cost unilaterally nor the maximizer can increase it unilaterally.",
-          "end": 118,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "end": 119,
+          "external": [],
           "id": "Lean4Games.ZeroSumGame.IsSaddlePoint",
           "kind": "Definition",
-          "line": 117,
-          "type": "{U W : Type u} → {C : Type v} → [Preorder C] → Lean4Games.ZeroSumGame U W C → U → W → Prop",
+          "line": 118,
+          "type": "{U : Type u} → {W : Type v} → {C : Type w} → [LE C] → Lean4Games.ZeroSumGame U W C → U → W → Prop",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost"
@@ -1327,7 +1298,7 @@
         {
           "axioms": [],
           "doc": "Equivalent unilateral-deviation characterization of a saddle point.",
-          "end": 129,
+          "end": 130,
           "external": [
             [
               "le_trans",
@@ -1340,8 +1311,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.isSaddlePoint_iff",
           "kind": "Theorem",
-          "line": 121,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Preorder C] (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ (∀ (u' : U), G.cost u w ≤ G.cost u' w) ∧ ∀ (w' : W), G.cost u w' ≤ G.cost u w",
+          "line": 122,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Preorder C] (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ (∀ (u' : U), G.cost u w ≤ G.cost u' w) ∧ ∀ (w' : W), G.cost u w' ≤ G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -1351,12 +1322,12 @@
         {
           "axioms": [],
           "doc": "View a cost-form zero-sum game as a two-player payoff game where the\nminimizer maximizes `-cost` and the maximizer maximizes `cost`.",
-          "end": 135,
+          "end": 136,
           "external": [],
           "id": "Lean4Games.ZeroSumGame.toTwoPlayerGame",
           "kind": "Definition",
-          "line": 133,
-          "type": "{U W : Type u} → {C : Type v} → [Neg C] → Lean4Games.ZeroSumGame U W C → Lean4Games.TwoPlayerGame U W C",
+          "line": 134,
+          "type": "{U : Type u} → {W : Type v} → {C : Type w} → [Neg C] → Lean4Games.ZeroSumGame U W C → Lean4Games.TwoPlayerGame U W C",
           "uses": [
             "Lean4Games.TwoPlayerGame",
             "Lean4Games.ZeroSumGame",
@@ -1366,12 +1337,12 @@
         {
           "axioms": [],
           "doc": "View a cost-form zero-sum game as a general `StrategicGame`.",
-          "end": 139,
+          "end": 146,
           "external": [],
           "id": "Lean4Games.ZeroSumGame.toStrategicGame",
           "kind": "Definition",
-          "line": 138,
-          "type": "{U W : Type u} → {C : Type v} → [Neg C] → Lean4Games.ZeroSumGame U W C → Lean4Games.StrategicGame Lean4Games.TwoPlayer C",
+          "line": 145,
+          "type": "{U W : Type u} → {C : Type w} → [Neg C] → Lean4Games.ZeroSumGame U W C → Lean4Games.StrategicGame Lean4Games.TwoPlayer C",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.TwoPlayer",
@@ -1386,7 +1357,7 @@
             "propext"
           ],
           "doc": "Saddle points of a zero-sum game coincide with pure Nash equilibria of\nthe induced two-player payoff game.",
-          "end": 149,
+          "end": 156,
           "external": [
             [
               "AddGroup",
@@ -1407,8 +1378,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 143,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : AddGroup C] [inst_1 : Preorder C] [AddLeftMono C] [AddRightMono C]\n  (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ G.toStrategicGame.IsNashEquilibrium (G.toTwoPlayerGame.profile u w)",
+          "line": 150,
+          "type": "∀ {U W : Type u} {C : Type w} [inst : AddGroup C] [inst_1 : Preorder C] [AddLeftMono C] [AddRightMono C]\n  (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ G.toStrategicGame.IsNashEquilibrium (G.toTwoPlayerGame.profile u w)",
           "uses": [
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.TwoPlayer",
@@ -1537,7 +1508,7 @@
             "propext"
           ],
           "doc": "Nash optimality in the restricted game is maximization of each ambient\npayoff slice over its feasible set.",
-          "end": 62,
+          "end": 64,
           "external": [
             [
               "DFunLike.coe",
@@ -1546,10 +1517,6 @@
             [
               "ENNReal",
               "Mathlib.Basic.ENNReal.Basic"
-            ],
-            [
-              "Eq.trans_le",
-              "Mathlib.Order.Basic"
             ],
             [
               "Equiv",
@@ -1570,10 +1537,6 @@
             [
               "isMaxOn_iff",
               "Mathlib.Order.Filter.Extr"
-            ],
-            [
-              "LE.le.trans_eq",
-              "Mathlib.Order.Basic"
             ],
             [
               "Nat.instAtLeastTwoHAddOfNat",
@@ -1628,7 +1591,7 @@
             "propext"
           ],
           "doc": "The negative own-action gradients, scaled by the player weights. The\nminus sign accounts for payoff maximization.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), §3, equation (3.9).",
-          "end": 74,
+          "end": 76,
           "external": [
             [
               "CompleteSpace",
@@ -1669,7 +1632,7 @@
           ],
           "id": "Lean4Games.ConstrainedGame.weightedGradient",
           "kind": "Definition",
-          "line": 72,
+          "line": 74,
           "type": "{N : Type u_1} →\n  {E : N → Type u_3} →\n    [DecidableEq N] →\n      [inst : (i : N) → NormedAddCommGroup (E i)] →\n        [(i : N) → InnerProductSpace ℝ (E i)] →\n          [∀ (i : N), CompleteSpace (E i)] → Lean4Games.ConstrainedGame N E ℝ → (N → ℝ) → PiLp 2 E → PiLp 2 E",
           "uses": [
             "Lean4Games.ConstrainedGame",
@@ -1683,7 +1646,7 @@
             "propext"
           ],
           "doc": "The Nash inequalities are equivalent to the VI for any positive player\nweights. Each own-action slice only needs a derivative at the candidate,\nand opponents are held fixed at that profile.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2.",
-          "end": 97,
+          "end": 99,
           "external": [
             [
               "CompleteSpace",
@@ -1820,7 +1783,7 @@
           ],
           "id": "Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI",
           "kind": "Theorem",
-          "line": 84,
+          "line": 86,
           "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    ∀ (σ : G.toStrategicGame.Profile),\n      (∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff (↑(G.profileEquiv σ)).ofLp i)) →\n        (∀ (i : N), DifferentiableAt ℝ (G.ownPayoff (↑(G.profileEquiv σ)).ofLp i) ↑(σ i)) →\n          (G.toStrategicGame.IsNashEquilibrium σ ↔\n            Lean4Games.SolvesVI G.feasible (G.weightedGradient r) (G.profileEquiv σ))",
           "uses": [
             "Lean4Games.ConstrainedGame",
@@ -1845,7 +1808,7 @@
             "propext"
           ],
           "doc": "Under strict monotonicity any two equilibria coincide. This conclusion\nrequires neither closedness nor an existence assumption.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), Theorem 2.",
-          "end": 116,
+          "end": 118,
           "external": [
             [
               "CompleteSpace",
@@ -1918,7 +1881,7 @@
           ],
           "id": "Lean4Games.ConstrainedGame.nash_eq_of_strictlyMonotone",
           "kind": "Theorem",
-          "line": 110,
+          "line": 112,
           "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    (∀ x ∈ G.feasible, ∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff x.ofLp i)) →\n      (∀ x ∈ G.feasible, ∀ (i : N), DifferentiableAt ℝ (G.ownPayoff x.ofLp i) (x.ofLp i)) →\n        Lean4Games.StrictlyMonotoneOn G.feasible (G.weightedGradient r) →\n          ∀ {σ τ : G.toStrategicGame.Profile},\n            G.toStrategicGame.IsNashEquilibrium σ → G.toStrategicGame.IsNashEquilibrium τ → σ = τ",
           "uses": [
             "Lean4Games.ConstrainedGame",
@@ -1943,7 +1906,7 @@
             "propext"
           ],
           "doc": "Strong monotonicity and a Lipschitz bound on the feasible product give\na unique equilibrium by contraction of the projected gradient step.\nThe action sets can be unbounded.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2 and Theorem 2.3.3.",
-          "end": 141,
+          "end": 143,
           "external": [
             [
               "CompleteSpace",
@@ -2072,8 +2035,8 @@
           ],
           "id": "Lean4Games.ConstrainedGame.existsUnique_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 124,
-          "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    (∀ x ∈ G.feasible, ∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff x.ofLp i)) →\n      (∀ x ∈ G.feasible, ∀ (i : N), DifferentiableAt ℝ (G.ownPayoff x.ofLp i) (x.ofLp i)) →\n        ∀ {m : ℝ} {L : NNReal},\n          (∀ (i : N), (G.actions i).Nonempty) →\n            (∀ (i : N), IsClosed (G.actions i)) →\n              Lean4Games.StronglyMonotoneOn G.feasible (G.weightedGradient r) m →\n                LipschitzOnWith L (G.weightedGradient r) G.feasible →\n                  0 < m → 0 < L → ∃! σ, G.toStrategicGame.IsNashEquilibrium σ",
+          "line": 126,
+          "type": "∀ {N : Type u_1} {E : N → Type u_3} [inst : DecidableEq N] [inst_1 : (i : N) → NormedAddCommGroup (E i)]\n  [inst_2 : (i : N) → InnerProductSpace ℝ (E i)] [inst_3 : ∀ (i : N), CompleteSpace (E i)] [inst_4 : Fintype N]\n  {G : Lean4Games.ConstrainedGame N E ℝ} {r : N → ℝ},\n  (∀ (i : N), 0 < r i) →\n    (∀ x ∈ G.feasible, ∀ (i : N), ConcaveOn ℝ (G.actions i) (G.ownPayoff x.ofLp i)) →\n      (∀ x ∈ G.feasible, ∀ (i : N), DifferentiableAt ℝ (G.ownPayoff x.ofLp i) (x.ofLp i)) →\n        ∀ {m : ℝ} {L : NNReal},\n          (∀ (i : N), (G.actions i).Nonempty) →\n            (∀ (i : N), IsClosed (G.actions i)) →\n              Lean4Games.StronglyMonotoneOn G.feasible (G.weightedGradient r) m →\n                LipschitzOnWith L (G.weightedGradient r) G.feasible →\n                  0 < m → ∃! σ, G.toStrategicGame.IsNashEquilibrium σ",
           "uses": [
             "Lean4Games.ConstrainedGame",
             "Lean4Games.ConstrainedGame.actions",
@@ -3194,7 +3157,7 @@
             "propext"
           ],
           "doc": "The normal form at a fixed initial state. Each player selects a complete\npolicy before the trajectory is evaluated.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§5.2, p. 221.",
-          "end": 103,
+          "end": 102,
           "external": [
             [
               "AddCommMonoid",
@@ -3203,8 +3166,8 @@
           ],
           "id": "Lean4Games.DynamicGame.policyGame",
           "kind": "Definition",
-          "line": 101,
-          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_4} →\n      [AddCommMonoid C] →\n        {U W : Type u} →\n          {Y V : Fin T → Type u} →\n            Lean4Games.DynamicGame T X (U × W) C →\n              X →\n                Lean4Games.DynamicGame.Observation X (U × W) Y →\n                  Lean4Games.DynamicGame.AdversaryObservation X U W V →\n                    Lean4Games.ZeroSumGame (Lean4Games.DynamicGame.Policy Y U) (Lean4Games.DynamicGame.Policy V W) C",
+          "line": 100,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {U : Type u_2} →\n      {W : Type u_3} →\n        {C : Type u_4} →\n          {Y : Fin T → Type u_5} →\n            {V : Fin T → Type u_7} →\n              [AddCommMonoid C] →\n                Lean4Games.DynamicGame T X (U × W) C →\n                  X →\n                    Lean4Games.DynamicGame.Observation X (U × W) Y →\n                      Lean4Games.DynamicGame.AdversaryObservation X U W V →\n                        Lean4Games.ZeroSumGame (Lean4Games.DynamicGame.Policy Y U) (Lean4Games.DynamicGame.Policy V W) C",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.AdversaryObservation",
@@ -3222,7 +3185,7 @@
             "propext"
           ],
           "doc": "For finite nonempty policy spaces a bound is achievable exactly when\nit is at least the upper security value.",
-          "end": 113,
+          "end": 112,
           "external": [
             [
               "AddCommMonoid",
@@ -3239,8 +3202,8 @@
           ],
           "id": "Lean4Games.DynamicGame.upperValue_le_iff_canGuarantee",
           "kind": "Theorem",
-          "line": 110,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_4} [inst : AddCommMonoid C] {U W : Type u} {Y V : Fin T → Type u}\n  (G : Lean4Games.DynamicGame T X (U × W) C) (x₀ : X) [inst_1 : Finite (Lean4Games.DynamicGame.Policy Y U)]\n  [inst_2 : Nonempty (Lean4Games.DynamicGame.Policy Y U)] [inst_3 : Finite (Lean4Games.DynamicGame.Policy V W)]\n  [inst_4 : Nonempty (Lean4Games.DynamicGame.Policy V W)] [inst_5 : LinearOrder C]\n  (I : Lean4Games.DynamicGame.Observation X (U × W) Y) (J : Lean4Games.DynamicGame.AdversaryObservation X U W V)\n  {c : C}, (G.policyGame x₀ I J).upperValue ≤ c ↔ G.CanGuarantee x₀ I J c",
+          "line": 109,
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} {Y : Fin T → Type u_5} {V : Fin T → Type u_7}\n  [inst : AddCommMonoid C] (G : Lean4Games.DynamicGame T X (U × W) C) (x₀ : X)\n  [inst_1 : Finite (Lean4Games.DynamicGame.Policy Y U)] [inst_2 : Nonempty (Lean4Games.DynamicGame.Policy Y U)]\n  [inst_3 : Finite (Lean4Games.DynamicGame.Policy V W)] [inst_4 : Nonempty (Lean4Games.DynamicGame.Policy V W)]\n  [inst_5 : LinearOrder C] (I : Lean4Games.DynamicGame.Observation X (U × W) Y)\n  (J : Lean4Games.DynamicGame.AdversaryObservation X U W V) {c : C},\n  (G.policyGame x₀ I J).upperValue ≤ c ↔ G.CanGuarantee x₀ I J c",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.AdversaryObservation",
@@ -3259,7 +3222,7 @@
             "propext"
           ],
           "doc": "Finer observations can only lower the controller's upper security value.",
-          "end": 126,
+          "end": 120,
           "external": [
             [
               "AddCommMonoid",
@@ -3270,46 +3233,14 @@
               "Mathlib.Basic.Finite.Defs"
             ],
             [
-              "Finset",
-              "Mathlib.Data.Finset.Defs"
-            ],
-            [
-              "Finset.inf'_le_of_le",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.le_inf'",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.mem_univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Finset.sup'",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype.ofFinite",
-              "Mathlib.Data.Fintype.EquivFin"
-            ],
-            [
               "Lattice",
               "Mathlib.Order.Defs.Lattice"
             ]
           ],
           "id": "Lean4Games.DynamicGame.Refinement.upperValue_le",
           "kind": "Theorem",
-          "line": 116,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_4} [inst : AddCommMonoid C] {U W : Type u} {Y Z V : Fin T → Type u}\n  (G : Lean4Games.DynamicGame T X (U × W) C) (x₀ : X) [inst_1 : Finite (Lean4Games.DynamicGame.Policy Y U)]\n  [inst_2 : Nonempty (Lean4Games.DynamicGame.Policy Y U)] [inst_3 : Finite (Lean4Games.DynamicGame.Policy V W)]\n  [inst_4 : Nonempty (Lean4Games.DynamicGame.Policy V W)] [inst_5 : Lattice C]\n  [inst_6 : Finite (Lean4Games.DynamicGame.Policy Z U)] [inst_7 : Nonempty (Lean4Games.DynamicGame.Policy Z U)]\n  {fine : Lean4Games.DynamicGame.Observation X (U × W) Y} {coarse : Lean4Games.DynamicGame.Observation X (U × W) Z}\n  (J : Lean4Games.DynamicGame.AdversaryObservation X U W V) (r : Lean4Games.DynamicGame.Refinement fine coarse),\n  (G.policyGame x₀ fine J).upperValue ≤ (G.policyGame x₀ coarse J).upperValue",
+          "line": 115,
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} {Y : Fin T → Type u_5} {Z : Fin T → Type u_6}\n  {V : Fin T → Type u_7} [inst : AddCommMonoid C] (G : Lean4Games.DynamicGame T X (U × W) C) (x₀ : X)\n  [inst_1 : Finite (Lean4Games.DynamicGame.Policy Y U)] [inst_2 : Nonempty (Lean4Games.DynamicGame.Policy Y U)]\n  [inst_3 : Finite (Lean4Games.DynamicGame.Policy V W)] [inst_4 : Nonempty (Lean4Games.DynamicGame.Policy V W)]\n  [inst_5 : Lattice C] [inst_6 : Finite (Lean4Games.DynamicGame.Policy Z U)]\n  [inst_7 : Nonempty (Lean4Games.DynamicGame.Policy Z U)] {fine : Lean4Games.DynamicGame.Observation X (U × W) Y}\n  {coarse : Lean4Games.DynamicGame.Observation X (U × W) Z} (J : Lean4Games.DynamicGame.AdversaryObservation X U W V)\n  (r : Lean4Games.DynamicGame.Refinement fine coarse),\n  (G.policyGame x₀ fine J).upperValue ≤ (G.policyGame x₀ coarse J).upperValue",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.AdversaryObservation",
@@ -3322,7 +3253,8 @@
             "Lean4Games.DynamicGame.policyGame",
             "Lean4Games.DynamicGame.totalCost",
             "Lean4Games.ZeroSumGame.cost",
-            "Lean4Games.ZeroSumGame.upperValue"
+            "Lean4Games.ZeroSumGame.upperValue",
+            "Lean4Games.ZeroSumGame.upperValue_le_of_map"
           ]
         }
       ],
@@ -3343,7 +3275,7 @@
           "id": "Lean4Games.DynamicGame.continuationGame",
           "kind": "Definition",
           "line": 29,
-          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C → [Add C] → Fin T → X → (X → C) → Lean4Games.ZeroSumGame U W C",
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {U : Type u_2} →\n      {W : Type u_3} →\n        {C : Type u_4} →\n          Lean4Games.DynamicGame T X (U × W) C → [Add C] → Fin T → X → (X → C) → Lean4Games.ZeroSumGame U W C",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.stageCost",
@@ -3372,7 +3304,7 @@
           "id": "Lean4Games.DynamicGame.costToGo_le_of_control",
           "kind": "Theorem",
           "line": 53,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Add C] [inst_1 : Preorder C] [AddLeftMono C] {V : Fin (T + 1) → X → C} (p : Fin T → X → U),\n  (∀ (x : X), G.terminalCost x ≤ V (Fin.last T) x) →\n    (∀ (t : Fin T) (x : X) (w : W), (G.continuationGame t x (V t.succ)).cost (p t x) w ≤ V t.castSucc x) →\n      ∀ (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y) (q : Lean4Games.DynamicGame.Policy Y W)\n        (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n        G.costToGo (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback J p q) s h ≤ V s h.state",
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} {Y : Fin T → Type u_5}\n  (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Add C] [inst_1 : Preorder C] [AddLeftMono C]\n  {V : Fin (T + 1) → X → C} (p : Fin T → X → U),\n  (∀ (x : X), G.terminalCost x ≤ V (Fin.last T) x) →\n    (∀ (t : Fin T) (x : X) (w : W), (G.continuationGame t x (V t.succ)).cost (p t x) w ≤ V t.castSucc x) →\n      ∀ (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y) (q : Lean4Games.DynamicGame.Policy Y W)\n        (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n        G.costToGo (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback J p q) s h ≤ V s h.state",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.AdversaryObservation",
@@ -3416,7 +3348,7 @@
           "id": "Lean4Games.DynamicGame.le_costToGo_of_response",
           "kind": "Theorem",
           "line": 67,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Add C] [inst_1 : Preorder C] [AddLeftMono C] {V : Fin (T + 1) → X → C} (q : Fin T → X × U → W),\n  (∀ (x : X), V (Fin.last T) x ≤ G.terminalCost x) →\n    (∀ (t : Fin T) (x : X) (u : U), V t.castSucc x ≤ (G.continuationGame t x (V t.succ)).cost u (q t (x, u))) →\n      ∀ (I : Lean4Games.DynamicGame.Observation X (U × W) Y) (p : Lean4Games.DynamicGame.Policy Y U) (s : Fin (T + 1))\n        (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n        V s h.state ≤\n          G.costToGo\n            (Lean4Games.DynamicGame.jointAction I\n              (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) p q)\n            s h",
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} {Y : Fin T → Type u_5}\n  (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Add C] [inst_1 : Preorder C] [AddLeftMono C]\n  {V : Fin (T + 1) → X → C} (q : Fin T → X × U → W),\n  (∀ (x : X), V (Fin.last T) x ≤ G.terminalCost x) →\n    (∀ (t : Fin T) (x : X) (u : U), V t.castSucc x ≤ (G.continuationGame t x (V t.succ)).cost u (q t (x, u))) →\n      ∀ (I : Lean4Games.DynamicGame.Observation X (U × W) Y) (p : Lean4Games.DynamicGame.Policy Y U) (s : Fin (T + 1))\n        (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n        V s h.state ≤\n          G.costToGo\n            (Lean4Games.DynamicGame.jointAction I\n              (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) p q)\n            s h",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.History",
@@ -3469,7 +3401,7 @@
           "id": "Lean4Games.DynamicGame.costToGo_bounds_of_stageSaddle",
           "kind": "Theorem",
           "line": 89,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C)\n  {V : Fin (T + 1) → X → C} {p : Fin T → X → U} {q : Fin T → X → W} [inst : Add C] [inst_1 : Preorder C]\n  [AddLeftMono C],\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x)) →\n      (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) →\n        ∀ (p' : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t → U)\n          (q' : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t → W) (s : Fin (T + 1))\n          (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n          G.costToGo\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback\n                  (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.fullHistory) p q')\n                s h ≤\n              V s h.state ∧\n            V s h.state ≤\n              G.costToGo\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.fullHistory\n                  (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.stateFeedback) p' q)\n                s h",
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  {V : Fin (T + 1) → X → C} {p : Fin T → X → U} {q : Fin T → X → W} [inst : Add C] [inst_1 : Preorder C]\n  [AddLeftMono C],\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x)) →\n      (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) →\n        ∀ (p' : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t → U)\n          (q' : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t → W) (s : Fin (T + 1))\n          (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n          G.costToGo\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback\n                  (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.fullHistory) p q')\n                s h ≤\n              V s h.state ∧\n            V s h.state ≤\n              G.costToGo\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.fullHistory\n                  (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.stateFeedback) p' q)\n                s h",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.History",
@@ -3516,7 +3448,7 @@
           "id": "Lean4Games.DynamicGame.isSaddlePoint_of_stageSaddle",
           "kind": "Theorem",
           "line": 109,
-          "type": "∀ {T : ℕ} {C : Type u_2} {U W X : Type u} [inst : AddCommMonoid C] [inst_1 : Preorder C] [AddLeftMono C]\n  (G : Lean4Games.DynamicGame T X (U × W) C) {V : Fin (T + 1) → X → C} {p : Fin T → X → U} {q : Fin T → X → W},\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x)) →\n      (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) →\n        ∀ (x₀ : X),\n          (G.policyGame x₀ Lean4Games.DynamicGame.stateFeedback\n                (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.stateFeedback)).IsSaddlePoint\n            p q",
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : AddCommMonoid C] [inst_1 : Preorder C] [AddLeftMono C] {V : Fin (T + 1) → X → C} {p : Fin T → X → U}\n  {q : Fin T → X → W},\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x)) →\n      (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) →\n        ∀ (x₀ : X),\n          (G.policyGame x₀ Lean4Games.DynamicGame.stateFeedback\n                (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.stateFeedback)).IsSaddlePoint\n            p q",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.History",
@@ -3558,7 +3490,7 @@
           "id": "Lean4Games.DynamicGame.minimaxValue",
           "kind": "Definition",
           "line": 138,
-          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C →\n          [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [Lattice C] → Fin (T + 1) → X → C",
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {U : Type u_2} →\n      {W : Type u_3} →\n        {C : Type u_4} →\n          Lean4Games.DynamicGame T X (U × W) C →\n            [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [Lattice C] → Fin (T + 1) → X → C",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.continuationGame",
@@ -3587,7 +3519,7 @@
           "id": "Lean4Games.DynamicGame.minimaxValue_last",
           "kind": "Theorem",
           "line": 143,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C],\n  G.minimaxValue (Fin.last T) = G.terminalCost",
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C]\n  [inst_5 : Lattice C], G.minimaxValue (Fin.last T) = G.terminalCost",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.continuationGame",
@@ -3617,7 +3549,7 @@
           "id": "Lean4Games.DynamicGame.minimaxValue_castSucc",
           "kind": "Theorem",
           "line": 150,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C] (t : Fin T)\n  (x : X), G.minimaxValue t.castSucc x = (G.continuationGame t x (G.minimaxValue t.succ)).upperValue",
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C]\n  [inst_5 : Lattice C] (t : Fin T) (x : X),\n  G.minimaxValue t.castSucc x = (G.continuationGame t x (G.minimaxValue t.succ)).upperValue",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.continuationGame",
@@ -3647,7 +3579,7 @@
           "id": "Lean4Games.DynamicGame.minimaxValue_one",
           "kind": "Theorem",
           "line": 158,
-          "type": "∀ {X : Type u_1} {C : Type u_2} {U W : Type u} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C] (G : Lean4Games.DynamicGame 1 X (U × W) C) (x : X),\n  G.minimaxValue 0 x = (G.continuationGame 0 x G.terminalCost).upperValue",
+          "type": "∀ {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} [inst : Finite U] [inst_1 : Nonempty U]\n  [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C]\n  (G : Lean4Games.DynamicGame 1 X (U × W) C) (x : X),\n  G.minimaxValue 0 x = (G.continuationGame 0 x G.terminalCost).upperValue",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.continuationGame",
@@ -3679,7 +3611,7 @@
           "id": "Lean4Games.DynamicGame.minimaxControl",
           "kind": "Definition",
           "line": 174,
-          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C →\n          [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [LinearOrder C] → Fin T → X → U",
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {U : Type u_2} →\n      {W : Type u_3} →\n        {C : Type u_4} →\n          Lean4Games.DynamicGame T X (U × W) C →\n            [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [LinearOrder C] → Fin T → X → U",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.continuationGame",
@@ -3695,31 +3627,11 @@
             "propext"
           ],
           "doc": "Choose a maximizing disturbance for each observed state and control,\nincluding controls outside the proposed minimizing policy.",
-          "end": 182,
+          "end": 180,
           "external": [
             [
               "Finite",
               "Mathlib.Basic.Finite.Defs"
-            ],
-            [
-              "Finset",
-              "Mathlib.Data.Finset.Defs"
-            ],
-            [
-              "Finset.sup'",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype.ofFinite",
-              "Mathlib.Data.Fintype.EquivFin"
             ],
             [
               "LinearOrder",
@@ -3729,12 +3641,11 @@
           "id": "Lean4Games.DynamicGame.worstResponse",
           "kind": "Definition",
           "line": 179,
-          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C →\n          [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [LinearOrder C] → Fin T → X × U → W",
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {U : Type u_2} →\n      {W : Type u_3} →\n        {C : Type u_4} →\n          Lean4Games.DynamicGame T X (U × W) C →\n            [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [LinearOrder C] → Fin T → X × U → W",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.continuationGame",
             "Lean4Games.DynamicGame.minimaxValue",
-            "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost"
           ]
         },
@@ -3745,7 +3656,7 @@
             "propext"
           ],
           "doc": "The same minimizing feedback secures the upper value at every time\nand state, whatever the disturbance observes.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
-          "end": 199,
+          "end": 197,
           "external": [
             [
               "AddLeftMono",
@@ -3766,8 +3677,8 @@
           ],
           "id": "Lean4Games.DynamicGame.costToGo_minimaxControl_le",
           "kind": "Theorem",
-          "line": 191,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C]\n  [inst_5 : LinearOrder C] [AddLeftMono C] (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y)\n  (q : Lean4Games.DynamicGame.Policy Y W) (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n  G.costToGo (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback J G.minimaxControl q) s h ≤\n    G.minimaxValue s h.state",
+          "line": 189,
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} {Y : Fin T → Type u_5}\n  (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : LinearOrder C] [AddLeftMono C]\n  (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y) (q : Lean4Games.DynamicGame.Policy Y W) (s : Fin (T + 1))\n  (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n  G.costToGo (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback J G.minimaxControl q) s h ≤\n    G.minimaxValue s h.state",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.AdversaryObservation",
@@ -3796,7 +3707,7 @@
             "propext"
           ],
           "doc": "Seeing the current control lets one response force at least the\nupper value against every controller from every history.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
-          "end": 218,
+          "end": 213,
           "external": [
             [
               "AddLeftMono",
@@ -3811,54 +3722,14 @@
               "Mathlib.Basic.Finite.Defs"
             ],
             [
-              "Finset",
-              "Mathlib.Data.Finset.Defs"
-            ],
-            [
-              "Finset.exists_mem_eq_sup'",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.le_sup'",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.mem_univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Finset.sup'",
-              "Mathlib.Data.Finset.Lattice.Fold"
-            ],
-            [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Finset.univ_nonempty",
-              "Mathlib.Data.Finset.BooleanAlgebra"
-            ],
-            [
-              "Fintype",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype.ofFinite",
-              "Mathlib.Data.Fintype.EquivFin"
-            ],
-            [
-              "LE.le.trans_eq",
-              "Mathlib.Order.Basic"
-            ],
-            [
               "LinearOrder",
               "Mathlib.Order.Defs.LinearOrder"
             ]
           ],
           "id": "Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse",
           "kind": "Theorem",
-          "line": 206,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C]\n  [inst_5 : LinearOrder C] [AddLeftMono C] (I : Lean4Games.DynamicGame.Observation X (U × W) Y)\n  (p : Lean4Games.DynamicGame.Policy Y U) (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n  G.minimaxValue s h.state ≤\n    G.costToGo\n      (Lean4Games.DynamicGame.jointAction I\n        (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) p G.worstResponse)\n      s h",
+          "line": 204,
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} {Y : Fin T → Type u_5}\n  (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : LinearOrder C] [AddLeftMono C]\n  (I : Lean4Games.DynamicGame.Observation X (U × W) Y) (p : Lean4Games.DynamicGame.Policy Y U) (s : Fin (T + 1))\n  (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n  G.minimaxValue s h.state ≤\n    G.costToGo\n      (Lean4Games.DynamicGame.jointAction I\n        (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) p G.worstResponse)\n      s h",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.History",
@@ -3876,8 +3747,8 @@
             "Lean4Games.DynamicGame.stateFeedback",
             "Lean4Games.DynamicGame.terminalCost",
             "Lean4Games.DynamicGame.worstResponse",
-            "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_max_cost_in_row",
             "Lean4Games.ZeroSumGame.upperValue",
             "Lean4Games.ZeroSumGame.upperValue_le_iff"
           ]
@@ -3889,7 +3760,7 @@
             "propext"
           ],
           "doc": "With full state observation and the controller moving first, the\nachievable bounds are exactly those above the initial minimax value.\nNeither states nor policies need to form a finite type.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
-          "end": 241,
+          "end": 236,
           "external": [
             [
               "AddCommMonoid",
@@ -3914,8 +3785,8 @@
           ],
           "id": "Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le",
           "kind": "Theorem",
-          "line": 228,
-          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : AddCommMonoid C] [inst_5 : LinearOrder C]\n  [AddLeftMono C] (x₀ : X) {c : C},\n  G.CanGuarantee x₀ Lean4Games.DynamicGame.stateFeedback\n      (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) c ↔\n    G.minimaxValue 0 x₀ ≤ c",
+          "line": 223,
+          "type": "∀ {T : ℕ} {X : Type u_1} {U : Type u_2} {W : Type u_3} {C : Type u_4} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : AddCommMonoid C]\n  [inst_5 : LinearOrder C] [AddLeftMono C] (x₀ : X) {c : C},\n  G.CanGuarantee x₀ Lean4Games.DynamicGame.stateFeedback\n      (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) c ↔\n    G.minimaxValue 0 x₀ ≤ c",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.CanGuarantee",
@@ -4495,11 +4366,12 @@
       "name": "Lean4Games.Dynamic.Reachability"
     },
     {
-      "doc": "# Rosenthal's potential for unweighted congestion games\n\nPlayers maximize the negative of their total cost. The potential therefore\ncounts the negative cost of adding users one at a time to each resource.\nThe exact potential identity needs no order or monotonicity on costs.",
+      "doc": "# Rosenthal's potential for unweighted congestion games\n\nPlayers maximize the negative of their total cost. The potential therefore\ncounts the negative cost of adding users one at a time to each used resource.\nThe exact potential identity needs no order, monotonicity, or finiteness on\nthe ambient resource type.",
       "imports": [
         "Lean4Games.Dynamics.Defs",
         "Mathlib.Algebra.BigOperators.Group.Finset.Defs",
         "Mathlib.Algebra.Order.Group.Unbundled.Basic",
+        "Mathlib.Data.Finset.Union",
         "Lean4Games.Dynamics.Potential",
         "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
       ],
@@ -4511,7 +4383,7 @@
             "propext"
           ],
           "doc": "Number of players using resource `r` under the profile `σ`.",
-          "end": 28,
+          "end": 30,
           "external": [
             [
               "Finset",
@@ -4532,7 +4404,7 @@
           ],
           "id": "Lean4Games.CongestionGame.load",
           "kind": "Definition",
-          "line": 27,
+          "line": 29,
           "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) → [Fintype N] → [DecidableEq R] → ((i : N) → G.strategy i) → R → ℕ",
           "uses": [
             "Lean4Games.CongestionGame",
@@ -4547,7 +4419,7 @@
             "propext"
           ],
           "doc": "The player's total cost at the prevailing loads on their chosen resources.",
-          "end": 32,
+          "end": 34,
           "external": [
             [
               "AddCommMonoid",
@@ -4564,7 +4436,7 @@
           ],
           "id": "Lean4Games.CongestionGame.playerCost",
           "kind": "Definition",
-          "line": 31,
+          "line": 33,
           "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) →\n        [Fintype N] → [DecidableEq R] → [AddCommMonoid C] → ((i : N) → G.strategy i) → N → C",
           "uses": [
             "Lean4Games.CongestionGame",
@@ -4581,7 +4453,7 @@
             "propext"
           ],
           "doc": "The induced strategic game assigns the negative of each player's cost as payoff.",
-          "end": 37,
+          "end": 39,
           "external": [
             [
               "AddCommMonoid",
@@ -4594,7 +4466,7 @@
           ],
           "id": "Lean4Games.CongestionGame.toStrategicGame",
           "kind": "Definition",
-          "line": 35,
+          "line": 37,
           "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      Lean4Games.CongestionGame N R C →\n        [Fintype N] → [DecidableEq R] → [AddCommMonoid C] → [Neg C] → Lean4Games.StrategicGame N C",
           "uses": [
             "Lean4Games.CongestionGame",
@@ -4609,8 +4481,44 @@
             "Quot.sound",
             "propext"
           ],
-          "doc": "Sum the negative costs of the first through the last user of each resource.\nAn unused resource contributes zero regardless of its cost at load zero.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
-          "end": 44,
+          "doc": "Resources used by at least one player under the profile `σ`.",
+          "end": 43,
+          "external": [
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.biUnion",
+              "Mathlib.Data.Finset.Union"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ]
+          ],
+          "id": "Lean4Games.CongestionGame.usedResources",
+          "kind": "Definition",
+          "line": 42,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) → [Fintype N] → [DecidableEq R] → ((i : N) → G.strategy i) → Finset R",
+          "uses": [
+            "Lean4Games.CongestionGame",
+            "Lean4Games.CongestionGame.resources",
+            "Lean4Games.CongestionGame.strategy"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Sum the negative costs of the first through the last user of each used resource.\nAn unused resource contributes zero regardless of its cost at load zero.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
+          "end": 50,
           "external": [
             [
               "AddCommMonoid",
@@ -4625,24 +4533,20 @@
               "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
             ],
             [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
               "Fintype",
               "Mathlib.Data.Fintype.Defs"
             ]
           ],
           "id": "Lean4Games.CongestionGame.rosenthalPotential",
           "kind": "Definition",
-          "line": 43,
-          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) →\n        [inst : Fintype N] →\n          [inst_1 : DecidableEq R] →\n            [Fintype R] → [inst_3 : AddCommMonoid C] → [inst_4 : Neg C] → G.toStrategicGame.Profile → C",
+          "line": 49,
+          "type": "{N : Type u_1} →\n  {R : Type u_2} →\n    {C : Type u_3} →\n      (G : Lean4Games.CongestionGame N R C) →\n        [Fintype N] → [DecidableEq R] → [AddCommMonoid C] → [Neg C] → ((i : N) → G.strategy i) → C",
           "uses": [
             "Lean4Games.CongestionGame",
             "Lean4Games.CongestionGame.cost",
             "Lean4Games.CongestionGame.load",
-            "Lean4Games.CongestionGame.toStrategicGame",
-            "Lean4Games.StrategicGame.Profile"
+            "Lean4Games.CongestionGame.strategy",
+            "Lean4Games.CongestionGame.usedResources"
           ]
         },
         {
@@ -4652,7 +4556,7 @@
             "propext"
           ],
           "doc": "Rosenthal's potential reproduces the deviator's payoff change, including\nwhen the old and new actions share resources.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
-          "end": 90,
+          "end": 134,
           "external": [
             [
               "add_sub_add_left_eq_sub",
@@ -4671,10 +4575,6 @@
               "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
             ],
             [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
               "Fintype",
               "Mathlib.Data.Fintype.Defs"
             ],
@@ -4689,12 +4589,14 @@
           ],
           "id": "Lean4Games.CongestionGame.isExactPotential_rosenthalPotential",
           "kind": "Theorem",
-          "line": 85,
-          "type": "∀ {N : Type u_1} {R : Type u_2} {C : Type u_3} (G : Lean4Games.CongestionGame N R C) [inst : Fintype N]\n  [inst_1 : DecidableEq R] [inst_2 : DecidableEq N] [inst_3 : AddCommGroup C] [inst_4 : Fintype R],\n  G.toStrategicGame.IsExactPotential G.rosenthalPotential",
+          "line": 125,
+          "type": "∀ {N : Type u_1} {R : Type u_2} {C : Type u_3} (G : Lean4Games.CongestionGame N R C) [inst : Fintype N]\n  [inst_1 : DecidableEq R] [inst_2 : DecidableEq N] [inst_3 : AddCommGroup C],\n  G.toStrategicGame.IsExactPotential G.rosenthalPotential",
           "uses": [
             "Lean4Games.CongestionGame",
             "Lean4Games.CongestionGame.cost",
+            "Lean4Games.CongestionGame.playerCost",
             "Lean4Games.CongestionGame.rosenthalPotential",
+            "Lean4Games.CongestionGame.strategy",
             "Lean4Games.CongestionGame.toStrategicGame",
             "Lean4Games.StrategicGame.IsExactPotential",
             "Lean4Games.StrategicGame.Profile",
@@ -4710,7 +4612,7 @@
             "propext"
           ],
           "doc": "Every unweighted congestion game with a finite nonempty profile space\nand linearly ordered costs has a pure Nash equilibrium.\n\nReference: Rosenthal, *A Class of Games Possessing Pure-Strategy Nash Equilibria* (1973), §2.",
-          "end": 103,
+          "end": 144,
           "external": [
             [
               "AddCommGroup",
@@ -4729,18 +4631,14 @@
               "Mathlib.Data.Fintype.Defs"
             ],
             [
-              "Fintype.ofFinite",
-              "Mathlib.Data.Fintype.EquivFin"
-            ],
-            [
               "LinearOrder",
               "Mathlib.Order.Defs.LinearOrder"
             ]
           ],
           "id": "Lean4Games.CongestionGame.exists_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 98,
-          "type": "∀ {N : Type u_1} {R : Type u_2} {C : Type u_3} (G : Lean4Games.CongestionGame N R C) [inst : Fintype N]\n  [inst_1 : DecidableEq R] [inst_2 : DecidableEq N] [inst_3 : AddCommGroup C] [Finite R] [inst_5 : LinearOrder C]\n  [AddRightStrictMono C] [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile],\n  ∃ σ, G.toStrategicGame.IsNashEquilibrium σ",
+          "line": 140,
+          "type": "∀ {N : Type u_1} {R : Type u_2} {C : Type u_3} (G : Lean4Games.CongestionGame N R C) [inst : Fintype N]\n  [inst_1 : DecidableEq R] [inst_2 : DecidableEq N] [inst_3 : AddCommGroup C] [inst_4 : LinearOrder C]\n  [AddRightStrictMono C] [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile],\n  ∃ σ, G.toStrategicGame.IsNashEquilibrium σ",
           "uses": [
             "Lean4Games.CongestionGame",
             "Lean4Games.CongestionGame.isExactPotential_rosenthalPotential",
@@ -4843,16 +4741,11 @@
           "axioms": [],
           "doc": "A generalized ordinal potential strictly increases along every improvement\nedge. It may also increase on a move that leaves the deviator indifferent.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.3).",
           "end": 51,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential",
           "kind": "Definition",
           "line": 50,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    {V : Type u_3} →\n      [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [Preorder U] → [LT V] → (G.Profile → V) → Prop",
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    {V : Type u_3} → [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [LT U] → [LT V] → (G.Profile → V) → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Improves",
@@ -4863,16 +4756,11 @@
           "axioms": [],
           "doc": "A maximal path takes a strict improvement whenever one is available.\nRepresent a finite path by repeating its last profile forever.",
           "end": 57,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.IsMaximalImprovementPath",
           "kind": "Definition",
           "line": 55,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [Preorder U] → (ℕ → G.Profile) → Prop",
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → (G : Lean4Games.StrategicGame N U) → [LT U] → (ℕ → G.Profile) → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Improves",
@@ -4954,24 +4842,20 @@
       "doc": "# Iterated elimination of strictly dominated actions\n\nEach round tests strict dominance against the same set of remaining profiles.\nThe key step is local: a best reply against a surviving profile survives one\nmore round. Neither this step nor uniqueness requires enumeration.",
       "imports": [
         "Lean4Games.Core.StrategicGame",
-        "Mathlib.Data.Fintype.EquivFin",
-        "Mathlib.Data.Finset.Max"
+        "Mathlib.Basic.Finite.Defs",
+        "Mathlib.Order.Defs.LinearOrder",
+        "Mathlib.Data.Fintype.Lattice"
       ],
       "items": [
         {
           "axioms": [],
           "doc": "In the restriction `available`, one available pure action strictly beats `a`\nagainst every profile of available actions.",
-          "end": 35,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "end": 36,
+          "external": [],
           "id": "Lean4Games.StrategicGame.StrictlyDominated",
           "kind": "Definition",
-          "line": 32,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] →\n      [Preorder U] →\n        (G : Lean4Games.StrategicGame N U) → ((i : N) → G.strategy i → Prop) → (i : N) → G.strategy i → Prop",
+          "line": 33,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] →\n      [LT U] → (G : Lean4Games.StrategicGame N U) → ((i : N) → G.strategy i → Prop) → (i : N) → G.strategy i → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Profile",
@@ -4983,17 +4867,12 @@
         {
           "axioms": [],
           "doc": "All actions start available. Each player removes strictly dominated\nactions simultaneously, using the previous round for both comparisons.",
-          "end": 42,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "end": 43,
+          "external": [],
           "id": "Lean4Games.StrategicGame.Survives",
           "kind": "Definition",
-          "line": 39,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} →\n    [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → ℕ → (i : N) → G.strategy i → Prop",
+          "line": 40,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → [LT U] → (G : Lean4Games.StrategicGame N U) → ℕ → (i : N) → G.strategy i → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.strategy"
@@ -5002,17 +4881,12 @@
         {
           "axioms": [],
           "doc": "A discarded action never returns in a later round.",
-          "end": 49,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "end": 50,
+          "external": [],
           "id": "Lean4Games.StrategicGame.Survives.mono",
           "kind": "Theorem",
-          "line": 45,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : Preorder U] {i : N}\n  {a : G.strategy i} {m n : ℕ}, G.Survives n i a → m ≤ n → G.Survives m i a",
+          "line": 46,
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : LT U] {i : N}\n  {a : G.strategy i} {m n : ℕ}, G.Survives n i a → m ≤ n → G.Survives m i a",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.StrictlyDominated",
@@ -5023,21 +4897,17 @@
         {
           "axioms": [],
           "doc": "Exactly one profile survives every finite round of simultaneous elimination.",
-          "end": 53,
+          "end": 54,
           "external": [
             [
               "ExistsUnique",
               "Mathlib.Basic.ExistsUnique"
-            ],
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
             ]
           ],
           "id": "Lean4Games.StrategicGame.IsDominanceSolvable",
           "kind": "Definition",
-          "line": 52,
-          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [Preorder U] → Lean4Games.StrategicGame N U → Prop",
+          "line": 53,
+          "type": "{N : Type u_1} → {U : Type u_2} → [DecidableEq N] → [LT U] → Lean4Games.StrategicGame N U → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Profile",
@@ -5047,7 +4917,7 @@
         {
           "axioms": [],
           "doc": "A best reply to a profile surviving round `n` survives round `n + 1`.\nThe comparison is over the player's original set of strategies.",
-          "end": 73,
+          "end": 80,
           "external": [
             [
               "le_rfl",
@@ -5064,7 +4934,7 @@
           ],
           "id": "Lean4Games.bestReply_survives_succ",
           "kind": "Theorem",
-          "line": 59,
+          "line": 66,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U] {n : ℕ},\n  (∀ (j : N), G.Survives n j (σ j)) → ∀ {i : N} {a : G.strategy i}, G.IsBestResponse σ i a → G.Survives (n + 1) i a",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -5085,7 +4955,7 @@
             "propext"
           ],
           "doc": "Every pure Nash equilibrium survives all finite rounds of strict dominance\nelimination, because each player is already playing a best reply to it.",
-          "end": 82,
+          "end": 89,
           "external": [
             [
               "Preorder",
@@ -5094,7 +4964,7 @@
           ],
           "id": "Lean4Games.StrategicGame.IsNashEquilibrium.survives",
           "kind": "Theorem",
-          "line": 77,
+          "line": 84,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U], G.IsNashEquilibrium σ → ∀ (n : ℕ) (i : N), G.Survives n i (σ i)",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -5113,7 +4983,7 @@
             "propext"
           ],
           "doc": "Any two pure Nash equilibria coincide when only one profile survives\niterated strict dominance elimination.",
-          "end": 91,
+          "end": 98,
           "external": [
             [
               "Preorder",
@@ -5122,7 +4992,7 @@
           ],
           "id": "Lean4Games.nash_eq_of_dominanceSolvable",
           "kind": "Theorem",
-          "line": 86,
+          "line": 93,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  G.IsDominanceSolvable → ∀ {τ : G.Profile}, G.IsNashEquilibrium σ → G.IsNashEquilibrium τ → σ = τ",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -5136,7 +5006,7 @@
         {
           "axioms": [],
           "doc": "Replacing one coordinate of an all-round survivor by a best reply produces\nanother all-round survivor.",
-          "end": 104,
+          "end": 111,
           "external": [
             [
               "Preorder",
@@ -5145,7 +5015,7 @@
           ],
           "id": "Lean4Games.deviate_bestReply_survives",
           "kind": "Theorem",
-          "line": 95,
+          "line": 102,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} {σ : G.Profile}\n  [inst_1 : Preorder U],\n  (∀ (j : N) (n : ℕ), G.Survives n j (σ j)) →\n    ∀ {i : N} {a : G.strategy i},\n      G.IsBestResponse σ i a → ∀ (j : N) (n : ℕ), G.Survives n j (Lean4Games.StrategicGame.deviate σ i a j)",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -5167,7 +5037,7 @@
             "propext"
           ],
           "doc": "With preordered payoffs and existence of best replies, a unique surviving\nprofile is the unique pure Nash equilibrium.",
-          "end": 119,
+          "end": 126,
           "external": [
             [
               "ExistsUnique",
@@ -5180,7 +5050,7 @@
           ],
           "id": "Lean4Games.existsUnique_nash_of_bestReplies",
           "kind": "Theorem",
-          "line": 110,
+          "line": 117,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : Preorder U],\n  G.IsDominanceSolvable → (∀ (σ : G.Profile) (i : N), ∃ a, G.IsBestResponse σ i a) → ∃! σ, G.IsNashEquilibrium σ",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -5203,7 +5073,7 @@
             "propext"
           ],
           "doc": "With finite action sets and linearly ordered payoffs, the unique profile\nsurviving iterated strict dominance elimination is the unique pure Nash\nequilibrium. The player set itself may be infinite.",
-          "end": 131,
+          "end": 136,
           "external": [
             [
               "ExistsUnique",
@@ -5214,41 +5084,20 @@
               "Mathlib.Basic.Finite.Defs"
             ],
             [
-              "Finset",
-              "Mathlib.Data.Finset.Defs"
-            ],
-            [
-              "Finset.exists_max_image",
-              "Mathlib.Data.Finset.Max"
-            ],
-            [
-              "Finset.mem_univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype",
-              "Mathlib.Data.Fintype.Defs"
+              "Finite.exists_max",
+              "Mathlib.Data.Fintype.Lattice"
             ],
             [
               "LinearOrder",
               "Mathlib.Order.Defs.LinearOrder"
-            ],
-            [
-              "nonempty_fintype",
-              "Mathlib.Data.Fintype.Basic"
             ]
           ],
           "id": "Lean4Games.existsUnique_nash_of_dominanceSolvable",
           "kind": "Theorem",
-          "line": 124,
+          "line": 131,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : LinearOrder U]\n  [∀ (i : N), Finite (G.strategy i)], G.IsDominanceSolvable → ∃! σ, G.IsNashEquilibrium σ",
           "uses": [
             "Lean4Games.StrategicGame",
-            "Lean4Games.StrategicGame.IsBestResponse",
             "Lean4Games.StrategicGame.IsDominanceSolvable",
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.StrategicGame.Profile",
@@ -5264,23 +5113,19 @@
     {
       "doc": "# Unilateral improvement dynamics\n\nA directed edge records a strictly profitable unilateral move. Players may\nchoose any strictly profitable action, even when another action pays more.",
       "imports": [
-        "Lean4Games.Core.StrategicGame"
+        "Lean4Games.Core.StrategicGame",
+        "Mathlib.Order.Defs.LinearOrder"
       ],
       "items": [
         {
           "axioms": [],
           "doc": "A single player can unilaterally switch from `σ` to `τ` and strictly\nincrease their payoff.",
-          "end": 23,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "end": 24,
+          "external": [],
           "id": "Lean4Games.StrategicGame.Improves",
           "kind": "Definition",
-          "line": 22,
-          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → [Preorder U] → (G : Lean4Games.StrategicGame N U) → G.Profile → G.Profile → Prop",
+          "line": 23,
+          "type": "{N : Type u_1} →\n  {U : Type u_2} → [DecidableEq N] → [LT U] → (G : Lean4Games.StrategicGame N U) → G.Profile → G.Profile → Prop",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Profile",
@@ -5292,7 +5137,7 @@
         {
           "axioms": [],
           "doc": "With linearly ordered payoffs, pure Nash equilibria are precisely the\nstrategy profiles with no outgoing unilateral improvement edge.",
-          "end": 33,
+          "end": 34,
           "external": [
             [
               "le_of_not_gt",
@@ -5309,7 +5154,7 @@
           ],
           "id": "Lean4Games.isNash_iff_no_improvement",
           "kind": "Theorem",
-          "line": 27,
+          "line": 28,
           "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LinearOrder U] {G : Lean4Games.StrategicGame N U}\n  {σ : G.Profile}, G.IsNashEquilibrium σ ↔ ¬∃ τ, G.Improves σ τ",
           "uses": [
             "Lean4Games.StrategicGame",
@@ -5401,16 +5246,11 @@
           "axioms": [],
           "doc": "An ordinal potential increases on all strict improvement edges.",
           "end": 39,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential",
           "kind": "Theorem",
           "line": 36,
-          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder U] [inst_2 : LT V] {Φ : G.Profile → V}, G.IsOrdinalPotential Φ → G.IsGeneralizedOrdinalPotential Φ",
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U} [inst_1 : LT U]\n  [inst_2 : LT V] {Φ : G.Profile → V}, G.IsOrdinalPotential Φ → G.IsGeneralizedOrdinalPotential Φ",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Improves",
@@ -5457,16 +5297,11 @@
           ],
           "doc": "Starting from any profile, one can always continue improving until no\nmove is available. The path may be infinite in a general game.",
           "end": 59,
-          "external": [
-            [
-              "Preorder",
-              "Mathlib.Order.Defs.PartialOrder"
-            ]
-          ],
+          "external": [],
           "id": "Lean4Games.StrategicGame.exists_maximalImprovementPath",
           "kind": "Theorem",
           "line": 51,
-          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : Preorder U] (G : Lean4Games.StrategicGame N U)\n  (σ : G.Profile), ∃ p, p 0 = σ ∧ G.IsMaximalImprovementPath p",
+          "type": "∀ {N : Type u_1} {U : Type u_2} [inst : DecidableEq N] [inst_1 : LT U] (G : Lean4Games.StrategicGame N U)\n  (σ : G.Profile), ∃ p, p 0 = σ ∧ G.IsMaximalImprovementPath p",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Improves",
@@ -5523,7 +5358,7 @@
           "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card",
           "kind": "Theorem",
           "line": 66,
-          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : Preorder U],\n  G.IsGeneralizedOrdinalPotential Φ →\n    ∀ {n : ℕ} (p : Fin (n + 1) → G.Profile),\n      (∀ (i : Fin n), G.Improves (p i.castSucc) (p i.succ)) → n < Nat.card G.Profile",
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : LT U],\n  G.IsGeneralizedOrdinalPotential Φ →\n    ∀ {n : ℕ} (p : Fin (n + 1) → G.Profile),\n      (∀ (i : Fin n), G.Improves (p i.castSucc) (p i.succ)) → n < Nat.card G.Profile",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Improves",
@@ -5560,7 +5395,7 @@
           "id": "Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path",
           "kind": "Theorem",
           "line": 77,
-          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : Preorder U],\n  G.IsGeneralizedOrdinalPotential Φ → ¬∃ p, ∀ (n : ℕ), G.Improves (p n) (p (n + 1))",
+          "type": "∀ {N : Type u_1} {U : Type u_2} {V : Type u_3} [inst : DecidableEq N] {G : Lean4Games.StrategicGame N U}\n  [inst_1 : Preorder V] {Φ : G.Profile → V} [Finite G.Profile] [inst_3 : LT U],\n  G.IsGeneralizedOrdinalPotential Φ → ¬∃ p, ∀ (n : ℕ), G.Improves (p n) (p (n + 1))",
           "uses": [
             "Lean4Games.StrategicGame",
             "Lean4Games.StrategicGame.Improves",
@@ -6460,14 +6295,6 @@
               "Mathlib.Basic.NNReal.Defs"
             ],
             [
-              "NNReal.instIsOrderedRing_1",
-              "Mathlib.Basic.NNReal.Defs"
-            ],
-            [
-              "NNReal.instNontrivial",
-              "Mathlib.Basic.NNReal.Defs"
-            ],
-            [
               "NNReal.sqrt",
               "Mathlib.Analysis.Real.Sqrt"
             ],
@@ -6964,29 +6791,34 @@
     {
       "doc": "# Matching pennies with an exit\n\nThe row player can leave for a payoff of two, strictly dominating both original\nrows. Once they disappear, the column player prefers Left. Within the original\n2×2 square, four strictly profitable unilateral moves still form a cycle,\nruling out any potential that increases along every improvement.",
       "imports": [
-        "Lean4Games",
-        "Mathlib.Data.Finset.Insert"
+        "Lean4Games.Core.TwoPlayer",
+        "Lean4Games.Dynamics.Defs",
+        "Lean4Games.Dynamics.Dominance",
+        "Lean4Games.Dynamics.Improvement",
+        "Mathlib.Data.Finset.Insert",
+        "Mathlib.Data.Fintype.Defs",
+        "Lean4Games.Dynamics.Potential"
       ],
       "items": [
         {
           "axioms": [],
           "doc": "Actions available to the row player.",
-          "end": 24,
+          "end": 30,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.Row",
           "kind": "Type",
-          "line": 22,
+          "line": 28,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "",
-          "end": 24,
+          "end": 30,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqRow",
           "kind": "Instance",
-          "line": 24,
+          "line": 30,
           "type": "DecidableEq Lean4Games.Examples.MatchingPenniesExit.Row",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Row"
@@ -6995,22 +6827,22 @@
         {
           "axioms": [],
           "doc": "Actions available to the column player.",
-          "end": 29,
+          "end": 35,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.Column",
           "kind": "Type",
-          "line": 27,
+          "line": 33,
           "type": "Type",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "",
-          "end": 29,
+          "end": 35,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instDecidableEqColumn",
           "kind": "Instance",
-          "line": 29,
+          "line": 35,
           "type": "DecidableEq Lean4Games.Examples.MatchingPenniesExit.Column",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column"
@@ -7023,7 +6855,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 33,
+          "end": 39,
           "external": [
             [
               "Finset",
@@ -7036,7 +6868,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeRow",
           "kind": "Instance",
-          "line": 31,
+          "line": 37,
           "type": "Fintype Lean4Games.Examples.MatchingPenniesExit.Row",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Row",
@@ -7050,7 +6882,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 37,
+          "end": 43,
           "external": [
             [
               "Finset",
@@ -7063,7 +6895,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeColumn",
           "kind": "Instance",
-          "line": 35,
+          "line": 41,
           "type": "Fintype Lean4Games.Examples.MatchingPenniesExit.Column",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7073,11 +6905,11 @@
         {
           "axioms": [],
           "doc": "Payoff matrix listing the row player's payoff first and the column player's second.",
-          "end": 46,
+          "end": 52,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.payoffs",
           "kind": "Definition",
-          "line": 40,
+          "line": 46,
           "type": "Lean4Games.Examples.MatchingPenniesExit.Row → Lean4Games.Examples.MatchingPenniesExit.Column → ℕ × ℕ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7087,11 +6919,11 @@
         {
           "axioms": [],
           "doc": "The six-outcome game packaged as a two-player game.",
-          "end": 51,
+          "end": 57,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.twoPlayerGame",
           "kind": "Definition",
-          "line": 49,
+          "line": 55,
           "type": "Lean4Games.TwoPlayerGame Lean4Games.Examples.MatchingPenniesExit.Row Lean4Games.Examples.MatchingPenniesExit.Column ℕ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7103,11 +6935,11 @@
         {
           "axioms": [],
           "doc": "Matching pennies with an exit viewed as a general `StrategicGame`.",
-          "end": 55,
+          "end": 61,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.game",
           "kind": "Definition",
-          "line": 54,
+          "line": 60,
           "type": "Lean4Games.StrategicGame Lean4Games.TwoPlayer ℕ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7125,7 +6957,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 60,
+          "end": 66,
           "external": [
             [
               "Fintype",
@@ -7134,7 +6966,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.instFintypeStrategyTwoPlayerNatGame",
           "kind": "Instance",
-          "line": 57,
+          "line": 63,
           "type": "(i : Lean4Games.TwoPlayer) → Fintype (Lean4Games.Examples.MatchingPenniesExit.game.strategy i)",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7149,11 +6981,11 @@
         {
           "axioms": [],
           "doc": "Strategy profile determined by a row choice and a column choice.",
-          "end": 64,
+          "end": 70,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.profile",
           "kind": "Definition",
-          "line": 63,
+          "line": 69,
           "type": "Lean4Games.Examples.MatchingPenniesExit.Row →\n  Lean4Games.Examples.MatchingPenniesExit.Column → Lean4Games.Examples.MatchingPenniesExit.game.Profile",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7171,11 +7003,11 @@
             "propext"
           ],
           "doc": "`(Exit, Left)` is a pure Nash equilibrium of the game.",
-          "end": 72,
+          "end": 78,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
           "kind": "Theorem",
-          "line": 67,
+          "line": 73,
           "type": "Lean4Games.Examples.MatchingPenniesExit.game.IsNashEquilibrium\n  (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.exit\n    Lean4Games.Examples.MatchingPenniesExit.Column.left)",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7196,11 +7028,11 @@
         {
           "axioms": [],
           "doc": "Only `Exit` survives the first round of strict dominance elimination for Row.",
-          "end": 81,
+          "end": 87,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.row_after_one",
           "kind": "Theorem",
-          "line": 75,
+          "line": 81,
           "type": "∀ {r : Lean4Games.Examples.MatchingPenniesExit.Row},\n  Lean4Games.Examples.MatchingPenniesExit.game.Survives 1 Lean4Games.TwoPlayer.row r →\n    r = Lean4Games.Examples.MatchingPenniesExit.Row.exit",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7225,11 +7057,11 @@
             "propext"
           ],
           "doc": "Only `Left` survives the second round of strict dominance elimination for Column.",
-          "end": 93,
+          "end": 99,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.column_after_two",
           "kind": "Theorem",
-          "line": 84,
+          "line": 90,
           "type": "∀ {c : Lean4Games.Examples.MatchingPenniesExit.Column},\n  Lean4Games.Examples.MatchingPenniesExit.game.Survives 2 Lean4Games.TwoPlayer.col c →\n    c = Lean4Games.Examples.MatchingPenniesExit.Column.left",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7257,11 +7089,11 @@
             "propext"
           ],
           "doc": "Matching pennies with an exit is dominance-solvable, with unique survivor `(Exit, Left)`.",
-          "end": 102,
+          "end": 108,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.solvable",
           "kind": "Theorem",
-          "line": 96,
+          "line": 102,
           "type": "Lean4Games.Examples.MatchingPenniesExit.game.IsDominanceSolvable",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.column_after_two",
@@ -7285,7 +7117,7 @@
             "propext"
           ],
           "doc": "Matching pennies with an exit admits a unique pure Nash equilibrium.",
-          "end": 106,
+          "end": 112,
           "external": [
             [
               "ExistsUnique",
@@ -7298,7 +7130,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.unique_nash",
           "kind": "Theorem",
-          "line": 105,
+          "line": 111,
           "type": "∃! σ, Lean4Games.Examples.MatchingPenniesExit.game.IsNashEquilibrium σ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.game",
@@ -7318,11 +7150,11 @@
             "propext"
           ],
           "doc": "Four alternating unilateral deviations form a cycle of strict improvements\neven though the game is dominance-solvable with a unique pure Nash equilibrium.",
-          "end": 119,
+          "end": 125,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.improvement_cycle",
           "kind": "Theorem",
-          "line": 110,
+          "line": 116,
           "type": "Lean4Games.Examples.MatchingPenniesExit.game.Improves\n    (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n      Lean4Games.Examples.MatchingPenniesExit.Column.left)\n    (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n      Lean4Games.Examples.MatchingPenniesExit.Column.right) ∧\n  Lean4Games.Examples.MatchingPenniesExit.game.Improves\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n        Lean4Games.Examples.MatchingPenniesExit.Column.right)\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n        Lean4Games.Examples.MatchingPenniesExit.Column.right) ∧\n    Lean4Games.Examples.MatchingPenniesExit.game.Improves\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.right)\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.left) ∧\n      Lean4Games.Examples.MatchingPenniesExit.game.Improves\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.bottom\n          Lean4Games.Examples.MatchingPenniesExit.Column.left)\n        (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.top\n          Lean4Games.Examples.MatchingPenniesExit.Column.left)",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.Column",
@@ -7349,7 +7181,7 @@
             "propext"
           ],
           "doc": "The four improvements would force a strict increase back to the initial\npotential value. This excludes every preordered potential scale.",
-          "end": 127,
+          "end": 133,
           "external": [
             [
               "lt_irrefl",
@@ -7366,7 +7198,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential",
           "kind": "Theorem",
-          "line": 123,
+          "line": 129,
           "type": "∀ (V : Type u_1) [inst : Preorder V], ¬∃ Φ, Lean4Games.Examples.MatchingPenniesExit.game.IsGeneralizedOrdinalPotential Φ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.game",
@@ -7385,7 +7217,7 @@
             "propext"
           ],
           "doc": "Even with a unique Nash equilibrium, the game has no ordinal potential.",
-          "end": 133,
+          "end": 139,
           "external": [
             [
               "Preorder",
@@ -7394,7 +7226,7 @@
           ],
           "id": "Lean4Games.Examples.MatchingPenniesExit.not_isOrdinalPotentialGame",
           "kind": "Theorem",
-          "line": 130,
+          "line": 136,
           "type": "∀ (V : Type u_1) [inst : Preorder V], ¬Lean4Games.Examples.MatchingPenniesExit.game.IsOrdinalPotentialGame V",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.game",
@@ -7414,11 +7246,11 @@
             "propext"
           ],
           "doc": "There is no strictly profitable unilateral deviation from `(Exit, Left)`.",
-          "end": 137,
+          "end": 143,
           "external": [],
           "id": "Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement",
           "kind": "Theorem",
-          "line": 136,
+          "line": 142,
           "type": "¬∃ τ,\n    Lean4Games.Examples.MatchingPenniesExit.game.Improves\n      (Lean4Games.Examples.MatchingPenniesExit.profile Lean4Games.Examples.MatchingPenniesExit.Row.exit\n        Lean4Games.Examples.MatchingPenniesExit.Column.left)\n      τ",
           "uses": [
             "Lean4Games.Examples.MatchingPenniesExit.exit_left_nash",
@@ -9498,8 +9330,7 @@
       "imports": [
         "Lean4Games.Dynamics.Congestion",
         "Mathlib.Algebra.Order.Group.Int",
-        "Lean4Games.Dynamics.Potential",
-        "Mathlib.Data.Fintype.BigOperators"
+        "Lean4Games.Dynamics.Potential"
       ],
       "items": [
         {
@@ -9508,7 +9339,7 @@
             "propext"
           ],
           "doc": "Each route consists of one road whose cost equals its load.",
-          "end": 25,
+          "end": 24,
           "external": [
             [
               "Finset",
@@ -9517,7 +9348,7 @@
           ],
           "id": "Lean4Games.Examples.TwoRoute.network",
           "kind": "Definition",
-          "line": 22,
+          "line": 21,
           "type": "Lean4Games.CongestionGame Bool Bool ℤ",
           "uses": [
             "Lean4Games.CongestionGame"
@@ -9530,11 +9361,11 @@
             "propext"
           ],
           "doc": "Each driver maximizes the negative of their travel cost.",
-          "end": 28,
+          "end": 27,
           "external": [],
           "id": "Lean4Games.Examples.TwoRoute.game",
           "kind": "Definition",
-          "line": 28,
+          "line": 27,
           "type": "Lean4Games.StrategicGame Bool ℤ",
           "uses": [
             "Lean4Games.CongestionGame.toStrategicGame",
@@ -9549,11 +9380,11 @@
             "propext"
           ],
           "doc": "The network inherits Rosenthal's exact potential.",
-          "end": 32,
+          "end": 31,
           "external": [],
           "id": "Lean4Games.Examples.TwoRoute.isExactPotential",
           "kind": "Theorem",
-          "line": 31,
+          "line": 30,
           "type": "Lean4Games.Examples.TwoRoute.game.IsExactPotential Lean4Games.Examples.TwoRoute.network.rosenthalPotential",
           "uses": [
             "Lean4Games.CongestionGame.isExactPotential_rosenthalPotential",
@@ -9570,41 +9401,13 @@
             "propext"
           ],
           "doc": "Sharing a road gives potential `-(1 + 2)`. Splitting gives `-(1 + 1)`.",
-          "end": 39,
-          "external": [
-            [
-              "Finset",
-              "Mathlib.Data.Finset.Defs"
-            ],
-            [
-              "Finset.range",
-              "Mathlib.Data.Finset.Range"
-            ],
-            [
-              "Finset.sum",
-              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
-            ],
-            [
-              "Finset.sum_congr",
-              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
-            ],
-            [
-              "Finset.univ",
-              "Mathlib.Data.Fintype.Defs"
-            ],
-            [
-              "Fintype.sum_bool",
-              "Mathlib.Data.Fintype.BigOperators"
-            ]
-          ],
+          "end": 40,
+          "external": [],
           "id": "Lean4Games.Examples.TwoRoute.potential_eq",
           "kind": "Theorem",
-          "line": 35,
+          "line": 34,
           "type": "∀ (σ : Bool → Bool), Lean4Games.Examples.TwoRoute.network.rosenthalPotential σ = if σ false = σ true then -3 else -2",
           "uses": [
-            "Lean4Games.CongestionGame.cost",
-            "Lean4Games.CongestionGame.load",
-            "Lean4Games.CongestionGame.resources",
             "Lean4Games.CongestionGame.rosenthalPotential",
             "Lean4Games.Examples.TwoRoute.network"
           ]
@@ -9616,11 +9419,11 @@
             "propext"
           ],
           "doc": "From a shared road, the second driver can strictly improve by switching.",
-          "end": 46,
+          "end": 47,
           "external": [],
           "id": "Lean4Games.Examples.TwoRoute.switch_improves",
           "kind": "Theorem",
-          "line": 42,
+          "line": 43,
           "type": "Lean4Games.Examples.TwoRoute.game.Improves (fun x => false) fun i => i",
           "uses": [
             "Lean4Games.Examples.TwoRoute.game",
@@ -9638,7 +9441,7 @@
             "propext"
           ],
           "doc": "The two profiles that split the drivers across the roads are exactly the\npure Nash equilibria.",
-          "end": 61,
+          "end": 68,
           "external": [
             [
               "addRightReflectLE_of_addLeftReflectLE",
@@ -9675,7 +9478,7 @@
           ],
           "id": "Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff",
           "kind": "Theorem",
-          "line": 50,
+          "line": 51,
           "type": "∀ (σ : Bool → Bool), Lean4Games.Examples.TwoRoute.game.IsNashEquilibrium σ ↔ σ false ≠ σ true",
           "uses": [
             "Lean4Games.CongestionGame.rosenthalPotential",
@@ -9686,6 +9489,7 @@
             "Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential",
             "Lean4Games.StrategicGame.IsNashEquilibrium",
             "Lean4Games.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff",
+            "Lean4Games.StrategicGame.Profile",
             "Lean4Games.StrategicGame.deviate",
             "Lean4Games.StrategicGame.strategy"
           ]
@@ -11041,15 +10845,23 @@
             "propext"
           ],
           "doc": "A mixture maximizes the average of `f` iff every index in its support maximizes `f`.",
-          "end": 82,
+          "end": 100,
           "external": [
             [
               "Convexity.iConvexComb",
               "Mathlib.Geometry.Convex.ConvexSpace.Defs"
             ],
             [
+              "Convexity.iConvexComb_const",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
               "Convexity.iConvexComb_eq_sum",
               "Mathlib.Geometry.Convex.ConvexSpace.Module"
+            ],
+            [
+              "Convexity.iConvexComb_single",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
             ],
             [
               "Convexity.IsModuleConvexSpace.of_module",
@@ -11060,8 +10872,20 @@
               "Mathlib.Geometry.Convex.ConvexSpace.Defs"
             ],
             [
+              "Convexity.StdSimplex.single",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
+              "Convexity.StdSimplex.weights_nonneg",
+              "Mathlib.Geometry.Convex.ConvexSpace.Defs"
+            ],
+            [
               "DFunLike.coe",
               "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
             ],
             [
               "Finset",
@@ -11076,11 +10900,15 @@
               "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
             ],
             [
-              "Finset.sum_neg_distrib",
-              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+              "Finset.sum_lt_sum",
+              "Mathlib.Algebra.Order.BigOperators.Group.Finset"
             ],
             [
               "Finsupp",
+              "Mathlib.Data.Finsupp.Defs"
+            ],
+            [
+              "Finsupp.mem_support_iff",
               "Mathlib.Data.Finsupp.Defs"
             ],
             [
@@ -11092,11 +10920,19 @@
               "Mathlib.Data.Finsupp.Defs"
             ],
             [
+              "instIsLeftCancelAddOfAddLeftReflectLE",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Basic"
+            ],
+            [
+              "IsLeftCancelAdd.addLeftStrictMono_of_addLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
               "IsOrderedAddMonoid.toAddLeftMono",
               "Mathlib.Algebra.Order.Monoid.Defs"
             ],
             [
-              "IsOrderedAddMonoid.toAddRightMono",
+              "IsOrderedCancelAddMonoid.toAddLeftReflectLE",
               "Mathlib.Algebra.Order.Monoid.Defs"
             ],
             [
@@ -11108,25 +10944,39 @@
               "Mathlib.Algebra.Order.Ring.Defs"
             ],
             [
+              "LE.le.lt_of_ne",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "lt_irrefl",
+              "Mathlib.Order.Defs.PartialOrder"
+            ],
+            [
+              "mul_le_mul_of_nonneg_left",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
+              "mul_lt_mul_of_pos_left",
+              "Mathlib.Algebra.Order.GroupWithZero.Defs"
+            ],
+            [
               "PartialOrder",
               "Mathlib.Order.Defs.PartialOrder"
             ],
             [
-              "Ring",
+              "Semiring",
               "Mathlib.Algebra.Ring.Defs"
-            ],
-            [
-              "smul_neg",
-              "Mathlib.Algebra.GroupWithZero.Action.Defs"
             ]
           ],
           "id": "Lean4Games.iConvexComb_max_iff",
           "kind": "Theorem",
-          "line": 77,
-          "type": "∀ {ι : Type u_1} {R : Type u_2} [inst : Ring R] [inst_1 : PartialOrder R] [inst_2 : IsStrictOrderedRing R]\n  (p : Convexity.StdSimplex R ι) (f : ι → R),\n  (∀ (q : Convexity.StdSimplex R ι), Convexity.iConvexComb q f ≤ Convexity.iConvexComb p f) ↔\n    ∀ i ∈ p.support, ∀ (j : ι), f j ≤ f i",
-          "uses": [
-            "Lean4Games.iConvexComb_min_iff"
-          ]
+          "line": 75,
+          "type": "∀ {ι : Type u_1} {R : Type u_2} [inst : Semiring R] [inst_1 : PartialOrder R] [inst_2 : IsStrictOrderedRing R]\n  (p : Convexity.StdSimplex R ι) (f : ι → R),\n  (∀ (q : Convexity.StdSimplex R ι), Convexity.iConvexComb q f ≤ Convexity.iConvexComb p f) ↔\n    ∀ i ∈ p.support, ∀ (j : ι), f j ≤ f i",
+          "uses": []
         }
       ],
       "name": "Lean4Games.MathlibExtras.StdSimplex"
@@ -11979,8 +11829,8 @@
             "Quot.sound",
             "propext"
           ],
-          "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/L²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
-          "end": 137,
+          "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
+          "end": 140,
           "external": [
             [
               "CompleteSpace",
@@ -12023,6 +11873,14 @@
               "Mathlib.Basic.ExistsUnique"
             ],
             [
+              "FloorSemiring.instCharZero",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
+              "FloorSemiring.instZeroLEOneClass",
+              "Mathlib.Algebra.Order.Floor.Defs"
+            ],
+            [
               "Function.IsFixedPt",
               "Mathlib.Logic.Function.Defs"
             ],
@@ -12035,8 +11893,24 @@
               "Mathlib.Topology.UniformSpace.Cauchy"
             ],
             [
+              "le_max_left",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
+              "le_max_right",
+              "Mathlib.Order.Defs.LinearOrder"
+            ],
+            [
               "LipschitzOnWith",
               "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "LipschitzOnWith.weaken",
+              "Mathlib.Topology.EMetricSpace.Lipschitz"
+            ],
+            [
+              "lt_of_lt_of_le",
+              "Mathlib.Order.Defs.PartialOrder"
             ],
             [
               "lt_of_not_ge",
@@ -12057,6 +11931,10 @@
             [
               "Nat.instAtLeastTwoHAddOfNat",
               "Mathlib.Data.Nat.Init"
+            ],
+            [
+              "NeZero.charZero_one",
+              "Mathlib.Algebra.CharZero.Defs"
             ],
             [
               "NNReal",
@@ -12125,12 +12003,16 @@
             [
               "sq_pos_of_pos",
               "Mathlib.Algebra.Order.GroupWithZero.Basic"
+            ],
+            [
+              "zero_lt_one",
+              "Mathlib.Algebra.Order.ZeroLEOne"
             ]
           ],
           "id": "Lean4Games.existsUnique_solvesVI",
           "kind": "Theorem",
           "line": 127,
-          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {m : ℝ}\n  {L : NNReal},\n  K.Nonempty →\n    IsComplete K →\n      Convex ℝ K →\n        Lean4Games.StronglyMonotoneOn K F m → LipschitzOnWith L F K → 0 < m → 0 < L → ∃! x, Lean4Games.SolvesVI K F x",
+          "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] {K : Set E} {F : E → E} {m : ℝ}\n  {L : NNReal},\n  K.Nonempty →\n    IsComplete K →\n      Convex ℝ K → Lean4Games.StronglyMonotoneOn K F m → LipschitzOnWith L F K → 0 < m → ∃! x, Lean4Games.SolvesVI K F x",
           "uses": [
             "Lean4Games.SolvesVI",
             "Lean4Games.StronglyMonotoneOn",
@@ -12265,7 +12147,7 @@
           "id": "Lean4Games.ZeroSumGame.exists_isSaddlePointOn",
           "kind": "Theorem",
           "line": 36,
-          "type": "∀ {U W : Type u} [inst : TopologicalSpace U] [inst_1 : AddCommGroup U] [inst_2 : _root_.Module ℝ U]\n  [IsTopologicalAddGroup U] [ContinuousSMul ℝ U] [inst_5 : TopologicalSpace W] [inst_6 : AddCommGroup W]\n  [inst_7 : _root_.Module ℝ W] [IsTopologicalAddGroup W] [ContinuousSMul ℝ W] (G : Lean4Games.ZeroSumGame U W ℝ)\n  {X : Set U} {Y : Set W},\n  X.Nonempty →\n    IsCompact X →\n      Y.Nonempty →\n        IsCompact Y →\n          (∀ w ∈ Y, ContinuousOn (fun u => G.cost u w) X) →\n            (∀ u ∈ X, ContinuousOn (G.cost u) Y) →\n              (∀ w ∈ Y, ConvexOn ℝ X fun u => G.cost u w) →\n                (∀ u ∈ X, ConcaveOn ℝ Y (G.cost u)) → ∃ u ∈ X, ∃ w ∈ Y, IsSaddlePointOn X Y G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} [inst : TopologicalSpace U] [inst_1 : AddCommGroup U] [inst_2 : _root_.Module ℝ U]\n  [IsTopologicalAddGroup U] [ContinuousSMul ℝ U] [inst_5 : TopologicalSpace W] [inst_6 : AddCommGroup W]\n  [inst_7 : _root_.Module ℝ W] [IsTopologicalAddGroup W] [ContinuousSMul ℝ W] (G : Lean4Games.ZeroSumGame U W ℝ)\n  {X : Set U} {Y : Set W},\n  X.Nonempty →\n    IsCompact X →\n      Y.Nonempty →\n        IsCompact Y →\n          (∀ w ∈ Y, ContinuousOn (fun u => G.cost u w) X) →\n            (∀ u ∈ X, ContinuousOn (G.cost u) Y) →\n              (∀ w ∈ Y, ConvexOn ℝ X fun u => G.cost u w) →\n                (∀ u ∈ X, ConcaveOn ℝ Y (G.cost u)) → ∃ u ∈ X, ∃ w ∈ Y, IsSaddlePointOn X Y G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost"
@@ -12335,7 +12217,7 @@
           "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.iInf_iSup_eq",
           "kind": "Theorem",
           "line": 62,
-          "type": "∀ {U W : Type u} {C : Type u_1} [inst : ConditionallyCompleteLattice C] {G : Lean4Games.ZeroSumGame U W C} {u : U}\n  {w : W}, G.IsSaddlePoint u w → (∀ (x : U), BddAbove (Set.range (G.cost x))) → ⨅ x, ⨆ y, G.cost x y = G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} {C : Type u_1} [inst : ConditionallyCompleteLattice C] {G : Lean4Games.ZeroSumGame U W C}\n  {u : U} {w : W},\n  G.IsSaddlePoint u w → (∀ (x : U), BddAbove (Set.range (G.cost x))) → ⨅ x, ⨆ y, G.cost x y = G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -12378,7 +12260,7 @@
           "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.iSup_iInf_eq",
           "kind": "Theorem",
           "line": 71,
-          "type": "∀ {U W : Type u} {C : Type u_1} [inst : ConditionallyCompleteLattice C] {G : Lean4Games.ZeroSumGame U W C} {u : U}\n  {w : W},\n  G.IsSaddlePoint u w → (∀ (y : W), BddBelow (Set.range fun x => G.cost x y)) → ⨆ y, ⨅ x, G.cost x y = G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} {C : Type u_1} [inst : ConditionallyCompleteLattice C] {G : Lean4Games.ZeroSumGame U W C}\n  {u : U} {w : W},\n  G.IsSaddlePoint u w → (∀ (y : W), BddBelow (Set.range fun x => G.cost x y)) → ⨆ y, ⨅ x, G.cost x y = G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -12487,7 +12369,7 @@
           "id": "Lean4Games.ZeroSumGame.continuous_expectedCost",
           "kind": "Theorem",
           "line": 83,
-          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ), Continuous (Function.uncurry G.expectedCost)",
+          "type": "∀ {U : Type u} {W : Type v} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ),\n  Continuous (Function.uncurry G.expectedCost)",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -12585,7 +12467,7 @@
           "id": "Lean4Games.ZeroSumGame.mixed_values_eq",
           "kind": "Theorem",
           "line": 92,
-          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) {p : Lean4Games.MixedStrategy U}\n  {q : Lean4Games.MixedStrategy W},\n  G.mixedExtension.IsSaddlePoint p q →\n    ⨆ y, ⨅ x, G.expectedCost x y = G.expectedCost p q ∧ ⨅ x, ⨆ y, G.expectedCost x y = G.expectedCost p q",
+          "type": "∀ {U : Type u} {W : Type v} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) {p : Lean4Games.MixedStrategy U}\n  {q : Lean4Games.MixedStrategy W},\n  G.mixedExtension.IsSaddlePoint p q →\n    ⨆ y, ⨅ x, G.expectedCost x y = G.expectedCost p q ∧ ⨅ x, ⨆ y, G.expectedCost x y = G.expectedCost p q",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -12854,7 +12736,7 @@
           "id": "Lean4Games.ZeroSumGame.exists_mixed_saddlePoint",
           "kind": "Theorem",
           "line": 107,
-          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) [Nonempty U] [Nonempty W],\n  ∃ p q, G.mixedExtension.IsSaddlePoint p q",
+          "type": "∀ {U : Type u} {W : Type v} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) [Nonempty U] [Nonempty W],\n  ∃ p q, G.mixedExtension.IsSaddlePoint p q",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -12897,7 +12779,7 @@
           "id": "Lean4Games.ZeroSumGame.mixed_minimax",
           "kind": "Theorem",
           "line": 136,
-          "type": "∀ {U W : Type u} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) [Nonempty U] [Nonempty W],\n  ⨆ q, ⨅ p, G.expectedCost p q = ⨅ p, ⨆ q, G.expectedCost p q",
+          "type": "∀ {U : Type u} {W : Type v} [Finite U] [Finite W] (G : Lean4Games.ZeroSumGame U W ℝ) [Nonempty U] [Nonempty W],\n  ⨆ q, ⨅ p, G.expectedCost p q = ⨅ p, ⨆ q, G.expectedCost p q",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -12969,7 +12851,7 @@
           "id": "Lean4Games.ZeroSumGame.expectedCost",
           "kind": "Definition",
           "line": 35,
-          "type": "{U W : Type u} → Lean4Games.ZeroSumGame U W ℝ → Lean4Games.MixedStrategy U → Lean4Games.MixedStrategy W → ℝ",
+          "type": "{U : Type u} → {W : Type v} → Lean4Games.ZeroSumGame U W ℝ → Lean4Games.MixedStrategy U → Lean4Games.MixedStrategy W → ℝ",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -12993,7 +12875,7 @@
           "id": "Lean4Games.ZeroSumGame.mixedExtension",
           "kind": "Definition",
           "line": 39,
-          "type": "{U W : Type u} →\n  Lean4Games.ZeroSumGame U W ℝ → Lean4Games.ZeroSumGame (Lean4Games.MixedStrategy U) (Lean4Games.MixedStrategy W) ℝ",
+          "type": "{U : Type u} →\n  {W : Type v} →\n    Lean4Games.ZeroSumGame U W ℝ → Lean4Games.ZeroSumGame (Lean4Games.MixedStrategy U) (Lean4Games.MixedStrategy W) ℝ",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13017,7 +12899,7 @@
           "id": "Lean4Games.ZeroSumGame.mixedExtension_cost",
           "kind": "Theorem",
           "line": 45,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W),\n  G.mixedExtension.cost p q = G.expectedCost p q",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U)\n  (q : Lean4Games.MixedStrategy W), G.mixedExtension.cost p q = G.expectedCost p q",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13071,7 +12953,7 @@
           "id": "Lean4Games.ZeroSumGame.expectedCost_single_single",
           "kind": "Theorem",
           "line": 49,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (u : U) (w : W),\n  G.expectedCost (Convexity.StdSimplex.single u) (Convexity.StdSimplex.single w) = G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (u : U) (w : W),\n  G.expectedCost (Convexity.StdSimplex.single u) (Convexity.StdSimplex.single w) = G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
@@ -13167,7 +13049,7 @@
           "id": "Lean4Games.ZeroSumGame.expectedCost_eq_sum",
           "kind": "Theorem",
           "line": 57,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W)\n  [inst : Fintype U] [inst_1 : Fintype W], G.expectedCost p q = ∑ u, ∑ w, p.weights u * q.weights w * G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U)\n  (q : Lean4Games.MixedStrategy W) [inst : Fintype U] [inst_1 : Fintype W],\n  G.expectedCost p q = ∑ u, ∑ w, p.weights u * q.weights w * G.cost u w",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13216,7 +13098,7 @@
           "id": "Lean4Games.ZeroSumGame.expectedCost_eq_iConvexComb_right",
           "kind": "Theorem",
           "line": 62,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W),\n  G.expectedCost p q = Convexity.iConvexComb q fun w => Convexity.iConvexComb p fun u => G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U)\n  (q : Lean4Games.MixedStrategy W),\n  G.expectedCost p q = Convexity.iConvexComb q fun w => Convexity.iConvexComb p fun u => G.cost u w",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13265,7 +13147,7 @@
           "id": "Lean4Games.ZeroSumGame.isAffineMap_expectedCost_left",
           "kind": "Theorem",
           "line": 67,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (q : Lean4Games.MixedStrategy W),\n  Convexity.IsAffineMap ℝ fun p => G.expectedCost p q",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (q : Lean4Games.MixedStrategy W),\n  Convexity.IsAffineMap ℝ fun p => G.expectedCost p q",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13314,7 +13196,7 @@
           "id": "Lean4Games.ZeroSumGame.isAffineMap_expectedCost_right",
           "kind": "Theorem",
           "line": 72,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U),\n  Convexity.IsAffineMap ℝ (G.expectedCost p)",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U),\n  Convexity.IsAffineMap ℝ (G.expectedCost p)",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13364,7 +13246,7 @@
           "id": "Lean4Games.ZeroSumGame.minimizes_expectedCost_iff",
           "kind": "Theorem",
           "line": 81,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W),\n  (∀ (p' : Lean4Games.MixedStrategy U), G.expectedCost p q ≤ G.expectedCost p' q) ↔\n    ∀ u ∈ p.support,\n      ∀ (u' : U), G.expectedCost (Convexity.StdSimplex.single u) q ≤ G.expectedCost (Convexity.StdSimplex.single u') q",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U)\n  (q : Lean4Games.MixedStrategy W),\n  (∀ (p' : Lean4Games.MixedStrategy U), G.expectedCost p q ≤ G.expectedCost p' q) ↔\n    ∀ u ∈ p.support,\n      ∀ (u' : U), G.expectedCost (Convexity.StdSimplex.single u) q ≤ G.expectedCost (Convexity.StdSimplex.single u') q",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13414,7 +13296,7 @@
           "id": "Lean4Games.ZeroSumGame.maximizes_expectedCost_iff",
           "kind": "Theorem",
           "line": 92,
-          "type": "∀ {U W : Type u} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U) (q : Lean4Games.MixedStrategy W),\n  (∀ (q' : Lean4Games.MixedStrategy W), G.expectedCost p q' ≤ G.expectedCost p q) ↔\n    ∀ w ∈ q.support,\n      ∀ (w' : W), G.expectedCost p (Convexity.StdSimplex.single w') ≤ G.expectedCost p (Convexity.StdSimplex.single w)",
+          "type": "∀ {U : Type u} {W : Type v} (G : Lean4Games.ZeroSumGame U W ℝ) (p : Lean4Games.MixedStrategy U)\n  (q : Lean4Games.MixedStrategy W),\n  (∀ (q' : Lean4Games.MixedStrategy W), G.expectedCost p q' ≤ G.expectedCost p q) ↔\n    ∀ w ∈ q.support,\n      ∀ (w' : W), G.expectedCost p (Convexity.StdSimplex.single w') ≤ G.expectedCost p (Convexity.StdSimplex.single w)",
           "uses": [
             "Lean4Games.MixedStrategy",
             "Lean4Games.ZeroSumGame",
@@ -13433,7 +13315,8 @@
         "Lean4Games.Core.TwoPlayer",
         "Mathlib.Data.Finset.Lattice.Fold",
         "Mathlib.Data.Fintype.EquivFin",
-        "Mathlib.Order.SaddlePoint"
+        "Mathlib.Order.SaddlePoint",
+        "Mathlib.Data.Fintype.Lattice"
       ],
       "items": [
         {
@@ -13442,7 +13325,7 @@
             "propext"
           ],
           "doc": "A pure saddle is a Mathlib saddle on the full action sets.",
-          "end": 26,
+          "end": 28,
           "external": [
             [
               "IsSaddlePointOn",
@@ -13463,8 +13346,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.isSaddlePoint_iff_isSaddlePointOn",
           "kind": "Theorem",
-          "line": 24,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Preorder C] (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ IsSaddlePointOn Set.univ Set.univ G.cost u w",
+          "line": 26,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Preorder C] (G : Lean4Games.ZeroSumGame U W C) (u : U) (w : W),\n  G.IsSaddlePoint u w ↔ IsSaddlePointOn Set.univ Set.univ G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -13477,7 +13360,7 @@
             "propext"
           ],
           "doc": "The row of either saddle and the column of the other form another saddle.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 2.1.",
-          "end": 35,
+          "end": 37,
           "external": [
             [
               "IsSaddlePointOn",
@@ -13506,8 +13389,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.interchange",
           "kind": "Theorem",
-          "line": 31,
-          "type": "∀ {U W : Type u} {C : Type v} {G : Lean4Games.ZeroSumGame U W C} {u u' : U} {w w' : W} [inst : Preorder C],\n  G.IsSaddlePoint u w → G.IsSaddlePoint u' w' → G.IsSaddlePoint u w' ∧ G.IsSaddlePoint u' w",
+          "line": 33,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} {G : Lean4Games.ZeroSumGame U W C} {u u' : U} {w w' : W} [inst : Preorder C],\n  G.IsSaddlePoint u w → G.IsSaddlePoint u' w' → G.IsSaddlePoint u w' ∧ G.IsSaddlePoint u' w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -13517,7 +13400,7 @@
         {
           "axioms": [],
           "doc": "All pure saddles have the same cost, even for infinite action types.\n\nReference: LaValle, *Planning Algorithms* (2006), §9.3.2.",
-          "end": 42,
+          "end": 44,
           "external": [
             [
               "le_antisymm",
@@ -13534,8 +13417,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.cost_eq",
           "kind": "Theorem",
-          "line": 40,
-          "type": "∀ {U W : Type u} {C : Type v} {G : Lean4Games.ZeroSumGame U W C} {u u' : U} {w w' : W} [inst : PartialOrder C],\n  G.IsSaddlePoint u w → G.IsSaddlePoint u' w' → G.cost u w = G.cost u' w'",
+          "line": 42,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} {G : Lean4Games.ZeroSumGame U W C} {u u' : U} {w w' : W}\n  [inst : PartialOrder C], G.IsSaddlePoint u w → G.IsSaddlePoint u' w' → G.cost u w = G.cost u' w'",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -13548,8 +13431,39 @@
             "Quot.sound",
             "propext"
           ],
+          "doc": "For any fixed row, the maximizer has a column attaining the maximum cost in that row.",
+          "end": 49,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finite.exists_max",
+              "Mathlib.Data.Fintype.Lattice"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.exists_max_cost_in_row",
+          "kind": "Theorem",
+          "line": 47,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [Finite W] [Nonempty W] [inst : LinearOrder C]\n  (G : Lean4Games.ZeroSumGame U W C) (u : U), ∃ w, ∀ (w' : W), G.cost u w' ≤ G.cost u w",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
           "doc": "The lower value is the join of the column meets. For linearly ordered costs\nthis is the maximum, over columns, of the minimum cost in each column.",
-          "end": 56,
+          "end": 63,
           "external": [
             [
               "Finite",
@@ -13578,8 +13492,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.lowerValue",
           "kind": "Definition",
-          "line": 54,
-          "type": "{U W : Type u} →\n  {C : Type v} → [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Lattice C] → Lean4Games.ZeroSumGame U W C → C",
+          "line": 61,
+          "type": "{U : Type u} →\n  {W : Type v} →\n    {C : Type w} →\n      [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Lattice C] → Lean4Games.ZeroSumGame U W C → C",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost"
@@ -13592,7 +13506,7 @@
             "propext"
           ],
           "doc": "The upper value is the meet of the row joins. For linearly ordered costs\nthis is the minimum, over rows, of the maximum cost in each row.",
-          "end": 62,
+          "end": 69,
           "external": [
             [
               "Finite",
@@ -13621,8 +13535,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.upperValue",
           "kind": "Definition",
-          "line": 60,
-          "type": "{U W : Type u} →\n  {C : Type v} → [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Lattice C] → Lean4Games.ZeroSumGame U W C → C",
+          "line": 67,
+          "type": "{U : Type u} →\n  {W : Type v} →\n    {C : Type w} →\n      [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Lattice C] → Lean4Games.ZeroSumGame U W C → C",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost"
@@ -13634,8 +13548,76 @@
             "Quot.sound",
             "propext"
           ],
+          "doc": "Mapping actions into another game with no greater costs cannot increase\nthe upper security value.",
+          "end": 80,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.inf'_le_of_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_inf'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.mem_univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.sup'_le",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ]
+          ],
+          "id": "Lean4Games.ZeroSumGame.upperValue_le_of_map",
+          "kind": "Theorem",
+          "line": 73,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} {G : Lean4Games.ZeroSumGame U W C} [inst : Finite U] [inst_1 : Nonempty U]\n  [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Lattice C] {U' : Type u'} [inst_5 : Finite U']\n  [inst_6 : Nonempty U'] {H : Lean4Games.ZeroSumGame U' W C} (f : U → U'),\n  (∀ (u : U) (w : W), H.cost (f u) w ≤ G.cost u w) → H.upperValue ≤ G.upperValue",
+          "uses": [
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
           "doc": "The lower value never exceeds the upper value. Each entry lies between\nthe meet of its column and the join of its row.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.1(iii).",
-          "end": 70,
+          "end": 88,
           "external": [
             [
               "Finite",
@@ -13692,8 +13674,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.lowerValue_le_upperValue",
           "kind": "Theorem",
-          "line": 68,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : Lattice C] (G : Lean4Games.ZeroSumGame U W C), G.lowerValue ≤ G.upperValue",
+          "line": 86,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : Lattice C] (G : Lean4Games.ZeroSumGame U W C), G.lowerValue ≤ G.upperValue",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
@@ -13708,7 +13690,7 @@
             "propext"
           ],
           "doc": "At a pure saddle both values equal its cost.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.2(iii).",
-          "end": 82,
+          "end": 100,
           "external": [
             [
               "Finite",
@@ -13769,8 +13751,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.IsSaddlePoint.values_eq",
           "kind": "Theorem",
-          "line": 75,
-          "type": "∀ {U W : Type u} {C : Type v} {G : Lean4Games.ZeroSumGame U W C} {u : U} {w : W} [inst : Finite U] [inst_1 : Nonempty U]\n  [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Lattice C],\n  G.IsSaddlePoint u w → G.lowerValue = G.cost u w ∧ G.upperValue = G.cost u w",
+          "line": 93,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} {G : Lean4Games.ZeroSumGame U W C} {u : U} {w : W} [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Lattice C],\n  G.IsSaddlePoint u w → G.lowerValue = G.cost u w ∧ G.upperValue = G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -13787,7 +13769,7 @@
             "propext"
           ],
           "doc": "The maximizer can guarantee a cost of at least `c` exactly when `c` is at\nmost the lower value.",
-          "end": 93,
+          "end": 111,
           "external": [
             [
               "Finite",
@@ -13820,8 +13802,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.le_lowerValue_iff",
           "kind": "Theorem",
-          "line": 92,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C) {c : C}, c ≤ G.lowerValue ↔ ∃ w, ∀ (u : U), c ≤ G.cost u w",
+          "line": 110,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C) {c : C},\n  c ≤ G.lowerValue ↔ ∃ w, ∀ (u : U), c ≤ G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
@@ -13835,7 +13817,7 @@
             "propext"
           ],
           "doc": "The minimizer can guarantee a cost of at most `c` exactly when `c` is at\nleast the upper value.",
-          "end": 98,
+          "end": 116,
           "external": [
             [
               "Finite",
@@ -13868,8 +13850,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.upperValue_le_iff",
           "kind": "Theorem",
-          "line": 97,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C) {c : C}, G.upperValue ≤ c ↔ ∃ u, ∀ (w : W), G.cost u w ≤ c",
+          "line": 115,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C) {c : C},\n  G.upperValue ≤ c ↔ ∃ u, ∀ (w : W), G.cost u w ≤ c",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
@@ -13883,7 +13865,7 @@
             "propext"
           ],
           "doc": "The maximizer has a pure action securing the lower value.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.1(ii).",
-          "end": 104,
+          "end": 122,
           "external": [
             [
               "Finite",
@@ -13900,8 +13882,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.exists_lowerValue_le_cost",
           "kind": "Theorem",
-          "line": 103,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C), ∃ w, ∀ (u : U), G.lowerValue ≤ G.cost u w",
+          "line": 121,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C),\n  ∃ w, ∀ (u : U), G.lowerValue ≤ G.cost u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
@@ -13916,7 +13898,7 @@
             "propext"
           ],
           "doc": "The minimizer has a pure action securing the upper value.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.1(ii).",
-          "end": 110,
+          "end": 128,
           "external": [
             [
               "Finite",
@@ -13933,8 +13915,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.exists_cost_le_upperValue",
           "kind": "Theorem",
-          "line": 109,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C), ∃ u, ∀ (w : W), G.cost u w ≤ G.upperValue",
+          "line": 127,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C),\n  ∃ u, ∀ (w : W), G.cost u w ≤ G.upperValue",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.cost",
@@ -13949,7 +13931,7 @@
             "propext"
           ],
           "doc": "The lower and upper values coincide exactly when a pure saddle exists.\nWhen they coincide, any row and column securing the respective bounds work.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §2.2, Theorem 2.2.",
-          "end": 125,
+          "end": 143,
           "external": [
             [
               "Eq.ge",
@@ -13970,8 +13952,8 @@
           ],
           "id": "Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff",
           "kind": "Theorem",
-          "line": 116,
-          "type": "∀ {U W : Type u} {C : Type v} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W]\n  [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C), G.lowerValue = G.upperValue ↔ ∃ u w, G.IsSaddlePoint u w",
+          "line": 134,
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : LinearOrder C] (G : Lean4Games.ZeroSumGame U W C),\n  G.lowerValue = G.upperValue ↔ ∃ u w, G.IsSaddlePoint u w",
           "uses": [
             "Lean4Games.ZeroSumGame",
             "Lean4Games.ZeroSumGame.IsSaddlePoint",
@@ -14018,7 +14000,7 @@
           "id": "Lean4Games.ZeroSumGame.isStackelbergResponse_iff",
           "kind": "Theorem",
           "line": 22,
-          "type": "∀ {U W : Type u} {C : Type v} (G : Lean4Games.ZeroSumGame U W C) [inst : PartialOrder C] [inst_1 : Neg C]\n  (rule : Lean4Games.TieBreaking) (u : U) (w : W),\n  G.toTwoPlayerGame.IsStackelbergResponse rule u w ↔ ∀ (y : W), G.cost u y ≤ G.cost u w",
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} (G : Lean4Games.ZeroSumGame U W C) [inst : PartialOrder C] [inst_1 : Neg C]\n  (rule : Lean4Games.TieBreaking) (u : U) (w : W),\n  G.toTwoPlayerGame.IsStackelbergResponse rule u w ↔ ∀ (y : W), G.cost u y ≤ G.cost u w",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
@@ -14082,7 +14064,7 @@
           "id": "Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff",
           "kind": "Theorem",
           "line": 39,
-          "type": "∀ {U W : Type u} {C : Type v} (G : Lean4Games.ZeroSumGame U W C) [inst : AddGroup C] [inst_1 : LinearOrder C]\n  [AddLeftMono C] [AddRightMono C] [inst_4 : Finite U] [inst_5 : Nonempty U] [inst_6 : Finite W] [inst_7 : Nonempty W]\n  (rule : Lean4Games.TieBreaking) (u : U) (w : W),\n  G.toTwoPlayerGame.IsStackelbergEquilibrium rule u w ↔ (∀ (y : W), G.cost u y ≤ G.cost u w) ∧ G.cost u w = G.upperValue",
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} (G : Lean4Games.ZeroSumGame U W C) [inst : AddGroup C] [inst_1 : LinearOrder C]\n  [AddLeftMono C] [AddRightMono C] [inst_4 : Finite U] [inst_5 : Nonempty U] [inst_6 : Finite W] [inst_7 : Nonempty W]\n  (rule : Lean4Games.TieBreaking) (u : U) (w : W),\n  G.toTwoPlayerGame.IsStackelbergEquilibrium rule u w ↔ (∀ (y : W), G.cost u y ≤ G.cost u w) ∧ G.cost u w = G.upperValue",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame.IsFollowerBestResponse",
@@ -14132,7 +14114,7 @@
           "id": "Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue",
           "kind": "Theorem",
           "line": 59,
-          "type": "∀ {U W : Type u} {C : Type v} (G : Lean4Games.ZeroSumGame U W C) [inst : AddGroup C] [inst_1 : LinearOrder C]\n  [AddLeftMono C] [AddRightMono C] [inst_4 : Finite U] [inst_5 : Nonempty U] [inst_6 : Finite W] [inst_7 : Nonempty W]\n  (rule : Lean4Games.TieBreaking), G.toTwoPlayerGame.stackelbergValue rule = -G.upperValue",
+          "type": "∀ {U : Type u} {W : Type v} {C : Type w} (G : Lean4Games.ZeroSumGame U W C) [inst : AddGroup C] [inst_1 : LinearOrder C]\n  [AddLeftMono C] [AddRightMono C] [inst_4 : Finite U] [inst_5 : Nonempty U] [inst_6 : Finite W] [inst_7 : Nonempty W]\n  (rule : Lean4Games.TieBreaking), G.toTwoPlayerGame.stackelbergValue rule = -G.upperValue",
           "uses": [
             "Lean4Games.TieBreaking",
             "Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium",

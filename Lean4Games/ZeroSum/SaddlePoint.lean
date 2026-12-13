@@ -5,6 +5,8 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Order.SaddlePoint
 
+import Mathlib.Data.Fintype.Lattice
+
 /-!
 # Pure saddle points and security values
 
@@ -18,7 +20,7 @@ namespace Lean4Games.ZeroSumGame
 
 @[expose] public section
 
-variable {U W : Type u} {C : Type v} {G : ZeroSumGame U W C} {u u' : U} {w w' : W}
+variable {U : Type u} {W : Type v} {C : Type w} {G : ZeroSumGame U W C} {u u' : U} {w w' : W}
 
 /-- A pure saddle is a Mathlib saddle on the full action sets. -/
 theorem isSaddlePoint_iff_isSaddlePointOn [Preorder C] (G : ZeroSumGame U W C) (u : U) (w : W) :
@@ -41,6 +43,11 @@ theorem IsSaddlePoint.cost_eq [PartialOrder C] (h : G.IsSaddlePoint u w)
     (h' : G.IsSaddlePoint u' w') : G.cost u w = G.cost u' w' :=
   le_antisymm ((h u' w).trans (h' u' w)) ((h' u w').trans (h u w'))
 
+/-- For any fixed row, the maximizer has a column attaining the maximum cost in that row. -/
+theorem exists_max_cost_in_row [Finite W] [Nonempty W] [LinearOrder C]
+    (G : ZeroSumGame U W C) (u : U) : ∃ w, ∀ w', G.cost u w' ≤ G.cost u w :=
+  Finite.exists_max (G.cost u)
+
 variable [Finite U] [Nonempty U] [Finite W] [Nonempty W]
 
 section Lattice
@@ -60,6 +67,17 @@ this is the minimum, over rows, of the maximum cost in each row. -/
 noncomputable def upperValue (G : ZeroSumGame U W C) : C :=
   Finset.univ.inf' Finset.univ_nonempty fun u =>
     Finset.univ.sup' Finset.univ_nonempty (G.cost u)
+
+/-- Mapping actions into another game with no greater costs cannot increase
+the upper security value. -/
+theorem upperValue_le_of_map {U' : Type u'} [Finite U'] [Nonempty U']
+    {H : ZeroSumGame U' W C} (f : U → U')
+    (h : ∀ u w, H.cost (f u) w ≤ G.cost u w) :
+    H.upperValue ≤ G.upperValue := by
+  refine Finset.le_inf' _ _ fun u _ =>
+    Finset.inf'_le_of_le _ (Finset.mem_univ (f u))
+      (Finset.sup'_le _ _ fun w _ =>
+        (h u w).trans (Finset.le_sup' (G.cost u) (Finset.mem_univ w)))
 
 /-- The lower value never exceeds the upper value. Each entry lies between
 the meet of its column and the join of its row.

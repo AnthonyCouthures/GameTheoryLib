@@ -21,7 +21,7 @@ namespace Lean4Games.DynamicGame
 
 @[expose] public section
 
-variable {T : ℕ} {X C : Type*} {U W : Type u} {Y : Fin T → Type*}
+variable {T : ℕ} {X U W C : Type*} {Y : Fin T → Type*}
   (G : DynamicGame T X (U × W) C)
 
 /-- The one-stage game charges the current cost and the proposed value
@@ -106,8 +106,8 @@ whole horizon. The action spaces may be unbounded.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),
 Corollary 6.2. -/
-theorem isSaddlePoint_of_stageSaddle {X : Type u} [AddCommMonoid C] [Preorder C]
-    [AddLeftMono C] (G : DynamicGame T X (U × W) C) {V : Fin (T + 1) → X → C}
+theorem isSaddlePoint_of_stageSaddle [AddCommMonoid C] [Preorder C]
+    [AddLeftMono C] {V : Fin (T + 1) → X → C}
     {p : Fin T → X → U} {q : Fin T → X → W}
     (hT : V (Fin.last T) = G.terminalCost)
     (hs : ∀ t x, (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x))
@@ -177,9 +177,7 @@ noncomputable def minimaxControl (t : Fin T) (x : X) : U :=
 /-- Choose a maximizing disturbance for each observed state and control,
 including controls outside the proposed minimizing policy. -/
 noncomputable def worstResponse (t : Fin T) (xu : X × U) : W :=
-  let := Fintype.ofFinite W
-  let H := G.continuationGame t xu.1 (G.minimaxValue t.succ)
-  (Finset.exists_mem_eq_sup' Finset.univ_nonempty (H.cost xu.2)).choose
+  ((G.continuationGame t xu.1 (G.minimaxValue t.succ)).exists_max_cost_in_row xu.2).choose
 
 variable [AddLeftMono C]
 
@@ -211,11 +209,8 @@ theorem minimaxValue_le_costToGo_worstResponse (I : Observation X (U × W) Y) (p
     (fun x => (congrFun G.minimaxValue_last x).le) ?_ I p s h
   intro t x u
   rw [minimaxValue_castSucc]
-  let := Fintype.ofFinite W
-  let H := G.continuationGame t x (G.minimaxValue t.succ)
-  refine H.upperValue_le_iff.mpr ⟨u, fun w => ?_⟩
-  exact (Finset.le_sup' (H.cost u) (Finset.mem_univ w)).trans_eq
-    (Finset.exists_mem_eq_sup' Finset.univ_nonempty (H.cost u)).choose_spec.2
+  exact (G.continuationGame t x (G.minimaxValue t.succ)).upperValue_le_iff.mpr
+    ⟨u, ((G.continuationGame t x (G.minimaxValue t.succ)).exists_max_cost_in_row u).choose_spec⟩
 
 end Selection
 
