@@ -1,18 +1,53 @@
 cff-version: 1.2.0
-title: "Lean4Games: Formal Game Theory for Control, Dynamics and Information in Lean 4"
-message: "If you use Lean4Games in your research, please cite it using the metadata below."
-type: software
+message: "If you use this library in your research, please cite it as below."
+title: "Lean4Games: A Formal Library for Game Theory, Control, and Information in Lean 4"
+version: 0.1.0
+date-released: 2026-12-13
+license: Apache-2.0
+repository-code: https://github.com/hassanmunif/Lean4Games
+url: https://hassanmunif.github.io/Lean4Games/
+abstract: >
+  Lean4Games is a Lean 4 / Mathlib library providing machine-checked
+  formalizations of the mathematical foundations of game theory, oriented
+  toward dynamic games, control systems, optimization, and information theory.
+  It covers strategic, two-player, zero-sum, mixed, constrained, and
+  Stackelberg games; Sion and von Neumann minimax theorems; dominance
+  elimination, unilateral improvement dynamics, potential and congestion games;
+  variational inequalities on Hilbert spaces; causal observations and policy
+  refinements; finite-horizon minimax dynamic programming, feedback Nash
+  equilibria, controlled safety/reachability, and noiseless invariance covers.
 authors:
-  - family-names: Mohamad
+  - family-names: Munif
     given-names: Hassan
     email: hassan.mohamad@univ-lorraine.fr
-repository-code: "https://github.com/hassanmunif/Lean4Games"
-license: Apache-2.0
+  - family-names: Couthures
+    given-names: Anthony
+  - family-names: Varma
+    given-names: Vineeth
 keywords:
   - lean4
   - mathlib
-  - game-theory
-  - control-theory
-  - information-theory
-  - dynamic-games
-  - formal-verification
+  - game theory
+  - dynamic games
+  - minimax
+  - control theory
+  - optimization
+  - information theory
+  - formal verification
+  - interactive theorem proving
+preferred-citation:
+  type: software
+  title: "Lean4Games: A Formal Library for Game Theory, Control, and Information in Lean 4"
+  authors:
+    - family-names: Munif
+      given-names: Hassan
+      email: hassan.mohamad@univ-lorraine.fr
+    - family-names: Couthures
+      given-names: Anthony
+    - family-names: Varma
+      given-names: Vineeth
+  version: 0.1.0
+  date-released: 2026-12-13
+  license: Apache-2.0
+  repository-code: https://github.com/hassanmunif/Lean4Games
+  url: https://hassanmunif.github.io/Lean4Games/
