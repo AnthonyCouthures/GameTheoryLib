@@ -66,7 +66,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            graphviz libgraphviz-dev pkg-config python3-venv \
+            graphviz libgraphviz-dev pkg-config python3-venv lmodern \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-fonts-recommended texlive-bibtex-extra latexmk
           python3 -m venv /tmp/bp-venv
