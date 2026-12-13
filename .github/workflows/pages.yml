@@ -73,8 +73,9 @@ jobs:
           /tmp/bp-venv/bin/pip install --upgrade pip leanblueprint
       - name: Build blueprint.pdf and web blueprint
         run: |
+          export PATH="/tmp/bp-venv/bin:$PATH"
           node blueprint/build.mjs
-          /tmp/bp-venv/bin/leanblueprint web
+          leanblueprint web
           test -f blueprint/blueprint.pdf
           test -f blueprint/web/index.html
       - name: Upload blueprint output
