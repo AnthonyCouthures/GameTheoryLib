@@ -90,109 +90,104 @@ tracks the individual results.
 In 1A, [`Lean4Games.ZeroSum.SaddlePoint`](Lean4Games/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
 linearly ordered costs, the [two security values coincide exactly when a pure
-saddle exists](Lean4Games/ZeroSum/SaddlePoint.lean#L116). In
+saddle exists](Lean4Games/ZeroSum/SaddlePoint.lean). In
 [`Lean4Games.Examples.MatchingPennies`](Lean4Games/Examples/MatchingPennies.lean),
 the lower value is 0 and the upper value is 1, so no pure saddle exists.
 
-In 1B, [`G.mixedExtension`](Lean4Games/ZeroSum/MixedStrategy.lean#L35-L40)
-uses the expected cost of independent draws. For [both players](Lean4Games/ZeroSum/MixedStrategy.lean#L77-L97),
+In 1B, [`MixedStrategy`](Lean4Games/Core/MixedStrategy.lean) models finitely
+supported probability distributions and [`G.mixedExtension`](Lean4Games/ZeroSum/MixedStrategy.lean)
+uses the expected cost of independent draws. For [both players](Lean4Games/ZeroSum/MixedStrategy.lean),
 a mixture is a best response exactly when all actions in its support are
-best responses. In [mixed matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L30-L49),
+best responses. In [mixed matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean),
 either uniform strategy forces cost $1/2$, so the uniform pair is a saddle.
 
-In 1C, [Sion's theorem gives a saddle](Lean4Games/ZeroSum/Minimax.lean#L36)
+In 1C, [Sion's theorem gives a saddle](Lean4Games/ZeroSum/Minimax.lean)
 for separately continuous convex–concave costs on nonempty compact convex
 action sets. For finite nonempty games with real costs, [von Neumann's
-theorem gives a mixed saddle](Lean4Games/ZeroSum/Minimax.lean#L107) and
-[equal security values](Lean4Games/ZeroSum/Minimax.lean#L136).
-[Matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean#L52-L57)
-has mixed value $1/2$. In the [quadratic game](Lean4Games/Examples/QuadraticMinimax.lean#L36-L78)
+theorem gives a mixed saddle](Lean4Games/ZeroSum/Minimax.lean) and
+equal security values.
+[Matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean)
+has mixed value $1/2$. In the [quadratic game](Lean4Games/Examples/QuadraticMinimax.lean)
 on $[-1,1]^2$ with $\gamma\ge0$, a saddle exists exactly when $\gamma\ge1$,
 including the boundary where the maximizing player's cost is affine in $w$.
 
-In 2A, [every maximal strict improvement path](Lean4Games/Dynamics/Potential.lean#L89)
+In 2A, [every maximal strict improvement path](Lean4Games/Dynamics/Potential.lean)
 in a finite potential game with linearly ordered payoffs reaches a pure Nash
 equilibrium in fewer moves than there are profiles. The proof only needs
-[strict increase along improvement edges](Lean4Games/Dynamics/Defs.lean#L50).
-[Rosenthal's exact potential](Lean4Games/Dynamics/Congestion.lean#L85) gives
-[pure equilibrium existence](Lean4Games/Dynamics/Congestion.lean#L98) for
-unweighted congestion games with finite nonempty profile spaces. On
-[two parallel roads](Lean4Games/Examples/TwoRoute.lean#L50) the equilibria
-split the drivers. In [matching pennies with an exit](Lean4Games/Examples/MatchingPenniesExit.lean#L105-L133),
+[strict increase along improvement edges](Lean4Games/Dynamics/Defs.lean).
+[Rosenthal's exact potential](Lean4Games/Dynamics/Congestion.lean) gives
+pure equilibrium existence for unweighted congestion games with finite nonempty
+profile spaces (without requiring a finite resource type). On
+[two parallel roads](Lean4Games/Examples/TwoRoute.lean) the equilibria
+split the drivers. In [matching pennies with an exit](Lean4Games/Examples/MatchingPenniesExit.lean),
 a unique equilibrium coexists with a cycle that rules out every such potential.
 
 In 2B, [pure Stackelberg equilibria exist](Lean4Games/Core/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
-[optimistic and pessimistic tie-breaking](Lean4Games/Core/Stackelberg.lean).
-The [leader earns at least the pure Nash payoff](Lean4Games/Core/Stackelberg.lean#L145)
+optimistic and pessimistic tie-breaking.
+The leader earns at least the pure Nash payoff
 when the follower's best reply to the Nash row is unique. In a zero-sum
-game the [minimizing leader pays the upper security value](Lean4Games/ZeroSum/Stackelberg.lean#L39-L63).
-The investment games show a [strict gain from commitment](Lean4Games/Examples/Stackelberg.lean#L53)
-and [distinct values under the two tie rules](Lean4Games/Examples/Stackelberg.lean#L92-L102).
+game the [minimizing leader pays the upper security value](Lean4Games/ZeroSum/Stackelberg.lean).
+The [investment games](Lean4Games/Examples/Stackelberg.lean) show a strict gain
+from commitment and distinct values under the two tie rules.
 
-In 2C, finitely many players choose actions from convex sets. Each payoff
+In 2C, finitely many players choose actions from convex sets in a
+[constrained game](Lean4Games/Core/ConstrainedGame.lean). Each payoff
 is differentiable and concave in the player's own action. For any positive
-weights on the [negative payoff gradients](Lean4Games/Core/VariationalInequality.lean#L72),
-[Nash equilibrium is equivalent to a variational inequality](Lean4Games/Core/VariationalInequality.lean#L84).
-[Strict monotonicity gives at most one equilibrium](Lean4Games/Core/VariationalInequality.lean#L110).
-On nonempty closed action sets, strong monotonicity and a Lipschitz bound
-give [existence and uniqueness](Lean4Games/Core/VariationalInequality.lean#L124)
-via a [contracting projected step](Lean4Games/MathlibExtras/VariationalInequality.lean#L105).
-The [projection characterization and nonexpansiveness](Lean4Games/MathlibExtras/MetricProjection.lean#L36-L75)
+weights on the [negative payoff gradients](Lean4Games/Core/VariationalInequality.lean),
+Nash equilibrium is equivalent to a variational inequality.
+Strict monotonicity gives at most one equilibrium.
+On nonempty closed action sets, strong monotonicity ($m>0$) and a Lipschitz bound
+give existence and uniqueness
+via a [contracting projected step](Lean4Games/MathlibExtras/VariationalInequality.lean).
+The [projection characterization and nonexpansiveness](Lean4Games/MathlibExtras/MetricProjection.lean)
 work on nonempty complete convex sets in real inner product spaces and are available
 for [5B](PHASES.md#5b-approachability). In the
-[coupled quadratic game](Lean4Games/Examples/CoupledQuadratic.lean#L30),
-the first player reaches the upper endpoint at the
-[unique equilibrium $(1,1/2)$](Lean4Games/Examples/CoupledQuadratic.lean#L113).
+[coupled quadratic game](Lean4Games/Examples/CoupledQuadratic.lean),
+the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 
-In 3A, a [finite-horizon game](Lean4Games/Dynamic/Defs.lean#L29)
+In 3A, a [finite-horizon game](Lean4Games/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
-coarser one, [composing the policy with the decoder](Lean4Games/Information/Observation.lean#L68)
-preserves [every trajectory](Lean4Games/Dynamic/Guarantees.lean#L55) and
-[every worst-case cost bound](Lean4Games/Dynamic/Guarantees.lean#L84).
-For finite nonempty policy spaces, the [upper value cannot increase](Lean4Games/Dynamic/Guarantees.lean#L116).
-In [sign cancellation](Lean4Games/Examples/SignCancellation.lean#L28)
-it drops from [1 for open-loop plans](Lean4Games/Examples/SignCancellation.lean#L64)
-to [0 for state feedback](Lean4Games/Examples/SignCancellation.lean#L83).
-The [adversary observation](Lean4Games/Dynamic/Guarantees.lean#L23-L33)
+coarser one, [composing the policy with the decoder](Lean4Games/Information/Observation.lean)
+preserves [every trajectory and every worst-case cost bound](Lean4Games/Dynamic/Guarantees.lean).
+For finite nonempty policy spaces, the upper value cannot increase.
+In [sign cancellation](Lean4Games/Examples/SignCancellation.lean)
+it drops from 1 for open-loop plans to 0 for state feedback.
+The [adversary observation](Lean4Games/Dynamic/Guarantees.lean)
 distinguishes simultaneous moves from controller-first play.
 
-In 3B, the [minimax recursion](Lean4Games/Dynamic/Minimax.lean#L138-L154)
+In 3B, the [minimax recursion](Lean4Games/Dynamic/Minimax.lean)
 uses 1A's upper value at each state. For finite nonempty actions, linearly
-ordered costs and monotone addition, [one state policy](Lean4Games/Dynamic/Minimax.lean#L191)
-secures the value after every history. A [disturbance observing the control](Lean4Games/Dynamic/Minimax.lean#L206)
-forces the matching lower bound. This [characterizes achievable bounds](Lean4Games/Dynamic/Minimax.lean#L228)
-even for infinitely many states. With simultaneous moves, [stage saddles
-give a feedback saddle](Lean4Games/Dynamic/Minimax.lean#L109) on arbitrary
-action spaces. In [one-stage matching pennies](Lean4Games/Examples/Minimax.lean#L33-L58),
+ordered costs and monotone addition, one state policy
+secures the value after every history, and a disturbance observing the control
+forces the matching lower bound, characterizing achievable bounds
+even for infinitely many states. With simultaneous moves, stage saddles
+give a feedback saddle (`IsFeedbackSaddle`) against history-dependent deviations
+from every history on arbitrary action spaces. In [one-stage matching pennies](Lean4Games/Examples/Minimax.lean),
 the value is 1 when the controller moves first and 0 when it moves second.
 
-In 3C, the [cost to go from any history](Lean4Games/Dynamic/Defs.lean#L122-L142)
+In 3C, the [cost to go from any history](Lean4Games/Dynamic/Defs.lean)
 records each player's remaining cost. Players move simultaneously. If a
-state-feedback profile is Nash in each [stage game](Lean4Games/Dynamic/FeedbackNash.lean#L64)
+state-feedback profile is Nash in each [stage game](Lean4Games/Dynamic/FeedbackNash.lean)
 and realizes the proposed costs with the correct terminal condition, it
-is [Nash after every history](Lean4Games/Dynamic/FeedbackNash.lean#L112).
-The [deviation bound](Lean4Games/Dynamic/FeedbackNash.lean#L92) allows a
-player to use the entire past. It applies to unbounded action spaces,
-including those in [4C](PHASES.md#4c-non-zero-sum-lq-games).
-In [backup power](Lean4Games/Examples/BackupPower.lean#L29), the
-[initial open-loop equilibrium](Lean4Games/Examples/BackupPower.lean#L47)
-[fails after an outage](Lean4Games/Examples/BackupPower.lean#L70).
-The [feedback equilibrium](Lean4Games/Examples/BackupPower.lean#L103)
-prescribes the same maintenance and adds a repair if both users skip it.
+is Nash after every history (`IsFeedbackNash`).
+The deviation bound allows a player to use the entire past and applies to
+unbounded action spaces, including those in [4C](PHASES.md#4c-non-zero-sum-lq-games).
+In [backup power](Lean4Games/Examples/BackupPower.lean), the
+initial open-loop equilibrium fails after an outage, while the feedback
+equilibrium prescribes the same maintenance and adds a repair if both users skip it.
 
 In 3D, the controller sees the state before choosing an action. The
 disturbance sees that action and the full history. With nonempty action
-types, the [controlled predecessor](Lean4Games/Dynamic/Defs.lean#L182)
-determines which starts allow [safety through the deadline](Lean4Games/Dynamic/Reachability.lean#L208)
-or [safe arrival at a target by then](Lean4Games/Dynamic/Reachability.lean#L195).
-For finite $S$, [at most $|S|$ rounds](Lean4Games/Dynamic/Reachability.lean#L78)
-give its [greatest controlled invariant subset](Lean4Games/Dynamic/Reachability.lean#L97).
+types, the [controlled predecessor](Lean4Games/Dynamic/Defs.lean)
+determines which starts allow [safety through the deadline (`CanStaySafe`)
+or safe arrival at a target by then (`CanReachSafely`)](Lean4Games/Dynamic/Reachability.lean).
+For finite $S$, at most $|S|$ rounds give its greatest controlled invariant subset.
 A memoryless encoder with $k\ge1$ messages suffices exactly when
-[the safe regions of $k$ actions cover $S$](Lean4Games/Information/InvariantCover.lean#L46).
-In the [integer sign example](Lean4Games/Examples/SignInvariance.lean#L23-L30),
-[one message fails](Lean4Games/Examples/SignInvariance.lean#L47) and
-[two suffice](Lean4Games/Examples/SignInvariance.lean#L74).
+[the safe regions of $k$ actions cover $S$](Lean4Games/Information/InvariantCover.lean),
+and reusing the code [keeps every trajectory in $S$](Lean4Games/Dynamic/Reachability.lean).
+In the [integer sign example](Lean4Games/Examples/SignInvariance.lean),
+one message fails and two suffice.
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and

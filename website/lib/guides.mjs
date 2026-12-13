@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs'
 import { codebox, count, esc, head, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
 
 export function examples(data) {
-  const title = 'Matching pennies with an exit'
-  const intro = 'One profile survives elimination, yet players can keep making profitable moves forever. Compare the two processes on the same board.'
+  const title = 'Worked examples'
+  const intro = 'Concrete games, control benchmarks, and counterexamples paired with the library theorems — illustrating value gaps, commitment, binding constraints, information value, feedback subgame perfection, and invariance.'
+  const exampleMods = data.chapters.filter(m => m.pillar === 'Examples')
   const ex = data.files.find(f => f.name === 'Lean4Games.Examples.MatchingPenniesExit')
   const rows = ['Top', 'Bottom', 'Exit']
   const result = name => data.byId.get('Lean4Games.Examples.MatchingPenniesExit.' + name)
@@ -21,8 +22,25 @@ export function examples(data) {
       ['Row returns to Top', 'Row goes from zero to one. The profile is (Top, Left) again. The same four moves can repeat indefinitely. Neither row move was a best reply.'],
     ],
   ]
+  const modCards = exampleMods.map(m => {
+    const thms = m.items.filter(d => d.kind === 'Theorem').length
+    const defs = m.items.filter(d => d.kind === 'Definition').length
+    const counts = [thms ? count(thms, 'theorem') : '', defs ? count(defs, 'definition') : ''].filter(Boolean)
+    return `<a class="module-card" href="${modulePage(m)}">
+      <div><code>${esc(m.label)}</code>${icon('north', 18)}</div>
+      <h3>${esc(m.title ?? m.label)}</h3>
+      <p>${esc(m.summary ?? m.name)}</p>
+      <small>${counts.join(' <span>·</span> ') || count(m.items.length, 'declaration')}</small>
+    </a>`
+  }).join('')
   return layout(data, 'examples', title, intro, `<div class="wrap page">
     ${head(title, intro)}
+    <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#pillar-Examples', 'Examples graph', 'graph')}</div>
+    <div class="examples-grid">${modCards}</div>
+    <section class="walkthrough" id="walkthrough">
+    <span class="eyebrow">Interactive walkthrough</span>
+    <h2>Matching pennies with an exit</h2>
+    <p class="walk-intro">One profile survives elimination, yet players can keep making profitable moves forever. Compare the two processes on the same board.</p>
     <div class="switch" id="modes"><button aria-pressed="true">Elimination</button><button aria-pressed="false">Improvement cycle</button></div>
     <div class="demo">
       <div class="board"><table aria-label="Payoffs by action pair">
@@ -44,6 +62,7 @@ export function examples(data) {
       <p>The four moves disprove the claim that every sequence of strict improvements must terminate in a dominance-solvable game. They leave open what happens if players always choose a best reply.</p>
       ${link(modulePage(ex), 'Explore the MatchingPenniesExit module')}</article>
     <aside><h3>Related proofs</h3>${refs(['exit_left_nash', 'solvable', 'unique_nash', 'improvement_cycle', 'no_exit_left_improvement'].map(result))}</aside></div>
+    </section>
     </div>`, ['example'])
 }
 

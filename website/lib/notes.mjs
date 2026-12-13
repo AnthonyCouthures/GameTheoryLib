@@ -1,28 +1,77 @@
-// Optional editorial overrides. By default, titles, summaries, and explanations
+// Optional editorial metadata. By default, titles, summaries, and explanations
 // are extracted automatically from Lean module and declaration docstrings.
+export const pillarMeta = {
+  Core: {
+    title: 'Core game models',
+    summary: 'Strategic, two-player, zero-sum, mixed, constrained, and Stackelberg formulations.',
+  },
+  ZeroSum: {
+    title: 'Zero-sum & minimax',
+    summary: 'Pure saddle points, security values, mixed best responses, and Sion / von Neumann minimax.',
+  },
+  Dynamics: {
+    title: 'Equilibrium dynamics',
+    summary: 'Strict dominance elimination, unilateral improvement paths, potential games, and congestion.',
+  },
+  Information: {
+    title: 'Information structures',
+    summary: 'Causal observations, policy refinement decoders, and noiseless invariance covers.',
+  },
+  Dynamic: {
+    title: 'Dynamic games',
+    summary: 'Finite-horizon trajectories, worst-case guarantees, minimax DP, feedback Nash, and reachability.',
+  },
+  MathlibExtras: {
+    title: 'Mathlib extras',
+    summary: 'Reusable convex analysis, Hilbert projection, variational inequality, and simplex lemmas.',
+  },
+  Examples: {
+    title: 'Worked examples',
+    summary: 'Canonical games, control benchmarks, and counterexamples paired with library theorems.',
+  },
+}
+
 export const modules = {
   'Lean4Games.Core.StrategicGame': {
-    order: 0,
+    order: 101,
     title: 'Strategic games',
     summary: 'Players, actions, unilateral deviations, best responses, and pure Nash equilibria.',
   },
   'Lean4Games.Core.TwoPlayer': {
-    order: 1,
+    order: 102,
     title: 'Two-player & zero-sum',
     summary: 'Two-player payoff games and cost-form zero-sum games with saddle-point bridges.',
   },
+  'Lean4Games.Core.MixedStrategy': { order: 103 },
+  'Lean4Games.Core.ConstrainedGame': { order: 104 },
+  'Lean4Games.Core.Stackelberg': { order: 105 },
+  'Lean4Games.Core.VariationalInequality': { order: 106 },
+  'Lean4Games.ZeroSum.SaddlePoint': { order: 201 },
+  'Lean4Games.ZeroSum.MixedStrategy': { order: 202 },
+  'Lean4Games.ZeroSum.Minimax': { order: 203 },
+  'Lean4Games.ZeroSum.Stackelberg': { order: 204 },
+  'Lean4Games.Dynamics.Defs': { order: 301 },
   'Lean4Games.Dynamics.Dominance': {
-    order: 2,
+    order: 302,
     title: 'Dominance',
     summary: 'Strict dominance, iterated elimination, and uniqueness of pure Nash equilibrium.',
   },
   'Lean4Games.Dynamics.Improvement': {
-    order: 3,
+    order: 303,
     title: 'Improvement',
     summary: 'Profitable unilateral moves and their characterization of Nash equilibria.',
   },
+  'Lean4Games.Dynamics.Potential': { order: 304 },
+  'Lean4Games.Dynamics.Congestion': { order: 305 },
+  'Lean4Games.Information.Observation': { order: 401 },
+  'Lean4Games.Information.InvariantCover': { order: 402 },
+  'Lean4Games.Dynamic.Defs': { order: 501 },
+  'Lean4Games.Dynamic.Guarantees': { order: 502 },
+  'Lean4Games.Dynamic.Minimax': { order: 503 },
+  'Lean4Games.Dynamic.FeedbackNash': { order: 504 },
+  'Lean4Games.Dynamic.Reachability': { order: 505 },
   'Lean4Games.Examples.MatchingPenniesExit': {
-    order: 4,
+    order: 701,
     title: 'Matching pennies + exit',
     summary: 'A six-outcome dominance-solvable game with a strictly profitable improvement cycle.',
   },

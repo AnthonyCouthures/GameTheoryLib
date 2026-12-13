@@ -62,7 +62,7 @@ function details(d) {
 export function dependencies(data) {
   const title = 'Dependency graph'
   const intro = 'Follow arrows from prerequisites to results. Filter by library pillar or select any node to trace its proof.'
-  const proofs = data.items.filter(d => d.kind === 'Theorem' || d.id === 'Lean4Games.StrategicGame.Improves')
+  const proofs = data.items.filter(d => d.kind === 'Theorem')
   const proofSet = new Set(proofs.map(d => d.id))
   const pillarViews = data.pillars.map(pillar => {
     const owned = proofs.filter(d => d.file.pillar === pillar)

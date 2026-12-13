@@ -57,7 +57,7 @@ export function moduleInfo(data, m) {
   const intro = m.intro ?? (m.name === 'Lean4Games' ? 'The main import collects the reusable theory modules. Worked examples have a separate import.' : m.name)
   return layout(data, 'library', title, intro, `<div class="wrap page">
     ${head(title, intro, crumb(libraryCrumb, 'Module'))}
-    ${m.name === 'Lean4Games.Examples.MatchingPenniesExit' ? `<p class="walk-link">${link('examples.html', 'Walk through the game')}</p>` : ''}
+    ${m.name === 'Lean4Games.Examples.MatchingPenniesExit' ? `<p class="walk-link">${link('examples.html#walkthrough', 'Walk through the game')}</p>` : ''}
     <div class="columns"><div>
     ${codebox(m.path, 'import ' + m.name, source(m))}
     ${m.items.length ? listing(m.items) : `<h2>Modules</h2><ul class="refs">${importList(data, m)}</ul>`}
@@ -75,6 +75,12 @@ function external(d) {
   return rows.length ? `<h3>Mathlib references</h3><ul class="refs">${rows.join('')}</ul>` : ''
 }
 
+function formatInline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+}
+
 export function declaration(data, d) {
   const isThm = d.kind === 'Theorem'
   const snippet = d.file.source.split('\n').slice(d.line - 1, d.end).join('\n')
@@ -83,7 +89,8 @@ export function declaration(data, d) {
     ${head(d.title, d.summary, crumb(libraryCrumb, `<a href="${modulePage(d.file)}">${esc(d.file.label)}</a>`, d.kind))}
     <div class="columns"><article>
     <div class="identifier"><code>${esc(d.id)}</code><button class="copy" aria-label="Copy Lean name">${icon('copy', 15)}<span>Copy</span></button></div>
-    ${d.explanation ? `<h2>${isThm ? 'Proof idea' : 'Interpretation'}</h2><p>${esc(d.explanation)}</p>` : ''}
+    ${d.explanation ? `<h2>${isThm ? 'Proof idea' : 'Interpretation'}</h2><p>${formatInline(d.explanation)}</p>` : ''}
+    ${d.reference ? `<h2>Reference</h2><p class="reference">${formatInline(d.reference)}</p>` : ''}
     <h2>${isThm ? 'Formal statement' : 'Lean type'}</h2>
     ${codebox('With parameters', d.type)}
     <h2>Lean source</h2>
@@ -91,7 +98,7 @@ export function declaration(data, d) {
     ${link(source(d.file, d.line), 'Read in context', 'code')}
     </article>
     <aside>${link(graph(d), 'Dependency graph', 'graph')}
-      ${d.file.name === 'Lean4Games.Examples.MatchingPenniesExit' ? link('examples.html', 'Interactive example') : ''}
+      ${d.file.name === 'Lean4Games.Examples.MatchingPenniesExit' ? link('examples.html#walkthrough', 'Interactive example') : ''}
       ${relation('Depends on', d.dependencies)}${relation('Used by', d.usedBy)}
       ${external(d)}
       <h3>Axioms</h3><p class="${d.unexpected.length ? 'warning' : ''}">${esc(d.axioms.join(', ') || 'None')}</p>

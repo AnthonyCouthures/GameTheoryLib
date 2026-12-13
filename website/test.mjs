@@ -46,6 +46,16 @@ test('all local declarations have exact excerpts, doc-backed summaries and sourc
     assert.ok(excerpt.includes(d.type), d.id)
     assert.ok(html.includes(source(d.file, d.line)), d.id)
     assert.ok(d.summary.length > 0, d.id)
+    assert.ok(!html.includes('<h2>Proof idea</h2><p>Reference:'), d.id)
+    assert.ok(!html.includes('<h2>Interpretation</h2><p>Reference:'), d.id)
+    if (d.doc.includes('Reference:')) {
+      assert.ok(d.reference, 'Expected parsed reference: ' + d.id)
+      assert.ok(html.includes('<h2>Reference</h2>'), 'Missing Reference heading: ' + d.id)
+    }
+  }
+  const examplesHtml = read('examples.html')
+  for (const m of data.chapters.filter(c => c.pillar === 'Examples')) {
+    assert.ok(examplesHtml.includes(`module-${m.name}.html`), 'Missing example link on examples.html: ' + m.name)
   }
 })
 

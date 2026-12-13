@@ -48,9 +48,16 @@ function parseDeclDoc(raw) {
   const text = (raw ?? '').trim()
   if (!text) return {}
   const paragraphs = text.split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const refs = []
+  const body = []
+  for (const p of paragraphs) {
+    if (/^Reference:\s*/.test(p)) refs.push(p.replace(/^Reference:\s*/, ''))
+    else body.push(p)
+  }
   return {
-    summary: paragraphs[0],
-    explanation: paragraphs.length > 1 ? paragraphs.slice(1).join(' ') : undefined,
+    summary: body[0],
+    explanation: body.length > 1 ? body.slice(1).join(' ') : undefined,
+    reference: refs.length ? refs.join(' ') : undefined,
   }
 }
 
@@ -73,6 +80,7 @@ function parseInspectOutput(output, digest) {
   const files = lines.filter(s => s.startsWith('MODULE ')).map(s => JSON.parse(s.slice(7)))
   const payoffs = JSON.parse(lines.find(s => s.startsWith('PAYOFFS ')).slice(8))
   const ids = new Set(files.flatMap(m => m.items.map(d => d.id)))
+  const allExternals = new Map()
   for (const m of files) {
     m.imports = [...new Set(m.imports.filter(name => name !== 'Init'))]
     m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
@@ -81,15 +89,25 @@ function parseInspectOutput(output, digest) {
       d.uses = [...new Set(d.uses.filter(id => id !== d.id && ids.has(id)))].sort()
       const extMap = new Map()
       for (const [id, mod] of d.external ?? []) {
-        if (!mod.startsWith('Mathlib.Tactic.') && !extMap.has(id)) extMap.set(id, mod)
+        if (!mod.startsWith('Mathlib.Tactic.') && !extMap.has(id)) {
+          extMap.set(id, mod)
+          if (!allExternals.has(id)) allExternals.set(id, mod)
+        }
       }
-      d.external = [...extMap.entries()].sort((a, b) => a[0].localeCompare(b[0], 'en'))
+      d.external = [...extMap.keys()].sort((a, b) => a.localeCompare(b, 'en'))
       d.axioms = [...new Set(d.axioms)].sort()
+    }
+  }
+  const externals = [...allExternals.entries()].sort((a, b) => a[0].localeCompare(b[0], 'en'))
+  const extIndex = new Map(externals.map(([id], i) => [id, i]))
+  for (const m of files) {
+    for (const d of m.items) {
+      d.external = d.external.map(id => extIndex.get(id))
     }
   }
   files.sort((a, b) => a.name.localeCompare(b.name, 'en'))
   if (digest !== fingerprint()) throw new Error('Sources changed during inspection. Retry the refresh.')
-  return { digest, files, payoffs }
+  return { digest, externals, files, payoffs }
 }
 
 function inspect(digest, leanEnv) {
@@ -108,7 +126,47 @@ async function inspectAsync(digest, leanEnv) {
   return parseInspectOutput(stdout, digest)
 }
 
-const serialize = data => JSON.stringify(data, null, 2) + '\n'
+/** Keep catalog.json diff-friendly while compacting leaf arrays onto single lines. */
+function serialize(data) {
+  const j = JSON.stringify
+  const lines = ['{', `  "digest": ${j(data.digest)},`]
+  lines.push('  "externals": [')
+  data.externals.forEach((entry, i) => {
+    lines.push(`    ${j(entry)}${i + 1 < data.externals.length ? ',' : ''}`)
+  })
+  lines.push('  ],')
+  lines.push('  "files": [')
+  data.files.forEach((m, mi) => {
+    lines.push('    {')
+    lines.push(`      "name": ${j(m.name)},`)
+    lines.push(`      "doc": ${j(m.doc)},`)
+    lines.push(`      "imports": ${j(m.imports)},`)
+    if (!m.items.length) {
+      lines.push('      "items": []')
+    } else {
+      lines.push('      "items": [')
+      m.items.forEach((d, di) => {
+        lines.push('        {')
+        lines.push(`          "id": ${j(d.id)},`)
+        lines.push(`          "kind": ${j(d.kind)},`)
+        lines.push(`          "line": ${d.line},`)
+        lines.push(`          "end": ${d.end},`)
+        lines.push(`          "type": ${j(d.type)},`)
+        lines.push(`          "doc": ${j(d.doc)},`)
+        lines.push(`          "uses": ${j(d.uses)},`)
+        lines.push(`          "external": ${j(d.external)},`)
+        lines.push(`          "axioms": ${j(d.axioms)}`)
+        lines.push(`        }${di + 1 < m.items.length ? ',' : ''}`)
+      })
+      lines.push('      ]')
+    }
+    lines.push(`    }${mi + 1 < data.files.length ? ',' : ''}`)
+  })
+  lines.push('  ],')
+  lines.push(`  "payoffs": ${j(data.payoffs)}`)
+  lines.push('}')
+  return lines.join('\n') + '\n'
+}
 
 // After lake build, verify the entire snapshot without overwriting a contributor's edits.
 export function checkCatalog(leanEnv) {
@@ -125,11 +183,23 @@ export async function checkCatalogAsync(leanEnv) {
   }
 }
 
+const pillarOrder = {
+  Core: 100,
+  ZeroSum: 200,
+  Dynamics: 300,
+  Information: 400,
+  Dynamic: 500,
+  MathlibExtras: 600,
+  Examples: 700,
+  Root: 800,
+}
+
 export function catalog(rebuild = false) {
   const digest = fingerprint()
   if (rebuild) execFileSync('lake', ['build'], { cwd: root, stdio: 'inherit' })
   const data = rebuild ? inspect(digest) : JSON.parse(read(snapshot))
   if (data.digest !== digest) throw new Error('Lean inputs changed. Run node website/build.mjs --refresh')
+  const extTable = data.externals ?? []
   const files = data.files.map(m => {
     const path = m.name.replaceAll('.', '/') + '.lean'
     const label = m.name === 'Lean4Games' ? 'Lean4Games' : m.name.replace(/^Lean4Games\./, '')
@@ -145,7 +215,7 @@ export function catalog(rebuild = false) {
       title: override.title ?? fromDoc.title ?? label,
       summary: override.summary ?? fromDoc.summary ?? m.name,
       intro: override.intro ?? fromDoc.intro ?? fromDoc.summary ?? m.name,
-      order: override.order ?? 100,
+      order: override.order ?? ((pillarOrder[pillar] ?? 900) + 50),
     }
   })
   for (const path of sources('Lean4Games')) {
@@ -155,11 +225,14 @@ export function catalog(rebuild = false) {
     const d = { ...raw, file, name: raw.id.split('.').at(-1) }
     const fromDoc = parseDeclDoc(raw.doc)
     const [title, summary, explanation] = descriptions[d.id] ?? []
+    const external = (raw.external ?? []).map(entry => typeof entry === 'number' ? extTable[entry] : entry).filter(Boolean)
     return {
       ...d,
+      external,
       title: title ?? d.name,
       summary: summary ?? fromDoc.summary ?? d.type,
       explanation: explanation ?? fromDoc.explanation,
+      reference: fromDoc.reference,
     }
   }))
   const byId = new Map(items.map(d => [d.id, d]))

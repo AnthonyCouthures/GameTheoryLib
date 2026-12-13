@@ -20,11 +20,12 @@ node check.mjs --cache   # first run: fetches only the Mathlib modules we import
 node check.mjs           # subsequent runs
 ```
 
-No `npm install` is needed. `node check.mjs` builds the library and examples
-with `-EhasSorry`, runs the whole-package axiom sweep in [Audit.lean](Audit.lean),
-compiles the public-import [consumer test](tests/Consumer.lean), verifies
-[website/catalog.json](website/catalog.json) against Lean, and runs the website
-test suite.
+No `npm install` is needed. `node check.mjs` checks module/style conventions,
+builds the library and examples with `--wfail` and `-EhasSorry`, runs the
+whole-package axiom sweep in [Audit.lean](Audit.lean), compiles the public-import
+quickstart [tests/Consumer.lean](tests/Consumer.lean) and pillar suites under
+`tests/`, verifies [website/catalog.json](website/catalog.json) against Lean,
+and runs the website test suite (use `--jobs N` to cap parallel Lean checks).
 
 The [toolchain](lean-toolchain) pins Lean `v4.36.0` and
 [Mathlib `v4.36.0`](https://github.com/leanprover-community/mathlib4/tree/v4.36.0)
@@ -46,26 +47,58 @@ import Lean4Games
 open Lean4Games
 ```
 
-`import Lean4Games` brings in all reusable theory modules. Worked games and
-counterexamples live separately behind `import Lean4Games.Examples`.
+`import Lean4Games` brings in all reusable theory modules (Phases 0–3 complete).
+Worked games and counterexamples live separately behind `import Lean4Games.Examples`.
 
-- [Core/StrategicGame.lean](Lean4Games/Core/StrategicGame.lean):
-  general `StrategicGame N U` (supporting both finite and continuous action
-  spaces), `Profile`, `deviate`, `IsBestResponse`, `IsNashEquilibrium`, and
-  `IsStrictNashEquilibrium`.
-- [Core/TwoPlayer.lean](Lean4Games/Core/TwoPlayer.lean):
-  `TwoPlayerGame A B U` and cost-form `ZeroSumGame U W C` (controller vs.
-  disturbance) with saddle points and equivalence to two-player Nash equilibrium.
-- [Dynamics/Dominance.lean](Lean4Games/Dynamics/Dominance.lean):
-  strict dominance, simultaneous iterated elimination (`Survives`), and
-  existence/uniqueness of pure Nash equilibrium for dominance-solvable games
-  (allowing infinitely many players).
-- [Dynamics/Improvement.lean](Lean4Games/Dynamics/Improvement.lean):
-  strict unilateral improvement edges (`Improves`) and equivalence between pure
-  Nash equilibria and sink profiles for linearly ordered payoffs.
-- [Examples/MatchingPenniesExit.lean](Lean4Games/Examples/MatchingPenniesExit.lean):
-  a six-outcome dominance-solvable game showing that a unique pure Nash
-  equilibrium can coexist with a strictly profitable improvement cycle.
+- **Core** ([StrategicGame](Lean4Games/Core/StrategicGame.lean),
+  [TwoPlayer](Lean4Games/Core/TwoPlayer.lean),
+  [MixedStrategy](Lean4Games/Core/MixedStrategy.lean),
+  [ConstrainedGame](Lean4Games/Core/ConstrainedGame.lean),
+  [Stackelberg](Lean4Games/Core/Stackelberg.lean),
+  [VariationalInequality](Lean4Games/Core/VariationalInequality.lean)):
+  general strategic, two-player, cost-form zero-sum, mixed, constrained, and
+  Stackelberg games; Nash equilibria, commitment bounds, and variational-inequality
+  existence/uniqueness on Hilbert spaces.
+- **ZeroSum** ([SaddlePoint](Lean4Games/ZeroSum/SaddlePoint.lean),
+  [MixedStrategy](Lean4Games/ZeroSum/MixedStrategy.lean),
+  [Minimax](Lean4Games/ZeroSum/Minimax.lean),
+  [Stackelberg](Lean4Games/ZeroSum/Stackelberg.lean)):
+  saddle-point interchangeability, finite security values, mixed best-response
+  support criteria, continuous Sion minimax, von Neumann's finite minimax
+  theorem, and zero-sum Stackelberg values.
+- **Dynamics** ([Defs](Lean4Games/Dynamics/Defs.lean),
+  [Dominance](Lean4Games/Dynamics/Dominance.lean),
+  [Improvement](Lean4Games/Dynamics/Improvement.lean),
+  [Potential](Lean4Games/Dynamics/Potential.lean),
+  [Congestion](Lean4Games/Dynamics/Congestion.lean)):
+  iterated strict dominance elimination, unilateral improvement graphs, exact /
+  ordinal / generalized ordinal potential convergence, and Rosenthal's potential
+  for unweighted congestion games.
+- **Information** ([Observation](Lean4Games/Information/Observation.lean),
+  [InvariantCover](Lean4Games/Information/InvariantCover.lean)):
+  causal observations, policy-lifting refinement decoders, and noiseless
+  memoryless invariance covers.
+- **Dynamic** ([Defs](Lean4Games/Dynamic/Defs.lean),
+  [Guarantees](Lean4Games/Dynamic/Guarantees.lean),
+  [Minimax](Lean4Games/Dynamic/Minimax.lean),
+  [FeedbackNash](Lean4Games/Dynamic/FeedbackNash.lean),
+  [Reachability](Lean4Games/Dynamic/Reachability.lean)):
+  finite-horizon trajectories and costs to go, monotonicity of worst-case
+  guarantees under finer observations, minimax dynamic programming and feedback
+  saddles, feedback Nash verification, and controlled safety/reachability.
+- **MathlibExtras** ([StdSimplex](Lean4Games/MathlibExtras/StdSimplex.lean),
+  [FirstOrder](Lean4Games/MathlibExtras/FirstOrder.lean),
+  [MetricProjection](Lean4Games/MathlibExtras/MetricProjection.lean),
+  [PiL2](Lean4Games/MathlibExtras/PiL2.lean),
+  [VariationalInequality](Lean4Games/MathlibExtras/VariationalInequality.lean)):
+  reusable convex-simplex, concave first-order optimality, Hilbert metric
+  projection, and contracting projected-step lemmas.
+- **Examples** ([Lean4Games.Examples](Lean4Games/Examples.lean)):
+  11 worked games and counterexamples covering pure/mixed matching pennies,
+  quadratic minimax thresholds, two-route congestion, Stackelberg commitment
+  and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
+  backup-power feedback Nash, controlled invariance covers, and
+  [MatchingPenniesExit](Lean4Games/Examples/MatchingPenniesExit.lean).
 
 ### Worked example: matching pennies with an exit
 

@@ -69,8 +69,8 @@ export const crumb = (...pieces) => `<div class="crumb">${pieces.join('<span>/</
 export const head = (title, text, before = '') => `<div class="intro">${before}<h1>${esc(title)}</h1><p>${esc(text)}</p></div>`
 
 export function highlight(code) {
-  return code.split(/(\/-[\s\S]*?-\/|--[^\n]*|\b(?:module|public|private|import|open|structure|abbrev|theorem|lemma|instance|inductive|deriving|def|by|where|fun|variable|namespace|section|end|example|match|with|if|then|else|have|let|obtain|intro|exact|apply|refine|cases|using|simpa|only|simp|dsimp|rw|rfl|decide|constructor|trivial|change|subst|exfalso|all_goals)\b|∀|∃!?|→|↔|¬|∧|:=)/g)
-    .map((token, i) => i % 2 ? `<span class="${token.includes('-') ? 'comment' : 'keyword'}">${esc(token)}</span>` : esc(token)).join('')
+  return code.split(/(\/-[\s\S]*?-\/|--[^\n]*|\b(?:module|public|private|protected|noncomputable|import|open|scoped|attribute|local|structure|class|extends|abbrev|theorem|lemma|instance|inductive|deriving|def|by|where|fun|variable|include|namespace|section|end|example|match|with|if|then|else|have|let|set|show|from|at|do|return|for|in|unless|obtain|intro|rintro|exact|apply|refine|cases|rcases|induction|fin_cases|using|simpa|simp_rw|only|simp|dsimp|rw|rwa|rfl|decide|constructor|trivial|change|subst|exfalso|all_goals|unfold|funext|classical|suffices|by_contra|choose|congr|split|contradiction|symm|trans|calc|linarith|nlinarith|ring|norm_num|omega|fun_prop)\b|∀|∃!?|→|↔|¬|∧|∨|:=)/g)
+    .map((token, i) => i % 2 ? `<span class="${token.startsWith('--') || token.startsWith('/-') ? 'comment' : 'keyword'}">${esc(token)}</span>` : esc(token)).join('')
 }
 
 export function codebox(label, code, href = '') {

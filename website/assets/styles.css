@@ -92,6 +92,25 @@ footer { border-top: 1px solid var(--line); color: var(--text) }
 .modules { padding-block: 49px 68px }
 .section-top { justify-content: space-between; gap: 1rem; margin-bottom: 25px; flex-wrap: wrap }
 .cards, .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px }
+.pillar-grid, .examples-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px }
+.pillar-card { display: flex; flex-direction: column; padding: 24px 26px 22px; border: 1px solid var(--line); border-radius: 13px;
+  box-shadow: 0 3px 8px #13225004; background: linear-gradient(140deg, #f8faff 0%, white 70%) }
+.pillar-head { display: flex; align-items: flex-start; justify-content: space-between; color: var(--blue) }
+.pillar-graph { display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 550; color: var(--muted); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); background: white }
+.pillar-graph:hover { color: var(--blue); border-color: #a4b4f7 }
+.pillar-card h3 { font-family: var(--serif); font-weight: 400; line-height: 1.15; letter-spacing: -.03em; font-size: 1.65rem; margin: 16px 0 8px }
+.pillar-card p { font-size: .96rem; margin-bottom: 16px }
+.pillar-mods { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px }
+.pillar-mods a { font: .8rem/1.3 var(--mono); color: var(--blue); background: var(--wash); padding: 4px 9px; border-radius: 6px }
+.pillar-mods a:hover { background: #dfe7ff; text-decoration: none }
+.pillar-card small { margin-top: auto; color: var(--muted); font-size: .84rem; font-weight: 500 }
+.pillar-card small span { padding: 0 4px }
+.examples-grid { margin-bottom: 64px }
+.examples-grid .module-card code { color: var(--blue); font-size: .8rem }
+.walkthrough { border-top: 1px solid var(--line); padding-top: 48px }
+.walkthrough > h2 { margin: 10px 0 12px }
+.walk-intro { max-width: 68ch; font-size: 1.06rem; margin-bottom: 24px }
+.reference { border-left: 3px solid var(--blue); padding: 8px 16px; background: var(--paper); border-radius: 0 8px 8px 0 }
 .module-card { display: flex; flex-direction: column; padding: 26px 28px 24px; border: 1px solid var(--line); border-radius: 13px;
   box-shadow: 0 3px 8px #13225004; background: linear-gradient(140deg, #f8faff 0%, white 70%) }
 .module-card:hover { border-color: #a4b4f7; box-shadow: 0 5px 20px #334db611 }
@@ -274,7 +293,7 @@ output { display: block; margin-top: 12px; text-align: center; color: var(--blue
 .audit code { white-space: normal; overflow-wrap: normal }
 
 @media (max-width: 1150px) {
-  .cards { grid-template-columns: repeat(2, 1fr) }
+  .cards, .pillar-grid, .examples-grid { grid-template-columns: repeat(2, 1fr) }
   .wrap { width: 91% }
   .lead h1 { font-size: 7vw }
   .lead .button { padding: .77rem .96rem }
@@ -321,7 +340,7 @@ output { display: block; margin-top: 12px; text-align: center; color: var(--blue
   .lead .actions { justify-content: center }
   .figure { width: min(100%, 490px); left: 0; margin-inline: auto }
   .hero::before { mask-image: linear-gradient(transparent 25%, #000a 76%) }
-  .cards, .feature, .demo { grid-template-columns: 1fr }
+  .cards, .pillar-grid, .examples-grid, .feature, .demo { grid-template-columns: 1fr }
   .module-card { padding: 23px; display: grid; grid-template-columns: 65px auto; gap: 6px 19px }
   .module-card > div { grid-row: 1 / 4 }
   .module-card > div svg:last-child { display: none }
