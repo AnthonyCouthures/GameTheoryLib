@@ -4,6 +4,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.Fin
 
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Finite.Prod
 
 /-!
@@ -12,6 +13,8 @@ import Mathlib.Basic.Finite.Prod
 A decision at time `t` can use the current state and the preceding `t`
 state and joint-action pairs. The trajectory records one such history at
 each time, including the terminal time when no further action is taken.
+The cost to go starts at any such history and charges only the remaining moves
+and the terminal cost.
 -/
 
 namespace Lean4Games
@@ -52,13 +55,15 @@ abbrev JointRule (T : ℕ) (X A : Type*) := (t : Fin T) → History X A t → A
 variable {T : ℕ} {X A C : Type*} (G : DynamicGame T X A C) (x₀ : X)
   (play : JointRule T X A)
 
+/-- Append one move to a history and advance the state. -/
+def nextHistory (t : Fin T) (h : History X A t) (a : A) : History X A t.succ :=
+  ⟨Fin.snoc h.past (h.state, a), G.transition t h.state a⟩
+
 /-- Starting from `x₀`, record the state and action before each transition.
 The history at time `t` contains exactly the first `t` moves. -/
 def trajectory (t : Fin (T + 1)) : History X A t :=
   Fin.induction (motive := fun i => History X A i) ⟨Fin.elim0, x₀⟩
-    (fun i h =>
-      let a := play i h
-      ⟨Fin.snoc h.past (h.state, a), G.transition i h.state a⟩) t
+    (fun i h => G.nextHistory i h (play i h)) t
 
 @[simp]
 theorem trajectory_zero : G.trajectory x₀ play 0 = ⟨Fin.elim0, x₀⟩ := rfl
@@ -111,6 +116,46 @@ theorem totalCost_zero [AddCommMonoid C] (G : DynamicGame 0 X A C) (play : Joint
     G.totalCost x₀ play = G.terminalCost x₀ := by
   change 0 + G.terminalCost x₀ = _
   exact zero_add _
+
+/-- Remaining cost from a given history, including histories that would
+never arise under the specified joint rule. -/
+def costToGo [Add C] (s : Fin (T + 1)) : History X A s → C :=
+  Fin.reverseInduction (motive := fun i => History X A i → C)
+    (fun h => G.terminalCost h.state)
+    (fun t rest h =>
+      let a := play t h
+      G.stageCost t h.state a + rest (G.nextHistory t h a)) s
+
+@[simp]
+theorem costToGo_last [Add C] (h : History X A T) :
+    G.costToGo play (Fin.last T) h = G.terminalCost h.state := by
+  rw [costToGo, Fin.reverseInduction_last]
+
+/-- Split off the current stage and continue from the extended history. -/
+theorem costToGo_castSucc [Add C] (t : Fin T) (h : History X A t) :
+    G.costToGo play t.castSucc h =
+      G.stageCost t h.state (play t h) + G.costToGo play t.succ (G.nextHistory t h (play t h)) := by
+  rw [costToGo, Fin.reverseInduction_castSucc]
+  rfl
+
+/-- Starting with the empty history recovers the sum over the forward trajectory. -/
+theorem costToGo_zero [AddCommMonoid C] :
+    G.costToGo play 0 ⟨Fin.elim0, x₀⟩ = G.totalCost x₀ play := by
+  let cost (i : Fin T) :=
+    let h := G.trajectory x₀ play i.castSucc
+    G.stageCost i h.state (play i h)
+  have split (s : Fin (T + 1)) :
+      G.costToGo play 0 ⟨Fin.elim0, x₀⟩ =
+        (∑ i : Fin s.val, cost (i.castLE (Nat.le_of_lt_succ s.isLt))) +
+          G.costToGo play s (G.trajectory x₀ play s) := by
+    induction s using Fin.induction with
+    | zero => exact (zero_add _).symm
+    | succ t ih =>
+      change _ = (∑ i : Fin (t.val + 1), cost (i.castLE t.isLt)) + _
+      rw [Fin.sum_univ_castSucc, add_assoc, ih, costToGo_castSucc]
+      rfl
+  rw [totalCost_eq_sum, split (Fin.last T), costToGo_last]
+  rfl
 
 end DynamicGame
 

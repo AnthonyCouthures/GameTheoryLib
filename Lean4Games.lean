@@ -7,6 +7,7 @@ public import Lean4Games.Core.TwoPlayer
 public import Lean4Games.Core.VariationalInequality
 public import Lean4Games.Dynamic.Defs
 public import Lean4Games.Dynamic.Guarantees
+public import Lean4Games.Dynamic.Minimax
 public import Lean4Games.Dynamics.Congestion
 public import Lean4Games.Dynamics.Defs
 public import Lean4Games.Dynamics.Dominance

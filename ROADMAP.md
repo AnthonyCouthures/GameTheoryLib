@@ -18,8 +18,9 @@ through [mixed strategies](PHASES.md#1b-mixed-strategies) and
 Phase 2 is also complete, covering [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
 [Stackelberg games](PHASES.md#2b-stackelberg-games) and
 [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities).
-[3A (dynamics and information structures)](PHASES.md#3a-dynamics-and-information-structures)
-is complete. Next is [3B (minimax dynamic programming)](PHASES.md#3b-minimax-dynamic-programming).
+In Phase 3, [3A (dynamics and information structures)](PHASES.md#3a-dynamics-and-information-structures)
+and [3B (minimax dynamic programming)](PHASES.md#3b-minimax-dynamic-programming)
+are complete. Next is [3C (feedback Nash equilibria)](PHASES.md#3c-feedback-nash-equilibria).
 
 ## Design Principles
 
@@ -80,7 +81,7 @@ tracks the individual results.
 |---|---|---|
 | [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Proved** · 2A, 2B, 2C |
-| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A · **Next** · 3B |
+| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A, 3B · **Next** · 3C |
 | [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | Planned |
 | [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
 
@@ -142,7 +143,7 @@ for [5B](PHASES.md#5b-approachability). In the
 the first player reaches the upper endpoint at the
 [unique equilibrium $(1,1/2)$](Lean4Games/Examples/CoupledQuadratic.lean#L113).
 
-In 3A, a [finite-horizon game](Lean4Games/Dynamic/Defs.lean#L26)
+In 3A, a [finite-horizon game](Lean4Games/Dynamic/Defs.lean#L29)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](Lean4Games/Information/Observation.lean#L68)
 preserves [every trajectory](Lean4Games/Dynamic/Guarantees.lean#L55) and
@@ -152,7 +153,19 @@ In [sign cancellation](Lean4Games/Examples/SignCancellation.lean#L28)
 it drops from [1 for open-loop plans](Lean4Games/Examples/SignCancellation.lean#L64)
 to [0 for state feedback](Lean4Games/Examples/SignCancellation.lean#L83).
 The [adversary observation](Lean4Games/Dynamic/Guarantees.lean#L23-L33)
-distinguishes simultaneous moves from the controller-first timing needed in 3B.
+distinguishes simultaneous moves from controller-first play.
+
+In 3B, the [minimax recursion](Lean4Games/Dynamic/Minimax.lean#L138-L154)
+uses 1A's upper value at each state. For finite nonempty actions, linearly
+ordered costs and monotone addition, [one state policy](Lean4Games/Dynamic/Minimax.lean#L191)
+secures the value after every history. A [disturbance observing the control](Lean4Games/Dynamic/Minimax.lean#L206)
+forces the matching lower bound. This [characterizes achievable bounds](Lean4Games/Dynamic/Minimax.lean#L228)
+even for infinitely many states. With simultaneous moves, [stage saddles
+give a feedback saddle](Lean4Games/Dynamic/Minimax.lean#L109) on arbitrary
+action spaces. In [one-stage matching pennies](Lean4Games/Examples/Minimax.lean#L33-L58),
+the value is 1 when the controller moves first and 0 when it moves second.
+The [cost to go from any history](Lean4Games/Dynamic/Defs.lean#L122-L142)
+is available for 3C.
 
 The control results in Phase 4 build on the verification theorems in
 [3B](PHASES.md#3b-minimax-dynamic-programming) and

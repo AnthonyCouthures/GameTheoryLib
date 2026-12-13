@@ -77,6 +77,16 @@ run_cmd do
 #print axioms Lean4Games.DynamicGame.Refinement.canGuarantee
 #print axioms Lean4Games.DynamicGame.Refinement.upperValue_le
 
+-- Minimax dynamic programming
+#print axioms Lean4Games.DynamicGame.costToGo_zero
+#print axioms Lean4Games.DynamicGame.costToGo_le_of_control
+#print axioms Lean4Games.DynamicGame.le_costToGo_of_response
+#print axioms Lean4Games.DynamicGame.costToGo_bounds_of_stageSaddle
+#print axioms Lean4Games.DynamicGame.isSaddlePoint_of_stageSaddle
+#print axioms Lean4Games.DynamicGame.costToGo_minimaxControl_le
+#print axioms Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse
+#print axioms Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le
+
 -- Dynamics
 #print axioms Lean4Games.StrategicGame.Survives.mono
 #print axioms Lean4Games.bestReply_survives_succ
@@ -120,3 +130,7 @@ run_cmd do
 #print axioms Lean4Games.Examples.SignCancellation.openLoop_upperValue
 #print axioms Lean4Games.Examples.SignCancellation.feedback_upperValue
 #print axioms Lean4Games.Examples.SignCancellation.feedback_lt_openLoop
+#print axioms Lean4Games.Examples.Minimax.zero_stage
+#print axioms Lean4Games.Examples.Minimax.controllerLeads_value
+#print axioms Lean4Games.Examples.Minimax.disturbanceLeads_value
+#print axioms Lean4Games.Examples.Minimax.move_order_gap

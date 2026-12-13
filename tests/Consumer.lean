@@ -420,6 +420,17 @@ example (t : Fin T) :
       play t (G.trajectory x₀ play t.castSucc) :=
   congrArg Prod.snd (G.trajectory_past x₀ play (Fin.last T) t)
 
+-- Backward evaluation takes the very same step as the forward trajectory.
+example [Add C] (t : Fin T) :
+    let h := G.trajectory x₀ play t.castSucc
+    G.costToGo play t.castSucc h =
+      G.stageCost t h.state (play t h) + G.costToGo play t.succ (G.trajectory x₀ play t.succ) :=
+  G.costToGo_castSucc play t (G.trajectory x₀ play t.castSucc)
+
+example [Add C] (G : DynamicGame 0 X A C) (play : JointRule 0 X A) :
+    G.costToGo play 0 ⟨Fin.elim0, x₀⟩ = G.terminalCost x₀ :=
+  G.costToGo_last play ⟨Fin.elim0, x₀⟩
+
 variable [AddCommMonoid C]
 
 example (G : DynamicGame 0 X A C) (play : JointRule 0 X A) :
@@ -499,3 +510,79 @@ example [Lattice C] :
   (historyRefines stateFeedback).upperValue_le G x₀ (simultaneous stateFeedback)
 
 end PolicyValues
+
+section FeedbackVerification
+
+open DynamicGame
+
+variable {T : ℕ} {X U W : Type u} {C : Type*}
+  (G : DynamicGame T X (U × W) C) (V : Fin (T + 1) → X → C)
+  (p : Fin T → X → U)
+
+-- For controller-first play the disturbance may use the observed row.
+example [Add C] [Preorder C] [AddLeftMono C] (q : Fin T → X × U → W)
+    (hT : V (Fin.last T) = G.terminalCost)
+    (hp : ∀ t x w, (G.continuationGame t x (V t.succ)).cost (p t x) w ≤ V t.castSucc x)
+    (hq : ∀ (t : Fin T) x u,
+      V t.castSucc x ≤ (G.continuationGame t x (V t.succ)).cost u (q t (x, u)))
+    (s : Fin (T + 1)) (h : History X (U × W) s)
+    (p' : (t : Fin T) → History X (U × W) t → U)
+    (q' : (t : Fin T) → History X (U × W) t × U → W) :
+    G.costToGo (jointAction stateFeedback (controllerFirst fullHistory) p q') s h ≤
+      G.costToGo (jointAction fullHistory (controllerFirst stateFeedback) p' q) s h :=
+  (G.costToGo_le_of_control p (V := V) (fun x => (congrFun hT x).ge) hp
+    (controllerFirst fullHistory) q' s h).trans
+      (G.le_costToGo_of_response q (V := V) (fun x => (congrFun hT x).le) hq fullHistory p' s h)
+
+-- Simultaneous saddles need no finite action spaces or bounds on costs.
+example {X : Type} (G : DynamicGame T X (ℝ × ℝ) ℝ) (V : Fin (T + 1) → X → ℝ)
+    (p q : Fin T → X → ℝ) (hT : V (Fin.last T) = G.terminalCost)
+    (hs : ∀ t x, (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x))
+    (hv : ∀ t x, (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x)
+    (x₀ : X) :
+    let H := G.policyGame x₀ stateFeedback (simultaneous stateFeedback)
+    H.IsSaddlePoint p q ∧ H.cost p q = V 0 x₀ := by
+  refine ⟨G.isSaddlePoint_of_stageSaddle hT hs hv x₀, ?_⟩
+  have bounds := G.costToGo_bounds_of_stageSaddle hT hs hv
+    (fun t h => p t h.state) (fun t h => q t h.state) 0 ⟨Fin.elim0, x₀⟩
+  rw [costToGo_zero, costToGo_zero] at bounds
+  exact le_antisymm bounds.1 bounds.2
+
+end FeedbackVerification
+
+section MinimaxFeedback
+
+open DynamicGame
+
+variable {T : ℕ} {X U W : Type u} {C : Type*} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
+  (G : DynamicGame T X (U × W) C) (x₀ : X)
+
+example [Add C] [Lattice C] (G : DynamicGame 1 X (U × W) C) :
+    G.minimaxValue 0 x₀ = (G.continuationGame 0 x₀ (G.minimaxValue (Fin.last 1))).upperValue := by
+  rw [minimaxValue_last, minimaxValue_one]
+
+-- At every step the proposed value lies below any bound on a fixed row.
+example [Add C] [LinearOrder C] (t : Fin T) (u : U) {c : C}
+    (h : ∀ w, G.stageCost t x₀ (u, w) + G.minimaxValue t.succ (G.transition t x₀ (u, w)) ≤ c) :
+    G.minimaxValue t.castSucc x₀ ≤ c := by
+  rw [minimaxValue_castSucc, ZeroSumGame.upperValue_le_iff]
+  exact ⟨u, h⟩
+
+-- The two constructed policies attain the value from every history.
+example [Add C] [LinearOrder C] [AddLeftMono C] (s : Fin (T + 1)) (h : History X (U × W) s) :
+    G.costToGo (jointAction stateFeedback (controllerFirst stateFeedback)
+      G.minimaxControl G.worstResponse) s h = G.minimaxValue s h.state :=
+  le_antisymm (G.costToGo_minimaxControl_le (controllerFirst stateFeedback) G.worstResponse s h)
+    (G.minimaxValue_le_costToGo_worstResponse stateFeedback G.minimaxControl s h)
+
+-- Finite states let us compare with the normal form from 3A.
+example [Finite X] [AddCommMonoid C] [LinearOrder C] [AddLeftMono C] :
+    (G.policyGame x₀ stateFeedback (controllerFirst stateFeedback)).upperValue =
+      G.minimaxValue 0 x₀ := by
+  have bounds (c : C) :
+      (G.policyGame x₀ stateFeedback (controllerFirst stateFeedback)).upperValue ≤ c ↔
+        G.minimaxValue 0 x₀ ≤ c :=
+    (G.upperValue_le_iff_canGuarantee x₀ _ _).trans (G.canGuarantee_iff_minimaxValue_le x₀)
+  exact le_antisymm ((bounds _).mpr le_rfl) ((bounds _).mp le_rfl)
+
+end MinimaxFeedback

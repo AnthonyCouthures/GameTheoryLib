@@ -115,12 +115,16 @@ test('dependency graph preserves proof paths and provides pillar and module view
   // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
     'module-Lean4Games.Examples.CoupledQuadratic',
-    'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.MixedMatchingPennies',
+    'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.Minimax',
+    'module-Lean4Games.Examples.MixedMatchingPennies',
     'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.SignCancellation',
     'module-Lean4Games.Examples.Stackelberg', 'module-Lean4Games.Examples.TwoRoute',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.CoupledQuadratic'), [
     'module-Lean4Games.Core.VariationalInequality',
+  ])
+  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.Minimax'), [
+    'module-Lean4Games.Dynamic.Minimax', 'module-Lean4Games.Examples.MatchingPennies',
   ])
   assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
     'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
@@ -187,6 +191,15 @@ test('dependency graph preserves proof paths and provides pillar and module view
   const signs = trace('Lean4Games.Examples.SignCancellation.feedback_lt_openLoop', id => edges.get(id))
   assert.ok(signs.has('Lean4Games.Examples.SignCancellation.openLoop_forced'))
   assert.ok(signs.has('Lean4Games.Examples.SignCancellation.cancel_cost'))
+  const minimax = trace('Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le', id => edges.get(id))
+  assert.ok(minimax.has('Lean4Games.DynamicGame.costToGo_zero'))
+  assert.ok(minimax.has('Lean4Games.DynamicGame.minimaxValue_castSucc'))
+  assert.ok(minimax.has('Lean4Games.DynamicGame.costToGo_le_of_control'))
+  assert.ok(minimax.has('Lean4Games.DynamicGame.le_costToGo_of_response'))
+  const timing = trace('Lean4Games.Examples.Minimax.move_order_gap', id => edges.get(id))
+  assert.ok(timing.has('Lean4Games.DynamicGame.minimaxValue_one'))
+  assert.ok(timing.has('Lean4Games.Examples.MatchingPennies.upperValue_eq_one'))
+  assert.ok(timing.has('Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero'))
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {

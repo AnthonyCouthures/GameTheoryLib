@@ -4,9 +4,10 @@ The library starts with strategic games and moves toward dynamic games and
 control. In each model, specify who moves first, what each player observes
 and whether the players share an objective.
 
-**[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games)
-and [3A](#3a-dynamics-and-information-structures) are complete.**
-Next up is [3B, minimax dynamic programming](#3b-minimax-dynamic-programming).
+**[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games),
+[3A](#3a-dynamics-and-information-structures) and
+[3B](#3b-minimax-dynamic-programming) are complete.**
+Next up is [3C, feedback Nash equilibria](#3c-feedback-nash-equilibria).
 The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
 The suggested order reflects mathematical dependencies where they exist.
 
@@ -265,12 +266,12 @@ then use stronger hypotheses when constructing optimal policies.
   when it can recover the old signal from the new one. The adversary keeps
   the same information and [move order](Lean4Games/Dynamic/Guarantees.lean#L23-L33).
 
-At time $t$ the [history](Lean4Games/Dynamic/Defs.lean#L37) contains the
+At time $t$ the [history](Lean4Games/Dynamic/Defs.lean#L40) contains the
 current state and the preceding $t$ state and joint-action pairs. The
-[trajectory](Lean4Games/Dynamic/Defs.lean#L57-L71) follows
-$x_{t+1}=f_t(x_t,a_t)$. Its [total cost](Lean4Games/Dynamic/Defs.lean#L100)
+[trajectory](Lean4Games/Dynamic/Defs.lean#L64-L76) follows
+$x_{t+1}=f_t(x_t,a_t)$. Its [total cost](Lean4Games/Dynamic/Defs.lean#L99)
 is $\sum_{t<T}\ell_t(x_t,a_t)+g(x_T)$, which reduces to $g(x_0)$
-[when $T=0$](Lean4Games/Dynamic/Defs.lean#L110).
+[when $T=0$](Lean4Games/Dynamic/Defs.lean#L115).
 
 For fixed $x_0$, an [open-loop plan](Lean4Games/Information/Observation.lean#L33)
 uses time alone. [Output feedback](Lean4Games/Information/Observation.lean#L41)
@@ -299,25 +300,50 @@ and Bertsekas & Rhodes, [*Sufficiently Informative Functions and the Minimax Fee
 
 ### 3B Minimax dynamic programming
 
-- [ ] **Verify and construct optimal state feedback.** With full state
-  observation, the controller moves first and the disturbance sees its action.
-  Write the upper-value recursion with $V_T=g$ and
+- [x] **Verify and construct optimal state feedback.** Both players observe
+  the state. The controller moves first and the disturbance sees the control.
+  For finite nonempty action types and linearly ordered costs, the
+  [backward recursion](Lean4Games/Dynamic/Minimax.lean#L138-L154) takes
+  the upper value of each [continuation game](Lean4Games/Dynamic/Minimax.lean#L29).
+  It starts at $V_T=g$ and satisfies
 
 $$
 V_t(x)=\min_u\max_w\{\ell_t(x,u,w)+V_{t+1}(f_t(x,u,w))\}.
 $$
 
-Show that one minimizing policy guarantees at most $V_t(x)$, and against each
-policy some disturbance forces at least that much. Construct the choices for
-finite nonempty action sets. For simultaneous play, prove that attained
-stagewise saddles for the continuation costs give a feedback saddle. Keep
-this last implication available for the unbounded action spaces of 4B.
+The [cost to go](Lean4Games/Dynamic/Defs.lean#L122) starts at any history.
+If costs form an additive commutative monoid, the cost to go at time zero
+[equals the trajectory sum with terminal cost](Lean4Games/Dynamic/Defs.lean#L142).
+For preordered costs, assume adding a fixed stage cost preserves inequalities.
+Backward induction then verifies [an upper bound for a proposed control](Lean4Games/Dynamic/Minimax.lean#L53)
+and [a lower bound for a proposed response](Lean4Games/Dynamic/Minimax.lean#L67).
+Both proofs allow arbitrary action spaces.
 
-**Example.** Recover 1A's upper value at horizon one and show why reversing
-the order can change it. Include the zero-stage terminal cost.
+For finite nonempty action types and linearly ordered costs, classical choice
+selects [a securing row and a maximizing reply to each row](Lean4Games/Dynamic/Minimax.lean#L174-L182).
+After every history
+ending at $(t,x)$, [one controller keeps the cost at most $V_t(x)$](Lean4Games/Dynamic/Minimax.lean#L191)
+and [one response forces at least $V_t(x)$](Lean4Games/Dynamic/Minimax.lean#L206)
+against every controller. Thus a bound $c$ is [achievable exactly when
+$V_0(x_0)\le c$](Lean4Games/Dynamic/Minimax.lean#L228), even for infinite state spaces.
+
+With simultaneous moves, suppose the two feedback actions form a saddle
+of each continuation game with cost $V_t(x)$ and $V_T=g$. The
+[bounds hold against history-dependent deviations](Lean4Games/Dynamic/Minimax.lean#L89),
+so the policies form a [feedback saddle](Lean4Games/Dynamic/Minimax.lean#L109).
+This applies to the unbounded action spaces of [4B](#4b-zero-sum-lq-games-and-disturbance-attenuation).
+
+**Example.** With [zero stages](Lean4Games/Examples/Minimax.lean#L28)
+the initial state determines the terminal cost. With [one stage](Lean4Games/Dynamic/Minimax.lean#L158)
+of matching pennies, a disturbance that sees the control matches it,
+giving [1A's upper value of 1](Lean4Games/Examples/Minimax.lean#L33).
+Reversing the moves lets the controller choose the opposite sign, giving
+[the lower value of 0](Lean4Games/Examples/Minimax.lean#L48) and a
+[strict gap](Lean4Games/Examples/Minimax.lean#L55).
 
 **Read.** Bertsekas, [*Dynamic Programming and Optimal Control*, vol. I, 4th ed., §1.6](https://web.mit.edu/dimitrib/www/DP1_Short_View.pdf#page=69)
 and [MIT 6.231, Lecture 5](https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/a78d88f2a5420cf6d41349b096952740_MIT6_231F15_Lec5.pdf#page=8).
+For simultaneous play see Başar & Olsder, [Corollary 6.2](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6).
 
 ### 3C Feedback Nash equilibria
 

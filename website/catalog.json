@@ -1,5 +1,5 @@
 {
-  "digest": "b724e6adc3ec4d1f5c3ba016e7de1c623ea267600c14b2921b77c44147c2e787",
+  "digest": "aacb6414b9ec62843e4375891b0f4dca3c70aae39e973a564e708b23259d36f7",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
@@ -11,6 +11,7 @@
         "Lean4Games.Core.VariationalInequality",
         "Lean4Games.Dynamic.Defs",
         "Lean4Games.Dynamic.Guarantees",
+        "Lean4Games.Dynamic.Minimax",
         "Lean4Games.Dynamics.Congestion",
         "Lean4Games.Dynamics.Defs",
         "Lean4Games.Dynamics.Dominance",
@@ -2090,33 +2091,34 @@
       "name": "Lean4Games.Core.VariationalInequality"
     },
     {
-      "doc": "# Finite-horizon trajectories and costs\n\nA decision at time `t` can use the current state and the preceding `t`\nstate and joint-action pairs. The trajectory records one such history at\neach time, including the terminal time when no further action is taken.",
+      "doc": "# Finite-horizon trajectories and costs\n\nA decision at time `t` can use the current state and the preceding `t`\nstate and joint-action pairs. The trajectory records one such history at\neach time, including the terminal time when no further action is taken.\nThe cost to go starts at any such history and charges only the remaining moves\nand the terminal cost.",
       "imports": [
         "Mathlib.Algebra.BigOperators.Group.Finset.Defs",
         "Mathlib.Data.Fin.Tuple.Basic",
         "Mathlib.Data.Fintype.Fin",
+        "Mathlib.Algebra.BigOperators.Fin",
         "Mathlib.Basic.Finite.Prod"
       ],
       "items": [
         {
           "axioms": [],
           "doc": "A deterministic game over `T` stages with state type `X`, joint actions\nin `A` and costs in `C`. The joint action can be a pair or a player profile.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§5.2, Definitions 5.1 and 5.3.",
-          "end": 32,
+          "end": 35,
           "external": [],
           "id": "Lean4Games.DynamicGame",
           "kind": "Type",
-          "line": 26,
+          "line": 29,
           "type": "ℕ → Type u_1 → Type u_2 → Type u_3 → Type (max (max u_1 u_2) u_3)",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "Next state given the current state and joint action.",
-          "end": 28,
+          "end": 31,
           "external": [],
           "id": "Lean4Games.DynamicGame.transition",
           "kind": "Definition",
-          "line": 28,
+          "line": 31,
           "type": "{T : ℕ} → {X : Type u_1} → {A : Type u_2} → {C : Type u_3} → Lean4Games.DynamicGame T X A C → Fin T → X → A → X",
           "uses": [
             "Lean4Games.DynamicGame"
@@ -2125,11 +2127,11 @@
         {
           "axioms": [],
           "doc": "Cost incurred at a decision time.",
-          "end": 30,
+          "end": 33,
           "external": [],
           "id": "Lean4Games.DynamicGame.stageCost",
           "kind": "Definition",
-          "line": 30,
+          "line": 33,
           "type": "{T : ℕ} → {X : Type u_1} → {A : Type u_2} → {C : Type u_3} → Lean4Games.DynamicGame T X A C → Fin T → X → A → C",
           "uses": [
             "Lean4Games.DynamicGame"
@@ -2138,11 +2140,11 @@
         {
           "axioms": [],
           "doc": "Cost incurred at the final state.",
-          "end": 32,
+          "end": 35,
           "external": [],
           "id": "Lean4Games.DynamicGame.terminalCost",
           "kind": "Definition",
-          "line": 32,
+          "line": 35,
           "type": "{T : ℕ} → {X : Type u_1} → {A : Type u_2} → {C : Type u_3} → Lean4Games.DynamicGame T X A C → X → C",
           "uses": [
             "Lean4Games.DynamicGame"
@@ -2151,22 +2153,22 @@
         {
           "axioms": [],
           "doc": "A history just before the decision at time `t`, or at termination if `t = T`.",
-          "end": 41,
+          "end": 44,
           "external": [],
           "id": "Lean4Games.DynamicGame.History",
           "kind": "Type",
-          "line": 37,
+          "line": 40,
           "type": "Type u_1 → Type u_2 → ℕ → Type (max u_1 u_2)",
           "uses": []
         },
         {
           "axioms": [],
           "doc": "Earlier states paired with the actions taken there, in chronological order.",
-          "end": 39,
+          "end": 42,
           "external": [],
           "id": "Lean4Games.DynamicGame.History.past",
           "kind": "Definition",
-          "line": 39,
+          "line": 42,
           "type": "{X : Type u_1} → {A : Type u_2} → {t : ℕ} → Lean4Games.DynamicGame.History X A t → Fin t → X × A",
           "uses": [
             "Lean4Games.DynamicGame.History"
@@ -2175,11 +2177,11 @@
         {
           "axioms": [],
           "doc": "State reached after the preceding actions.",
-          "end": 41,
+          "end": 44,
           "external": [],
           "id": "Lean4Games.DynamicGame.History.state",
           "kind": "Definition",
-          "line": 41,
+          "line": 44,
           "type": "{X : Type u_1} → {A : Type u_2} → {t : ℕ} → Lean4Games.DynamicGame.History X A t → X",
           "uses": [
             "Lean4Games.DynamicGame.History"
@@ -2192,7 +2194,7 @@
             "propext"
           ],
           "doc": "Finite states and actions give finitely many possible histories at each time.",
-          "end": 47,
+          "end": 50,
           "external": [
             [
               "Finite",
@@ -2217,7 +2219,7 @@
           ],
           "id": "Lean4Games.DynamicGame.instFiniteHistory",
           "kind": "Instance",
-          "line": 44,
+          "line": 47,
           "type": "∀ {X : Type u_1} {A : Type u_2} {t : ℕ} [Finite X] [Finite A], Finite (Lean4Games.DynamicGame.History X A t)",
           "uses": [
             "Lean4Games.DynamicGame.History",
@@ -2228,38 +2230,35 @@
         {
           "axioms": [],
           "doc": "A causal rule for choosing the joint action at each decision time.",
-          "end": 50,
+          "end": 53,
           "external": [],
           "id": "Lean4Games.DynamicGame.JointRule",
           "kind": "Definition",
-          "line": 50,
+          "line": 53,
           "type": "ℕ → Type u_1 → Type u_2 → Type (max u_2 u_1)",
           "uses": [
             "Lean4Games.DynamicGame.History"
           ]
         },
         {
-          "axioms": [
-            "propext"
-          ],
-          "doc": "Starting from `x₀`, record the state and action before each transition.\nThe history at time `t` contains exactly the first `t` moves.",
-          "end": 61,
+          "axioms": [],
+          "doc": "Append one move to a history and advance the state.",
+          "end": 60,
           "external": [
             [
               "Fin.snoc",
               "Mathlib.Data.Fin.Tuple.Basic"
             ]
           ],
-          "id": "Lean4Games.DynamicGame.trajectory",
+          "id": "Lean4Games.DynamicGame.nextHistory",
           "kind": "Definition",
-          "line": 57,
-          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {A : Type u_2} →\n      {C : Type u_3} →\n        Lean4Games.DynamicGame T X A C →\n          X → Lean4Games.DynamicGame.JointRule T X A → (t : Fin (T + 1)) → Lean4Games.DynamicGame.History X A ↑t",
+          "line": 59,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {A : Type u_2} →\n      {C : Type u_3} →\n        Lean4Games.DynamicGame T X A C →\n          (t : Fin T) → Lean4Games.DynamicGame.History X A ↑t → A → Lean4Games.DynamicGame.History X A ↑t.succ",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.History",
             "Lean4Games.DynamicGame.History.past",
             "Lean4Games.DynamicGame.History.state",
-            "Lean4Games.DynamicGame.JointRule",
             "Lean4Games.DynamicGame.transition"
           ]
         },
@@ -2267,12 +2266,30 @@
           "axioms": [
             "propext"
           ],
+          "doc": "Starting from `x₀`, record the state and action before each transition.\nThe history at time `t` contains exactly the first `t` moves.",
+          "end": 66,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.trajectory",
+          "kind": "Definition",
+          "line": 64,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {A : Type u_2} →\n      {C : Type u_3} →\n        Lean4Games.DynamicGame T X A C →\n          X → Lean4Games.DynamicGame.JointRule T X A → (t : Fin (T + 1)) → Lean4Games.DynamicGame.History X A ↑t",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.nextHistory"
+          ]
+        },
+        {
+          "axioms": [
+            "propext"
+          ],
           "doc": "",
-          "end": 64,
+          "end": 69,
           "external": [],
           "id": "Lean4Games.DynamicGame.trajectory_zero",
           "kind": "Theorem",
-          "line": 64,
+          "line": 69,
           "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C) (x₀ : X)\n  (play : Lean4Games.DynamicGame.JointRule T X A), G.trajectory x₀ play 0 = { past := Fin.elim0, state := x₀ }",
           "uses": [
             "Lean4Games.DynamicGame",
@@ -2286,7 +2303,7 @@
             "propext"
           ],
           "doc": "One move appends the current state and joint action and updates the state.",
-          "end": 71,
+          "end": 76,
           "external": [
             [
               "Fin.snoc",
@@ -2295,7 +2312,7 @@
           ],
           "id": "Lean4Games.DynamicGame.trajectory_succ",
           "kind": "Theorem",
-          "line": 67,
+          "line": 72,
           "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C) (x₀ : X)\n  (play : Lean4Games.DynamicGame.JointRule T X A) (t : Fin T),\n  G.trajectory x₀ play t.succ =\n    have h := G.trajectory x₀ play t.castSucc;\n    have a := play t h;\n    { past := Fin.snoc h.past (h.state, a), state := G.transition t h.state a }",
           "uses": [
             "Lean4Games.DynamicGame",
@@ -2313,7 +2330,7 @@
             "propext"
           ],
           "doc": "A stored pair at an earlier time is exactly the state and action\ncomputed at that time, even when the joint rule uses the full history.",
-          "end": 87,
+          "end": 92,
           "external": [
             [
               "Fin.snoc",
@@ -2330,7 +2347,7 @@
           ],
           "id": "Lean4Games.DynamicGame.trajectory_past",
           "kind": "Theorem",
-          "line": 75,
+          "line": 80,
           "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C) (x₀ : X)\n  (play : Lean4Games.DynamicGame.JointRule T X A) (s : Fin (T + 1)) (t : Fin ↑s),\n  (G.trajectory x₀ play s).past t =\n    let i := Fin.castLE ⋯ t;\n    have h := G.trajectory x₀ play i.castSucc;\n    (h.state, play i h)",
           "uses": [
             "Lean4Games.DynamicGame",
@@ -2350,7 +2367,7 @@
             "propext"
           ],
           "doc": "Sum the costs of the moves in the completed history and charge the\nterminal cost once.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§5.2, Definition 5.3.",
-          "end": 96,
+          "end": 101,
           "external": [
             [
               "AddCommMonoid",
@@ -2367,7 +2384,7 @@
           ],
           "id": "Lean4Games.DynamicGame.totalCost",
           "kind": "Definition",
-          "line": 94,
+          "line": 99,
           "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {A : Type u_2} →\n      {C : Type u_3} →\n        Lean4Games.DynamicGame T X A C → X → Lean4Games.DynamicGame.JointRule T X A → [AddCommMonoid C] → C",
           "uses": [
             "Lean4Games.DynamicGame",
@@ -2387,15 +2404,23 @@
             "propext"
           ],
           "doc": "Evaluate each stage at its own trajectory prefix and the terminal cost\nat the last state.",
-          "end": 107,
+          "end": 112,
           "external": [
             [
               "AddCommMonoid",
               "Mathlib.Algebra.Group.Monoid"
             ],
             [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
               "Finset.sum",
               "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.sum_congr",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Basic"
             ],
             [
               "Finset.univ",
@@ -2404,7 +2429,7 @@
           ],
           "id": "Lean4Games.DynamicGame.totalCost_eq_sum",
           "kind": "Theorem",
-          "line": 100,
+          "line": 105,
           "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C) (x₀ : X)\n  (play : Lean4Games.DynamicGame.JointRule T X A) [inst : AddCommMonoid C],\n  G.totalCost x₀ play =\n    (∑ t,\n        have h := G.trajectory x₀ play t.castSucc;\n        G.stageCost t h.state (play t h)) +\n      G.terminalCost (G.trajectory x₀ play (Fin.last T)).state",
           "uses": [
             "Lean4Games.DynamicGame",
@@ -2426,7 +2451,7 @@
             "propext"
           ],
           "doc": "",
-          "end": 113,
+          "end": 118,
           "external": [
             [
               "AddCommMonoid",
@@ -2439,13 +2464,136 @@
           ],
           "id": "Lean4Games.DynamicGame.totalCost_zero",
           "kind": "Theorem",
-          "line": 110,
+          "line": 115,
           "type": "∀ {X : Type u_1} {A : Type u_2} {C : Type u_3} (x₀ : X) [inst : AddCommMonoid C] (G : Lean4Games.DynamicGame 0 X A C)\n  (play : Lean4Games.DynamicGame.JointRule 0 X A), G.totalCost x₀ play = G.terminalCost x₀",
           "uses": [
             "Lean4Games.DynamicGame",
             "Lean4Games.DynamicGame.JointRule",
             "Lean4Games.DynamicGame.terminalCost",
             "Lean4Games.DynamicGame.totalCost"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Remaining cost from a given history, including histories that would\nnever arise under the specified joint rule.",
+          "end": 127,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.costToGo",
+          "kind": "Definition",
+          "line": 122,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {A : Type u_2} →\n      {C : Type u_3} →\n        Lean4Games.DynamicGame T X A C →\n          Lean4Games.DynamicGame.JointRule T X A →\n            [Add C] → (s : Fin (T + 1)) → Lean4Games.DynamicGame.History X A ↑s → C",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "",
+          "end": 132,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.costToGo_last",
+          "kind": "Theorem",
+          "line": 130,
+          "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C)\n  (play : Lean4Games.DynamicGame.JointRule T X A) [inst : Add C] (h : Lean4Games.DynamicGame.History X A T),\n  G.costToGo play (Fin.last T) h = G.terminalCost h.state",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Split off the current stage and continue from the extended history.",
+          "end": 139,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.costToGo_castSucc",
+          "kind": "Theorem",
+          "line": 135,
+          "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C)\n  (play : Lean4Games.DynamicGame.JointRule T X A) [inst : Add C] (t : Fin T)\n  (h : Lean4Games.DynamicGame.History X A ↑t),\n  G.costToGo play t.castSucc h =\n    G.stageCost t h.state (play t h) + G.costToGo play t.succ (G.nextHistory t h (play t h))",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Starting with the empty history recovers the sum over the forward trajectory.",
+          "end": 158,
+          "external": [
+            [
+              "add_assoc",
+              "Mathlib.Algebra.Group.Semigroup"
+            ],
+            [
+              "AddCommMonoid",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "Fin.sum_univ_castSucc",
+              "Mathlib.Algebra.BigOperators.Fin"
+            ],
+            [
+              "Finset.sum",
+              "Mathlib.Algebra.BigOperators.Group.Finset.Defs"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.costToGo_zero",
+          "kind": "Theorem",
+          "line": 142,
+          "type": "∀ {T : ℕ} {X : Type u_1} {A : Type u_2} {C : Type u_3} (G : Lean4Games.DynamicGame T X A C) (x₀ : X)\n  (play : Lean4Games.DynamicGame.JointRule T X A) [inst : AddCommMonoid C],\n  G.costToGo play 0 { past := Fin.elim0, state := x₀ } = G.totalCost x₀ play",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.JointRule",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_castSucc",
+            "Lean4Games.DynamicGame.costToGo_last",
+            "Lean4Games.DynamicGame.nextHistory",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.totalCost",
+            "Lean4Games.DynamicGame.totalCost_eq_sum",
+            "Lean4Games.DynamicGame.trajectory"
           ]
         }
       ],
@@ -2797,6 +2945,615 @@
         }
       ],
       "name": "Lean4Games.Dynamic.Guarantees"
+    },
+    {
+      "doc": "# Minimax dynamic programming\n\nThe controller sees the state and moves first. The disturbance observes\nboth the state and the control. One-step inequalities bound the remaining\ncost after every history. For simultaneous moves, a saddle of each\ncontinuation game supplies both inequalities without observing the other\nplayer's current action.\n\nVerification allows arbitrary action spaces. Finite nonempty actions give\na backward recursion and a choice of both policies for every state.",
+      "imports": [
+        "Lean4Games.Dynamic.Guarantees",
+        "Mathlib.Algebra.Order.Monoid.Unbundled.OrderDual"
+      ],
+      "items": [
+        {
+          "axioms": [],
+          "doc": "The one-stage game charges the current cost and the proposed value\n`v` of the next state.",
+          "end": 30,
+          "external": [],
+          "id": "Lean4Games.DynamicGame.continuationGame",
+          "kind": "Definition",
+          "line": 29,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C → [Add C] → Fin T → X → (X → C) → Lean4Games.ZeroSumGame U W C",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.ZeroSumGame"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A state policy securing the proposed bound in every continuation game\nsecures it from every history. The disturbance may even see the full\nhistory and the current control.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
+          "end": 59,
+          "external": [
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.costToGo_le_of_control",
+          "kind": "Theorem",
+          "line": 53,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Add C] [inst_1 : Preorder C] [AddLeftMono C] {V : Fin (T + 1) → X → C} (p : Fin T → X → U),\n  (∀ (x : X), G.terminalCost x ≤ V (Fin.last T) x) →\n    (∀ (t : Fin T) (x : X) (w : W), (G.continuationGame t x (V t.succ)).cost (p t x) w ≤ V t.castSucc x) →\n      ∀ (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y) (q : Lean4Games.DynamicGame.Policy Y W)\n        (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n        G.costToGo (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback J p q) s h ≤ V s h.state",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.AdversaryObservation",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "A disturbance that observes the control can respond to every row.\nOne response policy enforces the lower bound against all controllers,\nincluding those that use the full history.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
+          "end": 75,
+          "external": [
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.addLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.OrderDual"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.le_costToGo_of_response",
+          "kind": "Theorem",
+          "line": 67,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Add C] [inst_1 : Preorder C] [AddLeftMono C] {V : Fin (T + 1) → X → C} (q : Fin T → X × U → W),\n  (∀ (x : X), V (Fin.last T) x ≤ G.terminalCost x) →\n    (∀ (t : Fin T) (x : X) (u : U), V t.castSucc x ≤ (G.continuationGame t x (V t.succ)).cost u (q t (x, u))) →\n      ∀ (I : Lean4Games.DynamicGame.Observation X (U × W) Y) (p : Lean4Games.DynamicGame.Policy Y U) (s : Fin (T + 1))\n        (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n        V s h.state ≤\n          G.costToGo\n            (Lean4Games.DynamicGame.jointAction I\n              (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) p q)\n            s h",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.Observation",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.controllerFirst",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "At simultaneous stage saddles attaining the proposed values, each\nfeedback policy secures its side of the value against every unilateral\nhistory-dependent deviation, even after an off-path history.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\nCorollary 6.2.",
+          "end": 101,
+          "external": [
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Eq.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Eq.trans_le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LE.le.trans_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.costToGo_bounds_of_stageSaddle",
+          "kind": "Theorem",
+          "line": 89,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C)\n  {V : Fin (T + 1) → X → C} {p : Fin T → X → U} {q : Fin T → X → W} [inst : Add C] [inst_1 : Preorder C]\n  [AddLeftMono C],\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x)) →\n      (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) →\n        ∀ (p' : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t → U)\n          (q' : (t : Fin T) → Lean4Games.DynamicGame.History X (U × W) ↑t → W) (s : Fin (T + 1))\n          (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n          G.costToGo\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback\n                  (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.fullHistory) p q')\n                s h ≤\n              V s h.state ∧\n            V s h.state ≤\n              G.costToGo\n                (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.fullHistory\n                  (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.stateFeedback) p' q)\n                s h",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_le_of_control",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.le_costToGo_of_response",
+            "Lean4Games.DynamicGame.simultaneous",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "If the simultaneous continuation games have saddles of cost `V` at\nevery time and state, the two feedback policies form a saddle for the\nwhole horizon. The action spaces may be unbounded.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\nCorollary 6.2.",
+          "end": 121,
+          "external": [
+            [
+              "AddCommMonoid",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Preorder",
+              "Mathlib.Order.Defs.PartialOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.isSaddlePoint_of_stageSaddle",
+          "kind": "Theorem",
+          "line": 109,
+          "type": "∀ {T : ℕ} {C : Type u_2} {U W X : Type u} [inst : AddCommMonoid C] [inst_1 : Preorder C] [AddLeftMono C]\n  (G : Lean4Games.DynamicGame T X (U × W) C) {V : Fin (T + 1) → X → C} {p : Fin T → X → U} {q : Fin T → X → W},\n  V (Fin.last T) = G.terminalCost →\n    (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x)) →\n      (∀ (t : Fin T) (x : X), (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x) →\n        ∀ (x₀ : X),\n          (G.policyGame x₀ Lean4Games.DynamicGame.stateFeedback\n                (Lean4Games.DynamicGame.simultaneous Lean4Games.DynamicGame.stateFeedback)).IsSaddlePoint\n            p q",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_bounds_of_stageSaddle",
+            "Lean4Games.DynamicGame.costToGo_zero",
+            "Lean4Games.DynamicGame.fullHistory",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.policyGame",
+            "Lean4Games.DynamicGame.simultaneous",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.totalCost",
+            "Lean4Games.ZeroSumGame.IsSaddlePoint",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Work backward from the terminal cost, taking the upper security value\nof each continuation game. In a linear order this minimizes the row maximum.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6, equations (1.22)–(1.23).",
+          "end": 140,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.minimaxValue",
+          "kind": "Definition",
+          "line": 138,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C →\n          [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [Lattice C] → Fin (T + 1) → X → C",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "",
+          "end": 144,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.minimaxValue_last",
+          "kind": "Theorem",
+          "line": 143,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C],\n  G.minimaxValue (Fin.last T) = G.terminalCost",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The controller picks a row before the disturbance picks a column.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6, equation (1.23).",
+          "end": 154,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.minimaxValue_castSucc",
+          "kind": "Theorem",
+          "line": 150,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C] (t : Fin T)\n  (x : X), G.minimaxValue t.castSucc x = (G.continuationGame t x (G.minimaxValue t.succ)).upperValue",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With a single decision the static game includes the terminal cost of\nthe state reached by that decision.",
+          "end": 161,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Lattice",
+              "Mathlib.Order.Defs.Lattice"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.minimaxValue_one",
+          "kind": "Theorem",
+          "line": 158,
+          "type": "∀ {X : Type u_1} {C : Type u_2} {U W : Type u} [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W]\n  [inst_3 : Nonempty W] [inst_4 : Add C] [inst_5 : Lattice C] (G : Lean4Games.DynamicGame 1 X (U × W) C) (x : X),\n  G.minimaxValue 0 x = (G.continuationGame 0 x G.terminalCost).upperValue",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_castSucc",
+            "Lean4Games.DynamicGame.minimaxValue_last",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Choose one securing row at every time and state, independently of\nthe disturbance policy.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
+          "end": 175,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.minimaxControl",
+          "kind": "Definition",
+          "line": 174,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C →\n          [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [LinearOrder C] → Fin T → X → U",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Choose a maximizing disturbance for each observed state and control,\nincluding controls outside the proposed minimizing policy.",
+          "end": 182,
+          "external": [
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.worstResponse",
+          "kind": "Definition",
+          "line": 179,
+          "type": "{T : ℕ} →\n  {X : Type u_1} →\n    {C : Type u_2} →\n      {U W : Type u} →\n        Lean4Games.DynamicGame T X (U × W) C →\n          [Finite U] → [Nonempty U] → [Finite W] → [Nonempty W] → [Add C] → [LinearOrder C] → Fin T → X × U → W",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The same minimizing feedback secures the upper value at every time\nand state, whatever the disturbance observes.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
+          "end": 199,
+          "external": [
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Eq.ge",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.costToGo_minimaxControl_le",
+          "kind": "Theorem",
+          "line": 191,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C]\n  [inst_5 : LinearOrder C] [AddLeftMono C] (J : Lean4Games.DynamicGame.AdversaryObservation X U W Y)\n  (q : Lean4Games.DynamicGame.Policy Y W) (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n  G.costToGo (Lean4Games.DynamicGame.jointAction Lean4Games.DynamicGame.stateFeedback J G.minimaxControl q) s h ≤\n    G.minimaxValue s h.state",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.AdversaryObservation",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_le_of_control",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.minimaxControl",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_castSucc",
+            "Lean4Games.DynamicGame.minimaxValue_last",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.exists_cost_le_upperValue",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Seeing the current control lets one response force at least the\nupper value against every controller from every history.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
+          "end": 218,
+          "external": [
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Eq.le",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "Finset",
+              "Mathlib.Data.Finset.Defs"
+            ],
+            [
+              "Finset.exists_mem_eq_sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.le_sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.mem_univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.sup'",
+              "Mathlib.Data.Finset.Lattice.Fold"
+            ],
+            [
+              "Finset.univ",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Finset.univ_nonempty",
+              "Mathlib.Data.Finset.BooleanAlgebra"
+            ],
+            [
+              "Fintype",
+              "Mathlib.Data.Fintype.Defs"
+            ],
+            [
+              "Fintype.ofFinite",
+              "Mathlib.Data.Fintype.EquivFin"
+            ],
+            [
+              "LE.le.trans_eq",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse",
+          "kind": "Theorem",
+          "line": 206,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} {Y : Fin T → Type u_3} (G : Lean4Games.DynamicGame T X (U × W) C)\n  [inst : Finite U] [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : Add C]\n  [inst_5 : LinearOrder C] [AddLeftMono C] (I : Lean4Games.DynamicGame.Observation X (U × W) Y)\n  (p : Lean4Games.DynamicGame.Policy Y U) (s : Fin (T + 1)) (h : Lean4Games.DynamicGame.History X (U × W) ↑s),\n  G.minimaxValue s h.state ≤\n    G.costToGo\n      (Lean4Games.DynamicGame.jointAction I\n        (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) p G.worstResponse)\n      s h",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.History",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.Observation",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.controllerFirst",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.le_costToGo_of_response",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_castSucc",
+            "Lean4Games.DynamicGame.minimaxValue_last",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.worstResponse",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.upperValue",
+            "Lean4Games.ZeroSumGame.upperValue_le_iff"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With full state observation and the controller moving first, the\nachievable bounds are exactly those above the initial minimax value.\nNeither states nor policies need to form a finite type.\n\nReference: Bertsekas, *Dynamic Programming and Optimal Control*, vol. I\n(4th ed.), §1.6.",
+          "end": 241,
+          "external": [
+            [
+              "AddCommMonoid",
+              "Mathlib.Algebra.Group.Monoid"
+            ],
+            [
+              "AddLeftMono",
+              "Mathlib.Algebra.Order.Monoid.Unbundled.Defs"
+            ],
+            [
+              "Finite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "LE.le.trans",
+              "Mathlib.Order.Basic"
+            ],
+            [
+              "LinearOrder",
+              "Mathlib.Order.Defs.LinearOrder"
+            ]
+          ],
+          "id": "Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le",
+          "kind": "Theorem",
+          "line": 228,
+          "type": "∀ {T : ℕ} {X : Type u_1} {C : Type u_2} {U W : Type u} (G : Lean4Games.DynamicGame T X (U × W) C) [inst : Finite U]\n  [inst_1 : Nonempty U] [inst_2 : Finite W] [inst_3 : Nonempty W] [inst_4 : AddCommMonoid C] [inst_5 : LinearOrder C]\n  [AddLeftMono C] (x₀ : X) {c : C},\n  G.CanGuarantee x₀ Lean4Games.DynamicGame.stateFeedback\n      (Lean4Games.DynamicGame.controllerFirst Lean4Games.DynamicGame.stateFeedback) c ↔\n    G.minimaxValue 0 x₀ ≤ c",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.CanGuarantee",
+            "Lean4Games.DynamicGame.History.state",
+            "Lean4Games.DynamicGame.Policy",
+            "Lean4Games.DynamicGame.controllerFirst",
+            "Lean4Games.DynamicGame.costToGo",
+            "Lean4Games.DynamicGame.costToGo_minimaxControl_le",
+            "Lean4Games.DynamicGame.costToGo_zero",
+            "Lean4Games.DynamicGame.jointAction",
+            "Lean4Games.DynamicGame.minimaxControl",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse",
+            "Lean4Games.DynamicGame.stateFeedback",
+            "Lean4Games.DynamicGame.totalCost",
+            "Lean4Games.DynamicGame.worstResponse"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Dynamic.Minimax"
     },
     {
       "doc": "# Rosenthal's potential for unweighted congestion games\n\nPlayers maximize the negative of their total cost. The potential therefore\ncounts the negative cost of adding users one at a time to each resource.\nThe exact potential identity needs no order or monotonicity on costs.",
@@ -3967,6 +4724,7 @@
         "Lean4Games.Examples.CoupledQuadratic",
         "Lean4Games.Examples.MatchingPennies",
         "Lean4Games.Examples.MatchingPenniesExit",
+        "Lean4Games.Examples.Minimax",
         "Lean4Games.Examples.MixedMatchingPennies",
         "Lean4Games.Examples.QuadraticMinimax",
         "Lean4Games.Examples.SignCancellation",
@@ -5402,6 +6160,238 @@
         }
       ],
       "name": "Lean4Games.Examples.MatchingPenniesExit"
+    },
+    {
+      "doc": "# Who moves first in matching pennies?\n\nEach move writes the cost of matching pennies into the state. Only the\nfinal state is charged. With no moves the initial state is the bill. With\none move the second player can force a match or a mismatch.",
+      "imports": [
+        "Lean4Games.Dynamic.Minimax",
+        "Lean4Games.Examples.MatchingPennies",
+        "Mathlib.Algebra.Order.Group.Synonym"
+      ],
+      "items": [
+        {
+          "axioms": [
+            "propext"
+          ],
+          "doc": "The controller picks a sign and the disturbance observes it.",
+          "end": 25,
+          "external": [],
+          "id": "Lean4Games.Examples.Minimax.controllerLeads",
+          "kind": "Definition",
+          "line": 22,
+          "type": "(T : ℕ) → Lean4Games.DynamicGame T ℕ (Bool × Bool) ℕ",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.ZeroSumGame.cost"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "With no moves, every initial cost survives unchanged.",
+          "end": 29,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Minimax.zero_stage",
+          "kind": "Theorem",
+          "line": 28,
+          "type": "∀ (x : ℕ), (Lean4Games.Examples.Minimax.controllerLeads 0).minimaxValue 0 x = x",
+          "uses": [
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_last",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.Examples.Minimax.controllerLeads"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "At horizon one, the disturbance can match either control. The recursion\nrecovers the upper security value of the original matrix game.",
+          "end": 36,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Minimax.controllerLeads_value",
+          "kind": "Theorem",
+          "line": 33,
+          "type": "∀ (x : ℕ),\n  (Lean4Games.Examples.Minimax.controllerLeads 1).minimaxValue 0 x =\n    (Lean4Games.Examples.MatchingPennies.game ℕ).upperValue",
+          "uses": [
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_one",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.Examples.Minimax.controllerLeads",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Now the disturbance moves first. Swapping the actions keeps the\nphysical transition unchanged. Reversing the cost order makes the first\nplayer maximize the original cost and the second player minimize it.",
+          "end": 44,
+          "external": [
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.toDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Minimax.disturbanceLeads",
+          "kind": "Definition",
+          "line": 41,
+          "type": "Lean4Games.DynamicGame 1 ℕ (Bool × Bool) ℕᵒᵈ",
+          "uses": [
+            "Lean4Games.DynamicGame",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.Examples.Minimax.controllerLeads"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "The controller sees the disturbance and can take the opposite sign.\nIn the original cost order the result is the lower security value.",
+          "end": 52,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.ofDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.toDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "zero_add",
+              "Mathlib.Algebra.Group.Monoid"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Minimax.disturbanceLeads_value",
+          "kind": "Theorem",
+          "line": 48,
+          "type": "∀ (x : ℕ),\n  OrderDual.ofDual (Lean4Games.Examples.Minimax.disturbanceLeads.minimaxValue 0 x) =\n    (Lean4Games.Examples.MatchingPennies.game ℕ).lowerValue",
+          "uses": [
+            "Lean4Games.DynamicGame.continuationGame",
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.DynamicGame.minimaxValue_one",
+            "Lean4Games.DynamicGame.stageCost",
+            "Lean4Games.DynamicGame.terminalCost",
+            "Lean4Games.DynamicGame.transition",
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.Examples.Minimax.disturbanceLeads",
+            "Lean4Games.ZeroSumGame",
+            "Lean4Games.ZeroSumGame.cost",
+            "Lean4Games.ZeroSumGame.lowerValue",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        },
+        {
+          "axioms": [
+            "Classical.choice",
+            "Quot.sound",
+            "propext"
+          ],
+          "doc": "Moving second reduces the controller's worst-case cost from one to zero.",
+          "end": 59,
+          "external": [
+            [
+              "Bool.instFinite",
+              "Mathlib.Basic.Finite.Defs"
+            ],
+            [
+              "DFunLike.coe",
+              "Mathlib.Basic.FunLike.Basic"
+            ],
+            [
+              "Equiv",
+              "Mathlib.Logic.Equiv.Defs"
+            ],
+            [
+              "Nat.instZeroLEOneClass",
+              "Mathlib.Algebra.Order.ZeroLEOne"
+            ],
+            [
+              "OrderDual",
+              "Mathlib.Order.OrderDual"
+            ],
+            [
+              "OrderDual.ofDual",
+              "Mathlib.Order.OrderDual"
+            ]
+          ],
+          "id": "Lean4Games.Examples.Minimax.move_order_gap",
+          "kind": "Theorem",
+          "line": 55,
+          "type": "∀ (x : ℕ),\n  OrderDual.ofDual (Lean4Games.Examples.Minimax.disturbanceLeads.minimaxValue 0 x) <\n    (Lean4Games.Examples.Minimax.controllerLeads 1).minimaxValue 0 x",
+          "uses": [
+            "Lean4Games.DynamicGame.minimaxValue",
+            "Lean4Games.Examples.MatchingPennies.game",
+            "Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero",
+            "Lean4Games.Examples.MatchingPennies.upperValue_eq_one",
+            "Lean4Games.Examples.Minimax.controllerLeads",
+            "Lean4Games.Examples.Minimax.controllerLeads_value",
+            "Lean4Games.Examples.Minimax.disturbanceLeads",
+            "Lean4Games.Examples.Minimax.disturbanceLeads_value",
+            "Lean4Games.ZeroSumGame.lowerValue",
+            "Lean4Games.ZeroSumGame.upperValue"
+          ]
+        }
+      ],
+      "name": "Lean4Games.Examples.Minimax"
     },
     {
       "doc": "# Mixed matching pennies\n\nThe cost is the probability that the two signs match. If either player draws\na fair sign, this probability is one half against every opposing distribution.\nThe uniform strategy is Mathlib's `StdSimplex.barycenter` on `Bool`.",

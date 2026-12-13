@@ -127,7 +127,61 @@ example : ¬ SignCancellation.game.CanGuarantee none openLoop (simultaneous open
 example : openLoopGame.upperValue = feedbackGame.upperValue + 1 := by
   rw [openLoop_upperValue, feedback_upperValue]
 
+-- Even an observing disturbance cannot spoil cancellation. Work backward
+-- from the second move, where the controller sees the first sign.
+example : SignCancellation.game.minimaxValue 0 none = feedbackGame.upperValue := by
+  have second (b : Bool) :
+      SignCancellation.game.minimaxValue (1 : Fin 2).castSucc (some b) ≤ 0 := by
+    rw [minimaxValue_castSucc, ZeroSumGame.upperValue_le_iff]
+    refine ⟨!b, fun w => ?_⟩
+    rw [show (1 : Fin 2).succ = Fin.last 2 from rfl, minimaxValue_last]
+    cases b <;> cases w <;> decide
+  rw [feedback_upperValue]
+  apply Nat.eq_zero_of_le_zero
+  change SignCancellation.game.minimaxValue (0 : Fin 2).castSucc none ≤ 0
+  rw [minimaxValue_castSucc, ZeroSumGame.upperValue_le_iff]
+  refine ⟨false, fun w => ?_⟩
+  change 0 + SignCancellation.game.minimaxValue (1 : Fin 2).castSucc (some w) ≤ 0
+  rw [zero_add]
+  exact second w
+
 end Information
+
+section MoveOrder
+
+open DynamicGame Minimax OrderDual
+
+-- A nonzero terminal charge remains even when no stage is played.
+example : (controllerLeads 0).minimaxValue 0 7 = 7 := zero_stage 7
+
+example (x : ℕ) :
+    (controllerLeads 1).minimaxValue 0 x = 1 ∧ ofDual (disturbanceLeads.minimaxValue 0 x) = 0 :=
+  ⟨(controllerLeads_value x).trans (upperValue_eq_one ℕ),
+    (disturbanceLeads_value x).trans (lowerValue_eq_zero ℕ)⟩
+
+-- No first-moving controller can secure the value available by moving second.
+example (x : ℕ) :
+    ¬ (controllerLeads 1).CanGuarantee x stateFeedback (controllerFirst stateFeedback)
+      (ofDual (disturbanceLeads.minimaxValue 0 x)) := by
+  rw [canGuarantee_iff_minimaxValue_le]
+  exact (move_order_gap x).not_ge
+
+-- The two observing players can implement their preferred replies directly.
+example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
+    ((controllerLeads 1).policyGame x stateFeedback (controllerFirst stateFeedback)).cost
+      p (fun _ xu => xu.2) = 1 := by
+  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
+  change 0 + (MatchingPennies.game ℕ).cost (p 0 x) (p 0 x) = 1
+  simp [MatchingPennies.game]
+
+example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
+    ofDual ((disturbanceLeads.policyGame x stateFeedback (controllerFirst stateFeedback)).cost
+      p (fun _ xw => !xw.2)) = 0 := by
+  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
+  change 0 + (MatchingPennies.game ℕ).cost (!(p 0 x)) (p 0 x) = 0
+  simp [MatchingPennies.game]
+
+end MoveOrder
 
 example : TwoRoute.network.rosenthalPotential (fun i => i) -
     TwoRoute.network.rosenthalPotential (fun _ => false) = 1 := by
