@@ -1,8 +1,12 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { descriptions, modules } from './notes.mjs'
+
+const execFileAsync = promisify(execFile)
 
 export const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = file => readFileSync(root + file, 'utf8').replace(/\r\n/g, '\n')
@@ -50,9 +54,21 @@ function parseDeclDoc(raw) {
   }
 }
 
-function inspect(digest) {
-  const options = { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
-  const output = execFileSync('lake', ['env', 'lean', '-EhasSorry', 'website/Inspect.lean'], options)
+/** Resolve the Lake/Lean environment once so repeated `lean` calls skip `lake env` startup. */
+export function resolveLeanEnv() {
+  const snippet = 'process.stdout.write(JSON.stringify(process.env))'
+  const env = JSON.parse(execFileSync('lake', ['env', process.execPath, '-e', snippet], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  }))
+  const exe = process.platform === 'win32' ? 'lean.exe' : 'lean'
+  const candidate = env.LEAN || (env.LEAN_SYSROOT ? join(env.LEAN_SYSROOT, 'bin', exe) : '')
+  const bin = candidate && existsSync(candidate) ? candidate : 'lean'
+  return { bin, env }
+}
+
+function parseInspectOutput(output, digest) {
   const lines = output.split(/\r?\n/)
   const files = lines.filter(s => s.startsWith('MODULE ')).map(s => JSON.parse(s.slice(7)))
   const payoffs = JSON.parse(lines.find(s => s.startsWith('PAYOFFS ')).slice(8))
@@ -76,11 +92,34 @@ function inspect(digest) {
   return { digest, files, payoffs }
 }
 
+function inspect(digest, leanEnv) {
+  const options = { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+  const output = leanEnv
+    ? execFileSync(leanEnv.bin, ['-EhasSorry', 'website/Inspect.lean'], { ...options, env: leanEnv.env })
+    : execFileSync('lake', ['env', 'lean', '-EhasSorry', 'website/Inspect.lean'], options)
+  return parseInspectOutput(output, digest)
+}
+
+async function inspectAsync(digest, leanEnv) {
+  const options = { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+  const { stdout } = leanEnv
+    ? await execFileAsync(leanEnv.bin, ['-EhasSorry', 'website/Inspect.lean'], { ...options, env: leanEnv.env })
+    : await execFileAsync('lake', ['env', 'lean', '-EhasSorry', 'website/Inspect.lean'], options)
+  return parseInspectOutput(stdout, digest)
+}
+
 const serialize = data => JSON.stringify(data, null, 2) + '\n'
 
 // After lake build, verify the entire snapshot without overwriting a contributor's edits.
-export function checkCatalog() {
-  const actual = inspect(fingerprint())
+export function checkCatalog(leanEnv) {
+  const actual = inspect(fingerprint(), leanEnv)
+  if (serialize(actual) !== read(snapshot)) {
+    throw new Error('website/catalog.json differs from Lean. Run node website/build.mjs --refresh and review the diff.')
+  }
+}
+
+export async function checkCatalogAsync(leanEnv) {
+  const actual = await inspectAsync(fingerprint(), leanEnv)
   if (serialize(actual) !== read(snapshot)) {
     throw new Error('website/catalog.json differs from Lean. Run node website/build.mjs --refresh and review the diff.')
   }

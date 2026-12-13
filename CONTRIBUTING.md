@@ -74,8 +74,8 @@ generated HTML under `website/dist/` out of Git.
 
 Run `node check.mjs` before opening a pull request. It checks module/export and
 statement conventions, builds the library and examples with `--wfail` and
-`-EhasSorry`, runs [Audit.lean](Audit.lean), compiles
-[tests/Consumer.lean](tests/Consumer.lean), confirms `website/catalog.json`
+`-EhasSorry`, runs [Audit.lean](Audit.lean), compiles the consumer test suites under `tests/`
+(including [tests/Consumer.lean](tests/Consumer.lean)), confirms `website/catalog.json`
 matches Lean without modifying it, and runs all website tests.
 
 ```sh

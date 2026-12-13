@@ -69,8 +69,10 @@ for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor details.
 ## Editing and verification
 
 - Edit Lean files surgically; never run bulk regex or `sed` rewrites over Lean source.
-- Exercise new public theorems in [tests/Consumer.lean](tests/Consumer.lean) and list
-  headline/landmark theorems in [Audit.lean](Audit.lean) with `#print axioms`.
+- Exercise new public theorems in the matching pillar suite under `tests/`
+  (keeping [tests/Consumer.lean](tests/Consumer.lean) as a concise root-import
+  quickstart) and list headline/landmark theorems in [Audit.lean](Audit.lean)
+  with `#print axioms`.
 - Before finishing any change, run from the repository root:
 
 ```sh

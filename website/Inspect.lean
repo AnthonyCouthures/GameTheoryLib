@@ -1,4 +1,11 @@
-import Lean
+import Lean.AutoDecl
+import Lean.Data.Json
+import Lean.DeclarationRange
+import Lean.DocString
+import Lean.Elab.Command
+import Lean.Meta.Basic
+import Lean.Meta.Instances
+import Lean.Util.CollectAxioms
 import Lean4Games
 import Lean4Games.Examples
 
@@ -7,6 +14,7 @@ open Lean
 
 private def inspectPackage : MetaM Unit := do
   let env ← getEnv
+  let mut extKeepCache : Std.HashMap Name (Option String) := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
     unless (`Lean4Games).isPrefixOf mod do continue
     let mut items := #[]
@@ -27,18 +35,26 @@ private def inspectPackage : MetaM Unit := do
       for n in info.getUsedConstantsAsSet.toList do
         if (`Lean4Games).isPrefixOf n then
           localRefs := localRefs.push n.toString
-        else if let some idx := env.getModuleIdxFor? n then
-          let srcMod := env.header.moduleNames[idx]!
-          if (`Mathlib).isPrefixOf srcMod then
-            unless ← isAutoDeclOrPrivate_Internal n do
-              if let some extInfo := env.find? n then
-                let keep ← match extInfo with
-                  | .thmInfo _ => pure true
-                  | .inductInfo _ => pure true
-                  | .defnInfo _ => pure !(← Meta.isInstance n)
-                  | _ => pure false
-                if keep then
-                  externalRefs := externalRefs.push (n.toString, srcMod.toString)
+        else if let some cached := extKeepCache[n]? then
+          if let some srcMod := cached then
+            externalRefs := externalRefs.push (n.toString, srcMod)
+        else
+          let mut keepMod : Option String := none
+          if let some idx := env.getModuleIdxFor? n then
+            let srcMod := env.header.moduleNames[idx]!
+            if (`Mathlib).isPrefixOf srcMod then
+              unless ← isAutoDeclOrPrivate_Internal n do
+                if let some extInfo := env.find? n then
+                  let keep ← match extInfo with
+                    | .thmInfo _ => pure true
+                    | .inductInfo _ => pure true
+                    | .defnInfo _ => pure !(← Meta.isInstance n)
+                    | _ => pure false
+                  if keep then
+                    keepMod := some srcMod.toString
+          extKeepCache := extKeepCache.insert n keepMod
+          if let some srcMod := keepMod then
+            externalRefs := externalRefs.push (n.toString, srcMod)
       let doc ← findDocString? env name
       let extJson := externalRefs.map fun (n, m) => Json.arr #[toJson n, toJson m]
       items := items.push <| Json.mkObj [

@@ -1,0 +1,319 @@
+import Lean4Games.Dynamic.FeedbackNash
+import Lean4Games.Dynamic.Minimax
+import Lean4Games.Dynamic.Reachability
+import Lean4Games.Information.InvariantCover
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+open Lean4Games DynamicGame
+
+section Trajectories
+
+variable {T : ℕ} {X A C : Type*} (G : DynamicGame T X A C) (x₀ : X)
+  (play : JointRule T X A)
+
+example : (G.trajectory x₀ play 0).state = x₀ := by simp
+
+example (t : Fin T) :
+    let h := G.trajectory x₀ play t.castSucc
+    (G.trajectory x₀ play t.succ).state = G.transition t h.state (play t h) := by
+  rw [trajectory_succ]
+
+-- A completed history stores the action chosen on the corresponding prefix.
+example (t : Fin T) :
+    ((G.trajectory x₀ play (Fin.last T)).past t).2 =
+      play t (G.trajectory x₀ play t.castSucc) :=
+  congrArg Prod.snd (G.trajectory_past x₀ play (Fin.last T) t)
+
+-- Backward evaluation takes the very same step as the forward trajectory.
+example [Add C] (t : Fin T) :
+    let h := G.trajectory x₀ play t.castSucc
+    G.costToGo play t.castSucc h =
+      G.stageCost t h.state (play t h) + G.costToGo play t.succ (G.trajectory x₀ play t.succ) :=
+  G.costToGo_castSucc play t (G.trajectory x₀ play t.castSucc)
+
+example [Add C] (G : DynamicGame 0 X A C) (play : JointRule 0 X A) :
+    G.costToGo play 0 ⟨Fin.elim0, x₀⟩ = G.terminalCost x₀ :=
+  G.costToGo_last play ⟨Fin.elim0, x₀⟩
+
+variable [AddCommMonoid C]
+
+example (G : DynamicGame 0 X A C) (play : JointRule 0 X A) :
+    G.totalCost x₀ play = G.terminalCost x₀ := by simp
+
+-- With one decision the stage cost uses the old state and the terminal cost the new one.
+example (G : DynamicGame 1 X A C) (play : JointRule 1 X A) :
+    let a := play 0 ⟨Fin.elim0, x₀⟩
+    G.totalCost x₀ play = G.stageCost 0 x₀ a + G.terminalCost (G.transition 0 x₀ a) := by
+  rw [totalCost_eq_sum, Fin.sum_univ_one]
+  rfl
+
+end Trajectories
+
+section Observations
+
+variable {T : ℕ} {X U W C : Type*} {Y Z V : Fin T → Type*}
+  (G : DynamicGame T X (U × W) C) (x₀ : X)
+  {fine : Observation X (U × W) Y} {coarse : Observation X (U × W) Z}
+  (r : Refinement fine coarse) (p : Policy Z U)
+
+example (t : Fin T) (h : History X (U × W) t) :
+    r.lift p t (fine t h) = p t (coarse t h) :=
+  r.lift_observe p t h
+
+-- Even an adversary who sees the current action responds identically.
+example (q : Fin T → X × U → W) :
+    jointAction fine (controllerFirst stateFeedback) (r.lift p) q =
+      jointAction coarse (controllerFirst stateFeedback) p q :=
+  r.jointAction_lift _ p q
+
+example (q : (t : Fin T) → History X (U × W) t → W) (s : Fin (T + 1)) :
+    G.trajectory x₀ (jointAction fine (simultaneous fullHistory) (r.lift p) q) s =
+      G.trajectory x₀ (jointAction coarse (simultaneous fullHistory) p q) s :=
+  congrFun (r.trajectory_lift G x₀ _ p q) s
+
+variable [AddCommMonoid C] (J : AdversaryObservation X U W V)
+
+example (q : Policy V W) :
+    G.totalCost x₀ (jointAction fine J (r.lift p) q) =
+      G.totalCost x₀ (jointAction coarse J p q) :=
+  r.totalCost_lift G x₀ J p q
+
+-- Compare all four information structures with one fixed adversary.
+example [LE C] (sensor : (t : Fin T) → X → Y t) {c : C}
+    (h : G.CanGuarantee x₀ openLoop J c) : G.CanGuarantee x₀ fullHistory J c := by
+  have ho := (refinesOpenLoop (outputFeedback sensor)).canGuarantee h
+  have hs := (stateRefinesOutput sensor).canGuarantee ho
+  exact (historyRefines stateFeedback).canGuarantee hs
+
+example [LE C] (sensor : (t : Fin T) → X → Y t) {c : C}
+    (h : G.CanGuarantee x₀ (outputFeedback sensor) J c) :
+    G.CanGuarantee x₀ fullHistory J c :=
+  ((historyRefines stateFeedback).trans (stateRefinesOutput sensor)).canGuarantee h
+
+end Observations
+
+section PolicyValues
+
+variable {T : ℕ} {X U W : Type u} {C : Type*} [AddCommMonoid C]
+  [Finite X] [Finite U] [Finite W] [Nonempty U] [Nonempty W]
+  (G : DynamicGame T X (U × W) C) (x₀ : X)
+
+example [LinearOrder C] :
+    G.CanGuarantee x₀ stateFeedback (controllerFirst stateFeedback)
+      (G.policyGame x₀ stateFeedback (controllerFirst stateFeedback)).upperValue :=
+  (G.upperValue_le_iff_canGuarantee x₀ _ _).mp le_rfl
+
+-- Finiteness of history-dependent policies follows from the underlying spaces.
+example [Lattice C] :
+    (G.policyGame x₀ fullHistory (simultaneous stateFeedback)).upperValue ≤
+      (G.policyGame x₀ stateFeedback (simultaneous stateFeedback)).upperValue :=
+  (historyRefines stateFeedback).upperValue_le G x₀ (simultaneous stateFeedback)
+
+end PolicyValues
+
+section FeedbackVerification
+
+variable {T : ℕ} {X U W : Type u} {C : Type*}
+  (G : DynamicGame T X (U × W) C) (V : Fin (T + 1) → X → C)
+  (p : Fin T → X → U)
+
+-- For controller-first play the disturbance may use the observed row.
+example [Add C] [Preorder C] [AddLeftMono C] (q : Fin T → X × U → W)
+    (hT : V (Fin.last T) = G.terminalCost)
+    (hp : ∀ t x w, (G.continuationGame t x (V t.succ)).cost (p t x) w ≤ V t.castSucc x)
+    (hq : ∀ (t : Fin T) x u,
+      V t.castSucc x ≤ (G.continuationGame t x (V t.succ)).cost u (q t (x, u)))
+    (s : Fin (T + 1)) (h : History X (U × W) s)
+    (p' : (t : Fin T) → History X (U × W) t → U)
+    (q' : (t : Fin T) → History X (U × W) t × U → W) :
+    G.costToGo (jointAction stateFeedback (controllerFirst fullHistory) p q') s h ≤
+      G.costToGo (jointAction fullHistory (controllerFirst stateFeedback) p' q) s h :=
+  (G.costToGo_le_of_control p (V := V) (fun x => (congrFun hT x).ge) hp
+    (controllerFirst fullHistory) q' s h).trans
+      (G.le_costToGo_of_response q (V := V) (fun x => (congrFun hT x).le) hq fullHistory p' s h)
+
+-- Simultaneous saddles need no finite action spaces or bounds on costs.
+example {X : Type} (G : DynamicGame T X (ℝ × ℝ) ℝ) (V : Fin (T + 1) → X → ℝ)
+    (p q : Fin T → X → ℝ) (hT : V (Fin.last T) = G.terminalCost)
+    (hs : ∀ t x, (G.continuationGame t x (V t.succ)).IsSaddlePoint (p t x) (q t x))
+    (hv : ∀ t x, (G.continuationGame t x (V t.succ)).cost (p t x) (q t x) = V t.castSucc x)
+    (x₀ : X) :
+    let H := G.policyGame x₀ stateFeedback (simultaneous stateFeedback)
+    H.IsSaddlePoint p q ∧ H.cost p q = V 0 x₀ := by
+  refine ⟨G.isSaddlePoint_of_stageSaddle hT hs hv x₀, ?_⟩
+  have bounds := G.costToGo_bounds_of_stageSaddle hT hs hv
+    (fun t h => p t h.state) (fun t h => q t h.state) 0 ⟨Fin.elim0, x₀⟩
+  rw [costToGo_zero, costToGo_zero] at bounds
+  exact le_antisymm bounds.1 bounds.2
+
+end FeedbackVerification
+
+section MinimaxFeedback
+
+variable {T : ℕ} {X U W : Type u} {C : Type*} [Finite U] [Nonempty U] [Finite W] [Nonempty W]
+  (G : DynamicGame T X (U × W) C) (x₀ : X)
+
+example [Add C] [Lattice C] (G : DynamicGame 1 X (U × W) C) :
+    G.minimaxValue 0 x₀ = (G.continuationGame 0 x₀ (G.minimaxValue (Fin.last 1))).upperValue := by
+  rw [minimaxValue_last, minimaxValue_one]
+
+-- At every step the proposed value lies below any bound on a fixed row.
+example [Add C] [LinearOrder C] (t : Fin T) (u : U) {c : C}
+    (h : ∀ w, G.stageCost t x₀ (u, w) + G.minimaxValue t.succ (G.transition t x₀ (u, w)) ≤ c) :
+    G.minimaxValue t.castSucc x₀ ≤ c := by
+  rw [minimaxValue_castSucc, ZeroSumGame.upperValue_le_iff]
+  exact ⟨u, h⟩
+
+-- The two constructed policies attain the value from every history.
+example [Add C] [LinearOrder C] [AddLeftMono C] (s : Fin (T + 1)) (h : History X (U × W) s) :
+    G.costToGo (jointAction stateFeedback (controllerFirst stateFeedback)
+      G.minimaxControl G.worstResponse) s h = G.minimaxValue s h.state :=
+  le_antisymm (G.costToGo_minimaxControl_le (controllerFirst stateFeedback) G.worstResponse s h)
+    (G.minimaxValue_le_costToGo_worstResponse stateFeedback G.minimaxControl s h)
+
+-- Finite states let us compare with the normal form from 3A.
+example [Finite X] [AddCommMonoid C] [LinearOrder C] [AddLeftMono C] :
+    (G.policyGame x₀ stateFeedback (controllerFirst stateFeedback)).upperValue =
+      G.minimaxValue 0 x₀ := by
+  have bounds (c : C) :
+      (G.policyGame x₀ stateFeedback (controllerFirst stateFeedback)).upperValue ≤ c ↔
+        G.minimaxValue 0 x₀ ≤ c :=
+    (G.upperValue_le_iff_canGuarantee x₀ _ _).trans (G.canGuarantee_iff_minimaxValue_le x₀)
+  exact le_antisymm ((bounds _).mpr le_rfl) ((bounds _).mp le_rfl)
+
+end MinimaxFeedback
+
+section FeedbackNash
+
+variable {T : ℕ} {N X C : Type*} {A : N → Type*} [DecidableEq N]
+  (G : DynamicGame T X (∀ i, A i) (N → C))
+  (p : Fin T → X → ∀ i, A i) (V : Fin (T + 1) → X → N → C)
+
+-- A deviation can use more information than the proposed state rules.
+example (i : N) (d : (t : Fin T) → History X (∀ j, A j) t → A i)
+    (t : Fin T) (h : History X (∀ j, A j) t) :
+    profileRule fullHistory (Function.update
+      (fun j (u : Fin T) (k : History X (∀ j, A j) u) => p u k.state j) i d) t h =
+      Function.update (p t h.state) i (d t h) := by
+  rw [profileRule_update]
+  rfl
+
+-- At time zero the verified vector is the sum along the forward trajectory.
+example [AddCommMonoid C] (hT : V (Fin.last T) = G.terminalCost)
+    (hv : ∀ t x, G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x)
+    (x₀ : X) :
+    G.totalCost x₀ (fun t h => p t h.state) = V 0 x₀ := by
+  rw [← costToGo_zero]
+  exact G.costToGo_eq_of_feedback hT hv 0 ⟨Fin.elim0, x₀⟩
+
+variable [Add C] [Preorder C] [AddLeftMono C]
+
+-- With no moves, every rule is Nash regardless of the terminal cost.
+example (G : DynamicGame 0 X (∀ i, A i) (N → C)) (p : Fin 0 → X → ∀ i, A i) :
+    G.IsFeedbackNash p :=
+  G.isFeedbackNash_of_stageNash (V := fun _ => G.terminalCost) rfl
+    (fun t => Fin.elim0 t) (fun t => Fin.elim0 t)
+
+variable (hT : V (Fin.last T) = G.terminalCost)
+  (hv : ∀ t x, G.stageCost t x (p t x) + V t.succ (G.transition t x (p t x)) = V t.castSucc x)
+
+include hT hv
+
+-- Compare actual costs, with no total order or finite action spaces.
+example (hs : ∀ t x, (G.stageGame t x (V t.succ)).IsNashEquilibrium (p t x))
+    (s : Fin (T + 1)) (h : History X (∀ j, A j) s)
+    (i : N) (d : (t : Fin T) → History X (∀ j, A j) t → A i) :
+    G.costToGo (fun t k => p t k.state) s h i ≤
+      G.costToGo (fun t k => Function.update (p t k.state) i (d t k)) s h i := by
+  rw [G.costToGo_eq_of_feedback hT hv]
+  exact G.le_costToGo_of_stageNash hT hs hv i d s h
+
+-- Stage inequalities in cost order suffice for the strategic game of all history policies.
+example (hs : ∀ (t : Fin T) x i (a : A i),
+      let b := Function.update (p t x) i a
+      V t.castSucc x i ≤ G.stageCost t x b i + V t.succ (G.transition t x b) i)
+    (s : Fin (T + 1)) (h : History X (∀ i, A i) s) :
+    (G.subgame fullHistory s h).IsNashEquilibrium (fun i t k => p t k.state i) := by
+  refine G.isFeedbackNash_of_stageNash (p := p) hT ?_ hv s h
+  intro t x i a
+  have hi := hs t x i a
+  rw [← hv t x] at hi
+  exact hi
+
+end FeedbackNash
+
+section Safety
+
+variable {T k : ℕ} {X U W C : Type*} (f : X → U → W → X) (S D : Set X) (x : X)
+
+-- One control works for every disturbance, even on infinite action spaces.
+example : x ∈ safetySet f S 1 ↔ x ∈ S ∧ ∃ u, ∀ w, f x u w ∈ S := by
+  rw [safetySet_succ, safetySet_zero]
+  rfl
+
+-- A control that buys a longer safe continuation also buys a shorter one.
+example {m n : ℕ} (hmn : m ≤ n) :
+    controlledPre f (safetySet f S n) ⊆ controlledPre f (safetySet f S m) :=
+  controlledPre_mono f (safetySet_antitone f S hmn)
+
+-- For a finite state type the cardinality of the whole space is also a valid bound.
+example [Finite X] :
+    IsGreatest {K | K ⊆ S ∧ IsControlledInvariant f K} (safetySet f S (Nat.card X)) := by
+  obtain ⟨n, hn, h⟩ := safetySet_stabilizes f S S.toFinite
+  rw [h _ (hn.trans (Set.ncard_le_card S)), ← h _ hn]
+  exact isGreatest_safetySet f S S.toFinite
+
+-- Overlapping regions and unused messages are allowed.
+example (hk : 0 < k) (u : Fin k → U) (hc : S ⊆ ⋃ j, safeRegion f S (u j)) :
+    S ⊆ safetySet f S T :=
+  ((canMaintainWith_iff_cover f S k hk).mpr ⟨u, hc⟩).isControlledInvariant.subset_safetySet
+    Set.Subset.rfl T
+
+variable [Nonempty U] [Nonempty W]
+
+-- With no moves, both the safety constraint and the target must hold now.
+example (G : DynamicGame 0 X (U × W) C) :
+    G.CanReachSafely x S (fun _ => D) ↔ x ∈ S ∩ D :=
+  G.canReachSafely_iff_of_recursion x (V := fun _ => S ∩ D) rfl (fun t => Fin.elim0 t)
+
+-- A goal already reached needs no safe exit.
+example (G : DynamicGame 1 X (U × W) C)
+    (hf : ∀ t y u w, G.transition t y (u, w) = f y u w) (hD : D ⊆ S) :
+    G.CanReachSafely x S (fun _ => D) ↔ x ∈ D ∨ (x ∈ S ∧ ∃ u, ∀ w, f x u w ∈ D) := by
+  rw [← G.mem_reachSet_iff x hf hD, reachSet_succ, reachSet_zero]
+  rfl
+
+variable (G : DynamicGame T X (U × W) C)
+  (hf : ∀ t y u w, G.transition t y (u, w) = f y u w)
+
+include hf
+
+-- The same target can be reached with a later deadline.
+example {n : ℕ} (hD : D ⊆ S) (hn : n ≤ T) (hx : x ∈ reachSet f S D n) :
+    G.CanReachSafely x S (fun _ => D) :=
+  (G.mem_reachSet_iff x hf hD).mp (reachSet_monotone f S D hn hx)
+
+-- A memoryless code guarantees safety through the terminal time against a
+-- response that can inspect the complete history and the current control.
+example (hc : CanMaintainWith f S k) (hx : x ∈ S) :
+    ∃ p : Fin T → X → U, ∀ q : (t : Fin T) → History X (U × W) t × U → W,
+      (G.trajectory x (jointAction stateFeedback (controllerFirst fullHistory) p q)
+        (Fin.last T)).state ∈ S := by
+  have hw := hc.isControlledInvariant.subset_safetySet Set.Subset.rfl T hx
+  obtain ⟨p, hp⟩ := (G.mem_safetySet_iff x hf).mp hw
+  exact ⟨p, fun q => hp q (Fin.last T)⟩
+
+-- Use the very same code at every time, independently of what the disturbance observes.
+example {Y : Fin T → Type*} (hc : CanMaintainWith f S k) (hx : x ∈ S)
+    (J : AdversaryObservation X U W Y) :
+    ∃ (encode : X → Fin k) (decode : Fin k → U), ∀ (q : Policy Y W) (s : Fin (T + 1)),
+      (G.trajectory x (jointAction (outputFeedback (fun _ => encode)) J
+        (fun _ => decode) q) s).state ∈ S := by
+  obtain ⟨encode, decode, h⟩ := hc
+  refine ⟨encode, decode, G.trajectory_mem_of_invariant_code encode decode ?_ hx J⟩
+  intro t y hy w
+  rw [hf]
+  exact h y hy w
+
+end Safety

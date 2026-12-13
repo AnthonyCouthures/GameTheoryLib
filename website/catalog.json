@@ -1,5 +1,5 @@
 {
-  "digest": "dc68b27a975d2edb14229bdc1be65eadbfa78393f593ea12f396204ae5c9aacc",
+  "digest": "1daf54ca90ddbe523dc5934ce0c36ebff5e1e972b9d803a9fce0e726ebf6e033",
   "files": [
     {
       "doc": "# Lean4Games\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",

@@ -1,9 +1,21 @@
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
-import { checkCatalog, root } from './website/lib/catalog.mjs'
+import { checkCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
 
-const { values } = parseArgs({ options: { cache: { type: 'boolean' } } })
+const { values } = parseArgs({
+  options: {
+    cache: { type: 'boolean' },
+    jobs: { type: 'string' },
+  },
+})
+
+const defaultJobs = Math.min(4, Math.max(1, availableParallelism()))
+const jobs = values.jobs ? Number.parseInt(values.jobs, 10) : defaultJobs
+if (!Number.isInteger(jobs) || jobs < 1) {
+  throw new Error(`Invalid --jobs value: ${values.jobs}`)
+}
 
 function run(program, ...args) {
   console.log('\n>', program, ...args)
@@ -125,8 +137,11 @@ function checkConventions() {
     }
   }
 
-  if (/^\s*import\s+Lean4Games\.Examples\b/m.test(readNormalized('tests/Consumer.lean'))) {
-    errors.push('tests/Consumer.lean: must import only `Lean4Games` (put example checks in tests/ExamplesConsumer.lean)')
+  for (const file of walkLean('tests').sort()) {
+    if (file === 'tests/ExamplesConsumer.lean') continue
+    if (/^\s*import\s+Lean4Games\.Examples\b/m.test(readNormalized(file))) {
+      errors.push(`${file}: must not import \`Lean4Games.Examples\` (put example checks in tests/ExamplesConsumer.lean)`)
+    }
   }
 
   if (errors.length) {
@@ -146,10 +161,61 @@ if (values.cache) {
 console.log('\nChecking Lean4Games module and style conventions')
 checkConventions()
 run('lake', 'build', '--wfail')
-run('lake', 'env', 'lean', '-EhasSorry', 'Audit.lean')
-for (const file of walkLean('tests').sort()) {
-  run('lake', 'env', 'lean', '-EhasSorry', file)
+const leanEnv = resolveLeanEnv()
+
+function runLeanAsync(...args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(leanEnv.bin, args, { cwd: root, env: leanEnv.env, stdio: ['ignore', 'pipe', 'pipe'] })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', chunk => { stdout += chunk })
+    child.stderr.on('data', chunk => { stderr += chunk })
+    child.on('error', reject)
+    child.on('close', status => resolve({ status: status ?? 1, stdout, stderr }))
+  })
 }
-console.log('\nChecking website/catalog.json against the compiled library')
-checkCatalog()
+
+async function runPool(tasks, concurrency) {
+  const results = new Array(tasks.length)
+  let next = 0
+  async function worker() {
+    while (next < tasks.length) {
+      const i = next++
+      results[i] = await tasks[i]()
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, tasks.length) }, worker))
+  return results
+}
+
+const leanChecks = [
+  { label: 'lean -EhasSorry Audit.lean', run: () => runLeanAsync('-EhasSorry', 'Audit.lean') },
+  ...walkLean('tests').sort().map(file => ({
+    label: `lean -EhasSorry ${file}`,
+    run: () => runLeanAsync('-EhasSorry', file),
+  })),
+  {
+    label: 'Checking website/catalog.json against the compiled library',
+    run: async () => {
+      try {
+        await checkCatalogAsync(leanEnv)
+        return { status: 0, stdout: '', stderr: '' }
+      } catch (err) {
+        return { status: 1, stdout: '', stderr: (err?.message ?? String(err)) + '\n' }
+      }
+    },
+  },
+]
+
+console.log(`\nRunning ${leanChecks.length} Lean verification checks (up to ${jobs} in parallel)`)
+const checkResults = await runPool(leanChecks.map(t => t.run), jobs)
+let failed = false
+for (let i = 0; i < leanChecks.length; i++) {
+  console.log('\n>', leanChecks[i].label)
+  if (checkResults[i].stdout) process.stdout.write(checkResults[i].stdout)
+  if (checkResults[i].stderr) process.stderr.write(checkResults[i].stderr)
+  if (checkResults[i].status !== 0) failed = true
+}
+if (failed) process.exit(1)
+
 run(process.execPath, '--test', 'website/test.mjs')

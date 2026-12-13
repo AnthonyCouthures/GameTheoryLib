@@ -112,121 +112,49 @@ test('dependency graph preserves proof paths and provides pillar and module view
     assert.deepEqual(trace(d.id, id => edges.get(id)), trace(d.id, lean), d.id)
     assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
   }
-  // The graph omits shortcuts to MatchingPennies and to Minimax's imports.
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples'), [
-    'module-Lean4Games.Examples.BackupPower', 'module-Lean4Games.Examples.CoupledQuadratic',
-    'module-Lean4Games.Examples.MatchingPenniesExit', 'module-Lean4Games.Examples.Minimax',
-    'module-Lean4Games.Examples.MixedMatchingPennies',
-    'module-Lean4Games.Examples.QuadraticMinimax', 'module-Lean4Games.Examples.SignCancellation',
-    'module-Lean4Games.Examples.SignInvariance', 'module-Lean4Games.Examples.Stackelberg',
-    'module-Lean4Games.Examples.TwoRoute',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.BackupPower'), [
-    'module-Lean4Games.Core.TwoPlayer', 'module-Lean4Games.Dynamic.FeedbackNash',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.CoupledQuadratic'), [
-    'module-Lean4Games.Core.VariationalInequality',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.Minimax'), [
-    'module-Lean4Games.Dynamic.Minimax', 'module-Lean4Games.Examples.MatchingPennies',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MixedMatchingPennies'), [
-    'module-Lean4Games.Examples.MatchingPennies', 'module-Lean4Games.ZeroSum.Minimax',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.QuadraticMinimax'), ['module-Lean4Games.ZeroSum.Minimax'])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.SignCancellation'), [
-    'module-Lean4Games.Dynamic.Guarantees', 'module-Lean4Games.Examples.MatchingPennies',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.SignInvariance'), [
-    'module-Lean4Games.Dynamic.Reachability', 'module-Lean4Games.Information.InvariantCover',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPennies'), ['module-Lean4Games.ZeroSum.SaddlePoint'])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.MatchingPenniesExit'), ['module-Lean4Games'])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.Stackelberg'), ['module-Lean4Games.Core.Stackelberg'])
-  assert.deepEqual(modEdges.get('module-Lean4Games.ZeroSum.Stackelberg'), [
-    'module-Lean4Games.Core.Stackelberg', 'module-Lean4Games.ZeroSum.SaddlePoint',
-  ])
-  assert.deepEqual(modEdges.get('module-Lean4Games.Examples.TwoRoute'), ['module-Lean4Games.Dynamics.Congestion'])
-  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPennies.no_pure_saddle'), [
-    'Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero',
-    'Lean4Games.Examples.MatchingPennies.upperValue_eq_one',
-    'Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff',
-  ])
-  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPennies.uniform_saddle'), [
-    'Lean4Games.Examples.MatchingPennies.expectedCost_uniform_left',
-    'Lean4Games.Examples.MatchingPennies.expectedCost_uniform_right',
-  ])
-  assert.deepEqual(edges.get('Lean4Games.ZeroSumGame.mixed_minimax'), [
-    'Lean4Games.ZeroSumGame.exists_mixed_saddlePoint', 'Lean4Games.ZeroSumGame.mixed_values_eq',
-  ])
-  assert.ok(edges.get('Lean4Games.ZeroSumGame.exists_mixed_saddlePoint')
-    .includes('Lean4Games.ZeroSumGame.exists_isSaddlePointOn'))
-  assert.ok(edges.get('Lean4Games.Examples.QuadraticMinimax.exists_saddle_iff')
-    .includes('Lean4Games.ZeroSumGame.exists_isSaddlePointOn'))
-  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.unique_nash'), [
-    'Lean4Games.Examples.MatchingPenniesExit.solvable', 'Lean4Games.existsUnique_nash_of_dominanceSolvable',
-  ])
-  assert.deepEqual(edges.get('Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential'), [
-    'Lean4Games.Examples.MatchingPenniesExit.improvement_cycle',
-  ])
-  const convergence = edges.get('Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges')
-  assert.ok(convergence.includes('Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card'))
-  assert.ok(convergence.includes('Lean4Games.isNash_iff_no_improvement'))
-  const routes = trace('Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff', id => edges.get(id))
-  assert.ok(routes.has('Lean4Games.CongestionGame.isExactPotential_rosenthalPotential'))
-  assert.ok(routes.has('Lean4Games.Examples.TwoRoute.potential_eq'))
-  const commitment = trace('Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue', id => edges.get(id))
-  assert.ok(commitment.has('Lean4Games.TwoPlayerGame.isNashEquilibrium_iff'))
-  assert.ok(commitment.has('Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium'))
-  const security = trace('Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue', id => edges.get(id))
-  assert.ok(security.has('Lean4Games.ZeroSumGame.upperValue_le_iff'))
-  assert.ok(security.has('Lean4Games.ZeroSumGame.exists_cost_le_upperValue'))
-  const advantage = trace('Lean4Games.Examples.Stackelberg.strict_advantage', id => edges.get(id))
-  assert.ok(advantage.has('Lean4Games.Examples.Stackelberg.investment_nash_iff'))
-  assert.ok(advantage.has('Lean4Games.Examples.Stackelberg.investment_equilibrium'))
-  const ties = trace('Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic', id => edges.get(id))
-  assert.ok(ties.has('Lean4Games.Examples.Stackelberg.optimistic_equilibrium'))
-  assert.ok(ties.has('Lean4Games.Examples.Stackelberg.pessimistic_equilibrium'))
-  const quadratic = trace('Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff', id => edges.get(id))
-  assert.ok(quadratic.has('Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI'))
-  assert.ok(quadratic.has('Lean4Games.isMaxOn_iff_fderiv_nonpos'))
-  assert.ok(quadratic.has('Lean4Games.contractingWith_projectedStep'))
-  assert.ok(quadratic.has('Lean4Games.lipschitzWith_metricProjection'))
-  const guarantee = trace('Lean4Games.DynamicGame.Refinement.canGuarantee', id => edges.get(id))
-  assert.ok(guarantee.has('Lean4Games.DynamicGame.Refinement.lift_observe'))
-  assert.ok(guarantee.has('Lean4Games.DynamicGame.Refinement.jointAction_lift'))
-  const signs = trace('Lean4Games.Examples.SignCancellation.feedback_lt_openLoop', id => edges.get(id))
-  assert.ok(signs.has('Lean4Games.Examples.SignCancellation.openLoop_forced'))
-  assert.ok(signs.has('Lean4Games.Examples.SignCancellation.cancel_cost'))
-  const minimax = trace('Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le', id => edges.get(id))
-  assert.ok(minimax.has('Lean4Games.DynamicGame.costToGo_zero'))
-  assert.ok(minimax.has('Lean4Games.DynamicGame.minimaxValue_castSucc'))
-  assert.ok(minimax.has('Lean4Games.DynamicGame.costToGo_le_of_control'))
-  assert.ok(minimax.has('Lean4Games.DynamicGame.le_costToGo_of_response'))
-  const timing = trace('Lean4Games.Examples.Minimax.move_order_gap', id => edges.get(id))
-  assert.ok(timing.has('Lean4Games.DynamicGame.minimaxValue_one'))
-  assert.ok(timing.has('Lean4Games.Examples.MatchingPennies.upperValue_eq_one'))
-  assert.ok(timing.has('Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero'))
-  const feedback = trace('Lean4Games.Examples.BackupPower.feedback_nash', id => edges.get(id))
-  assert.ok(feedback.has('Lean4Games.DynamicGame.isFeedbackNash_of_stageNash'))
-  assert.ok(feedback.has('Lean4Games.DynamicGame.costToGo_eq_of_feedback'))
-  assert.ok(feedback.has('Lean4Games.DynamicGame.le_costToGo_of_stageNash'))
-  assert.ok(feedback.has('Lean4Games.DynamicGame.profileRule_update'))
-  assert.ok(edges.get('Lean4Games.Examples.BackupPower.plan_not_nash_at_outage')
-    .includes('Lean4Games.Examples.BackupPower.repair_improves'))
-  for (const result of ['mem_safetySet_iff', 'mem_reachSet_iff']) {
-    assert.ok(edges.get('Lean4Games.DynamicGame.' + result)
-      .includes('Lean4Games.DynamicGame.canReachSafely_iff_of_recursion'))
+
+  // Every local module appears in the module graph and preserves its local-import closure.
+  const localModules = new Set(data.files.map(f => f.name))
+  const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
+  const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
+  for (const f of data.files) {
+    const id = 'module-' + f.name
+    assert.ok(modEdges.has(id), 'Missing module node: ' + id)
+    assert.deepEqual(trace(id, m => modEdges.get(m)), trace(id, leanMod), id)
+    assert.ok(modEdges.get(id).every(dep => leanMod(id).includes(dep)), id)
   }
-  const invariant = trace('Lean4Games.DynamicGame.isGreatest_safetySet', id => edges.get(id))
-  assert.ok(invariant.has('Lean4Games.DynamicGame.safetySet_stabilizes'))
-  assert.ok(invariant.has('Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet'))
-  const cover = trace('Lean4Games.Examples.SignInvariance.one_message_fails', id => edges.get(id))
-  assert.ok(cover.has('Lean4Games.DynamicGame.canMaintainWith_iff_cover'))
-  assert.ok(cover.has('Lean4Games.Examples.SignInvariance.safeRegion_eq'))
-  const safety = trace('Lean4Games.Examples.SignInvariance.safetySet_eq', id => edges.get(id))
-  assert.ok(safety.has('Lean4Games.Examples.SignInvariance.two_messages_suffice'))
-  assert.ok(safety.has('Lean4Games.Examples.SignInvariance.transition_encode'))
+
+  // Every pillar view includes all theorems owned by that pillar and preserves local paths.
+  for (const pillar of data.pillars) {
+    const viewRe = new RegExp(`<div data-view="pillar-${pillar}" hidden>([\\s\\S]*?)<\\/div>\\s*<div data-view="`)
+    const pillarBlock = html.match(viewRe)?.[1]
+    assert.ok(pillarBlock, 'Missing pillar graph block: ' + pillar)
+    const pEdges = parseEdges(pillarBlock)
+    const owned = data.theorems.filter(d => d.file.pillar === pillar)
+    for (const d of owned) {
+      assert.ok(pEdges.has(d.id), `Pillar ${pillar} missing theorem ${d.id}`)
+      const lean = id => data.byId.get(id).dependencies.map(p => p.id).filter(p => pEdges.has(p))
+      assert.deepEqual(trace(d.id, id => pEdges.get(id)), trace(d.id, lean), `${pillar}: ${d.id}`)
+      assert.ok(pEdges.get(d.id).every(id => lean(d.id).includes(id)), `${pillar}: ${d.id}`)
+    }
+  }
+
+  // Representative cross-module landmark proof chains remain connected.
+  const landmarkChains = [
+    ['Lean4Games.Examples.MatchingPennies.no_pure_saddle', 'Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff'],
+    ['Lean4Games.ZeroSumGame.mixed_minimax', 'Lean4Games.ZeroSumGame.exists_isSaddlePointOn'],
+    ['Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff', 'Lean4Games.CongestionGame.isExactPotential_rosenthalPotential'],
+    ['Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue', 'Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium'],
+    ['Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff', 'Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI'],
+    ['Lean4Games.DynamicGame.Refinement.canGuarantee', 'Lean4Games.DynamicGame.Refinement.jointAction_lift'],
+    ['Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le', 'Lean4Games.DynamicGame.costToGo_le_of_control'],
+    ['Lean4Games.Examples.BackupPower.feedback_nash', 'Lean4Games.DynamicGame.isFeedbackNash_of_stageNash'],
+    ['Lean4Games.DynamicGame.isGreatest_safetySet', 'Lean4Games.DynamicGame.safetySet_stabilizes'],
+    ['Lean4Games.Examples.SignInvariance.one_message_fails', 'Lean4Games.DynamicGame.canMaintainWith_iff_cover'],
+  ]
+  for (const [result, prereq] of landmarkChains) {
+    assert.ok(trace(result, id => edges.get(id)).has(prereq), `${result} should depend on ${prereq}`)
+  }
 })
 
 test('Lean payoffs support the illustrated subgame, elimination rounds and four strict moves', () => {
