@@ -51,16 +51,20 @@ done.
      `NormalForm/TwoPlayer.lean`, `StrategicGame` bundled as-is, and
      `CongestionGame` cost-native with `toStrategicGame` as its bridge).
   3. Merge `Dynamics/Defs` + `Dynamics/Improvement` into
-     `NormalForm/Improvement.lean` and `NormalForm/Potential.lean`.
-  4. Extract stationary winning-set definitions and pure set-theoretic lemmas
-     into `Dynamic/Invariance.lean` so `Information/InvariantCover.lean` and
-     `Dynamic/Reachability.lean` import it cleanly without cycles.
-  5. Add import-only pillar umbrella files (`NormalForm.lean`,
-     `NormalForm/ZeroSum.lean`, `Information.lean`, `Dynamic.lean`,
-     `MathlibExtras.lean`).
-  6. Update `lakefile.toml`, `check.mjs`, `Audit.lean`, `tests/`, `website/`,
-     `docbuild/`, `blueprint/` (including the `$H^\infty$` table rendering
-     fix), `CITATION.cff`, `.github/`, `README.md`, `AGENTS.md`,
+     `NormalForm/Improvement.lean` (including `exists_maximalImprovementPath`)
+     and `NormalForm/Potential.lean`.
+  4. Move `Information/Observation.lean` to `Dynamic/Observation.lean` and
+     extract stationary winning-set definitions and pure set-theoretic lemmas
+     into `Dynamic/Invariance.lean`, making the pillar dependency graph
+     strictly acyclic (`MathlibExtras → NormalForm → Dynamic → Information`).
+  5. Add import-only (with module docstring) directory umbrella files
+     (`MathlibExtras.lean`, `NormalForm.lean`, `NormalForm/ZeroSum.lean`,
+     `Information.lean`, `Dynamic.lean`), enforced recursively by `check.mjs`.
+  6. Update `lakefile.toml`, `lake-manifest.json`, `check.mjs`, `Audit.lean`,
+     `tests/` (standalone consumer suite per umbrella), `website/` (including
+     `assets/graph.js`, `pillarOrder`, `pillarArt`, `notes.mjs`), `serve.bat`,
+     `docbuild/`, `blueprint/` (including `macros/print.tex` and the `$H^\infty$`
+     table rendering fix), `CITATION.cff`, `.github/`, `README.md`, `AGENTS.md`,
      `CONTRIBUTING.md`, `ROADMAP.md`, and `PHASES.md`.
 
 ---

@@ -65,7 +65,7 @@ GameTheoryLib/
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & future N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
-│   ├── Improvement.lean                  Improves, maximal paths, Nash ↔ no improvement
+│   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
 │   ├── Potential.lean                    exact / ordinal / generalized potentials & convergence
 │   ├── Congestion.lean                   unweighted congestion games & Rosenthal's potential
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
@@ -84,8 +84,7 @@ GameTheoryLib/
 │       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
 │
 ├── Information.lean                    (umbrella)
-├── Information/                        information structures, teams & strategic communication
-│   ├── Observation.lean                  causal observations, policies & refinement decoders
+├── Information/                        information structures, coding, teams & strategic communication
 │   ├── InvariantCover.lean               noiseless memoryless invariance covers
 │   ├── [planned] Teams/                  decentralized teams & Radner optimality (Phase 4D)
 │   ├── [planned] Experiments/            Blackwell comparison of experiments & garbling (Phase 5D)
@@ -94,6 +93,7 @@ GameTheoryLib/
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
 │   ├── Defs.lean                         DynamicGame, History, JointRule, trajectory, totalCost, costToGo
+│   ├── Observation.lean                  causal observations, policies & refinement decoders
 │   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
@@ -109,23 +109,38 @@ GameTheoryLib/
 └── Examples/                           canonical games, control/info benchmarks & counterexamples
 ```
 
-### Dependency Flow (Acyclic by Construction)
+### Dependency Flow (Acyclic at Both Pillar and Module Level)
 
 ```text
-MathlibExtras ──► NormalForm ──► NormalForm/ZeroSum
-                      │                 │
-                      ▼                 ▼
-                  Dynamic/Defs ──► Information/Observation ──► Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
-                  Dynamic/Invariance ──► Information/InvariantCover
-                                     └──► Dynamic/Reachability
+Pillar level (strictly acyclic):
+  MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic ──► Information
+
+Active module flow:
+  MathlibExtras ──► NormalForm/ConcaveVI
+                └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
+  NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
+  Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
+  Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
+  Dynamic/Invariance ──► Dynamic/Reachability
+                     └──► Information/InvariantCover
 ```
 
-Notice why `Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean`:
-`controlledPre`, `IsControlledInvariant`, `safetySet`, and `reachSet` depend
-only on a stationary transition `f : X → U → W → X` (not on `DynamicGame` or
-`Information`), so both `Information/InvariantCover.lean` and
-`Dynamic/Reachability.lean` can import `Dynamic/Invariance.lean` cleanly with
-zero circularity.
+Two separations keep both the pillar graph and the module graph strictly acyclic:
+
+1. **`Dynamic/Observation.lean` lives under `Dynamic/`:** causal observations,
+   policies, and refinement decoders operate directly on `DynamicGame.History`
+   (under `namespace DynamicGame`, alongside `AdversaryObservation` in
+   `Dynamic/Guarantees.lean`). Keeping `Observation.lean` inside `Dynamic/`
+   means `Dynamic/` has zero imports from `Information/`, eliminating any
+   pillar-level cycle between `Dynamic/` and `Information/`.
+2. **`Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean`:**
+   `controlledPre`, `IsControlledInvariant`, `safetySet`, and `reachSet` depend
+   only on a stationary transition `f : X → U → W → X` (Mathlib only, with no
+   `DynamicGame` or `NormalForm` import), so both `Information/InvariantCover.lean`
+   and `Dynamic/Reachability.lean` import it cleanly one-way. Planned
+   `Information/{Teams,Experiments,Communication}` will likewise depend only on
+   `NormalForm/` and `MathlibExtras/`.
 
 ---
 
@@ -183,10 +198,15 @@ zero circularity.
   uses `public import` only for dependencies needed in public signatures,
   carries a `/-! # Title ... -/` module docstring, and places declarations in
   `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
-* **Umbrella modules are import-only:** `GameTheoryLib.lean`, `Examples.lean`, and
-  pillar umbrellas (`NormalForm.lean`, `NormalForm/ZeroSum.lean`,
-  `Information.lean`, `Dynamic.lean`, `MathlibExtras.lean`) contain only
-  `module` + `public import` statements and zero mathematical declarations.
+* **Umbrella modules are import-only (with module docstring):** `GameTheoryLib.lean`,
+  `Examples.lean`, and every directory umbrella (`D.lean` paired with subdirectory
+  `D/`, currently `MathlibExtras.lean`, `NormalForm.lean`,
+  `NormalForm/ZeroSum.lean`, `Information.lean`, `Dynamic.lean`) contain only
+  `module`, `public import` statements, and a short `/-! # Title ... -/` module
+  docstring (zero mathematical declarations, `namespace`, or `section` blocks)
+  so `doc-gen4` `(file)` pages and the module graph render meaningful summaries.
+  Leaf modules never import umbrella barrels — they import only the specific
+  leaf modules they need.
 * **`MathlibExtras/` boundary:** Must contain zero game-theoretic definitions or
   terminology; every lemma there should be a self-contained candidate for
   upstreaming to Mathlib.

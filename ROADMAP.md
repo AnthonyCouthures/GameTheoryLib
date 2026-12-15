@@ -74,9 +74,9 @@ GameTheoryLib/
   MathlibExtras/  General math lemmas with zero game semantics (staged for Mathlib)
   NormalForm/     Strategic, two-player, mixed & constrained games; dominance, improvement,
                   potential, congestion, Stackelberg, concave VIs; ZeroSum/ & planned Decomposition/
-  Information/    Observations, invariant covers, planned decentralized teams, experiments & communication
-  Dynamic/        Discrete-time state-space games, invariance, guarantees, minimax DP, feedback Nash,
-                  reachability, and planned LQ/Riccati & H∞ control
+  Information/    Noiseless invariance covers; planned decentralized teams, experiments & communication
+  Dynamic/        Discrete-time state-space games, causal observations, invariance, guarantees, minimax DP,
+                  feedback Nash, reachability, and planned LQ/Riccati & H∞ control
   [planned] Repeated/       Discounted stochastic games, approachability, and no-regret learning (Phase 5)
   [planned] ExtensiveForm/  Game trees, information sets, Kuhn's theorem, SPE & toNormalForm (Phase 6)
   Examples/       Canonical games, control/info benchmarks, and counterexamples
@@ -107,7 +107,7 @@ and references.
 
 | Milestone / Phase | Main result | Status |
 |---|---|---|
-| **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/Invariance`), add pillar umbrellas, and update checks/docs/blueprint | **Next** |
+| **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance}`), add directory umbrellas, and update checks/docs/blueprint | **Next** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C · **Planned** · 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
