@@ -1,8 +1,8 @@
 # Instructions for coding agents
 
-**Lean4Games** is a Lean 4 + Mathlib library for game theory oriented toward
+**GameTheoryLib** is a Lean 4 + Mathlib library for game theory oriented toward
 dynamic games, control systems, optimization, and information theory.
-Read [ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for the representation-first
 layout and conventions, [REFERENCES.md](REFERENCES.md) for canonical textbooks
 and citation keys, [PHASES.md](PHASES.md) for the research subphases,
 [ROADMAP.md](ROADMAP.md) for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md)
@@ -13,9 +13,7 @@ for contributor details.
 When sources disagree, follow this strict order:
 1. Local Lean source and passing `node check.mjs` runs define current reality.
 2. [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md),
-   [PHASES.md](PHASES.md), and `plans/*.md` (including
-   [plans/REFACTOR.md](plans/REFACTOR.md) for the planned rename to
-   `GameTheoryLib` and representation-first refactor) define approved target
+   [PHASES.md](PHASES.md), and active `plans/*.md` files define approved target
    plans.
 3. Exact cited sections of [REFERENCES.md](REFERENCES.md) define target
    mathematical statements, adapted to our documented conventions.
@@ -35,30 +33,35 @@ always inspect actual Lean files before relying on documentation.
 
 ## Before writing a declaration
 
-- **Reuse Mathlib first.** Search Mathlib and `Lean4Games/` before defining anything
+- **Reuse Mathlib first.** Search Mathlib and `GameTheoryLib/` before defining anything
   new; never restate a Mathlib lemma under a new name. In Mathlib `v4.36.0`, prefer
   `Convexity.StdSimplex` over deprecated `stdSimplex`, and reuse `Order.SaddlePoint`,
   `Topology.Sion`, `Topology.MetricSpace.Contracting`,
   `InformationTheory.KullbackLeibler`, and `Probability.Kernel`.
-- **Module placement.** Place files under the matching pillar (`Core/`, `ZeroSum/`,
-  `Information/`, `Dynamic/`, `Dynamics/`, `MathlibExtras/`, or `Examples/`). Create
-  a new pillar directory only when adding proved code.
+- **Module placement.** Place files under the matching active pillar
+  (`MathlibExtras/`, `NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/`, or
+  `Examples/`). Create a new pillar directory (such as `Information/`,
+  `Repeated/`, or `ExtensiveForm/`) only when adding proved code.
 - **Separate general math and definitions.** Put reusable analysis, matrix, or
-  measure-theory lemmas in `Lean4Games/MathlibExtras/` rather than inside game files.
-  As a pillar grows past one or two files, keep core definitions in `Defs.lean`.
-- **Keep theory and examples separate.** Re-export reusable theory modules in
-  [Lean4Games.lean](Lean4Games.lean). Place worked games and counterexamples under
-  `Lean4Games/Examples/` and re-export them only in
-  [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
+  measure-theory lemmas in `GameTheoryLib/MathlibExtras/` rather than inside game files.
+  As a pillar grows past one or two files, keep core definitions in `Defs.lean`
+  (or `Basic.lean`).
+- **Keep theory, umbrellas, and examples separate.** Every subdirectory `D/`
+  under `GameTheoryLib/` has an import-only sibling umbrella `D.lean` (with a
+  `# Title` and one-sentence summary docstring, zero declarations). Re-export
+  active theory pillar umbrellas in [GameTheoryLib.lean](GameTheoryLib.lean).
+  Place worked games and counterexamples under `GameTheoryLib/Examples/` and
+  re-export them only in [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean).
+  Leaf modules never import umbrella barrels.
 - **Objective field names carry the sign convention.** On game structures, name
   objective fields `payoff` (higher is better) or `cost` / `loss` / `risk`
   (lower is better) — never a neutral `u` or `value`. See
   [ARCHITECTURE.md](ARCHITECTURE.md#payoff-vs-cost-sign-convention) for the
   per-pillar convention and the `CongestionGame` cost-native exception.
-- **Lean 4 module header.** Every file under `Lean4Games/` starts with `module`,
+- **Lean 4 module header.** Every file under `GameTheoryLib/` starts with `module`,
   uses `public import` only for dependencies needed in public signatures, carries a
   `/-! # Title ... -/` module docstring, and opens `@[expose] public section` inside
-  `namespace Lean4Games`.
+  `namespace GameTheoryLib` (or sub-namespaces).
 
 ## Writing statements
 

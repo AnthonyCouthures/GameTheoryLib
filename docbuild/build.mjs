@@ -7,7 +7,7 @@ const docbuildDir = fileURLToPath(new URL('.', import.meta.url))
 const rootDir = resolve(docbuildDir, '..')
 const docOutDir = join(docbuildDir, '.lake', 'build', 'doc')
 const mathlibDocs = 'https://leanprover-community.github.io/mathlib4_docs/'
-const repoUrl = 'https://github.com/hassanmunif/Lean4Games'
+const repoUrl = 'https://github.com/hassanmunif/GameTheoryLib'
 
 function findExecutable(name) {
   const cmd = process.platform === 'win32' ? 'where.exe' : 'which'
@@ -103,7 +103,7 @@ const localDocRootPages = new Set([
 
 /**
  * Rewrite relative links to external libraries (Mathlib, Init, Std, Lean, Batteries, ...)
- * to `mathlib4_docs` so we only ship the compact Lean4Games HTML pages while keeping every
+ * to `mathlib4_docs` so we only ship the compact GameTheoryLib HTML pages while keeping every
  * identifier in every signature clickable.
  */
 function postProcessDocs() {
@@ -115,8 +115,8 @@ function postProcessDocs() {
       const [pathPart] = target.split('#')
       if (
         !pathPart.endsWith('.html') ||
-        pathPart === 'Lean4Games.html' ||
-        pathPart.startsWith('Lean4Games/') ||
+        pathPart === 'GameTheoryLib.html' ||
+        pathPart.startsWith('GameTheoryLib/') ||
         localDocRootPages.has(pathPart)
       ) {
         return full
@@ -127,12 +127,12 @@ function postProcessDocs() {
     if (after !== before) writeFileSync(file, after)
   }
 
-  // Add a return link to the main Lean4Games site in the doc-gen4 sidebar.
+  // Add a return link to the main GameTheoryLib site in the doc-gen4 sidebar.
   const navbarPath = join(docOutDir, 'navbar.html')
   if (existsSync(navbarPath)) {
     const navHtml = readFileSync(navbarPath, 'utf8')
     const backLinks =
-      '<div class="nav_link"><a href="../index.html">← Lean4Games home</a></div>' +
+      '<div class="nav_link"><a href="../index.html">← GameTheoryLib home</a></div>' +
       '<div class="nav_link"><a href="../dependencies.html">Dependency graph</a></div>'
     if (!navHtml.includes('../index.html')) {
       writeFileSync(
@@ -142,19 +142,19 @@ function postProcessDocs() {
     }
   }
 
-  // Enrich the default doc-gen4 index page with Lean4Games entry points.
+  // Enrich the default doc-gen4 index page with GameTheoryLib entry points.
   const indexPath = join(docOutDir, 'index.html')
   if (existsSync(indexPath)) {
     const idxHtml = readFileSync(indexPath, 'utf8')
     const welcome = [
-      '<h1>Lean4Games API Documentation</h1>',
-      '<p>Auto-generated with <code>doc-gen4</code> for all <code>Lean4Games</code> theory and example modules. ',
+      '<h1>GameTheoryLib API Documentation</h1>',
+      '<p>Auto-generated with <code>doc-gen4</code> for all <code>GameTheoryLib</code> theory and example modules. ',
       'Identifiers from Mathlib and Lean core link directly to ',
       `<a href="${mathlibDocs}">mathlib4_docs</a>.</p>`,
       '<ul>',
-      '<li><a href="./Lean4Games.html">Lean4Games</a> — root import of all reusable game-theory modules (Core, ZeroSum, Dynamics, Information, Dynamic, MathlibExtras).</li>',
-      '<li><a href="./Lean4Games/Examples.html">Lean4Games.Examples</a> — worked games, control benchmarks, and counterexamples.</li>',
-      '<li><a href="../index.html">← Back to Lean4Games overview</a> · <a href="../dependencies.html">Dependency graph</a> · <a href="../progress.html">Axiom audit</a></li>',
+      '<li><a href="./GameTheoryLib.html">GameTheoryLib</a> — root import of all reusable game-theory modules (NormalForm, Dynamic, MathlibExtras).</li>',
+      '<li><a href="./GameTheoryLib/Examples.html">GameTheoryLib.Examples</a> — worked games, control benchmarks, and counterexamples.</li>',
+      '<li><a href="../index.html">← Back to GameTheoryLib overview</a> · <a href="../dependencies.html">Dependency graph</a> · <a href="../progress.html">Axiom audit</a></li>',
       '</ul>',
     ].join('')
     writeFileSync(
@@ -168,13 +168,13 @@ function postProcessDocs() {
 
 const env = buildEnvWithCc()
 
-// 1. Build the fast Lean4Games-only doc generator executable.
+// 1. Build the fast GameTheoryLib-only doc generator executable.
 run('lake', ['build', 'gen-docs'], docbuildDir, env)
 
 // 2. Clean prior doc output so no stale transitive Mathlib/Lean pages remain.
 rmSync(docOutDir, { recursive: true, force: true })
 
-// 3. Run gen-docs against the compiled Lean4Games + Lean4Games.Examples environment.
+// 3. Run gen-docs against the compiled GameTheoryLib + GameTheoryLib.Examples environment.
 const exeName = process.platform === 'win32' ? 'gen-docs.exe' : 'gen-docs'
 const genDocsExe = join(docbuildDir, '.lake', 'build', 'bin', exeName)
 if (!existsSync(genDocsExe)) {

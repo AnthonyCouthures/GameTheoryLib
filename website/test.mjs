@@ -131,16 +131,24 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
     }
   }
 
+  const fileNames = new Set(data.files.map(f => f.name))
   let leanDeclCount = 0
+  let leanModCount = 0
   let usesCount = 0
   for (const { file, text } of parsed) {
-    // Macro files define `\lean` / `\uses` themselves using `#1`.
+    // Macro files define `\lean` / `\leanmod` / `\uses` themselves using `#1`.
     if (file.replaceAll('\\', '/').includes('/macros/')) continue
 
     for (const [, raw] of text.matchAll(/\\lean\{([^}]+)\}/g)) {
       for (const decl of raw.split(',').map(s => s.trim()).filter(Boolean)) {
         leanDeclCount++
-        assert.ok(data.byId.has(decl), `Blueprint \\lean{${decl}} not found in Lean4Games catalog (${file})`)
+        assert.ok(data.byId.has(decl), `Blueprint \\lean{${decl}} not found in GameTheoryLib catalog (${file})`)
+      }
+    }
+    for (const [, raw] of text.matchAll(/\\leanmod\{([^}]+)\}/g)) {
+      for (const mod of raw.split(',').map(s => s.trim()).filter(Boolean)) {
+        leanModCount++
+        assert.ok(fileNames.has(mod), `Blueprint \\leanmod{${mod}} not found in GameTheoryLib catalog (${file})`)
       }
     }
     for (const [, raw] of text.matchAll(/\\(?:uses|proves)\{([^}]+)\}/g)) {
@@ -156,6 +164,7 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   }
 
   assert.ok(leanDeclCount >= 10, `Expected curated \\lean declarations in blueprint, found ${leanDeclCount}`)
+  assert.ok(leanModCount >= 10, `Expected \\leanmod module citations in blueprint, found ${leanModCount}`)
   assert.ok(usesCount >= 5, `Expected \\uses edges in blueprint, found ${usesCount}`)
 
   if (hasBuiltBlueprintPdf) {
@@ -170,12 +179,20 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
 
 test('all declarations have doc-backed summaries, valid source lines, and doc-gen4 links', () => {
   assert.equal(data.byId.size, data.items.length)
-  assert.equal(data.byId.get('Lean4Games.DynamicGame.instFiniteHistory').kind, 'Instance')
+  assert.equal(data.byId.get('GameTheoryLib.DynamicGame.instFiniteHistory').kind, 'Instance')
 
   const docCache = new Map()
   const readDoc = rel => {
     if (!docCache.has(rel)) docCache.set(rel, readFileSync(docGenOut + rel, 'utf8'))
     return docCache.get(rel)
+  }
+
+  for (const f of data.files) {
+    assert.ok(f.summary && f.summary !== f.name, 'Expected doc-backed module summary: ' + f.name)
+    if (hasBuiltDocs) {
+      const rel = modulePage(f).slice(5)
+      assert.ok(existsSync(docGenOut + rel), `Missing doc-gen4 file for module ${f.name}`)
+    }
   }
 
   for (const d of data.items) {
@@ -215,9 +232,9 @@ test('every declaration uses only expected axioms and headline audit reports are
 })
 
 test('core game models, zero-sum bridge and dominance proofs are cataloged and linked', () => {
-  const game = data.files.find(f => f.name === 'Lean4Games.Core.StrategicGame')
-  const twoPlayer = data.files.find(f => f.name === 'Lean4Games.Core.TwoPlayer')
-  const dominance = data.files.find(f => f.name === 'Lean4Games.Dynamics.Dominance')
+  const game = data.files.find(f => f.name === 'GameTheoryLib.NormalForm.Basic')
+  const twoPlayer = data.files.find(f => f.name === 'GameTheoryLib.NormalForm.TwoPlayer')
+  const dominance = data.files.find(f => f.name === 'GameTheoryLib.NormalForm.Dominance')
   for (const [file, names] of [
     [game, ['StrategicGame', 'StrategicGame.Profile', 'StrategicGame.deviate',
       'StrategicGame.IsBestResponse', 'StrategicGame.IsNashEquilibrium', 'StrategicGame.IsStrictNashEquilibrium']],
@@ -227,14 +244,14 @@ test('core game models, zero-sum bridge and dominance proofs are cataloged and l
       'StrategicGame.IsDominanceSolvable', 'StrategicGame.IsNashEquilibrium.survives']],
   ]) {
     for (const name of names) {
-      const item = data.byId.get('Lean4Games.' + name)
+      const item = data.byId.get('GameTheoryLib.' + name)
       assert.ok(item, 'Missing declaration: ' + name)
       assert.equal(item.file, file, name)
     }
   }
-  const proof = data.byId.get('Lean4Games.StrategicGame.IsNashEquilibrium.survives')
-  assert.ok(proof.uses.includes('Lean4Games.StrategicGame.bestReply_survives_succ'))
-  assert.ok(data.byId.get('Lean4Games.StrategicGame.isNashEquilibrium_eq_of_dominanceSolvable').uses.includes(proof.id))
+  const proof = data.byId.get('GameTheoryLib.StrategicGame.IsNashEquilibrium.survives')
+  assert.ok(proof.uses.includes('GameTheoryLib.StrategicGame.bestReply_survives_succ'))
+  assert.ok(data.byId.get('GameTheoryLib.StrategicGame.isNashEquilibrium_eq_of_dominanceSolvable').uses.includes(proof.id))
 })
 
 test('dependency graph preserves proof paths, stays compact, and provides pillar and module views', () => {
@@ -301,16 +318,16 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
 
   // Representative cross-module landmark proof chains remain connected.
   const landmarkChains = [
-    ['Lean4Games.Examples.MatchingPennies.no_pure_saddle', 'Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff'],
-    ['Lean4Games.ZeroSumGame.mixed_minimax', 'Lean4Games.ZeroSumGame.exists_isSaddlePointOn'],
-    ['Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff', 'Lean4Games.CongestionGame.isExactPotential_rosenthalPotential'],
-    ['Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue', 'Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium'],
-    ['Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff', 'Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI'],
-    ['Lean4Games.DynamicGame.Refinement.canGuarantee', 'Lean4Games.DynamicGame.Refinement.jointAction_lift'],
-    ['Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le', 'Lean4Games.DynamicGame.costToGo_le_of_control'],
-    ['Lean4Games.Examples.BackupPower.feedback_nash', 'Lean4Games.DynamicGame.isFeedbackNash_of_stageNash'],
-    ['Lean4Games.DynamicGame.isGreatest_safetySet', 'Lean4Games.DynamicGame.safetySet_stabilizes'],
-    ['Lean4Games.Examples.SignInvariance.one_message_fails', 'Lean4Games.DynamicGame.canMaintainWith_iff_cover'],
+    ['GameTheoryLib.Examples.MatchingPennies.no_pure_saddle', 'GameTheoryLib.ZeroSumGame.lowerValue_eq_upperValue_iff'],
+    ['GameTheoryLib.ZeroSumGame.mixed_minimax', 'GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn'],
+    ['GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff', 'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential'],
+    ['GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue', 'GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium'],
+    ['GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff', 'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI'],
+    ['GameTheoryLib.DynamicGame.Refinement.canGuarantee', 'GameTheoryLib.DynamicGame.Refinement.jointAction_lift'],
+    ['GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le', 'GameTheoryLib.DynamicGame.costToGo_le_of_control'],
+    ['GameTheoryLib.Examples.BackupPower.feedback_nash', 'GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash'],
+    ['GameTheoryLib.Invariance.isGreatest_safetySet', 'GameTheoryLib.Invariance.safetySet_stabilizes'],
+    ['GameTheoryLib.Examples.SignInvariance.one_message_fails', 'GameTheoryLib.Invariance.canMaintainWith_iff_cover'],
   ]
   for (const [result, prereq] of landmarkChains) {
     assert.ok(trace(result, id => edges.get(id)).has(prereq), `${result} should depend on ${prereq}`)

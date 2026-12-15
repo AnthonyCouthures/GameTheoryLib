@@ -1,7 +1,7 @@
 \chapter*{Overview}
 \addcontentsline{toc}{chapter}{Overview}
 
-\textbf{Lean4Games} is a Lean~4 and Mathlib formalization library for the
+\textbf{GameTheoryLib} is a Lean~4 and Mathlib formalization library for the
 mathematical foundations of game theory, oriented toward dynamic games,
 control systems, optimization, and information theory. Every merged Lean
 module compiles with \texttt{-EhasSorry} and passes a whole-package axiom
@@ -14,15 +14,15 @@ This document serves as the mathematical monograph and formalization map
 accompanying the library:
 \begin{itemize}
   \item \textbf{Printable PDF monograph:} Download
-        \href{https://hassanmunif.github.io/Lean4Games/blueprint.pdf}{\texttt{blueprint.pdf}}
+        \href{https://hassanmunif.github.io/GameTheoryLib/blueprint.pdf}{\texttt{blueprint.pdf}}
         for offline reading, printing, or citation.
   \item \textbf{API documentation:} Every tagged declaration links directly
         into the \texttt{doc-gen4} reference at
-        \href{https://hassanmunif.github.io/Lean4Games/docs/}{\texttt{/docs/}},
+        \href{https://hassanmunif.github.io/GameTheoryLib/docs/}{\texttt{/docs/}},
         where every type and Mathlib dependency is clickable.
   \item \textbf{Fine-grained Lean dependency explorer:} A pillar-filtered
         graph of all compiled Lean theorems lives at
-        \href{https://hassanmunif.github.io/Lean4Games/dependencies.html}{\texttt{/dependencies.html}}.
+        \href{https://hassanmunif.github.io/GameTheoryLib/dependencies.html}{\texttt{/dependencies.html}}.
   \item \textbf{Curated scope:} This blueprint focuses on core definitions,
         landmark theorems, and key counterexamples rather than low-level
         helper lemmas. Chapters~1 through~4 cover all currently formalized
@@ -40,7 +40,7 @@ accompanying the library:
 2. Zero-Sum \& Minimax & Pure saddles, mixed strategies, Sion \& von Neumann & Proved \\
 3. Static Non-Zero-Sum & Potential, congestion, Stackelberg, continuous VI & Proved \\
 4. Dynamic Games & Observations, minimax DP, feedback Nash, reachability & Proved \\
-5. Quadratic \& Decentr. & LQ Riccati saddles, $H^\infty$ bounds, convex teams & Planned \\
+5. Quadratic \& Decentr. & LQ Riccati saddles, $H^{\infty}$ bounds, convex teams & Planned \\
 6. Stochastic \& Repeated & Discounted stochastic values, approachability, regret & Planned \\
 \hline
 \end{tabular}

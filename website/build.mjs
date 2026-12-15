@@ -19,7 +19,7 @@ export const blueprintPdfOut = root + 'blueprint/blueprint.pdf'
 export const hasBuiltBlueprintPdf = existsSync(blueprintPdfOut)
 const serving = process.argv.includes('--serve')
 const copyDocs = process.argv.includes('--copy-docs')
-const pagesUrl = 'https://hassanmunif.github.io/Lean4Games'
+const pagesUrl = 'https://hassanmunif.github.io/GameTheoryLib'
 
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
@@ -71,7 +71,7 @@ function docsFallback() {
 
 function blueprintFallback() {
   const title = 'Mathematical blueprint'
-  const intro = 'A curated LaTeX monograph and dependency map linking informal statements and textbook proofs to Lean4Games declarations.'
+  const intro = 'A curated LaTeX monograph and dependency map linking informal statements and textbook proofs to GameTheoryLib declarations.'
   const pdfNote = hasBuiltBlueprintPdf
     ? `<p>The locally compiled monograph PDF is ready right here:</p><p>${link('../blueprint.pdf', 'Open blueprint.pdf')}</p>`
     : `<p>Compile the printable PDF monograph locally with LaTeX (MiKTeX / TeX Live):</p>${codebox('Terminal', 'node blueprint/build.mjs')}`

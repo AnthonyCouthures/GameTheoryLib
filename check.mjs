@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
 import { checkCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
@@ -32,18 +32,80 @@ function walkLean(dir) {
   })
 }
 
+function walkDirs(dir) {
+  const dirs = []
+  for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    const sub = dir + '/' + entry.name
+    dirs.push(sub, ...walkDirs(sub))
+  }
+  return dirs.sort()
+}
+
+/**
+ * Strip Lean line comments (`-- ...`) and arbitrarily nested block comments /
+ * docstrings (`/- ... /- ... -/ ... -/`), preserving newlines and string literals.
+ */
+function stripLeanComments(text) {
+  let out = ''
+  let depth = 0
+  let inString = false
+  for (let i = 0; i < text.length; ) {
+    const ch = text[i]
+    const next = text[i + 1]
+    if (depth > 0) {
+      if (ch === '/' && next === '-') {
+        depth++
+        i += 2
+      } else if (ch === '-' && next === '/') {
+        depth--
+        i += 2
+      } else {
+        if (ch === '\n') out += '\n'
+        i++
+      }
+      continue
+    }
+    if (inString) {
+      if (ch === '\\' && i + 1 < text.length) {
+        out += ch + next
+        i += 2
+      } else {
+        if (ch === '"') inString = false
+        out += ch
+        i++
+      }
+      continue
+    }
+    if (ch === '"') {
+      inString = true
+      out += ch
+      i++
+    } else if (ch === '/' && next === '-') {
+      depth = 1
+      i += 2
+    } else if (ch === '-' && next === '-') {
+      while (i < text.length && text[i] !== '\n') i++
+    } else {
+      out += ch
+      i++
+    }
+  }
+  return out
+}
+
 /** Collect every direct `Mathlib.*` import across the package, tests, audit and inspector. */
 function collectMathlibImports() {
   const files = [
-    'Lean4Games.lean',
-    ...walkLean('Lean4Games'),
+    'GameTheoryLib.lean',
+    ...walkLean('GameTheoryLib'),
     'Audit.lean',
     ...walkLean('tests'),
     'website/Inspect.lean',
   ]
   const mods = new Set()
   for (const file of files) {
-    const text = readFileSync(root + file, 'utf8')
+    const text = stripLeanComments(readNormalized(file))
     for (const [, mod] of text.matchAll(/^\s*(?:public\s+)?import\s+(Mathlib(?:\.[A-Za-z0-9_']+)+)/gm)) {
       mods.add(mod)
     }
@@ -59,76 +121,137 @@ function moduleName(file) {
   return file.replace(/\.lean$/, '').replaceAll('/', '.')
 }
 
-function publicImports(file) {
-  const mods = new Set()
-  for (const [, mod] of readNormalized(file).matchAll(/^\s*public\s+import\s+([A-Za-z0-9_.']+)/gm)) {
-    mods.add(mod)
-  }
-  return mods
+function extractModuleDoc(text) {
+  const m = text.match(/\/-!([\s\S]*?)-\//)
+  return m ? m[1].trim() : null
 }
 
-/** Mechanical conventions from CONTRIBUTING.md and AGENTS.md. */
+function checkExactSet(errors, file, actual, expected) {
+  for (const mod of [...expected].sort()) {
+    if (!actual.has(mod)) {
+      errors.push(`${file}: missing \`public import ${mod}\``)
+    }
+  }
+  for (const mod of [...actual].sort()) {
+    if (!expected.has(mod)) {
+      errors.push(`${file}: unexpected \`public import ${mod}\``)
+    }
+  }
+}
+
+/** Mechanical conventions from ARCHITECTURE.md, CONTRIBUTING.md, and AGENTS.md. */
 function checkConventions() {
   const errors = []
-  const leanFiles = ['Lean4Games.lean', ...walkLean('Lean4Games').sort()]
-  const theoryFiles = walkLean('Lean4Games').sort()
-    .filter(f => f !== 'Lean4Games/Examples.lean' && !f.startsWith('Lean4Games/Examples/'))
-  const exampleFiles = walkLean('Lean4Games/Examples').sort()
+  const leanFiles = ['GameTheoryLib.lean', ...walkLean('GameTheoryLib').sort()]
+  const subdirs = walkDirs('GameTheoryLib')
 
-  const rootImports = publicImports('Lean4Games.lean')
-  const exampleImports = publicImports('Lean4Games/Examples.lean')
+  // Every subdirectory D under GameTheoryLib/ must have a sibling umbrella D.lean.
+  const umbrellaFiles = new Set(['GameTheoryLib.lean'])
+  const expectedUmbrellaImports = new Map()
 
-  for (const mod of rootImports) {
-    if (mod === 'Lean4Games.Examples' || mod.startsWith('Lean4Games.Examples.')) {
-      errors.push(`Lean4Games.lean: must not import example module ${mod}`)
+  for (const dir of subdirs) {
+    const umbrella = dir + '.lean'
+    umbrellaFiles.add(umbrella)
+    if (!existsSync(root + umbrella)) {
+      errors.push(`${umbrella}: missing directory umbrella for \`${dir}/\``)
+      continue
+    }
+    const expected = new Set()
+    for (const entry of readdirSync(root + dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        expected.add(moduleName(dir + '/' + entry.name + '.lean'))
+      } else if (entry.name.endsWith('.lean')) {
+        expected.add(moduleName(dir + '/' + entry.name))
+      }
+    }
+    expectedUmbrellaImports.set(umbrella, expected)
+  }
+
+  // Root umbrella GameTheoryLib.lean must export exactly the top-level theory pillar umbrellas (zero Examples).
+  const expectedRoot = new Set()
+  for (const entry of readdirSync(root + 'GameTheoryLib', { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (entry.name === 'Examples') continue
+      expectedRoot.add(moduleName('GameTheoryLib/' + entry.name + '.lean'))
+    } else if (entry.name.endsWith('.lean')) {
+      if (entry.name === 'Examples.lean') continue
+      expectedRoot.add(moduleName('GameTheoryLib/' + entry.name))
     }
   }
-  for (const file of theoryFiles) {
-    const mod = moduleName(file)
-    if (!rootImports.has(mod)) {
-      errors.push(`Lean4Games.lean: missing \`public import ${mod}\``)
-    }
-  }
-  for (const file of exampleFiles) {
-    const mod = moduleName(file)
-    if (!exampleImports.has(mod)) {
-      errors.push(`Lean4Games/Examples.lean: missing \`public import ${mod}\``)
-    }
-  }
+  expectedUmbrellaImports.set('GameTheoryLib.lean', expectedRoot)
 
-  const barrels = new Set(['Lean4Games.lean', 'Lean4Games/Examples.lean'])
+  const umbrellaModules = new Set([...umbrellaFiles].map(moduleName))
   const declStart = /^(?:@\[[^\]]*\]\s*)*(?:(?:protected|noncomputable|nonrec)\s+)*(theorem|lemma|def|abbrev|structure|class|inductive)\b/
 
   for (const file of leanFiles) {
     const text = readNormalized(file)
-    const lines = text.split('\n')
-    const firstCodeLine = lines.find(l => l.trim().length > 0 && !l.trim().startsWith('--'))
-    if (firstCodeLine?.trim() !== 'module') {
+    const stripped = stripLeanComments(text)
+    const strippedLines = stripped.split('\n')
+    const codeLines = strippedLines
+      .map((line, idx) => ({ line: line.trim(), num: idx + 1 }))
+      .filter(entry => entry.line.length > 0)
+
+    if (codeLines[0]?.line !== 'module') {
       errors.push(`${file}:1: expected Lean 4 \`module\` header`)
     }
-    if (!barrels.has(file)) {
-      if (!text.includes('/-!')) {
-        errors.push(`${file}: missing module docstring (\`/-! ... -/\`)`)
+
+    const modDoc = extractModuleDoc(text)
+    if (!modDoc) {
+      errors.push(`${file}: missing module docstring (\`/-! ... -/\`)`)
+    }
+
+    if (umbrellaFiles.has(file)) {
+      if (modDoc) {
+        const docLines = modDoc.split('\n')
+        const hasHeading = docLines[0]?.trim().startsWith('#')
+        const body = docLines.slice(1).join('\n').trim()
+        if (!hasHeading || !body) {
+          errors.push(`${file}: umbrella docstring must include a \`# Title\` heading and summary paragraph`)
+        }
       }
-      if (!/^@\[expose\]\s+public\s+section\b/m.test(text)) {
-        errors.push(`${file}: missing \`@[expose] public section\``)
+      const actualImports = new Set()
+      for (const { line, num } of codeLines.slice(1)) {
+        const m = line.match(/^public\s+import\s+([A-Za-z0-9_.']+)$/)
+        if (!m) {
+          errors.push(`${file}:${num}: umbrella files may contain only \`module\`, \`public import\`, and a module docstring (found \`${line}\`)`)
+          continue
+        }
+        if (file === 'GameTheoryLib.lean' && (m[1] === 'GameTheoryLib.Examples' || m[1].startsWith('GameTheoryLib.Examples.'))) {
+          errors.push(`GameTheoryLib.lean:${num}: must not import example module ${m[1]}`)
+        }
+        actualImports.add(m[1])
+      }
+      const expected = expectedUmbrellaImports.get(file)
+      if (expected) checkExactSet(errors, file, actualImports, expected)
+      continue
+    }
+
+    // Leaf module checks (including Examples/*).
+    if (!/^@\[expose\]\s+public\s+section\b/m.test(stripped)) {
+      errors.push(`${file}: missing \`@[expose] public section\``)
+    }
+
+    for (const { line, num } of codeLines) {
+      const m = line.match(/^(?:public\s+)?import\s+([A-Za-z0-9_.']+)$/)
+      if (m && umbrellaModules.has(m[1])) {
+        errors.push(`${file}:${num}: leaf module must not import umbrella barrel \`${m[1]}\``)
       }
     }
 
     // Check public declaration signatures for explicit `@` plumbing.
     let inSig = false
     let sigStartLine = 0
-    for (let i = 0; i < lines.length; i++) {
-      const stripped = lines[i].replace(/--.*$/, '')
+    for (let i = 0; i < strippedLines.length; i++) {
+      const line = strippedLines[i]
       if (!inSig) {
-        if (/^\s*private\b/.test(stripped)) continue
-        const m = stripped.trim().match(declStart)
+        if (/^\s*private\b/.test(line)) continue
+        const m = line.trim().match(declStart)
         if (!m) continue
         inSig = true
         sigStartLine = i + 1
       }
-      const cutIdx = stripped.search(/:=|\bwhere\b/)
-      const sigPart = cutIdx >= 0 ? stripped.slice(0, cutIdx) : stripped
+      const cutIdx = line.search(/:=|\bwhere\b/)
+      const sigPart = cutIdx >= 0 ? line.slice(0, cutIdx) : line
       const withoutAttrs = sigPart.replace(/@\[[^\]]*\]/g, '')
       if (/(?<![A-Za-z0-9_])@[A-Za-z_]/.test(withoutAttrs)) {
         errors.push(`${file}:${i + 1}: explicit \`@\` plumbing in public signature (started at line ${sigStartLine})`)
@@ -139,8 +262,8 @@ function checkConventions() {
 
   for (const file of walkLean('tests').sort()) {
     if (file === 'tests/ExamplesConsumer.lean') continue
-    if (/^\s*import\s+Lean4Games\.Examples\b/m.test(readNormalized(file))) {
-      errors.push(`${file}: must not import \`Lean4Games.Examples\` (put example checks in tests/ExamplesConsumer.lean)`)
+    if (/^\s*import\s+GameTheoryLib\.Examples\b/m.test(stripLeanComments(readNormalized(file)))) {
+      errors.push(`${file}: must not import \`GameTheoryLib.Examples\` (put example checks in tests/ExamplesConsumer.lean)`)
     }
   }
 
@@ -158,7 +281,7 @@ if (values.cache) {
   }
 }
 
-console.log('\nChecking Lean4Games module and style conventions')
+console.log('\nChecking GameTheoryLib module and style conventions')
 checkConventions()
 run('lake', 'build', '--wfail')
 const leanEnv = resolveLeanEnv()
@@ -213,7 +336,7 @@ let failed = false
 for (let i = 0; i < leanChecks.length; i++) {
   console.log('\n>', leanChecks[i].label)
   if (checkResults[i].stdout) process.stdout.write(checkResults[i].stdout)
-  if (checkResults[i].stderr) process.stderr.write(checkResults[i].stderr)
+  if (checkResults[i].stderr) process.stdout.write(checkResults[i].stderr)
   if (checkResults[i].status !== 0) failed = true
 }
 if (failed) process.exit(1)

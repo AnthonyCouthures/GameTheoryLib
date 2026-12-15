@@ -1,0 +1,177 @@
+import GameTheoryLib.NormalForm
+
+open GameTheoryLib
+
+example {N U : Type*} [DecidableEq N] [LinearOrder U]
+    (G : StrategicGame N U) [∀ i, Fintype (G.strategy i)]
+    (h : G.IsDominanceSolvable) :
+    ∃! σ : G.Profile, ¬ ∃ τ, G.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable h
+
+section Potential
+
+variable {N U V : Type*} [DecidableEq N] {G : StrategicGame N U} {Φ : G.Profile → V}
+
+example [AddGroup U] [LT U] [AddRightStrictMono U] (h : G.IsExactPotentialGame) :
+    G.IsOrdinalPotentialGame U :=
+  h.isOrdinalPotentialGame
+
+example [LinearOrder U] [LinearOrder V] (h : G.IsOrdinalPotential Φ)
+    {σ : G.Profile} (hmax : ∀ τ, Φ τ ≤ Φ σ) : G.IsNashEquilibrium σ :=
+  (h.isNashEquilibrium_iff σ).mpr fun _ _ => hmax _
+
+variable [Finite G.Profile] [Preorder V]
+
+example [LT U] (h : G.IsOrdinalPotential Φ) {n : ℕ} (p : Fin (n + 1) → G.Profile)
+    (hp : ∀ i : Fin n, G.Improves (p i.castSucc) (p i.succ)) : n < Nat.card G.Profile :=
+  h.isGeneralizedOrdinalPotential.length_lt_card p hp
+
+example [LT U] (h : G.IsGeneralizedOrdinalPotential Φ) (p : ℕ → G.Profile) :
+    ¬ ∀ n, G.Improves (p n) (p (n + 1)) :=
+  fun hp => h.no_infinite_improvement_path ⟨p, hp⟩
+
+variable [LinearOrder U]
+
+-- A path from a specified start reaches equilibrium by the last possible move.
+example (h : G.IsOrdinalPotential Φ) (σ : G.Profile) :
+    ∃ p, p 0 = σ ∧ G.IsMaximalImprovementPath p ∧
+      G.IsNashEquilibrium (p (Nat.card G.Profile - 1)) := by
+  obtain ⟨p, hstart, hp⟩ := G.exists_maximalImprovementPath σ
+  obtain ⟨n, hn, hne, htail⟩ := h.isGeneralizedOrdinalPotential.converges hp
+  exact ⟨p, hstart, hp, (htail _ (Nat.le_sub_one_of_lt hn)).symm ▸ hne⟩
+
+example [Nonempty G.Profile] (h : G.IsOrdinalPotentialGame V) :
+    ∃ σ, G.IsNashEquilibrium σ := by
+  obtain ⟨Φ, hΦ⟩ := h
+  exact hΦ.isGeneralizedOrdinalPotential.exists_isNashEquilibrium
+
+end Potential
+
+section Congestion
+
+variable {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]
+    (G : CongestionGame N R C)
+
+-- Potential gain is the player's saving, without assuming a finite resource type.
+example (σ : ∀ i, G.strategy i) (i : N) (a : G.strategy i) :
+    G.rosenthalPotential (Function.update σ i a) - G.rosenthalPotential σ =
+      G.playerCost σ i - G.playerCost (Function.update σ i a) i :=
+  (G.isExactPotential_rosenthalPotential σ i a).trans (neg_sub_neg _ _)
+
+example [LinearOrder C] [AddRightStrictMono C]
+    [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile] :
+    ∃ σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using G.exists_isNashEquilibrium
+
+end Congestion
+
+section Stackelberg
+
+variable {A B : Type u} {U : Type v} {G : TwoPlayerGame A B U}
+  {rule : TieBreaking} {a x : A} {b y : B}
+
+-- Ties remaining after the rule cannot affect the payoff comparison.
+example [LE U] (h : G.IsStackelbergResponse rule a b) (h' : G.IsStackelbergResponse rule a y) :
+    G.payoff₁ a b ≤ G.payoff₁ a y :=
+  h.payoff_le h'
+
+example [Preorder U] (h : G.IsStackelbergEquilibrium rule a b)
+    (hy : G.IsFollowerBestResponse x y) (hu : ∃! z, G.IsFollowerBestResponse x z) :
+    G.payoff₁ x y ≤ G.payoff₁ a b :=
+  h.payoff_le (hy.isStackelbergResponse hu rule)
+
+example [Preorder U] (h : G.IsStackelbergEquilibrium rule a b)
+    (hn : G.toStrategicGame.IsNashEquilibrium (G.profile x y))
+    (hu : ∃! z, G.IsFollowerBestResponse x z) : G.payoff₁ x y ≤ G.payoff₁ a b :=
+  h.nash_payoff_le hn hu
+
+example [Preorder U] (h : G.IsStackelbergEquilibrium .optimistic a b)
+    (h' : G.IsStackelbergEquilibrium .pessimistic x y) : G.payoff₁ x y ≤ G.payoff₁ a b :=
+  h.payoff_le_of_optimistic h'.1.1
+
+example [PartialOrder U] (h : G.IsStackelbergEquilibrium rule a b)
+    (h' : G.IsStackelbergEquilibrium rule x y) : G.payoff₁ a b = G.payoff₁ x y :=
+  h.payoff_eq h'
+
+variable [LinearOrder U] [Finite B] [Nonempty B]
+
+-- A pessimistic response realizes a guarantee against every best reply to this row.
+example (G : TwoPlayerGame A B U) (a : A) :
+    ∃ b, G.IsFollowerBestResponse a b ∧ ∀ y, G.IsFollowerBestResponse a y →
+      G.payoff₁ a b ≤ G.payoff₁ a y :=
+  G.exists_isStackelbergResponse .pessimistic a
+
+variable [Finite A] [Nonempty A]
+
+example (G : TwoPlayerGame A B U) (rule : TieBreaking) :
+    ∃ a b, G.IsFollowerBestResponse a b ∧ G.payoff₁ a b = G.stackelbergValue rule := by
+  obtain ⟨a, b, h⟩ := G.exists_isStackelbergEquilibrium rule
+  exact ⟨a, b, h.1.1, h.payoff_eq_stackelbergValue⟩
+
+-- The usual global uniqueness hypothesis supplies the comparison at every Nash row.
+example (rule : TieBreaking) (hu : ∀ a, ∃! b, G.IsFollowerBestResponse a b)
+    (hn : G.toStrategicGame.IsNashEquilibrium (G.profile a b)) :
+    G.payoff₁ a b ≤ G.stackelbergValue rule :=
+  TwoPlayerGame.nash_payoff_le_stackelbergValue rule hn (hu a)
+
+example (hu : ∀ a, ∃! b, G.IsFollowerBestResponse a b)
+    (hn : G.toStrategicGame.IsNashEquilibrium (G.profile a b)) :
+    G.payoff₁ a b ≤ G.stackelbergValue .pessimistic := by
+  rw [TwoPlayerGame.pessimisticValue_eq_optimisticValue hu]
+  exact TwoPlayerGame.nash_payoff_le_optimisticValue hn
+
+-- With unique replies, any attainable target is also guaranteed.
+example (hu : ∀ a, ∃! b, G.IsFollowerBestResponse a b) {v : U}
+    (hv : ∃ a b, G.IsFollowerBestResponse a b ∧ v ≤ G.payoff₁ a b) :
+    ∃ a, ∀ b, G.IsFollowerBestResponse a b → v ≤ G.payoff₁ a b := by
+  rw [← G.le_pessimisticValue_iff, TwoPlayerGame.pessimisticValue_eq_optimisticValue hu]
+  exact G.le_optimisticValue_iff.mpr hv
+
+example (h : G.IsStackelbergEquilibrium .pessimistic a b) :
+    G.payoff₁ a b ≤ G.stackelbergValue .optimistic :=
+  h.payoff_eq_stackelbergValue.le.trans G.pessimisticValue_le_optimisticValue
+
+end Stackelberg
+
+section ContinuousGames
+
+open scoped NNReal RealInnerProductSpace
+
+variable {N : Type*} [DecidableEq N] {E : N → Type*} (G : ConstrainedGame N E ℝ)
+
+-- The constrained game uses the same deviations as the original strategic API.
+example {σ : G.toStrategicGame.Profile} (hn : G.toStrategicGame.IsNashEquilibrium σ)
+    (i : N) (a : E i) (ha : a ∈ G.actions i) :
+    G.ownPayoff (G.profileEquiv σ).val i a ≤ G.ownPayoff (G.profileEquiv σ).val i (σ i).val :=
+  isMaxOn_iff.mp ((G.isNashEquilibrium_iff_isMaxOn σ).mp hn i) a ha
+
+variable [Fintype N] [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
+  [∀ i, CompleteSpace (E i)] {r : N → ℝ}
+
+variable (hr : ∀ i, 0 < r i)
+  (hconc : ∀ x ∈ G.feasible, ∀ i, ConcaveOn ℝ (G.actions i) (G.ownPayoff x i))
+  (hd : ∀ x ∈ G.feasible, ∀ i, DifferentiableAt ℝ (G.ownPayoff x i) (x i))
+
+include hr hconc hd
+
+example {σ : G.toStrategicGame.Profile} (hn : G.toStrategicGame.IsNashEquilibrium σ)
+    (y : PiLp 2 E) (hy : y ∈ G.feasible) :
+    0 ≤ ⟪G.weightedGradient r (G.profileEquiv σ), y - (G.profileEquiv σ).val⟫ :=
+  (G.isNashEquilibrium_iff_solvesVI hr σ (hconc _ (G.profileEquiv σ).property)
+    (hd _ (G.profileEquiv σ).property)).mp hn y hy
+
+example (hs : StrictlyMonotoneOn G.feasible (G.weightedGradient r))
+    {σ τ : G.toStrategicGame.Profile} (hσ : G.toStrategicGame.IsNashEquilibrium σ)
+    (hτ : G.toStrategicGame.IsNashEquilibrium τ) (i : N) : σ i = τ i :=
+  congrFun (G.isNashEquilibrium_eq_of_strictlyMonotone hr hconc hd hs hσ hτ) i
+
+example {m : ℝ} {L : ℝ≥0} (hm : 0 < m)
+    (hne : ∀ i, (G.actions i).Nonempty) (hc : ∀ i, IsClosed (G.actions i))
+    (hmono : StronglyMonotoneOn G.feasible (G.weightedGradient r) m)
+    (hlip : LipschitzWith L (G.weightedGradient r)) :
+    ∃! σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    G.existsUnique_isNashEquilibrium hr hconc hd hne hc hmono hlip.lipschitzOnWith hm
+
+end ContinuousGames

@@ -95,7 +95,8 @@ footer { border-top: 1px solid var(--line); color: var(--text) }
 .modules { padding-block: 49px 68px }
 .section-top { justify-content: space-between; gap: 1rem; margin-bottom: 25px; flex-wrap: wrap }
 .cards, .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px }
-.pillar-grid, .examples-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px }
+.pillar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }
+.examples-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px }
 .pillar-card { display: flex; flex-direction: column; padding: 24px 26px 22px; border: 1px solid var(--line); border-radius: 13px;
   box-shadow: 0 3px 8px #13225004; background: linear-gradient(140deg, #f8faff 0%, white 70%) }
 .pillar-head { display: flex; align-items: flex-start; justify-content: space-between; color: var(--blue) }

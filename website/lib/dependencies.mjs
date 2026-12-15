@@ -65,7 +65,7 @@ function buildGraphModel(data) {
     title: file.label,
     order: file.order,
     file: { ...file, label: 'Module' },
-    summary: file.summary ?? 'Module in Lean4Games.',
+    summary: file.summary ?? 'Module in GameTheoryLib.',
     kind: 'Module',
   }))
   for (const m of modules) {

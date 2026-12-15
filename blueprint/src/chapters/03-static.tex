@@ -1,26 +1,26 @@
 \chapter{Static Non-Zero-Sum Games}
 \label{chap:static}
 
-This chapter develops Phase~2 of Lean4Games:
+This chapter develops Phase~2 of GameTheoryLib:
 \begin{itemize}
   \item \textbf{Potential and congestion games:}
-        \leanmod{Lean4Games.Dynamics.Potential},
-        \leanmod{Lean4Games.Dynamics.Congestion}.
+        \leanmod{GameTheoryLib.NormalForm.Potential},
+        \leanmod{GameTheoryLib.NormalForm.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
-        \leanmod{Lean4Games.Core.Stackelberg},
-        \leanmod{Lean4Games.ZeroSum.Stackelberg}.
+        \leanmod{GameTheoryLib.NormalForm.Stackelberg},
+        \leanmod{GameTheoryLib.NormalForm.ZeroSum.Stackelberg}.
   \item \textbf{Continuous games and variational inequalities:}
-        \leanmod{Lean4Games.MathlibExtras.MetricProjection},
-        \leanmod{Lean4Games.MathlibExtras.VariationalInequality},
-        \leanmod{Lean4Games.Core.ConstrainedGame},
-        \leanmod{Lean4Games.Core.VariationalInequality}.
+        \leanmod{GameTheoryLib.MathlibExtras.MetricProjection},
+        \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
+        \leanmod{GameTheoryLib.NormalForm.Constrained},
+        \leanmod{GameTheoryLib.NormalForm.ConcaveVI}.
 \end{itemize}
 
 \section{Potential and congestion games}
 
 \begin{definition}[Potential functions and maximal improvement paths]
   \label{def:potential-games}
-  \lean{Lean4Games.StrategicGame.IsExactPotential, Lean4Games.StrategicGame.IsOrdinalPotential, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential, Lean4Games.StrategicGame.IsMaximalImprovementPath}
+  \lean{GameTheoryLib.StrategicGame.IsExactPotential, GameTheoryLib.StrategicGame.IsOrdinalPotential, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential, GameTheoryLib.StrategicGame.IsMaximalImprovementPath}
   \leanok
   \uses{def:strategic-game, prop:matching-pennies-exit}
   Let $G$ be a strategic game with player type $N$, payoff scale $U$, and profile
@@ -54,7 +54,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{proposition}[Potential hierarchy and ordinal Nash characterization]
   \label{prop:potential-hierarchy}
-  \lean{Lean4Games.StrategicGame.IsExactPotential.isOrdinalPotential, Lean4Games.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential, Lean4Games.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff}
+  \lean{GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential, GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential, GameTheoryLib.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff}
   \leanok
   \uses{def:nash-eq, def:potential-games}
   Let $G$ be a strategic game.
@@ -85,7 +85,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Finite-path convergence and equilibrium existence]
   \label{thm:potential-convergence}
-  \lean{Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.converges, Lean4Games.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium}
+  \lean{GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium}
   \leanok
   \uses{def:nash-eq, def:potential-games, prop:matching-pennies-exit}
   Let $G$ be a strategic game with finite profile space $\mathrm{Profile}(G)$ and
@@ -121,7 +121,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
   \label{def:congestion-game}
-  \lean{Lean4Games.CongestionGame, Lean4Games.CongestionGame.load, Lean4Games.CongestionGame.playerCost, Lean4Games.CongestionGame.rosenthalPotential}
+  \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.rosenthalPotential}
   \leanok
   \uses{def:strategic-game}
   An \emph{unweighted congestion game}~\cite[\S1]{Rosenthal1973} with finite
@@ -146,7 +146,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Rosenthal's exact potential and congestion equilibrium]
   \label{thm:rosenthal-potential}
-  \lean{Lean4Games.CongestionGame.isExactPotential_rosenthalPotential, Lean4Games.CongestionGame.exists_isNashEquilibrium}
+  \lean{GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential, GameTheoryLib.CongestionGame.exists_isNashEquilibrium}
   \leanok
   \uses{def:potential-games, prop:potential-hierarchy, thm:potential-convergence, def:congestion-game}
   Let $G$ be an unweighted congestion game with finite player type $N$, arbitrary
@@ -187,7 +187,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{proposition}[Two-route congestion and a non-potential cycle]
   \label{prop:potential-examples}
-  \lean{Lean4Games.Examples.TwoRoute.potential_eq, Lean4Games.Examples.TwoRoute.isNashEquilibrium_iff, Lean4Games.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential}
+  \lean{GameTheoryLib.Examples.TwoRoute.potential_eq, GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff, GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential}
   \leanok
   \uses{prop:matching-pennies-exit, thm:potential-convergence, thm:rosenthal-potential}
   \begin{enumerate}
@@ -218,7 +218,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{definition}[Stackelberg responses, equilibria, and leader values]
   \label{def:stackelberg}
-  \lean{Lean4Games.TieBreaking, Lean4Games.TwoPlayerGame.IsFollowerBestResponse, Lean4Games.TwoPlayerGame.IsStackelbergResponse, Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium, Lean4Games.TwoPlayerGame.stackelbergValue}
+  \lean{GameTheoryLib.TieBreaking, GameTheoryLib.TwoPlayerGame.IsFollowerBestResponse, GameTheoryLib.TwoPlayerGame.IsStackelbergResponse, GameTheoryLib.TwoPlayerGame.IsStackelbergEquilibrium, GameTheoryLib.TwoPlayerGame.stackelbergValue}
   \leanok
   \uses{def:strategic-game}
   Let $G = (A, B, u_1, u_2)$ be a two-player game with payoff scale $(U, \le)$,
@@ -245,7 +245,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Existence, value uniqueness, and attainment characterizations]
   \label{thm:stackelberg-existence}
-  \lean{Lean4Games.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq, Lean4Games.TwoPlayerGame.exists_isStackelbergEquilibrium, Lean4Games.TwoPlayerGame.le_optimisticValue_iff, Lean4Games.TwoPlayerGame.le_pessimisticValue_iff}
+  \lean{GameTheoryLib.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq, GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium, GameTheoryLib.TwoPlayerGame.le_optimisticValue_iff, GameTheoryLib.TwoPlayerGame.le_pessimisticValue_iff}
   \leanok
   \uses{def:stackelberg}
   Let $G = (A, B, u_1, u_2)$ be a two-player game and fix
@@ -285,7 +285,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Commitment advantage over Nash and unique-reply collapse]
   \label{thm:stackelberg-commitment}
-  \lean{Lean4Games.TwoPlayerGame.nash_payoff_le_stackelbergValue, Lean4Games.TwoPlayerGame.nash_payoff_le_optimisticValue, Lean4Games.TwoPlayerGame.pessimisticValue_le_optimisticValue, Lean4Games.TwoPlayerGame.pessimisticValue_eq_optimisticValue}
+  \lean{GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue, GameTheoryLib.TwoPlayerGame.nash_payoff_le_optimisticValue, GameTheoryLib.TwoPlayerGame.pessimisticValue_le_optimisticValue, GameTheoryLib.TwoPlayerGame.pessimisticValue_eq_optimisticValue}
   \leanok
   \uses{def:nash-eq, thm:stackelberg-existence}
   Let $G = (A, B, u_1, u_2)$ have finite nonempty action types and linearly
@@ -316,7 +316,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Zero-sum Stackelberg value equals the negated upper security value]
   \label{thm:zerosum-stackelberg}
-  \lean{Lean4Games.ZeroSumGame.isStackelbergEquilibrium_iff, Lean4Games.ZeroSumGame.stackelbergValue_eq_neg_upperValue}
+  \lean{GameTheoryLib.ZeroSumGame.isStackelbergEquilibrium_iff, GameTheoryLib.ZeroSumGame.stackelbergValue_eq_neg_upperValue}
   \leanok
   \uses{def:security-values, def:stackelberg, thm:stackelberg-existence}
   Let $G = (U, W, c)$ be a cost-form zero-sum game with finite nonempty action
@@ -345,7 +345,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{proposition}[Investment--adoption advantage and tie-breaking gap]
   \label{prop:stackelberg-examples}
-  \lean{Lean4Games.Examples.Stackelberg.investment_equilibrium, Lean4Games.Examples.Stackelberg.strict_advantage, Lean4Games.Examples.Stackelberg.tied_values, Lean4Games.Examples.Stackelberg.pessimistic_lt_optimistic}
+  \lean{GameTheoryLib.Examples.Stackelberg.investment_equilibrium, GameTheoryLib.Examples.Stackelberg.strict_advantage, GameTheoryLib.Examples.Stackelberg.tied_values, GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic}
   \leanok
   \uses{thm:stackelberg-commitment}
   Consider the two-player investment--adoption game on $\mathrm{Bool} \times \mathrm{Bool}$
@@ -391,7 +391,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{lemma}[Metric projection normal inequality and nonexpansiveness]
   \label{lem:metric-projection}
-  \lean{Lean4Games.metricProjection, Lean4Games.metricProjection_inner_le_zero, Lean4Games.metricProjection_eq_iff, Lean4Games.lipschitzWith_metricProjection}
+  \lean{GameTheoryLib.metricProjection, GameTheoryLib.metricProjection_inner_le_zero, GameTheoryLib.metricProjection_eq_iff, GameTheoryLib.lipschitzWith_metricProjection}
   \leanok
   Let $K$ be a nonempty complete convex subset of a real inner product space $E$.
   For every $x \in E$, there is a unique nearest point $P_K(x) \in K$,
@@ -420,7 +420,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{definition}[Variational inequalities, monotonicity, and projected step]
   \label{def:vi-monotone}
-  \lean{Lean4Games.SolvesVI, Lean4Games.StrictlyMonotoneOn, Lean4Games.StronglyMonotoneOn, Lean4Games.projectedStep}
+  \lean{GameTheoryLib.SolvesVI, GameTheoryLib.StrictlyMonotoneOn, GameTheoryLib.StronglyMonotoneOn, GameTheoryLib.projectedStep}
   \leanok
   \uses{lem:metric-projection}
   Let $E$ be a real inner product space, $K \subseteq E$, and $F : E \to E$.
@@ -441,7 +441,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Uniqueness and Banach contraction existence for monotone VIs]
   \label{thm:vi-existence-uniqueness}
-  \lean{Lean4Games.SolvesVI.unique, Lean4Games.solvesVI_iff_isFixedPt, Lean4Games.contractingWith_projectedStep, Lean4Games.existsUnique_solvesVI}
+  \lean{GameTheoryLib.SolvesVI.unique, GameTheoryLib.solvesVI_iff_isFixedPt, GameTheoryLib.contractingWith_projectedStep, GameTheoryLib.existsUnique_solvesVI}
   \leanok
   \uses{lem:metric-projection, def:vi-monotone}
   Let $K$ be a subset of a real inner product space $E$ and $F : E \to E$.
@@ -486,7 +486,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{theorem}[Variational inequality theory for concave constrained games]
   \label{thm:constrained-game-vi}
-  \lean{Lean4Games.ConstrainedGame, Lean4Games.ConstrainedGame.feasible, Lean4Games.ConstrainedGame.weightedGradient, Lean4Games.ConstrainedGame.isNashEquilibrium_iff_solvesVI, Lean4Games.ConstrainedGame.isNashEquilibrium_eq_of_strictlyMonotone, Lean4Games.ConstrainedGame.existsUnique_isNashEquilibrium}
+  \lean{GameTheoryLib.ConstrainedGame, GameTheoryLib.ConstrainedGame.feasible, GameTheoryLib.ConstrainedGame.weightedGradient, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI, GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictlyMonotone, GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium}
   \leanok
   \uses{def:nash-eq, def:vi-monotone, thm:vi-existence-uniqueness}
   Let $G$ be a constrained game with finite player set $N$, where each player
@@ -531,7 +531,7 @@ This chapter develops Phase~2 of Lean4Games:
 
 \begin{proposition}[Coupled quadratic game with an active boundary constraint]
   \label{prop:coupled-quadratic}
-  \lean{Lean4Games.Examples.CoupledQuadratic.stronglyMonotone, Lean4Games.Examples.CoupledQuadratic.lipschitz, Lean4Games.Examples.CoupledQuadratic.unique_nash, Lean4Games.Examples.CoupledQuadratic.isNashEquilibrium_iff}
+  \lean{GameTheoryLib.Examples.CoupledQuadratic.stronglyMonotone, GameTheoryLib.Examples.CoupledQuadratic.lipschitz, GameTheoryLib.Examples.CoupledQuadratic.unique_nash, GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff}
   \leanok
   \uses{thm:constrained-game-vi}
   Let two players choose $(a, b) \in [0, 1]^2$ to maximize

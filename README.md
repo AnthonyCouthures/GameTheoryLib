@@ -1,6 +1,6 @@
-# Lean4Games
+# GameTheoryLib
 
-**Lean4Games** is an open-source Lean 4 + Mathlib library for the mathematical
+**GameTheoryLib** is an open-source Lean 4 + Mathlib library for the mathematical
 foundations of game theory, with emphasis on **dynamic games, control systems,
 optimization, and information theory**.
 
@@ -9,7 +9,7 @@ Stackelberg, variational inequalities, and harmonic decomposition), dynamic
 games, quadratic and decentralized control, stochastic/repeated and strategic
 communication games, and extensive-form games. Each subphase pairs a theorem
 with an example and readings from [REFERENCES.md](REFERENCES.md). See
-[ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first pillar
+[ARCHITECTURE.md](ARCHITECTURE.md) for the representation-first pillar
 architecture, [ROADMAP.md](ROADMAP.md) for milestones, and
 [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
@@ -47,63 +47,66 @@ See [website/README.md](website/README.md) for details.
 ## Library structure
 
 ```lean
-import Lean4Games
+import GameTheoryLib
 
-open Lean4Games
+open GameTheoryLib
 ```
 
-`import Lean4Games` brings in all reusable theory modules (Phases 0–3 complete).
-Worked games and counterexamples live separately behind `import Lean4Games.Examples`.
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3 complete),
+each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
+`GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
+`GameTheoryLib.Dynamic`). Worked games and counterexamples live separately
+behind `import GameTheoryLib.Examples`.
 
-- **Core** ([StrategicGame](Lean4Games/Core/StrategicGame.lean),
-  [TwoPlayer](Lean4Games/Core/TwoPlayer.lean),
-  [MixedStrategy](Lean4Games/Core/MixedStrategy.lean),
-  [ConstrainedGame](Lean4Games/Core/ConstrainedGame.lean),
-  [Stackelberg](Lean4Games/Core/Stackelberg.lean),
-  [VariationalInequality](Lean4Games/Core/VariationalInequality.lean)):
-  general strategic, two-player, cost-form zero-sum, mixed, constrained, and
-  Stackelberg games; Nash equilibria, commitment bounds, and variational-inequality
-  existence/uniqueness on Hilbert spaces.
-- **ZeroSum** ([SaddlePoint](Lean4Games/ZeroSum/SaddlePoint.lean),
-  [MixedStrategy](Lean4Games/ZeroSum/MixedStrategy.lean),
-  [Minimax](Lean4Games/ZeroSum/Minimax.lean),
-  [Stackelberg](Lean4Games/ZeroSum/Stackelberg.lean)):
-  saddle-point interchangeability, finite security values, mixed best-response
-  support criteria, continuous Sion minimax, von Neumann's finite minimax
-  theorem, and zero-sum Stackelberg values.
-- **Dynamics** ([Defs](Lean4Games/Dynamics/Defs.lean),
-  [Dominance](Lean4Games/Dynamics/Dominance.lean),
-  [Improvement](Lean4Games/Dynamics/Improvement.lean),
-  [Potential](Lean4Games/Dynamics/Potential.lean),
-  [Congestion](Lean4Games/Dynamics/Congestion.lean)):
-  iterated strict dominance elimination, unilateral improvement graphs, exact /
-  ordinal / generalized ordinal potential convergence, and Rosenthal's potential
-  for unweighted congestion games.
-- **Information** ([Observation](Lean4Games/Information/Observation.lean),
-  [InvariantCover](Lean4Games/Information/InvariantCover.lean)):
-  causal observations, policy-lifting refinement decoders, and noiseless
-  memoryless invariance covers.
-- **Dynamic** ([Defs](Lean4Games/Dynamic/Defs.lean),
-  [Guarantees](Lean4Games/Dynamic/Guarantees.lean),
-  [Minimax](Lean4Games/Dynamic/Minimax.lean),
-  [FeedbackNash](Lean4Games/Dynamic/FeedbackNash.lean),
-  [Reachability](Lean4Games/Dynamic/Reachability.lean)):
-  finite-horizon trajectories and costs to go, monotonicity of worst-case
-  guarantees under finer observations, minimax dynamic programming and feedback
-  saddles, feedback Nash verification, and controlled safety/reachability.
-- **MathlibExtras** ([StdSimplex](Lean4Games/MathlibExtras/StdSimplex.lean),
-  [FirstOrder](Lean4Games/MathlibExtras/FirstOrder.lean),
-  [MetricProjection](Lean4Games/MathlibExtras/MetricProjection.lean),
-  [PiL2](Lean4Games/MathlibExtras/PiL2.lean),
-  [VariationalInequality](Lean4Games/MathlibExtras/VariationalInequality.lean)):
+- **NormalForm** ([GameTheoryLib.NormalForm](GameTheoryLib/NormalForm.lean):
+  [Basic](GameTheoryLib/NormalForm/Basic.lean),
+  [TwoPlayer](GameTheoryLib/NormalForm/TwoPlayer.lean),
+  [MixedStrategy](GameTheoryLib/NormalForm/MixedStrategy.lean),
+  [Constrained](GameTheoryLib/NormalForm/Constrained.lean),
+  [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
+  [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
+  [Potential](GameTheoryLib/NormalForm/Potential.lean),
+  [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
+  [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
+  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus
+  [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
+  [SaddlePoint](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean),
+  [MixedStrategy](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
+  [Minimax](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean),
+  [Stackelberg](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean)):
+  strategic, two-player, cost-form zero-sum, mixed, constrained, and Stackelberg
+  games; iterated strict dominance, unilateral improvement paths, exact / ordinal /
+  generalized ordinal potential convergence, Rosenthal's congestion potential,
+  variational-inequality existence/uniqueness on Hilbert spaces, saddle-point
+  interchangeability, mixed best-response support criteria, and Sion / von Neumann
+  minimax theorems.
+- **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
+  [Defs](GameTheoryLib/Dynamic/Defs.lean),
+  [Observation](GameTheoryLib/Dynamic/Observation.lean),
+  [Invariance](GameTheoryLib/Dynamic/Invariance.lean),
+  [InvariantCover](GameTheoryLib/Dynamic/InvariantCover.lean),
+  [Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
+  [Minimax](GameTheoryLib/Dynamic/Minimax.lean),
+  [FeedbackNash](GameTheoryLib/Dynamic/FeedbackNash.lean),
+  [Reachability](GameTheoryLib/Dynamic/Reachability.lean)):
+  finite-horizon trajectories and costs to go, causal observations and
+  policy-lifting refinements, worst-case guarantee monotonicity, minimax dynamic
+  programming and feedback saddles, feedback Nash verification, controlled
+  invariance/safety/reachability, and noiseless invariance covers.
+- **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
+  [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
+  [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
+  [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
+  [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
+  [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean)):
   reusable convex-simplex, concave first-order optimality, Hilbert metric
   projection, and contracting projected-step lemmas.
-- **Examples** ([Lean4Games.Examples](Lean4Games/Examples.lean)):
+- **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   11 worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion, Stackelberg commitment
   and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers, and
-  [MatchingPenniesExit](Lean4Games/Examples/MatchingPenniesExit.lean).
+  [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).
 
 ### Worked example: matching pennies with an exit
 
@@ -124,16 +127,16 @@ the original 2×2 subgame form a cycle of strictly improving unilateral moves:
 (Bottom, Left)  ← (Bottom, Right)
 ```
 
-## Use Lean4Games in another project
+## Use GameTheoryLib in another project
 
 Copy [lean-toolchain](lean-toolchain) into your downstream project and add
-`Lean4Games` to `lakefile.toml` (replacing `COMMIT` with a commit SHA from
+`GameTheoryLib` to `lakefile.toml` (replacing `COMMIT` with a commit SHA from
 `git rev-parse HEAD`):
 
 ```toml
 [[require]]
-name = "Lean4Games"
-git = "https://github.com/hassanmunif/Lean4Games"
+name = "GameTheoryLib"
+git = "https://github.com/hassanmunif/GameTheoryLib"
 rev = "COMMIT"
 ```
 
@@ -143,13 +146,13 @@ example checked on every CI run.
 ## Verification
 
 - **No unfinished proofs:** [lakefile.toml](lakefile.toml) passes `-EhasSorry`
-  to every `Lean4Games` target.
+  to every `GameTheoryLib` target.
 - **Whole-package axiom sweep:** [Audit.lean](Audit.lean) walks every `.lean`
-  file under `Lean4Games/` and verifies that every declaration (public and
+  file under `GameTheoryLib/` and verifies that every declaration (public and
   private) uses only Lean's standard axioms (`propext`, `Classical.choice`,
   `Quot.sound`), and prints explicit reports for headline theorems.
 
 ## License and citation
 
 Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). If you use
-Lean4Games in research, please cite it using [CITATION.cff](CITATION.cff).
+GameTheoryLib in research, please cite it using [CITATION.cff](CITATION.cff).

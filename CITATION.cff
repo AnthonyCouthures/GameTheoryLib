@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this library in your research, please cite it as below."
-title: "Lean4Games: A Formal Library for Game Theory, Control, and Information in Lean 4"
+title: "GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4"
 version: 0.1.0
 date-released: 2026-12-13
 license: Apache-2.0
-repository-code: https://github.com/hassanmunif/Lean4Games
-url: https://hassanmunif.github.io/Lean4Games/
+repository-code: https://github.com/hassanmunif/GameTheoryLib
+url: https://hassanmunif.github.io/GameTheoryLib/
 abstract: >
-  Lean4Games is a Lean 4 / Mathlib library providing machine-checked
+  GameTheoryLib is a Lean 4 / Mathlib library providing machine-checked
   formalizations of the mathematical foundations of game theory, oriented
   toward dynamic games, control systems, optimization, and information theory.
   It covers strategic, two-player, zero-sum, mixed, constrained, and
@@ -37,7 +37,7 @@ keywords:
   - interactive theorem proving
 preferred-citation:
   type: software
-  title: "Lean4Games: A Formal Library for Game Theory, Control, and Information in Lean 4"
+  title: "GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4"
   authors:
     - family-names: Munif
       given-names: Hassan
@@ -49,5 +49,5 @@ preferred-citation:
   version: 0.1.0
   date-released: 2026-12-13
   license: Apache-2.0
-  repository-code: https://github.com/hassanmunif/Lean4Games
-  url: https://hassanmunif.github.io/Lean4Games/
+  repository-code: https://github.com/hassanmunif/GameTheoryLib
+  url: https://hassanmunif.github.io/GameTheoryLib/

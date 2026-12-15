@@ -9,7 +9,7 @@ name = "doc-gen4"
 rev = "v4.36.0"
 
 [[require]]
-name = "Lean4Games"
+name = "GameTheoryLib"
 path = "../"
 
 [[lean_exe]]

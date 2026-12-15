@@ -1,16 +1,16 @@
 \chapter{Zero-Sum Games and Minimax Theory}
 \label{chap:zerosum}
 
-This chapter develops Phase~1 of Lean4Games: pure security values and saddle-point
-interchangeability (\texttt{Lean4Games.ZeroSum.SaddlePoint}), mixed extensions and
-support optimality (\texttt{Lean4Games.ZeroSum.MixedStrategy}), and Sion's and
-von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
+This chapter develops Phase~1 of GameTheoryLib: pure security values and saddle-point
+interchangeability (\leanmod{GameTheoryLib.NormalForm.ZeroSum.SaddlePoint}), mixed extensions and
+support optimality (\leanmod{GameTheoryLib.NormalForm.ZeroSum.MixedStrategy}), and Sion's and
+von~Neumann's minimax theorems (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}).
 
 \section{Pure saddle points and security values}
 
 \begin{theorem}[Interchangeability and value uniqueness]
   \label{thm:saddle-interchange}
-  \lean{Lean4Games.ZeroSumGame.IsSaddlePoint.interchange, Lean4Games.ZeroSumGame.IsSaddlePoint.cost_eq}
+  \lean{GameTheoryLib.ZeroSumGame.IsSaddlePoint.interchange, GameTheoryLib.ZeroSumGame.IsSaddlePoint.cost_eq}
   \leanok
   \uses{def:saddle-point}
   Let $G = (U, W, c)$ be a zero-sum game with arbitrary action types $U, W$.
@@ -34,7 +34,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{definition}[Finite lower and upper security values]
   \label{def:security-values}
-  \lean{Lean4Games.ZeroSumGame.lowerValue, Lean4Games.ZeroSumGame.upperValue}
+  \lean{GameTheoryLib.ZeroSumGame.lowerValue, GameTheoryLib.ZeroSumGame.upperValue}
   \leanok
   \uses{def:saddle-point}
   For a zero-sum game $G = (U, W, c)$ with finite nonempty action types $U, W$
@@ -48,7 +48,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{lemma}[Weak minimax inequality]
   \label{lem:lower-le-upper}
-  \lean{Lean4Games.ZeroSumGame.lowerValue_le_upperValue}
+  \lean{GameTheoryLib.ZeroSumGame.lowerValue_le_upperValue}
   \leanok
   \uses{def:security-values}
   For any finite nonempty zero-sum game with lattice-ordered costs,
@@ -66,7 +66,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{theorem}[Pure saddle characterization by the value gap]
   \label{thm:pure-saddle-iff}
-  \lean{Lean4Games.ZeroSumGame.lowerValue_eq_upperValue_iff}
+  \lean{GameTheoryLib.ZeroSumGame.lowerValue_eq_upperValue_iff}
   \leanok
   \uses{def:saddle-point, def:security-values, lem:lower-le-upper}
   Let $G = (U, W, c)$ have finite nonempty action types and linearly ordered costs.
@@ -88,7 +88,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{proposition}[Pure value gap in matching pennies]
   \label{prop:matching-pennies-no-pure}
-  \lean{Lean4Games.Examples.MatchingPennies.lowerValue_eq_zero, Lean4Games.Examples.MatchingPennies.upperValue_eq_one, Lean4Games.Examples.MatchingPennies.no_pure_saddle}
+  \lean{GameTheoryLib.Examples.MatchingPennies.lowerValue_eq_zero, GameTheoryLib.Examples.MatchingPennies.upperValue_eq_one, GameTheoryLib.Examples.MatchingPennies.no_pure_saddle}
   \leanok
   \uses{thm:pure-saddle-iff}
   In cost-form matching pennies on $\mathrm{Bool} \times \mathrm{Bool}$ with
@@ -108,7 +108,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{definition}[Mixed extension of a zero-sum game]
   \label{def:mixed-extension}
-  \lean{Lean4Games.MixedStrategy, Lean4Games.ZeroSumGame.expectedCost, Lean4Games.ZeroSumGame.mixedExtension}
+  \lean{GameTheoryLib.MixedStrategy, GameTheoryLib.ZeroSumGame.expectedCost, GameTheoryLib.ZeroSumGame.mixedExtension}
   \leanok
   \uses{def:saddle-point}
   For any action type $A$, a \emph{mixed strategy} $p \in \DeltaSimp(A)$ is a
@@ -123,7 +123,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{theorem}[Support characterization of mixed best responses]
   \label{thm:mixed-br-support}
-  \lean{Lean4Games.ZeroSumGame.minimizes_expectedCost_iff, Lean4Games.ZeroSumGame.maximizes_expectedCost_iff}
+  \lean{GameTheoryLib.ZeroSumGame.minimizes_expectedCost_iff, GameTheoryLib.ZeroSumGame.maximizes_expectedCost_iff}
   \leanok
   \uses{def:mixed-extension}
   Let $G = (U, W, c)$ be a real zero-sum game with arbitrary (possibly infinite)
@@ -152,7 +152,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{theorem}[Continuous convex--concave saddle theorem]
   \label{thm:sion-saddle}
-  \lean{Lean4Games.ZeroSumGame.exists_isSaddlePointOn}
+  \lean{GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn}
   \leanok
   \uses{def:saddle-point}
   Let $U, W$ be real topological vector spaces, let $X \subseteq U$ and
@@ -174,7 +174,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{theorem}[Von Neumann's finite minimax theorem]
   \label{thm:von-neumann}
-  \lean{Lean4Games.ZeroSumGame.exists_mixed_saddlePoint, Lean4Games.ZeroSumGame.mixed_minimax}
+  \lean{GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint, GameTheoryLib.ZeroSumGame.mixed_minimax}
   \leanok
   \uses{def:mixed-extension, thm:sion-saddle}
   Let $G = (U, W, c)$ be a real zero-sum game with finite nonempty action types.
@@ -201,7 +201,7 @@ von~Neumann's minimax theorems (\texttt{Lean4Games.ZeroSum.Minimax}).
 
 \begin{proposition}[Worked minimax examples]
   \label{prop:minimax-examples}
-  \lean{Lean4Games.Examples.MatchingPennies.uniform_saddle, Lean4Games.Examples.MatchingPennies.mixed_minimax_eq_half, Lean4Games.Examples.QuadraticMinimax.exists_saddle_iff, Lean4Games.Examples.QuadraticMinimax.zero_saddle_iff}
+  \lean{GameTheoryLib.Examples.MatchingPennies.uniform_saddle, GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half, GameTheoryLib.Examples.QuadraticMinimax.exists_saddle_iff, GameTheoryLib.Examples.QuadraticMinimax.zero_saddle_iff}
   \leanok
   \uses{thm:sion-saddle, thm:von-neumann}
   \begin{enumerate}

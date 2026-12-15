@@ -1,6 +1,6 @@
-import Lean4Games
+import GameTheoryLib
 
-open Lean4Games
+open GameTheoryLib
 
 -- Dominance solvability implies a unique profile with no strictly profitable unilateral move.
 example {N U : Type*} [DecidableEq N] [LinearOrder U]

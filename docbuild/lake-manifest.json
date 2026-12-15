@@ -3,7 +3,7 @@
  "packages":
  [{"type": "path",
    "scope": "",
-   "name": "Lean4Games",
+   "name": "GameTheoryLib",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
    "dir": "../",

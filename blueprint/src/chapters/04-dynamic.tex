@@ -1,26 +1,27 @@
 \chapter{Dynamic Games and Information Structures}
 \label{chap:dynamic}
 
-This chapter develops Phase~3 of Lean4Games:
+This chapter develops Phase~3 of GameTheoryLib:
 \begin{itemize}
   \item \textbf{Dynamics and causal observations:}
-        \leanmod{Lean4Games.Dynamic.Defs},
-        \leanmod{Lean4Games.Information.Observation},
-        \leanmod{Lean4Games.Dynamic.Guarantees}.
+        \leanmod{GameTheoryLib.Dynamic.Defs},
+        \leanmod{GameTheoryLib.Dynamic.Observation},
+        \leanmod{GameTheoryLib.Dynamic.Guarantees}.
   \item \textbf{Minimax dynamic programming and feedback saddles:}
-        \leanmod{Lean4Games.Dynamic.Minimax}.
+        \leanmod{GameTheoryLib.Dynamic.Minimax}.
   \item \textbf{Multi-player feedback Nash equilibria:}
-        \leanmod{Lean4Games.Dynamic.FeedbackNash}.
-  \item \textbf{Safety, reachability, and invariance covers:}
-        \leanmod{Lean4Games.Dynamic.Reachability},
-        \leanmod{Lean4Games.Information.InvariantCover}.
+        \leanmod{GameTheoryLib.Dynamic.FeedbackNash}.
+  \item \textbf{Controlled invariance, reachability, and invariance covers:}
+        \leanmod{GameTheoryLib.Dynamic.Invariance},
+        \leanmod{GameTheoryLib.Dynamic.Reachability},
+        \leanmod{GameTheoryLib.Dynamic.InvariantCover}.
 \end{itemize}
 
 \section{Finite-horizon dynamics and causal observations}
 
 \begin{definition}[Finite-horizon dynamic game, histories, and costs]
   \label{def:dynamic-game}
-  \lean{Lean4Games.DynamicGame, Lean4Games.DynamicGame.History, Lean4Games.DynamicGame.JointRule, Lean4Games.DynamicGame.trajectory, Lean4Games.DynamicGame.totalCost, Lean4Games.DynamicGame.costToGo, Lean4Games.DynamicGame.costToGo_zero}
+  \lean{GameTheoryLib.DynamicGame, GameTheoryLib.DynamicGame.History, GameTheoryLib.DynamicGame.JointRule, GameTheoryLib.DynamicGame.trajectory, GameTheoryLib.DynamicGame.totalCost, GameTheoryLib.DynamicGame.costToGo, GameTheoryLib.DynamicGame.costToGo_zero}
   \leanok
   A \emph{deterministic $T$-stage dynamic game}~\cite[\S5.2, Definitions~5.1 and~5.3]{BasarOlsder1999}
   with state type $X$, joint action type $A$, and cost scale $C$ consists of
@@ -53,7 +54,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{definition}[Causal observations, policies, and refinements]
   \label{def:observation-refinement}
-  \lean{Lean4Games.DynamicGame.Observation, Lean4Games.DynamicGame.Policy, Lean4Games.DynamicGame.openLoop, Lean4Games.DynamicGame.stateFeedback, Lean4Games.DynamicGame.outputFeedback, Lean4Games.DynamicGame.fullHistory, Lean4Games.DynamicGame.Refinement, Lean4Games.DynamicGame.Refinement.lift}
+  \lean{GameTheoryLib.DynamicGame.Observation, GameTheoryLib.DynamicGame.Policy, GameTheoryLib.DynamicGame.openLoop, GameTheoryLib.DynamicGame.stateFeedback, GameTheoryLib.DynamicGame.outputFeedback, GameTheoryLib.DynamicGame.fullHistory, GameTheoryLib.DynamicGame.Refinement, GameTheoryLib.DynamicGame.Refinement.lift}
   \leanok
   \uses{def:dynamic-game}
   Fix a horizon $T$, state type $X$, joint action type $A$, and time-indexed
@@ -79,7 +80,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{definition}[Move order, worst-case guarantees, and policy normal form]
   \label{def:adversary-guarantees}
-  \lean{Lean4Games.DynamicGame.AdversaryObservation, Lean4Games.DynamicGame.simultaneous, Lean4Games.DynamicGame.controllerFirst, Lean4Games.DynamicGame.jointAction, Lean4Games.DynamicGame.CanGuarantee, Lean4Games.DynamicGame.policyGame}
+  \lean{GameTheoryLib.DynamicGame.AdversaryObservation, GameTheoryLib.DynamicGame.simultaneous, GameTheoryLib.DynamicGame.controllerFirst, GameTheoryLib.DynamicGame.jointAction, GameTheoryLib.DynamicGame.CanGuarantee, GameTheoryLib.DynamicGame.policyGame}
   \leanok
   \uses{def:saddle-point, def:observation-refinement}
   Consider a two-player dynamic game with joint action type $A = U \times W$.
@@ -103,7 +104,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Monotonicity of worst-case guarantees under finer observations]
   \label{thm:refinement-guarantees}
-  \lean{Lean4Games.DynamicGame.Refinement.trajectory_lift, Lean4Games.DynamicGame.Refinement.totalCost_lift, Lean4Games.DynamicGame.Refinement.canGuarantee, Lean4Games.DynamicGame.Refinement.upperValue_le}
+  \lean{GameTheoryLib.DynamicGame.Refinement.trajectory_lift, GameTheoryLib.DynamicGame.Refinement.totalCost_lift, GameTheoryLib.DynamicGame.Refinement.canGuarantee, GameTheoryLib.DynamicGame.Refinement.upperValue_le}
   \leanok
   \uses{def:security-values, def:adversary-guarantees}
   Let $G$ be a $T$-stage dynamic game with $A = U \times W$, fix an initial
@@ -147,7 +148,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{proposition}[Strict advantage of state feedback in sign cancellation]
   \label{prop:sign-cancellation}
-  \lean{Lean4Games.Examples.SignCancellation.openLoop_upperValue, Lean4Games.Examples.SignCancellation.feedback_upperValue, Lean4Games.Examples.SignCancellation.feedback_lt_openLoop}
+  \lean{GameTheoryLib.Examples.SignCancellation.openLoop_upperValue, GameTheoryLib.Examples.SignCancellation.feedback_upperValue, GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop}
   \leanok
   \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
   Consider the two-stage sign cancellation game on $X = \mathrm{Option\ Bool}$
@@ -179,7 +180,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[One-step minimax verification bounds]
   \label{thm:dp-verification}
-  \lean{Lean4Games.DynamicGame.continuationGame, Lean4Games.DynamicGame.costToGo_le_of_control, Lean4Games.DynamicGame.le_costToGo_of_response}
+  \lean{GameTheoryLib.DynamicGame.continuationGame, GameTheoryLib.DynamicGame.costToGo_le_of_control, GameTheoryLib.DynamicGame.le_costToGo_of_response}
   \leanok
   \uses{def:saddle-point, def:adversary-guarantees}
   Let $G$ be a $T$-stage dynamic game with $A = U \times W$ and preordered
@@ -234,7 +235,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Stage-saddle verification of feedback and horizon saddles]
   \label{thm:feedback-saddle-verification}
-  \lean{Lean4Games.DynamicGame.IsFeedbackSaddle, Lean4Games.DynamicGame.costToGo_bounds_of_stageSaddle, Lean4Games.DynamicGame.isFeedbackSaddle_of_stageSaddle, Lean4Games.DynamicGame.isSaddlePoint_of_stageSaddle}
+  \lean{GameTheoryLib.DynamicGame.IsFeedbackSaddle, GameTheoryLib.DynamicGame.costToGo_bounds_of_stageSaddle, GameTheoryLib.DynamicGame.isFeedbackSaddle_of_stageSaddle, GameTheoryLib.DynamicGame.isSaddlePoint_of_stageSaddle}
   \leanok
   \uses{def:saddle-point, thm:dp-verification}
   Under the hypotheses of Theorem~\ref{thm:dp-verification}, call a pair of
@@ -278,7 +279,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Finite-action minimax recursion and guarantee characterization]
   \label{thm:minimax-dp}
-  \lean{Lean4Games.DynamicGame.minimaxValue, Lean4Games.DynamicGame.minimaxValue_castSucc, Lean4Games.DynamicGame.minimaxControl, Lean4Games.DynamicGame.worstResponse, Lean4Games.DynamicGame.costToGo_minimaxControl_le, Lean4Games.DynamicGame.minimaxValue_le_costToGo_worstResponse, Lean4Games.DynamicGame.canGuarantee_iff_minimaxValue_le}
+  \lean{GameTheoryLib.DynamicGame.minimaxValue, GameTheoryLib.DynamicGame.minimaxValue_castSucc, GameTheoryLib.DynamicGame.minimaxControl, GameTheoryLib.DynamicGame.worstResponse, GameTheoryLib.DynamicGame.costToGo_minimaxControl_le, GameTheoryLib.DynamicGame.minimaxValue_le_costToGo_worstResponse, GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le}
   \leanok
   \uses{def:security-values, thm:dp-verification}
   Let $G$ be a $T$-stage dynamic game with finite nonempty action types $U, W$
@@ -324,7 +325,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{proposition}[Move-order gap in one-stage minimax matching pennies]
   \label{prop:minimax-move-order}
-  \lean{Lean4Games.Examples.Minimax.zero_stage, Lean4Games.Examples.Minimax.controllerLeads_value, Lean4Games.Examples.Minimax.disturbanceLeads_value, Lean4Games.Examples.Minimax.move_order_gap}
+  \lean{GameTheoryLib.Examples.Minimax.zero_stage, GameTheoryLib.Examples.Minimax.controllerLeads_value, GameTheoryLib.Examples.Minimax.disturbanceLeads_value, GameTheoryLib.Examples.Minimax.move_order_gap}
   \leanok
   \uses{thm:minimax-dp, prop:matching-pennies-no-pure}
   Consider the game whose transition writes the cost-form matching-pennies payoff
@@ -352,7 +353,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{definition}[Dynamic subgames, stage games, and feedback Nash equilibrium]
   \label{def:feedback-nash}
-  \lean{Lean4Games.DynamicGame.profileRule, Lean4Games.DynamicGame.subgame, Lean4Games.DynamicGame.stageGame, Lean4Games.DynamicGame.IsFeedbackNash}
+  \lean{GameTheoryLib.DynamicGame.profileRule, GameTheoryLib.DynamicGame.subgame, GameTheoryLib.DynamicGame.stageGame, GameTheoryLib.DynamicGame.IsFeedbackNash}
   \leanok
   \uses{def:nash-eq, def:observation-refinement}
   Let $G$ be a $T$-stage dynamic game with player type $N$, joint action type
@@ -380,7 +381,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Stage-Nash verification of feedback Nash equilibria]
   \label{thm:feedback-nash-verification}
-  \lean{Lean4Games.DynamicGame.costToGo_eq_of_feedback, Lean4Games.DynamicGame.le_costToGo_of_stageNash, Lean4Games.DynamicGame.isFeedbackNash_of_stageNash}
+  \lean{GameTheoryLib.DynamicGame.costToGo_eq_of_feedback, GameTheoryLib.DynamicGame.le_costToGo_of_stageNash, GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash}
   \leanok
   \uses{def:feedback-nash}
   Let $G$ be a $T$-stage multi-player dynamic game with preordered additive
@@ -423,7 +424,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{proposition}[Open-loop versus feedback Nash equilibria in backup power]
   \label{prop:backup-power}
-  \lean{Lean4Games.Examples.BackupPower.plan_nash, Lean4Games.Examples.BackupPower.outage_off_path, Lean4Games.Examples.BackupPower.plan_not_nash_at_outage, Lean4Games.Examples.BackupPower.feedback_nash}
+  \lean{GameTheoryLib.Examples.BackupPower.plan_nash, GameTheoryLib.Examples.BackupPower.outage_off_path, GameTheoryLib.Examples.BackupPower.plan_not_nash_at_outage, GameTheoryLib.Examples.BackupPower.feedback_nash}
   \leanok
   \uses{thm:feedback-nash-verification}
   Consider two users over $T = 2$ stages sharing a public outage state
@@ -461,7 +462,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{definition}[Controlled predecessor, invariance, safety, and reachability sets]
   \label{def:controlled-invariance}
-  \lean{Lean4Games.DynamicGame.controlledPre, Lean4Games.DynamicGame.IsControlledInvariant, Lean4Games.DynamicGame.safetySet, Lean4Games.DynamicGame.reachSet}
+  \lean{GameTheoryLib.Invariance.controlledPre, GameTheoryLib.Invariance.IsControlledInvariant, GameTheoryLib.Invariance.safetySet, GameTheoryLib.Invariance.reachSet}
   \leanok
   \uses{def:dynamic-game}
   Let $f : X \times U \times W \to X$ be a stationary transition and
@@ -485,7 +486,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Finite stabilization at the greatest controlled invariant subset]
   \label{thm:greatest-controlled-invariant}
-  \lean{Lean4Games.DynamicGame.IsControlledInvariant.subset_safetySet, Lean4Games.DynamicGame.safetySet_stabilizes, Lean4Games.DynamicGame.isGreatest_safetySet}
+  \lean{GameTheoryLib.Invariance.IsControlledInvariant.subset_safetySet, GameTheoryLib.Invariance.safetySet_stabilizes, GameTheoryLib.Invariance.isGreatest_safetySet}
   \leanok
   \uses{def:controlled-invariance}
   Let $f : X \times U \times W \to X$ and $S \subseteq X$.
@@ -515,7 +516,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Trajectory characterization of safe reachability and safety]
   \label{thm:reachability-safety-iff}
-  \lean{Lean4Games.DynamicGame.CanStaySafe, Lean4Games.DynamicGame.CanReachSafely, Lean4Games.DynamicGame.canReachSafely_iff_of_recursion, Lean4Games.DynamicGame.mem_reachSet_iff, Lean4Games.DynamicGame.mem_safetySet_iff}
+  \lean{GameTheoryLib.DynamicGame.CanStaySafe, GameTheoryLib.DynamicGame.CanReachSafely, GameTheoryLib.DynamicGame.canReachSafely_iff_of_recursion, GameTheoryLib.DynamicGame.mem_reachSet_iff, GameTheoryLib.DynamicGame.mem_safetySet_iff}
   \leanok
   \uses{def:adversary-guarantees, def:controlled-invariance}
   Let $G$ be a $T$-stage dynamic game with nonempty action types $U, W$ (no
@@ -554,7 +555,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{theorem}[Noiseless invariance coding and action-cover characterization]
   \label{thm:invariant-cover}
-  \lean{Lean4Games.DynamicGame.safeRegion, Lean4Games.DynamicGame.CanMaintainWith, Lean4Games.DynamicGame.CanMaintainWith.isControlledInvariant, Lean4Games.DynamicGame.canMaintainWith_iff_cover, Lean4Games.DynamicGame.trajectory_mem_of_invariant_code}
+  \lean{GameTheoryLib.Invariance.safeRegion, GameTheoryLib.Invariance.CanMaintainWith, GameTheoryLib.Invariance.CanMaintainWith.isControlledInvariant, GameTheoryLib.Invariance.canMaintainWith_iff_cover, GameTheoryLib.DynamicGame.trajectory_mem_of_invariant_code}
   \leanok
   \uses{def:observation-refinement, def:controlled-invariance}
   For a stationary transition $f : X \times U \times W \to X$ and set
@@ -593,7 +594,7 @@ This chapter develops Phase~3 of Lean4Games:
 
 \begin{proposition}[Integer sign invariance, minimum alphabet, and unreachability]
   \label{prop:sign-invariance}
-  \lean{Lean4Games.Examples.SignInvariance.safeRegion_eq, Lean4Games.Examples.SignInvariance.one_message_fails, Lean4Games.Examples.SignInvariance.two_messages_suffice, Lean4Games.Examples.SignInvariance.safetySet_eq, Lean4Games.Examples.SignInvariance.reachSet_singleton}
+  \lean{GameTheoryLib.Examples.SignInvariance.safeRegion_eq, GameTheoryLib.Examples.SignInvariance.one_message_fails, GameTheoryLib.Examples.SignInvariance.two_messages_suffice, GameTheoryLib.Examples.SignInvariance.safetySet_eq, GameTheoryLib.Examples.SignInvariance.reachSet_singleton}
   \leanok
   \uses{thm:greatest-controlled-invariant, thm:reachability-safety-iff, thm:invariant-cover}
   Consider the integer transition $f(x, u, w) = x + u + w$ on $X = \Z$ with

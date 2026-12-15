@@ -15,7 +15,7 @@ labels: enhancement
 
 ## Proposed module and statement sketch
 
-- **Suggested module:** `Lean4Games/...`
+- **Suggested module:** `GameTheoryLib/...`
 - **Core hypotheses / assumptions:**
 - **Sketch of Lean statement:**
 
@@ -25,4 +25,4 @@ labels: enhancement
 
 ## Dependencies
 
-<!-- Which existing Lean4Games modules or Mathlib theorems does this build on? -->
+<!-- Which existing GameTheoryLib modules or Mathlib theorems does this build on? -->

@@ -134,7 +134,7 @@
       const h2 = document.createElement('h2')
       h2.textContent = 'Module imports'
       const p = document.createElement('p')
-      p.innerHTML = 'Each arrow indicates a direct import within Lean4Games. The root module exports reusable theory while worked examples stay behind <code>Lean4Games.Examples</code>.'
+      p.innerHTML = 'Each arrow indicates a direct import within GameTheoryLib. The root module exports reusable theory while worked examples stay behind <code>GameTheoryLib.Examples</code>.'
       section.append(h2, p, makeLink('docs/index.html', 'Browse API docs'))
     } else if (graphData.pillars[key]) {
       const [pillarName, owned] = graphData.pillars[key]
@@ -146,7 +146,7 @@
       const p = document.createElement('p')
       p.append(`Showing ${owned} result${owned === 1 ? '' : 's'} in `)
       const code = document.createElement('code')
-      code.textContent = 'Lean4Games.' + pillarName
+      code.textContent = 'GameTheoryLib.' + pillarName
       p.append(code, ' together with direct prerequisites from other pillars.')
       section.append(ey, h2, p, makeLink('#proofs', 'Show all pillars'))
     } else if (graphData.nodes[key]) {

@@ -1,11 +1,9 @@
 # GameTheoryLib · Library Roadmap
 
-**GameTheoryLib** *(currently developed under the working package name
-`Lean4Games`, migrating in [plans/REFACTOR.md](plans/REFACTOR.md))* is an
-open-source Lean 4 + Mathlib library for the mathematical foundations of game
-theory, oriented around **representation-first pillars** with emphasis on
-**normal-form theory, dynamic & control games, optimization, information
-structures, and strategic communication**.
+**GameTheoryLib** is an open-source Lean 4 + Mathlib library for the mathematical
+foundations of game theory, oriented around **representation-first pillars** with
+emphasis on **normal-form theory, dynamic & control games, optimization,
+information structures, and strategic communication**.
 
 The library complements existing economics-focused Lean formalizations and is
 anchored on two complementary textbook spines — Başar & Olsder
@@ -15,9 +13,10 @@ registered in [REFERENCES.md](REFERENCES.md). See
 [ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first pillar
 layout and canonical conventions.
 
-The [research plan](PHASES.md) covers six phases plus the immediate
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 1, 2 (2A–2C), and
-3 are **Proved** with zero `sorry`:
+The [research plan](PHASES.md) covers six phases plus the completed
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0, 1, 2 (2A–2C),
+and 3 are **Proved** / **Done** with zero `sorry`:
+* Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
   [minimax theorems](PHASES.md#1c-minimax-theorems).
@@ -29,8 +28,7 @@ The [research plan](PHASES.md) covers six phases plus the immediate
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
   [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
 
-**Next** is the [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md)
-to align existing modules with [ARCHITECTURE.md](ARCHITECTURE.md), followed by
+**Next** is either
 [2D (harmonic games & Hodge decomposition)](PHASES.md#2d-harmonic-games-and-game-decomposition)
 or [4A (quadratic games)](PHASES.md#4a-quadratic-games).
 
@@ -52,7 +50,7 @@ or [4A (quadratic games)](PHASES.md#4a-quadratic-games).
 - **Zero `sorry`, standard axioms only:** Every merged library module builds
   with `-EhasSorry` and passes the whole-package axiom sweep in
   [Audit.lean](Audit.lean). Planned theorems live here and in
-  [PHASES.md](PHASES.md), never as `sorry` stubs in `Lean4Games/`.
+  [PHASES.md](PHASES.md), never as `sorry` stubs in `GameTheoryLib/`.
 - **Reuse Mathlib first:** Build on Mathlib's `Order.SaddlePoint`,
   `Topology.Sion`, `Convexity.StdSimplex`, `Topology.MetricSpace.Contracting`,
   `InformationTheory.KullbackLeibler`, and `Probability.Kernel` rather than
@@ -60,14 +58,12 @@ or [4A (quadratic games)](PHASES.md#4a-quadratic-games).
 - **Counterexamples alongside theorems:** Pair major results with worked games
   that show why hypotheses (move order, information availability, strict vs.
   weak dominance, payoff order) are necessary.
-- **Examples outside the root import:** `import Lean4Games` brings in reusable
-  theory only; worked benchmarks live under `Lean4Games/Examples/`.
+- **Examples outside the root import:** `import GameTheoryLib` brings in reusable
+  theory only; worked benchmarks live under `GameTheoryLib/Examples/`.
 
-## Target Module Architecture
+## Module Architecture
 
-Full conventions and planned files live in [ARCHITECTURE.md](ARCHITECTURE.md);
-the migration from the current Phase 0–3 directories is specified in
-[plans/REFACTOR.md](plans/REFACTOR.md):
+Full conventions and planned files live in [ARCHITECTURE.md](ARCHITECTURE.md):
 
 ```text
 GameTheoryLib/
@@ -82,23 +78,19 @@ GameTheoryLib/
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
 
-*(Until [plans/REFACTOR.md](plans/REFACTOR.md) lands, existing Phase 0–3 files
-remain at their current paths linked below under `Core/`, `ZeroSum/`,
-`Dynamics/`, `Information/`, `Dynamic/`, `MathlibExtras/`, and `Examples/`.)*
-
 ## Milestones & Status
 
-Status legend: **Proved** (in `Lean4Games/` with zero `sorry`), **Next** (active target), **Planned**.
+Status legend: **Proved** / **Done** (in `GameTheoryLib/` with zero `sorry`), **Next** (active target), **Planned**.
 
 ### Established foundations · **Proved**
 
-| Current module | Contents | Status |
+| Module | Contents | Status |
 |---|---|---|
-| [`Lean4Games.Core.StrategicGame`](Lean4Games/Core/StrategicGame.lean) | `StrategicGame`, `Profile`, `deviate`, `IsBestResponse`, `IsNashEquilibrium`, `IsStrictNashEquilibrium` | Proved |
-| [`Lean4Games.Core.TwoPlayer`](Lean4Games/Core/TwoPlayer.lean) | `TwoPlayer`, `TwoPlayerGame`, `ZeroSumGame`, saddle points & Nash equivalence | Proved |
-| [`Lean4Games.Dynamics.Dominance`](Lean4Games/Dynamics/Dominance.lean) | Strict dominance, simultaneous elimination (`Survives`), uniqueness & existence of pure Nash | Proved |
-| [`Lean4Games.Dynamics.Improvement`](Lean4Games/Dynamics/Improvement.lean) | Strict unilateral improvement (`Improves`), equilibrium = no outgoing improvement | Proved |
-| [`Lean4Games.Examples.MatchingPenniesExit`](Lean4Games/Examples/MatchingPenniesExit.lean) | Six-outcome dominance-solvable game with an improvement cycle | Proved |
+| [`GameTheoryLib.NormalForm.Basic`](GameTheoryLib/NormalForm/Basic.lean) | `StrategicGame`, `Profile`, `deviate`, `IsBestResponse`, `IsNashEquilibrium`, `IsStrictNashEquilibrium` | Proved |
+| [`GameTheoryLib.NormalForm.TwoPlayer`](GameTheoryLib/NormalForm/TwoPlayer.lean) | `TwoPlayer`, `TwoPlayerGame`, `ZeroSumGame`, saddle points & Nash equivalence | Proved |
+| [`GameTheoryLib.NormalForm.Dominance`](GameTheoryLib/NormalForm/Dominance.lean) | Strict dominance, simultaneous elimination (`Survives`), uniqueness & existence of pure Nash | Proved |
+| [`GameTheoryLib.NormalForm.Improvement`](GameTheoryLib/NormalForm/Improvement.lean) | Strict unilateral improvement (`Improves`), maximal paths & equilibrium = no outgoing improvement | Proved |
+| [`GameTheoryLib.Examples.MatchingPenniesExit`](GameTheoryLib/Examples/MatchingPenniesExit.lean) | Six-outcome dominance-solvable game with an improvement cycle | Proved |
 
 ### Research phases & refactor milestone
 
@@ -107,7 +99,7 @@ and references.
 
 | Milestone / Phase | Main result | Status |
 |---|---|---|
-| **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Next** |
+| **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C · **Planned** · 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
@@ -119,106 +111,106 @@ and references.
 
 ### Summary of Proved Results (Phases 1–3)
 
-In 1A, [`Lean4Games.ZeroSum.SaddlePoint`](Lean4Games/ZeroSum/SaddlePoint.lean)
+In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
 linearly ordered costs, the [two security values coincide exactly when a pure
-saddle exists](Lean4Games/ZeroSum/SaddlePoint.lean). In
-[`Lean4Games.Examples.MatchingPennies`](Lean4Games/Examples/MatchingPennies.lean),
+saddle exists](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean). In
+[`GameTheoryLib.Examples.MatchingPennies`](GameTheoryLib/Examples/MatchingPennies.lean),
 the lower value is 0 and the upper value is 1, so no pure saddle exists.
 
-In 1B, [`MixedStrategy`](Lean4Games/Core/MixedStrategy.lean) models finitely
-supported probability distributions and [`G.mixedExtension`](Lean4Games/ZeroSum/MixedStrategy.lean)
-uses the expected cost of independent draws. For [both players](Lean4Games/ZeroSum/MixedStrategy.lean),
+In 1B, [`MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean) models finitely
+supported probability distributions and [`G.mixedExtension`](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean)
+uses the expected cost of independent draws. For [both players](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
 a mixture is a best response exactly when all actions in its support are
-best responses. In [mixed matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean),
+best responses. In [mixed matching pennies](GameTheoryLib/Examples/MixedMatchingPennies.lean),
 either uniform strategy forces cost $1/2$, so the uniform pair is a saddle.
 
-In 1C, [Sion's theorem gives a saddle](Lean4Games/ZeroSum/Minimax.lean)
+In 1C, [Sion's theorem gives a saddle](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean)
 for separately continuous convex–concave costs on nonempty compact convex
 action sets. For finite nonempty games with real costs, [von Neumann's
-theorem gives a mixed saddle](Lean4Games/ZeroSum/Minimax.lean) and
+theorem gives a mixed saddle](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean) and
 equal security values.
-[Matching pennies](Lean4Games/Examples/MixedMatchingPennies.lean)
-has mixed value $1/2$. In the [quadratic game](Lean4Games/Examples/QuadraticMinimax.lean)
+[Matching pennies](GameTheoryLib/Examples/MixedMatchingPennies.lean)
+has mixed value $1/2$. In the [quadratic game](GameTheoryLib/Examples/QuadraticMinimax.lean)
 on $[-1,1]^2$ with $\gamma\ge0$, a saddle exists exactly when $\gamma\ge1$,
 including the boundary where the maximizing player's cost is affine in $w$.
 
-In 2A, [every maximal strict improvement path](Lean4Games/Dynamics/Potential.lean)
+In 2A, [every maximal strict improvement path](GameTheoryLib/NormalForm/Potential.lean)
 in a finite potential game with linearly ordered payoffs reaches a pure Nash
 equilibrium in fewer moves than there are profiles. The proof only needs
-[strict increase along improvement edges](Lean4Games/Dynamics/Defs.lean).
-[Rosenthal's exact potential](Lean4Games/Dynamics/Congestion.lean) gives
+[strict increase along improvement edges](GameTheoryLib/NormalForm/Potential.lean).
+[Rosenthal's exact potential](GameTheoryLib/NormalForm/Congestion.lean) gives
 pure equilibrium existence for unweighted congestion games with finite nonempty
 profile spaces (without requiring a finite resource type). On
-[two parallel roads](Lean4Games/Examples/TwoRoute.lean) the equilibria
-split the drivers. In [matching pennies with an exit](Lean4Games/Examples/MatchingPenniesExit.lean),
+[two parallel roads](GameTheoryLib/Examples/TwoRoute.lean) the equilibria
+split the drivers. In [matching pennies with an exit](GameTheoryLib/Examples/MatchingPenniesExit.lean),
 a unique equilibrium coexists with a cycle that rules out every such potential.
 
-In 2B, [pure Stackelberg equilibria exist](Lean4Games/Core/Stackelberg.lean)
+In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
 optimistic and pessimistic tie-breaking.
 The leader earns at least the pure Nash payoff
 when the follower's best reply to the Nash row is unique. In a zero-sum
-game the [minimizing leader pays the upper security value](Lean4Games/ZeroSum/Stackelberg.lean).
-The [investment games](Lean4Games/Examples/Stackelberg.lean) show a strict gain
+game the [minimizing leader pays the upper security value](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean).
+The [investment games](GameTheoryLib/Examples/Stackelberg.lean) show a strict gain
 from commitment and distinct values under the two tie rules.
 
 In 2C, finitely many players choose actions from convex sets in a
-[constrained game](Lean4Games/Core/ConstrainedGame.lean). Each payoff
+[constrained game](GameTheoryLib/NormalForm/Constrained.lean). Each payoff
 is differentiable and concave in the player's own action. For any positive
-weights on the [negative payoff gradients](Lean4Games/Core/VariationalInequality.lean),
+weights on the [negative payoff gradients](GameTheoryLib/NormalForm/ConcaveVI.lean),
 Nash equilibrium is equivalent to a variational inequality.
 Strict monotonicity gives at most one equilibrium.
 On nonempty closed action sets, strong monotonicity ($m>0$) and a Lipschitz bound
 give existence and uniqueness
-via a [contracting projected step](Lean4Games/MathlibExtras/VariationalInequality.lean).
-The [projection characterization and nonexpansiveness](Lean4Games/MathlibExtras/MetricProjection.lean)
+via a [contracting projected step](GameTheoryLib/MathlibExtras/VariationalInequality.lean).
+The [projection characterization and nonexpansiveness](GameTheoryLib/MathlibExtras/MetricProjection.lean)
 work on nonempty complete convex sets in real inner product spaces and are available
 for [5B](PHASES.md#5b-approachability). In the
-[coupled quadratic game](Lean4Games/Examples/CoupledQuadratic.lean),
+[coupled quadratic game](GameTheoryLib/Examples/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 
-In 3A, a [finite-horizon game](Lean4Games/Dynamic/Defs.lean)
+In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
-coarser one, [composing the policy with the decoder](Lean4Games/Information/Observation.lean)
-preserves [every trajectory and every worst-case cost bound](Lean4Games/Dynamic/Guarantees.lean).
+coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)
+preserves [every trajectory and every worst-case cost bound](GameTheoryLib/Dynamic/Guarantees.lean).
 For finite nonempty policy spaces, the upper value cannot increase.
-In [sign cancellation](Lean4Games/Examples/SignCancellation.lean)
+In [sign cancellation](GameTheoryLib/Examples/SignCancellation.lean)
 it drops from 1 for open-loop plans to 0 for state feedback.
-The [adversary observation](Lean4Games/Dynamic/Guarantees.lean)
+The [adversary observation](GameTheoryLib/Dynamic/Guarantees.lean)
 distinguishes simultaneous moves from controller-first play.
 
-In 3B, the [minimax recursion](Lean4Games/Dynamic/Minimax.lean)
+In 3B, the [minimax recursion](GameTheoryLib/Dynamic/Minimax.lean)
 uses 1A's upper value at each state. For finite nonempty actions, linearly
 ordered costs and monotone addition, one state policy
 secures the value after every history, and a disturbance observing the control
 forces the matching lower bound, characterizing achievable bounds
 even for infinitely many states. With simultaneous moves, stage saddles
 give a feedback saddle (`IsFeedbackSaddle`) against history-dependent deviations
-from every history on arbitrary action spaces. In [one-stage matching pennies](Lean4Games/Examples/Minimax.lean),
+from every history on arbitrary action spaces. In [one-stage matching pennies](GameTheoryLib/Examples/Minimax.lean),
 the value is 1 when the controller moves first and 0 when it moves second.
 
-In 3C, the [cost to go from any history](Lean4Games/Dynamic/Defs.lean)
+In 3C, the [cost to go from any history](GameTheoryLib/Dynamic/Defs.lean)
 records each player's remaining cost. Players move simultaneously. If a
-state-feedback profile is Nash in each [stage game](Lean4Games/Dynamic/FeedbackNash.lean)
+state-feedback profile is Nash in each [stage game](GameTheoryLib/Dynamic/FeedbackNash.lean)
 and realizes the proposed costs with the correct terminal condition, it
 is Nash after every history (`IsFeedbackNash`).
 The deviation bound allows a player to use the entire past and applies to
 unbounded action spaces, including those in [4C](PHASES.md#4c-non-zero-sum-lq-games).
-In [backup power](Lean4Games/Examples/BackupPower.lean), the
+In [backup power](GameTheoryLib/Examples/BackupPower.lean), the
 initial open-loop equilibrium fails after an outage, while the feedback
 equilibrium prescribes the same maintenance and adds a repair if both users skip it.
 
 In 3D, the controller sees the state before choosing an action. The
 disturbance sees that action and the full history. With nonempty action
-types, the [controlled predecessor](Lean4Games/Dynamic/Defs.lean)
+types, the [controlled predecessor](GameTheoryLib/Dynamic/Invariance.lean)
 determines which starts allow [safety through the deadline (`CanStaySafe`)
-or safe arrival at a target by then (`CanReachSafely`)](Lean4Games/Dynamic/Reachability.lean).
+or safe arrival at a target by then (`CanReachSafely`)](GameTheoryLib/Dynamic/Reachability.lean).
 For finite $S$, at most $|S|$ rounds give its greatest controlled invariant subset.
 A memoryless encoder with $k\ge1$ messages suffices exactly when
-[the safe regions of $k$ actions cover $S$](Lean4Games/Information/InvariantCover.lean),
-and reusing the code [keeps every trajectory in $S$](Lean4Games/Dynamic/Reachability.lean).
-In the [integer sign example](Lean4Games/Examples/SignInvariance.lean),
+[the safe regions of $k$ actions cover $S$](GameTheoryLib/Dynamic/InvariantCover.lean),
+and reusing the code [keeps every trajectory in $S$](GameTheoryLib/Dynamic/Reachability.lean).
+In the [integer sign example](GameTheoryLib/Examples/SignInvariance.lean),
 one message fails and two suffice.
 
 ### How the Upcoming Tracks Connect

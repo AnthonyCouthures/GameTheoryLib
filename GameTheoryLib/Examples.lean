@@ -1,0 +1,20 @@
+module
+
+public import GameTheoryLib.Examples.BackupPower
+public import GameTheoryLib.Examples.CoupledQuadratic
+public import GameTheoryLib.Examples.MatchingPennies
+public import GameTheoryLib.Examples.MatchingPenniesExit
+public import GameTheoryLib.Examples.Minimax
+public import GameTheoryLib.Examples.MixedMatchingPennies
+public import GameTheoryLib.Examples.QuadraticMinimax
+public import GameTheoryLib.Examples.SignCancellation
+public import GameTheoryLib.Examples.SignInvariance
+public import GameTheoryLib.Examples.Stackelberg
+public import GameTheoryLib.Examples.TwoRoute
+
+/-!
+# Worked examples
+
+Canonical games, control benchmarks, and counterexamples paired with
+`GameTheoryLib` theorems and kept outside the root theory import.
+-/

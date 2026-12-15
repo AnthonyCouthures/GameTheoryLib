@@ -1,5 +1,5 @@
-name = "Lean4Games"
-defaultTargets = ["Lean4Games"]
+name = "GameTheoryLib"
+defaultTargets = ["GameTheoryLib"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -14,8 +14,8 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.36.0"
 
 [[lean_lib]]
-name = "Lean4Games"
+name = "GameTheoryLib"
 # Reject unfinished proofs in this library, including anonymous examples.
 moreLeanArgs = ["-EhasSorry"]
-# Check the example on every build without pulling it into `import Lean4Games`.
-globs = ["Lean4Games.*"]
+# Check the examples on every build without pulling them into `import GameTheoryLib`.
+globs = ["GameTheoryLib.*"]

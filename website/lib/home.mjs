@@ -2,21 +2,10 @@ import { blueprintIndex, blueprintPdf, count, docsIndex, esc, graph, icon, layou
 import { pillarMeta } from './notes.mjs'
 
 const pillarArt = {
-  Core: `<path fill="#e1e9ff" stroke="none" d="M36 16h19v19H36z"/>
+  NormalForm: `<path fill="#e1e9ff" stroke="none" d="M36 16h19v19H36z"/>
     <path d="M17 16h38v38H17zM17 35h38M36 16v38"/>
     <path d="M1 25.5h11m-5-5 5 5-5 5M45.5 1v10m-5-5 5 5 5-5"/>
     <circle cx="45.5" cy="25.5" r="4" fill="currentColor"/>`,
-  ZeroSum: `<path fill="#e1e9ff" stroke="none" d="M16 14h40v30H16z"/>
-    <path d="M16 14h40v30H16zM36 14v30M16 29h40"/>
-    <path d="M24 22l24 14M24 36l24-14" stroke-dasharray="3 3"/>
-    <circle cx="36" cy="29" r="4" fill="currentColor"/>`,
-  Dynamics: `<path d="M14 12h38m-7-6 7 6-7 6m14 1v21m6-7-6 7-6-7m0 14H16m7-6-7 6 7 6M9 40V19m-6 7 6-7 6 7"/>
-    <g fill="#e1e9ff"><circle cx="9" cy="12" r="5"/><circle cx="59" cy="12" r="5"/><circle cx="9" cy="47" r="5"/></g>
-    <circle cx="59" cy="47" r="5" fill="currentColor"/>`,
-  Information: `<circle cx="36" cy="29" r="19" fill="#e1e9ff" stroke="none"/>
-    <path d="M10 29c7-11 16-16 26-16s19 5 26 16c-7 11-16 16-26 16S17 40 10 29Z"/>
-    <circle cx="36" cy="29" r="7" fill="white"/>
-    <circle cx="36" cy="29" r="3" fill="currentColor"/>`,
   Dynamic: `<path fill="#e1e9ff" stroke="none" d="M8 38h14v12H8zm21-15h14v27H29zm21-13h14v40H50z"/>
     <path d="M6 50h60M15 38l21-15 21-13"/>
     <circle cx="15" cy="38" r="3.5" fill="white"/><circle cx="36" cy="23" r="3.5" fill="white"/>
@@ -34,7 +23,7 @@ const pillarArt = {
 }
 
 function pillarCard(pillar, mods) {
-  const meta = pillarMeta[pillar] ?? { title: pillar, summary: `Lean4Games.${pillar} modules.` }
+  const meta = pillarMeta[pillar] ?? { title: pillar, summary: `GameTheoryLib.${pillar} modules.` }
   const thmCount = mods.reduce((n, m) => n + m.items.filter(d => d.kind === 'Theorem').length, 0)
   const art = pillarArt[pillar]
   const graphHref = thmCount ? `dependencies.html#pillar-${encodeURIComponent(pillar)}` : 'dependencies.html#modules'
@@ -55,7 +44,7 @@ function pillarCard(pillar, mods) {
 }
 
 function figure(data) {
-  const mixed = data.byId.get('Lean4Games.Examples.MatchingPennies.uniform_saddle')
+  const mixed = data.byId.get('GameTheoryLib.Examples.MatchingPennies.uniform_saddle')
   return `<button class="figure" type="button" aria-label="Explore the payoff surface" aria-haspopup="dialog">
   <span class="surface"></span>
   <span class="caption"><i>Fig. 1</i> <span>Row payoff surface</span> ${icon('expand', 14)}</span></button>
@@ -73,8 +62,8 @@ function figure(data) {
 }
 
 export function home(data) {
-  const main = data.byId.get('Lean4Games.ZeroSumGame.mixed_minimax')
-  const intro = 'Lean4Games is a Lean 4 + Mathlib library for the mathematical foundations of game theory, oriented toward dynamic games, control systems, optimization, and information theory.'
+  const main = data.byId.get('GameTheoryLib.ZeroSumGame.mixed_minimax')
+  const intro = 'GameTheoryLib is a Lean 4 + Mathlib library for the mathematical foundations of game theory, oriented toward dynamic games, control systems, optimization, and information theory.'
   const grouped = data.pillars.map(pillar => [pillar, data.chapters.filter(m => m.pillar === pillar)])
     .filter(([, mods]) => mods.length)
   const metaLine = `Lean ${data.lean} · Mathlib · ${count(data.chapters.length, 'module')} · ${count(data.theorems.length, 'theorem')} · Zero sorry`
@@ -104,6 +93,6 @@ export function home(data) {
       <div class="formula"><div>(⨆ q, ⨅ p, G.expectedCost p q) = ⨅ p, ⨆ q, G.expectedCost p q</div>
       <a href="${graph(main)}">${icon('graph')} Trace the proof</a></div>
     </section>
-    <div class="quick">${link('start.html', 'Get started with Lean4Games')}${link(blueprintPdf, 'Read blueprint PDF')}${link('examples.html', 'Browse all worked examples')}${link('progress.html', 'Check library progress')}</div>
+    <div class="quick">${link('start.html', 'Get started with GameTheoryLib')}${link(blueprintPdf, 'Read blueprint PDF')}${link('examples.html', 'Browse all worked examples')}${link('progress.html', 'Check library progress')}</div>
   </div>`, ['surface'])
 }

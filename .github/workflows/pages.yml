@@ -41,7 +41,7 @@ jobs:
             .lake/packages/UnicodeBasic
             .lake/packages/BibtexQuery
           key: ${{ runner.os }}-docgen4-v2-${{ hashFiles('lean-toolchain', 'docbuild/lake-manifest.json') }}
-      - name: Fetch Mathlib cache and build Lean4Games
+      - name: Fetch Mathlib cache and build GameTheoryLib
         run: node check.mjs --cache
       - name: Build compact doc-gen4 API documentation
         run: node docbuild/build.mjs

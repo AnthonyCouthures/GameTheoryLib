@@ -1,8 +1,10 @@
 \chapter{Foundations of Strategic Games}
 \label{chap:foundations}
 
-This chapter introduces the core normal-form game models in \texttt{Lean4Games.Core}
-and the baseline dominance and improvement theorems in \texttt{Lean4Games.Dynamics}.
+This chapter introduces the core normal-form game models in
+\leanmod{GameTheoryLib.NormalForm.Basic} and \leanmod{GameTheoryLib.NormalForm.TwoPlayer},
+alongside the baseline dominance and improvement theorems in
+\leanmod{GameTheoryLib.NormalForm.Dominance} and \leanmod{GameTheoryLib.NormalForm.Improvement}.
 Action sets are arbitrary types without built-in finiteness, allowing the same
 definitions to serve discrete matrix games, probability simplices, and continuous
 control spaces.
@@ -11,7 +13,7 @@ control spaces.
 
 \begin{definition}[Strategic game]
   \label{def:strategic-game}
-  \lean{Lean4Games.StrategicGame}
+  \lean{GameTheoryLib.StrategicGame}
   \leanok
   A \emph{strategic (normal-form) game} $G$ with player type $N$ and payoff scale $U$
   consists of an action type $A_i$ for each player $i \in N$ together with a payoff
@@ -24,7 +26,7 @@ control spaces.
 
 \begin{definition}[Best response and pure Nash equilibrium]
   \label{def:nash-eq}
-  \lean{Lean4Games.StrategicGame.IsBestResponse, Lean4Games.StrategicGame.IsNashEquilibrium}
+  \lean{GameTheoryLib.StrategicGame.IsBestResponse, GameTheoryLib.StrategicGame.IsNashEquilibrium}
   \leanok
   \uses{def:strategic-game}
   Let $G$ be a strategic game whose payoff scale $U$ carries a relation $\le$.
@@ -40,7 +42,7 @@ control spaces.
 
 \begin{proposition}[Best-response characterization]
   \label{prop:nash-iff-br}
-  \lean{Lean4Games.StrategicGame.isNashEquilibrium_iff_isBestResponse}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse}
   \leanok
   \uses{def:nash-eq}
   A profile $\sigma$ is a pure Nash equilibrium of $G$ if and only if $\sigma_i$
@@ -64,7 +66,7 @@ $w \in W$.
 
 \begin{definition}[Zero-sum game and saddle point]
   \label{def:saddle-point}
-  \lean{Lean4Games.ZeroSumGame, Lean4Games.ZeroSumGame.IsSaddlePoint}
+  \lean{GameTheoryLib.ZeroSumGame, GameTheoryLib.ZeroSumGame.IsSaddlePoint}
   \leanok
   A \emph{cost-form zero-sum game} $G = (U, W, c)$ consists of action types $U, W$
   and a cost function $c : U \to W \to C$. When $C$ carries a relation $\le$, a
@@ -76,7 +78,7 @@ $w \in W$.
 
 \begin{proposition}[Saddle points equal zero-sum Nash equilibria]
   \label{prop:saddle-iff-nash}
-  \lean{Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium}
+  \lean{GameTheoryLib.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium}
   \leanok
   \uses{def:nash-eq, def:saddle-point}
   Suppose $(C, +, \le)$ is a preordered additive group with monotone addition.
@@ -98,7 +100,7 @@ $w \in W$.
 
 \begin{definition}[Iterated elimination of strictly dominated actions]
   \label{def:dominance-solvable}
-  \lean{Lean4Games.StrategicGame.StrictlyDominated, Lean4Games.StrategicGame.Survives, Lean4Games.StrategicGame.IsDominanceSolvable}
+  \lean{GameTheoryLib.StrategicGame.StrictlyDominated, GameTheoryLib.StrategicGame.Survives, GameTheoryLib.StrategicGame.IsDominanceSolvable}
   \leanok
   \uses{def:strategic-game}
   Let $G$ be a strategic game with a strict order $<$ on $U$. Relative to a family
@@ -117,7 +119,7 @@ $w \in W$.
 
 \begin{lemma}[Best replies survive one more round]
   \label{lem:best-reply-survives}
-  \lean{Lean4Games.StrategicGame.bestReply_survives_succ}
+  \lean{GameTheoryLib.StrategicGame.bestReply_survives_succ}
   \leanok
   \uses{def:nash-eq, def:dominance-solvable}
   Suppose $U$ is preordered. If every coordinate of $\sigma$ survives round $n$
@@ -137,7 +139,7 @@ $w \in W$.
 
 \begin{theorem}[Uniqueness and existence of Nash equilibrium under dominance solvability]
   \label{thm:dominance-unique-nash}
-  \lean{Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable}
+  \lean{GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable}
   \leanok
   \uses{def:nash-eq, def:dominance-solvable, lem:best-reply-survives}
   Let $G$ be a dominance-solvable strategic game with finite action types $A_i$
@@ -161,7 +163,7 @@ $w \in W$.
 
 \begin{proposition}[Improvement sinks and dominance counterexample]
   \label{prop:matching-pennies-exit}
-  \lean{Lean4Games.StrategicGame.Improves, Lean4Games.StrategicGame.isNashEquilibrium_iff_no_improvement, Lean4Games.Examples.MatchingPenniesExit.solvable, Lean4Games.Examples.MatchingPenniesExit.unique_nash, Lean4Games.Examples.MatchingPenniesExit.improvement_cycle}
+  \lean{GameTheoryLib.StrategicGame.Improves, GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement, GameTheoryLib.Examples.MatchingPenniesExit.solvable, GameTheoryLib.Examples.MatchingPenniesExit.unique_nash, GameTheoryLib.Examples.MatchingPenniesExit.improvement_cycle}
   \leanok
   \uses{thm:dominance-unique-nash}
   With linearly ordered payoffs, a profile is a pure Nash equilibrium if and only

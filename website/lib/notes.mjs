@@ -2,25 +2,13 @@
 // short display titles in the dependency graph and quick search.
 // Contributors do NOT need to add entries here for new Lean declarations.
 export const pillarMeta = {
-  Core: {
-    title: 'Core game models',
-    summary: 'Strategic, two-player, zero-sum, mixed, constrained, and Stackelberg formulations.',
-  },
-  ZeroSum: {
-    title: 'Zero-sum & minimax',
-    summary: 'Pure saddle points, security values, mixed best responses, and Sion / von Neumann minimax.',
-  },
-  Dynamics: {
-    title: 'Equilibrium dynamics',
-    summary: 'Strict dominance elimination, unilateral improvement paths, potential games, and congestion.',
-  },
-  Information: {
-    title: 'Information structures',
-    summary: 'Causal observations, policy refinement decoders, and noiseless invariance covers.',
+  NormalForm: {
+    title: 'Normal-form games',
+    summary: 'Strategic, two-player, zero-sum, mixed, and constrained games; dominance, improvement, potential/congestion, Stackelberg, concave VIs, and minimax.',
   },
   Dynamic: {
     title: 'Dynamic games',
-    summary: 'Finite-horizon trajectories, worst-case guarantees, minimax DP, feedback Nash, and reachability.',
+    summary: 'Finite-horizon trajectories, causal observations, worst-case guarantees, minimax DP, feedback Nash, controlled invariance, reachability, and invariance covers.',
   },
   MathlibExtras: {
     title: 'Mathlib extras',
@@ -33,46 +21,51 @@ export const pillarMeta = {
 }
 
 export const modules = {
-  'Lean4Games.Core.StrategicGame': {
+  'GameTheoryLib.NormalForm.Basic': {
     order: 101,
     title: 'Strategic games',
     summary: 'Players, actions, unilateral deviations, best responses, and pure Nash equilibria.',
   },
-  'Lean4Games.Core.TwoPlayer': {
+  'GameTheoryLib.NormalForm.TwoPlayer': {
     order: 102,
     title: 'Two-player & zero-sum',
     summary: 'Two-player payoff games and cost-form zero-sum games with saddle-point bridges.',
   },
-  'Lean4Games.Core.MixedStrategy': { order: 103 },
-  'Lean4Games.Core.ConstrainedGame': { order: 104 },
-  'Lean4Games.Core.Stackelberg': { order: 105 },
-  'Lean4Games.Core.VariationalInequality': { order: 106 },
-  'Lean4Games.ZeroSum.SaddlePoint': { order: 201 },
-  'Lean4Games.ZeroSum.MixedStrategy': { order: 202 },
-  'Lean4Games.ZeroSum.Minimax': { order: 203 },
-  'Lean4Games.ZeroSum.Stackelberg': { order: 204 },
-  'Lean4Games.Dynamics.Defs': { order: 301 },
-  'Lean4Games.Dynamics.Dominance': {
-    order: 302,
+  'GameTheoryLib.NormalForm.MixedStrategy': { order: 103 },
+  'GameTheoryLib.NormalForm.Constrained': { order: 104 },
+  'GameTheoryLib.NormalForm.Dominance': {
+    order: 105,
     title: 'Dominance',
     summary: 'Strict dominance, iterated elimination, and uniqueness of pure Nash equilibrium.',
   },
-  'Lean4Games.Dynamics.Improvement': {
-    order: 303,
+  'GameTheoryLib.NormalForm.Improvement': {
+    order: 106,
     title: 'Improvement',
-    summary: 'Profitable unilateral moves and their characterization of Nash equilibria.',
+    summary: 'Profitable unilateral moves, maximal improvement paths, and their characterization of Nash equilibria.',
   },
-  'Lean4Games.Dynamics.Potential': { order: 304 },
-  'Lean4Games.Dynamics.Congestion': { order: 305 },
-  'Lean4Games.Information.Observation': { order: 401 },
-  'Lean4Games.Information.InvariantCover': { order: 402 },
-  'Lean4Games.Dynamic.Defs': { order: 501 },
-  'Lean4Games.Dynamic.Guarantees': { order: 502 },
-  'Lean4Games.Dynamic.Minimax': { order: 503 },
-  'Lean4Games.Dynamic.FeedbackNash': { order: 504 },
-  'Lean4Games.Dynamic.Reachability': { order: 505 },
-  'Lean4Games.Examples.MatchingPenniesExit': {
-    order: 701,
+  'GameTheoryLib.NormalForm.Potential': { order: 107 },
+  'GameTheoryLib.NormalForm.Congestion': { order: 108 },
+  'GameTheoryLib.NormalForm.Stackelberg': { order: 109 },
+  'GameTheoryLib.NormalForm.ConcaveVI': { order: 110 },
+  'GameTheoryLib.NormalForm.ZeroSum.SaddlePoint': { order: 111 },
+  'GameTheoryLib.NormalForm.ZeroSum.MixedStrategy': { order: 112 },
+  'GameTheoryLib.NormalForm.ZeroSum.Minimax': { order: 113 },
+  'GameTheoryLib.NormalForm.ZeroSum.Stackelberg': { order: 114 },
+  'GameTheoryLib.Dynamic.Defs': { order: 201 },
+  'GameTheoryLib.Dynamic.Observation': { order: 202 },
+  'GameTheoryLib.Dynamic.Invariance': { order: 203 },
+  'GameTheoryLib.Dynamic.InvariantCover': { order: 204 },
+  'GameTheoryLib.Dynamic.Guarantees': { order: 205 },
+  'GameTheoryLib.Dynamic.Minimax': { order: 206 },
+  'GameTheoryLib.Dynamic.FeedbackNash': { order: 207 },
+  'GameTheoryLib.Dynamic.Reachability': { order: 208 },
+  'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
+  'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },
+  'GameTheoryLib.MathlibExtras.MetricProjection': { order: 303 },
+  'GameTheoryLib.MathlibExtras.PiL2': { order: 304 },
+  'GameTheoryLib.MathlibExtras.VariationalInequality': { order: 305 },
+  'GameTheoryLib.Examples.MatchingPenniesExit': {
+    order: 401,
     title: 'Matching pennies + exit',
     summary: 'A six-outcome dominance-solvable game with a strictly profitable improvement cycle.',
   },
@@ -80,79 +73,79 @@ export const modules = {
 
 // Optional short display titles and summaries for flagship declarations.
 const curated = {
-  'Lean4Games.StrategicGame': [
+  'GameTheoryLib.StrategicGame': [
     'Strategic game',
     'A type of actions for each player and a payoff for every player at each profile.',
   ],
-  'Lean4Games.StrategicGame.IsBestResponse': [
+  'GameTheoryLib.StrategicGame.IsBestResponse': [
     'Best response',
     'An action that weakly maximizes a player’s payoff against the opponents’ choices in a profile.',
   ],
-  'Lean4Games.StrategicGame.IsNashEquilibrium': [
+  'GameTheoryLib.StrategicGame.IsNashEquilibrium': [
     'Pure Nash equilibrium',
     'Every player’s current action does at least as well as every unilateral deviation.',
   ],
-  'Lean4Games.StrategicGame.IsStrictNashEquilibrium': [
+  'GameTheoryLib.StrategicGame.IsStrictNashEquilibrium': [
     'Strict pure Nash equilibrium',
     'Every non-trivial unilateral deviation strictly lowers the deviating player’s payoff.',
   ],
-  'Lean4Games.TwoPlayerGame': [
+  'GameTheoryLib.TwoPlayerGame': [
     'Two-player game',
     'Explicit two-player payoff game with separate action types for row and column players.',
   ],
-  'Lean4Games.ZeroSumGame': [
+  'GameTheoryLib.ZeroSumGame': [
     'Zero-sum game (cost form)',
     'A minimizer (controller) and maximizer (disturbance) interacting over a shared cost function.',
   ],
-  'Lean4Games.ZeroSumGame.IsSaddlePoint': [
+  'GameTheoryLib.ZeroSumGame.IsSaddlePoint': [
     'Saddle point',
     'A pair (u, w) where the minimizer cannot reduce cost and the maximizer cannot raise it.',
   ],
-  'Lean4Games.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium': [
+  'GameTheoryLib.ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium': [
     'Saddle points equal zero-sum Nash',
     'Saddle points of a cost-form zero-sum game coincide with pure Nash equilibria of the induced two-player game.',
   ],
-  'Lean4Games.StrategicGame.IsNashEquilibrium.survives': [
+  'GameTheoryLib.StrategicGame.IsNashEquilibrium.survives': [
     'Equilibria survive every round',
     'Every action played at a pure Nash equilibrium survives all finite rounds of strict dominance elimination.',
   ],
-  'Lean4Games.StrategicGame.bestReply_survives_succ': [
+  'GameTheoryLib.StrategicGame.bestReply_survives_succ': [
     'Best replies survive one more round',
     'If a profile survives round n, any best reply to it survives round n + 1.',
   ],
-  'Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_bestReplies': [
+  'GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_bestReplies': [
     'Uniqueness given best replies',
     'With preordered payoffs and a best reply at every profile, a unique survivor is the unique pure Nash equilibrium.',
   ],
-  'Lean4Games.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable': [
+  'GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable': [
     'Unique Nash equilibrium by dominance',
     'With finite action sets and linearly ordered payoffs, a unique survivor of strict dominance elimination is the unique pure Nash equilibrium.',
   ],
-  'Lean4Games.StrategicGame.Improves': [
+  'GameTheoryLib.StrategicGame.Improves': [
     'Strict unilateral improvement',
     'One player changes their action while everyone else holds fixed, strictly increasing their payoff.',
   ],
-  'Lean4Games.StrategicGame.isNashEquilibrium_iff_no_improvement': [
+  'GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement': [
     'Equilibrium and no improvement',
     'For linearly ordered payoffs, a profile is a pure Nash equilibrium exactly when it has no outgoing improvement.',
   ],
-  'Lean4Games.Examples.MatchingPenniesExit.exit_left_nash': [
+  'GameTheoryLib.Examples.MatchingPenniesExit.exit_left_nash': [
     'Exit and Left form an equilibrium',
     'At (Exit, Left), neither player can improve by deviating unilaterally.',
   ],
-  'Lean4Games.Examples.MatchingPenniesExit.solvable': [
+  'GameTheoryLib.Examples.MatchingPenniesExit.solvable': [
     'A unique surviving profile',
     'Matching pennies with an exit is dominance-solvable, leaving only (Exit, Left).',
   ],
-  'Lean4Games.Examples.MatchingPenniesExit.unique_nash': [
+  'GameTheoryLib.Examples.MatchingPenniesExit.unique_nash': [
     'A unique pure equilibrium',
     'Matching pennies with an exit has exactly one pure Nash equilibrium.',
   ],
-  'Lean4Games.Examples.MatchingPenniesExit.improvement_cycle': [
+  'GameTheoryLib.Examples.MatchingPenniesExit.improvement_cycle': [
     'A cycle of four improvements',
     'Four strictly profitable unilateral moves cycle through the 2×2 subgame without reaching Exit.',
   ],
-  'Lean4Games.Examples.MatchingPenniesExit.no_exit_left_improvement': [
+  'GameTheoryLib.Examples.MatchingPenniesExit.no_exit_left_improvement': [
     'No improvement from Exit and Left',
     'There is no strictly profitable unilateral move out of (Exit, Left).',
   ],

@@ -1,4 +1,4 @@
-# Contributing to Lean4Games
+# Contributing to GameTheoryLib
 
 Keep pull requests focused and reviewable in one sitting: a clean theorem, a
 reusable API lemma, a worked counterexample, or a documentation improvement is
@@ -13,8 +13,8 @@ Requirements: Git, [Lean via elan](https://lean-lang.org/install/), and
 Node.js 20 or newer (no `npm install` is needed).
 
 ```sh
-git clone https://github.com/hassanmunif/Lean4Games.git
-cd Lean4Games
+git clone https://github.com/hassanmunif/GameTheoryLib.git
+cd GameTheoryLib
 git switch main
 git pull --ff-only
 git switch -c feat/my-theorem
@@ -29,22 +29,25 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 
 | While working on | Quick feedback from the repository root |
 |---|---|
-| One Lean module | `lake build --wfail Lean4Games.Core.TwoPlayer` (substitute your module) |
+| One Lean module | `lake build --wfail GameTheoryLib.NormalForm.TwoPlayer` (substitute your module) |
 | Full Lean + audit | `lake build --wfail` then `lake env lean -EhasSorry Audit.lean` |
 | Website only | `node --test website/test.mjs` or `node website/build.mjs --serve` |
 
 ### Library conventions
 
-- **Pillar layout:** Place modules in the appropriate pillar (`Core/`,
-  `ZeroSum/`, `Information/`, `Dynamic/`, `Dynamics/`, `MathlibExtras/`, or
+- **Pillar layout:** Place modules in the matching active pillar
+  (`MathlibExtras/`, `NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/`, or
   `Examples/`). Create new pillar directories only when adding actual proofs.
-- **Root vs. examples:** Re-export reusable theory modules in
-  [Lean4Games.lean](Lean4Games.lean). Keep worked games and counterexamples
-  under `Lean4Games/Examples/` and re-export them in
-  [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
+- **Root, umbrellas, and examples:** Every subdirectory `D/` under
+  `GameTheoryLib/` has an import-only sibling umbrella `D.lean` (with a
+  `# Title` + summary docstring and zero declarations). Re-export active theory
+  pillar umbrellas in [GameTheoryLib.lean](GameTheoryLib.lean). Keep worked
+  games and counterexamples under `GameTheoryLib/Examples/` and re-export them
+  in [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean). Leaf modules
+  must import specific leaf modules rather than umbrella barrels.
 - **Lean 4 modules, linters & minimal assumptions:** Use Lean 4's `module` header
   (`module`, `public import`, `@[expose] public section`), keep declarations in
-  the `Lean4Games` namespace, reuse Mathlib first, and prefer `Finite` over
+  the `GameTheoryLib` namespace, reuse Mathlib first, and prefer `Finite` over
   `Fintype` or `Preorder` over `LinearOrder` whenever the proof allows it.
   [lakefile.toml](lakefile.toml) enables `relaxedAutoImplicit = false` and
   `weak.linter.mathlibStandardSet = true`, and `node check.mjs` builds with
@@ -58,7 +61,7 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   dependencies — you do **not** need to edit `website/lib/notes.mjs` for new
   declarations or modules.
 - **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
-  declaration across all `Lean4Games/**/*.lean` files against
+  declaration across all `GameTheoryLib/**/*.lean` files against
   `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
   `Audit.lean` only for **headline / landmark theorems**.
 - **Catalog refresh:** Whenever you edit Lean sources, the toolchain, Lake

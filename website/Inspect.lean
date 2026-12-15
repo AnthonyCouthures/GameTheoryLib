@@ -6,8 +6,8 @@ import Lean.Elab.Command
 import Lean.Meta.Basic
 import Lean.Meta.Instances
 import Lean.Util.CollectAxioms
-import Lean4Games
-import Lean4Games.Examples
+import GameTheoryLib
+import GameTheoryLib.Examples
 
 /-! Inspect the package from outside its import graph. Run via `node website/build.mjs --refresh`. -/
 open Lean
@@ -15,7 +15,7 @@ open Lean
 private def inspectPackage : MetaM Unit := do
   let env ← getEnv
   for mod in env.header.moduleNames, data in env.header.moduleData do
-    unless (`Lean4Games).isPrefixOf mod do continue
+    unless (`GameTheoryLib).isPrefixOf mod do continue
     let mut items := #[]
     for name in data.constNames do
       if ← isAutoDeclOrPrivate_Internal name then continue
@@ -31,7 +31,7 @@ private def inspectPackage : MetaM Unit := do
         | _ => continue
       let mut localRefs : Array String := #[]
       for n in info.getUsedConstantsAsSet.toList do
-        if (`Lean4Games).isPrefixOf n then
+        if (`GameTheoryLib).isPrefixOf n then
           localRefs := localRefs.push n.toString
       let doc ← findDocString? env name
       items := items.push <| Json.mkObj [
@@ -51,6 +51,6 @@ private def inspectPackage : MetaM Unit := do
 
 #eval inspectPackage
 
-open Lean4Games.Examples.MatchingPenniesExit in
+open GameTheoryLib.Examples.MatchingPenniesExit in
 #eval IO.println ("PAYOFFS " ++ (toJson
   ([Row.top, .bottom, .exit].map fun r => [Column.left, .right].map (payoffs r))).compress)

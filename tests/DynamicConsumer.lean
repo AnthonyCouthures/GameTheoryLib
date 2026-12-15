@@ -1,11 +1,8 @@
-import Lean4Games.Dynamic.FeedbackNash
-import Lean4Games.Dynamic.Minimax
-import Lean4Games.Dynamic.Reachability
-import Lean4Games.Information.InvariantCover
+import GameTheoryLib.Dynamic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
-open Lean4Games DynamicGame
+open GameTheoryLib DynamicGame Invariance
 
 section Trajectories
 

@@ -24,8 +24,8 @@ function sources(dir) {
 // Detect both edits and new files, including changes to the inspector itself.
 function fingerprint() {
   const hash = createHash('sha256')
-  for (const file of ['lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'Lean4Games.lean',
-    ...sources('Lean4Games').sort(), 'website/Inspect.lean']) {
+  for (const file of ['lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'GameTheoryLib.lean',
+    ...sources('GameTheoryLib').sort(), 'website/Inspect.lean']) {
     hash.update(file + '\0' + read(file) + '\0')
   }
   return hash.digest('hex')
@@ -167,14 +167,11 @@ export function searchIndex({ chapters, items }) {
 }
 
 const pillarOrder = {
-  Core: 100,
-  ZeroSum: 200,
-  Dynamics: 300,
-  Information: 400,
-  Dynamic: 500,
-  MathlibExtras: 600,
-  Examples: 700,
-  Root: 800,
+  NormalForm: 100,
+  Dynamic: 200,
+  MathlibExtras: 300,
+  Examples: 400,
+  Root: 500,
 }
 
 export function catalog(rebuild = false) {
@@ -184,8 +181,8 @@ export function catalog(rebuild = false) {
   if (data.digest !== digest) throw new Error('Lean inputs changed. Run node website/build.mjs --refresh')
   const files = data.files.map(m => {
     const path = m.name.replaceAll('.', '/') + '.lean'
-    const label = m.name === 'Lean4Games' ? 'Lean4Games' : m.name.replace(/^Lean4Games\./, '')
-    const pillar = m.name === 'Lean4Games' ? 'Root' : label.split('.')[0]
+    const label = m.name === 'GameTheoryLib' ? 'GameTheoryLib' : m.name.replace(/^GameTheoryLib\./, '')
+    const pillar = m.name === 'GameTheoryLib' ? 'Root' : label.split('.')[0]
     const fromDoc = parseModuleDoc(m.doc)
     const override = modules[m.name] ?? {}
     return {
@@ -200,7 +197,7 @@ export function catalog(rebuild = false) {
       order: override.order ?? ((pillarOrder[pillar] ?? 900) + 50),
     }
   })
-  for (const path of sources('Lean4Games')) {
+  for (const path of sources('GameTheoryLib')) {
     if (!files.some(f => f.path === path)) throw new Error(`Add an import for ${path} to website/Inspect.lean`)
   }
   const items = files.flatMap(file => file.items.map(raw => {

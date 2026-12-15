@@ -1,7 +1,7 @@
-import Lean4Games
-import Lean4Games.Examples
+import GameTheoryLib
+import GameTheoryLib.Examples
 
-open Lean4Games.Examples.MatchingPennies
+open GameTheoryLib.Examples.MatchingPennies
 
 example : (game ℕ).lowerValue < (game ℕ).upperValue := by
   rw [lowerValue_eq_zero, upperValue_eq_one]
@@ -10,7 +10,7 @@ example : (game ℕ).lowerValue < (game ℕ).upperValue := by
 example : ¬ ∃ u w, (game ℕ).IsSaddlePoint u w :=
   no_pure_saddle ℕ
 
-open Lean4Games
+open GameTheoryLib
 
 -- Even without a pure saddle the follower matches the sign, costing the leader one.
 example (rule : TieBreaking) : (game ℤ).toTwoPlayerGame.stackelbergValue rule = -1 := by
@@ -35,7 +35,7 @@ example :
   rw [lowerValue_eq_zero, upperValue_eq_one, mixed_maximin_eq_half, mixed_minimax_eq_half]
   norm_num
 
-open Lean4Games.Examples Set
+open GameTheoryLib.Examples Set
 
 section Commitment
 
@@ -220,7 +220,7 @@ end Backup
 
 section Invariance
 
-open DynamicGame SignInvariance
+open DynamicGame Invariance SignInvariance
 
 -- No fixed action can protect both states.
 example : ¬ ∃ u, safe ⊆ safeRegion transition safe u := by

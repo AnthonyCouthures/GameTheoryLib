@@ -1,0 +1,87 @@
+import GameTheoryLib.MathlibExtras
+
+open GameTheoryLib
+
+section StdSimplex
+
+open Convexity
+
+example {ι R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+    (p q r : StdSimplex R ι) (f : ι → R)
+    (hmin : ∀ i ∈ p.weights.support, ∀ j, f i ≤ f j)
+    (hmax : ∀ i ∈ q.weights.support, ∀ j, f j ≤ f i) :
+    p.iConvexComb f ≤ r.iConvexComb f ∧ r.iConvexComb f ≤ q.iConvexComb f :=
+  ⟨(iConvexComb_min_iff p f).mpr hmin r, (iConvexComb_max_iff q f).mpr hmax r⟩
+
+example {U : Type*} [Finite U] (p p' : StdSimplex ℝ U) {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
+    ∃ r : StdSimplex ℝ U,
+      (r.weights : U → ℝ) = a • (p.weights : U → ℝ) + b • (p'.weights : U → ℝ) :=
+  convex_range_weights (R := ℝ) U ⟨p, rfl⟩ ⟨p', rfl⟩ ha hb hab
+
+end StdSimplex
+
+section VariationalInequalities
+
+open scoped NNReal RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  {K : Set E} (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K)
+  {F : E → E} {m α : ℝ} {L : ℝ≥0}
+
+-- A supporting derivative and the first-order test both work at a boundary point.
+example {f : E → ℝ} {x : E} (hx : x ∈ K) (hf : ConcaveOn ℝ K f)
+    (hd : DifferentiableWithinAt ℝ f K x) (h : IsMaxOn f K x) (y : E) (hy : y ∈ K) :
+    f y - f x ≤ fderivWithin ℝ f K x (y - x) ∧ fderivWithin ℝ f K x (y - x) ≤ 0 :=
+  ⟨sub_le_fderiv_of_concaveOn hf hx hd.hasFDerivWithinAt hy,
+    (isMaxOn_iff_fderiv_nonpos hf hx hd.hasFDerivWithinAt).mp h y hy⟩
+
+example (x : K) : metricProjection hne hc hv x = x := by
+  rw [metricProjection_eq_iff]
+  intro y _
+  simp
+
+example (x : E) (y : K) :
+    ⟪x - metricProjection hne hc hv x, (y : E) - metricProjection hne hc hv x⟫ ≤ 0 :=
+  metricProjection_inner_le_zero hne hc hv x y y.property
+
+example (x y : E) :
+    dist (metricProjection hne hc hv x) (metricProjection hne hc hv y) ≤ dist x y := by
+  simpa using (lipschitzWith_metricProjection hne hc hv).dist_le_mul x y
+
+example {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
+    (h : StronglyMonotoneOn K F m) (hm : 0 < m) : x = y :=
+  hx.unique hy (h.strict hm)
+
+example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K)
+    (hm : 0 < m) (hα : 0 < α) :
+    ∃! x : K, Function.IsFixedPt (projectedStep hne hc hv F α) x := by
+  simp_rw [← solvesVI_iff_isFixedPt hne hc hv hα]
+  exact existsUnique_solvesVI hne hc hv h hlip hm
+
+-- The estimate applies even for a step too large to guarantee contraction.
+example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K)
+    (hα : 0 ≤ α) (x y : K) :
+    dist (projectedStep hne hc hv F α x) (projectedStep hne hc hv F α y) ^ 2 ≤
+      (1 - 2 * α * m + α ^ 2 * (L : ℝ) ^ 2) * dist x y ^ 2 :=
+  projectedStep_dist_sq_le hne hc hv h hlip hα x y
+
+example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K) (hL : 0 < L)
+    (hα : 0 < α) (hstep : α < 2 * m / (L : ℝ) ^ 2) :
+    ∃ k, ContractingWith k (projectedStep hne hc hv F α) :=
+  ⟨_, contractingWith_projectedStep hne hc hv h hlip hL hα hstep⟩
+
+end VariationalInequalities
+
+section PiL2
+
+open scoped RealInnerProductSpace
+
+example {ι : Type*} [Fintype ι] {E : ι → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
+    {s : ∀ i, Set (E i)} {x v : PiLp 2 E} (hx : ∀ i, x i ∈ s i)
+    (h : ∀ y : PiLp 2 E, (∀ i, y i ∈ s i) → 0 ≤ ⟪v, y - x⟫) (i : ι) {a : E i} (ha : a ∈ s i) :
+    0 ≤ ⟪v i, a - x i⟫ :=
+  (inner_sub_nonneg_on_pi_iff hx v).mp h i a ha
+
+end PiL2

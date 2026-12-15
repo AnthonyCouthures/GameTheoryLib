@@ -1,8 +1,6 @@
-import Lean4Games.MathlibExtras.StdSimplex
-import Lean4Games.ZeroSum.Minimax
-import Lean4Games.ZeroSum.Stackelberg
+import GameTheoryLib.NormalForm.ZeroSum
 
-open Lean4Games
+open GameTheoryLib
 
 example {U W : Type u} {C : Type v} [AddGroup C] [Preorder C] [AddLeftMono C] [AddRightMono C]
     (G : ZeroSumGame U W C) (u : U) (w : W) :
@@ -68,13 +66,6 @@ end ZeroSum
 section Mixed
 
 open Convexity
-
-example {ι R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
-    (p q r : StdSimplex R ι) (f : ι → R)
-    (hmin : ∀ i ∈ p.weights.support, ∀ j, f i ≤ f j)
-    (hmax : ∀ i ∈ q.weights.support, ∀ j, f j ≤ f i) :
-    p.iConvexComb f ≤ r.iConvexComb f ∧ r.iConvexComb f ≤ q.iConvexComb f :=
-  ⟨(iConvexComb_min_iff p f).mpr hmin r, (iConvexComb_max_iff q f).mpr hmax r⟩
 
 variable {U : Type u} {W : Type v} (G : ZeroSumGame U W ℝ) (p : MixedStrategy U) (q : MixedStrategy W)
 
@@ -146,11 +137,6 @@ example [TopologicalSpace U] [AddCommGroup U] [Module ℝ U]
   exact ⟨⟨u, hu⟩, ⟨w, hw⟩, fun x y => ⟨h u hu y y.2, h x x.2 w hw⟩⟩
 
 variable [Finite U] [Finite W]
-
-example (p p' : MixedStrategy U) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
-    ∃ r : MixedStrategy U,
-      (r.weights : U → ℝ) = a • (p.weights : U → ℝ) + b • (p'.weights : U → ℝ) :=
-  convex_range_weights (R := ℝ) U ⟨p, rfl⟩ ⟨p', rfl⟩ ha hb hab
 
 example (p : MixedStrategy U) : Continuous (G.expectedCost p) :=
   G.continuous_expectedCost.uncurry_left p

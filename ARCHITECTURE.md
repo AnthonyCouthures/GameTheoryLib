@@ -1,11 +1,10 @@
 # GameTheoryLib · Architecture & Conventions
 
 > **Authority & Status.** Local Lean source files and passing `node check.mjs`
-> runs define **current** repository state (currently under the working package
-> name `Lean4Games`). This document defines the approved **target
-> architecture** (`GameTheoryLib`) and canonical mathematical/Lean conventions.
-> The rename from `Lean4Games` to `GameTheoryLib` and the migration from the
-> Phase 0–3 layout are tracked together in [plans/REFACTOR.md](plans/REFACTOR.md).
+> runs define **current** repository state under the package name
+> `GameTheoryLib`. This document defines the library's representation-first
+> architecture and canonical mathematical/Lean conventions (completed from the
+> earlier Phase 0–3 layout in [plans/REFACTOR.md](plans/REFACTOR.md)).
 
 ---
 
@@ -40,10 +39,10 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ---
 
-## 2. Target Module Layout
+## 2. Module Layout
 
-Active modules (Phases 0–3) and planned extensions (Phases 2D, 4–6) map onto
-the following tree. Umbrella `.lean` files marked *(umbrella)* are import-only
+Active modules (Phases 0–3) and planned extensions (Phases 2D, 4–6) follow
+the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
 ```text

@@ -1,7 +1,7 @@
 export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
-export const repo = 'https://github.com/hassanmunif/Lean4Games'
+export const repo = 'https://github.com/hassanmunif/GameTheoryLib'
 export const docsIndex = 'docs/index.html'
 export const blueprintIndex = 'blueprint/index.html'
 export const blueprintPdf = 'blueprint.pdf'
@@ -40,13 +40,13 @@ const nav = [
   ['examples', 'examples.html', 'Examples'],
   ['progress', 'progress.html', 'Progress'],
 ]
-const brand = '<a class="brand" href="index.html"><img width="35" height="35" src="mark.svg" alt="">Lean4Games</a>'
+const brand = '<a class="brand" href="index.html"><img width="35" height="35" src="mark.svg" alt="">GameTheoryLib</a>'
 export function layout(data, active, title, description, body, scripts = []) {
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · Lean4Games</title>
+<title>${esc(title)} · GameTheoryLib</title>
 <meta name="description" content="${esc(description)}">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -59,7 +59,7 @@ ${brand}
   `<a ${id === active ? 'aria-current="page"' : ''} href="${href}">${name}</a>`).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search')}<span>Search…</span><kbd>/</kbd></button>
-<a class="github" href="${repo}" aria-label="Lean4Games on GitHub" title="GitHub repository">${icon('github', 23)}</a>
+<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 23)}</a>
 <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav">${icon('menu', 22)}</button>
 </div></div></header>
 <main id="main">${body}</main>
