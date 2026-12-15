@@ -22,7 +22,7 @@ the existing Lean results. Each checkbox below marks one milestone or subphase.
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2D | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
-| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/`, `Information/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
@@ -53,19 +53,25 @@ done.
   3. Merge `Dynamics/Defs` + `Dynamics/Improvement` into
      `NormalForm/Improvement.lean` (including `exists_maximalImprovementPath`)
      and `NormalForm/Potential.lean`.
-  4. Move `Information/Observation.lean` to `Dynamic/Observation.lean` and
-     extract stationary winning-set definitions and pure set-theoretic lemmas
-     into `Dynamic/Invariance.lean`, making the pillar dependency graph
-     strictly acyclic (`MathlibExtras → NormalForm → Dynamic → Information`).
-  5. Add import-only (with module docstring) directory umbrella files
+  4. Move `Information/Observation.lean` and `Information/InvariantCover.lean`
+     into `Dynamic/` (deferring `Information/` until Phase 4D/5D so future
+     `Information ──► Dynamic` stays acyclic) and extract stationary winning-set
+     definitions and pure set-theoretic lemmas into `Dynamic/Invariance.lean`,
+     placing `Invariance.lean` and `InvariantCover.lean` in
+     `namespace GameTheoryLib.Invariance`.
+  5. Add import-only (with heading + summary docstring) directory umbrella files
      (`MathlibExtras.lean`, `NormalForm.lean`, `NormalForm/ZeroSum.lean`,
-     `Information.lean`, `Dynamic.lean`), enforced recursively by `check.mjs`.
+     `Dynamic.lean`), enforced recursively with exact import sets and a
+     no-umbrella-import rule for leaf modules in `check.mjs`.
   6. Update `lakefile.toml`, `lake-manifest.json`, `check.mjs`, `Audit.lean`,
-     `tests/` (standalone consumer suite per umbrella), `website/` (including
-     `assets/graph.js`, `pillarOrder`, `pillarArt`, `notes.mjs`), `serve.bat`,
-     `docbuild/`, `blueprint/` (including `macros/print.tex` and the `$H^\infty$`
-     table rendering fix), `CITATION.cff`, `.github/`, `README.md`, `AGENTS.md`,
-     `CONTRIBUTING.md`, `ROADMAP.md`, and `PHASES.md`.
+     `tests/` (standalone consumer suite per umbrella, keeping `Consumer.lean`
+     concise for `start.html`), `website/` (including `assets/graph.js`,
+     `pillarOrder`, `pillarArt`, `notes.mjs`, and `\leanmod` validation in
+     `test.mjs`), `serve.bat`, `docbuild/`, `blueprint/` (including
+     `macros/print.tex`, `\leanmod` normalization, and the `$H^\infty$` table
+     rendering fix), `CITATION.cff` (including `preferred-citation`),
+     `.github/`, `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md`,
+     and `PHASES.md`.
 
 ---
 

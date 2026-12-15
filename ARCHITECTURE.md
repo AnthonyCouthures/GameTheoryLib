@@ -83,24 +83,22 @@ GameTheoryLib/
 │       ├── Harmonic.lean                   potential, harmonic & non-strategic subspaces
 │       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
 │
-├── Information.lean                    (umbrella)
-├── Information/                        information structures, coding, teams & strategic communication
-│   ├── InvariantCover.lean               noiseless memoryless invariance covers
-│   ├── [planned] Teams/                  decentralized teams & Radner optimality (Phase 4D)
-│   ├── [planned] Experiments/            Blackwell comparison of experiments & garbling (Phase 5D)
-│   └── [planned] Communication/          Bayesian persuasion & cheap talk (Phase 5E)
-│
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
 │   ├── Defs.lean                         DynamicGame, History, JointRule, trajectory, totalCost, costToGo
 │   ├── Observation.lean                  causal observations, policies & refinement decoders
-│   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet
+│   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet (`Invariance` ns)
+│   ├── InvariantCover.lean               noiseless memoryless invariance covers (`Invariance` ns)
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
 │   ├── Reachability.lean                 CanStaySafe, CanReachSafely & invariant-code trajectories
 │   └── [planned] LQ/                     quadratic games, Riccati recursions, H∞ & feedback LQ Nash (Phase 4)
 │
+├── [planned] Information/              Phases 4D, 5D–5E: decentralized teams, experiments & strategic communication
+│   ├── Teams/                            decentralized teams & Radner optimality (Phase 4D)
+│   ├── Experiments/                      Blackwell comparison of experiments & garbling (Phase 5D)
+│   └── Communication/                    Bayesian persuasion & cheap talk (Phase 5E)
 ├── [planned] Repeated/                 Phase 5: discounted stochastic games, approachability, no-regret
 ├── [planned] ExtensiveForm/            Phase 6: game trees, info sets, Kuhn's theorem, SPE & toNormalForm
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
@@ -112,8 +110,8 @@ GameTheoryLib/
 ### Dependency Flow (Acyclic at Both Pillar and Module Level)
 
 ```text
-Pillar level (strictly acyclic):
-  MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic ──► Information
+Active pillars (strictly acyclic):
+  MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
@@ -122,25 +120,27 @@ Active module flow:
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
-  Dynamic/Invariance ──► Dynamic/Reachability
-                     └──► Information/InvariantCover
+  Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
 ```
 
-Two separations keep both the pillar graph and the module graph strictly acyclic:
+Two choices keep the pillar and module graphs strictly acyclic both now and as
+Phases 4–5 land:
 
-1. **`Dynamic/Observation.lean` lives under `Dynamic/`:** causal observations,
-   policies, and refinement decoders operate directly on `DynamicGame.History`
-   (under `namespace DynamicGame`, alongside `AdversaryObservation` in
-   `Dynamic/Guarantees.lean`). Keeping `Observation.lean` inside `Dynamic/`
-   means `Dynamic/` has zero imports from `Information/`, eliminating any
-   pillar-level cycle between `Dynamic/` and `Information/`.
-2. **`Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean`:**
-   `controlledPre`, `IsControlledInvariant`, `safetySet`, and `reachSet` depend
-   only on a stationary transition `f : X → U → W → X` (Mathlib only, with no
-   `DynamicGame` or `NormalForm` import), so both `Information/InvariantCover.lean`
-   and `Dynamic/Reachability.lean` import it cleanly one-way. Planned
-   `Information/{Teams,Experiments,Communication}` will likewise depend only on
-   `NormalForm/` and `MathlibExtras/`.
+1. **`Dynamic/` owns Phase 3's `Observation.lean` and `InvariantCover.lean`,
+   deferring `Information/` until Phase 4D/5D:** causal observations operate
+   directly on `DynamicGame.History`, and `InvariantCover.lean` is Phase 3D
+   control-invariance coding paired with `Dynamic/Invariance.lean` and
+   `Dynamic/Reachability.lean`. Keeping both under `Dynamic/` avoids a
+   single-file `Information/` pillar and leaves the future pillar direction
+   `Information ──► Dynamic` open if imperfect-state dynamic games later build
+   on `Information/Teams/` or `Information/Experiments/`.
+2. **`Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean` under
+   `namespace GameTheoryLib.Invariance`:** `controlledPre`,
+   `IsControlledInvariant`, `safetySet`, and `reachSet` (and `safeRegion` /
+   `CanMaintainWith` in `Dynamic/InvariantCover.lean`) depend only on a
+   stationary transition `f : X → U → W → X` (Mathlib only, with no
+   `DynamicGame` or `NormalForm` import), so they stay decoupled from
+   `DynamicGame` and carry their own `Invariance` sub-namespace.
 
 ---
 
@@ -198,15 +198,16 @@ Two separations keep both the pillar graph and the module graph strictly acyclic
   uses `public import` only for dependencies needed in public signatures,
   carries a `/-! # Title ... -/` module docstring, and places declarations in
   `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
-* **Umbrella modules are import-only (with module docstring):** `GameTheoryLib.lean`,
-  `Examples.lean`, and every directory umbrella (`D.lean` paired with subdirectory
-  `D/`, currently `MathlibExtras.lean`, `NormalForm.lean`,
-  `NormalForm/ZeroSum.lean`, `Information.lean`, `Dynamic.lean`) contain only
-  `module`, `public import` statements, and a short `/-! # Title ... -/` module
-  docstring (zero mathematical declarations, `namespace`, or `section` blocks)
-  so `doc-gen4` `(file)` pages and the module graph render meaningful summaries.
-  Leaf modules never import umbrella barrels — they import only the specific
-  leaf modules they need.
+* **Umbrella modules are import-only (with heading + summary docstring):**
+  `GameTheoryLib.lean`, `Examples.lean`, and every directory umbrella (`D.lean`
+  paired with subdirectory `D/`, currently `MathlibExtras.lean`,
+  `NormalForm.lean`, `NormalForm/ZeroSum.lean`, `Dynamic.lean`) contain only
+  `module`, exact `public import` statements for their immediate children, and
+  a `/-! # Title` + one-sentence body summary docstring (zero mathematical
+  declarations, `namespace`, or `section` blocks) so `doc-gen4` `(file)` pages
+  and the website module graph render meaningful summaries. Leaf modules under
+  `GameTheoryLib/` never import umbrella barrels (publicly or privately) — they
+  import only the specific leaf modules they need.
 * **`MathlibExtras/` boundary:** Must contain zero game-theoretic definitions or
   terminology; every lemma there should be a self-contained candidate for
   upstreaming to Mathlib.
