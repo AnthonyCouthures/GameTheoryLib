@@ -1,0 +1,83 @@
+# GameTheoryLib · Mathematical Reference Register
+
+Canonical textbooks and landmark papers used to guide definitions, theorem
+statements, and notation in `GameTheoryLib`.
+
+* **Textbooks first, papers for the frontier:** Whenever a rigorous working
+  textbook covers a result, formalize from the textbook (cleaner notation,
+  explicit edge-case hypotheses, consistent conventions). Use papers directly
+  only for frontier/specialized results not cleanly covered in a textbook (or
+  exceptionally self-contained papers like `[MS96]`, `[Ros73]`). Treat
+  **Historical** 1950s–60s papers as optional attribution rather than primary
+  proof blueprints.
+* **Two primary spines** anchor the library's vocabulary and structure:
+  `[BO99]` for dynamic, control, continuous, and zero-sum games, and `[MSZ20]`
+  for classical normal-form, extensive-form, Bayesian, repeated, and
+  coalitional games.
+* **Citation style in Lean docstrings:** End textbook or paper theorem
+  docstrings with:
+  ```text
+  Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.
+  ```
+  Name modules and blueprint sections descriptively rather than by
+  edition-specific chapter numbers. Keep local PDFs under `textbooks/`
+  (gitignored; never commit PDFs or reproduce copyrighted prose).
+
+---
+
+## Primary Spines
+
+| Key | Source | Role | Primary Coverage in `GameTheoryLib` |
+|---|---|---|---|
+| `[BO99]` | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | Primary spine (textbook) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), future continuous-time games. |
+| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), future `Coalitional/`. |
+
+*(Optional free online companion for concise definitions: `[OR94]` Martin J. Osborne & Ariel Rubinstein, *A Course in Game Theory*, MIT Press, 1994.)*
+
+---
+
+## Pillar Satellites & Papers
+
+### `NormalForm/` (including `ZeroSum/` and `Decomposition/`)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[FP03]` | Working textbook | Francisco Facchinei & Jong-Shi Pang, *Finite-Dimensional Variational Inequalities and Complementarity Problems*, Vol. I (Springer, 2003) | Variational inequalities, strong monotonicity & projected contraction (`MathlibExtras/VariationalInequality`, `NormalForm/ConcaveVI`). |
+| `[CMOP11]` | Frontier paper | Ozan Candogan, Ishai Menache, Asuman Ozdaglar & Pablo A. Parrilo, *"Flows and Decompositions of Games: Harmonic and Potential Games"*, *Math. Oper. Res.* 36(3), 474–503 (2011) | Unilateral-deviation flow graph, harmonic games & orthogonal Hodge decomposition (`NormalForm/Decomposition/`, Phase 2D). |
+| `[MS96]` | Working paper | Dov Monderer & Lloyd S. Shapley, *"Potential Games"*, *Games and Economic Behavior* 14(1), 124–143 (1996) | Exact, ordinal & generalized ordinal potentials, finite improvement property (`NormalForm/Potential`). |
+| `[Ros73]` | Working paper | Robert W. Rosenthal, *"A Class of Games Possessing Pure-Strategy Nash Equilibria"*, *Int. J. Game Theory* 2, 65–67 (1973) | Unweighted congestion games & Rosenthal's potential (`NormalForm/Congestion`). |
+| `[Sio58]` | Historical | Maurice Sion, *"On General Minimax Theorems"*, *Pacific J. Math.* 8(1), 171–176 (1958) | Original continuous minimax theorem (formalized via Mathlib's `Topology.Sion` and `[BO99]`). |
+| `[Ros65]` | Historical | J. B. Rosen, *"Existence and Uniqueness of Equilibrium Points for Concave N-Person Games"*, *Econometrica* 33(3), 520–534 (1965) | Original weighted-gradient & diagonal strict concavity result (working proof in `[FP03]`). |
+
+### `Dynamic/` (Multi-Stage, Control, LQ & Invariance)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[Ber17]` | Working textbook | Dimitri P. Bertsekas, *Dynamic Programming and Optimal Control*, Vol. I (4th ed., Athena Scientific, 2017) | Minimax dynamic programming & imperfect state information (`Dynamic/Minimax`, `Information/Observation`). |
+| `[BB95]` | Working textbook | Tamer Başar & Pierre Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems* (2nd ed., Birkhäuser, 1995) | Quadratic games, finite-horizon Riccati recursions & $H_\infty$ disturbance attenuation (`Dynamic/LQ/`, Phases 4A–4B). |
+| `[BM15]` | Working textbook | Franco Blanchini & Stefano Miani, *Set-Theoretic Methods in Control* (2nd ed., Birkhäuser, 2015) | Controlled predecessor, controlled invariance, safety & reachability sets (`Dynamic/Invariance`, `Dynamic/Reachability`). |
+| `[TRZ19]` | Frontier paper | M. S. Tomar, M. Rungger & M. Zamani, *"Invariance Feedback Entropy of Uncertain Control Systems"* (2019) | Memoryless invariance codes & safe-region covers (`Information/InvariantCover`). |
+| `[Isa65]` | Working textbook | Rufus Isaacs, *Differential Games* (Wiley, 1965) | Future continuous-time differential games & Hamilton–Jacobi–Isaacs theory (alongside `[BO99]`). |
+
+### `Information/` (Information Structures, Teams & Strategic Communication)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[YB13]` | Working textbook | Serdar Yüksel & Tamer Başar, *Stochastic Networked Control Systems: Stabilization and Optimization under Information Constraints* (Birkhäuser, 2013) | Information structures in control, decentralized teams & stochastic signaling (`Information/Teams/`, Phase 4D). |
+| `[PW25]` | Working textbook | Yury Polyanskiy & Yihong Wu, *Information Theory: From Coding to Learning* (Cambridge University Press, 2025) | Comparison of experiments, information-theoretic games & capacity saddle points (`Information/Experiments/`, Phase 5D). |
+| `[KG11]` | Frontier paper | Emir Kamenica & Matthew Gentzkow, *"Bayesian Persuasion"*, *American Economic Review* 101(6), 2590–2615 (2011) | Sender–receiver information design & concavification (`Information/Communication/`, Phase 5E). |
+| `[ALB17]` | Frontier paper | Emrah Akyol, Cédric Langbort & Tamer Başar, *"Information-Theoretic Approach to Strategic Communication as a Hierarchical Game"*, *Proc. IEEE* 105(2), 205–218 (2017) | Stackelberg / hierarchical formulation of strategic communication (`Information/Communication/`, Phase 5E). |
+| `[CS82]` | Working paper | Vincent P. Crawford & Joel Sobel, *"Strategic Information Transmission"*, *Econometrica* 50(6), 1431–1451 (1982) | Cheap talk & equilibrium partition structure (`Information/Communication/`, Phase 5E). |
+| `[Rad62]` | Historical | Roy Radner, *"Team Decision Problems"*, *Ann. Math. Statist.* 33(3), 857–881 (1962) | Original team optimality theorem (working treatment in `[YB13]`). |
+| `[Bla53]` | Historical | David Blackwell, *"Equivalent Comparisons of Experiments"*, *Ann. Math. Statist.* 24(2), 265–272 (1953) | Original comparison of experiments theorem (working treatment in `[PW25]`). |
+
+### `Repeated/` (Stochastic Games, Approachability & No-Regret)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[Sol22]` | Working textbook | Eilon Solan, *A Course in Stochastic Game Theory* (Cambridge University Press, 2022) | Discounted stochastic games & Shapley operator (`Repeated/Stochastic`, Phase 5A). |
+| `[CBL06]` | Working textbook | Nicolò Cesa-Bianchi & Gábor Lugosi, *Prediction, Learning, and Games* (Cambridge University Press, 2006) | Hedge regret bounds, coarse correlated equilibria & zero-sum empirical play (`Repeated/NoRegret`, Phase 5C). |
+| `[Sha53]` | Historical | Lloyd S. Shapley, *"Stochastic Games"*, *PNAS* 39(10), 1095–1100 (1953) | Original discounted stochastic games theorem (working treatment in `[Sol22]` ch. 5). |
+| `[Bla56]` | Historical | David Blackwell, *"An Analog of the Minimax Theorem for Vector Payoffs"*, *Pacific J. Math.* 6(1), 1–8 (1956) | Original approachability theorem (working treatment in `[MSZ20]` ch. 14). |
+
+*(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

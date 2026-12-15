@@ -1,63 +1,90 @@
-# Lean4Games · Library Roadmap
+# GameTheoryLib · Library Roadmap
 
-**Lean4Games** is an open-source Lean 4 + Mathlib library for the mathematical
-foundations of game theory, with emphasis on **dynamic games, control systems,
-optimization, and information theory**.
+**GameTheoryLib** *(currently developed under the working package name
+`Lean4Games`, migrating in [plans/REFACTOR.md](plans/REFACTOR.md))* is an
+open-source Lean 4 + Mathlib library for the mathematical foundations of game
+theory, oriented around **representation-first pillars** with emphasis on
+**normal-form theory, dynamic & control games, optimization, information
+structures, and strategic communication**.
 
-The library complements existing economics-focused Lean formalizations and aligns
-with the mathematical tradition of Başar & Olsder (*Dynamic Noncooperative Game
-Theory*), Başar & Bernhard (*$H_\infty$-Optimal Control and Related Minimax
-Design Problems*), Isaacs (*Differential Games*), Bertsekas (*Dynamic
-Programming*), and Polyanskiy & Wu (*Information Theory*).
+The library complements existing economics-focused Lean formalizations and is
+anchored on two complementary textbook spines — Başar & Olsder
+(*Dynamic Noncooperative Game Theory*, `[BO99]`) and Maschler, Solan & Zamir
+(*Game Theory*, `[MSZ20]`) — together with focused satellite references
+registered in [REFERENCES.md](REFERENCES.md). See
+[ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first pillar
+layout and canonical conventions.
 
-The [research plan](PHASES.md) covers 18 subphases with mathematical targets,
-examples and readings. All three zero-sum subphases are complete,
-from [saddle points and values](PHASES.md#1a-saddle-points-and-values)
-through [mixed strategies](PHASES.md#1b-mixed-strategies) and
-[minimax theorems](PHASES.md#1c-minimax-theorems).
-Phase 2 is also complete, covering [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
-[Stackelberg games](PHASES.md#2b-stackelberg-games) and
-[continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities).
-Phase 3 is complete, covering [dynamics and information structures](PHASES.md#3a-dynamics-and-information-structures),
-[minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
-[feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria) and
-[reachability and invariance](PHASES.md#3d-reachability-and-invariance).
-Next is [4A (quadratic games)](PHASES.md#4a-quadratic-games).
+The [research plan](PHASES.md) covers six phases plus the immediate
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 1, 2 (2A–2C), and
+3 are **Proved** with zero `sorry`:
+* Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
+  [mixed strategies](PHASES.md#1b-mixed-strategies), and
+  [minimax theorems](PHASES.md#1c-minimax-theorems).
+* Phase 2 (2A–2C): [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
+  [Stackelberg games](PHASES.md#2b-stackelberg-games), and
+  [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities).
+* Phase 3: [dynamics and information structures](PHASES.md#3a-dynamics-and-information-structures),
+  [minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
+  [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
+  [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
+
+**Next** is the [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md)
+to align existing modules with [ARCHITECTURE.md](ARCHITECTURE.md), followed by
+[2D (harmonic games & Hodge decomposition)](PHASES.md#2d-harmonic-games-and-game-decomposition)
+or [4A (quadratic games)](PHASES.md#4a-quadratic-games).
 
 ## Design Principles
 
-- **Anchor-theorem driven:** New abstractions are introduced to serve concrete
-  landmark theorems, not built speculatively in a vacuum.
+- **Representation-first pillars:** Top-level directories represent distinct
+  mathematical game representations or orthogonal structural layers
+  (`NormalForm/`, `Information/`, `Dynamic/`, later `ExtensiveForm/` and
+  `Repeated/`), not payoff properties. Each representation owns its own
+  zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax`, later
+  `ExtensiveForm/ZeroSum/`), and bridges flow one way from richer
+  representations down into `NormalForm/`. See [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Anchor-theorem driven:** New abstractions and subdirectories are created
+  only when landing proved code for concrete landmark theorems, never as empty
+  speculative stubs.
 - **Finite and continuous actions:** Core definitions avoid baking in finiteness
   so the same framework supports discrete decision games, probability simplices,
   and continuous control spaces ($\mathbb{R}^n$).
 - **Zero `sorry`, standard axioms only:** Every merged library module builds
   with `-EhasSorry` and passes the whole-package axiom sweep in
-  [Audit.lean](Audit.lean). Planned theorems live here rather than as `sorry`
-  stubs in `Lean4Games/`.
-- **Reuse Mathlib first:** Wrap and build on Mathlib's `Order.SaddlePoint`,
+  [Audit.lean](Audit.lean). Planned theorems live here and in
+  [PHASES.md](PHASES.md), never as `sorry` stubs in `Lean4Games/`.
+- **Reuse Mathlib first:** Build on Mathlib's `Order.SaddlePoint`,
   `Topology.Sion`, `Convexity.StdSimplex`, `Topology.MetricSpace.Contracting`,
-  and `InformationTheory.KullbackLeibler` rather than duplicating general math.
+  `InformationTheory.KullbackLeibler`, and `Probability.Kernel` rather than
+  duplicating general math.
 - **Counterexamples alongside theorems:** Pair major results with worked games
   that show why hypotheses (move order, information availability, strict vs.
   weak dominance, payoff order) are necessary.
 - **Examples outside the root import:** `import Lean4Games` brings in reusable
   theory only; worked benchmarks live under `Lean4Games/Examples/`.
 
-## Module Architecture
+## Target Module Architecture
 
-Subdirectories are created progressively as theorems populate them:
+Full conventions and planned files live in [ARCHITECTURE.md](ARCHITECTURE.md);
+the migration from the current Phase 0–3 directories is specified in
+[plans/REFACTOR.md](plans/REFACTOR.md):
 
 ```text
-Lean4Games/
-  Core/           Strategic, two-player and constrained games, Nash and Stackelberg equilibria, variational inequalities
-  ZeroSum/        Saddle points, security values, minimizing leaders, mixed extensions and minimax (Sion / von Neumann)
-  Information/    Observations, invariant covers, limited feedback, decentralized teams and decision channels
-  Dynamic/        Discrete-time games, feedback, dynamic programming, reachability and invariance, stochastic & LQ games
-  Dynamics/       Dominance, improvement paths, potential and congestion games, approachability & no-regret learning
-  MathlibExtras/  General math lemmas staged for potential upstreaming to Mathlib
-  Examples/       Canonical games, control/info benchmarks and counterexamples
+GameTheoryLib/
+  MathlibExtras/  General math lemmas with zero game semantics (staged for Mathlib)
+  NormalForm/     Strategic, two-player, mixed & constrained games; dominance, improvement,
+                  potential, congestion, Stackelberg, concave VIs; ZeroSum/ & planned Decomposition/
+  Information/    Observations, invariant covers, planned decentralized teams, experiments & communication
+  Dynamic/        Discrete-time state-space games, invariance, guarantees, minimax DP, feedback Nash,
+                  reachability, and planned LQ/Riccati & H∞ control
+  [planned] Repeated/       Discounted stochastic games, approachability, and no-regret learning (Phase 5)
+  [planned] ExtensiveForm/  Game trees, information sets, Kuhn's theorem, SPE & toNormalForm (Phase 6)
+  Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
+
+*(Until [plans/REFACTOR.md](plans/REFACTOR.md) lands, existing Phase 0–3 files
+remain at their current paths linked below under `Core/`, `ZeroSum/`,
+`Dynamics/`, `Information/`, `Dynamic/`, `MathlibExtras/`, and `Examples/`.)*
 
 ## Milestones & Status
 
@@ -65,27 +92,32 @@ Status legend: **Proved** (in `Lean4Games/` with zero `sorry`), **Next** (active
 
 ### Established foundations · **Proved**
 
-| Module | Contents | Status |
+| Current module | Contents | Status |
 |---|---|---|
-| `Lean4Games.Core.StrategicGame` | `StrategicGame`, `Profile`, `deviate`, `IsBestResponse`, `IsNashEquilibrium`, `IsStrictNashEquilibrium` | Proved |
-| `Lean4Games.Core.TwoPlayer` | `TwoPlayer`, `TwoPlayerGame`, `ZeroSumGame`, saddle points & Nash equivalence | Proved |
-| `Lean4Games.Dynamics.Dominance` | Strict dominance, simultaneous elimination (`Survives`), uniqueness & existence of pure Nash | Proved |
-| `Lean4Games.Dynamics.Improvement` | Strict unilateral improvement (`Improves`), equilibrium = no outgoing improvement | Proved |
-| `Lean4Games.Examples.MatchingPenniesExit` | Six-outcome dominance-solvable game with an improvement cycle | Proved |
+| [`Lean4Games.Core.StrategicGame`](Lean4Games/Core/StrategicGame.lean) | `StrategicGame`, `Profile`, `deviate`, `IsBestResponse`, `IsNashEquilibrium`, `IsStrictNashEquilibrium` | Proved |
+| [`Lean4Games.Core.TwoPlayer`](Lean4Games/Core/TwoPlayer.lean) | `TwoPlayer`, `TwoPlayerGame`, `ZeroSumGame`, saddle points & Nash equivalence | Proved |
+| [`Lean4Games.Dynamics.Dominance`](Lean4Games/Dynamics/Dominance.lean) | Strict dominance, simultaneous elimination (`Survives`), uniqueness & existence of pure Nash | Proved |
+| [`Lean4Games.Dynamics.Improvement`](Lean4Games/Dynamics/Improvement.lean) | Strict unilateral improvement (`Improves`), equilibrium = no outgoing improvement | Proved |
+| [`Lean4Games.Examples.MatchingPenniesExit`](Lean4Games/Examples/MatchingPenniesExit.lean) | Six-outcome dominance-solvable game with an improvement cycle | Proved |
 
-### Five research phases
+### Research phases & refactor milestone
 
-The numbering below starts with the first research phase. Earlier setup
-milestones 0–2.5 form the baseline above. The [subphase checklist](PHASES.md)
-tracks the individual results.
+The [subphase checklist](PHASES.md) tracks individual theorem targets, examples,
+and references.
 
-| Phase | Main result | Status |
+| Milestone / Phase | Main result | Status |
 |---|---|---|
-| [1. Zero-sum games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Static non-zero-sum games](PHASES.md#2-static-non-zero-sum-games) | Prove convergence in potential games, compare leader commitments and characterize Nash equilibria by variational inequalities | **Proved** · 2A, 2B, 2C |
-| [3. Dynamic games](PHASES.md#3-dynamic-games) | Compare observations, verify minimax and feedback Nash policies, then solve safety and reachability problems | **Proved** · 3A, 3B, 3C, 3D |
-| [4. Quadratic and decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove an $H_\infty$ gain bound and characterize optimal decisions in convex teams | **Next** · 4A |
-| [5. Stochastic and repeated games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic game values, approachability, regret guarantees and comparisons of decision channels | Planned |
+| **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/Invariance`), add pillar umbrellas, and update checks/docs/blueprint | **Next** |
+| [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C · **Planned** · 2D |
+| [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
+| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove finite-horizon $H_\infty$ bounds, non-zero-sum LQ feedback Nash, and Radner team optimality | **Planned** · 4A–4D |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, and strategic communication (persuasion & cheap talk) | **Planned** · 5A–5E |
+| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Formalize finite game trees, information sets, `toNormalForm`, Kuhn's theorem, backward induction, and subgame-perfect equilibrium | **Planned** · 6A–6C |
+
+---
+
+### Summary of Proved Results (Phases 1–3)
 
 In 1A, [`Lean4Games.ZeroSum.SaddlePoint`](Lean4Games/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -189,28 +221,37 @@ and reusing the code [keeps every trajectory in $S$](Lean4Games/Dynamic/Reachabi
 In the [integer sign example](Lean4Games/Examples/SignInvariance.lean),
 one message fails and two suffice.
 
-The control results in Phase 4 build on the verification theorems in
-[3B](PHASES.md#3b-minimax-dynamic-programming) and
-[3C](PHASES.md#3c-feedback-nash-equilibria). The finite matrix game theorem in
-[1C](PHASES.md#1c-minimax-theorems) also supports discounted stochastic games
-and approachability. Information enters through the observations available to
-players, the communication needed for safety and the coordination of teams.
+### How the Upcoming Tracks Connect
 
-The provisional release goals follow subject coverage. The `v0.1.0` preview
-targets minimax and the safety cover in [3D](PHASES.md#3d-reachability-and-invariance).
-The `v0.2.0` milestone targets discrete-time dynamic programming and feedback.
+* **2D (Harmonic games)** builds directly on `NormalForm/Potential` and
+  Mathlib finite-dimensional inner product spaces, with zero dependence on
+  Phases 3–4 — it can proceed anytime after the Architecture Refactor.
+* **Phase 4 (LQ & teams)** builds on the verification theorems in
+  [3B](PHASES.md#3b-minimax-dynamic-programming) and
+  [3C](PHASES.md#3c-feedback-nash-equilibria) (while 4D decentralized teams
+  can proceed independently under `Information/Teams/`).
+* **Phase 5 (Repeated, stochastic & communication)** reuses finite minimax
+  ([1C](PHASES.md#1c-minimax-theorems)) and metric projection
+  ([2C](PHASES.md#2c-continuous-games-and-variational-inequalities)), while
+  [5E (strategic communication)](PHASES.md#5e-strategic-communication-games)
+  links [5D (Blackwell experiments)](PHASES.md#5d-information-theoretic-games)
+  directly with [2B (Stackelberg commitment)](PHASES.md#2b-stackelberg-games).
+* **Phase 6 (Extensive-form games)** introduces game trees and information sets
+  with a clean one-way `toNormalForm` bridge into `NormalForm/`.
 
-### Further directions
+### Further Directions
 
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.
 - **Continuous-time games.** Extend the discrete-time results to trajectories
-  in continuous time, Isaacs' condition and Hamilton–Jacobi–Isaacs verification.
-- **Channel capacity and jamming.** After the comparison of experiments in
+  in continuous time, Isaacs' condition, and Hamilton–Jacobi–Isaacs verification (`[Isa65]`, `[BO99]`).
+- **Channel capacity and jamming.** After comparison of experiments in
   [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
-  relative entropy, information radius and explicit adversarial channel models.
+  relative entropy, information radius, and adversarial channel models (`[PW25]`).
+- **Coalitional games.** Optional future `Coalitional/` pillar for TU games,
+  the Core, Bondareva–Shapley, and the Shapley value (`[MSZ20]`).
 
 ## Claiming an Item
 
-Want to formalize one of the planned theorems above? Open a **Propose or claim a theorem** issue with your target Lean statement and textbook reference, and see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
+Want to formalize one of the planned theorems above? Open a **Propose or claim a theorem** issue with your target Lean statement and textbook reference from [REFERENCES.md](REFERENCES.md), and see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.

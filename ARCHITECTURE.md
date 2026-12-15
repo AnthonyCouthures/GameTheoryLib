@@ -1,0 +1,223 @@
+# GameTheoryLib · Architecture & Conventions
+
+> **Authority & Status.** Local Lean source files and passing `node check.mjs`
+> runs define **current** repository state (currently under the working package
+> name `Lean4Games`). This document defines the approved **target
+> architecture** (`GameTheoryLib`) and canonical mathematical/Lean conventions.
+> The rename from `Lean4Games` to `GameTheoryLib` and the migration from the
+> Phase 0–3 layout are tracked together in [plans/REFACTOR.md](plans/REFACTOR.md).
+
+---
+
+## 1. Core Architectural Principle: Representation-First Pillars
+
+Game theory has two orthogonal axes:
+
+1. **Mathematical representation / structural layer:** normal form (strategic
+   games), state-space dynamic form, extensive form (game trees), repeated /
+   stochastic play, coalitional (characteristic-function) form, and information
+   structures.
+2. **Payoff / equilibrium properties:** zero-sum vs. non-zero-sum, potential /
+   harmonic, Stackelberg commitment, Nash / minimax / feedback equilibria.
+
+A directory tree is one-dimensional, so mixing both axes at the top level
+creates collisions. `GameTheoryLib` therefore follows two strict structural rules:
+
+1. **Top-level pillars correspond to representations and orthogonal layers, not
+   payoff properties.**
+   Zero-sum is a *payoff property*, not a representation, so each representation
+   owns its own zero-sum theory: `NormalForm/ZeroSum/`, `Dynamic/Minimax`, and
+   later `ExtensiveForm/ZeroSum/`.
+2. **One-way bridge rule.**
+   Imports flow strictly upward from simpler to richer representations. Whenever
+   a richer representation induces a normal-form game (such as `policyGame` in
+   `Dynamic/Guarantees` or a future `toNormalForm` in `ExtensiveForm`), that
+   bridge lives in the **richer** representation's pillar and imports
+   `NormalForm/`.
+
+Create a new top-level pillar or subdirectory **only** when landing proved,
+`sorry`-free Lean code for it — never commit empty placeholder directories.
+
+---
+
+## 2. Target Module Layout
+
+Active modules (Phases 0–3) and planned extensions (Phases 2D, 4–6) map onto
+the following tree. Umbrella `.lean` files marked *(umbrella)* are import-only
+and own zero declarations.
+
+```text
+GameTheoryLib.lean                      (umbrella) exports all reusable theory pillars
+GameTheoryLib/
+├── MathlibExtras.lean                  (umbrella)
+├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
+│   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
+│   ├── FirstOrder.lean                   first-order optimality on convex sets
+│   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
+│   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
+│   └── [planned] TrajectoryMeasure.lean  Ionescu–Tulcea trajectory measures (Phase 5)
+│
+├── NormalForm.lean                     (umbrella)
+├── NormalForm/                         normal-form representation & general normal-form theory
+│   ├── Basic.lean                        StrategicGame, Profile, deviate, BestResponse, Nash
+│   ├── TwoPlayer.lean                    TwoPlayer, TwoPlayerGame, ZeroSumGame (def) & bridges
+│   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & future N-player mixedExtension
+│   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
+│   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
+│   ├── Improvement.lean                  Improves, maximal paths, Nash ↔ no improvement
+│   ├── Potential.lean                    exact / ordinal / generalized potentials & convergence
+│   ├── Congestion.lean                   unweighted congestion games & Rosenthal's potential
+│   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
+│   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
+│   ├── ZeroSum.lean                    (umbrella)
+│   ├── ZeroSum/                          zero-sum normal-form theory
+│   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
+│   │   ├── MixedStrategy.lean              expected cost, mixedExtension & support optimality
+│   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
+│   │   ├── Stackelberg.lean                minimizing leader & upper security value
+│   │   └── [planned] Quadratic.lean        convex–concave quadratic saddles (Phase 4A)
+│   └── [planned] Decomposition/          Candogan–Menache–Ozdaglar–Parrilo decomposition (Phase 2D)
+│       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
+│       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
+│       ├── Harmonic.lean                   potential, harmonic & non-strategic subspaces
+│       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
+│
+├── Information.lean                    (umbrella)
+├── Information/                        information structures, teams & strategic communication
+│   ├── Observation.lean                  causal observations, policies & refinement decoders
+│   ├── InvariantCover.lean               noiseless memoryless invariance covers
+│   ├── [planned] Teams/                  decentralized teams & Radner optimality (Phase 4D)
+│   ├── [planned] Experiments/            Blackwell comparison of experiments & garbling (Phase 5D)
+│   └── [planned] Communication/          Bayesian persuasion & cheap talk (Phase 5E)
+│
+├── Dynamic.lean                        (umbrella)
+├── Dynamic/                            state-space multi-stage & control games
+│   ├── Defs.lean                         DynamicGame, History, JointRule, trajectory, totalCost, costToGo
+│   ├── Invariance.lean                   stationary controlledPre, IsControlledInvariant, safetySet, reachSet
+│   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
+│   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
+│   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
+│   ├── Reachability.lean                 CanStaySafe, CanReachSafely & invariant-code trajectories
+│   └── [planned] LQ/                     quadratic games, Riccati recursions, H∞ & feedback LQ Nash (Phase 4)
+│
+├── [planned] Repeated/                 Phase 5: discounted stochastic games, approachability, no-regret
+├── [planned] ExtensiveForm/            Phase 6: game trees, info sets, Kuhn's theorem, SPE & toNormalForm
+├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
+│
+├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
+└── Examples/                           canonical games, control/info benchmarks & counterexamples
+```
+
+### Dependency Flow (Acyclic by Construction)
+
+```text
+MathlibExtras ──► NormalForm ──► NormalForm/ZeroSum
+                      │                 │
+                      ▼                 ▼
+                  Dynamic/Defs ──► Information/Observation ──► Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
+                  Dynamic/Invariance ──► Information/InvariantCover
+                                     └──► Dynamic/Reachability
+```
+
+Notice why `Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean`:
+`controlledPre`, `IsControlledInvariant`, `safetySet`, and `reachSet` depend
+only on a stationary transition `f : X → U → W → X` (not on `DynamicGame` or
+`Information`), so both `Information/InvariantCover.lean` and
+`Dynamic/Reachability.lean` can import `Dynamic/Invariance.lean` cleanly with
+zero circularity.
+
+---
+
+## 3. Canonical Mathematical & Lean Conventions
+
+### Core Game Structures
+* **`StrategicGame (N : Type*) (U : Type*)`** keeps `strategy : N → Type*` as a
+  field (bundled style). This keeps signatures concise across general game
+  theory.
+* **Fixed-action algebraic structure (e.g., Hodge decomposition):** For theorems
+  requiring vector-space or inner-product structure over fixed action sets
+  `A : N → Type*`, work on `abbrev PayoffSpace A ℝ := (∀ i, A i) → N → ℝ` (which
+  inherits Mathlib's `AddCommGroup`, `Module ℝ`, and finite-dimensional
+  `InnerProductSpace` automatically) paired with a lightweight bridge
+  `StrategicGame.ofPayoff A : PayoffSpace A ℝ → StrategicGame N ℝ`.
+* **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
+  beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
+  lives under `NormalForm/ZeroSum/`.
+* **`ConstrainedGame N E U`** keeps ambient spaces `E : N → Type*` as a type
+  parameter so Fréchet differentiation works cleanly even when feasible-set
+  constraints bind.
+* **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
+  in `NormalForm/MixedStrategy.lean`. General $N$-player mixed profiles and
+  `StrategicGame.mixedExtension` belong there as the library expands.
+
+### Payoff vs. Cost Sign Convention
+* **Field names carry the convention:** Every game structure's objective field
+  must be named `payoff` (higher is better) or `cost` / `loss` / `risk` (lower
+  is better) — never a neutral `u` or `value` on a structure — so the
+  direction of `≤` is readable from the field name alone. (Derived quantities
+  such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
+* **Payoff-maximizing (higher is better):** `StrategicGame`, `TwoPlayerGame`,
+  `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`, and planned
+  `NormalForm/Decomposition/`, `ExtensiveForm/`, and
+  `Information/Communication/`.
+* **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` (row minimizes
+  `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
+  — controller minimizes cost in `Minimax`; each player minimizes cost in
+  `FeedbackNash`), and planned `Information/Teams/`,
+  `Information/Experiments/`, and `Repeated/NoRegret`.
+* **`CongestionGame` exception inside `NormalForm/`:** Although
+  `CongestionGame` lives under `NormalForm/`, resource latencies are naturally
+  costs (`cost`). Keep `CongestionGame` cost-native with `toStrategicGame` as
+  its bridge to `StrategicGame`, and state this explicitly in its module
+  docstring.
+* **Explicit bridges, not forced uniformity:** Do **not** force a single sign
+  across the whole library or add a `minimize | maximize` flag to
+  `StrategicGame`. Keep bridges localized (`OrderDual` `Cᵒᵈ` or negation) and
+  expose convention-native public lemmas so `toDual` does not leak into
+  downstream proof goals; state the sign convention in each pillar's module
+  docstrings.
+
+### Module & File Hygiene
+* **Lean 4 module system:** Every file under `GameTheoryLib/` starts with `module`,
+  uses `public import` only for dependencies needed in public signatures,
+  carries a `/-! # Title ... -/` module docstring, and places declarations in
+  `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
+* **Umbrella modules are import-only:** `GameTheoryLib.lean`, `Examples.lean`, and
+  pillar umbrellas (`NormalForm.lean`, `NormalForm/ZeroSum.lean`,
+  `Information.lean`, `Dynamic.lean`, `MathlibExtras.lean`) contain only
+  `module` + `public import` statements and zero mathematical declarations.
+* **`MathlibExtras/` boundary:** Must contain zero game-theoretic definitions or
+  terminology; every lemma there should be a self-contained candidate for
+  upstreaming to Mathlib.
+* **`Examples/` boundary:** Worked games and counterexamples live under
+  `GameTheoryLib/Examples/` and are exported only through `GameTheoryLib/Examples.lean`,
+  never through `GameTheoryLib.lean`.
+* **Module sizing:** Keep individual modules cohesive (typically ~50–500 lines).
+  Split a module into a subfolder (`Foo/Defs.lean`, `Foo/...`) once it exceeds
+  ~600 lines or introduces heavier mathematical dependencies (e.g., topology,
+  Hilbert spaces, measure theory).
+* **General statements & zero `sorry`:** Prefer `Finite` over `Fintype` and
+  `Preorder` over `LinearOrder` when the proof permits; split `∧`-bundles of 3+
+  facts; ban `@`-plumbing in public signatures; reject `sorry`/`admit` via
+  `-EhasSorry`; restrict all declarations to `{propext, Classical.choice,
+  Quot.sound}` via [Audit.lean](Audit.lean).
+
+---
+
+## 4. Source Authority Hierarchy
+
+When sources disagree during planning or implementation, resolve conflicts in
+this strict order:
+
+1. **Local Lean source and passing `node check.mjs` builds** determine current
+   implementation facts.
+2. **`ARCHITECTURE.md`, [ROADMAP.md](ROADMAP.md), [PHASES.md](PHASES.md), and
+   active `plans/*.md` files** determine approved target architecture and
+   research intent.
+3. **Exact cited sections of sources in [REFERENCES.md](REFERENCES.md)**
+   determine target mathematical statements, adapted to the conventions above.
+4. **Git history and `archive/`** explain historical rationale only.
+
+Never treat a planned theorem or refactor as already implemented, and never
+guess an existing Lean declaration without inspecting its source file.

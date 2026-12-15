@@ -2,8 +2,26 @@
 
 **Lean4Games** is a Lean 4 + Mathlib library for game theory oriented toward
 dynamic games, control systems, optimization, and information theory.
-Read [PHASES.md](PHASES.md) for the research subphases, [ROADMAP.md](ROADMAP.md)
-for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor details.
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first
+layout and conventions, [REFERENCES.md](REFERENCES.md) for canonical textbooks
+and citation keys, [PHASES.md](PHASES.md) for the research subphases,
+[ROADMAP.md](ROADMAP.md) for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md)
+for contributor details.
+
+## Source authority
+
+When sources disagree, follow this strict order:
+1. Local Lean source and passing `node check.mjs` runs define current reality.
+2. [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md),
+   [PHASES.md](PHASES.md), and `plans/*.md` (including
+   [plans/REFACTOR.md](plans/REFACTOR.md) for the planned rename to
+   `GameTheoryLib` and representation-first refactor) define approved target
+   plans.
+3. Exact cited sections of [REFERENCES.md](REFERENCES.md) define target
+   mathematical statements, adapted to our documented conventions.
+
+Never treat a planned refactor or planned theorem as already implemented, and
+always inspect actual Lean files before relying on documentation.
 
 ## Working on a subphase
 
@@ -32,6 +50,11 @@ for milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) for contributor details.
   [Lean4Games.lean](Lean4Games.lean). Place worked games and counterexamples under
   `Lean4Games/Examples/` and re-export them only in
   [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
+- **Objective field names carry the sign convention.** On game structures, name
+  objective fields `payoff` (higher is better) or `cost` / `loss` / `risk`
+  (lower is better) — never a neutral `u` or `value`. See
+  [ARCHITECTURE.md](ARCHITECTURE.md#payoff-vs-cost-sign-convention) for the
+  per-pillar convention and the `CongestionGame` cost-native exception.
 - **Lean 4 module header.** Every file under `Lean4Games/` starts with `module`,
   uses `public import` only for dependencies needed in public signatures, carries a
   `/-! # Title ... -/` module docstring, and opens `@[expose] public section` inside

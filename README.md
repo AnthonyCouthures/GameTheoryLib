@@ -4,11 +4,14 @@
 foundations of game theory, with emphasis on **dynamic games, control systems,
 optimization, and information theory**.
 
-The [five-phase plan](PHASES.md) covers zero-sum games, multi-agent
-equilibria, dynamic games, quadratic and decentralized control, and
-stochastic and repeated games. Each subphase pairs a theorem with an
-example and suggested reading. See the [roadmap](ROADMAP.md) for milestones
-and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
+The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
+Stackelberg, variational inequalities, and harmonic decomposition), dynamic
+games, quadratic and decentralized control, stochastic/repeated and strategic
+communication games, and extensive-form games. Each subphase pairs a theorem
+with an example and readings from [REFERENCES.md](REFERENCES.md). See
+[ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first pillar
+architecture, [ROADMAP.md](ROADMAP.md) for milestones, and
+[CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
 ## Quick start
 

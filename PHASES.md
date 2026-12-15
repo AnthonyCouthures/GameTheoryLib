@@ -1,36 +1,76 @@
-# Lean4Games · Five-phase research plan
+# GameTheoryLib · Research Plan
 
-The library starts with strategic games and moves toward dynamic games and
-control. In each model, specify who moves first, what each player observes
-and whether the players share an objective.
+The library *(currently under working package name `Lean4Games`, renaming to
+`GameTheoryLib` in [Phase 0](#0-architecture-refactor))* is organized around
+**representation-first pillars** ([ARCHITECTURE.md](ARCHITECTURE.md)) and
+anchored on canonical textbook and paper references
+([REFERENCES.md](REFERENCES.md)). In each model, specify the representation,
+who moves first, what each player observes, and whether the players share an
+objective.
 
-**[Phase 1](#1-zero-sum-games), [Phase 2](#2-static-non-zero-sum-games)
+**[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2C)](#2-static-non-zero-sum-games),
 and [Phase 3](#3-dynamic-games) are complete.**
-Next up is [4A, quadratic games](#4a-quadratic-games).
-The [roadmap](ROADMAP.md) lists the existing Lean results. Each checkbox below marks one subphase.
-The suggested order reflects mathematical dependencies where they exist.
 
-| Phase | Subphases | Main question |
-|---|---|---|
-| [1. Zero-sum games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? |
-| [2. Static non-zero-sum games](#2-static-non-zero-sum-games) | 2A–2C | How do incentives, commitment and convexity shape equilibrium? |
-| [3. Dynamic games](#3-dynamic-games) | 3A–3D | When do local decisions certify optimal behavior over a horizon? |
-| [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct feedback laws or certify a team's joint decision? |
-| [5. Stochastic and repeated games](#5-stochastic-and-repeated-games) | 5A–5D | What can players guarantee under uncertainty or repeated interaction? |
+**Next up is the [Architecture Refactor](#0-architecture-refactor)**
+([plans/REFACTOR.md](plans/REFACTOR.md)), followed by either
+[2D (harmonic games & game decomposition)](#2d-harmonic-games-and-game-decomposition)
+or [4A (quadratic games)](#4a-quadratic-games). The [roadmap](ROADMAP.md) lists
+the existing Lean results. Each checkbox below marks one milestone or subphase.
+
+| Milestone / Phase | Subphases | Main question | Target pillar(s) |
+|---|---|---|---|
+| [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
+| [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2D | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
+| [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/`, `Information/` |
+| [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 
 ## Working one subphase at a time
 
-At the start of a subphase, inspect the existing definitions and its readings.
-Write a short Markdown plan for that subphase with the precise statement,
-hypotheses, proof steps and example. Choose Lean modules then. A large
-subphase may take several sessions. Record the first unfinished proof when
-pausing and use the [completion checks](#completion-checks) when it is done.
+At the start of a subphase, inspect [ARCHITECTURE.md](ARCHITECTURE.md),
+[REFERENCES.md](REFERENCES.md), existing Lean definitions, and the subphase's
+readings. Write a short Markdown plan under `plans/` with the precise
+statement, hypotheses, proof steps, worked example, and target module paths. A
+large subphase may take several sessions. Record the first unfinished proof
+when pausing and use the [completion checks](#completion-checks) when it is
+done.
+
+---
+
+## 0 Architecture refactor
+
+- [ ] **Rename to `GameTheoryLib` and migrate Phases 0–3 to the
+  representation-first layout.** Execute [plans/REFACTOR.md](plans/REFACTOR.md)
+  as a pure structural PR (zero new theorems, zero `sorry`, unchanged axioms):
+  1. Rename the Lake package, `[[lean_lib]]`, root directory/file, namespace,
+     citation metadata, and site URLs from `Lean4Games` to `GameTheoryLib`.
+  2. Consolidate `Core/` + `Dynamics/` into `NormalForm/` and move `ZeroSum/`
+     to `NormalForm/ZeroSum/` (keeping `ZeroSumGame` defined in
+     `NormalForm/TwoPlayer.lean`, `StrategicGame` bundled as-is, and
+     `CongestionGame` cost-native with `toStrategicGame` as its bridge).
+  3. Merge `Dynamics/Defs` + `Dynamics/Improvement` into
+     `NormalForm/Improvement.lean` and `NormalForm/Potential.lean`.
+  4. Extract stationary winning-set definitions and pure set-theoretic lemmas
+     into `Dynamic/Invariance.lean` so `Information/InvariantCover.lean` and
+     `Dynamic/Reachability.lean` import it cleanly without cycles.
+  5. Add import-only pillar umbrella files (`NormalForm.lean`,
+     `NormalForm/ZeroSum.lean`, `Information.lean`, `Dynamic.lean`,
+     `MathlibExtras.lean`).
+  6. Update `lakefile.toml`, `check.mjs`, `Audit.lean`, `tests/`, `website/`,
+     `docbuild/`, `blueprint/` (including the `$H^\infty$` table rendering
+     fix), `CITATION.cff`, `.github/`, `README.md`, `AGENTS.md`,
+     `CONTRIBUTING.md`, `ROADMAP.md`, and `PHASES.md`.
+
+---
 
 ## 1 Zero-sum games
 
-Start from [`ZeroSumGame`](Lean4Games/Core/TwoPlayer.lean). The controller
-minimizes cost and the adversary maximizes it. Keep order arguments separate
-from assumptions that guarantee extrema.
+Start from [`ZeroSumGame`](Lean4Games/Core/TwoPlayer.lean) (target:
+`GameTheoryLib/NormalForm/TwoPlayer.lean`, theory in `NormalForm/ZeroSum/`). The
+controller minimizes cost and the adversary maximizes it. Keep order arguments
+separate from assumptions that guarantee extrema.
 
 ### 1A Saddle points and values
 
@@ -58,8 +98,7 @@ costs 1 for equal signs and 0 otherwise. Every column contains a zero and
 every row contains a one, so $L=0$ and $H=1$ and there is no pure saddle.
 The cost type is a parameter, so 1B and 1C can reuse `MatchingPennies.game ℝ`.
 
-**Plan & Read.** [Implementation plan](plans/1A.md). Başar & Olsder, [*Dynamic Noncooperative Game Theory*, 2nd ed., §§2.2–2.3](https://doi.org/10.1137/1.9781611971132.ch2)
-and LaValle, [*Planning Algorithms*, §9.3.2](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=14).
+**Plan & Read.** [Implementation plan](plans/1A.md). `[BO99]` §§2.2–2.3 and `[LaV06]` §9.3.2.
 
 ### 1B Mixed strategies
 
@@ -86,7 +125,7 @@ instances. The type of mixtures can be infinite even for two actions.
 or a uniform column forces expected cost $1/2$ against every opposing distribution.
 Together they form a mixed saddle (`uniform_saddle`).
 
-**Plan & Read.** [Implementation plan](plans/1B.md). LaValle, [*Planning Algorithms*, §9.3.3](https://msl.cs.uiuc.edu/~lavalle/planning/ch9.pdf#page=16).
+**Plan & Read.** [Implementation plan](plans/1B.md). `[LaV06]` §9.3.3 and `[BO99]` §2.4.
 
 ### 1C Minimax theorems
 
@@ -115,15 +154,14 @@ both mixed values are $1/2$. For $(u+w)^2-\gamma^2w^2$ on $[-1,1]^2$ in
 a saddle exists exactly when $\gamma^2\ge1$ (`exists_saddle_iff`), and for $\gamma\ge0$
 the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
-**Plan & Read.** [Implementation plan](plans/1C.md). Sion, [*On general minimax theorems*, Theorem 3.4](https://msp.org/pjm/1958/8-1/pjm-v8-n1-p14-p.pdf)
-and Başar & Olsder, [Theorem 2.4](https://doi.org/10.1137/1.9781611971132.ch2)
-and [§4.3, Theorem 4.6](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
+**Plan & Read.** [Implementation plan](plans/1C.md). `[BO99]` Theorem 2.4, §4.3 Theorem 4.6 (historical: `[Sio58]` Theorem 3.4).
+
+---
 
 ## 2 Static non-zero-sum games
 
-These three topics can proceed independently. Each builds on the existing
-[`StrategicGame`](Lean4Games/Core/StrategicGame.lean) and
-[`TwoPlayerGame`](Lean4Games/Core/TwoPlayer.lean) definitions.
+These four topics can proceed independently on top of `NormalForm/Basic` and
+`NormalForm/TwoPlayer`.
 
 ### 2A Potential and congestion games
 
@@ -154,9 +192,7 @@ split profiles are equilibria. In [Matching Pennies with an Exit](Lean4Games/Exa
 the four-move cycle (`improvement_cycle`) rules out every strictly increasing potential
 (`no_generalizedOrdinalPotential`) despite the unique equilibrium.
 
-**Plan & Read.** [Implementation plan](plans/2A.md). Monderer & Shapley, [*Potential Games*, §2](https://people.csail.mit.edu/jrennie/trg/papers/monderer-potential-96.pdf#page=5),
-Rosenthal, [*A Class of Games Possessing Pure-Strategy Nash Equilibria*](https://ranger.uta.edu/~weems/NOTES6319/PAPERSONE/rosenthal1973.pdf),
-and Marden & Shamma, *Game Theory and Distributed Control*, Handbook of Game Theory, vol. 4, ch. 16.
+**Plan & Read.** [Implementation plan](plans/2A.md). `[MS96]` §2 and `[Ros73]`.
 
 ### 2B Stackelberg games
 
@@ -193,8 +229,7 @@ raises the payoff to 2 (`strict_advantage`). Raising one follower payoff (`tiedI
 makes adoption without investment a Nash outcome; the optimistic leader skips investment (value 3),
 while the pessimistic leader still invests (value 2, strictly below the Nash payoff of 3).
 
-**Plan & Read.** [Implementation plan](plans/2B.md). Başar & Olsder, [§3.6 (finite Stackelberg equilibria)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch3)
-and [§§4.4–4.5 (continuous games and reaction functions)](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch4).
+**Plan & Read.** [Implementation plan](plans/2B.md). `[BO99]` §3.6 and §§4.4–4.5.
 
 ### 2C Continuous games and variational inequalities
 
@@ -234,9 +269,43 @@ modulus $2$ and Lipschitz constant $\sqrt{5}$.
 The unique equilibrium is $(1,1/2)$, where $F=(-1/2,0)$ and every feasible
 displacement has a nonpositive first component.
 
-**Plan & Read.** [Implementation plan](plans/2C.md). Rosen, [*Existence and Uniqueness of Equilibrium Points for Concave N-Person Games*](https://ntrs.nasa.gov/api/citations/19650010164/downloads/19650010164.pdf),
-Facchinei & Pang, [*Finite-Dimensional Variational Inequalities and Complementarity Problems*, vol. I](https://link.springer.com/book/10.1007/b97543),
-and the [projected contraction estimate](https://link.springer.com/article/10.1186/s13660-018-1942-1).
+**Plan & Read.** [Implementation plan](plans/2C.md). `[FP03]` Vol. I (historical: `[Ros65]`).
+
+### 2D Harmonic games and game decomposition
+
+- [ ] **Prove the orthogonal Hodge decomposition of finite normal-form games.**
+  Under `NormalForm/Decomposition/` (no dependence on Phases 3–4; can be
+  tackled anytime after the Architecture Refactor):
+  1. **`PayoffSpace.lean`:** For finite players `N` and fixed finite nonempty
+     action sets `A : N → Type*`, define the real inner product space
+     `PayoffSpace A ℝ := (∀ i, A i) → N → ℝ` with bridge
+     `StrategicGame.ofPayoff A : PayoffSpace A ℝ → StrategicGame N ℝ`.
+  2. **`FlowGraph.lean`:** Construct the unilateral-deviation response graph,
+     the combinatorial gradient operator $\delta_0$ (mapping potential functions
+     to pairwise unilateral payoff differences), and its adjoint divergence
+     operator $\delta_0^*$.
+  3. **`Harmonic.lean`:** Define the subspaces of **potential** games (exact
+     potentials, $\mathrm{im}(\delta_0)$ in flow space), **harmonic** games
+     (divergence-free unilateral flows, $\delta_0^* X = 0$), and
+     **non-strategic** games (each player's payoff depends only on $a_{-i}$,
+     leaving every unilateral difference zero). Prove basic equilibrium
+     properties (e.g., uniform mixed strategy equilibrium in harmonic games).
+  4. **`Hodge.lean`:** Prove the Candogan–Menache–Ozdaglar–Parrilo
+     decomposition theorem: every finite game over fixed action sets admits a
+     **unique orthogonal decomposition**
+
+$$
+G = G_{\mathrm{pot}} + G_{\mathrm{harm}} + G_{\mathrm{nonstrat}}.
+$$
+
+**Example.** Decompose concrete $2\times 2$ games: Matching Pennies is purely
+harmonic ($G_{\mathrm{pot}} = 0$); Prisoner's Dilemma / two-route congestion
+has $G_{\mathrm{harm}} = 0$; and a mixed $2\times 2$ benchmark exhibits all
+three nonzero components explicitly.
+
+**Read.** `[CMOP11]` §§2–4 (especially Theorem 4.1).
+
+---
 
 ## 3 Dynamic games
 
@@ -271,8 +340,7 @@ choose the opposite sign on the second move. For each fixed open-loop plan,
 the disturbance can match its second sign, whereas one feedback law cancels
 both signs; the optimal worst-case cost drops strictly from 1 to 0.
 
-**Plan & Read.** [Implementation plan](plans/3A.md). Başar & Olsder, [ch. 5](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch5)
-and Bertsekas & Rhodes, [*Sufficiently Informative Functions and the Minimax Feedback Control of Uncertain Dynamic Systems*, §§II and IV](https://web.mit.edu/dimitrib/www/Sufficiently_Informative.pdf).
+**Plan & Read.** [Implementation plan](plans/3A.md). `[BO99]` ch. 5 and Bertsekas & Rhodes (1973).
 
 ### 3B Minimax dynamic programming
 
@@ -312,9 +380,7 @@ with zero stages the initial state determines the terminal cost; with one stage
 of matching pennies, a disturbance observing the control forces 1A's upper value 1,
 while reversing the moves gives the lower value 0 (`move_order_gap`).
 
-**Plan & Read.** [Implementation plan](plans/3B.md). Bertsekas, [*Dynamic Programming and Optimal Control*, vol. I, 4th ed., §1.6](https://web.mit.edu/dimitrib/www/DP1_Short_View.pdf#page=69)
-and [MIT 6.231, Lecture 5](https://ocw.mit.edu/courses/6-231-dynamic-programming-and-stochastic-control-fall-2015/a78d88f2a5420cf6d41349b096952740_MIT6_231F15_Lec5.pdf#page=8).
-For simultaneous play see Başar & Olsder, [Corollary 6.2](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6).
+**Plan & Read.** [Implementation plan](plans/3B.md). `[Ber17]` §1.6 and `[BO99]` Corollary 6.2.
 
 ### 3C Feedback Nash equilibria
 
@@ -344,8 +410,7 @@ Row maintains and neither schedules a repair; after an off-path outage, Row can
 cut cost from 4 to 2 (`plan_not_nash_at_outage`). The feedback rule adds the
 repair and is Nash after every history (`feedback_nash`).
 
-**Plan & Read.** [Implementation plan](plans/3C.md). Başar & Olsder, [§§6.2.1–6.2.2, Theorem 6.6 and §6.3](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6)
-for discrete-time open-loop and feedback equilibria.
+**Plan & Read.** [Implementation plan](plans/3C.md). `[BO99]` §§6.2.1–6.2.2, Theorem 6.6, and §6.3.
 
 ### 3D Reachability and invariance
 
@@ -387,13 +452,16 @@ one message fails (`one_message_fails`) and two suffice (`two_messages_suffice`)
 via $u=-x$. Both signs stay safe at every horizon, but the controller cannot force
 a safe visit to the other sign (`reachSet_singleton`).
 
-**Plan & Read.** [Implementation plan](plans/3D.md). Blanchini & Miani, [*Set-Theoretic Methods in Control*, chs. 4–5](https://link.springer.com/book/10.1007/978-3-319-17933-9)
-and Tomar, Rungger & Zamani, [*Invariance Feedback Entropy of Uncertain Control Systems*, §§4.1 and 6.2](https://arxiv.org/pdf/1706.05242).
+**Plan & Read.** [Implementation plan](plans/3D.md). `[BM15]` chs. 4–5 and `[TRZ19]` §§4.1 and 6.2.
+
+---
 
 ## 4 Quadratic and decentralized games
 
-Construct feedback laws for linear-quadratic (LQ) games and use Phase 3
-to verify them. The static team theorem in 4D can proceed independently.
+Construct feedback laws for linear-quadratic (LQ) games under `Dynamic/LQ/`
+(with static quadratic saddles in `NormalForm/ZeroSum/Quadratic.lean`) and use
+Phase 3 to verify them. The static team theorem in 4D (`Information/Teams/`)
+can proceed independently.
 
 ### 4A Quadratic games
 
@@ -406,7 +474,7 @@ to verify them. The static team theorem in 4D can proceed independently.
 **Example.** Solve a scalar game with a cross term. Vary the disturbance
 penalty until the maximizing problem becomes unbounded.
 
-**Read.** Başar & Bernhard, [*$H_\infty$-Optimal Control and Related Minimax Design Problems*, ch. 2](https://link.springer.com/book/10.1007/978-0-8176-4757-5).
+**Read.** `[BB95]` ch. 2 and `[BO99]` §4.3.
 
 ### 4B Zero-sum LQ games and disturbance attenuation
 
@@ -424,7 +492,7 @@ For general initial states keep the $V_0(x_0)$ term on the right.
 **Example.** Compute the critical attenuation level for a scalar system.
 Check the boundary separately if a matrix becomes singular.
 
-**Read.** Başar & Bernhard, [ch. 3 on discrete-time minimax design with perfect-state measurements](https://link.springer.com/book/10.1007/978-0-8176-4757-5).
+**Read.** `[BB95]` ch. 3 (discrete-time minimax design with perfect-state measurements).
 
 ### 4C Non-zero-sum LQ games
 
@@ -437,29 +505,31 @@ Check the boundary separately if a matrix becomes singular.
 **Example.** Two controllers act on a common scalar state and face different
 effort penalties. Verify both unilateral deviation inequalities.
 
-**Read.** Başar & Olsder, [§6.2.2 on discrete-time feedback Nash equilibria](https://epubs.siam.org/doi/10.1137/1.9781611971132.ch6).
+**Read.** `[BO99]` §6.2.2 (discrete-time feedback Nash equilibria).
 
 ### 4D Decentralized teams
 
 - [ ] **Prove a finite-signal version of Radner's team optimality result.**
-  Give each agent a private signal and a local decision rule. For a common
-  differentiable, jointly convex expected cost on a product of convex
-  policy sets, show that person-by-person optimality implies global team
-  optimality. Sum the individual first-order inequalities.
+  Under `Information/Teams/`, give each agent a private signal and a local
+  decision rule. For a common differentiable, jointly convex expected cost on a
+  product of convex policy sets, show that person-by-person optimality implies
+  global team optimality by summing the individual first-order inequalities.
 
 **Example.** Solve a two-agent quadratic estimation problem. Show why joint
 convexity matters using $(ab-1)^2$ at $(a,b)=(0,0)$, where only a joint
 change can lower the cost.
 
-**Read.** Radner, [*Team Decision Problems* (1962)](https://doi.org/10.1214/aoms/1177704455).
+**Read.** `[YB13]` (static teams and information structures; historical: `[Rad62]`).
+
+---
 
 ## 5 Stochastic and repeated games
 
-Start with discounted stochastic games. The later subphases consider
-repeated play and randomized observations, each with a separate guarantee.
-Factor a shared trajectory-measure helper (via Mathlib's Ionescu–Tulcea
-construction) for history-dependent mixed play in `Lean4Games/MathlibExtras/`
-so 5A and 5B do not duplicate probability-space plumbing.
+Place 5A–5C under the new `Repeated/` pillar, and 5D–5E under `Information/`
+(`Information/Experiments/` and `Information/Communication/`). Factor a shared
+trajectory-measure helper (via Mathlib's Ionescu–Tulcea construction) for
+history-dependent mixed play in `GameTheoryLib/MathlibExtras/` so 5A and 5B do not
+duplicate probability-space plumbing.
 
 ### 5A Stochastic games
 
@@ -476,8 +546,7 @@ Bound the discounted tail explicitly to pass from finite to infinite play.
 **Example.** In a two-state game, compare the stagewise greedy policy with
 the optimal policy when actions affect transitions.
 
-**Read.** Shapley, [*Stochastic Games* (1953)](https://doi.org/10.1073/pnas.39.10.1095)
-and Solan, [*A Course in Stochastic Game Theory*, ch. 5](https://www.cambridge.org/core/books/course-in-stochastic-game-theory/twoplayer-zerosum-discounted-games/1F099C13BE274DE84DB6315C9DC63244).
+**Read.** `[Sol22]` ch. 5 (historical: `[Sha53]`).
 
 ### 5B Approachability
 
@@ -493,7 +562,7 @@ and Solan, [*A Course in Stochastic Game Theory*, ch. 5](https://www.cambridge.o
 **Example.** Approach a target in the plane and exhibit a separating
 direction for a second, unattainable target.
 
-**Read.** Blackwell, [*An Analog of the Minimax Theorem for Vector Payoffs* (1956)](https://msp.org/pjm/1956/6-1/pjm-v6-n1-p01-p.pdf).
+**Read.** `[MSZ20]` ch. 14 (historical: `[Bla56]`).
 
 ### 5C No-regret learning
 
@@ -507,39 +576,111 @@ direction for a second, unattainable target.
 **Example.** Return to matching pennies. Compare the average strategies
 with the last action pair along a cycle.
 
-**Read.** Cesa-Bianchi & Lugosi, [*Prediction, Learning, and Games*, chs. 2 and 7](https://assets.cambridge.org/97805218/41085/toc/9780521841085_toc.pdf)
-and [the chapter on prediction and playing games](https://www.cambridge.org/core/books/abs/prediction-learning-and-games/prediction-and-playing-games/6187B5DAF837768D2F1302D8FE3100F8).
+**Read.** `[CBL06]` chs. 2 and 7.
 
 ### 5D Information-theoretic games
 
 - [ ] **Prove the garbling direction of Blackwell's comparison of experiments.**
-  For finite channels and randomized decision rules, compose a rule with
-  the garbling channel to reproduce its risk in every state. Deduce that
-  garbling cannot decrease optimal Bayes or minimax risk. Compare this with
-  the deterministic observation argument in 3A.
+  Under `Information/Experiments/`, for finite channels and randomized decision
+  rules, compose a rule with the garbling channel to reproduce its risk in
+  every state. Deduce that garbling cannot decrease optimal Bayes or minimax
+  risk. Compare this with the deterministic observation argument in 3A.
 
 **Example.** Compute the optimal error for distinguishing two equally likely
 states before and after a binary sensor is degraded.
 
-**Read.** Blackwell, [*Equivalent Comparisons of Experiments* (1953)](https://doi.org/10.1214/aoms/1177729032).
-For later work, see Polyanskiy & Wu, [MIT 6.441, ch. 4 on the capacity saddle point](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/62759bed38f742cf4ed72f344ba40a3e_MIT6_441S16_chapter_4.pdf#page=8).
-Treat the information radius of a fixed channel and a jammer choosing a
-channel under constraints as separate follow-up problems.
+**Read.** `[PW25]` (comparison of experiments and capacity saddle points; historical: `[Bla53]`).
+
+### 5E Strategic communication games
+
+- [ ] **Formalize Bayesian persuasion (concavification) and finite cheap talk.**
+  Under `Information/Communication/`, bridge information experiments (5D) with
+  leader–follower commitment (2B):
+  1. **Bayesian persuasion:** Model a sender committing to a finite-signal
+     experiment $\pi : \Omega \to \mathrm{PMF}(S)$ given a common prior $\mu_0$
+     and a receiver choosing a Bayes-optimal action $a^*(s)$. Prove the
+     Bayes-plausibility characterization (distributions of posteriors averaging
+     to $\mu_0$) and the concavification value theorem: the sender's optimal
+     value equals the concave envelope $\hat{v}(\mu_0)$ of the indirect value
+     function.
+  2. **Strategic information transmission (cheap talk):** Formalize a
+     non-committing sender–receiver communication game, prove existence of the
+     babbling equilibrium, and connect commitment vs. non-commitment payoffs
+     via hierarchical Stackelberg structure.
+
+**Examples.** The prosecutor–judge persuasion game (strict gain from partial
+disclosure over both full disclosure and no disclosure) and a finite-state
+biased cheap-talk example comparing babbling vs. informative equilibria.
+
+**Read.** `[KG11]`, `[CS82]`, and `[ALB17]`.
+
+---
+
+## 6 Extensive-form games
+
+Introduce the `ExtensiveForm/` pillar (`[MSZ20]` chs. 3, 6, 7) with explicit
+one-way bridges down into `NormalForm/`.
+
+### 6A Game trees, information sets and normal-form reduction
+
+- [ ] **Formalize finite extensive-form game trees and `toNormalForm`.**
+  Define finite rooted game trees with chance moves, player decision nodes,
+  information sets, and terminal payoffs. Define pure strategies as contingency
+  plans on information sets and construct `ExtensiveGame.toNormalForm`, proving
+  how Nash equilibria of the induced normal form correspond to outcome
+  distributions on the tree.
+
+**Example.** A small sequential entry-deterrence tree and its induced normal
+form showing non-credible threats.
+
+**Read.** `[MSZ20]` ch. 3 and `[OR94]` chs. 6, 11.
+
+### 6B Perfect recall and Kuhn's theorem
+
+- [ ] **Prove Kuhn's equivalence of behavioral and mixed strategies.** Define
+  behavioral strategies (local mixing at each information set) and perfect
+  recall. Prove that in every finite extensive-form game with perfect recall,
+  every mixed strategy is outcome-equivalent to a behavioral strategy (and
+  conversely).
+
+**Example.** An absent-minded / imperfect-recall counterexample where a mixed
+strategy cannot be reproduced by any behavioral strategy.
+
+**Read.** `[MSZ20]` ch. 6.
+
+### 6C Backward induction and subgame-perfect equilibria
+
+- [ ] **Prove Zermelo / backward-induction existence and subgame perfection.**
+  For finite perfect-information trees, formalize subgames, subgame-perfect
+  equilibrium (SPE), and backward induction; prove that backward induction
+  produces an SPE (and, under `ExtensiveForm/ZeroSum/`, a saddle value).
+  Connect finite-horizon `DynamicGame` feedback Nash (3C) as a structured
+  state-space instance.
+
+**Example.** Entry deterrence and a short centipede game distinguishing pure
+Nash equilibria from subgame-perfect equilibria.
+
+**Read.** `[MSZ20]` ch. 7 and `[BO99]` ch. 5.
+
+---
 
 ## Completion checks
 
-For each implementation subphase, follow [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+For each implementation subphase, follow [ARCHITECTURE.md](ARCHITECTURE.md),
+[REFERENCES.md](REFERENCES.md), [AGENTS.md](AGENTS.md), and
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. Document assumptions in Lean, ending textbook/paper theorem docstrings with
    `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
    Prove the main result and example without `sorry`, warnings, or new axioms.
-2. Export reusable theory through [Lean4Games.lean](Lean4Games.lean) and
-   examples through [Lean4Games/Examples.lean](Lean4Games/Examples.lean).
-   Exercise the public result in the matching pillar suite under `tests/`
-   (keeping [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart)
-   and list the headline theorem in [Audit.lean](Audit.lean).
+2. Export reusable theory through the pillar umbrella and
+   [Lean4Games.lean](Lean4Games.lean), and examples through
+   [Lean4Games/Examples.lean](Lean4Games/Examples.lean). Exercise the public
+   result in the matching pillar suite under `tests/` (keeping
+   [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart) and list
+   the headline theorem in [Audit.lean](Audit.lean).
 3. After Lean changes, run `node website/build.mjs --refresh`, review the
    catalog diff, then run `node check.mjs` and `git diff --check`.
-4. Once the checks pass, tick the subphase, link the proved result and
-   example, and update the [roadmap](ROADMAP.md). Record any new dependency
-   or assumption that affects the next subphase.
+4. Once the checks pass, tick the subphase, link the proved result and example,
+   and update [ROADMAP.md](ROADMAP.md). Record any new dependency or assumption
+   that affects the next subphase.
