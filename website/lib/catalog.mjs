@@ -169,6 +169,7 @@ export function searchIndex({ chapters, items }) {
 const pillarOrder = {
   NormalForm: 100,
   Dynamic: 200,
+  ExtensiveForm: 225,
   MathlibExtras: 300,
   Examples: 400,
   Root: 500,

@@ -30,7 +30,7 @@ creates collisions. `GameTheoryLib` therefore follows two strict structural rule
 2. **One-way bridge rule.**
    Imports flow strictly upward from simpler to richer representations. Whenever
    a richer representation induces a normal-form game (such as `policyGame` in
-   `Dynamic/Guarantees` or a future `toNormalForm` in `ExtensiveForm`), that
+   `Dynamic/Guarantees` or `ExtensiveGame.toNormalForm` in `ExtensiveForm/NormalForm`), that
    bridge lives in the **richer** representation's pillar and imports
    `NormalForm/`.
 
@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3) and planned extensions (Phases 2D, 4–6) follow
+Active modules (Phases 0–3 and 6A) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -61,7 +61,7 @@ GameTheoryLib/
 ├── NormalForm/                         normal-form representation & general normal-form theory
 │   ├── Basic.lean                        StrategicGame, Profile, deviate, BestResponse, Nash
 │   ├── TwoPlayer.lean                    TwoPlayer, TwoPlayerGame, ZeroSumGame (def) & bridges
-│   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & future N-player mixedExtension
+│   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
@@ -99,7 +99,10 @@ GameTheoryLib/
 │   ├── Experiments/                      Blackwell comparison of experiments & garbling (Phase 5D)
 │   └── Communication/                    Bayesian persuasion & cheap talk (Phase 5E)
 ├── [planned] Repeated/                 Phase 5: discounted stochastic games, approachability, no-regret
-├── [planned] ExtensiveForm/            Phase 6: game trees, info sets, Kuhn's theorem, SPE & toNormalForm
+├── ExtensiveForm.lean                  (umbrella)
+├── ExtensiveForm/                      finite trees, strategic reduction and planned recall & subgames
+│   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
+│   └── NormalForm.lean                   toNormalForm, mixed outcomes & Nash correspondence
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -111,11 +114,13 @@ GameTheoryLib/
 ```text
 Active pillars (strictly acyclic):
   MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic
+                         └──────────────────────► ExtensiveForm
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
@@ -162,8 +167,12 @@ Phases 4–5 land:
   parameter so Fréchet differentiation works cleanly even when feasible-set
   constraints bind.
 * **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
-  in `NormalForm/MixedStrategy.lean`. General $N$-player mixed profiles and
-  `StrategicGame.mixedExtension` belong there as the library expands.
+  in `NormalForm/MixedStrategy.lean`. Its $N$-player `StrategicGame.mixedExtension`
+  also evaluates independent draws of complete plans in extensive games.
+* **`ExtensiveGame N`** bundles finite information sets and menus with a rooted
+  `GameTree` and a proof that every label occurs. The same label may occur in
+  multiple branches or repeatedly along a path. A subtree accepts the original
+  plans, and its dependent leaf type records every edge on the terminal history.
 
 ### Payoff vs. Cost Sign Convention
 * **Field names carry the convention:** Every game structure's objective field
@@ -172,8 +181,8 @@ Phases 4–5 land:
   direction of `≤` is readable from the field name alone. (Derived quantities
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
 * **Payoff-maximizing (higher is better):** `StrategicGame`, `TwoPlayerGame`,
-  `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`, and planned
-  `NormalForm/Decomposition/`, `ExtensiveForm/`, and
+  `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
+  `NormalForm/Decomposition/`, `ExtensiveForm/`, and planned
   `Information/Communication/`.
 * **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`

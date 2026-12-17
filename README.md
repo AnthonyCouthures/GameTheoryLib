@@ -52,11 +52,11 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3 complete),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3 and 6A),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
-`GameTheoryLib.Dynamic`). Worked games and counterexamples live separately
-behind `import GameTheoryLib.Examples`.
+`GameTheoryLib.Dynamic`, and `GameTheoryLib.ExtensiveForm`). Worked games and
+counterexamples live separately behind `import GameTheoryLib.Examples`.
 
 - **NormalForm** ([GameTheoryLib.NormalForm](GameTheoryLib/NormalForm.lean):
   [Basic](GameTheoryLib/NormalForm/Basic.lean),
@@ -93,6 +93,10 @@ behind `import GameTheoryLib.Examples`.
   policy-lifting refinements, worst-case guarantee monotonicity, minimax dynamic
   programming and feedback saddles, feedback Nash verification, controlled
   invariance/safety/reachability, and noiseless invariance covers.
+- **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** covers
+  [finite game trees](GameTheoryLib/ExtensiveForm/Basic.lean) with chance moves
+  and information sets. The [normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean)
+  preserves expected terminal payoffs and both pure and mixed Nash equilibria.
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
@@ -102,10 +106,11 @@ behind `import GameTheoryLib.Examples`.
   reusable convex-simplex, concave first-order optimality, Hilbert metric
   projection, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
-  11 worked games and counterexamples covering pure/mixed matching pennies,
+  worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion, Stackelberg commitment
   and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
-  backup-power feedback Nash, controlled invariance covers, and
+  backup-power feedback Nash, controlled invariance covers,
+  [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean), and
   [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).
 
 ### Worked example: matching pennies with an exit

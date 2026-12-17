@@ -40,6 +40,17 @@ function walkTex(dir) {
   return out
 }
 
+test('the extensive-form pillar uses its Lean umbrella and links both theory modules', () => {
+  const pillar = data.files.find(m => m.name === 'GameTheoryLib.ExtensiveForm')
+  const html = read('index.html')
+  assert.ok(html.includes(`<h3>${pillar.title}</h3>`))
+  assert.ok(html.includes(pillar.summary))
+  for (const name of ['Basic', 'NormalForm']) {
+    const leaf = data.chapters.find(m => m.name === `${pillar.name}.${name}`)
+    assert.ok(html.includes(`href="${modulePage(leaf)}"`))
+  }
+})
+
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map([...built].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
   const docCache = new Map()
@@ -259,6 +270,8 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   // Inspector panels are rendered dynamically from graph-data.js rather than stamped into hidden HTML.
   assert.ok(!html.includes('data-detail='), 'dependencies.html should not embed hidden inspector sections')
   assert.ok(html.length < 400_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
+  const fallback = html.match(/<noscript>(<ul class="refs">[\s\S]*?<\/ul>)<\/noscript>/)?.[1] ?? ''
+  assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.theorems.map(page))
 
   // Extract the main "proofs" overview and the "modules" view separately.
   const proofsBlock = html.match(/<div data-view="proofs">([\s\S]*?)<\/div>\s*<div data-view="pillar-/)?.[1]
@@ -328,6 +341,8 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.Examples.BackupPower.feedback_nash', 'GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash'],
     ['GameTheoryLib.Invariance.isGreatest_safetySet', 'GameTheoryLib.Invariance.safetySet_stabilizes'],
     ['GameTheoryLib.Examples.SignInvariance.one_message_fails', 'GameTheoryLib.Invariance.canMaintainWith_iff_cover'],
+    ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
+    ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],
   ]
   for (const [result, prereq] of landmarkChains) {
     assert.ok(trace(result, id => edges.get(id)).has(prereq), `${result} should depend on ${prereq}`)

@@ -14,8 +14,8 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0, 1, 2 (2A–2D),
-and 3 are **Proved** / **Done** with zero `sorry`:
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3 and
+subphase 6A are complete with zero `sorry`.
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
@@ -28,6 +28,8 @@ and 3 are **Proved** / **Done** with zero `sorry`:
   [minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
   [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
+* [6A](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction)
+  covers finite game trees, information sets and the normal-form reduction.
 
 **Next** is [4A (quadratic games)](PHASES.md#4a-quadratic-games) (or
 [4D (decentralized teams)](PHASES.md#4d-decentralized-teams)).
@@ -36,8 +38,8 @@ and 3 are **Proved** / **Done** with zero `sorry`:
 
 - **Representation-first pillars:** Top-level directories represent distinct
   mathematical game representations or orthogonal structural layers
-  (`NormalForm/`, `Dynamic/`, later `Information/`, `Repeated/`, and
-  `ExtensiveForm/`), not payoff properties. Each representation owns its own
+  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/` and later `Information/` and
+  `Repeated/`). Each representation owns its own
   zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax`, later
   `ExtensiveForm/ZeroSum/`), and bridges flow one way from richer
   representations down into `NormalForm/`. See [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -74,7 +76,7 @@ GameTheoryLib/
                   minimax DP, feedback Nash, reachability, and planned LQ/Riccati & H∞ control
   [planned] Information/    Decentralized teams (4D), Blackwell experiments (5D) & strategic communication (5E)
   [planned] Repeated/       Discounted stochastic games, approachability, and no-regret learning (Phase 5)
-  [planned] ExtensiveForm/  Game trees, information sets, Kuhn's theorem, SPE & toNormalForm (Phase 6)
+  ExtensiveForm/  Finite trees, chance, information sets, terminal laws and normal-form reduction
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
 
@@ -105,11 +107,11 @@ and references.
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove finite-horizon $H_\infty$ bounds, non-zero-sum LQ feedback Nash, and Radner team optimality | **Planned** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, and strategic communication (persuasion & cheap talk) | **Planned** · 5A–5E |
-| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Formalize finite game trees, information sets, `toNormalForm`, Kuhn's theorem, backward induction, and subgame-perfect equilibrium | **Planned** · 6A–6C |
+| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, followed by Kuhn's theorem, backward induction and subgame perfection | **Proved** · 6A · **Planned** · 6B–6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–3)
+### Summary of Proved Results (Phases 1–3 and 6A)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -235,6 +237,15 @@ and reusing the code [keeps every trajectory in $S$](GameTheoryLib/Dynamic/Reach
 In the [integer sign example](GameTheoryLib/Examples/SignInvariance.lean),
 one message fails and two suffice.
 
+In 6A, [finite trees](GameTheoryLib/ExtensiveForm/Basic.lean) distinguish
+terminal histories even when their payoffs agree. Drawing a complete plan
+once per player gives the mixed terminal distribution. The
+[normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean) preserves
+expected payoffs under every unilateral deviation, hence pure and mixed Nash
+equilibria. In [entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean)
+the threat to fight supports a Nash equilibrium even though the incumbent
+strictly prefers accommodation after entry.
+
 ### How the Upcoming Tracks Connect
 
 * **Phase 4 (LQ & teams)** builds on the verification theorems in
@@ -247,8 +258,9 @@ one message fails and two suffice.
   [5E (strategic communication)](PHASES.md#5e-strategic-communication-games)
   links [5D (Blackwell experiments)](PHASES.md#5d-information-theoretic-games)
   directly with [2B (Stackelberg commitment)](PHASES.md#2b-stackelberg-games).
-* **Phase 6 (Extensive-form games)** introduces game trees and information sets
-  with a clean one-way `toNormalForm` bridge into `NormalForm/`.
+* **Phase 6 (Extensive-form games)** continues with perfect recall and
+  behavioral strategies (6B), then subgames and backward induction (6C).
+  Both build on the [terminal histories and subtree evaluation from 6A](GameTheoryLib/ExtensiveForm/Basic.lean).
 
 ### Further Directions
 

@@ -1,10 +1,10 @@
 {
-  "digest": "2e8b37bfd483698147130ad78c7ca7a2d00d6e8d5fa799da2cf15e70cb0fb515",
+  "digest": "f349dba7a0c2694952da2c485926e2b6a42578d162e4abe10dd232ed1a4c990e",
   "files": [
     {
       "name": "GameTheoryLib",
       "doc": "# GameTheoryLib\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
-      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm"],
+      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm"],
       "items": []
     },
     {
@@ -840,7 +840,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute"],
       "items": []
     },
     {
@@ -1021,6 +1021,157 @@
           "line": 113,
           "doc": "The constrained equilibrium is exactly `(1, 1/2)`.",
           "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.CoupledQuadratic.game","GameTheoryLib.Examples.CoupledQuadratic.solution","GameTheoryLib.Examples.CoupledQuadratic.solution_solvesVI","GameTheoryLib.Examples.CoupledQuadratic.unique_nash","GameTheoryLib.SolvesVI","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.EntryDeterrence",
+      "doc": "# Entry deterrence and a non-credible threat\n\nRow is the entrant and Column the incumbent. Staying out gives (0, 2). After\nentry, accommodation gives (1, 1) and fighting gives (-1, -1). Both players\nmaximize payoff. The incumbent's plan matters to the entrant even when the\nincumbent never moves.",
+      "imports": ["GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Tactic.NormNum"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.Entry",
+          "kind": "Type",
+          "line": 24,
+          "doc": "The entrant's initial choice.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.instDecidableEqEntry",
+          "kind": "Instance",
+          "line": 26,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.instInhabitedEntry",
+          "kind": "Instance",
+          "line": 26,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.Reply",
+          "kind": "Type",
+          "line": 29,
+          "doc": "The incumbent's reply if entry occurs.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.instDecidableEqReply",
+          "kind": "Instance",
+          "line": 31,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Reply"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.instInhabitedReply",
+          "kind": "Instance",
+          "line": 31,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Reply"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.instFintypeEntry",
+          "kind": "Instance",
+          "line": 33,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.instDecidableEqEntry"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.instFintypeReply",
+          "kind": "Instance",
+          "line": 37,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.Examples.EntryDeterrence.instDecidableEqReply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.info",
+          "kind": "Definition",
+          "line": 42,
+          "doc": "Each player has one information set, with a different menu.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.InformationSets","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.afterEntry",
+          "kind": "Definition",
+          "line": 57,
+          "doc": "The incumbent moves alone in the continuation after entry.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.info","GameTheoryLib.GameTree","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.game",
+          "kind": "Definition",
+          "line": 64,
+          "doc": "The incumbent has no move when the entrant stays out.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.info","GameTheoryLib.ExtensiveGame","GameTheoryLib.GameTree","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.profile",
+          "kind": "Definition",
+          "line": 79,
+          "doc": "A plan specifies the reply even when the entrant stays out.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.profile_eta",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "The two choices describe every profile, including its off-path move.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.outcome_out",
+          "kind": "Theorem",
+          "line": 89,
+          "doc": "Staying out yields the same terminal history regardless of the threat.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.info","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.outcome","GameTheoryLib.InformationSets.action","GameTheoryLib.MixedStrategy","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.table",
+          "kind": "Definition",
+          "line": 96,
+          "doc": "The two-by-two strategic payoff table, indexed by player.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.normalForm_payoff",
+          "kind": "Theorem",
+          "line": 103,
+          "doc": "The table is obtained by evaluating the extensive game.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.Examples.EntryDeterrence.table","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.toNormalForm_payoff","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 126,
+          "doc": "The only pure Nash equilibria are entry with accommodation and deterrence\nby a threat to fight.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.Examples.EntryDeterrence.table","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better",
+          "kind": "Theorem",
+          "line": 139,
+          "doc": "At the unreached decision under deterrence, the incumbent strictly gains\nby replacing the threat with accommodation.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.TwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -1936,6 +2087,378 @@
       ]
     },
     {
+      "name": "GameTheoryLib.ExtensiveForm",
+      "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.NormalForm"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.Basic",
+      "doc": "# Finite extensive games\n\nNodes are occurrences in a finitely branching inductive tree. An edge followed\nby a child leaf specifies a leaf of the parent, so even identical continuations\nhave distinct histories. Decision nodes sharing a label use the same menu and\nthe same action in a pure plan. A label may recur along a path.\n\nA player's objective is to maximize expected terminal payoff. The recursion\nworks on any subtree with the original plans, even off the path of play.",
+      "imports": ["GameTheoryLib.NormalForm.MixedStrategy","Mathlib.Basic.Finite.Prod","Mathlib.Basic.Finite.Sigma","GameTheoryLib.MathlibExtras.StdSimplex"],
+      "items": [
+        {
+          "id": "GameTheoryLib.InformationSets",
+          "kind": "Type",
+          "line": 31,
+          "doc": "Player-specific information-set labels with a common nonempty menu at\nevery occurrence of a label. A player with no decisions has no labels.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §3.6.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.label",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "Index of the information sets of each player.",
+          "uses": ["GameTheoryLib.InformationSets"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.action",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "Actions, with the same interpretation throughout an information set.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.finiteLabel",
+          "kind": "Instance",
+          "line": 36,
+          "doc": "",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.finiteAction",
+          "kind": "Instance",
+          "line": 37,
+          "doc": "",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.nonemptyAction",
+          "kind": "Instance",
+          "line": 38,
+          "doc": "",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.Strategy",
+          "kind": "Definition",
+          "line": 50,
+          "doc": "A pure contingency plan chooses an action even at unreached information sets.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 3.27.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.Profile",
+          "kind": "Definition",
+          "line": 53,
+          "doc": "A complete assignment of pure plans to players.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.GameTree",
+          "kind": "Type",
+          "line": 61,
+          "doc": "A finite rooted tree. Nature's lottery ensures that every chance node\nhas at least one branch. At a decision the label determines the edge type.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §§3.3, 3.5–3.6.",
+          "uses": ["GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Occurs",
+          "kind": "Definition",
+          "line": 74,
+          "doc": "The label occurs somewhere in the tree, including zero-probability branches.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Leaf",
+          "kind": "Definition",
+          "line": 81,
+          "doc": "Terminal histories. Each nonterminal step records the actual edge and\nthe remaining history in that child.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.instFiniteLeaf",
+          "kind": "Instance",
+          "line": 86,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.payoff",
+          "kind": "Definition",
+          "line": 93,
+          "doc": "The payoff at the end of a terminal history.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.outcome",
+          "kind": "Definition",
+          "line": 100,
+          "doc": "The terminal law of pure plans. Every draw retains the chosen edge in\nthe history. At a decision only the prescribed action has positive mass.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.outcome_terminal",
+          "kind": "Theorem",
+          "line": 110,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.outcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.outcome_chance_weights",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "Chance multiplies the continuation probability by the probability of the edge.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.outcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.MixedStrategy","GameTheoryLib.weights_iConvexComb_sigma"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.outcome_decision_weights",
+          "kind": "Theorem",
+          "line": 121,
+          "doc": "A path incompatible with the prescribed action has mass zero.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.outcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.weights_iConvexComb_sigma"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.expectedPayoff",
+          "kind": "Definition",
+          "line": 131,
+          "doc": "Evaluate a continuation by averaging at chance nodes and following\nthe prescribed branch at each decision.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.expectedPayoff_eq",
+          "kind": "Theorem",
+          "line": 138,
+          "doc": "Recursive evaluation agrees with integrating the terminal payoff against\nthe distribution of histories, for every subtree.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.outcome","GameTheoryLib.GameTree.payoff","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame",
+          "kind": "Type",
+          "line": 161,
+          "doc": "A rooted extensive game. Occurrence makes the fibers of the player and\ninformation labels a partition with no empty blocks.\n\nReference: Osborne & Rubinstein, *A Course in Game Theory* (1994), §11.1.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.info",
+          "kind": "Definition",
+          "line": 163,
+          "doc": "The players' information sets and menus.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.tree",
+          "kind": "Definition",
+          "line": 165,
+          "doc": "The tree starting at the initial history.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.occurs",
+          "kind": "Theorem",
+          "line": 167,
+          "doc": "Every declared information set contains a decision node.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.NormalForm",
+      "doc": "# Reduction to strategic form\n\nEach player chooses a complete plan. Independent randomization draws one plan\nper player before play starts. The resulting lottery on terminal histories\nevaluates every player's payoff, including after any unilateral change of plan.\nPayoffs are maximized throughout.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.MathlibExtras.StdSimplex"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ExtensiveGame.Strategy",
+          "kind": "Definition",
+          "line": 24,
+          "doc": "Pure plans of a single player.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.Strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.Profile",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "A profile of complete plans.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.Leaf",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "Histories from the root to terminal nodes.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Leaf"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.outcome",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "The probability distribution on terminal histories under pure plans.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.outcome","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.toNormalForm",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "The strategic form retains every contingency plan and pays its expected\nterminal utility, including chance moves.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §4.2.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.toNormalForm_payoff",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "The reduced payoff can be evaluated directly by recursion on the tree.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.expectedPayoff_eq","GameTheoryLib.GameTree.outcome","GameTheoryLib.GameTree.payoff","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.toNormalForm_payoff_eq_sum",
+          "kind": "Theorem",
+          "line": 49,
+          "doc": "Sum over all terminal histories, including those of probability zero.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.IsNashEquilibrium",
+          "kind": "Definition",
+          "line": 58,
+          "doc": "No player benefits in the tree from changing their entire contingency plan.\n\nReference: Osborne & Rubinstein, *A Course in Game Theory* (1994), §§6.1.3, 11.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "Pure Nash equilibria correspond under the normal-form reduction.\n\nReference: Osborne & Rubinstein, *A Course in Game Theory* (1994), §§6.1.3, 11.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsNashEquilibrium","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.toNormalForm_payoff","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.MixedProfile",
+          "kind": "Definition",
+          "line": 73,
+          "doc": "Independent lotteries on full contingency plans. A given plan is sampled\nonce, even if an information set is visited repeatedly.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedOutcome",
+          "kind": "Definition",
+          "line": 80,
+          "doc": "First draw the profile of plans independently, then play the chance moves.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §§4.2, 5.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.MixedStrategy","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedOutcome_weights",
+          "kind": "Theorem",
+          "line": 86,
+          "doc": "Probability of a terminal history as a sum over all pure plans.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §§4.2, 5.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.MixedStrategy","GameTheoryLib.independentProduct","GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedOutcome_single",
+          "kind": "Theorem",
+          "line": 95,
+          "doc": "A profile of point masses leaves exactly the chance lottery of the pure plans.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct","GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedOutcome_expectation",
+          "kind": "Theorem",
+          "line": 103,
+          "doc": "For any terminal utility, averaging over pure plans and then chance has\nthe same expectation as integration against the mixed terminal law.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedExtension_payoff",
+          "kind": "Theorem",
+          "line": 112,
+          "doc": "The mixed extension pays the expected terminal payoff of the mixed profile.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §§4.2, 5.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.mixedOutcome_expectation","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_sum",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "With an enumeration of histories, the mixed payoff is a sum over leaves,\neven when different histories yield equal utility.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedExtension_payoff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_of_mixedOutcome_eq",
+          "kind": "Theorem",
+          "line": 127,
+          "doc": "Equal terminal laws give the same payoff vector in the mixed extension.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedExtension_payoff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium",
+          "kind": "Definition",
+          "line": 137,
+          "doc": "No unilateral replacement lottery improves the deviator's expected\nterminal utility.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §5.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 146,
+          "doc": "Mixed Nash equilibria correspond under the normal-form reduction, without\na recall assumption.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §§4.2, 5.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedExtension_payoff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support",
+          "kind": "Theorem",
+          "line": 154,
+          "doc": "A mixed equilibrium is characterized by optimality of every pure plan\nin each player's support, evaluated on the resulting terminal histories.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff","GameTheoryLib.ExtensiveGame.mixedExtension_payoff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff",
+          "kind": "Theorem",
+          "line": 171,
+          "doc": "Embedding a pure profile by point masses preserves and reflects Nash equilibrium.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Corollary 5.8.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium","GameTheoryLib.ExtensiveGame.IsNashEquilibrium","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support","GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.mixedOutcome_single","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality, and\nstandard-simplex lemmas with no game-theoretic semantics.",
       "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.VariationalInequality"],
@@ -2020,21 +2543,37 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras.StdSimplex",
-      "doc": "# Weighted averages and simplex geometry\n\nA convex combination attains the least or greatest possible average exactly\nwhen each index with positive weight attains the corresponding extremum.\nOnly the support of the weights needs to be finite. For finite index types\nwe also describe the simplex as a convex set of weight vectors.",
-      "imports": ["Mathlib.Analysis.Convex.Basic","Mathlib.Geometry.Convex.ConvexSpace.Module","Mathlib.Algebra.Order.BigOperators.Group.Finset"],
+      "doc": "# Weighted averages, independent products and simplex geometry\n\nIndependent products and mixtures of finitely supported distributions stay in\nthe standard simplex. A mixture on a dependent sum retains the branch index.\nA convex combination attains the least or greatest possible average exactly\nwhen each index with positive weight attains the corresponding extremum.\nOnly the support of the weights needs to be finite. For finite index types\nwe also describe the simplex as a convex set of weight vectors.",
+      "imports": ["Mathlib.Analysis.Convex.Basic","Mathlib.Data.Fintype.Pi","Mathlib.Geometry.Convex.ConvexSpace.Module","Mathlib.Algebra.BigOperators.Ring.Finset","Mathlib.Algebra.Order.BigOperators.Group.Finset","Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset"],
       "items": [
         {
           "id": "GameTheoryLib.convex_range_weights",
           "kind": "Theorem",
-          "line": 27,
+          "line": 32,
           "doc": "On a finite index type, the simplex embeds as the intersection of the\ncoordinate half-spaces with the hyperplane of vectors summing to one.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.weights_iConvexComb_apply",
+          "kind": "Theorem",
+          "line": 48,
+          "doc": "The mass of a point in a mixture is the average of its conditional masses.\nThe index type and the outcome type may be different.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.weights_iConvexComb_sigma",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "In a mixture that records the branch, each atom has exactly one source.",
+          "uses": ["GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.iConvexComb_min_iff",
           "kind": "Theorem",
-          "line": 47,
+          "line": 74,
           "doc": "A mixture minimizes the average of `f` iff every index in its support minimizes `f`.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2042,9 +2581,33 @@
         {
           "id": "GameTheoryLib.iConvexComb_max_iff",
           "kind": "Theorem",
-          "line": 75,
+          "line": 102,
           "doc": "A mixture maximizes the average of `f` iff every index in its support maximizes `f`.",
           "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.independentProduct",
+          "kind": "Definition",
+          "line": 138,
+          "doc": "The joint law of finitely many independent draws, with arbitrary coordinate\ntypes. Only the product of the supports needs to be enumerated.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.independentProduct_weights",
+          "kind": "Theorem",
+          "line": 152,
+          "doc": "",
+          "uses": ["GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_independentProduct",
+          "kind": "Theorem",
+          "line": 156,
+          "doc": "Evaluate an independent product by summing over the product of the supports.",
+          "uses": ["GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

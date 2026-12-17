@@ -138,6 +138,7 @@ export function codebox(label, code, href = '', lang = 'lean') {
     <pre tabindex="0"><code>${rendered}</code></pre></div>`
 }
 
-export function refs(items) {
-  return `<ul class="refs">${items.map(d => `<li><a href="${page(d)}">${esc(d.title)} ${icon('arrow', 15)}</a></li>`).join('')}</ul>`
+export function refs(items, { showArrows = true } = {}) {
+  const arrow = showArrows ? ` ${icon('arrow', 15)}` : ''
+  return `<ul class="refs">${items.map(d => `<li><a href="${page(d)}">${esc(d.title)}${arrow}</a></li>`).join('')}</ul>`
 }

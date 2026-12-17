@@ -85,6 +85,14 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
+-- Phase 6 · Extensive games (6A)
+#print axioms GameTheoryLib.GameTree.expectedPayoff_eq
+#print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
+#print axioms GameTheoryLib.ExtensiveGame.mixedOutcome_weights
+#print axioms GameTheoryLib.ExtensiveGame.mixedExtension_payoff
+#print axioms GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff
+#print axioms GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff
+
 -- Headline worked examples
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -106,3 +114,5 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
 #print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
 #print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
+#print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better

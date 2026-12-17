@@ -8,7 +8,8 @@ players share an objective.
 
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
-and [Phase 3](#3-dynamic-games) are complete.**
+[Phase 3](#3-dynamic-games), and
+[6A](#6a-game-trees-information-sets-and-normal-form-reduction) are complete.**
 
 **Next up** is [4A (quadratic games)](#4a-quadratic-games) (or
 [4D (decentralized teams)](#4d-decentralized-teams)). The [roadmap](ROADMAP.md) lists
@@ -647,22 +648,35 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 
 ## 6 Extensive-form games
 
-Introduce the `ExtensiveForm/` pillar (`[MSZ20]` chs. 3, 6, 7) with explicit
-one-way bridges down into `NormalForm/`.
+The [extensive-form pillar](GameTheoryLib/ExtensiveForm.lean) reduces game
+trees to strategic games through a one-way bridge into `NormalForm/`.
 
 ### 6A Game trees, information sets and normal-form reduction
 
-- [ ] **Formalize finite extensive-form game trees and `toNormalForm`.**
-  Define finite rooted game trees with chance moves, player decision nodes,
-  information sets, and terminal payoffs. Define pure strategies as contingency
-  plans on information sets and construct `ExtensiveGame.toNormalForm`, proving
-  how Nash equilibria of the induced normal form correspond to outcome
-  distributions on the tree.
+- [x] **Finite game trees and the normal-form reduction.**
+  [Game trees](GameTheoryLib/ExtensiveForm/Basic.lean) have finite chance
+  moves, player-specific information sets with nonempty menus and real
+  terminal payoffs. `GameTree.expectedPayoff_eq` identifies recursive evaluation
+  with expectation over terminal histories in every subtree.
+  [`ExtensiveGame.toNormalForm`](GameTheoryLib/ExtensiveForm/NormalForm.lean)
+  preserves pure and independently mixed Nash equilibria in both directions.
+  `mixedOutcome_weights` gives the product-weighted law of the leaf, and
+  `mixedExtension_payoff` evaluates the mixed payoff against that law.
+  [Implementation plan](plans/6A.md) · [Consumer tests](tests/ExtensiveFormConsumer.lean).
 
-**Example.** A small sequential entry-deterrence tree and its induced normal
-form showing non-credible threats.
+**Example.** [Sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean)
+has exactly two pure Nash equilibria, entry with accommodation and staying
+out against a threat to fight. The incumbent strictly prefers accommodation
+in the continuation after entry.
 
-**Read.** `[MSZ20]` ch. 3 and `[OR94]` chs. 6, 11.
+**For 6B–6C.** Only independent mixing needs a finite enumeration of players.
+For 6B, a sampled plan fixes one action per label even on repeated visits.
+The recorded edges let us compare a player's earlier information sets and
+choices along two paths. For 6C, a subtree accepts the original plans even
+off the path of play. When turning a subtree into a separate game, restrict
+its labels to those occurring there and check that no information set is split.
+
+**Read.** `[MSZ20]` §§3.3, 3.5–3.6, 4.2, 5.1 and `[OR94]` chs. 6, 11.
 
 ### 6B Perfect recall and Kuhn's theorem
 

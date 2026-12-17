@@ -325,3 +325,45 @@ example :
     composite_nonStrategicComponent_ne_zero⟩
 
 end Hodge
+
+section Entry
+
+open GameTheoryLib.Examples.EntryDeterrence
+
+example (s : EntryDeterrence.game.Profile) :
+    ∃ e r, EntryDeterrence.profile e r = s :=
+  ⟨_, _, profile_eta s⟩
+
+-- The two off-path replies give exactly the same history but different incentives to enter.
+example : EntryDeterrence.game.outcome (EntryDeterrence.profile .out .fight) =
+    EntryDeterrence.game.outcome (EntryDeterrence.profile .out .accommodate) :=
+  outcome_out _ _
+
+example : ¬ EntryDeterrence.game.toNormalForm.IsNashEquilibrium
+    (EntryDeterrence.profile .out .accommodate) := by
+  rw [EntryDeterrence.isNashEquilibrium_iff]
+  simp
+
+example : EntryDeterrence.game.toNormalForm.IsNashEquilibrium
+    (EntryDeterrence.profile .enter .accommodate) :=
+  (EntryDeterrence.isNashEquilibrium_iff _ _).mpr (.inl ⟨rfl, rfl⟩)
+
+example : EntryDeterrence.game.IsNashEquilibrium (EntryDeterrence.profile .out .fight) :=
+  (EntryDeterrence.game.isNashEquilibrium_iff _).mpr
+    ((EntryDeterrence.isNashEquilibrium_iff _ _).mpr (.inr ⟨rfl, rfl⟩))
+
+example : ¬ EntryDeterrence.game.toNormalForm.IsNashEquilibrium
+    (EntryDeterrence.profile .enter .fight) := by
+  rw [EntryDeterrence.isNashEquilibrium_iff]
+  simp
+
+example : EntryDeterrence.game.toNormalForm.payoff (EntryDeterrence.profile .out .fight) .col =
+    EntryDeterrence.game.toNormalForm.payoff (EntryDeterrence.profile .out .accommodate) .col := by
+  rw [normalForm_payoff, normalForm_payoff]
+  rfl
+
+example : afterEntry.expectedPayoff (EntryDeterrence.profile .out .fight) .col <
+    afterEntry.expectedPayoff (EntryDeterrence.profile .out .accommodate) .col :=
+  accommodate_strictly_better
+
+end Entry

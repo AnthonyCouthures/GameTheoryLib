@@ -1,13 +1,18 @@
 module
 
 public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
-# Weighted averages and simplex geometry
+# Weighted averages, independent products and simplex geometry
 
+Independent products and mixtures of finitely supported distributions stay in
+the standard simplex. A mixture on a dependent sum retains the branch index.
 A convex combination attains the least or greatest possible average exactly
 when each index with positive weight attains the corresponding extremum.
 Only the support of the weights needs to be finite. For finite index types
@@ -37,6 +42,28 @@ theorem convex_range_weights [Semiring R] [PartialOrder R] [IsOrderedRing R]
 section Semiring
 
 variable [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
+
+/-- The mass of a point in a mixture is the average of its conditional masses.
+The index type and the outcome type may be different. -/
+theorem weights_iConvexComb_apply {X : Type*} (p : StdSimplex R ι)
+    (q : ι → StdSimplex R X) (x : X) :
+    (p.iConvexComb q).weights x = p.iConvexComb fun i => (q i).weights x := by
+  rw [iConvexComb_eq_sum p (fun i => (q i).weights x)]
+  simp [iConvexComb, Finsupp.sum_mapDomain_index, add_smul, Finsupp.sum_apply]
+
+/-- In a mixture that records the branch, each atom has exactly one source. -/
+theorem weights_iConvexComb_sigma {X : ι → Type*} (p : StdSimplex R ι)
+    (q : ∀ i, StdSimplex R (X i)) (i : ι) (x : X i) :
+    (p.iConvexComb fun j => (q j).map (Sigma.mk j : X j → Σ k, X k)).weights ⟨i, x⟩ =
+      p.weights i * (q i).weights x := by
+  rw [weights_iConvexComb_apply, iConvexComb_eq_sum, Finsupp.sum_eq_single i]
+  · rw [StdSimplex.weights_map, Finsupp.mapDomain_apply_of_injective sigma_mk_injective]
+    rfl
+  · intro j _ hji
+    rw [StdSimplex.weights_map, Finsupp.mapDomain_of_notMem_range, smul_zero]
+    rintro ⟨y, hy⟩
+    exact hji (congrArg Sigma.fst hy)
+  · exact fun _ => zero_smul _ _
 
 private theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
     (h : ∀ i ∈ p.weights.support, f i ≤ g i) : p.iConvexComb f ≤ p.iConvexComb g := by
@@ -100,6 +127,41 @@ theorem iConvexComb_max_iff (p : StdSimplex R ι) (f : ι → R) :
       _ = p.iConvexComb f := iConvexComb_const q _
 
 end Semiring
+
+section Product
+
+variable [CommSemiring R] [PartialOrder R]
+  [Fintype ι] [DecidableEq ι] {X : ι → Type*}
+
+/-- The joint law of finitely many independent draws, with arbitrary coordinate
+types. Only the product of the supports needs to be enumerated. -/
+noncomputable def independentProduct [IsOrderedRing R] (p : ∀ i, StdSimplex R (X i)) :
+    StdSimplex R (∀ i, X i) where
+  weights := Finsupp.onFinset (Fintype.piFinset fun i => (p i).weights.support)
+    (fun x => ∏ i, (p i).weights (x i)) fun x hx =>
+      Fintype.mem_piFinset.mpr fun i => Finsupp.mem_support_iff.mpr fun h =>
+        hx (Finset.prod_eq_zero (Finset.mem_univ i) h)
+  nonneg x := by
+    exact Finset.prod_nonneg fun i _ => (p i).weights_nonneg (x i)
+  total := by
+    rw [Finsupp.sum_onFinset _ _ _ _ (by simp),
+      ← Finset.prod_univ_sum _ (fun i a => (p i).weights a)]
+    exact Finset.prod_eq_one fun i _ => (p i).total
+
+@[simp]
+theorem independentProduct_weights [IsOrderedRing R] (p : ∀ i, StdSimplex R (X i)) (x : ∀ i, X i) :
+    (independentProduct p).weights x = ∏ i, (p i).weights (x i) := rfl
+
+/-- Evaluate an independent product by summing over the product of the supports. -/
+theorem iConvexComb_independentProduct [IsStrictOrderedRing R] (p : ∀ i, StdSimplex R (X i))
+    (f : (∀ i, X i) → R) :
+    (independentProduct p).iConvexComb f =
+      ∑ x ∈ Fintype.piFinset (fun i => (p i).weights.support),
+        (∏ i, (p i).weights (x i)) * f x := by
+  rw [iConvexComb_eq_sum, independentProduct, Finsupp.sum_onFinset _ _ _ _ (by simp)]
+  rfl
+
+end Product
 
 end
 

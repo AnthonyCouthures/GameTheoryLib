@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.Examples.BackupPower
 public import GameTheoryLib.Examples.CoupledQuadratic
+public import GameTheoryLib.Examples.EntryDeterrence
 public import GameTheoryLib.Examples.HodgeDecomposition
 public import GameTheoryLib.Examples.MatchingPennies
 public import GameTheoryLib.Examples.MatchingPenniesExit

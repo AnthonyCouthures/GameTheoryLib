@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Dynamic
+public import GameTheoryLib.ExtensiveForm
 public import GameTheoryLib.MathlibExtras
 public import GameTheoryLib.NormalForm
 

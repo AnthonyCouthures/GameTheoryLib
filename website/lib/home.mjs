@@ -59,8 +59,9 @@ function heroBanner() {
   </div></section>`
 }
 
-function pillarCard(pillar, mods) {
-  const meta = pillarMeta[pillar] ?? { title: pillar, summary: `GameTheoryLib.${pillar} modules.` }
+function pillarCard(pillar, mods, files) {
+  const meta = pillarMeta[pillar] ?? files.find(m => m.label === pillar)
+    ?? { title: pillar, summary: `GameTheoryLib.${pillar} modules.` }
   const thmCount = mods.reduce((n, m) => n + m.items.filter(d => d.kind === 'Theorem').length, 0)
   const art = pillarArt[pillar]
   const graphHref = thmCount ? `dependencies.html#pillar-${encodeURIComponent(pillar)}` : 'dependencies.html#modules'
@@ -145,7 +146,7 @@ export function home(data) {
         <h2>Library pillars</h2>
         ${link(docsIndex, `Browse all ${data.items.length} declarations`)}
       </div>
-      <div class="pillar-grid">${grouped.map(([p, mods]) => pillarCard(p, mods)).join('')}</div>
+      <div class="pillar-grid">${grouped.map(([p, mods]) => pillarCard(p, mods, data.files)).join('')}</div>
     </section>
 
     <section class="home-section" id="featured">

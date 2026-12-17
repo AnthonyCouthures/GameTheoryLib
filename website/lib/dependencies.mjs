@@ -142,5 +142,5 @@ export function dependencies(data) {
         <p>Use the pillar filter to inspect one subject area with its direct prerequisites, or select a node to trace its proof chain.</p>${link(docsIndex, 'Browse API docs')}</section>
       </aside>
     </div>
-    <noscript>${refs(proofs)}</noscript></div>`, ['graph-data', 'graph'], { path: 'dependencies.html', eyebrow: 'Interactive proof & import map' })
+    <noscript>${refs(proofs, { showArrows: false })}</noscript></div>`, ['graph-data', 'graph'], { path: 'dependencies.html', eyebrow: 'Interactive proof & import map' })
 }

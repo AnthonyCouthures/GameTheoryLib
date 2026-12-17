@@ -19,6 +19,25 @@ example {U : Type*} [Finite U] (p p' : StdSimplex ℝ U) {a b : ℝ}
       (r.weights : U → ℝ) = a • (p.weights : U → ℝ) + b • (p'.weights : U → ℝ) :=
   convex_range_weights (R := ℝ) U ⟨p, rfl⟩ ⟨p', rfl⟩ ha hb hab
 
+-- Coordinate types need no finite enumeration.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
+    (p : ∀ i, StdSimplex ℝ (X i)) (x : ∀ i, X i) :
+    (independentProduct p).weights x = ∏ i, (p i).weights (x i) :=
+  independentProduct_weights p x
+
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
+    (p : ∀ i, StdSimplex ℝ (X i)) :
+    (∑ x ∈ Fintype.piFinset (fun i => (p i).weights.support),
+      ∏ i, (p i).weights (x i)) = 1 := by
+  simpa only [iConvexComb_const, mul_one] using
+    (iConvexComb_independentProduct p (fun _ => (1 : ℝ))).symm
+
+example {ι : Type*} {X : ι → Type*} (p : StdSimplex ℝ ι) (q : ∀ i, StdSimplex ℝ (X i))
+    (i : ι) (x : X i) :
+    (p.iConvexComb fun j => (q j).map (Sigma.mk j : X j → Σ k, X k)).weights ⟨i, x⟩ =
+      p.weights i * (q i).weights x :=
+  weights_iConvexComb_sigma p q i x
+
 end StdSimplex
 
 section VariationalInequalities

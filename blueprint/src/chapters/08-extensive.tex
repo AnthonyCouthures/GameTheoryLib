@@ -1,33 +1,34 @@
 \chapter{Extensive-Form Games}
 \label{chap:extensive}
 
-This chapter specifies the planned milestones for Phase~6 and the
-\texttt{ExtensiveForm/} pillar (\texttt{ARCHITECTURE.md}, \texttt{PHASES.md}),
-anchored on Maschler, Solan, and Zamir~\cite[Chs.~3, 6, 7]{MaschlerSolanZamir2020}
+The \texttt{ExtensiveForm/} pillar develops the theory of finite game trees
+following Maschler, Solan, and Zamir~\cite[Chs.~3--7]{MaschlerSolanZamir2020}
 and Osborne and Rubinstein~\cite[Chs.~6, 11]{OsborneRubinstein1994}:
 \begin{itemize}
   \item \textbf{Game trees, information sets, and normal-form reduction (Phase~6A):}
-        finite rooted game trees with chance moves and the one-way bridge
-        \texttt{toNormalForm} into \leanmod{GameTheoryLib.NormalForm.Basic}.
+        \leanmod{GameTheoryLib.ExtensiveForm.Basic} defines trees and terminal laws.
+        \leanmod{GameTheoryLib.ExtensiveForm.NormalForm} proves that the reduction
+        to strategic form preserves pure and mixed Nash equilibria.
   \item \textbf{Perfect recall and Kuhn's theorem (Phase~6B):} equivalence of
         mixed and behavioral strategies under perfect recall, paired with an
-        imperfect-recall counterexample.
+        imperfect-recall counterexample (planned).
   \item \textbf{Backward induction and subgame-perfect equilibria (Phase~6C):}
         subgames, Zermelo--Kuhn existence of subgame-perfect equilibria (and
         pure saddle values under \texttt{ExtensiveForm/ZeroSum/}), and the
         connection to finite-horizon feedback Nash equilibria in
-        \leanmod{GameTheoryLib.Dynamic.FeedbackNash}.
+        \leanmod{GameTheoryLib.Dynamic.FeedbackNash} (planned).
 \end{itemize}
-Consistent with \texttt{ARCHITECTURE.md}, extensive-form games use
-payoff-maximizing terminal utilities, with zero-sum trees bridged directly to
-the cost-form results of Chapters~\ref{chap:foundations} and~\ref{chap:zerosum}.
+Players maximize expected terminal utility. The planned zero-sum specialization
+will relate these payoffs to the costs of Chapters~\ref{chap:foundations}
+and~\ref{chap:zerosum}.
 
 \section{Game trees, information sets, and normal-form reduction}
 
 \begin{definition}[Finite extensive-form game with information sets and chance]
   \label{def:extensive-game}
+  \lean{GameTheoryLib.InformationSets, GameTheoryLib.InformationSets.Strategy, GameTheoryLib.GameTree, GameTheoryLib.GameTree.Leaf, GameTheoryLib.GameTree.Occurs, GameTheoryLib.GameTree.payoff, GameTheoryLib.ExtensiveGame, GameTheoryLib.ExtensiveGame.outcome}
+  \leanok
   \uses{def:mixed-extension}
-  \notready
   A \emph{finite extensive-form game} $\Gamma$ with finite player set $N$
   consists of~\cite[Ch.~3]{MaschlerSolanZamir2020},~\cite[Ch.~11]{OsborneRubinstein1994}:
   \begin{enumerate}
@@ -47,48 +48,126 @@ the cost-form results of Chapters~\ref{chap:foundations} and~\ref{chap:zerosum}.
   $s = (s_i)_{i \in N}$ induces a probability distribution
   $\rho(s) \in \DeltaSimp(Z)$ over terminal leaves by multiplying chance
   probabilities along paths consistent with $s$.
+  In Lean the children of a decision are indexed by the actions at its
+  information set. Every label occurs, and occurrences of the same label
+  share the same choice. A leaf records the edge taken at each successive
+  node, so two histories with equal payoffs remain distinct.
 \end{definition}
+
+\begin{lemma}[Terminal probabilities and recursive evaluation]
+  \label{lem:extensive-evaluation}
+  \lean{GameTheoryLib.GameTree.outcome_terminal, GameTheoryLib.GameTree.outcome_chance_weights, GameTheoryLib.GameTree.outcome_decision_weights, GameTheoryLib.GameTree.expectedPayoff_eq}
+  \leanok
+  \uses{def:extensive-game}
+  Write $\rho_t(s)$ for the law starting in a subtree $t$.
+  At a terminal node it is a point mass. At a chance node with law $p$,
+  $\rho_t(s)(a,z)=p(a)\rho_{t_a}(s)(z)$, where $t_a$ is the child on edge $a$.
+  At a decision in $I\in\mathcal I_j$ the factor $p(a)$ is replaced by
+  $\mathbf{1}_{a=s_j(I)}$. Recursively following the prescribed choices and
+  averaging at chance nodes gives $\sum_z \rho_t(s)(z)u_i(z)$ for each player.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Induct on the tree. Each history has a unique first edge at a nonterminal
+  node. Taking the expectation of the mixture of the child laws therefore
+  gives the weighted average of their expectations, which at a decision
+  reduces to the expectation in the selected child.
+\end{proof}
 
 \begin{definition}[Normal-form reduction]
   \label{def:extensive-to-normal}
+  \lean{GameTheoryLib.ExtensiveGame.toNormalForm, GameTheoryLib.ExtensiveGame.toNormalForm_payoff_eq_sum}
+  \leanok
   \uses{def:strategic-game, def:extensive-game}
-  \notready
-  The \emph{normal-form reduction} $G(\Gamma)$ (planned Lean bridge
-  \texttt{ExtensiveGame.toNormalForm}) of a finite extensive-form game $\Gamma$
+  The \emph{normal-form reduction} $G(\Gamma)$ of a finite extensive-form game $\Gamma$
   is the strategic game (Definition~\ref{def:strategic-game}) with player set
   $N$, pure strategy spaces $S_i = \prod_{I \in \mathcal{I}_i} A(I)$, and
-  expected payoffs~\cite[\S3.3]{MaschlerSolanZamir2020}
+  expected payoffs~\cite[\S4.2]{MaschlerSolanZamir2020}
   \[
     U_i(s) \;=\; \sum_{z \in Z} \rho(s)(z)\, u_i(z).
   \]
 \end{definition}
 
+\begin{definition}[Independent mixing of complete plans]
+  \label{def:extensive-mixed-outcome}
+  \lean{GameTheoryLib.independentProduct, GameTheoryLib.ExtensiveGame.MixedProfile, GameTheoryLib.ExtensiveGame.mixedOutcome, GameTheoryLib.ExtensiveGame.IsNashEquilibrium, GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium}
+  \leanok
+  \uses{def:mixed-extension, def:extensive-game}
+  Let $S=\prod_{i\in N} S_i$. Given $\mu\in\prod_i\DeltaSimp(S_i)$, draw
+  $s\in S$ with independent coordinates of laws $\mu_i$ before play begins.
+  The terminal law $\rho(\mu)$ is the mixture of the laws $\rho(s)$.
+  Each player uses the sampled plan throughout, even on repeated visits to
+  one information set. A pure or mixed profile is Nash on the tree if no
+  unilateral change of plan or lottery, respectively, increases the
+  deviator's expected terminal utility.
+\end{definition}
+
 \begin{proposition}[Outcome distributions and normal-form Nash correspondence]
   \label{prop:extensive-outcome-correspondence}
-  \uses{def:nash-eq, def:mixed-extension, def:extensive-to-normal}
-  \notready
+  \lean{GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff, GameTheoryLib.ExtensiveGame.mixedOutcome_weights, GameTheoryLib.ExtensiveGame.mixedOutcome_expectation, GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_sum, GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_of_mixedOutcome_eq, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support, GameTheoryLib.ExtensiveGame.mixedOutcome_single, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff}
+  \leanok
+  \uses{def:nash-eq, def:extensive-mixed-outcome, def:extensive-to-normal, lem:extensive-evaluation}
   Let $\Gamma$ be a finite extensive-form game with normal-form reduction
-  $G(\Gamma)$~\cite[\S3.3]{MaschlerSolanZamir2020}.
+  $G(\Gamma)$~\cite[\S\S4.2, 5.1]{MaschlerSolanZamir2020}.
   \begin{enumerate}
     \item A pure strategy profile $s$ is a pure Nash equilibrium of $\Gamma$
           (no player can strictly increase expected terminal payoff by changing
           their contingency plan) if and only if $s$ is a pure Nash equilibrium
           of $G(\Gamma)$.
-    \item Extending to independent mixed strategy profiles
-          $\mu = (\mu_i)_{i \in N} \in \prod_{i \in N} \DeltaSimp(S_i)$, the
-          induced terminal outcome distribution
-          $\rho(\mu)(z) = \sum_{s \in S} \bigl(\prod_{j \in N} \mu_j(s_j)\bigr) \rho(s)(z)$
-          satisfies $U_i(\mu) = \sum_{z \in Z} \rho(\mu)(z)\, u_i(z)$; in
-          particular, any two mixed profiles inducing the same distribution on
-          $Z$ yield identical payoffs for all terminal utilities.
+    \item For independent mixed plans the leaf probabilities and reduced payoffs satisfy
+          \[
+            \rho(\mu)(z)=\sum_{s\in S}\Bigl(\prod_{j\in N}\mu_j(s_j)\Bigr)\rho(s)(z),
+            \qquad U_i(\mu)=\sum_{z\in Z}\rho(\mu)(z)u_i(z).
+          \]
+          Thus two mixed profiles with the same terminal law give the same
+          expected utility for every choice of terminal payoffs.
+    \item A mixed profile admits no profitable unilateral replacement of a
+          lottery on complete plans if and only if it is Nash in the mixed
+          extension of $G(\Gamma)$. Equivalently, every plan in each player's
+          support is optimal against the other players' lotteries.
+          Point masses recover both the pure terminal law and the pure Nash
+          condition. No recall hypothesis is required.
   \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-  \uses{def:nash-eq, def:extensive-to-normal}
-  Part~(1) is immediate from Definition~\ref{def:extensive-to-normal}. Part~(2)
-  follows by interchanging the finite sums over pure profiles $s \in S$ and
-  terminal leaves $z \in Z$.
+  \leanok
+  \uses{def:nash-eq, def:extensive-to-normal, lem:extensive-evaluation}
+  Apply Lemma~\ref{lem:extensive-evaluation} before and after each pure
+  deviation. For mixed play, first draw a complete plan for each player.
+  The product weights sum to one by distributivity. Taking expectations of
+  the resulting mixture exchanges the two finite sums over plans and leaves.
+  The identity also holds after replacing any player's lottery, giving the
+  mixed Nash equivalence. The support criterion for the mixed extension then
+  applies, with singleton supports giving the pure case.
+\end{proof}
+
+\begin{proposition}[Sequential entry deterrence]
+  \label{prop:entry-deterrence}
+  \lean{GameTheoryLib.Examples.EntryDeterrence.game, GameTheoryLib.Examples.EntryDeterrence.normalForm_payoff, GameTheoryLib.Examples.EntryDeterrence.outcome_out, GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff, GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better}
+  \leanok
+  \uses{prop:extensive-outcome-correspondence}
+  The entrant moves first. The incumbent acts only after entry. The reduced
+  payoff table, in entrant--incumbent order, is
+  \[
+    \begin{array}{c|cc}
+      & \mathrm{Accommodate} & \mathrm{Fight}\\\hline
+      \mathrm{Out} & (0,2) & (0,2)\\
+      \mathrm{In}  & (1,1) & (-1,-1)
+    \end{array}
+  \]
+  Exactly $(\mathrm{In},\mathrm{Accommodate})$ and
+  $(\mathrm{Out},\mathrm{Fight})$ are pure Nash equilibria. Both replies
+  give the same terminal history when the entrant stays out. After entry,
+  accommodation strictly improves the incumbent's payoff over fighting.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Against accommodation the entrant prefers entry, and against fighting
+  the entrant prefers staying out. The incumbent is indifferent after
+  $\mathrm{Out}$ and strictly prefers $1$ to $-1$ after $\mathrm{In}$.
 \end{proof}
 
 \section{Perfect recall and Kuhn's theorem}
@@ -316,18 +395,12 @@ the cost-form results of Chapters~\ref{chap:foundations} and~\ref{chap:zerosum}.
 
 \begin{proposition}[Entry deterrence and the finite centipede game]
   \label{prop:extensive-examples}
-  \uses{prop:extensive-outcome-correspondence, thm:backward-induction-spe}
+  \uses{prop:entry-deterrence, thm:backward-induction-spe}
   \notready
   \begin{enumerate}
-    \item \emph{Sequential entry deterrence:} An Entrant chooses $\mathrm{Out}$
-          (payoffs $(0, 2)$) or $\mathrm{In}$, after which an Incumbent chooses
-          $\mathrm{Accommodate}$ (payoffs $(1, 1)$) or $\mathrm{Fight}$
-          (payoffs $(-1, -1)$). In the $2 \times 2$ normal-form reduction
-          $G(\Gamma)$, both $(\mathrm{In}, \mathrm{Accommodate})$ and
-          $(\mathrm{Out}, \mathrm{Fight})$ are pure Nash equilibria, yet
-          $(\mathrm{Out}, \mathrm{Fight})$ fails subgame perfection after
-          $\mathrm{In}$ (where $1 > -1$); $(\mathrm{In}, \mathrm{Accommodate})$
-          is the unique SPE.
+    \item In the entry game of Proposition~\ref{prop:entry-deterrence},
+          $(\mathrm{Out},\mathrm{Fight})$ fails subgame perfection after
+          $\mathrm{In}$, and $(\mathrm{In},\mathrm{Accommodate})$ is the unique SPE.
     \item \emph{Short centipede game:} Over three alternating decision nodes
           (Player~1, Player~2, Player~1), stopping yields $(1, 0)$, $(0, 2)$,
           and $(3, 1)$ respectively, while continuing at node~$3$ yields
