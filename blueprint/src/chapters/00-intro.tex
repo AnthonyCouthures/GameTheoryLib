@@ -26,22 +26,26 @@ accompanying the library:
   \item \textbf{Curated scope:} This blueprint focuses on core definitions,
         landmark theorems, and key counterexamples rather than low-level
         helper lemmas. Chapters~1 through~4 cover all currently formalized
-        phases (Phases~0--3, zero \texttt{sorry}); Chapters~5 and~6 track the
-        planned Phases~4 and~5 research targets.
+        phases (Phases~0--3, zero \texttt{sorry}), with Section~3.4 tracking
+        planned Phase~2D; Chapters~5 through~8 organize the remaining planned
+        Phases~4--6 targets along the representation-first pillars of
+        \texttt{ARCHITECTURE.md}.
 \end{itemize}
 
 \begin{center}
 \small
-\begin{tabular}{p{3.6cm}p{7.2cm}p{2.4cm}}
+\begin{tabular}{p{3.9cm}p{6.7cm}p{2.7cm}}
 \hline
 \textbf{Chapter} & \textbf{Scope} & \textbf{Status} \\
 \hline
 1. Foundations & Strategic, two-player, zero-sum, dominance, improvement & Proved \\
-2. Zero-Sum \& Minimax & Pure saddles, mixed strategies, Sion \& von Neumann & Proved \\
-3. Static Non-Zero-Sum & Potential, congestion, Stackelberg, continuous VI & Proved \\
-4. Dynamic Games & Observations, minimax DP, feedback Nash, reachability & Proved \\
-5. Quadratic \& Decentr. & LQ Riccati saddles, $H^{\infty}$ bounds, convex teams & Planned \\
-6. Stochastic \& Repeated & Discounted stochastic values, approachability, regret & Planned \\
+2. Zero-Sum \& Minimax & Pure saddles, mixed strategies, Sion \& von Neumann (1A--1C) & Proved \\
+3. Static Non-Zero-Sum & Potential, congestion, Stackelberg, VI (2A--2C); Hodge decomp.\ (2D) & 2A--2C Proved; 2D Planned \\
+4. Dynamic Games & Observations, minimax DP, feedback Nash, reachability (3A--3D) & Proved \\
+5. Linear-Quadratic & Quadratic saddles, Riccati, $H^{\infty}$ bounds, LQ Nash (4A--4C) & Planned \\
+6. Stochastic \& Repeated & Trajectory measures, Shapley, approachability, regret (5A--5C) & Planned \\
+7. Information & Radner teams (4D), Blackwell experiments (5D), persuasion \& cheap talk (5E) & Planned \\
+8. Extensive-Form & Game trees, \texttt{toNormalForm}, Kuhn's theorem, SPE (6A--6C) & Planned \\
 \hline
 \end{tabular}
 \end{center}

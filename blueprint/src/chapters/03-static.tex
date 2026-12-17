@@ -14,6 +14,9 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
         \leanmod{GameTheoryLib.NormalForm.ConcaveVI}.
+  \item \textbf{Harmonic games and Hodge decomposition (planned Phase~2D):}
+        orthogonal decomposition over fixed finite action sets, targeting
+        \texttt{NormalForm/Decomposition/}.
 \end{itemize}
 
 \section{Potential and congestion games}
@@ -555,4 +558,232 @@ This chapter develops Phase~2 of GameTheoryLib:
   $\langle F(1, 1/2), (y_1 - 1, y_2 - 1/2) \rangle = -\frac{1}{2}(y_1 - 1) \ge 0$.
   By Theorem~\ref{thm:constrained-game-vi}(1), $(1, 1/2)$ is the unique
   equilibrium.
+\end{proof}
+
+\section{Harmonic games and Hodge decomposition}
+
+This section tracks planned Phase~2D (\texttt{NormalForm/Decomposition/}),
+developing the combinatorial Hodge decomposition of Candogan, Menache, Ozdaglar,
+and Parrilo~\cite{CandoganMenacheOzdaglarParrilo2011} over fixed finite action
+sets. It builds directly on exact potential games (Section~3.1) and finite-dimensional
+inner product spaces, with no dependence on dynamic games.
+
+\begin{definition}[Fixed-action payoff space and unilateral-deviation flow graph]
+  \label{def:payoff-space}
+  \uses{def:strategic-game}
+  \notready
+  Fix a finite nonempty player set $N$ and finite nonempty action sets
+  $(A_i)_{i \in N}$, with finite profile space $A = \prod_{i \in N} A_i$.
+  \begin{enumerate}
+    \item The \emph{payoff space} $\mathcal{G}(A) = (A \to N \to \R)$ carries the
+          standard Euclidean inner product
+          $\langle u, v \rangle_{\mathcal{G}} = \sum_{a \in A} \sum_{i \in N} u_i(a)\, v_i(a)$,
+          and embeds into strategic games (Definition~\ref{def:strategic-game})
+          via $u \mapsto G(u)$.
+    \item The \emph{unilateral-deviation graph} has vertex set $A$ and directed
+          edge set $E$ consisting of all ordered pairs $(a, b) \in A \times A$
+          that differ in exactly one coordinate $i(a, b) \in N$, i.e.,
+          $b = \dev{a}{i}{b_i}$ with $b_i \ne a_i$.
+    \item Let $C_0 = \R^A$ carry the standard inner product and let
+          $C_1 = \{X : E \to \R : X(a, b) = -X(b, a)\}$ be the space of
+          skew-symmetric \emph{pairwise flows}, equipped with the
+          player-normalized edge inner product
+          \[
+            \langle X, Y \rangle_{C_1}
+            \;=\;
+            \frac{1}{2} \sum_{i \in N} \frac{1}{|A_i|}
+            \sum_{a_{-i}} \sum_{a_i \ne b_i}
+            X\bigl((a_i, a_{-i}),\, (b_i, a_{-i})\bigr)\,
+            Y\bigl((a_i, a_{-i}),\, (b_i, a_{-i})\bigr).
+          \]
+    \item The \emph{coboundary (gradient) operator} $\delta_0 : C_0 \to C_1$,
+          its adjoint \emph{divergence operator} $\delta_0^* : C_1 \to C_0$, and
+          the \emph{pairwise payoff-difference operator} $D : \mathcal{G}(A) \to C_1$
+          are defined by~\cite[\S\S2--3]{CandoganMenacheOzdaglarParrilo2011}
+          \begin{align*}
+            (\delta_0 \phi)(a, b) &= \phi(b) - \phi(a), \\
+            (\delta_0^* X)(a) &= \sum_{i \in N} \frac{1}{|A_i|}
+              \sum_{b_i \ne a_i} X\bigl((b_i, a_{-i}),\, a\bigr), \\
+            (D u)(a, b) &= u_{i(a, b)}(b) - u_{i(a, b)}(a).
+          \end{align*}
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Potential, harmonic, and non-strategic game subspaces]
+  \label{def:hodge-subspaces}
+  \uses{def:potential-games, def:payoff-space}
+  \notready
+  Inside the fixed-action payoff space $\mathcal{G}(A)$, define three linear
+  subspaces~\cite[\S4]{CandoganMenacheOzdaglarParrilo2011}:
+  \begin{enumerate}
+    \item \emph{Non-strategic games:} $\mathcal{N} = \ker(D)$, consisting of
+          payoffs where each $u_i(a)$ depends only on $a_{-i}$ (leaving every
+          unilateral payoff difference zero).
+    \item \emph{Normalized potential games:}
+          $\mathcal{P}_{\mathrm{norm}} = \{u \in \mathcal{N}^\perp : D u \in \operatorname{im}(\delta_0)\}$,
+          so that $\mathcal{P}_{\mathrm{norm}} \oplus \mathcal{N}$ coincides with
+          the space of exact potential games (Definition~\ref{def:potential-games}).
+    \item \emph{Normalized harmonic games:}
+          $\mathcal{H}_{\mathrm{norm}} = \{u \in \mathcal{N}^\perp : \delta_0^*(D u) = 0\}$,
+          whose unilateral payoff flows are divergence-free at every profile.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Non-strategic projection and flow isometry on normalized games]
+  \label{lem:difference-isometry}
+  \uses{def:payoff-space, def:hodge-subspaces}
+  \notready
+  In $\mathcal{G}(A)$ equipped with $\langle \cdot, \cdot \rangle_{\mathcal{G}}$:
+  \begin{enumerate}
+    \item The orthogonal projection onto $\mathcal{N}$ is given by own-action
+          averaging,
+          \[
+            (\Pi_{\mathcal{N}} u)_i(a)
+            \;=\;
+            \frac{1}{|A_i|} \sum_{b_i \in A_i} u_i\dev{a}{i}{b_i},
+          \]
+          and $u \in \mathcal{N}^\perp$ if and only if
+          $\sum_{a_i \in A_i} u_i(a_i, a_{-i}) = 0$ for all $i \in N$ and $a_{-i}$.
+    \item The operator $D : \mathcal{N}^\perp \to C_1$ is an inner-product
+          isometry: $\langle D u, D v \rangle_{C_1} = \langle u, v \rangle_{\mathcal{G}}$
+          for all $u, v \in \mathcal{N}^\perp$.
+    \item For every $u \in \mathcal{N}^\perp$ and $a \in A$,
+          $(\delta_0^*(D u))(a) = \sum_{i \in N} u_i(a)$; consequently,
+          $u \in \mathcal{H}_{\mathrm{norm}}$ if and only if $u \in \mathcal{N}^\perp$
+          and $\sum_{i \in N} u_i(a) = 0$ for all $a \in A$~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:payoff-space, def:hodge-subspaces}
+  Every $n \in \mathcal{N}$ is constant along player~$i$'s action fiber for fixed
+  $a_{-i}$, so $\langle u, n \rangle_{\mathcal{G}} = 0$ for all $n \in \mathcal{N}$
+  if and only if $\sum_{a_i \in A_i} u_i(a_i, a_{-i}) = 0$ for every $i$ and
+  $a_{-i}$, which gives~(1). For $u, v \in \mathcal{N}^\perp$, expanding the
+  product $(u_i(b_i, a_{-i}) - u_i(a_i, a_{-i}))(v_i(b_i, a_{-i}) - v_i(a_i, a_{-i}))$
+  over all $a_i, b_i \in A_i$ makes the cross sums vanish by~(1), leaving
+  \[
+    \langle D u, D v \rangle_{C_1}
+    \;=\;
+    \frac{1}{2} \sum_{i \in N} \frac{1}{|A_i|} \cdot 2|A_i|
+    \sum_{a \in A} u_i(a)\, v_i(a)
+    \;=\; \langle u, v \rangle_{\mathcal{G}},
+  \]
+  proving~(2). Finally, for $u \in \mathcal{N}^\perp$,
+  $(\delta_0^*(D u))(a) = \sum_{i \in N} \frac{1}{|A_i|}
+  \sum_{b_i \in A_i} (u_i(a) - u_i(b_i, a_{-i})) = \sum_{i \in N} u_i(a)$,
+  which proves~(3).
+\end{proof}
+
+\begin{theorem}[Orthogonal Hodge decomposition of finite normal-form games]
+  \label{thm:hodge-decomposition}
+  \uses{def:hodge-subspaces, lem:difference-isometry}
+  \notready
+  For any finite nonempty player set $N$ and fixed finite nonempty action sets
+  $(A_i)_{i \in N}$, the payoff space $\mathcal{G}(A)$ admits the orthogonal
+  direct-sum decomposition~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}
+  \[
+    \mathcal{G}(A)
+    \;=\;
+    \mathcal{P}_{\mathrm{norm}}
+    \;\oplus^{\perp}\;
+    \mathcal{H}_{\mathrm{norm}}
+    \;\oplus^{\perp}\;
+    \mathcal{N}.
+  \]
+  In particular, every game $u \in \mathcal{G}(A)$ decomposes uniquely as
+  $u = u_{\mathrm{pot}} + u_{\mathrm{harm}} + u_{\mathrm{nonstrat}}$ with
+  pairwise orthogonal components in $\mathcal{P}_{\mathrm{norm}}$,
+  $\mathcal{H}_{\mathrm{norm}}$, and $\mathcal{N}$, and $u$ shares the same
+  unilateral payoff differences (hence the same pure and mixed Nash equilibria)
+  as its strategic projection $u_{\mathrm{pot}} + u_{\mathrm{harm}}$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:hodge-subspaces, lem:difference-isometry}
+  For any $\phi \in C_0$, the identical-interest game $u^\phi_i(a) = \phi(a)$
+  satisfies $D u^\phi = \delta_0 \phi$, so $\operatorname{im}(\delta_0) \subseteq \operatorname{im}(D)$.
+  In the finite-dimensional inner product space $C_1$, the adjoint relation
+  $\langle \delta_0 \phi, X \rangle_{C_1} = \langle \phi, \delta_0^* X \rangle_{C_0}$
+  yields $C_1 = \operatorname{im}(\delta_0) \oplus^{\perp} \ker(\delta_0^*)$.
+  Intersecting with $\operatorname{im}(D)$ gives
+  \[
+    \operatorname{im}(D)
+    \;=\;
+    \operatorname{im}(\delta_0)
+    \;\oplus^{\perp}\;
+    \bigl(\operatorname{im}(D) \cap \ker(\delta_0^*)\bigr).
+  \]
+  By Lemma~\ref{lem:difference-isometry}(2), $D|_{\mathcal{N}^\perp}$ is an
+  isometric isomorphism onto $\operatorname{im}(D)$, pulling this orthogonal
+  splitting back to $\mathcal{N}^\perp = \mathcal{P}_{\mathrm{norm}} \oplus^{\perp} \mathcal{H}_{\mathrm{norm}}$.
+  Combining with $\mathcal{G}(A) = \mathcal{N}^\perp \oplus^{\perp} \mathcal{N}$
+  establishes unique orthogonal decomposition. Adding $u_{\mathrm{nonstrat}} \in \ker(D)$
+  leaves $D u$ unchanged, preserving all unilateral comparisons.
+\end{proof}
+
+\begin{theorem}[Uniform mixed Nash equilibrium in harmonic games]
+  \label{thm:harmonic-uniform-nash}
+  \uses{def:nash-eq, def:mixed-extension, def:hodge-subspaces, lem:difference-isometry}
+  \notready
+  Let $u \in \mathcal{H}_{\mathrm{norm}} \oplus \mathcal{N}$ be a finite harmonic
+  game on fixed nonempty action sets $(A_i)_{i \in N}$. Then the uniform mixed
+  strategy profile $\bar{\mu} = (\bar{\mu}_i)_{i \in N}$ with
+  $\bar{\mu}_i(a_i) = 1/|A_i|$ is a mixed Nash equilibrium of $G(u)$; in fact,
+  every pure action $a_i \in A_i$ achieves the same expected payoff against
+  $\bar{\mu}_{-i}$~\cite[\S5]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:hodge-subspaces, lem:difference-isometry}
+  Since adding a non-strategic component leaves unilateral payoff differences
+  invariant, it suffices to assume $u \in \mathcal{H}_{\mathrm{norm}}$. Fix
+  $i \in N$ and $a_i \in A_i$. By Lemma~\ref{lem:difference-isometry}(3),
+  $u_i(a) = -\sum_{j \ne i} u_j(a)$ for every profile $a \in A$. Summing over
+  opponents' actions $a_{-i} \in A_{-i}$ and applying
+  Lemma~\ref{lem:difference-isometry}(1) to each inner sum over $a_j \in A_j$
+  gives
+  \[
+    \sum_{a_{-i} \in A_{-i}} u_i(a_i, a_{-i})
+    \;=\;
+    -\sum_{j \ne i} \sum_{a_{-i, -j}} \sum_{a_j \in A_j} u_j(a_i, a_j, a_{-i, -j})
+    \;=\; 0.
+  \]
+  Dividing by $\prod_{j \ne i} |A_j|$ shows that every pure action $a_i$ yields
+  expected payoff $0$ against $\bar{\mu}_{-i}$, so $\bar{\mu}$ is a mixed Nash
+  equilibrium.
+\end{proof}
+
+\begin{proposition}[Hodge decompositions of $2 \times 2$ benchmark games]
+  \label{prop:hodge-examples}
+  \uses{prop:matching-pennies-no-pure, prop:potential-examples, thm:hodge-decomposition, thm:harmonic-uniform-nash}
+  \notready
+  For $N = \{1, 2\}$ and $A_1 = A_2 = \{0, 1\}$:
+  \begin{enumerate}
+    \item Payoff-form matching pennies ($u_1(a, b) = \mathbf{1}_{a = b}$,
+          $u_2(a, b) = \mathbf{1}_{a \ne b}$, cf.~Proposition~\ref{prop:matching-pennies-no-pure})
+          has zero potential component ($u_{\mathrm{pot}} = 0$), constant
+          non-strategic shift $u_{\mathrm{nonstrat}} \equiv (1/2, 1/2)$, and
+          nonzero harmonic component $u_{\mathrm{harm}} = u - (1/2, 1/2)$.
+    \item Two-route congestion (Proposition~\ref{prop:potential-examples}) is an
+          exact potential game, so its harmonic component vanishes
+          ($u_{\mathrm{harm}} = 0$).
+    \item The composite game with payoffs $(4, 2)$ on $(0, 0)$ and $(1, 1)$ and
+          $(-2, 0)$ on $(0, 1)$ and $(1, 0)$ admits the exact three-part
+          orthogonal decomposition $u = 2 u^{\mathrm{coord}} + u^{\mathrm{mp}} + \mathbf{1}$,
+          where $u^{\mathrm{coord}}_1 = u^{\mathrm{coord}}_2 = \pm 1$ on diagonal
+          vs.\ off-diagonal entries lies in $\mathcal{P}_{\mathrm{norm}}$,
+          $u^{\mathrm{mp}}_1 = -u^{\mathrm{mp}}_2 = \pm 1$ lies in
+          $\mathcal{H}_{\mathrm{norm}}$, and $\mathbf{1} \equiv (1, 1) \in \mathcal{N}$
+          are all nonzero.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:hodge-decomposition, lem:difference-isometry}
+  In each case, Lemma~\ref{lem:difference-isometry}(1)--(3) verifies membership
+  of the stated summands in $\mathcal{P}_{\mathrm{norm}}$,
+  $\mathcal{H}_{\mathrm{norm}}$, and $\mathcal{N}$, respectively; uniqueness in
+  Theorem~\ref{thm:hodge-decomposition} identifies them as the exact orthogonal
+  components.
 \end{proof}

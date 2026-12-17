@@ -1,0 +1,349 @@
+\chapter{Extensive-Form Games}
+\label{chap:extensive}
+
+This chapter specifies the planned milestones for Phase~6 and the
+\texttt{ExtensiveForm/} pillar (\texttt{ARCHITECTURE.md}, \texttt{PHASES.md}),
+anchored on Maschler, Solan, and Zamir~\cite[Chs.~3, 6, 7]{MaschlerSolanZamir2020}
+and Osborne and Rubinstein~\cite[Chs.~6, 11]{OsborneRubinstein1994}:
+\begin{itemize}
+  \item \textbf{Game trees, information sets, and normal-form reduction (Phase~6A):}
+        finite rooted game trees with chance moves and the one-way bridge
+        \texttt{toNormalForm} into \leanmod{GameTheoryLib.NormalForm.Basic}.
+  \item \textbf{Perfect recall and Kuhn's theorem (Phase~6B):} equivalence of
+        mixed and behavioral strategies under perfect recall, paired with an
+        imperfect-recall counterexample.
+  \item \textbf{Backward induction and subgame-perfect equilibria (Phase~6C):}
+        subgames, Zermelo--Kuhn existence of subgame-perfect equilibria (and
+        pure saddle values under \texttt{ExtensiveForm/ZeroSum/}), and the
+        connection to finite-horizon feedback Nash equilibria in
+        \leanmod{GameTheoryLib.Dynamic.FeedbackNash}.
+\end{itemize}
+Consistent with \texttt{ARCHITECTURE.md}, extensive-form games use
+payoff-maximizing terminal utilities, with zero-sum trees bridged directly to
+the cost-form results of Chapters~\ref{chap:foundations} and~\ref{chap:zerosum}.
+
+\section{Game trees, information sets, and normal-form reduction}
+
+\begin{definition}[Finite extensive-form game with information sets and chance]
+  \label{def:extensive-game}
+  \uses{def:mixed-extension}
+  \notready
+  A \emph{finite extensive-form game} $\Gamma$ with finite player set $N$
+  consists of~\cite[Ch.~3]{MaschlerSolanZamir2020},~\cite[Ch.~11]{OsborneRubinstein1994}:
+  \begin{enumerate}
+    \item a finite rooted directed tree $(V, r, \mathrm{ch})$ whose vertex set
+          $V$ is partitioned into terminal leaves $Z$, chance nodes $V_0$, and
+          decision nodes $V_i$ for each player $i \in N$;
+    \item at each chance node $v \in V_0$, a chance probability distribution
+          $p_0(v) \in \DeltaSimp(\mathrm{ch}(v))$;
+    \item for each player $i \in N$, a partition $\mathcal{I}_i$ of $V_i$ into
+          \emph{information sets} such that every node $v \in I \in \mathcal{I}_i$
+          shares a common finite nonempty action set $A(I)$ identifying the
+          outgoing edges from $v$ bijectively with $A(I)$;
+    \item terminal payoff functions $u_i : Z \to \R$ for each player $i \in N$.
+  \end{enumerate}
+  A \emph{pure strategy} for player~$i$ is a contingency plan
+  $s_i \in S_i = \prod_{I \in \mathcal{I}_i} A(I)$. Every pure strategy profile
+  $s = (s_i)_{i \in N}$ induces a probability distribution
+  $\rho(s) \in \DeltaSimp(Z)$ over terminal leaves by multiplying chance
+  probabilities along paths consistent with $s$.
+\end{definition}
+
+\begin{definition}[Normal-form reduction]
+  \label{def:extensive-to-normal}
+  \uses{def:strategic-game, def:extensive-game}
+  \notready
+  The \emph{normal-form reduction} $G(\Gamma)$ (planned Lean bridge
+  \texttt{ExtensiveGame.toNormalForm}) of a finite extensive-form game $\Gamma$
+  is the strategic game (Definition~\ref{def:strategic-game}) with player set
+  $N$, pure strategy spaces $S_i = \prod_{I \in \mathcal{I}_i} A(I)$, and
+  expected payoffs~\cite[\S3.3]{MaschlerSolanZamir2020}
+  \[
+    U_i(s) \;=\; \sum_{z \in Z} \rho(s)(z)\, u_i(z).
+  \]
+\end{definition}
+
+\begin{proposition}[Outcome distributions and normal-form Nash correspondence]
+  \label{prop:extensive-outcome-correspondence}
+  \uses{def:nash-eq, def:mixed-extension, def:extensive-to-normal}
+  \notready
+  Let $\Gamma$ be a finite extensive-form game with normal-form reduction
+  $G(\Gamma)$~\cite[\S3.3]{MaschlerSolanZamir2020}.
+  \begin{enumerate}
+    \item A pure strategy profile $s$ is a pure Nash equilibrium of $\Gamma$
+          (no player can strictly increase expected terminal payoff by changing
+          their contingency plan) if and only if $s$ is a pure Nash equilibrium
+          of $G(\Gamma)$.
+    \item Extending to independent mixed strategy profiles
+          $\mu = (\mu_i)_{i \in N} \in \prod_{i \in N} \DeltaSimp(S_i)$, the
+          induced terminal outcome distribution
+          $\rho(\mu)(z) = \sum_{s \in S} \bigl(\prod_{j \in N} \mu_j(s_j)\bigr) \rho(s)(z)$
+          satisfies $U_i(\mu) = \sum_{z \in Z} \rho(\mu)(z)\, u_i(z)$; in
+          particular, any two mixed profiles inducing the same distribution on
+          $Z$ yield identical payoffs for all terminal utilities.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{def:nash-eq, def:extensive-to-normal}
+  Part~(1) is immediate from Definition~\ref{def:extensive-to-normal}. Part~(2)
+  follows by interchanging the finite sums over pure profiles $s \in S$ and
+  terminal leaves $z \in Z$.
+\end{proof}
+
+\section{Perfect recall and Kuhn's theorem}
+
+\begin{definition}[Behavioral strategies and perfect recall]
+  \label{def:behavioral-perfect-recall}
+  \uses{def:mixed-extension, def:extensive-game}
+  \notready
+  Let $\Gamma$ be a finite extensive-form game~\cite[Ch.~6]{MaschlerSolanZamir2020}.
+  \begin{enumerate}
+    \item A \emph{behavioral strategy} for player $i \in N$ is a family
+          $b_i = \bigl(b_i(\cdot \mid I)\bigr)_{I \in \mathcal{I}_i}
+          \in \prod_{I \in \mathcal{I}_i} \DeltaSimp(A(I))$ assigning an
+          independent local randomization to each information set
+          $I \in \mathcal{I}_i$. A behavioral profile $b = (b_i)_{i \in N}$
+          induces a terminal outcome distribution $\rho_{\mathrm{beh}}(b) \in \DeltaSimp(Z)$
+          by multiplying chance and behavioral probabilities along each
+          root-to-leaf path.
+    \item Player~$i$ has \emph{perfect recall} if for every information set
+          $I \in \mathcal{I}_i$ and any two nodes $v, v' \in I$, the ordered
+          sequence of player-$i$ information sets and actions taken strictly
+          prior to $v$ on the root-to-$v$ path coincides with that strictly
+          prior to $v'$ on the root-to-$v'$ path (in particular, no path
+          visits any $I \in \mathcal{I}_i$ more than once). The game $\Gamma$
+          has \emph{perfect recall} if every player $i \in N$ has perfect
+          recall.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Embedding behavioral strategies into mixed strategies]
+  \label{lem:behavioral-to-mixed}
+  \uses{def:extensive-to-normal, def:behavioral-perfect-recall}
+  \notready
+  Let $\Gamma$ be a finite extensive-form game in which no root-to-leaf path
+  visits any information set of player~$i$ more than once (in particular,
+  whenever player~$i$ has perfect recall). For every behavioral strategy $b_i$
+  of player~$i$, the product mixed strategy $\mu_i \in \DeltaSimp(S_i)$ defined
+  by $\mu_i(s_i) = \prod_{I \in \mathcal{I}_i} b_i(s_i(I) \mid I)$ is
+  \emph{outcome-equivalent} to $b_i$: against every strategy profile of the
+  other players, $\mu_i$ and $b_i$ induce the exact same terminal distribution
+  on $Z$~\cite[\S6.2]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:behavioral-perfect-recall}
+  Fix a terminal leaf $z \in Z$ whose unique root-to-$z$ path visits distinct
+  player-$i$ information sets $I_1, \dots, I_k$ with actions $a_1, \dots, a_k$.
+  Summing the product weights $\prod_{I \in \mathcal{I}_i} b_i(s_i(I) \mid I)$
+  over all pure strategies $s_i \in S_i$ satisfying $s_i(I_r) = a_r$ ($1 \le r \le k$)
+  factors out $\sum_{a \in A(I)} b_i(a \mid I) = 1$ at every unvisited
+  information set $I \notin \{I_1, \dots, I_k\}$, leaving
+  $\prod_{r=1}^{k} b_i(a_r \mid I_r)$, which matches the behavioral path weight
+  of player~$i$.
+\end{proof}
+
+\begin{theorem}[Kuhn's theorem]
+  \label{thm:kuhn-theorem}
+  \uses{def:behavioral-perfect-recall, lem:behavioral-to-mixed}
+  \notready
+  In every finite extensive-form game $\Gamma$ in which player~$i$ has perfect
+  recall, every mixed strategy $\mu_i \in \DeltaSimp(S_i)$ is outcome-equivalent
+  to a behavioral strategy $b_i$ (and conversely by
+  Lemma~\ref{lem:behavioral-to-mixed})~\cite[Theorem~6.12]{MaschlerSolanZamir2020}.
+  Specifically, letting $S_i(I) \subseteq S_i$ denote the set of pure
+  strategies of player~$i$ consistent with reaching $I \in \mathcal{I}_i$ (well
+  defined independently of the node $v \in I$ by perfect recall), setting
+  \[
+    b_i(a \mid I)
+    \;=\;
+    \frac{\mu_i\bigl(\{s_i \in S_i(I) : s_i(I) = a\}\bigr)}{\mu_i(S_i(I))}
+  \]
+  whenever $\mu_i(S_i(I)) > 0$ (and arbitrarily in $\DeltaSimp(A(I))$ when
+  $\mu_i(S_i(I)) = 0$) yields a behavioral strategy $b_i$ inducing the same
+  terminal distribution on $Z$ as $\mu_i$ against every opposing strategy
+  profile.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:behavioral-perfect-recall, lem:behavioral-to-mixed}
+  Fix a terminal leaf $z \in Z$ whose root-to-$z$ path visits player-$i$
+  information sets $I_1, \dots, I_k$ in chronological order with required
+  actions $a_1, \dots, a_k$, and let $S_i(z)$ be the set of pure strategies of
+  player~$i$ consistent with reaching $z$. Perfect recall ensures that
+  $S_i(I_1) = S_i$, that $\{s_i \in S_i(I_r) : s_i(I_r) = a_r\} = S_i(I_{r+1})$
+  for each $1 \le r < k$, and that
+  $\{s_i \in S_i(I_k) : s_i(I_k) = a_k\} = S_i(z)$. If $\mu_i(S_i(I_r)) > 0$
+  for all $r$, the product $\prod_{r=1}^{k} b_i(a_r \mid I_r)$ telescopes to
+  $\mu_i(S_i(z)) / \mu_i(S_i) = \mu_i(S_i(z))$. If $\mu_i(S_i(I_r)) = 0$ for
+  some least $r > 1$, then $b_i(a_{r-1} \mid I_{r-1}) = 0$ and
+  $S_i(z) \subseteq S_i(I_r)$ forces $\mu_i(S_i(z)) = 0$, so both path weights
+  vanish. Since the remaining chance and opponent factors along each path are
+  identical, $b_i$ and $\mu_i$ induce the exact same distribution on $Z$.
+\end{proof}
+
+\begin{proposition}[Failure of Kuhn's equivalence under imperfect recall]
+  \label{prop:imperfect-recall-counterexample}
+  \uses{thm:kuhn-theorem}
+  \notready
+  Consider the one-player imperfect-recall tree where Player~1 first chooses
+  $a_0 \in \{L, R\}$ at root information set $I_0 = \{r\}$, then enters a
+  single pooled information set $I_1 = \{v_L, v_R\}$ (forgetting $a_0$) and
+  chooses $a_1 \in \{L, R\}$, terminating at $(a_0, a_1) \in \{L, R\}^2$. The
+  mixed strategy placing probability $1/2$ on pure plan $(L, L)$ and $1/2$ on
+  $(R, R)$ produces outcome distribution
+  $\frac{1}{2}\delta_{(L, L)} + \frac{1}{2}\delta_{(R, R)}$, which cannot be
+  reproduced by any behavioral strategy~\cite[\S6.1]{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:kuhn-theorem}
+  Any behavioral strategy chooses $L$ with probability $p \in [0, 1]$ at $I_0$
+  and $q \in [0, 1]$ at $I_1$, assigning probabilities $p(1 - q)$ to $(L, R)$
+  and $(1 - p)q$ to $(R, L)$. For both to vanish requires
+  $(p, q) \in \{(0, 0), (1, 1)\}$, which puts probability~$1$ on a single leaf
+  and never reproduces $\frac{1}{2}\delta_{(L, L)} + \frac{1}{2}\delta_{(R, R)}$.
+\end{proof}
+
+\section{Backward induction and subgame-perfect equilibria}
+
+\begin{definition}[Perfect information, proper subgames, and subgame perfection]
+  \label{def:subgame-spe}
+  \uses{def:nash-eq, def:extensive-to-normal}
+  \notready
+  Let $\Gamma$ be a finite extensive-form game~\cite[Ch.~7]{MaschlerSolanZamir2020}.
+  \begin{enumerate}
+    \item $\Gamma$ has \emph{perfect information} if every information set
+          $I \in \mathcal{I}_i$ is a singleton $\{v\}$ (which implies perfect
+          recall).
+    \item A vertex $v \in V$ roots a \emph{proper subgame} $\Gamma_v$ if the
+          subtree $T_v$ rooted at $v$ does not split any information set: for
+          every $i \in N$ and $I \in \mathcal{I}_i$, either $I \subseteq T_v$
+          or $I \cap T_v = \emptyset$. In a perfect-information game, every
+          node $v \in V$ roots a subgame $\Gamma_v$.
+    \item A pure strategy profile $s$ is a \emph{subgame-perfect equilibrium
+          (SPE)} of $\Gamma$ if for every subgame root $v$, the restriction
+          $s|_{T_v}$ is a pure Nash equilibrium of the normal-form reduction
+          $G(\Gamma_v)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Backward induction and Zermelo--Kuhn existence of SPE]
+  \label{thm:backward-induction-spe}
+  \uses{def:subgame-spe}
+  \notready
+  Let $\Gamma$ be a finite extensive-form game with perfect information
+  (allowing chance moves). Define backward-induction value vectors
+  $V(v) \in \R^N$ and actions $s^\star(v) \in A(v)$ recursively from the leaves
+  by~\cite[Theorem~7.12]{MaschlerSolanZamir2020}:
+  \begin{enumerate}
+    \item at a leaf $z \in Z$, $V_i(z) = u_i(z)$;
+    \item at a chance node $v \in V_0$,
+          $V_i(v) = \sum_{w \in \mathrm{ch}(v)} p_0(v)(w)\, V_i(w)$;
+    \item at a decision node $v \in V_j$, choose
+          $s^\star(v) \in \arg\max_{a \in A(v)} V_j(\mathrm{next}(v, a))$ and
+          set $V(v) = V(\mathrm{next}(v, s^\star(v)))$.
+  \end{enumerate}
+  Then $s^\star$ is a subgame-perfect equilibrium of $\Gamma$, realizing
+  expected payoff $V(v)$ in every subgame $\Gamma_v$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:subgame-spe}
+  We proceed by structural induction on the height of the subtree $T_v$. The
+  leaf case is immediate. At a chance node $v \in V_0$, any unilateral
+  deviation by player~$i$ in $\Gamma_v$ restricts to a unilateral deviation in
+  each child subgame $\Gamma_w$, bounded by $V_i(w)$ via the induction
+  hypothesis, so the chance average is bounded by $V_i(v)$. At a decision node
+  $v \in V_j$: if $i \ne j$, player~$i$ cannot alter $s^\star(v)$ and the
+  induction hypothesis on the chosen child yields payoff at most $V_i(v)$; if
+  $i = j$, deviating to any action $a \in A(v)$ and any continuation strategy
+  gives payoff at most $V_j(\mathrm{next}(v, a)) \le V_j(\mathrm{next}(v, s^\star(v))) = V_j(v)$
+  by choice of $s^\star(v)$ and the induction hypothesis on child
+  $\mathrm{next}(v, a)$.
+\end{proof}
+
+\begin{corollary}[Pure saddle value of perfect-information zero-sum trees]
+  \label{cor:extensive-zerosum-saddle}
+  \uses{prop:saddle-iff-nash, thm:pure-saddle-iff, thm:backward-induction-spe}
+  \notready
+  In a finite two-player zero-sum extensive-form game $\Gamma$ with perfect
+  information ($u_1(z) + u_2(z) = 0$ for all $z \in Z$, targeting
+  \texttt{ExtensiveForm/ZeroSum/}), the backward-induction profile
+  $s^\star$ of Theorem~\ref{thm:backward-induction-spe} is a pure saddle point
+  of the cost-form reduction $G(\Gamma_v)$ in every subgame $\Gamma_v$, and
+  the pure lower and upper security values of $G(\Gamma_v)$ coincide and equal
+  $-V_1(v) = V_2(v)$~\cite[\S7.3]{MaschlerSolanZamir2020}.
+\end{corollary}
+
+\begin{proof}
+  \uses{prop:saddle-iff-nash, thm:pure-saddle-iff, thm:backward-induction-spe}
+  In every subgame $\Gamma_v$, $s^\star|_{T_v}$ is a pure Nash equilibrium of
+  $G(\Gamma_v)$ by Theorem~\ref{thm:backward-induction-spe}, hence a pure
+  saddle point by Proposition~\ref{prop:saddle-iff-nash}. Applying
+  Theorem~\ref{thm:pure-saddle-iff} identifies both pure security values with
+  the saddle cost.
+\end{proof}
+
+\begin{proposition}[Finite-horizon feedback Nash equilibria as subgame-perfect equilibria]
+  \label{prop:dynamic-feedback-nash-as-spe}
+  \uses{def:dynamic-game, def:feedback-nash, thm:feedback-nash-verification, def:subgame-spe}
+  \notready
+  Let $G$ be a deterministic $T$-stage multi-player dynamic game
+  (Definition~\ref{def:dynamic-game}) with finite state and action types, fixed
+  initial state $x_0$, and real costs. Expanding the history tree
+  $\bigcup_{s=0}^{T} \mathcal{H}_s$ (encoding simultaneous moves at each
+  history via stage information sets) yields a finite extensive-form game
+  $\Gamma(G)$ with terminal payoffs $-J_i$ whose proper subgames correspond
+  bijectively to reachable histories $h \in \mathcal{H}_s$ ($s \le T$). Under
+  this correspondence, a state-feedback profile $p$ is a feedback Nash
+  equilibrium of $G$ (Definition~\ref{def:feedback-nash}, verified by
+  Theorem~\ref{thm:feedback-nash-verification}) if and only if its induced
+  contingency plan is a subgame-perfect equilibrium of $\Gamma(G)$~\cite[Ch.~5]{BasarOlsder1999}.
+\end{proposition}
+
+\begin{proof}
+  \uses{def:feedback-nash, def:subgame-spe}
+  For each history $h \in \mathcal{H}_s$, restricting contingency plans to the
+  subtree rooted at $h$ matches full-history policies from stage $s$ onward in
+  the dynamic subgame $G_{\mathrm{fullHistory}, s, h}$, and additive
+  separability of costs equates minimizing cost-to-go $J_{s, i}$ with
+  maximizing $-J_i$ given the fixed prefix cost up to stage~$s$. Hence Nash
+  optimality in every subgame of $\Gamma(G)$ coincides with the feedback Nash
+  condition of Definition~\ref{def:feedback-nash}.
+\end{proof}
+
+\begin{proposition}[Entry deterrence and the finite centipede game]
+  \label{prop:extensive-examples}
+  \uses{prop:extensive-outcome-correspondence, thm:backward-induction-spe}
+  \notready
+  \begin{enumerate}
+    \item \emph{Sequential entry deterrence:} An Entrant chooses $\mathrm{Out}$
+          (payoffs $(0, 2)$) or $\mathrm{In}$, after which an Incumbent chooses
+          $\mathrm{Accommodate}$ (payoffs $(1, 1)$) or $\mathrm{Fight}$
+          (payoffs $(-1, -1)$). In the $2 \times 2$ normal-form reduction
+          $G(\Gamma)$, both $(\mathrm{In}, \mathrm{Accommodate})$ and
+          $(\mathrm{Out}, \mathrm{Fight})$ are pure Nash equilibria, yet
+          $(\mathrm{Out}, \mathrm{Fight})$ fails subgame perfection after
+          $\mathrm{In}$ (where $1 > -1$); $(\mathrm{In}, \mathrm{Accommodate})$
+          is the unique SPE.
+    \item \emph{Short centipede game:} Over three alternating decision nodes
+          (Player~1, Player~2, Player~1), stopping yields $(1, 0)$, $(0, 2)$,
+          and $(3, 1)$ respectively, while continuing at node~$3$ yields
+          $(2, 4)$. Backward induction (Theorem~\ref{thm:backward-induction-spe})
+          gives the unique SPE in which every node stops, yielding $(1, 0)$
+          despite the Pareto-superior leaf $(2, 4)$, whereas playing
+          $(\mathrm{Stop}_1, \mathrm{Continue}_3; \mathrm{Stop}_2)$ is a pure
+          Nash equilibrium of $G(\Gamma)$ that is not subgame-perfect at
+          node~$3$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{prop:extensive-outcome-correspondence, thm:backward-induction-spe}
+  Both claims follow by direct backward induction from the terminal leaves via
+  Theorem~\ref{thm:backward-induction-spe} and inspection of the induced
+  normal-form payoff tables via
+  Proposition~\ref{prop:extensive-outcome-correspondence}.
+\end{proof}

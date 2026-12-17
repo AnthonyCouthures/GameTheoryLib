@@ -1,32 +1,383 @@
-\chapter{Quadratic and Decentralized Games}
+\chapter{Linear-Quadratic Games and Disturbance Attenuation}
 \label{chap:quadratic}
 
-Phase~4 is the next active research target in \texttt{PHASES.md}. Planned
-theorems appear below without \texttt{\textbackslash leanok} tags (and live here
-rather than as \texttt{sorry} stubs in Lean) so the blueprint dependency graph
-tracks upcoming milestones alongside proved foundations.
+This chapter specifies the planned linear-quadratic (LQ) milestones of Phase~4
+(Subphases~4A--4C in \texttt{PHASES.md}):
+\begin{itemize}
+  \item \textbf{Static quadratic optimization and saddles (Phase~4A):}
+        completing the square for convex--concave quadratic games, planned for
+        \texttt{NormalForm/ZeroSum/Quadratic.lean}.
+  \item \textbf{Zero-sum LQ games and disturbance attenuation (Phase~4B):}
+        generalized difference Riccati recursions and finite-horizon $H^{\infty}$
+        gain bounds, targeting \texttt{Dynamic/LQ/} on top of
+        \leanmod{GameTheoryLib.Dynamic.Minimax}.
+  \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C):}
+        coupled difference Riccati equations, targeting
+        \texttt{Dynamic/LQ/} on top of
+        \leanmod{GameTheoryLib.Dynamic.FeedbackNash}.
+\end{itemize}
+Planned Phase~4D (decentralized teams) belongs to the planned
+\texttt{Information/} pillar and appears in Chapter~\ref{chap:information}.
+All declarations below are marked planned (\texttt{\textbackslash notready})
+and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
 
-\section{Planned milestones (4A--4D)}
+\section{Static quadratic optimization and saddles}
+
+\begin{lemma}[Quadratic minimization by completing the square]
+  \label{lem:quad-complete-square}
+  \notready
+  Let $H \in \R^{m \times m}$ be symmetric positive definite
+  ($H^\top = H \succ 0$), $b \in \R^m$, and $c \in \R$. Then for every
+  $u \in \R^m$,
+  \[
+    u^\top H u + 2 b^\top u + c
+    \;=\;
+    (u - u^\star)^\top H (u - u^\star) + \bigl(c - b^\top H^{-1} b\bigr),
+    \qquad u^\star = -H^{-1} b.
+  \]
+  Consequently, $u^\star$ is the unique global minimizer on $\R^m$ with minimum
+  value $c - b^\top H^{-1} b$~\cite[Ch.~2]{BasarBernhard1995}.
+\end{lemma}
+
+\begin{proof}
+  Expanding $(u + H^{-1} b)^\top H (u + H^{-1} b)$ using $H^\top = H$ yields
+  $u^\top H u + 2 b^\top u + b^\top H^{-1} b$, giving the identity immediately.
+  Since $H \succ 0$, $(u - u^\star)^\top H (u - u^\star) \ge 0$ with equality
+  if and only if $u = u^\star$.
+\end{proof}
+
+\begin{theorem}[Saddle point of a convex--concave quadratic game]
+  \label{thm:static-quad-saddle}
+  \uses{def:saddle-point, lem:quad-complete-square}
+  \notready
+  Consider the cost-form zero-sum game on $\R^m \times \R^p$ with quadratic cost
+  \[
+    J(u, w)
+    \;=\;
+    u^\top R u - w^\top S w + 2 u^\top M w + 2 r^\top u + 2 s^\top w + c,
+  \]
+  where $R \in \R^{m \times m}$ and $S \in \R^{p \times p}$ are symmetric
+  positive definite ($R \succ 0$, $S \succ 0$), $M \in \R^{m \times p}$,
+  $r \in \R^m$, $s \in \R^p$, and $c \in \R$~\cite[Ch.~2]{BasarBernhard1995},~\cite[\S4.3]{BasarOlsder1999}.
+  \begin{enumerate}
+    \item The block saddle matrix
+          $K = \begin{pmatrix} R & M \\ M^\top & -S \end{pmatrix}$
+          is invertible, and the linear system
+          $R u^\star + M w^\star + r = 0$, $M^\top u^\star - S w^\star + s = 0$
+          admits a unique solution $(u^\star, w^\star) \in \R^m \times \R^p$.
+    \item The pair $(u^\star, w^\star)$ is the unique saddle point of $J$ on
+          $\R^m \times \R^p$, with saddle value
+          \[
+            J(u^\star, w^\star)
+            \;=\; c + r^\top u^\star + s^\top w^\star
+            \;=\; c - \begin{pmatrix} r \\ s \end{pmatrix}^\top K^{-1}
+                      \begin{pmatrix} r \\ s \end{pmatrix}.
+          \]
+    \item When $r = L_u x$, $s = L_w x$, and $c = x^\top Q x$ depend on a state
+          vector $x \in \R^n$ with symmetric $Q$, both $u^\star(x)$ and
+          $w^\star(x)$ are linear in $x$ and $x \mapsto J(u^\star(x), w^\star(x))$
+          is a symmetric quadratic form on $\R^n$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:saddle-point, lem:quad-complete-square}
+  Eliminating $u = -R^{-1}(M w + r)$ from the stationarity system produces
+  $(S + M^\top R^{-1} M) w = s - M^\top R^{-1} r$. Since $R \succ 0$ and
+  $S \succ 0$, the Schur complement $S + M^\top R^{-1} M \succ 0$ is invertible,
+  establishing~(1). At $(u^\star, w^\star)$, applying
+  Lemma~\ref{lem:quad-complete-square} to $u \mapsto J(u, w^\star)$ and to
+  $w \mapsto -J(u^\star, w)$ gives
+  \begin{align*}
+    J(u, w^\star) - J(u^\star, w^\star) &= (u - u^\star)^\top R (u - u^\star) \ge 0, \\
+    J(u^\star, w) - J(u^\star, w^\star) &= -(w - w^\star)^\top S (w - w^\star) \le 0,
+  \end{align*}
+  verifying that $(u^\star, w^\star)$ is the unique saddle point. Using the two
+  stationarity equations simplifies $J(u^\star, w^\star)$ to
+  $c + r^\top u^\star + s^\top w^\star$, yielding~(2) and immediately~(3).
+\end{proof}
+
+\begin{proposition}[Scalar quadratic game with cross term and unboundedness threshold]
+  \label{prop:scalar-quad-saddle-example}
+  \uses{thm:static-quad-saddle}
+  \notready
+  Fix $\rho > 0$ and $x \in \R$, and consider the unconstrained scalar zero-sum
+  game on $\R \times \R$ with cost
+  $c_\gamma(u, w) = (x + u + w)^2 + \rho u^2 - \gamma^2 w^2$.
+  \begin{enumerate}
+    \item For every $\gamma^2 > 1$, Theorem~\ref{thm:static-quad-saddle} yields
+          the unique saddle point
+          \[
+            u^\star = \frac{-\gamma^2}{\gamma^2(1 + \rho) - \rho}\, x,
+            \qquad
+            w^\star = \frac{\rho}{\gamma^2(1 + \rho) - \rho}\, x,
+          \]
+          with saddle value $\frac{\rho \gamma^2}{\gamma^2(1 + \rho) - \rho}\, x^2$.
+    \item At the singular boundary $\gamma^2 = 1$, $c_1(u, w)$ is affine in $w$,
+          yet $(-x, \rho x)$ remains a saddle point with value $\rho x^2$.
+    \item For every $\gamma^2 < 1$, $\sup_{w \in \R} c_\gamma(u, w) = +\infty$
+          for every $u \in \R$, so no saddle point exists (compare the compact
+          box game in Proposition~\ref{prop:minimax-examples}).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:static-quad-saddle}
+  Rewriting $c_\gamma(u, w) = (1 + \rho) u^2 - (\gamma^2 - 1) w^2 + 2uw + 2xu + 2xw + x^2$
+  puts the game in the form of Theorem~\ref{thm:static-quad-saddle} with
+  $R = 1 + \rho > 0$ and $S = \gamma^2 - 1 > 0$ when $\gamma^2 > 1$, yielding~(1).
+  At $\gamma^2 = 1$, $c_1(-x, w) = \rho x^2$ for all $w$ and
+  $c_1(u, \rho x) = (1 + \rho)(u + x)^2 + \rho x^2 \ge \rho x^2$. For
+  $\gamma^2 < 1$, the $w^2$ coefficient $1 - \gamma^2 > 0$ makes $c_\gamma(u, w)$
+  unbounded above as $|w| \to \infty$ for every fixed $u$.
+\end{proof}
+
+\section{Zero-sum LQ games and disturbance attenuation}
+
+\begin{definition}[Zero-sum LQ dynamic game and generalized difference Riccati recursion]
+  \label{def:lq-zerosum-riccati}
+  \uses{def:dynamic-game}
+  \notready
+  A \emph{$T$-stage discrete-time zero-sum LQ game}~\cite[Ch.~3]{BasarBernhard1995}
+  has linear dynamics $x_{t+1} = A_t x_t + B_t u_t + D_t w_t$ on state space
+  $\R^n$ with controls $u_t \in \R^m$ and disturbances $w_t \in \R^p$, symmetric
+  weights $Q_t \succeq 0$ ($t \le T$), $R_t \succ 0$ ($t < T$), and attenuation
+  parameter $\gamma > 0$, giving total cost
+  \[
+    J_\gamma(x_0; u, w)
+    \;=\;
+    x_T^\top Q_T x_T
+    + \sum_{t=0}^{T-1} \bigl(x_t^\top Q_t x_t + u_t^\top R_t u_t - \gamma^2 \|w_t\|^2\bigr).
+  \]
+  Starting from $P_T = Q_T$, the \emph{generalized difference Riccati recursion}
+  (GDRE) is \emph{well-posed at level $\gamma$} if at every backward step
+  $t = T - 1, \dots, 0$ the disturbance curvature condition
+  $\gamma^2 I - D_t^\top P_{t+1} D_t \succ 0$ holds, in which case
+  \[
+    \Lambda_t = I + \bigl(B_t R_t^{-1} B_t^\top - \gamma^{-2} D_t D_t^\top\bigr) P_{t+1}
+  \]
+  is invertible and the recursion updates
+  \[
+    P_t \;=\; Q_t + A_t^\top P_{t+1} \Lambda_t^{-1} A_t.
+  \]
+\end{definition}
 
 \begin{theorem}[Finite-horizon linear-quadratic Riccati saddle]
   \label{thm:lq-riccati-saddle}
-  \uses{def:saddle-point, thm:feedback-saddle-verification}
+  \uses{def:saddle-point, thm:feedback-saddle-verification, thm:static-quad-saddle, def:lq-zerosum-riccati}
   \notready
-  Consider a finite-horizon discrete-time linear system
-  $x_{t+1} = A_t x_t + B_t u_t + D_t w_t$ with quadratic stage and terminal
-  cost $J(u, w) = x_T^\top Q_T x_T + \sum_{t=0}^{T-1} (x_t^\top Q_t x_t +
-  u_t^\top R_t u_t - \gamma^2 w_t^\top w_t)$. Whenever the discrete-time
-  generalized Riccati recursion remains well-posed with positive-definite
-  minimization and maximization curvature matrices at every stage, the induced
-  linear state-feedback laws form a feedback saddle point~\cite[Ch.~6]{BasarOlsder1999}.
+  Consider a $T$-stage zero-sum LQ game (Definition~\ref{def:lq-zerosum-riccati})
+  whose generalized difference Riccati recursion is well-posed at level
+  $\gamma > 0$~\cite[Ch.~3]{BasarBernhard1995},~\cite[Ch.~6, Theorem~6.1]{BasarOlsder1999}.
+  \begin{enumerate}
+    \item Every Riccati matrix $P_s$ ($s = 0, \dots, T$) is symmetric positive
+          semidefinite ($P_s^\top = P_s \succeq 0$).
+    \item The linear state-feedback laws
+          \[
+            p_t^\star(x) = -R_t^{-1} B_t^\top P_{t+1} \Lambda_t^{-1} A_t x,
+            \qquad
+            q_t^\star(x) = \gamma^{-2} D_t^\top P_{t+1} \Lambda_t^{-1} A_t x
+          \]
+          form a feedback saddle point (Theorem~\ref{thm:feedback-saddle-verification})
+          with value functions $V_s(x) = x^\top P_s x$, and hence a saddle point
+          of the full-horizon state-feedback policy game from every initial state
+          $x_0 \in \R^n$.
+  \end{enumerate}
 \end{theorem}
+
+\begin{proof}
+  \uses{thm:feedback-saddle-verification, thm:static-quad-saddle, def:lq-zerosum-riccati}
+  We verify the hypotheses of Theorem~\ref{thm:feedback-saddle-verification}
+  backward from $s = T$, where $P_T = Q_T \succeq 0$. Given $P_{t+1} \succeq 0$
+  with $\gamma^2 I - D_t^\top P_{t+1} D_t \succ 0$, the continuation game
+  $G_{t, x}(V_{t+1})$ has quadratic cost in $(u, w)$ with own-action curvatures
+  $\tilde{R}_t = R_t + B_t^\top P_{t+1} B_t \succ 0$ and
+  $\tilde{S}_t = \gamma^2 I - D_t^\top P_{t+1} D_t \succ 0$.
+  Theorem~\ref{thm:static-quad-saddle} yields a unique stage saddle
+  $(p_t^\star(x), q_t^\star(x))$. Substituting the stationarity relations
+  $u = -R_t^{-1} B_t^\top P_{t+1} x^+$ and $w = \gamma^{-2} D_t^\top P_{t+1} x^+$
+  into $x^+ = A_t x + B_t u + D_t w$ gives $\Lambda_t x^+ = A_t x$, confirming
+  both the stated feedback gains and the stage saddle value
+  $x^\top P_t x = x^\top (Q_t + A_t^\top P_{t+1} \Lambda_t^{-1} A_t) x$.
+  Testing $w = 0$ in the saddle inequality gives
+  $x^\top P_t x \ge c_{t, x, V_{t+1}}(p_t^\star(x), 0) \ge 0$, preserving
+  $P_t \succeq 0$. Applying Theorem~\ref{thm:feedback-saddle-verification}
+  completes the proof.
+\end{proof}
 
 \begin{theorem}[Finite-horizon $H^{\infty}$ disturbance attenuation bound]
   \label{thm:hinf-gain-bound}
   \uses{thm:lq-riccati-saddle}
   \notready
-  Under the Riccati existence conditions of Theorem~\ref{thm:lq-riccati-saddle}
-  at attenuation level $\gamma > 0$, the Riccati state-feedback controller
-  guarantees an $\ell^2$-gain bound of at most $\gamma$ from disturbance to
-  regulated output~\cite{BasarBernhard1995}.
+  Under the Riccati well-posedness conditions of
+  Theorem~\ref{thm:lq-riccati-saddle} at attenuation level $\gamma > 0$, let the
+  regulated output energy be $\|z_t\|^2 = x_t^\top Q_t x_t + u_t^\top R_t u_t$
+  (for example, $z_t = C_t x_t + E_t u_t$ with $C_t^\top E_t = 0$,
+  $Q_t = C_t^\top C_t$, and $R_t = E_t^\top E_t$). Then the Riccati controller
+  $p^\star$ guarantees against every initial state $x_0 \in \R^n$ and every
+  history-dependent disturbance policy $w$~\cite[Ch.~3]{BasarBernhard1995}:
+  \[
+    \sum_{t=0}^{T-1} \|z_t\|^2
+    \;\le\;
+    \gamma^2 \sum_{t=0}^{T-1} \|w_t\|^2 + x_0^\top P_0 x_0.
+  \]
+  In particular, when $x_0 = 0$, the controller achieves finite-horizon
+  $\ell^2$-gain at most $\gamma$:
+  $\sum_{t=0}^{T-1} \|z_t\|^2 \le \gamma^2 \sum_{t=0}^{T-1} \|w_t\|^2$.
 \end{theorem}
+
+\begin{proof}
+  \uses{thm:lq-riccati-saddle}
+  By Theorem~\ref{thm:lq-riccati-saddle}, $p^\star$ bounds the total cost from
+  $x_0$ by $V_0(x_0) = x_0^\top P_0 x_0$ against every history-dependent
+  disturbance $w$:
+  \[
+    x_T^\top Q_T x_T + \sum_{t=0}^{T-1} \bigl(\|z_t\|^2 - \gamma^2 \|w_t\|^2\bigr)
+    \;\le\; x_0^\top P_0 x_0.
+  \]
+  Dropping the nonnegative terminal term $x_T^\top Q_T x_T \ge 0$ and
+  rearranging gives the inequality; setting $x_0 = 0$ eliminates
+  $x_0^\top P_0 x_0 = 0$.
+\end{proof}
+
+\begin{proposition}[Critical attenuation threshold in a two-stage scalar LQ system]
+  \label{prop:scalar-hinf-example}
+  \uses{thm:lq-riccati-saddle, thm:hinf-gain-bound, prop:scalar-quad-saddle-example}
+  \notready
+  Consider the two-stage scalar system $x_{t+1} = x_t + u_t + w_t$ ($t = 0, 1$)
+  with weights $Q_0 = 0$, $Q_1 = Q_2 = 1$, and $R_0 = R_1 = 1$.
+  \begin{enumerate}
+    \item Stage~$1$ is well-posed for $\gamma^2 > 1$ with
+          $P_1 = 1 + \frac{\gamma^2}{2\gamma^2 - 1} = \frac{3\gamma^2 - 1}{2\gamma^2 - 1}$,
+          whereas stage~$0$ requires the strictly stricter threshold
+          $\gamma^2 > P_1$, i.e., $\gamma^2 > 1 + \frac{\sqrt{2}}{2}$.
+    \item For every $\gamma^2 > 1 + \frac{\sqrt{2}}{2}$, the Riccati feedback law
+          achieves the attenuation bound of Theorem~\ref{thm:hinf-gain-bound}; at
+          the singular boundary $\gamma^2 = 1 + \frac{\sqrt{2}}{2}$ where
+          $\gamma^2 - P_1 = 0$, the stage-$0$ continuation game is affine in
+          $w_0$ and retains a saddle with $u_0^\star(x_0) = -x_0$ and $P_0 = 1$,
+          while for $\gamma^2 < 1 + \frac{\sqrt{2}}{2}$ the stage-$0$ upper value
+          is $+\infty$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:lq-riccati-saddle, prop:scalar-quad-saddle-example}
+  Direct substitution into Definition~\ref{def:lq-zerosum-riccati} from
+  $P_2 = 1$ gives $\Lambda_1 = 2 - \gamma^{-2}$ and
+  $P_1 = \frac{3\gamma^2 - 1}{2\gamma^2 - 1}$. The inequality $\gamma^2 > P_1$
+  reduces to $2\gamma^4 - 4\gamma^2 + 1 > 0$, whose largest root is
+  $1 + \frac{\sqrt{2}}{2}$. At the boundary $\gamma^2 = P_1$, the same
+  affine-saddle calculation as in Proposition~\ref{prop:scalar-quad-saddle-example}(2)
+  verifies the boundary saddle at stage~$0$ and unboundedness below the
+  threshold.
+\end{proof}
+
+\section{Non-zero-sum LQ feedback Nash games}
+
+\begin{definition}[Two-player non-zero-sum LQ game and coupled Riccati recursion]
+  \label{def:lq-coupled-riccati}
+  \uses{def:dynamic-game, def:feedback-nash}
+  \notready
+  Consider a $T$-stage two-player linear system on $\R^n$,
+  \[
+    x_{t+1} \;=\; A_t x_t + B_{1,t} u_{1,t} + B_{2,t} u_{2,t},
+  \]
+  where player $i \in \{1, 2\}$ chooses $u_{i,t} \in \R^{m_i}$ to minimize
+  \[
+    J_i(x_0; u_1, u_2)
+    \;=\;
+    x_T^\top Q_{i,T} x_T
+    + \sum_{t=0}^{T-1} \Bigl(x_t^\top Q_{i,t} x_t
+      + u_{i,t}^\top R_{ii,t} u_{i,t}
+      + u_{-i,t}^\top R_{i,-i,t} u_{-i,t}\Bigr),
+  \]
+  with symmetric matrices $Q_{i,t}, R_{ij,t}$~\cite[\S6.2.2]{BasarOlsder1999}.
+  Starting from $P_{i,T} = Q_{i,T}$, the \emph{coupled difference Riccati
+  recursion} is \emph{solvable} if at every backward step $t = T - 1, \dots, 0$:
+  \begin{enumerate}
+    \item each player's own-action Hessian
+          $H_{i,t} = R_{ii,t} + B_{i,t}^\top P_{i,t+1} B_{i,t}$ is symmetric
+          positive definite ($H_{i,t} \succ 0$);
+    \item the joint best-response block matrix
+          \[
+            \Phi_t \;=\;
+            \begin{pmatrix}
+              H_{1,t} & B_{1,t}^\top P_{1,t+1} B_{2,t} \\
+              B_{2,t}^\top P_{2,t+1} B_{1,t} & H_{2,t}
+            \end{pmatrix}
+          \]
+          is invertible.
+  \end{enumerate}
+  Defining gains $(K_{1,t}, K_{2,t})$ by
+  $\begin{pmatrix} K_{1,t} \\ K_{2,t} \end{pmatrix}
+  = \Phi_t^{-1} \begin{pmatrix} B_{1,t}^\top P_{1,t+1} A_t \\ B_{2,t}^\top P_{2,t+1} A_t \end{pmatrix}$
+  and closed-loop matrix $F_t = A_t - B_{1,t} K_{1,t} - B_{2,t} K_{2,t}$, the
+  coupled Riccati update sets
+  \[
+    P_{i,t} \;=\; Q_{i,t} + K_{i,t}^\top R_{ii,t} K_{i,t}
+                  + K_{-i,t}^\top R_{i,-i,t} K_{-i,t}
+                  + F_t^\top P_{i,t+1} F_t.
+  \]
+\end{definition}
+
+\begin{theorem}[Construction of linear feedback Nash equilibria]
+  \label{thm:lq-feedback-nash}
+  \uses{lem:quad-complete-square, thm:feedback-nash-verification, def:lq-coupled-riccati}
+  \notready
+  If the coupled difference Riccati recursion of
+  Definition~\ref{def:lq-coupled-riccati} is solvable at every stage $t < T$,
+  then the linear state-feedback profile
+  $p_t^\star(x) = (-K_{1,t} x,\, -K_{2,t} x)$ is a feedback Nash equilibrium
+  (Definition~\ref{def:feedback-nash}) against arbitrary history-dependent
+  unilateral deviations from every history, realizing cost-to-go
+  $V_{i,s}(x) = x^\top P_{i,s} x$~\cite[\S6.2.2, Theorem~6.6]{BasarOlsder1999}.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:quad-complete-square, thm:feedback-nash-verification, def:lq-coupled-riccati}
+  At each stage $t < T$ and state $x \in \R^n$, holding player~$-i$'s action
+  fixed at $-K_{-i,t} x$, player~$i$'s stage-game cost with continuation
+  $V_{i,t+1}(y) = y^\top P_{i,t+1} y$ is a strictly convex quadratic in $u_i$
+  with Hessian $H_{i,t} \succ 0$. By Lemma~\ref{lem:quad-complete-square}, its
+  unique minimizer is characterized by the linear stationarity equation
+  $H_{i,t} u_i + B_{i,t}^\top P_{i,t+1} (A_t x - B_{-i,t} K_{-i,t} x) = 0$.
+  By definition of $(K_{1,t}, K_{2,t})$ via $\Phi_t^{-1}$, the pair
+  $(-K_{1,t} x, -K_{2,t} x)$ simultaneously solves both equations, so it is a
+  pure Nash equilibrium of the stage game at $(t, x)$ and attains stage cost
+  $x^\top P_{i,t} x = V_{i,t}(x)$. Applying
+  Theorem~\ref{thm:feedback-nash-verification} yields feedback Nash optimality.
+\end{proof}
+
+\begin{proposition}[Two asymmetric controllers on a scalar state]
+  \label{prop:scalar-lq-nash-example}
+  \uses{thm:lq-feedback-nash}
+  \notready
+  Consider the one-stage scalar game $x_1 = x_0 + u_1 + u_2$ where player
+  $i \in \{1, 2\}$ minimizes $r_i u_i^2 + x_1^2$ with effort penalties
+  $r_1, r_2 > 0$. The coupled Riccati conditions of
+  Definition~\ref{def:lq-coupled-riccati} hold with
+  $\det \Phi_0 = r_1 r_2 + r_1 + r_2 > 0$, yielding linear feedback Nash gains
+  \[
+    K_1 = \frac{r_2}{r_1 r_2 + r_1 + r_2},
+    \qquad
+    K_2 = \frac{r_1}{r_1 r_2 + r_1 + r_2},
+  \]
+  and equilibrium costs
+  $P_{1,0} x_0^2 = \frac{r_1(r_1 + 1) r_2^2}{(r_1 r_2 + r_1 + r_2)^2} x_0^2$
+  and $P_{2,0} x_0^2 = \frac{r_2(r_2 + 1) r_1^2}{(r_1 r_2 + r_1 + r_2)^2} x_0^2$.
+  For $r_1 = 1, r_2 = 2$, $(K_1, K_2) = (2/5, 1/5)$ and
+  $(P_{1,0}, P_{2,0}) = (8/25, 6/25)$: the lower-penalty player absorbs more
+  stabilization effort and incurs higher total cost.
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:lq-feedback-nash}
+  Both own-action Hessians $r_i + 1$ are positive and $\Phi_0 = \begin{pmatrix} r_1 + 1 & 1 \\ 1 & r_2 + 1 \end{pmatrix}$
+  has determinant $r_1 r_2 + r_1 + r_2 > 0$. Solving $\Phi_0 (K_1, K_2)^\top = (1, 1)^\top$
+  gives the stated gains and closed-loop factor
+  $F_0 = 1 - K_1 - K_2 = r_1 K_1 = r_2 K_2$, whence
+  $P_{i,0} = r_i K_i^2 + F_0^2 = r_i(r_i + 1) K_i^2$. Applying
+  Theorem~\ref{thm:lq-feedback-nash} certifies both unilateral deviation
+  inequalities directly.
+\end{proof}

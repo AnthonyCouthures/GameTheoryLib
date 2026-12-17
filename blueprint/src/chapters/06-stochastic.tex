@@ -1,20 +1,480 @@
 \chapter{Stochastic and Repeated Games}
 \label{chap:stochastic}
 
-Phase~5 extends the library to stochastic transitions, repeated play, no-regret
-learning, and information-theoretic comparisons of decision
-channels~\cite{PolyanskiyWu2025}.
+This chapter specifies the planned milestones for the \texttt{Repeated/} pillar
+(Subphases~5A--5C in \texttt{PHASES.md}), anchored on a shared infinite-horizon
+trajectory-measure layer:
+\begin{itemize}
+  \item \textbf{Trajectory measures for repeated play:} Ionescu--Tulcea path
+        measures for history-dependent mixed strategies, targeting
+        \texttt{MathlibExtras/TrajectoryMeasure.lean}.
+  \item \textbf{Discounted zero-sum stochastic games (Phase~5A):} Shapley's
+        Bellman contraction and stationary saddle theorem, reusing
+        \leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}.
+  \item \textbf{Blackwell approachability (Phase~5B):} half-space steering,
+        mean-square and almost-sure convergence, reusing
+        \leanmod{GameTheoryLib.MathlibExtras.MetricProjection} and
+        \leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}.
+  \item \textbf{No-regret learning (Phase~5C):} finite-time Hedge bounds,
+        coarse correlated equilibria, and empirical zero-sum saddles.
+\end{itemize}
+Subphases~5D and~5E (Blackwell comparison of experiments and strategic
+communication) belong to the planned \texttt{Information/} pillar and appear in
+Chapter~\ref{chap:information}.
 
-\section{Planned milestones (5A--5D)}
+\section{Trajectory measures for repeated play}
 
-\begin{theorem}[Value of discounted zero-sum stochastic games]
-  \label{thm:shapley-value}
-  \uses{thm:von-neumann}
+\begin{definition}[History-dependent mixed strategies and trajectory measure]
+  \label{def:trajectory-measure}
+  \uses{def:mixed-extension}
   \notready
-  In a finite-state, finite-action zero-sum stochastic game with discount factor
-  $\beta \in [0, 1)$, the Shapley Bellman operator on bounded value functions is a
-  $\beta$-contraction in the supremum norm. Its unique fixed point is the value
-  of the discounted game, and stationary mixed strategies attaining the one-step
-  minimax values of Theorem~\ref{thm:von-neumann} at each state form a saddle
-  point.
+  Fix finite nonempty state and action types $S, U, W$ and a transition kernel
+  $P : S \times U \times W \to \DeltaSimp(S)$. Write
+  $\mathcal{H}_t = S \times (U \times W \times S)^t$ for the finite space of
+  stage-$t$ play histories $h_t = (s_0, u_0, w_0, \dots, s_t)$.
+  \begin{enumerate}
+    \item A \emph{history-dependent (behavioral) strategy} for Player~1 is a
+          family $\sigma = (\sigma_t)_{t \in \N}$ with
+          $\sigma_t : \mathcal{H}_t \to \DeltaSimp(U)$, and similarly
+          $\tau = (\tau_t)_{t \in \N}$ with $\tau_t : \mathcal{H}_t \to \DeltaSimp(W)$
+          for Player~2. A strategy is \emph{stationary} if $\sigma_t(h_t)$
+          depends only on the current state $s_t$.
+    \item Each pair $(\sigma, \tau)$ defines one-step Markov kernels on
+          $U \times W \times S$ by independent action draws followed by
+          $P(\cdot \mid s_t, u_t, w_t)$. Via Mathlib's Ionescu--Tulcea
+          construction (\texttt{Probability.Kernel.IonescuTulcea}), every
+          initial state $s_0 \in S$ induces a unique probability measure
+          $\Prob_{s_0}^{\sigma, \tau}$ on infinite trajectories
+          $(S \times U \times W)^\N$ whose finite-horizon marginals satisfy the
+          product chain rule~\cite[Ch.~5]{Solan2022},~\cite[Ch.~14]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{definition}
+
+\section{Discounted zero-sum stochastic games}
+
+\begin{definition}[Discounted zero-sum stochastic game and Shapley operator]
+  \label{def:stochastic-game}
+  \uses{def:saddle-point, def:mixed-extension, thm:von-neumann, def:trajectory-measure}
+  \notready
+  A \emph{finite discounted zero-sum stochastic game} consists of finite
+  nonempty state space $S$, finite nonempty action sets $U, W$, stage cost
+  $c : S \times U \times W \to \R$, transition kernel
+  $P : S \times U \times W \to \DeltaSimp(S)$, and discount factor
+  $\beta \in [0, 1)$~\cite[Ch.~5]{Solan2022},~\cite{Shapley1953}.
+  \begin{enumerate}
+    \item For initial state $s_0 \in S$ and history-dependent strategies
+          $(\sigma, \tau)$, the \emph{$\beta$-discounted expected cost} is
+          \[
+            J_\beta(s_0; \sigma, \tau)
+            \;=\;
+            \E_{s_0}^{\sigma, \tau}\!\left[\sum_{t=0}^{\infty} \beta^t c(s_t, u_t, w_t)\right].
+          \]
+    \item Given any continuation vector $v \in \R^S$ and state $s \in S$, the
+          \emph{one-step auxiliary zero-sum game} $G_s(v)$ on $U \times W$ has
+          cost
+          \[
+            c_{s, v}(u, w)
+            \;=\;
+            c(s, u, w) + \beta \sum_{s' \in S} P(s' \mid s, u, w)\, v(s').
+          \]
+    \item The \emph{Shapley operator} $\mathcal{T}_\beta : \R^S \to \R^S$ sends
+          $v$ to the statewise mixed minimax value of $G_s(v)$ (existing and
+          unique by Theorem~\ref{thm:von-neumann}):
+          $(\mathcal{T}_\beta v)(s) = \operatorname{val}\bigl(G_s(v)\bigr)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Supremum-norm contraction of the Shapley operator]
+  \label{lem:shapley-contraction}
+  \uses{thm:von-neumann, def:stochastic-game}
+  \notready
+  Equipping $\R^S$ with the supremum norm $\|v\|_\infty = \max_{s \in S} |v(s)|$,
+  the Shapley operator $\mathcal{T}_\beta$ is a $\beta$-contraction:
+  \[
+    \|\mathcal{T}_\beta v - \mathcal{T}_\beta w\|_\infty
+    \;\le\; \beta \|v - w\|_\infty
+    \qquad \text{for all } v, w \in \R^S.
+  \]
+  Consequently, $\mathcal{T}_\beta$ admits a unique fixed point
+  $v^\star \in \R^S$~\cite[Ch.~5]{Solan2022}.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:von-neumann, def:stochastic-game}
+  For every $s \in S$ and $(u, w) \in U \times W$,
+  \[
+    \bigl|c_{s, v}(u, w) - c_{s, w}(u, w)\bigr|
+    \;\le\; \beta \sum_{s' \in S} P(s' \mid s, u, w)\, |v(s') - w(s')|
+    \;\le\; \beta \|v - w\|_\infty.
+  \]
+  Passing to expectations over any $(p, q) \in \DeltaSimp(U) \times \DeltaSimp(W)$
+  preserves the uniform perturbation bound $\beta \|v - w\|_\infty$, and hence
+  so does taking $\inf_p \sup_q$ via Theorem~\ref{thm:von-neumann}. Thus
+  $|(\mathcal{T}_\beta v)(s) - (\mathcal{T}_\beta w)(s)| \le \beta \|v - w\|_\infty$
+  for all $s \in S$. Because $0 \le \beta < 1$ and $(\R^S, \|\cdot\|_\infty)$ is
+  complete, Banach's fixed-point theorem yields a unique fixed point $v^\star$.
+\end{proof}
+
+\begin{theorem}[Value and stationary saddle of discounted zero-sum stochastic games]
+  \label{thm:shapley-value}
+  \uses{thm:von-neumann, def:stochastic-game, lem:shapley-contraction}
+  \notready
+  Let $v^\star \in \R^S$ be the unique fixed point of the Shapley operator
+  $\mathcal{T}_\beta$ (Lemma~\ref{lem:shapley-contraction}), and for each
+  $s \in S$ select a mixed saddle point $(p^\star(s), q^\star(s))$ of the
+  auxiliary game $G_s(v^\star)$ via Theorem~\ref{thm:von-neumann}. Then the
+  induced stationary strategies $(\sigma^\star, \tau^\star)$ form a saddle point
+  of the discounted game from every initial state $s_0 \in S$ against arbitrary
+  history-dependent strategies~\cite[Ch.~5]{Solan2022},~\cite{Shapley1953}:
+  \[
+    J_\beta(s_0; \sigma^\star, \tau)
+    \;\le\; v^\star(s_0)
+    \;\le\; J_\beta(s_0; \sigma, \tau^\star)
+    \qquad \text{for all } \sigma, \tau.
+  \]
 \end{theorem}
+
+\begin{proof}
+  \uses{def:trajectory-measure, lem:shapley-contraction}
+  Fix $s_0 \in S$ and any history-dependent opponent strategy $\tau$. At every
+  stage $t$, conditioning on $h_t$ and applying the one-step saddle inequality
+  for $p^\star(s_t)$ in $G_{s_t}(v^\star)$ gives
+  $\E[c(s_t, u_t, w_t) + \beta v^\star(s_{t+1}) \mid h_t] \le v^\star(s_t)$.
+  Multiplying by $\beta^t$ and summing over $t = 0, \dots, N - 1$ telescopes to
+  \[
+    \E_{s_0}^{\sigma^\star, \tau}\!\left[
+      \sum_{t=0}^{N-1} \beta^t c(s_t, u_t, w_t) + \beta^N v^\star(s_N)
+    \right] \;\le\; v^\star(s_0).
+  \]
+  Since $S, U, W$ are finite, $c$ is uniformly bounded by $M = \|c\|_\infty$, so
+  the discounted tail satisfies
+  $\bigl|\sum_{t=N}^{\infty} \beta^t c(s_t, u_t, w_t) - \beta^N v^\star(s_N)\bigr|
+  \le \beta^N \bigl(\frac{M}{1 - \beta} + \|v^\star\|_\infty\bigr) \to 0$ as
+  $N \to \infty$. Passing to the limit yields
+  $J_\beta(s_0; \sigma^\star, \tau) \le v^\star(s_0)$, and the reverse
+  inequality for $\tau^\star$ is symmetric.
+\end{proof}
+
+\begin{proposition}[Greedy versus optimal stationary play in a two-state stochastic game]
+  \label{prop:two-state-stochastic-example}
+  \uses{thm:shapley-value}
+  \notready
+  Consider the two-state discounted zero-sum game with $S = \{s_0, s_1\}$, where
+  $s_1$ is absorbing with zero cost, and at $s_0$ Player~1 chooses from
+  $\{\mathrm{play}_0, \mathrm{play}_1, \mathrm{exit}\}$ against
+  $W = \{0, 1\}$: choosing $\mathrm{play}_u$ incurs matching-pennies cost
+  $\mathbf{1}_{u = w}$ and remains in $s_0$, whereas $\mathrm{exit}$ incurs cost
+  $1$ and transitions deterministically to $s_1$.
+  \begin{enumerate}
+    \item The stagewise greedy ($\beta = 0$) policy mixes uniformly on
+          $\{\mathrm{play}_0, \mathrm{play}_1\}$ for stage value $1/2 < 1$,
+          incurring discounted cost $\frac{1}{2(1 - \beta)}$ from $s_0$.
+    \item The Shapley fixed point satisfies $v^\star(s_1) = 0$ and
+          $v^\star(s_0) = \min\bigl(\frac{1}{2(1 - \beta)},\, 1\bigr)$: whenever
+          $\beta > 1/2$, playing $\mathrm{exit}$ at $s_0$ is uniquely optimal
+          with value $1 < \frac{1}{2(1 - \beta)}$, strictly beating the
+          stagewise greedy policy.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:shapley-value}
+  Clearly $v^\star(s_1) = 0$. At $s_0$, the Shapley fixed-point equation reduces
+  to $v^\star(s_0) = \min\bigl(\frac{1}{2} + \beta v^\star(s_0),\, 1\bigr)$,
+  whose unique solution is $\frac{1}{2(1 - \beta)}$ for $\beta \le 1/2$ and $1$
+  for $\beta > 1/2$. Theorem~\ref{thm:shapley-value} certifies optimality.
+\end{proof}
+
+\section{Blackwell approachability}
+
+\begin{definition}[Repeated vector-payoff game and approachability]
+  \label{def:approachable}
+  \uses{def:mixed-extension, lem:metric-projection, def:trajectory-measure}
+  \notready
+  Consider a repeated simultaneous-move game (single-state specialization of
+  Definition~\ref{def:trajectory-measure}) with finite nonempty action sets
+  $U, W$ and vector payoff function $g : U \times W \to \R^d$ equipped with
+  Euclidean norm $\|\cdot\|$. For $T \ge 1$, write
+  $\bar{g}_T = \frac{1}{T} \sum_{t=0}^{T-1} g(u_t, w_t)$ for the empirical
+  average payoff and $d(x, S) = \|x - P_S(x)\|$ (Lemma~\ref{lem:metric-projection})
+  for the Euclidean distance to a nonempty closed convex target $S \subseteq \R^d$.
+  The target $S$ is \emph{approachable} by Player~1 if there exists a
+  history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$
+  there is $T_0 \in \N$ with
+  \[
+    \Prob^{\sigma, \tau}\!\left(\sup_{T \ge T_0} d(\bar{g}_T, S) \le \varepsilon\right)
+    \;\ge\; 1 - \varepsilon
+    \qquad \text{for every strategy } \tau \text{ of Player~2}
+  \]
+  (in particular, $d(\bar{g}_T, S) \to 0$ almost surely under
+  $\Prob^{\sigma, \tau}$)~\cite[Ch.~14]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+\end{definition}
+
+\begin{definition}[Blackwell response condition]
+  \label{def:blackwell-response-set}
+  \uses{def:mixed-extension, def:approachable}
+  \notready
+  Extend $g$ bilinearly to mixed actions by
+  $g(p, q) = \sum_{u \in U} \sum_{w \in W} p(u)\, q(w)\, g(u, w) \in \R^d$.
+  A closed convex target $S \subseteq \R^d$ satisfies the \emph{Blackwell
+  response condition} if for every opponent mixture $q \in \DeltaSimp(W)$ there
+  exists a response $p \in \DeltaSimp(U)$ such that
+  $g(p, q) \in S$~\cite[Ch.~14]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Supporting half-space duality for convex targets]
+  \label{lem:blackwell-halfspace-duality}
+  \uses{thm:von-neumann, lem:metric-projection, def:blackwell-response-set}
+  \notready
+  Let $S \subseteq \R^d$ be nonempty, closed, and convex. Then $S$ satisfies the
+  Blackwell response condition (Definition~\ref{def:blackwell-response-set}) if
+  and only if for every $x \in \R^d \setminus S$, setting
+  $\lambda = x - P_S(x)$, there exists $p \in \DeltaSimp(U)$ such that
+  \[
+    \langle \lambda,\, g(p, q) - P_S(x) \rangle \;\le\; 0
+    \qquad \text{for all } q \in \DeltaSimp(W).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:von-neumann, lem:metric-projection}
+  Assume the response condition and fix $x \notin S$, $\lambda = x - P_S(x)$.
+  For every $q \in \DeltaSimp(W)$, pick $p_q \in \DeltaSimp(U)$ with
+  $g(p_q, q) \in S$; Lemma~\ref{lem:metric-projection} gives
+  $\langle \lambda, g(p_q, q) - P_S(x) \rangle \le 0$. Applying
+  Theorem~\ref{thm:von-neumann} to the scalar zero-sum game
+  $c_\lambda(u, w) = \langle \lambda, g(u, w) - P_S(x) \rangle$ produces
+  $p \in \DeltaSimp(U)$ with $\langle \lambda, g(p, q) - P_S(x) \rangle \le 0$
+  for all $q$. Conversely, if the compact convex set
+  $G_q = \{g(p, q) : p \in \DeltaSimp(U)\}$ were disjoint from $S$ for some
+  $q \in \DeltaSimp(W)$, minimizing $z \mapsto \|z - P_S(z)\|$ over $G_q$ would
+  yield $x \in G_q \setminus S$ with $\langle x - P_S(x), z - x \rangle \ge 0$
+  for all $z \in G_q$, hence
+  $\langle x - P_S(x), g(p, q) - P_S(x) \rangle \ge \|x - P_S(x)\|^2 > 0$ for
+  every $p$, contradicting the half-space condition.
+\end{proof}
+
+\begin{theorem}[Blackwell's approachability theorem]
+  \label{thm:blackwell-approachability}
+  \uses{lem:metric-projection, def:approachable, def:blackwell-response-set, lem:blackwell-halfspace-duality}
+  \notready
+  Let $S \subseteq \R^d$ be a nonempty closed convex set and set
+  $M = \max_{u, w, u', w'} \|g(u, w) - g(u', w')\|$. Then $S$ is approachable by
+  Player~1 if and only if $S$ satisfies the Blackwell response condition
+  (Definition~\ref{def:blackwell-response-set})~\cite[Ch.~14]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+  When it holds, the steering strategy $\sigma^\star$---which plays arbitrarily
+  when $\bar{g}_t \in S$ and selects $p_t \in \DeltaSimp(U)$ from
+  Lemma~\ref{lem:blackwell-halfspace-duality} for $x = \bar{g}_t$ otherwise---satisfies,
+  for every opponent strategy $\tau$ and every $T \ge 1$,
+  \[
+    \E^{\sigma^\star, \tau}\!\bigl[d(\bar{g}_T, S)^2\bigr]
+    \;\le\; \frac{4 M^2}{T},
+  \]
+  and $d(\bar{g}_T, S) \to 0$ almost surely under $\Prob^{\sigma^\star, \tau}$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:metric-projection, lem:blackwell-halfspace-duality}
+  Write $D_t = d(\bar{g}_t, S)$ and $y_t = P_S(\bar{g}_t)$. By definition of
+  projection, $D_{t+1}^2 \le \|\bar{g}_{t+1} - y_t\|^2$; expanding
+  $\bar{g}_{t+1} - y_t = \frac{t}{t+1}(\bar{g}_t - y_t) + \frac{1}{t+1}(g_{t+1} - y_t)$
+  and taking conditional expectation given $h_t$, Lemma~\ref{lem:blackwell-halfspace-duality}
+  makes the cross term $\langle \bar{g}_t - y_t,\, \E[g_{t+1} \mid h_t] - y_t \rangle \le 0$.
+  Since $S$ intersects $\operatorname{conv}(g(U \times W))$, we have
+  $\|g_{t+1} - y_t\| \le \|g_{t+1} - \bar{g}_t\| + D_t \le 2M$, so
+  $(t+1)^2 \E[D_{t+1}^2] \le t^2 \E[D_t^2] + 4 M^2$. Telescoping yields
+  $\E[D_T^2] \le 4 M^2 / T$. Applying a maximal martingale/Borel--Cantelli bound
+  along geometric blocks upgrades the $O(1/T)$ mean-square decay to uniform
+  almost-sure approachability. Conversely, if $G_{q^\star} \cap S = \emptyset$
+  for some $q^\star$, the constant strategy $\tau^\star \equiv q^\star$ keeps
+  $\E[g_t \mid h_t]$ separated from $S$ by a strict margin $\delta > 0$ along a
+  unit normal $\lambda$, so concentration of $\langle \lambda, \bar{g}_T \rangle$
+  keeps $d(\bar{g}_T, S) \ge \delta/2$ with probability tending to~$1$.
+\end{proof}
+
+\begin{proposition}[Approachable and unapproachable planar targets]
+  \label{prop:planar-approachability-example}
+  \uses{thm:blackwell-approachability}
+  \notready
+  Let $U = W = \{0, 1\}$ with planar vector payoffs $g(0, 0) = (1, 0)$,
+  $g(1, 1) = (0, 1)$, and $g(0, 1) = g(1, 0) = (0, 0)$.
+  \begin{enumerate}
+    \item The closed convex target $S_1 = \{(x, y) \in [0, 1]^2 : x + y \ge 1/2\}$
+          is approachable by Player~1.
+    \item The target $S_2 = \{(x, y) \in [0, 1]^2 : x + y \ge 2/3\}$ is not
+          approachable: against $q^\star = (1/2, 1/2)$, every $p \in \DeltaSimp(U)$
+          yields $g(p, q^\star) = ((1 - p)/2, p/2)$, separated from $S_2$ by the
+          normal $\lambda = (-1, -1)$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{thm:blackwell-approachability}
+  Against $q = (1 - \alpha, \alpha)$, playing $u = 0$ when $\alpha \le 1/2$
+  yields $(1 - \alpha, 0) \in S_1$, and playing $u = 1$ when $\alpha > 1/2$
+  yields $(0, \alpha) \in S_1$, so Theorem~\ref{thm:blackwell-approachability}
+  certifies approachability of $S_1$. For $S_2$, every $g(p, q^\star)$ satisfies
+  $x + y = 1/2 < 2/3$, violating the Blackwell response condition.
+\end{proof}
+
+\section{No-regret learning and coarse correlated equilibria}
+
+\begin{definition}[External regret and the Hedge algorithm]
+  \label{def:external-regret-hedge}
+  \uses{def:mixed-extension}
+  \notready
+  Fix a finite nonempty action set $A$ and an online sequence of bounded loss
+  vectors $\ell_t : A \to [0, 1]$ ($t = 0, \dots, T - 1$).
+  \begin{enumerate}
+    \item The \emph{external regret} of a sequence of mixed strategies
+          $(p_t)_{t < T}$ in $\DeltaSimp(A)$ is
+          \[
+            \mathrm{Reg}_T
+            \;=\;
+            \sum_{t=0}^{T-1} \langle p_t, \ell_t \rangle
+            \;-\;
+            \min_{a \in A} \sum_{t=0}^{T-1} \ell_t(a).
+          \]
+    \item For learning rate $\eta > 0$, the \emph{Hedge} (exponential weights)
+          algorithm sets $p_0(a) = 1/|A|$ and, for each $t < T$,
+          \[
+            p_t(a) \;=\; \frac{\exp\bigl(-\eta \sum_{s < t} \ell_s(a)\bigr)}
+                              {\sum_{b \in A} \exp\bigl(-\eta \sum_{s < t} \ell_s(b)\bigr)}
+          \]
+          \cite[Ch.~2]{CesaBianchiLugosi2006}.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Finite-time regret bound for Hedge]
+  \label{thm:hedge-regret-bound}
+  \uses{def:external-regret-hedge}
+  \notready
+  For every loss sequence $\ell_t : A \to [0, 1]$ ($t < T$) and every
+  $\eta > 0$, the Hedge algorithm satisfies~\cite[Corollary~2.2]{CesaBianchiLugosi2006}
+  \[
+    \mathrm{Reg}_T \;\le\; \frac{\ln |A|}{\eta} + \frac{\eta T}{8}.
+  \]
+  In particular, for $T \ge 1$ and $|A| \ge 2$, choosing
+  $\eta = \sqrt{8 (\ln |A|) / T}$ gives
+  $\mathrm{Reg}_T \le \sqrt{(T \ln |A|) / 2}$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:external-regret-hedge}
+  Set $L_t(a) = \sum_{s < t} \ell_s(a)$ and $W_t = \sum_{a \in A} e^{-\eta L_t(a)}$.
+  Since $\ell_t(a) \in [0, 1]$, Hoeffding's lemma yields
+  $\ln(W_{t+1} / W_t) = \ln \E_{a \sim p_t}[e^{-\eta \ell_t(a)}]
+  \le -\eta \langle p_t, \ell_t \rangle + \eta^2 / 8$.
+  Summing over $t = 0, \dots, T - 1$ gives
+  $\ln(W_T / |A|) \le -\eta \sum_{t < T} \langle p_t, \ell_t \rangle + \eta^2 T / 8$.
+  Combining with the lower bound $\ln W_T \ge -\eta \min_{a \in A} L_T(a)$ and
+  dividing by $\eta > 0$ proves the bound.
+\end{proof}
+
+\begin{definition}[Approximate coarse correlated equilibrium]
+  \label{def:coarse-correlated-eq}
+  \uses{def:strategic-game, def:mixed-extension}
+  \notready
+  Let $G$ be a finite strategic game with finite player set $N$, finite nonempty
+  action sets $(A_i)_{i \in N}$, and real payoffs $u_i$. For $\varepsilon \ge 0$,
+  a joint distribution $\mu \in \DeltaSimp\bigl(\prod_{j \in N} A_j\bigr)$ is an
+  \emph{$\varepsilon$-coarse correlated equilibrium ($\varepsilon$-CCE)} if for
+  every player $i \in N$ and every unilateral action $a \in A_i$,
+  \[
+    \E_{\sigma \sim \mu}\!\bigl[u_i\dev{\sigma}{i}{a}\bigr]
+    \;\le\;
+    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon
+  \]
+  \cite[\S7.4]{CesaBianchiLugosi2006}.
+\end{definition}
+
+\begin{theorem}[No-regret dynamics yield coarse correlated equilibria]
+  \label{thm:noregret-cce}
+  \uses{def:external-regret-hedge, def:coarse-correlated-eq}
+  \notready
+  Suppose players in a finite strategic game $G$ play mixed strategies
+  $(p_{i,t})_{i \in N}$ independently over rounds $t = 0, \dots, T - 1$,
+  inducing product distributions $\mu_t = \bigotimes_{i \in N} p_{i,t}$ and
+  empirical joint distribution $\bar{\mu}_T = \frac{1}{T} \sum_{t=0}^{T-1} \mu_t$.
+  If every player $i \in N$ has average external regret (with respect to
+  realized opponent mixtures) at most $\varepsilon_i \ge 0$, then $\bar{\mu}_T$
+  is an $\varepsilon$-CCE for $\varepsilon = \max_{i \in N} \varepsilon_i$~\cite[\S7.4]{CesaBianchiLugosi2006}.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:external-regret-hedge, def:coarse-correlated-eq}
+  Fix $i \in N$ and $a \in A_i$. By linearity of expectation over the uniform
+  time average $\bar{\mu}_T$,
+  \[
+    \E_{\sigma \sim \bar{\mu}_T}\!\bigl[u_i\dev{\sigma}{i}{a} - u_i(\sigma)\bigr]
+    \;=\;
+    \frac{1}{T} \sum_{t=0}^{T-1}
+      \E_{\sigma \sim \mu_t}\!\bigl[u_i\dev{\sigma}{i}{a} - u_i(\sigma)\bigr]
+    \;\le\; \frac{1}{T} \mathrm{Reg}_{i, T}
+    \;\le\; \varepsilon_i \;\le\; \varepsilon.
+  \]
+\end{proof}
+
+\begin{theorem}[Empirical marginals in zero-sum no-regret play]
+  \label{thm:noregret-zerosum-saddle}
+  \uses{def:mixed-extension, thm:von-neumann, def:external-regret-hedge}
+  \notready
+  In a finite cost-form zero-sum game $G = (U, W, c)$, suppose mixed sequences
+  $(p_t, q_t)_{t < T}$ ($T \ge 1$) achieve average external regrets at most
+  $\varepsilon_1$ for the minimizer and $\varepsilon_2$ for the maximizer. Let
+  $\bar{p}_T = \frac{1}{T} \sum_{t < T} p_t$ and
+  $\bar{q}_T = \frac{1}{T} \sum_{t < T} q_t$. Then $(\bar{p}_T, \bar{q}_T)$ has
+  mixed saddle gap at most $\varepsilon_1 + \varepsilon_2$~\cite[\S7.2]{CesaBianchiLugosi2006}:
+  \[
+    \sup_{q \in \DeltaSimp(W)} M(\bar{p}_T, q)
+    \;-\;
+    \inf_{p \in \DeltaSimp(U)} M(p, \bar{q}_T)
+    \;\le\; \varepsilon_1 + \varepsilon_2.
+  \]
+  Consequently, both $M(\bar{p}_T, \bar{q}_T)$ and
+  $\frac{1}{T} \sum_{t < T} M(p_t, q_t)$ lie within $\varepsilon_1 + \varepsilon_2$
+  of the minimax value of $G$ (Theorem~\ref{thm:von-neumann}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:mixed-extension, thm:von-neumann, def:external-regret-hedge}
+  By bilinearity of $M$ and the maximizer's regret bound, every
+  $q \in \DeltaSimp(W)$ satisfies
+  $M(\bar{p}_T, q) = \frac{1}{T} \sum_{t < T} M(p_t, q) \le \frac{1}{T} \sum_{t < T} M(p_t, q_t) + \varepsilon_2$.
+  Symmetrically, every $p \in \DeltaSimp(U)$ satisfies
+  $\frac{1}{T} \sum_{t < T} M(p_t, q_t) - \varepsilon_1 \le M(p, \bar{q}_T)$.
+  Subtracting the two inequalities bounds the saddle gap by
+  $\varepsilon_1 + \varepsilon_2$, and evaluating at a minimax saddle
+  $(p^\star, q^\star)$ from Theorem~\ref{thm:von-neumann} bounds the value
+  approximation error.
+\end{proof}
+
+\begin{proposition}[Time-average convergence versus last-iterate cycling in matching pennies]
+  \label{prop:matching-pennies-cycling}
+  \uses{prop:minimax-examples, thm:hedge-regret-bound, thm:noregret-zerosum-saddle}
+  \notready
+  In cost-form matching pennies on $\{0, 1\} \times \{0, 1\}$
+  (Proposition~\ref{prop:minimax-examples}):
+  \begin{enumerate}
+    \item Along the periodic four-step pure cycle
+          $(0, 0) \to (0, 1) \to (1, 1) \to (1, 0)$, every individual iterate
+          $(u_t, w_t)$ has maximal saddle gap~$1$, yet over every full period
+          $T = 4k$ both players incur zero external regret and the empirical
+          marginals $(\bar{p}_T, \bar{q}_T)$ equal the exact uniform mixed
+          saddle $(1/2, 1/2)$ with saddle gap~$0$.
+    \item If both players run Hedge with $\eta = \sqrt{8 (\ln 2) / T}$, their
+          time-averaged marginals $(\bar{p}_T, \bar{q}_T)$ achieve mixed saddle
+          gap at most $\sqrt{(2 \ln 2) / T}$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \uses{prop:minimax-examples, thm:hedge-regret-bound, thm:noregret-zerosum-saddle}
+  Along each four-step period, both actions occur twice per player and the
+  realized cost averages to $1/2$, matching every constant pure action for zero
+  regret; Theorem~\ref{thm:noregret-zerosum-saddle} yields zero gap on the
+  uniform marginals, whereas every pure pair $(u, w)$ has
+  $\max_{w'} c(u, w') - \min_{u'} c(u', w) = 1$. Part~(2) combines
+  Theorem~\ref{thm:hedge-regret-bound} (with $|A| = 2$) and
+  Theorem~\ref{thm:noregret-zerosum-saddle}.
+\end{proof}
