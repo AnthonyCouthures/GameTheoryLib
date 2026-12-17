@@ -326,6 +326,40 @@ example :
 
 end Hodge
 
+section ScalarQuadraticSaddle
+
+open QuadraticSaddle
+
+example (x : ℝ) :
+    (QuadraticSaddle.game 1 2 x).IsSaddlePoint (-(4 / 7 : ℝ) * x) ((1 / 7 : ℝ) * x) := by
+  have h := (isSaddlePoint_iff_of_one_lt_sq (ρ := 1) (γ := 2) (by norm_num) (by norm_num) x
+    (-(4 / 7 : ℝ) * x) ((1 / 7 : ℝ) * x)).mpr
+  apply h
+  simp only [uStar, wStar]
+  constructor <;> ring
+
+example (x : ℝ) :
+    (QuadraticSaddle.game 1 2 x).cost (uStar 1 2 x) (wStar 1 2 x) = (4 / 7 : ℝ) * x ^ 2 := by
+  rw [cost_saddle_of_one_lt_sq (by norm_num) (by norm_num) x]
+  ring
+
+example (x : ℝ) :
+    (QuadraticSaddle.game 1 1 x).IsSaddlePoint (-x) x ∧
+      (QuadraticSaddle.game 1 1 x).cost (-x) x = x ^ 2 := by
+  refine ⟨by simpa using isSaddlePoint_boundary (ρ := 1) (γ := 1) (by norm_num) (by norm_num) x, ?_⟩
+  simpa using cost_boundary (ρ := 1) (γ := 1) (by norm_num) x
+
+example (x u : ℝ) :
+    ¬ BddAbove (Set.range ((QuadraticSaddle.game 1 (1 / 2) x).cost u)) ∧
+      ¬ ∃ u' w', (QuadraticSaddle.game 1 (1 / 2) x).IsSaddlePoint u' w' :=
+  ⟨not_bddAbove_of_sq_lt_one (by norm_num) x u, no_saddle_of_sq_lt_one (by norm_num) x⟩
+
+example {ρ γ : ℝ} (hρ : 0 < ρ) (x : ℝ) :
+    (∃ u w, (QuadraticSaddle.game ρ γ x).IsSaddlePoint u w) ↔ 1 ≤ γ ^ 2 :=
+  QuadraticSaddle.exists_saddle_iff hρ x
+
+end ScalarQuadraticSaddle
+
 section Entry
 
 open GameTheoryLib.Examples.EntryDeterrence

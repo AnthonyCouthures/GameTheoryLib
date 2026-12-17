@@ -14,8 +14,8 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3 and
-subphase 6A are complete with zero `sorry`.
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A, and
+6A are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
@@ -28,10 +28,11 @@ subphase 6A are complete with zero `sorry`.
   [minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
   [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
-* [6A](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction)
-  covers finite game trees, information sets and the normal-form reduction.
+* Phase 4A: [quadratic optimization and convex–concave quadratic games](PHASES.md#4a-quadratic-games).
+* Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 
-**Next** is [4A (quadratic games)](PHASES.md#4a-quadratic-games) (or
+**Next** is [4B (zero-sum LQ games and disturbance attenuation)](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation)
+(or [4C (non-zero-sum LQ games)](PHASES.md#4c-non-zero-sum-lq-games) /
 [4D (decentralized teams)](PHASES.md#4d-decentralized-teams)).
 
 ## Design Principles
@@ -105,13 +106,13 @@ and references.
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C, 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
-| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove finite-horizon $H_\infty$ bounds, non-zero-sum LQ feedback Nash, and Radner team optimality | **Planned** · 4A–4D |
+| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Complete the square for quadratic saddles (4A), derive Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A; **Next** · 4B–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, and strategic communication (persuasion & cheap talk) | **Planned** · 5A–5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, followed by Kuhn's theorem, backward induction and subgame perfection | **Proved** · 6A · **Planned** · 6B–6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–3 and 6A)
+### Summary of Proved Results (Phases 1–4A and 6A)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -236,6 +237,27 @@ A memoryless encoder with $k\ge1$ messages suffices exactly when
 and reusing the code [keeps every trajectory in $S$](GameTheoryLib/Dynamic/Reachability.lean).
 In the [integer sign example](GameTheoryLib/Examples/SignInvariance.lean),
 one message fails and two suffice.
+
+In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
+and [`MathlibExtras/QuadraticOptimization`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)
+provide `IsUnit`-based Schur-complement block inverses, positive definiteness of
+saddle-block Schur complements, symmetric-matrix extensionality via polarization,
+and completing-the-square global minimization/maximization characterizations on
+`m → ℝ`. In [`NormalForm/ZeroSum/Quadratic`](GameTheoryLib/NormalForm/ZeroSum/Quadratic.lean),
+`QuadraticGame` characterizes pure saddles by linear stationarity for positive
+semidefinite curvatures (`isSaddlePoint_iff_stationarity`) and proves block
+invertibility, unique saddle existence (`existsUnique_isSaddlePoint`),
+Schur-complement elimination formulas, and closed-form saddle values when
+$R, S \succ 0$; `StateQuadraticGame` packages linear state-feedback gains
+(`isSaddlePoint_gains`), the symmetric quadratic value form
+(`cost_gains_eq_toQuadraticForm'`, `isSymm_valueMatrix`), and positive
+semidefiniteness preservation (`posSemidef_valueMatrix_of_nonneg_zero`) for
+4B's Riccati recursion. In
+[`Examples/QuadraticSaddle`](GameTheoryLib/Examples/QuadraticSaddle.lean),
+the unconstrained scalar game $(x+u+w)^2 + \rho u^2 - \gamma^2 w^2$ ($\rho > 0$)
+admits a saddle iff $1 \le \gamma^2$, with a unique closed-form saddle for
+$\gamma^2 > 1$, the unique affine-boundary saddle $(-x, \rho x)$ at
+$\gamma^2 = 1$, and unbounded rows for $\gamma^2 < 1$.
 
 In 6A, [finite trees](GameTheoryLib/ExtensiveForm/Basic.lean) distinguish
 terminal histories even when their payoffs agree. Drawing a complete plan

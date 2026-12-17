@@ -1,5 +1,5 @@
 {
-  "digest": "f349dba7a0c2694952da2c485926e2b6a42578d162e4abe10dd232ed1a4c990e",
+  "digest": "f310d41d43ec7461f22689f753157cb5267321bf7782e3af10957b49d29456d3",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -840,7 +840,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute"],
       "items": []
     },
     {
@@ -1731,6 +1731,149 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.QuadraticSaddle",
+      "doc": "# Scalar quadratic game with cross term and unboundedness threshold\n\nUnconstrained scalar zero-sum game on `ℝ × ℝ` with cost\n`c_γ(u, w) = (x + u + w)² + ρ u² - γ² w²` for fixed `ρ > 0` and state `x ∈ ℝ`.\n\nFor `γ² > 1`, the game is strictly convex–concave and `StateQuadraticGame`\nyields the unique linear-feedback saddle point and quadratic value. At the\nsingular boundary `γ² = 1`, the disturbance quadratic term vanishes so the cost\nis affine in `w`, yet `(-x, ρ x)` remains the unique saddle point with value\n`ρ x²`. For `γ² < 1`, the cost is unbounded above in `w` for every fixed `u`,\nruling out every saddle point (compare `Examples.QuadraticMinimax` on the\ncompact box `[-1, 1]²`).",
+      "imports": ["GameTheoryLib.NormalForm.ZeroSum.Quadratic","Mathlib.Basic.Real.Basic","Mathlib.Order.Bounds.Defs","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.game",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "The unconstrained scalar zero-sum game with cost `(x + u + w)² + ρ u² - γ² w²`.",
+          "uses": ["GameTheoryLib.ZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.stateGame",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "The 1×1 state-parameterized quadratic representation of `game ρ γ x` on `Unit → ℝ`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.uStar",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "Minimizer's closed-form saddle action `u⋆ = -γ² / (γ² (1 + ρ) - ρ) * x` for `γ² > 1`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.wStar",
+          "kind": "Definition",
+          "line": 50,
+          "doc": "Maximizer's closed-form saddle action `w⋆ = ρ / (γ² (1 + ρ) - ρ) * x` for `γ² > 1`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.stateGame_cost",
+          "kind": "Theorem",
+          "line": 54,
+          "doc": "The `1 × 1` `StateQuadraticGame` cost agrees with the scalar game cost.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_stateGame",
+          "kind": "Theorem",
+          "line": 63,
+          "doc": "Saddle points of the scalar game coincide with saddle points of its `1 × 1`\nmatrix representation.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame_cost","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame_cost","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq",
+          "kind": "Theorem",
+          "line": 132,
+          "doc": "For `ρ > 0` and `γ² > 1`, `(uStar ρ γ x, wStar ρ γ x)` is the unique pure\nsaddle point of `game ρ γ x`, obtained from `StateQuadraticGame`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.existsUnique_saddle_of_one_lt_sq",
+          "kind": "Theorem",
+          "line": 144,
+          "doc": "For `ρ > 0` and `γ² > 1`, the scalar game has a unique pure saddle point.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.IsSaddlePoint"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.cost_saddle_of_one_lt_sq",
+          "kind": "Theorem",
+          "line": 157,
+          "doc": "For `ρ > 0` and `γ² > 1`, the saddle value equals `ρ γ² / (γ² (1 + ρ) - ρ) * x²`,\nmatching the quadratic value form of `StateQuadraticGame`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame_cost","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_of_stationarity","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.valueMatrix_apply_of_one_lt_sq",
+          "kind": "Theorem",
+          "line": 173,
+          "doc": "For `ρ > 0` and `γ² > 1`, the `1 × 1` `StateQuadraticGame` value matrix has\nentry `ρ γ² / (γ² (1 + ρ) - ρ)`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.cost_saddle_of_one_lt_sq","GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame_cost","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleCol","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleRow","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_dotProduct_valueMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.cost_boundary_eq_affine",
+          "kind": "Theorem",
+          "line": 185,
+          "doc": "At the singular boundary `γ² = 1`, the cost is affine in `w`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_sq_eq_one",
+          "kind": "Theorem",
+          "line": 192,
+          "doc": "At the singular boundary `γ² = 1`, `(-x, ρ x)` is the unique pure saddle point,\ncertified by the positive semidefinite stationarity characterization.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff_stationarity","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary",
+          "kind": "Theorem",
+          "line": 216,
+          "doc": "At the singular boundary `γ² = 1`, `(-x, ρ x)` is a saddle point with value `ρ x²`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_sq_eq_one","GameTheoryLib.ZeroSumGame.IsSaddlePoint"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.cost_boundary",
+          "kind": "Theorem",
+          "line": 221,
+          "doc": "At the singular boundary `γ² = 1`, the saddle value at `(-x, ρ x)` equals `ρ x²`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one",
+          "kind": "Theorem",
+          "line": 227,
+          "doc": "Below the threshold (`γ² < 1`), every row is unbounded above in `w`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame_cost","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.not_bddAbove_cost_of_colQuad_neg","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.no_saddle_of_sq_lt_one",
+          "kind": "Theorem",
+          "line": 246,
+          "doc": "Below the threshold (`γ² < 1`), the unconstrained scalar game has no pure saddle point.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_stateGame","GameTheoryLib.Examples.QuadraticSaddle.stateGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.not_exists_isSaddlePoint_of_colQuad_neg","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff",
+          "kind": "Theorem",
+          "line": 259,
+          "doc": "For `ρ > 0` and any state `x`, the unconstrained scalar quadratic game admits a\npure saddle point if and only if `1 ≤ γ²`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq","GameTheoryLib.Examples.QuadraticSaddle.no_saddle_of_sq_lt_one","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.IsSaddlePoint"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.SignCancellation",
       "doc": "# Cancelling an unknown sign\n\nThe first disturbance sets the state to one of two signs. On the second\nmove the opposite control cancels it. In both games the disturbance uses\na time-only plan and moves simultaneously with the controller. Only the\ncontroller's observation changes.",
       "imports": ["GameTheoryLib.Dynamic.Guarantees","GameTheoryLib.Examples.MatchingPennies","Mathlib.Basic.Finite.Prod","Mathlib.Data.Fintype.Option","Mathlib.Algebra.BigOperators.Fin"],
@@ -2460,8 +2603,8 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality, and\nstandard-simplex lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, Schur-complement, and quadratic-optimization lemmas with no\ngame-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -2536,6 +2679,276 @@
           "kind": "Theorem",
           "line": 24,
           "doc": "A linear inequality on displacements from a point of a product set is\nequivalent to one inequality per coordinate. The sets need no convexity.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.QuadraticOptimization",
+      "doc": "# Quadratic optimization by completing the square\n\nPure algebraic completing-the-square identities and global optimality\ncharacterizations for quadratic objectives `u ↦ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c`\non finite coordinate spaces `m → ℝ`, with no game-theoretic semantics.\n\nFor a symmetric positive semidefinite Hessian `H`, global minimizers are\ncharacterized by the linear stationarity equation `H *ᵥ uStar + b = 0`. When `H`\nis positive definite, `uStar = -(H⁻¹ *ᵥ b)` is the unique global minimizer with\nminimum value `c - b ⬝ᵥ H⁻¹ *ᵥ b`. Dual results characterize global maximizers\nof concave quadratics `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` and certify\nunboundedness when curvature has the wrong sign in some direction.",
+      "imports": ["Mathlib.Basic.Real.Basic","Mathlib.Data.Matrix.Mul","Mathlib.LinearAlgebra.Matrix.NonsingularInverse","Mathlib.LinearAlgebra.Matrix.PosDef","Mathlib.LinearAlgebra.Matrix.Symmetric","Mathlib.Order.Bounds.Defs","GameTheoryLib.MathlibExtras.SchurComplement","Mathlib.LinearAlgebra.Matrix.DotProduct","Mathlib.Tactic.Abel","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.complete_square_of_mulVec_add_eq_zero",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "Completing the square around any stationary point `H *ᵥ uStar + b = 0` of a\nsymmetric quadratic objective. Works over any commutative ring without requiring\ninvertibility of `H`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.complete_square",
+          "kind": "Theorem",
+          "line": 61,
+          "doc": "Completing the square for a symmetric invertible matrix `H`, centered at\n`uStar = -(H⁻¹ *ᵥ b)` with residual value `c - b ⬝ᵥ H⁻¹ *ᵥ b`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.complete_square_of_mulVec_add_eq_zero","GameTheoryLib.mulVec_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.quadratic_eval_neg_inv_mulVec",
+          "kind": "Theorem",
+          "line": 72,
+          "doc": "Evaluating a quadratic objective at `-(H⁻¹ *ᵥ b)` gives `c - b ⬝ᵥ H⁻¹ *ᵥ b`\nwhenever `H` is invertible.",
+          "uses": ["GameTheoryLib.mulVec_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.posSemidef_of_isGlobalMin_quadratic",
+          "kind": "Theorem",
+          "line": 141,
+          "doc": "A symmetric quadratic objective that admits a global minimizer on `m → ℝ` must\nhave a positive semidefinite Hessian.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.mulVec_add_eq_zero_of_isGlobalMin_quadratic",
+          "kind": "Theorem",
+          "line": 155,
+          "doc": "Every global minimizer of a symmetric quadratic objective on `m → ℝ` satisfies\nthe linear stationarity equation `H *ᵥ uStar + b = 0`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero",
+          "kind": "Theorem",
+          "line": 170,
+          "doc": "For a positive semidefinite matrix `H`, a vector globally minimizes the\nquadratic objective `u ↦ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c` if and only if it\nsatisfies the stationarity equation `H *ᵥ uStar + b = 0`.",
+          "uses": ["GameTheoryLib.complete_square_of_mulVec_add_eq_zero","GameTheoryLib.mulVec_add_eq_zero_of_isGlobalMin_quadratic"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.min_le_quadratic_of_posDef",
+          "kind": "Theorem",
+          "line": 188,
+          "doc": "For a positive definite matrix `H`, the value `c - b ⬝ᵥ H⁻¹ *ᵥ b` lower-bounds\nthe quadratic objective everywhere on `m → ℝ`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.complete_square"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.min_lt_quadratic_of_posDef",
+          "kind": "Theorem",
+          "line": 201,
+          "doc": "For a positive definite matrix `H`, any vector different from `-(H⁻¹ *ᵥ b)`\nincurs strictly greater quadratic cost than `c - b ⬝ᵥ H⁻¹ *ᵥ b`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.complete_square"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec",
+          "kind": "Theorem",
+          "line": 217,
+          "doc": "For a positive definite matrix `H`, `uStar` is a global minimizer of\n`u ↦ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c` if and only if `uStar = -(H⁻¹ *ᵥ b)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero","GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.existsUnique_isGlobalMin_quadratic",
+          "kind": "Theorem",
+          "line": 230,
+          "doc": "Every strictly convex quadratic objective (`H.PosDef`) has a unique global\nminimizer on `m → ℝ`, namely `-(H⁻¹ *ᵥ b)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isGlobalMax_neg_quadratic_iff_mulVec_eq",
+          "kind": "Theorem",
+          "line": 242,
+          "doc": "Dual maximization criterion: for a positive semidefinite matrix `S`, `wStar`\nglobally maximizes `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` if and only if\n`S *ᵥ wStar = s`.",
+          "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isGlobalMax_neg_quadratic_iff_eq_inv_mulVec",
+          "kind": "Theorem",
+          "line": 260,
+          "doc": "Dual strict maximization criterion: for a positive definite matrix `S`, `wStar`\nglobally maximizes `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` if and only if\n`wStar = S⁻¹ *ᵥ s`.",
+          "uses": ["GameTheoryLib.isGlobalMax_neg_quadratic_iff_mulVec_eq","GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.not_bddBelow_quadratic_of_exists_neg",
+          "kind": "Theorem",
+          "line": 270,
+          "doc": "If `H` has a direction of negative curvature (`v ⬝ᵥ H *ᵥ v < 0`), then the\nquadratic objective `u ↦ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c` is unbounded below.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.not_bddAbove_neg_quadratic_of_exists_neg",
+          "kind": "Theorem",
+          "line": 281,
+          "doc": "If `S` has a direction of negative curvature (`v ⬝ᵥ S *ᵥ v < 0`), then the\nobjective `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` is unbounded above.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.SchurComplement",
+      "doc": "# Block matrices, Schur complements, and saddle-point systems\n\nReusable matrix lemmas with no game-theoretic semantics: `IsUnit`-based linear\nsystem solvers and Schur-complement block inverses without `Invertible`\ntypeclass plumbing, positive definiteness of saddle-block Schur complements,\nvertical block stacking via `Sum.elim`, and symmetric-matrix extensionality\nfrom quadratic forms.",
+      "imports": ["Mathlib.Data.Matrix.Block","Mathlib.Data.Matrix.Mul","Mathlib.LinearAlgebra.Matrix.NonsingularInverse","Mathlib.LinearAlgebra.Matrix.PosDef","Mathlib.LinearAlgebra.Matrix.Symmetric","Mathlib.LinearAlgebra.Matrix.SchurComplement","Mathlib.Tactic.Abel"],
+      "items": [
+        {
+          "id": "GameTheoryLib.mulVec_inv_mulVec",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "Multiplying an invertible matrix by its nonsingular inverse cancels on vectors.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.inv_mulVec_mulVec",
+          "kind": "Theorem",
+          "line": 38,
+          "doc": "Multiplying a nonsingular inverse by its invertible matrix cancels on vectors.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "An invertible linear system `A *ᵥ x = b` is uniquely solved by `x = A⁻¹ *ᵥ b`.",
+          "uses": ["GameTheoryLib.inv_mulVec_mulVec","GameTheoryLib.mulVec_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.existsUnique_mulVec_eq",
+          "kind": "Theorem",
+          "line": 48,
+          "doc": "Every invertible square matrix defines a unique solution to `A *ᵥ x = b`.",
+          "uses": ["GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec","GameTheoryLib.mulVec_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.of_sumElim_mulVec",
+          "kind": "Theorem",
+          "line": 60,
+          "doc": "Matrix-vector multiplication distributes over vertically stacked blocks\n`of (Sum.elim L₁ L₂)`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.fromBlocks_mul_of_sumElim",
+          "kind": "Theorem",
+          "line": 67,
+          "doc": "Multiplying a `2 × 2` block matrix by vertically stacked blocks yields the\nstacked block linear combinations.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.transpose_of_sumElim_mul_of_sumElim",
+          "kind": "Theorem",
+          "line": 76,
+          "doc": "The transpose of vertically stacked blocks multiplied by another vertical stack\nsums the products of matching blocks.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.dotProduct_sumElim",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "Dot product of vertically stacked vectors splits into the sum of block dot products.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isUnit_fromBlocks_iff_of_isUnit₁₁",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "When the top-left block `A` is invertible, a `2 × 2` block matrix is invertible\nif and only if its Schur complement `D - C * A⁻¹ * B` is invertible.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isUnit_fromBlocks_iff_of_isUnit₂₂",
+          "kind": "Theorem",
+          "line": 107,
+          "doc": "When the bottom-right block `D` is invertible, a `2 × 2` block matrix is invertible\nif and only if its Schur complement `A - B * D⁻¹ * C` is invertible.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.inv_fromBlocks₁₁",
+          "kind": "Theorem",
+          "line": 116,
+          "doc": "Explicit block inverse of `fromBlocks A B C D` via the top-left Schur complement\n`S = D - C * A⁻¹ * B`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.inv_fromBlocks₂₂",
+          "kind": "Theorem",
+          "line": 132,
+          "doc": "Explicit block inverse of `fromBlocks A B C D` via the bottom-right Schur complement\n`S = A - B * D⁻¹ * C`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.posSemidef_transpose_mul_mul_same",
+          "kind": "Theorem",
+          "line": 155,
+          "doc": "Over a ring with trivial star, congruence `Bᵀ * A * B` preserves positive\nsemidefiniteness.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.posDef_schurComplement_right",
+          "kind": "Theorem",
+          "line": 163,
+          "doc": "The Schur complement `S + Mᵀ * R⁻¹ * M` of a saddle-point block matrix is\npositive definite whenever `R` and `S` are positive definite.",
+          "uses": ["GameTheoryLib.posSemidef_transpose_mul_mul_same"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.posDef_schurComplement_left",
+          "kind": "Theorem",
+          "line": 171,
+          "doc": "The dual Schur complement `R + M * S⁻¹ * Mᵀ` of a saddle-point block matrix is\npositive definite whenever `R` and `S` are positive definite.",
+          "uses": ["GameTheoryLib.posDef_schurComplement_right"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isUnit_fromBlocks_neg",
+          "kind": "Theorem",
+          "line": 179,
+          "doc": "A symmetric saddle-point block matrix `fromBlocks R M Mᵀ (-S)` with positive\ndefinite diagonal blocks `R` and `S` is invertible.",
+          "uses": ["GameTheoryLib.isUnit_fromBlocks_iff_of_isUnit₁₁","GameTheoryLib.posDef_schurComplement_right"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.inv_fromBlocks_neg",
+          "kind": "Theorem",
+          "line": 190,
+          "doc": "Explicit block inverse of `fromBlocks R M Mᵀ (-S)` in terms of the positive\ndefinite Schur complement `S + Mᵀ * R⁻¹ * M`.",
+          "uses": ["GameTheoryLib.inv_fromBlocks₁₁","GameTheoryLib.posDef_schurComplement_right"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isSymm_ext_dotProduct_mulVec",
+          "kind": "Theorem",
+          "line": 219,
+          "doc": "Two symmetric matrices inducing the same quadratic form `x ↦ x ⬝ᵥ A *ᵥ x` are\nequal. Over characteristic zero with no zero divisors, polarization recovers all\nentries from the diagonal evaluations.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
@@ -4579,8 +4992,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm.ZeroSum",
-      "doc": "# Zero-sum normal-form games\n\nPure saddle points and security values, mixed extensions and support optimality,\nSion and von Neumann minimax theorems, and minimizing-leader Stackelberg values.",
-      "imports": ["GameTheoryLib.NormalForm.ZeroSum.Minimax","GameTheoryLib.NormalForm.ZeroSum.MixedStrategy","GameTheoryLib.NormalForm.ZeroSum.SaddlePoint","GameTheoryLib.NormalForm.ZeroSum.Stackelberg"],
+      "doc": "# Zero-sum normal-form games\n\nPure saddle points and security values, mixed extensions and support optimality,\nSion and von Neumann minimax theorems, minimizing-leader Stackelberg values, and\nconvex–concave quadratic games.",
+      "imports": ["GameTheoryLib.NormalForm.ZeroSum.Minimax","GameTheoryLib.NormalForm.ZeroSum.MixedStrategy","GameTheoryLib.NormalForm.ZeroSum.Quadratic","GameTheoryLib.NormalForm.ZeroSum.SaddlePoint","GameTheoryLib.NormalForm.ZeroSum.Stackelberg"],
       "items": []
     },
     {
@@ -4729,6 +5142,573 @@
           "line": 85,
           "doc": "Against a fixed row mixture, a column mixture maximizes expected cost iff\nevery column in its support does at least as well as every pure column.\n\nReference: LaValle, *Planning Algorithms* (2006), §9.3.3.",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.expectedCost_eq_iConvexComb_right","GameTheoryLib.iConvexComb_max_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.ZeroSum.Quadratic",
+      "doc": "# Convex–concave quadratic zero-sum games\n\nCost-form zero-sum games on unconstrained coordinate spaces `(m → ℝ) × (p → ℝ)`\nwith quadratic cost\n`J(u, w) = uᵀ R u - wᵀ S w + 2 uᵀ M w + 2 rᵀ u + 2 sᵀ w + c`,\nwhere `u` minimizes cost and `w` maximizes cost.\n\nThe minimizing player's quadratic curvature `rowQuad` (`R`) enters with a plus\nsign and the maximizing player's curvature `colQuad` (`S`) enters with a minus\nsign, so `R.PosDef` and `S.PosDef` express strict convexity in `u` and strict\nconcavity in `w`. Under these conditions the block saddle matrix\n`fromBlocks R M Mᵀ (-S)` is invertible via the positive definite Schur\ncomplement `S + Mᵀ R⁻¹ M`, giving a unique pure saddle point and closed-form\nsaddle value. For state-parameterized problems (`StateQuadraticGame`), both\nsaddle actions are linear feedback laws in the state and the saddle value is a\nsymmetric quadratic form, providing the one-stage algebraic engine for\nfinite-horizon LQ Riccati recursions.",
+      "imports": ["GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Basic.Real.Basic","Mathlib.Data.Matrix.Block","Mathlib.Data.Matrix.Mul","Mathlib.LinearAlgebra.Matrix.NonsingularInverse","Mathlib.LinearAlgebra.Matrix.PosDef","Mathlib.LinearAlgebra.Matrix.Symmetric","Mathlib.LinearAlgebra.QuadraticForm.Basic","Mathlib.Order.Bounds.Defs","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","Mathlib.LinearAlgebra.Matrix.DotProduct","Mathlib.Tactic.Abel","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame",
+          "kind": "Type",
+          "line": 55,
+          "doc": "A static zero-sum game with quadratic cost\n`u ⬝ᵥ R *ᵥ u - w ⬝ᵥ S *ᵥ w + 2 * (u ⬝ᵥ M *ᵥ w) + 2 * (r ⬝ᵥ u) + 2 * (s ⬝ᵥ w) + c`\non unconstrained real coordinate spaces `(m → ℝ) × (p → ℝ)`. The row player\nminimizes cost and the column player maximizes cost; `colQuad` enters with a\nnegative sign so `colQuad.PosDef` means strict concavity in `w`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad",
+          "kind": "Definition",
+          "line": 57,
+          "doc": "Quadratic curvature matrix `R` for the minimizing player `u`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad",
+          "kind": "Definition",
+          "line": 59,
+          "doc": "Quadratic curvature matrix `S` for the maximizing player `w` (entering as `-wᵀ S w`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cross",
+          "kind": "Definition",
+          "line": 61,
+          "doc": "Cross-term coupling matrix `M` between `u` and `w` (entering as `2 uᵀ M w`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin",
+          "kind": "Definition",
+          "line": 63,
+          "doc": "Linear cost vector `r` for the minimizing player (entering as `2 rᵀ u`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.colLin",
+          "kind": "Definition",
+          "line": 65,
+          "doc": "Linear cost vector `s` for the maximizing player (entering as `2 sᵀ w`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.const",
+          "kind": "Definition",
+          "line": 67,
+          "doc": "Constant cost offset `c`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix",
+          "kind": "Definition",
+          "line": 74,
+          "doc": "The block saddle matrix `[[R, M], [Mᵀ, -S]]` associated with a quadratic zero-sum game.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.isSymm_saddleMatrix",
+          "kind": "Theorem",
+          "line": 78,
+          "doc": "The saddle matrix is symmetric whenever both diagonal curvature blocks are symmetric.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost",
+          "kind": "Definition",
+          "line": 88,
+          "doc": "Evaluate the quadratic cost `J(u, w)` at action pair `(u, w)`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame",
+          "kind": "Definition",
+          "line": 93,
+          "doc": "View a quadratic zero-sum game as a general cost-form `ZeroSumGame`.",
+          "uses": ["GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame_cost",
+          "kind": "Theorem",
+          "line": 97,
+          "doc": "",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_block",
+          "kind": "Theorem",
+          "line": 100,
+          "doc": "The quadratic cost equals the joint block quadratic form defined by `G.saddleMatrix`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.dotProduct_sumElim"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_row_quadratic",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "Isolate the minimizing player's quadratic objective for a fixed column action `w`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_col_quadratic",
+          "kind": "Theorem",
+          "line": 119,
+          "doc": "Isolate the maximizing player's quadratic objective for a fixed row action `u`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix_mulVec_add_eq_zero_iff",
+          "kind": "Theorem",
+          "line": 129,
+          "doc": "The block linear stationarity system splits into the two player stationarity equations.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_of_stationarity",
+          "kind": "Theorem",
+          "line": 138,
+          "doc": "At any stationary pair `(u, w)`, the quadratic cost simplifies to `c + rᵀ u + sᵀ w`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_sub_of_stationarity_left",
+          "kind": "Theorem",
+          "line": 153,
+          "doc": "Completing the square in `u` around a stationary row action `uStar` expresses\nunilateral row deviation cost as `(u - uStar)ᵀ R (u - uStar)`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_row_quadratic","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.complete_square_of_mulVec_add_eq_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_sub_of_stationarity_right",
+          "kind": "Theorem",
+          "line": 166,
+          "doc": "Completing the square in `w` around a stationary column action `wStar` expresses\nunilateral column deviation cost as `-(w - wStar)ᵀ S (w - wStar)`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_col_quadratic","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.complete_square_of_mulVec_add_eq_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff_stationarity",
+          "kind": "Theorem",
+          "line": 198,
+          "doc": "For a convex–concave quadratic game (`rowQuad.PosSemidef` and `colQuad.PosSemidef`),\nsaddle points are characterized exactly by the linear stationarity equations. This\nincludes singular boundary regimes where `rowQuad` or `colQuad` is only semidefinite.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_col_quadratic","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_row_quadratic","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_sub_of_stationarity_left","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_sub_of_stationarity_right","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.isSaddlePoint_iff","GameTheoryLib.isGlobalMax_neg_quadratic_iff_mulVec_eq","GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.not_bddAbove_cost_of_colQuad_neg",
+          "kind": "Theorem",
+          "line": 242,
+          "doc": "If the maximizing player's curvature `colQuad` is negative along some direction `v`,\nthen for every fixed row action `u` the cost is unbounded above in `w`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_col_quadratic","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.not_bddAbove_neg_quadratic_of_exists_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.not_exists_isSaddlePoint_of_colQuad_neg",
+          "kind": "Theorem",
+          "line": 253,
+          "doc": "If `colQuad` is negative along some direction, the quadratic game has no pure saddle point.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.not_bddAbove_cost_of_colQuad_neg","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.not_bddBelow_cost_of_rowQuad_neg",
+          "kind": "Theorem",
+          "line": 263,
+          "doc": "If the minimizing player's curvature `rowQuad` is negative along some direction `v`,\nthen for every fixed column action `w` the cost is unbounded below in `u`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_row_quadratic","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.not_bddBelow_quadratic_of_exists_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.not_exists_isSaddlePoint_of_rowQuad_neg",
+          "kind": "Theorem",
+          "line": 274,
+          "doc": "If `rowQuad` is negative along some direction, the quadratic game has no pure saddle point.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.not_bddBelow_cost_of_rowQuad_neg","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.schurComplement",
+          "kind": "Definition",
+          "line": 285,
+          "doc": "The positive Schur complement `S + Mᵀ R⁻¹ M` obtained after eliminating `u`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.posDef_schurComplement",
+          "kind": "Theorem",
+          "line": 293,
+          "doc": "The Schur complement `S + Mᵀ R⁻¹ M` is positive definite when `R ≻ 0` and `S ≻ 0`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.schurComplement","GameTheoryLib.posDef_schurComplement_right"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair",
+          "kind": "Definition",
+          "line": 303,
+          "doc": "Joint stationary solution `-(K⁻¹ *ᵥ Sum.elim r s)` of the block saddle system.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow",
+          "kind": "Definition",
+          "line": 307,
+          "doc": "Minimizer's saddle action `u⋆`, extracted from the top block of `G.saddlePair`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol",
+          "kind": "Definition",
+          "line": 311,
+          "doc": "Maximizer's saddle action `w⋆`, extracted from the bottom block of `G.saddlePair`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleValue",
+          "kind": "Definition",
+          "line": 315,
+          "doc": "Closed-form saddle value `c + rᵀ u⋆ + sᵀ w⋆`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.sumElim_saddleRow_saddleCol",
+          "kind": "Theorem",
+          "line": 319,
+          "doc": "Reassembling `saddleRow` and `saddleCol` recovers `saddlePair`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.isUnit_saddleMatrix",
+          "kind": "Theorem",
+          "line": 328,
+          "doc": "The block saddle matrix `[[R, M], [Mᵀ, -S]]` is invertible when `R ≻ 0` and `S ≻ 0`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.isUnit_fromBlocks_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff",
+          "kind": "Theorem",
+          "line": 338,
+          "doc": "Under `R ≻ 0` and `S ≻ 0`, the linear stationarity system is satisfied if and\nonly if `(u, w) = (G.saddleRow, G.saddleCol)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.isUnit_saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix_mulVec_add_eq_zero_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.sumElim_saddleRow_saddleCol","GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_stationarity",
+          "kind": "Theorem",
+          "line": 358,
+          "doc": "Under `R ≻ 0` and `S ≻ 0`, the stationarity system has a unique solution.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol_eq_schurComplement",
+          "kind": "Theorem",
+          "line": 373,
+          "doc": "Explicit Schur-complement formula `w⋆ = (S + Mᵀ R⁻¹ M)⁻¹ (s - Mᵀ R⁻¹ r)` for\nthe maximizing player's saddle action.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.schurComplement","GameTheoryLib.inv_fromBlocks_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow_eq_neg_inv",
+          "kind": "Theorem",
+          "line": 390,
+          "doc": "Explicit elimination formula `u⋆ = -R⁻¹ (M w⋆ + r)` for the minimizing player's\nsaddle action.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff","GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff",
+          "kind": "Theorem",
+          "line": 402,
+          "doc": "Under `R ≻ 0` and `S ≻ 0`, `(u, w)` is a pure saddle point if and only if\n`(u, w) = (G.saddleRow, G.saddleCol)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff_stationarity","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_saddleRow_saddleCol",
+          "kind": "Theorem",
+          "line": 413,
+          "doc": "`(G.saddleRow, G.saddleCol)` is a pure saddle point whenever `R ≻ 0` and `S ≻ 0`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_isSaddlePoint",
+          "kind": "Theorem",
+          "line": 424,
+          "doc": "Every strictly convex–concave quadratic zero-sum game (`R ≻ 0`, `S ≻ 0`) admits\na unique pure saddle point on `(m → ℝ) × (p → ℝ)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_saddleRow_saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.saddleValue_eq_sub_inv",
+          "kind": "Theorem",
+          "line": 438,
+          "doc": "The saddle value `c + rᵀ u⋆ + sᵀ w⋆` equals the block quadratic expression\n`c - (r ⊕ s)ᵀ K⁻¹ (r ⊕ s)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleValue","GameTheoryLib.ZeroSumGame.QuadraticGame.sumElim_saddleRow_saddleCol","GameTheoryLib.dotProduct_sumElim"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol",
+          "kind": "Theorem",
+          "line": 452,
+          "doc": "Evaluating the cost at the unique saddle point gives `G.saddleValue = c + rᵀ u⋆ + sᵀ w⋆`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_eq_of_stationarity","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleValue","GameTheoryLib.ZeroSumGame.QuadraticGame.stationarity_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol_eq_sub_inv",
+          "kind": "Theorem",
+          "line": 463,
+          "doc": "Evaluating the cost at the unique saddle point gives\n`c - (r ⊕ s)ᵀ K⁻¹ (r ⊕ s)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2; Başar & Olsder, *Dynamic Noncooperative Game\nTheory* (2nd ed.), §4.3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleValue","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleValue_eq_sub_inv"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame",
+          "kind": "Type",
+          "line": 479,
+          "doc": "A state-parameterized quadratic zero-sum game on state space `n → ℝ` with\ncost `uᵀ R u - wᵀ S w + 2 uᵀ M w + 2 (L_u x)ᵀ u + 2 (L_w x)ᵀ w + xᵀ Q x`.\nThis packages the linear state-feedback gains and quadratic value matrix reused\nat each step of a finite-horizon zero-sum LQ Riccati recursion.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad",
+          "kind": "Definition",
+          "line": 481,
+          "doc": "Quadratic curvature matrix `R` for the minimizing player `u`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad",
+          "kind": "Definition",
+          "line": 483,
+          "doc": "Quadratic curvature matrix `S` for the maximizing player `w` (entering as `-wᵀ S w`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross",
+          "kind": "Definition",
+          "line": 485,
+          "doc": "Cross-term coupling matrix `M` between `u` and `w` (entering as `2 uᵀ M w`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState",
+          "kind": "Definition",
+          "line": 487,
+          "doc": "State-to-minimizer linear coupling `L_u` (entering as `2 (L_u x)ᵀ u`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState",
+          "kind": "Definition",
+          "line": 489,
+          "doc": "State-to-maximizer linear coupling `L_w` (entering as `2 (L_w x)ᵀ w`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad",
+          "kind": "Definition",
+          "line": 491,
+          "doc": "Quadratic state cost matrix `Q` (entering as `xᵀ Q x`).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState",
+          "kind": "Definition",
+          "line": 498,
+          "doc": "Fix a state vector `x : n → ℝ` to obtain a static `QuadraticGame`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix",
+          "kind": "Definition",
+          "line": 507,
+          "doc": "The state-independent block saddle matrix `[[R, M], [Mᵀ, -S]]`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin",
+          "kind": "Definition",
+          "line": 511,
+          "doc": "The vertically stacked state-coupling matrix `[L_u; L_w]`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleMatrix",
+          "kind": "Theorem",
+          "line": 515,
+          "doc": "",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain",
+          "kind": "Definition",
+          "line": 523,
+          "doc": "Joint linear state-feedback gain matrix `-K⁻¹ [L_u; L_w]`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain",
+          "kind": "Definition",
+          "line": 527,
+          "doc": "Minimizer's linear state-feedback gain matrix `G_u : Matrix m n ℝ`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain",
+          "kind": "Definition",
+          "line": 531,
+          "doc": "Maximizer's linear state-feedback gain matrix `G_w : Matrix p n ℝ`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix",
+          "kind": "Definition",
+          "line": 536,
+          "doc": "Quadratic value matrix `Q - [L_u; L_w]ᵀ K⁻¹ [L_u; L_w]` characterizing the\noptimal saddle value as a quadratic form in the state `x`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.sumElim_gains",
+          "kind": "Theorem",
+          "line": 540,
+          "doc": "Vertically stacking `rowGain` and `colGain` recovers `jointGain`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix_eq_add_gains",
+          "kind": "Theorem",
+          "line": 544,
+          "doc": "The value matrix also equals `Q + L_uᵀ G_u + L_wᵀ G_w`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.sumElim_gains","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.transpose_of_sumElim_mul_of_sumElim"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSymm_valueMatrix",
+          "kind": "Theorem",
+          "line": 558,
+          "doc": "The value matrix is symmetric whenever `R`, `S`, and `Q` are symmetric.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad_mul_rowGain_add",
+          "kind": "Theorem",
+          "line": 566,
+          "doc": "Matrix stationarity equation `R G_u + M G_w + L_u = 0` for the feedback gains.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.ZeroSumGame.StateQuadraticGame.sumElim_gains","GameTheoryLib.fromBlocks_mul_of_sumElim","GameTheoryLib.isUnit_fromBlocks_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross_transpose_mul_rowGain_sub",
+          "kind": "Theorem",
+          "line": 578,
+          "doc": "Matrix stationarity equation `Mᵀ G_u - S G_w + L_w = 0` for the feedback gains.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.ZeroSumGame.StateQuadraticGame.sumElim_gains","GameTheoryLib.fromBlocks_mul_of_sumElim","GameTheoryLib.isUnit_fromBlocks_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddlePair",
+          "kind": "Theorem",
+          "line": 594,
+          "doc": "At every state `x`, the joint saddle action is linear in `x` via `G.jointGain`.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.of_sumElim_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleRow",
+          "kind": "Theorem",
+          "line": 604,
+          "doc": "At every state `x`, the minimizing saddle action is linear in `x`: `u⋆(x) = G_u x`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddlePair","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleCol",
+          "kind": "Theorem",
+          "line": 615,
+          "doc": "At every state `x`, the maximizing saddle action is linear in `x`: `w⋆(x) = G_w x`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddlePair","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddlePair","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.jointGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_atState_iff",
+          "kind": "Theorem",
+          "line": 627,
+          "doc": "At every state `x`, `(G.rowGain *ᵥ x, G.colGain *ᵥ x)` is the unique pure saddle\npoint of `G.atState x`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleCol","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleRow","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_gains",
+          "kind": "Theorem",
+          "line": 638,
+          "doc": "The linear feedback pair `(G.rowGain *ᵥ x, G.colGain *ᵥ x)` forms a saddle point\nat every state `x`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_atState_iff","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_dotProduct_valueMatrix",
+          "kind": "Theorem",
+          "line": 647,
+          "doc": "At every state `x`, the optimal saddle value is the quadratic form\n`x ⬝ᵥ G.valueMatrix *ᵥ x`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol_eq_sub_inv","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleCol","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.QuadraticGame.saddleRow","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleCol","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState_saddleRow","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.saddleMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateLin","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.of_sumElim_mulVec"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_toQuadraticForm'",
+          "kind": "Theorem",
+          "line": 666,
+          "doc": "The saddle value as a function of the state `x` coincides with Mathlib's\n`QuadraticForm` induced by `G.valueMatrix`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_dotProduct_valueMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero",
+          "kind": "Theorem",
+          "line": 679,
+          "doc": "If the zero-disturbance cost `(G.atState x).cost u 0` is nonnegative for all\nstates `x` and controls `u`, then the symmetric value matrix `G.valueMatrix` is\npositive semidefinite. This directly propagates positive semidefiniteness\nbackward along LQ Riccati recursions.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 3.",
+          "uses": ["GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_dotProduct_valueMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_gains","GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSymm_valueMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.ZeroSumGame.cost"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

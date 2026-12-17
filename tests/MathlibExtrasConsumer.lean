@@ -104,3 +104,40 @@ example {ι : Type*} [Fintype ι] {E : ι → Type*}
   (inner_sub_nonneg_on_pi_iff hx v).mp h i a ha
 
 end PiL2
+
+section QuadraticAndSchur
+
+open Matrix
+
+example {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+    {R : Matrix m m ℝ} {S : Matrix p p ℝ} (hR : R.PosDef) (hS : S.PosDef) (M : Matrix m p ℝ) :
+    (S + Mᵀ * R⁻¹ * M).PosDef ∧ IsUnit (fromBlocks R M Mᵀ (-S)) :=
+  ⟨posDef_schurComplement_right hR hS M, isUnit_fromBlocks_neg hR hS M⟩
+
+example {n : Type*} [Fintype n] {A B : Matrix n n ℝ} (hA : A.IsSymm) (hB : B.IsSymm)
+    (h : ∀ x : n → ℝ, x ⬝ᵥ A *ᵥ x = x ⬝ᵥ B *ᵥ x) : A = B :=
+  isSymm_ext_dotProduct_mulVec hA hB h
+
+example {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℝ} (hH : H.PosDef)
+    (b u : m → ℝ) (c : ℝ) :
+    c - b ⬝ᵥ H⁻¹ *ᵥ b ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
+  min_le_quadratic_of_posDef hH b c u
+
+example {m : Type*} [Fintype m] {H : Matrix m m ℝ} (hH : H.PosDef) (b : m → ℝ) (c : ℝ) :
+    ∃! uStar : m → ℝ, ∀ u,
+      uStar ⬝ᵥ H *ᵥ uStar + 2 * (b ⬝ᵥ uStar) + c ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
+  existsUnique_isGlobalMin_quadratic hH b c
+
+example {m : Type*} [Fintype m] [DecidableEq m] {S : Matrix m m ℝ} (hS : S.PosDef)
+    (s wStar : m → ℝ) (c : ℝ) :
+    (∀ w, -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c ≤
+        -(wStar ⬝ᵥ S *ᵥ wStar) + 2 * (s ⬝ᵥ wStar) + c) ↔
+      wStar = S⁻¹ *ᵥ s :=
+  isGlobalMax_neg_quadratic_iff_eq_inv_mulVec hS
+
+example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
+    (hv : v ⬝ᵥ S *ᵥ v < 0) (s : m → ℝ) (c : ℝ) :
+    ¬ BddAbove (Set.range fun w : m → ℝ => -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c) :=
+  not_bddAbove_neg_quadratic_of_exists_neg hv s c
+
+end QuadraticAndSchur

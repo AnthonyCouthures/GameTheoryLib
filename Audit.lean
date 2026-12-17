@@ -85,6 +85,22 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
+-- Phase 4 · Quadratic games (4A)
+#print axioms GameTheoryLib.posDef_schurComplement_right
+#print axioms GameTheoryLib.isUnit_fromBlocks_neg
+#print axioms GameTheoryLib.inv_fromBlocks_neg
+#print axioms GameTheoryLib.isSymm_ext_dotProduct_mulVec
+#print axioms GameTheoryLib.complete_square
+#print axioms GameTheoryLib.existsUnique_isGlobalMin_quadratic
+#print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff_stationarity
+#print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.isUnit_saddleMatrix
+#print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol_eq_sub_inv
+#print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_gains
+#print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_toQuadraticForm'
+#print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSymm_valueMatrix
+#print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -114,5 +130,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
 #print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
 #print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
+#print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq
+#print axioms GameTheoryLib.Examples.QuadraticSaddle.cost_saddle_of_one_lt_sq
+#print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary
+#print axioms GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one
+#print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better

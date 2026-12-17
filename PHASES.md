@@ -8,10 +8,11 @@ players share an objective.
 
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
-[Phase 3](#3-dynamic-games), and
+[Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games), and
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction) are complete.**
 
-**Next up** is [4A (quadratic games)](#4a-quadratic-games) (or
+**Next up** is [4B (zero-sum LQ games and disturbance attenuation)](#4b-zero-sum-lq-games-and-disturbance-attenuation)
+(or [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games) /
 [4D (decentralized teams)](#4d-decentralized-teams)). The [roadmap](ROADMAP.md) lists
 the existing Lean results. Each checkbox below marks one milestone or subphase.
 
@@ -495,16 +496,52 @@ can proceed independently.
 
 ### 4A Quadratic games
 
-- [ ] **Certify quadratic equilibria by completing the square.** Derive
-  best responses for strictly convex quadratic costs and saddles for
-  convex–concave quadratic games. Prove the matrix result under explicit
-  definiteness and invertibility conditions. Record the optimized cost
-  as a quadratic form for reuse in the Riccati recursions.
+- [x] **Certify quadratic equilibria by completing the square.** In
+  [`MathlibExtras/QuadraticOptimization.lean`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
+  completing the square (`complete_square`, `complete_square_of_mulVec_add_eq_zero`)
+  characterizes global minimizers of symmetric positive semidefinite quadratics
+  by `H *ᵥ uStar + b = 0` (`isGlobalMin_quadratic_iff_mulVec_add_eq_zero`),
+  establishes uniqueness (`existsUnique_isGlobalMin_quadratic`) and minimum value
+  $c - b^\top H^{-1} b$ (`min_le_quadratic_of_posDef`, `min_lt_quadratic_of_posDef`)
+  when $H \succ 0$, provides the concave maximization dual, and certifies
+  unboundedness in indefinite directions.
 
-**Example.** Solve a scalar game with a cross term. Vary the disturbance
-penalty until the maximizing problem becomes unbounded.
+In [`MathlibExtras/SchurComplement.lean`](GameTheoryLib/MathlibExtras/SchurComplement.lean),
+`IsUnit`-based Schur complement equivalences and block inverses prove that
+$S + M^\top R^{-1} M \succ 0$ (`posDef_schurComplement_right`) and
+$K = \begin{pmatrix} R & M \\ M^\top & -S \end{pmatrix}$ is invertible
+(`isUnit_fromBlocks_neg`, `inv_fromBlocks_neg`) whenever $R \succ 0$ and
+$S \succ 0$, alongside polarization extensionality for symmetric matrices
+(`isSymm_ext_dotProduct_mulVec`).
 
-**Read.** `[BB95]` ch. 2 and `[BO99]` §4.3.
+In [`NormalForm/ZeroSum/Quadratic.lean`](GameTheoryLib/NormalForm/ZeroSum/Quadratic.lean),
+`QuadraticGame` formalizes $J(u,w) = u^\top R u - w^\top S w + 2 u^\top M w + 2 r^\top u + 2 s^\top w + c$.
+For $R, S \succeq 0$, saddle points coincide with solutions of the linear
+stationarity system (`isSaddlePoint_iff_stationarity`), covering singular
+boundaries. For $R, S \succ 0$, the unique saddle point (`existsUnique_isSaddlePoint`,
+`isSaddlePoint_iff`) satisfies the Schur-complement elimination formulas
+(`saddleCol_eq_schurComplement`, `saddleRow_eq_neg_inv`) with saddle value
+$c + r^\top u^\star + s^\top w^\star = c - \binom{r}{s}^\top K^{-1}\binom{r}{s}$
+(`cost_saddleRow_saddleCol`, `cost_saddleRow_saddleCol_eq_sub_inv`). For
+state-parameterized games (`StateQuadraticGame`), `rowGain` and `colGain` give
+linear feedback saddle laws (`isSaddlePoint_gains`), `valueMatrix` gives a
+symmetric quadratic value form (`isSymm_valueMatrix`,
+`cost_gains_eq_dotProduct_valueMatrix`, `cost_gains_eq_toQuadraticForm'`), and
+`posSemidef_valueMatrix_of_nonneg_zero` preserves positive semidefiniteness for
+4B's Riccati backward recursion.
+
+**Example.** In [`Examples/QuadraticSaddle.lean`](GameTheoryLib/Examples/QuadraticSaddle.lean),
+the unconstrained scalar game $(x + u + w)^2 + \rho u^2 - \gamma^2 w^2$
+($\rho > 0$) has a unique saddle point for $\gamma^2 > 1$
+(`isSaddlePoint_iff_of_one_lt_sq`, `cost_saddle_of_one_lt_sq`), retains the
+unique boundary saddle $(-x, \rho x)$ with value $\rho x^2$ at the affine
+threshold $\gamma^2 = 1$ (`isSaddlePoint_iff_of_sq_eq_one`, `cost_boundary`),
+and is unbounded above in $w$ with no saddle for $\gamma^2 < 1$
+(`not_bddAbove_of_sq_lt_one`, `no_saddle_of_sq_lt_one`), giving
+`exists_saddle_iff` ($\iff 1 \le \gamma^2$).
+
+**Plan & Read.** [Implementation plan](plans/4A.md). `[BB95]` ch. 2 and `[BO99]` §4.3.
+*Notes for 4B/4C:* Coordinate vectors use `m → ℝ` with `[Fintype _]` (and `[DecidableEq _]` only where inverses/identities appear), matching Mathlib's `Matrix.PosDef`, `Matrix.PosSemidef`, and `Matrix.toQuadraticForm'`; 4B can build directly on `StateQuadraticGame`, `valueMatrix_eq_add_gains`, `rowQuad_mul_rowGain_add`, `cross_transpose_mul_rowGain_sub`, and `posSemidef_valueMatrix_of_nonneg_zero`, while 4C can apply `isGlobalMin_quadratic_iff_mulVec_add_eq_zero` directly to each player's strictly convex stage cost without importing zero-sum game definitions.
 
 ### 4B Zero-sum LQ games and disturbance attenuation
 

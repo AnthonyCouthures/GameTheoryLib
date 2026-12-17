@@ -3,6 +3,23 @@
   const inspector = area.querySelector('.inspector')
   const pillar = document.querySelector('#pillar')
   const focus = document.querySelector('#focus')
+  if (focus && Array.isArray(graphData.groups)) {
+    const frag = document.createDocumentFragment()
+    for (const [label, ids] of graphData.groups) {
+      const group = document.createElement('optgroup')
+      group.label = label
+      for (const id of ids) {
+        const entry = graphData.nodes[id]
+        if (!entry) continue
+        const opt = document.createElement('option')
+        opt.value = id
+        opt.textContent = entry[1]
+        group.append(opt)
+      }
+      frag.append(group)
+    }
+    focus.append(frag)
+  }
   const views = [...area.querySelectorAll('[data-view]')]
   const localView = views.find(v => v.dataset.view === 'local')
   const links = [...document.querySelectorAll('.map-tools a')]

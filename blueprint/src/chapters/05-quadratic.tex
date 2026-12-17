@@ -1,31 +1,39 @@
 \chapter{Linear-Quadratic Games and Disturbance Attenuation}
 \label{chap:quadratic}
 
-This chapter specifies the planned linear-quadratic (LQ) milestones of Phase~4
+This chapter develops the linear-quadratic (LQ) milestones of Phase~4
 (Subphases~4A--4C in \texttt{PHASES.md}):
 \begin{itemize}
-  \item \textbf{Static quadratic optimization and saddles (Phase~4A):}
-        completing the square for convex--concave quadratic games, planned for
-        \texttt{NormalForm/ZeroSum/Quadratic.lean}.
-  \item \textbf{Zero-sum LQ games and disturbance attenuation (Phase~4B):}
+  \item \textbf{Static quadratic optimization and saddles (Phase~4A, proved):}
+        block Schur-complement invertibility
+        (\leanmod{GameTheoryLib.MathlibExtras.SchurComplement}),
+        quadratic minimization by completing the square
+        (\leanmod{GameTheoryLib.MathlibExtras.QuadraticOptimization}),
+        convex--concave quadratic games and state-parameterized value forms
+        (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Quadratic}), and the
+        unconstrained scalar cross-term threshold benchmark
+        (\leanmod{GameTheoryLib.Examples.QuadraticSaddle}).
+  \item \textbf{Zero-sum LQ games and disturbance attenuation (Phase~4B, planned):}
         generalized difference Riccati recursions and finite-horizon $H^{\infty}$
         gain bounds, targeting \texttt{Dynamic/LQ/} on top of
         \leanmod{GameTheoryLib.Dynamic.Minimax}.
-  \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C):}
+  \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C, planned):}
         coupled difference Riccati equations, targeting
         \texttt{Dynamic/LQ/} on top of
         \leanmod{GameTheoryLib.Dynamic.FeedbackNash}.
 \end{itemize}
 Planned Phase~4D (decentralized teams) belongs to the planned
 \texttt{Information/} pillar and appears in Chapter~\ref{chap:information}.
-All declarations below are marked planned (\texttt{\textbackslash notready})
-and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
+Section~5.1 is formalized with zero \texttt{sorry}; declarations in
+Sections~5.2--5.3 remain marked planned (\texttt{\textbackslash notready})
+until proved without \texttt{sorry}.
 
 \section{Static quadratic optimization and saddles}
 
 \begin{lemma}[Quadratic minimization by completing the square]
   \label{lem:quad-complete-square}
-  \notready
+  \lean{GameTheoryLib.complete_square, GameTheoryLib.complete_square_of_mulVec_add_eq_zero, GameTheoryLib.quadratic_eval_neg_inv_mulVec, GameTheoryLib.min_le_quadratic_of_posDef, GameTheoryLib.min_lt_quadratic_of_posDef, GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec, GameTheoryLib.existsUnique_isGlobalMin_quadratic}
+  \leanok
   Let $H \in \R^{m \times m}$ be symmetric positive definite
   ($H^\top = H \succ 0$), $b \in \R^m$, and $c \in \R$. Then for every
   $u \in \R^m$,
@@ -40,6 +48,7 @@ and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   Expanding $(u + H^{-1} b)^\top H (u + H^{-1} b)$ using $H^\top = H$ yields
   $u^\top H u + 2 b^\top u + b^\top H^{-1} b$, giving the identity immediately.
   Since $H \succ 0$, $(u - u^\star)^\top H (u - u^\star) \ge 0$ with equality
@@ -48,8 +57,9 @@ and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
 
 \begin{theorem}[Saddle point of a convex--concave quadratic game]
   \label{thm:static-quad-saddle}
+  \lean{GameTheoryLib.ZeroSumGame.QuadraticGame, GameTheoryLib.ZeroSumGame.QuadraticGame.isUnit_saddleMatrix, GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_stationarity, GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff, GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_isSaddlePoint, GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol, GameTheoryLib.ZeroSumGame.QuadraticGame.cost_saddleRow_saddleCol_eq_sub_inv, GameTheoryLib.ZeroSumGame.StateQuadraticGame, GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_gains, GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_dotProduct_valueMatrix, GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_toQuadraticForm', GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSymm_valueMatrix}
+  \leanok
   \uses{def:saddle-point, lem:quad-complete-square}
-  \notready
   Consider the cost-form zero-sum game on $\R^m \times \R^p$ with quadratic cost
   \[
     J(u, w)
@@ -81,6 +91,7 @@ and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:saddle-point, lem:quad-complete-square}
   Eliminating $u = -R^{-1}(M w + r)$ from the stationarity system produces
   $(S + M^\top R^{-1} M) w = s - M^\top R^{-1} r$. Since $R \succ 0$ and
@@ -99,8 +110,9 @@ and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
 
 \begin{proposition}[Scalar quadratic game with cross term and unboundedness threshold]
   \label{prop:scalar-quad-saddle-example}
+  \lean{GameTheoryLib.Examples.QuadraticSaddle.game, GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq, GameTheoryLib.Examples.QuadraticSaddle.cost_saddle_of_one_lt_sq, GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_sq_eq_one, GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary, GameTheoryLib.Examples.QuadraticSaddle.cost_boundary, GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one, GameTheoryLib.Examples.QuadraticSaddle.no_saddle_of_sq_lt_one, GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff}
+  \leanok
   \uses{thm:static-quad-saddle}
-  \notready
   Fix $\rho > 0$ and $x \in \R$, and consider the unconstrained scalar zero-sum
   game on $\R \times \R$ with cost
   $c_\gamma(u, w) = (x + u + w)^2 + \rho u^2 - \gamma^2 w^2$.
@@ -114,7 +126,7 @@ and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
           \]
           with saddle value $\frac{\rho \gamma^2}{\gamma^2(1 + \rho) - \rho}\, x^2$.
     \item At the singular boundary $\gamma^2 = 1$, $c_1(u, w)$ is affine in $w$,
-          yet $(-x, \rho x)$ remains a saddle point with value $\rho x^2$.
+          yet $(-x, \rho x)$ remains the unique saddle point with value $\rho x^2$.
     \item For every $\gamma^2 < 1$, $\sup_{w \in \R} c_\gamma(u, w) = +\infty$
           for every $u \in \R$, so no saddle point exists (compare the compact
           box game in Proposition~\ref{prop:minimax-examples}).
@@ -122,6 +134,7 @@ and remain outside \texttt{GameTheoryLib/} until proved without \texttt{sorry}.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{thm:static-quad-saddle}
   Rewriting $c_\gamma(u, w) = (1 + \rho) u^2 - (\gamma^2 - 1) w^2 + 2uw + 2xu + 2xw + x^2$
   puts the game in the form of Theorem~\ref{thm:static-quad-saddle} with

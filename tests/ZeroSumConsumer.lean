@@ -156,3 +156,48 @@ example : (⨆ q, ⨅ p, G.mixedExtension.cost p q) = ⨅ p, ⨆ q, G.mixedExten
   G.mixed_minimax
 
 end Minimax
+
+section Quadratic
+
+open Matrix ZeroSumGame
+
+example {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+    (G : QuadraticGame m p) (hR : G.rowQuad.PosDef) (hS : G.colQuad.PosDef) :
+    IsUnit G.saddleMatrix ∧ G.toZeroSumGame.IsSaddlePoint G.saddleRow G.saddleCol :=
+  ⟨G.isUnit_saddleMatrix hR hS, G.isSaddlePoint_saddleRow_saddleCol hR hS⟩
+
+example {m p : Type*} [Fintype m] [Fintype p]
+    (G : QuadraticGame m p) (hR : G.rowQuad.PosDef) (hS : G.colQuad.PosDef) :
+    ∃! q : (m → ℝ) × (p → ℝ), G.toZeroSumGame.IsSaddlePoint q.1 q.2 :=
+  G.existsUnique_isSaddlePoint hR hS
+
+example {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+    (G : QuadraticGame m p) (hR : G.rowQuad.PosDef) (hS : G.colQuad.PosDef) :
+    G.cost G.saddleRow G.saddleCol =
+      G.const - Sum.elim G.rowLin G.colLin ⬝ᵥ G.saddleMatrix⁻¹ *ᵥ Sum.elim G.rowLin G.colLin :=
+  G.cost_saddleRow_saddleCol_eq_sub_inv hR hS
+
+example {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+    (G : QuadraticGame m p) (hR : G.rowQuad.PosDef) (hS : G.colQuad.PosDef) :
+    G.saddleCol =
+      G.schurComplement⁻¹ *ᵥ (G.colLin - G.crossᵀ *ᵥ (G.rowQuad⁻¹ *ᵥ G.rowLin)) :=
+  G.saddleCol_eq_schurComplement hR hS
+
+example {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
+    [DecidableEq n] [DecidableEq m] [DecidableEq p]
+    (G : StateQuadraticGame n m p) (hR : G.rowQuad.PosDef) (hS : G.colQuad.PosDef)
+    (hQ : G.stateQuad.IsSymm) (x : n → ℝ) :
+    (G.atState x).toZeroSumGame.IsSaddlePoint (G.rowGain *ᵥ x) (G.colGain *ᵥ x) ∧
+      (G.atState x).cost (G.rowGain *ᵥ x) (G.colGain *ᵥ x) = G.valueMatrix.toQuadraticForm' x ∧
+      G.valueMatrix.IsSymm :=
+  ⟨G.isSaddlePoint_gains hR hS x,
+    G.cost_gains_eq_toQuadraticForm' hR hS x,
+    G.isSymm_valueMatrix hR.isHermitian.isSymm hS.isHermitian.isSymm hQ⟩
+
+example {n m p : Type*} [Fintype n] [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+    (G : StateQuadraticGame n m p) (hR : G.rowQuad.PosDef) (hS : G.colQuad.PosDef)
+    (hQ : G.stateQuad.IsSymm) (hzero : ∀ x u, 0 ≤ (G.atState x).cost u 0) :
+    G.valueMatrix.PosSemidef :=
+  G.posSemidef_valueMatrix_of_nonneg_zero hR hS hQ hzero
+
+end Quadratic

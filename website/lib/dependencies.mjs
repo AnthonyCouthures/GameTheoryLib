@@ -103,17 +103,14 @@ export function graphData(data) {
       m.usedBy.map(u => u.id),
     ]
   }
-  return { pillars, nodes }
+  const groups = data.chapters.map(m => [m.label, m.items.map(d => d.id)])
+  return { pillars, nodes, groups }
 }
 
 export function dependencies(data) {
   const title = 'Dependency graph'
   const intro = 'Follow arrows from prerequisites to results. Filter by library pillar or select any node to trace its proof and jump directly into API docs.'
   const { proofs, pillarViews, modules } = buildGraphModel(data)
-
-  const optgroups = data.chapters.map(m =>
-    `<optgroup label="${esc(m.label)}">${m.items.map(d =>
-      `<option value="${esc(d.id)}">${esc(d.title)}</option>`).join('')}</optgroup>`)
   const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
 
   return layout(data, 'dependencies', title, intro, `<div class="wrap page graph-page">
@@ -126,7 +123,6 @@ export function dependencies(data) {
         </select>
         <select aria-label="Focus declaration" id="focus">
           <option value="proofs">Find a declaration…</option>
-          ${optgroups.join('')}
         </select>
       </div>
     </div>

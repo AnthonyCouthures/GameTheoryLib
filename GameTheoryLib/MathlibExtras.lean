@@ -3,12 +3,15 @@ module
 public import GameTheoryLib.MathlibExtras.FirstOrder
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.PiL2
+public import GameTheoryLib.MathlibExtras.QuadraticOptimization
+public import GameTheoryLib.MathlibExtras.SchurComplement
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.VariationalInequality
 
 /-!
 # Mathlib extras
 
-Reusable convex analysis, Hilbert projection, variational inequality, and
-standard-simplex lemmas with no game-theoretic semantics.
+Reusable convex analysis, Hilbert projection, variational inequality,
+standard-simplex, Schur-complement, and quadratic-optimization lemmas with no
+game-theoretic semantics.
 -/
