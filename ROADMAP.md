@@ -14,23 +14,23 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0, 1, 2 (2A–2C),
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0, 1, 2 (2A–2D),
 and 3 are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
   [minimax theorems](PHASES.md#1c-minimax-theorems).
-* Phase 2 (2A–2C): [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
-  [Stackelberg games](PHASES.md#2b-stackelberg-games), and
-  [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities).
+* Phase 2: [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
+  [Stackelberg games](PHASES.md#2b-stackelberg-games),
+  [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities), and
+  [harmonic games and Hodge decomposition](PHASES.md#2d-harmonic-games-and-game-decomposition).
 * Phase 3: [dynamics and information structures](PHASES.md#3a-dynamics-and-information-structures),
   [minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
   [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
 
-**Next** is either
-[2D (harmonic games & Hodge decomposition)](PHASES.md#2d-harmonic-games-and-game-decomposition)
-or [4A (quadratic games)](PHASES.md#4a-quadratic-games).
+**Next** is [4A (quadratic games)](PHASES.md#4a-quadratic-games) (or
+[4D (decentralized teams)](PHASES.md#4d-decentralized-teams)).
 
 ## Design Principles
 
@@ -69,7 +69,7 @@ Full conventions and planned files live in [ARCHITECTURE.md](ARCHITECTURE.md):
 GameTheoryLib/
   MathlibExtras/  General math lemmas with zero game semantics (staged for Mathlib)
   NormalForm/     Strategic, two-player, mixed & constrained games; dominance, improvement,
-                  potential, congestion, Stackelberg, concave VIs; ZeroSum/ & planned Decomposition/
+                  potential, congestion, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, and planned LQ/Riccati & H∞ control
   [planned] Information/    Decentralized teams (4D), Blackwell experiments (5D) & strategic communication (5E)
@@ -101,7 +101,7 @@ and references.
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C · **Planned** · 2D |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C, 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Derive Riccati feedback laws, prove finite-horizon $H_\infty$ bounds, non-zero-sum LQ feedback Nash, and Radner team optimality | **Planned** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, and strategic communication (persuasion & cheap talk) | **Planned** · 5A–5E |
@@ -170,6 +170,28 @@ for [5B](PHASES.md#5b-approachability). In the
 [coupled quadratic game](GameTheoryLib/Examples/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 
+In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
+and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
+fixed-action finite games and skew-symmetric unilateral-deviation flows with
+Hilbert-space inner products, proving adjointness between coboundary $\delta_0$
+and divergence $\delta_0^*$. In
+[`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean), own-action
+averaging realizes the orthogonal projection onto non-strategic games
+$\mathcal{N} = \ker D$, $D$ is an inner-product isometry on $\mathcal{N}^\perp$,
+and normalized harmonic games are characterized by $\sum_i u_i(a) = 0$.
+Extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
+to general $N$-player mixed extensions, every finite harmonic game admits the
+uniform profile as a mixed Nash equilibrium. In
+[`Hodge`](GameTheoryLib/NormalForm/Decomposition/Hodge.lean), every finite game
+decomposes uniquely and orthogonally as
+$u = u_{\mathrm{pot}} + u_{\mathrm{harm}} + u_{\mathrm{nonstrat}}$
+(`existsUnique_hodgeDecomposition`, `isInternal_hodgeSubspace`), preserving both
+pure and mixed Nash equilibria under its strategic projection.
+[`Examples/HodgeDecomposition`](GameTheoryLib/Examples/HodgeDecomposition.lean)
+decomposes payoff-form matching pennies ($u_{\mathrm{pot}}=0$), two-route
+congestion ($u_{\mathrm{harm}}=0$), and a composite $2\times 2$ benchmark with
+all three components nonzero.
+
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)
@@ -215,9 +237,6 @@ one message fails and two suffice.
 
 ### How the Upcoming Tracks Connect
 
-* **2D (Harmonic games)** builds directly on `NormalForm/Potential` and
-  Mathlib finite-dimensional inner product spaces, with zero dependence on
-  Phases 3–4 — it can proceed anytime after the Architecture Refactor.
 * **Phase 4 (LQ & teams)** builds on the verification theorems in
   [3B](PHASES.md#3b-minimax-dynamic-programming) and
   [3C](PHASES.md#3c-feedback-nash-equilibria) (while 4D decentralized teams

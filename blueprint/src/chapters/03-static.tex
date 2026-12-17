@@ -14,9 +14,12 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
         \leanmod{GameTheoryLib.NormalForm.ConcaveVI}.
-  \item \textbf{Harmonic games and Hodge decomposition (planned Phase~2D):}
-        orthogonal decomposition over fixed finite action sets, targeting
-        \texttt{NormalForm/Decomposition/}.
+  \item \textbf{Harmonic games and Hodge decomposition:}
+        \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.
 \end{itemize}
 
 \section{Potential and congestion games}
@@ -562,17 +565,22 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \section{Harmonic games and Hodge decomposition}
 
-This section tracks planned Phase~2D (\texttt{NormalForm/Decomposition/}),
-developing the combinatorial Hodge decomposition of Candogan, Menache, Ozdaglar,
+This section develops Phase~2D (\leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
+\leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
+\leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
+\leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}),
+formalizing the combinatorial Hodge decomposition of Candogan, Menache, Ozdaglar,
 and Parrilo~\cite{CandoganMenacheOzdaglarParrilo2011} over fixed finite action
-sets. It builds directly on exact potential games (Section~3.1) and finite-dimensional
-inner product spaces, with no dependence on dynamic games.
+sets. It builds directly on exact potential games (Section~3.1), $N$-player mixed
+extensions (\leanmod{GameTheoryLib.NormalForm.MixedStrategy}), and
+finite-dimensional inner product spaces, with no dependence on dynamic games.
 
 \begin{definition}[Fixed-action payoff space and unilateral-deviation flow graph]
   \label{def:payoff-space}
+  \lean{GameTheoryLib.PayoffSpace, GameTheoryLib.StrategicGame.ofPayoff, GameTheoryLib.PayoffSpace.IsUnilateralEdge, GameTheoryLib.PayoffSpace.PotentialSpace, GameTheoryLib.PayoffSpace.FlowSpace, GameTheoryLib.PayoffSpace.coboundary, GameTheoryLib.PayoffSpace.divergence, GameTheoryLib.PayoffSpace.payoffDiff}
+  \leanok
   \uses{def:strategic-game}
-  \notready
-  Fix a finite nonempty player set $N$ and finite nonempty action sets
+  Fix a finite player set $N$ and finite nonempty action sets
   $(A_i)_{i \in N}$, with finite profile space $A = \prod_{i \in N} A_i$.
   \begin{enumerate}
     \item The \emph{payoff space} $\mathcal{G}(A) = (A \to N \to \R)$ carries the
@@ -611,8 +619,9 @@ inner product spaces, with no dependence on dynamic games.
 
 \begin{definition}[Potential, harmonic, and non-strategic game subspaces]
   \label{def:hodge-subspaces}
+  \lean{GameTheoryLib.PayoffSpace.nonStrategicSubspace, GameTheoryLib.PayoffSpace.potentialSubspace, GameTheoryLib.PayoffSpace.normalizedPotentialSubspace, GameTheoryLib.PayoffSpace.harmonicSubspace, GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace, GameTheoryLib.PayoffSpace.mem_potentialSubspace_iff_isExactPotentialGame}
+  \leanok
   \uses{def:potential-games, def:payoff-space}
-  \notready
   Inside the fixed-action payoff space $\mathcal{G}(A)$, define three linear
   subspaces~\cite[\S4]{CandoganMenacheOzdaglarParrilo2011}:
   \begin{enumerate}
@@ -631,8 +640,9 @@ inner product spaces, with no dependence on dynamic games.
 
 \begin{lemma}[Non-strategic projection and flow isometry on normalized games]
   \label{lem:difference-isometry}
+  \lean{GameTheoryLib.PayoffSpace.nonStrategicProj, GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff, GameTheoryLib.PayoffSpace.starProjection_nonStrategicSubspace, GameTheoryLib.PayoffSpace.inner_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.payoffDiffEquiv, GameTheoryLib.PayoffSpace.divergence_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero}
+  \leanok
   \uses{def:payoff-space, def:hodge-subspaces}
-  \notready
   In $\mathcal{G}(A)$ equipped with $\langle \cdot, \cdot \rangle_{\mathcal{G}}$:
   \begin{enumerate}
     \item The orthogonal projection onto $\mathcal{N}$ is given by own-action
@@ -655,6 +665,7 @@ inner product spaces, with no dependence on dynamic games.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   \uses{def:payoff-space, def:hodge-subspaces}
   Every $n \in \mathcal{N}$ is constant along player~$i$'s action fiber for fixed
   $a_{-i}$, so $\langle u, n \rangle_{\mathcal{G}} = 0$ for all $n \in \mathcal{N}$
@@ -677,9 +688,10 @@ inner product spaces, with no dependence on dynamic games.
 
 \begin{theorem}[Orthogonal Hodge decomposition of finite normal-form games]
   \label{thm:hodge-decomposition}
+  \lean{GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_normalizedHarmonic, GameTheoryLib.PayoffSpace.sup_hodge_subspaces, GameTheoryLib.PayoffSpace.potentialComponent, GameTheoryLib.PayoffSpace.harmonicComponent, GameTheoryLib.PayoffSpace.nonStrategicComponent, GameTheoryLib.PayoffSpace.hodge_add, GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition, GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic}
+  \leanok
   \uses{def:hodge-subspaces, lem:difference-isometry}
-  \notready
-  For any finite nonempty player set $N$ and fixed finite nonempty action sets
+  For any finite player set $N$ and fixed finite nonempty action sets
   $(A_i)_{i \in N}$, the payoff space $\mathcal{G}(A)$ admits the orthogonal
   direct-sum decomposition~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}
   \[
@@ -700,6 +712,7 @@ inner product spaces, with no dependence on dynamic games.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:hodge-subspaces, lem:difference-isometry}
   For any $\phi \in C_0$, the identical-interest game $u^\phi_i(a) = \phi(a)$
   satisfies $D u^\phi = \delta_0 \phi$, so $\operatorname{im}(\delta_0) \subseteq \operatorname{im}(D)$.
@@ -724,8 +737,9 @@ inner product spaces, with no dependence on dynamic games.
 
 \begin{theorem}[Uniform mixed Nash equilibrium in harmonic games]
   \label{thm:harmonic-uniform-nash}
+  \lean{GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension, GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic}
+  \leanok
   \uses{def:nash-eq, def:mixed-extension, def:hodge-subspaces, lem:difference-isometry}
-  \notready
   Let $u \in \mathcal{H}_{\mathrm{norm}} \oplus \mathcal{N}$ be a finite harmonic
   game on fixed nonempty action sets $(A_i)_{i \in N}$. Then the uniform mixed
   strategy profile $\bar{\mu} = (\bar{\mu}_i)_{i \in N}$ with
@@ -735,6 +749,7 @@ inner product spaces, with no dependence on dynamic games.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:hodge-subspaces, lem:difference-isometry}
   Since adding a non-strategic component leaves unilateral payoff differences
   invariant, it suffices to assume $u \in \mathcal{H}_{\mathrm{norm}}$. Fix
@@ -756,8 +771,9 @@ inner product spaces, with no dependence on dynamic games.
 
 \begin{proposition}[Hodge decompositions of $2 \times 2$ benchmark games]
   \label{prop:hodge-examples}
+  \lean{GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_nonStrategicComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash, GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_potentialComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent}
+  \leanok
   \uses{prop:matching-pennies-no-pure, prop:potential-examples, thm:hodge-decomposition, thm:harmonic-uniform-nash}
-  \notready
   For $N = \{1, 2\}$ and $A_1 = A_2 = \{0, 1\}$:
   \begin{enumerate}
     \item Payoff-form matching pennies ($u_1(a, b) = \mathbf{1}_{a = b}$,
@@ -780,6 +796,7 @@ inner product spaces, with no dependence on dynamic games.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{thm:hodge-decomposition, lem:difference-isometry}
   In each case, Lemma~\ref{lem:difference-isometry}(1)--(3) verifies membership
   of the stated summands in $\mathcal{P}_{\mathrm{norm}}$,

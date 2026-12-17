@@ -175,3 +175,29 @@ example {m : ℝ} {L : ℝ≥0} (hm : 0 < m)
     G.existsUnique_isNashEquilibrium hr hconc hd hne hc hmono hlip.lipschitzOnWith hm
 
 end ContinuousGames
+
+section MixedExtension
+
+open Convexity
+
+variable {N : Type*} [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ)
+
+example (a : G.Profile) (i : N) :
+    G.mixedExtension.payoff (fun j => .single (a j)) i = G.payoff a i :=
+  G.expectedPayoff_single a i
+
+example (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N) (p : MixedStrategy (G.strategy i)) :
+    G.mixedExtension.IsBestResponse μ i p ↔
+      ∀ a ∈ p.weights.support, ∀ b : G.strategy i,
+        G.expectedPayoff (Function.update μ i (.single b)) i ≤
+          G.expectedPayoff (Function.update μ i (.single a)) i :=
+  G.isBestResponse_mixedExtension_iff μ i p
+
+example (μ : ∀ j, MixedStrategy (G.strategy j)) :
+    G.mixedExtension.IsNashEquilibrium μ ↔
+      ∀ i, ∀ a ∈ (μ i).weights.support, ∀ b : G.strategy i,
+        G.expectedPayoff (Function.update μ i (.single b)) i ≤
+          G.expectedPayoff (Function.update μ i (.single a)) i :=
+  G.isNashEquilibrium_mixedExtension_iff μ
+
+end MixedExtension

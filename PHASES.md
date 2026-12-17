@@ -7,12 +7,11 @@ representation, who moves first, what each player observes, and whether the
 players share an objective.
 
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
-[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2C)](#2-static-non-zero-sum-games),
+[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
 and [Phase 3](#3-dynamic-games) are complete.**
 
-**Next up** is either
-[2D (harmonic games & game decomposition)](#2d-harmonic-games-and-game-decomposition)
-or [4A (quadratic games)](#4a-quadratic-games). The [roadmap](ROADMAP.md) lists
+**Next up** is [4A (quadratic games)](#4a-quadratic-games) (or
+[4D (decentralized teams)](#4d-decentralized-teams)). The [roadmap](ROADMAP.md) lists
 the existing Lean results. Each checkbox below marks one milestone or subphase.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -282,37 +281,58 @@ displacement has a nonpositive first component.
 
 ### 2D Harmonic games and game decomposition
 
-- [ ] **Prove the orthogonal Hodge decomposition of finite normal-form games.**
-  Under `NormalForm/Decomposition/` (no dependence on Phases 3–4; can be
-  tackled anytime after the Architecture Refactor):
-  1. **`PayoffSpace.lean`:** For finite players `N` and fixed finite nonempty
-     action sets `A : N → Type*`, define the real inner product space
-     `PayoffSpace A ℝ := (∀ i, A i) → N → ℝ` with bridge
-     `StrategicGame.ofPayoff A : PayoffSpace A ℝ → StrategicGame N ℝ`.
-  2. **`FlowGraph.lean`:** Construct the unilateral-deviation response graph,
-     the combinatorial gradient operator $\delta_0$ (mapping potential functions
-     to pairwise unilateral payoff differences), and its adjoint divergence
-     operator $\delta_0^*$.
-  3. **`Harmonic.lean`:** Define the subspaces of **potential** games (exact
-     potentials, $\mathrm{im}(\delta_0)$ in flow space), **harmonic** games
-     (divergence-free unilateral flows, $\delta_0^* X = 0$), and
-     **non-strategic** games (each player's payoff depends only on $a_{-i}$,
-     leaving every unilateral difference zero). Prove basic equilibrium
-     properties (e.g., uniform mixed strategy equilibrium in harmonic games).
-  4. **`Hodge.lean`:** Prove the Candogan–Menache–Ozdaglar–Parrilo
-     decomposition theorem: every finite game over fixed action sets admits a
-     **unique orthogonal decomposition**
+- [x] **Prove the orthogonal Hodge decomposition of finite normal-form games.**
+  Under [`NormalForm/Decomposition/`](GameTheoryLib/NormalForm/Decomposition.lean),
+  every finite game over fixed nonempty action sets `A : N → Type*` admits a
+  [unique orthogonal decomposition](GameTheoryLib/NormalForm/Decomposition/Hodge.lean)
+  (`hodge_add`, `existsUnique_hodgeDecomposition`, `isInternal_hodgeSubspace`)
 
 $$
-G = G_{\mathrm{pot}} + G_{\mathrm{harm}} + G_{\mathrm{nonstrat}}.
+G = G_{\mathrm{pot}} + G_{\mathrm{harm}} + G_{\mathrm{nonstrat}}
 $$
 
-**Example.** Decompose concrete $2\times 2$ games: Matching Pennies is purely
-harmonic ($G_{\mathrm{pot}} = 0$); Prisoner's Dilemma / two-route congestion
-has $G_{\mathrm{harm}} = 0$; and a mixed $2\times 2$ benchmark exhibits all
-three nonzero components explicitly.
+into normalized potential ($\mathcal{P}_{\mathrm{norm}}$), normalized harmonic
+($\mathcal{H}_{\mathrm{norm}}$), and non-strategic ($\mathcal{N}$) components,
+preserving both pure and mixed Nash equilibria when the non-strategic component
+is dropped (`isNashEquilibrium_iff_strategic`,
+`isNashEquilibrium_mixedExtension_iff_strategic`).
 
-**Read.** `[CMOP11]` §§2–4 (especially Theorem 4.1).
+In [`PayoffSpace.lean`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean),
+`PayoffSpace A ℝ` models fixed-action payoffs as a nested Euclidean `PiLp 2`
+space with bridge `StrategicGame.ofPayoff`. In
+[`FlowGraph.lean`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean),
+`IsUnilateralEdge`, `PotentialSpace`, and skew-symmetric pairwise flows
+`FlowSpace` carry the player-normalized edge inner product; the coboundary
+operator `coboundary` ($\delta_0$) is adjoint to `divergence` ($\delta_0^*$,
+`adjoint_coboundary`), giving $(\operatorname{im}\delta_0)^\perp = \ker\delta_0^*$
+(`orthogonal_range_coboundary`).
+
+In [`Harmonic.lean`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
+own-action averaging `nonStrategicProj` realizes the orthogonal projection onto
+$\mathcal{N} = \ker D$ (`starProjection_nonStrategicSubspace`), $D$ restricts to
+an inner-product isometry on $\mathcal{N}^\perp$
+(`inner_payoffDiff_of_mem_orthogonal`, `payoffDiffEquiv`),
+$\mathcal{P} = \mathcal{P}_{\mathrm{norm}} \sqcup \mathcal{N}$ coincides with
+`IsExactPotentialGame` (`mem_potentialSubspace_iff_isExactPotentialGame`), and
+normalized harmonic games are characterized by $\sum_i u_i(a) = 0$
+(`mem_normalizedHarmonicSubspace_iff_sum_eq_zero`). Extending
+[`NormalForm/MixedStrategy.lean`](GameTheoryLib/NormalForm/MixedStrategy.lean)
+with the general $N$-player `mixedExtension` and support optimality
+(`isNashEquilibrium_mixedExtension_iff`), every finite harmonic game has the
+uniform profile `StdSimplex.barycenter` as a mixed Nash equilibrium
+(`isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic`).
+
+**Example.** In [`Examples/HodgeDecomposition.lean`](GameTheoryLib/Examples/HodgeDecomposition.lean),
+payoff-form Matching Pennies has $u_{\mathrm{pot}} = 0$,
+$u_{\mathrm{nonstrat}} \equiv (1/2, 1/2)$, nonzero $u_{\mathrm{harm}}$, and
+uniform mixed Nash equilibrium (`matchingPennies_uniform_nash`);
+[two-route congestion](GameTheoryLib/Examples/TwoRoute.lean) inherits
+Rosenthal's potential so $u_{\mathrm{harm}} = 0$ (`twoRoute_harmonicComponent`);
+and the composite $2\times 2$ benchmark splits explicitly as
+$2 u^{\mathrm{coord}} + u^{\mathrm{mp}} + \mathbf{1}$ with all three components
+nonzero.
+
+**Plan & Read.** [Implementation plan](plans/2D.md). `[CMOP11]` §§2–5 (especially Theorem 4.1).
 
 ---
 

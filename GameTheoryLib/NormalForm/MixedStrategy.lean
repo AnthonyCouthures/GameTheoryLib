@@ -1,15 +1,22 @@
 module
 
+public import GameTheoryLib.NormalForm.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
+import GameTheoryLib.MathlibExtras.StdSimplex
+import Mathlib.Algebra.BigOperators.Ring.Finset
+
 /-!
-# Mixed strategies
+# Mixed strategies and mixed extensions
 
 A mixed strategy is a finitely supported real probability distribution over
-actions, represented by Mathlib's `Convexity.StdSimplex ℝ`. Keeping this
-definition in `NormalForm` makes it reusable across zero-sum, non-zero-sum,
-stochastic, and repeated games.
+actions, represented by Mathlib's `Convexity.StdSimplex ℝ`. For finite-player
+real-payoff strategic games (with arbitrary, possibly infinite action types),
+the mixed extension evaluates each player's expected payoff under independent
+draws across the finite product of supports.
 -/
 
 namespace GameTheoryLib
@@ -21,6 +28,218 @@ open Convexity
 /-- A mixed strategy is a finitely supported probability distribution on actions.
 The pure action `a` is represented by `StdSimplex.single a`. -/
 abbrev MixedStrategy (A : Type*) := StdSimplex ℝ A
+
+namespace StrategicGame
+
+variable {N : Type*} [Fintype N] [DecidableEq N]
+
+/-- Expected payoff of player `i` under independent mixed strategies `μ`.
+Each strategy has finite support, so the sum runs over the finite product of
+supports without requiring finite action types. -/
+noncomputable def expectedPayoff (G : StrategicGame N ℝ)
+    (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N) : ℝ :=
+  ∑ a ∈ Fintype.piFinset (fun j => (μ j).weights.support),
+    (∏ j, (μ j).weights (a j)) * G.payoff a i
+
+/-- The mixed extension of a finite-player real-payoff strategic game: each
+player chooses a mixed strategy and receives their expected payoff under
+independent draws. -/
+noncomputable abbrev mixedExtension (G : StrategicGame N ℝ) : StrategicGame N ℝ where
+  strategy j := MixedStrategy (G.strategy j)
+  payoff := G.expectedPayoff
+
+variable (G : StrategicGame N ℝ)
+
+@[simp]
+theorem mixedExtension_payoff (μ : G.mixedExtension.Profile) (i : N) :
+    G.mixedExtension.payoff μ i = G.expectedPayoff μ i := rfl
+
+/-- Playing point masses recovers the original pure payoff. -/
+@[simp]
+theorem expectedPayoff_single (a : G.Profile) (i : N) :
+    G.expectedPayoff (fun j => .single (a j)) i = G.payoff a i := by
+  simp [expectedPayoff, Fintype.piFinset_singleton]
+
+/-- On finite action types, expected payoff sums over every pure profile weighted
+by the product of the players' action probabilities. -/
+theorem expectedPayoff_eq_sum [∀ j, Fintype (G.strategy j)]
+    (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N) :
+    G.expectedPayoff μ i = ∑ a : G.Profile, (∏ j, (μ j).weights (a j)) * G.payoff a i := by
+  refine Finset.sum_subset (Finset.subset_univ _) fun a _ ha => ?_
+  rw [Fintype.mem_piFinset] at ha
+  obtain ⟨j, hj⟩ := not_forall.mp ha
+  rw [Finsupp.notMem_support_iff] at hj
+  rw [Finset.prod_eq_zero (Finset.mem_univ j) hj, zero_mul]
+
+/-- Replacing player `i`'s mixed strategy evaluates expected payoff as the convex
+combination of player `i`'s pure-deviation expected payoffs. -/
+theorem expectedPayoff_update (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N)
+    (p : MixedStrategy (G.strategy i)) :
+    G.expectedPayoff (Function.update μ i p) i =
+      p.iConvexComb fun a_i => G.expectedPayoff (Function.update μ i (.single a_i)) i := by
+  classical
+  simp only [expectedPayoff, iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+  let S : Finset G.Profile :=
+    Fintype.piFinset fun j => (Function.update μ i p j).weights.support
+  have hmaps : ∀ a ∈ S, a i ∈ p.weights.support := fun a ha => by
+    have h := (Fintype.mem_piFinset.mp ha) i
+    simpa only [Function.update_self] using h
+  change ∑ a ∈ S, _ = _
+  rw [← Finset.sum_fiberwise_of_maps_to hmaps]
+  refine Finset.sum_congr rfl fun b hb => ?_
+  have hfilter :
+      S.filter (fun a => a i = b) =
+        Fintype.piFinset fun j => (Function.update μ i (.single b) j).weights.support := by
+    ext a
+    simp only [S, Finset.mem_filter, Fintype.mem_piFinset]
+    constructor
+    · rintro ⟨ha, hab⟩ j
+      by_cases hji : j = i
+      · subst hji
+        simp [hab]
+      · simpa [Function.update_of_ne hji] using ha j
+    · intro ha
+      have hai : a i = b := by
+        have h := ha i
+        simp only [Function.update_self] at h
+        rw [(StdSimplex.support_weights_eq_singleton (w := .single b) (x := b)).mpr rfl,
+          Finset.mem_singleton] at h
+        exact h
+      refine ⟨fun j => ?_, hai⟩
+      by_cases hji : j = i
+      · subst hji
+        simpa [hai] using hb
+      · simpa [Function.update_of_ne hji] using ha j
+  rw [hfilter, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a ha => ?_
+  have hai : a i = b := by
+    have h := (Fintype.mem_piFinset.mp ha) i
+    simp only [Function.update_self] at h
+    rw [(StdSimplex.support_weights_eq_singleton (w := .single b) (x := b)).mpr rfl,
+      Finset.mem_singleton] at h
+    exact h
+  rw [← mul_assoc]
+  congr 1
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
+    ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
+  have hprod :
+      ∏ j ∈ Finset.univ.erase i, (Function.update μ i p j).weights (a j) =
+        ∏ j ∈ Finset.univ.erase i, (Function.update μ i (.single b) j).weights (a j) :=
+    Finset.prod_congr rfl fun j hj => by
+      simp [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
+  rw [hprod]
+  simp [hai]
+
+/-- A mixed strategy is a best response for player `i` against `μ` if and only if
+every pure action in its support achieves the maximum pure-deviation expected payoff. -/
+theorem isBestResponse_mixedExtension_iff (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N)
+    (p : MixedStrategy (G.strategy i)) :
+    G.mixedExtension.IsBestResponse μ i p ↔
+      ∀ a ∈ p.weights.support, ∀ b : G.strategy i,
+        G.expectedPayoff (Function.update μ i (.single b)) i ≤
+          G.expectedPayoff (Function.update μ i (.single a)) i := by
+  have h : G.mixedExtension.IsBestResponse μ i p ↔
+      ∀ q : MixedStrategy (G.strategy i),
+        q.iConvexComb (fun a_i => G.expectedPayoff (Function.update μ i (.single a_i)) i) ≤
+          p.iConvexComb (fun a_i => G.expectedPayoff (Function.update μ i (.single a_i)) i) :=
+    forall_congr' fun q => by
+      change G.expectedPayoff (Function.update μ i q) i ≤
+        G.expectedPayoff (Function.update μ i p) i ↔ _
+      rw [G.expectedPayoff_update μ i q, G.expectedPayoff_update μ i p]
+  exact h.trans (iConvexComb_max_iff p _)
+
+/-- A mixed profile is a Nash equilibrium of the mixed extension if and only if
+every pure action in every player's support is a best response to the opponents'
+mixed strategies. -/
+theorem isNashEquilibrium_mixedExtension_iff (μ : ∀ j, MixedStrategy (G.strategy j)) :
+    G.mixedExtension.IsNashEquilibrium μ ↔
+      ∀ i, ∀ a ∈ (μ i).weights.support, ∀ b : G.strategy i,
+        G.expectedPayoff (Function.update μ i (.single b)) i ≤
+          G.expectedPayoff (Function.update μ i (.single a)) i :=
+  (isNashEquilibrium_iff_isBestResponse (G := G.mixedExtension) (σ := μ)).trans
+    (forall_congr' fun i => G.isBestResponse_mixedExtension_iff μ i (μ i))
+
+/-- If every pure action of every player earns the same expected payoff against the
+remaining players' mixed strategies in `μ`, then `μ` is a mixed Nash equilibrium. -/
+theorem isNashEquilibrium_mixedExtension_of_const_pure {G : StrategicGame N ℝ}
+    {μ : ∀ j, MixedStrategy (G.strategy j)}
+    (h : ∀ i (a b : G.strategy i),
+      G.expectedPayoff (Function.update μ i (.single a)) i =
+        G.expectedPayoff (Function.update μ i (.single b)) i) :
+    G.mixedExtension.IsNashEquilibrium μ :=
+  (G.isNashEquilibrium_mixedExtension_iff μ).mpr fun i a _ b => (h i b a).le
+
+/-- Against uniform opponent strategies `StdSimplex.barycenter`, player `i`'s
+expected payoff from pure action `a_i` equals the average of `G.payoff` over all
+profiles with coordinate `i` fixed to `a_i`. -/
+theorem expectedPayoff_uniform_update_single
+    [∀ j, Fintype (G.strategy j)] [∀ j, Nonempty (G.strategy j)]
+    (i : N) (a_i : G.strategy i) :
+    let unif : ∀ j, MixedStrategy (G.strategy j) := fun _ => .barycenter
+    G.expectedPayoff (Function.update unif i (.single a_i)) i =
+      (∏ j, (Fintype.card (G.strategy j) : ℝ)⁻¹) *
+        ∑ a : G.Profile, G.payoff (Function.update a i a_i) i := by
+  classical
+  intro unif
+  rw [expectedPayoff_eq_sum]
+  have hcard : (Fintype.card (G.strategy i) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hlhs :
+      ∑ a : G.Profile,
+          (∏ j, (Function.update unif i (.single a_i) j).weights (a j)) * G.payoff a i =
+        (∏ j ∈ Finset.univ.erase i, (Fintype.card (G.strategy j) : ℝ)⁻¹) *
+          ∑ a ∈ Finset.univ.filter (fun a : G.Profile => a i = a_i), G.payoff a i := by
+    rw [Finset.mul_sum, Finset.sum_filter]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self]
+    have hprod :
+        ∏ j ∈ Finset.univ.erase i, (Function.update unif i (.single a_i) j).weights (a j) =
+          ∏ j ∈ Finset.univ.erase i, (Fintype.card (G.strategy j) : ℝ)⁻¹ :=
+      Finset.prod_congr rfl fun j hj => by
+        rw [Function.update_of_ne (Finset.ne_of_mem_erase hj), StdSimplex.weights_barycenter_apply]
+    rw [hprod]
+    by_cases ha : a i = a_i
+    · simp [ha]
+    · simp [ha]
+  have hrhs :
+      ∑ a : G.Profile, G.payoff (Function.update a i a_i) i =
+        (Fintype.card (G.strategy i) : ℝ) *
+          ∑ a ∈ Finset.univ.filter (fun a : G.Profile => a i = a_i), G.payoff a i := by
+    have hfib :
+        ∑ a : G.Profile, G.payoff (Function.update a i a_i) i =
+          ∑ b : G.strategy i,
+            ∑ a ∈ Finset.univ.filter (fun a : G.Profile => a i = b),
+              G.payoff (Function.update a i a_i) i :=
+      (Finset.sum_fiberwise_of_maps_to (fun _ _ => Finset.mem_univ _) _).symm
+    rw [hfib]
+    have hconst (b : G.strategy i) :
+        ∑ a ∈ Finset.univ.filter (fun a : G.Profile => a i = b),
+            G.payoff (Function.update a i a_i) i =
+          ∑ a ∈ Finset.univ.filter (fun a : G.Profile => a i = a_i), G.payoff a i := by
+      refine Finset.sum_nbij (fun a => Function.update a i a_i) ?_ ?_ ?_ ?_
+      · intro a _
+        simp
+      · intro a₁ ha₁ a₂ ha₂ heq
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha₁ ha₂
+        funext j
+        by_cases hj : j = i
+        · subst hj
+          exact ha₁.trans ha₂.symm
+        · have h := congrFun heq j
+          simpa [Function.update_of_ne hj] using h
+      · intro a' ha'
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at ha'
+        refine ⟨Function.update a' i b, ?_, ?_⟩
+        · simp
+        · simp [Function.update_idem, ha']
+      · intro _ _
+        rfl
+    simp [hconst]
+  rw [hlhs, hrhs, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i)]
+  rw [← mul_assoc, mul_comm ((Fintype.card (G.strategy i) : ℝ)⁻¹),
+    mul_assoc _ ((Fintype.card (G.strategy i) : ℝ)⁻¹), inv_mul_cancel₀ hcard, mul_one]
+
+end StrategicGame
 
 end
 

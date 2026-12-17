@@ -1,0 +1,14 @@
+module
+
+public import GameTheoryLib.NormalForm.Decomposition.FlowGraph
+public import GameTheoryLib.NormalForm.Decomposition.Harmonic
+public import GameTheoryLib.NormalForm.Decomposition.Hodge
+public import GameTheoryLib.NormalForm.Decomposition.PayoffSpace
+
+/-!
+# Hodge decomposition of normal-form games
+
+Fixed-action payoff spaces, unilateral-deviation flow graphs and coboundary
+operators, potential, harmonic, and non-strategic game subspaces, uniform mixed
+Nash equilibria in harmonic games, and the orthogonal Hodge decomposition.
+-/

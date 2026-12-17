@@ -292,3 +292,36 @@ example : ¬ ∃ u ∈ Icc (-1 : ℝ) 1, ∃ w ∈ Icc (-1 : ℝ) 1,
     IsSaddlePointOn (Icc (-1) 1) (Icc (-1) 1) (QuadraticMinimax.game (1 / 2)).cost u w := by
   rw [QuadraticMinimax.exists_saddle_iff]
   norm_num
+
+section Hodge
+
+open HodgeDecomposition PayoffSpace Convexity
+
+example :
+    potentialComponent Actions matchingPennies = 0 ∧
+      harmonicComponent Actions matchingPennies ≠ 0 ∧
+      nonStrategicComponent Actions matchingPennies = constPayoff (1 / 2) :=
+  ⟨matchingPennies_potentialComponent,
+    matchingPennies_harmonicComponent ▸ matchingPenniesHarmonic_ne_zero,
+    matchingPennies_nonStrategicComponent⟩
+
+example :
+    (StrategicGame.ofPayoff Actions matchingPennies).mixedExtension.IsNashEquilibrium
+      (fun _ => (StdSimplex.barycenter : MixedStrategy Bool)) :=
+  matchingPennies_uniform_nash
+
+example :
+    harmonicComponent Actions twoRoute = 0 ∧
+      potentialComponent Actions twoRoute = twoRoutePotential ∧
+      nonStrategicComponent Actions twoRoute = constPayoff (-(3 / 2)) :=
+  ⟨twoRoute_harmonicComponent, twoRoute_potentialComponent, twoRoute_nonStrategicComponent⟩
+
+example :
+    potentialComponent Actions composite ≠ 0 ∧
+      harmonicComponent Actions composite ≠ 0 ∧
+      nonStrategicComponent Actions composite ≠ 0 :=
+  ⟨composite_potentialComponent_ne_zero,
+    composite_harmonicComponent_ne_zero,
+    composite_nonStrategicComponent_ne_zero⟩
+
+end Hodge

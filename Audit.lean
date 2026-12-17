@@ -46,7 +46,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2C)
+-- Phase 2 · Static non-zero-sum games (2A–2D)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
@@ -59,6 +59,19 @@ run_cmd do
 #print axioms GameTheoryLib.existsUnique_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
+#print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff
+#print axioms GameTheoryLib.PayoffSpace.adjoint_coboundary
+#print axioms GameTheoryLib.PayoffSpace.orthogonal_range_coboundary
+#print axioms GameTheoryLib.PayoffSpace.starProjection_nonStrategicSubspace
+#print axioms GameTheoryLib.PayoffSpace.inner_payoffDiff_of_mem_orthogonal
+#print axioms GameTheoryLib.PayoffSpace.divergence_payoffDiff_of_mem_orthogonal
+#print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic
+#print axioms GameTheoryLib.PayoffSpace.hodge_add
+#print axioms GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition
+#print axioms GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace
+#print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic
+#print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic
 
 -- Phase 3 · Dynamic games and information (3A–3D)
 #print axioms GameTheoryLib.DynamicGame.Refinement.canGuarantee
@@ -82,6 +95,12 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent
+#print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash
+#print axioms GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent
+#print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_potentialComponent
+#print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_harmonicComponent
+#print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
