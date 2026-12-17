@@ -88,12 +88,12 @@ Chapter~\ref{chap:information}.
   \label{lem:shapley-contraction}
   \uses{thm:von-neumann, def:stochastic-game}
   \notready
-  Equipping $\R^S$ with the supremum norm $\|v\|_\infty = \max_{s \in S} |v(s)|$,
+  Equipping $\R^S$ with the supremum norm $\|v\|_{\infty} = \max_{s \in S} |v(s)|$,
   the Shapley operator $\mathcal{T}_\beta$ is a $\beta$-contraction:
   \[
-    \|\mathcal{T}_\beta v - \mathcal{T}_\beta w\|_\infty
-    \;\le\; \beta \|v - w\|_\infty
-    \qquad \text{for all } v, w \in \R^S.
+    \|\mathcal{T}_\beta v_1 - \mathcal{T}_\beta v_2\|_{\infty}
+    \;\le\; \beta \|v_1 - v_2\|_{\infty}
+    \qquad \text{for all } v_1, v_2 \in \R^S.
   \]
   Consequently, $\mathcal{T}_\beta$ admits a unique fixed point
   $v^\star \in \R^S$~\cite[Ch.~5]{Solan2022}.
@@ -103,15 +103,15 @@ Chapter~\ref{chap:information}.
   \uses{thm:von-neumann, def:stochastic-game}
   For every $s \in S$ and $(u, w) \in U \times W$,
   \[
-    \bigl|c_{s, v}(u, w) - c_{s, w}(u, w)\bigr|
-    \;\le\; \beta \sum_{s' \in S} P(s' \mid s, u, w)\, |v(s') - w(s')|
-    \;\le\; \beta \|v - w\|_\infty.
+    \bigl|c_{s, v_1}(u, w) - c_{s, v_2}(u, w)\bigr|
+    \;\le\; \beta \sum_{s' \in S} P(s' \mid s, u, w)\, |v_1(s') - v_2(s')|
+    \;\le\; \beta \|v_1 - v_2\|_{\infty}.
   \]
   Passing to expectations over any $(p, q) \in \DeltaSimp(U) \times \DeltaSimp(W)$
-  preserves the uniform perturbation bound $\beta \|v - w\|_\infty$, and hence
+  preserves the uniform perturbation bound $\beta \|v_1 - v_2\|_{\infty}$, and hence
   so does taking $\inf_p \sup_q$ via Theorem~\ref{thm:von-neumann}. Thus
-  $|(\mathcal{T}_\beta v)(s) - (\mathcal{T}_\beta w)(s)| \le \beta \|v - w\|_\infty$
-  for all $s \in S$. Because $0 \le \beta < 1$ and $(\R^S, \|\cdot\|_\infty)$ is
+  $|(\mathcal{T}_\beta v_1)(s) - (\mathcal{T}_\beta v_2)(s)| \le \beta \|v_1 - v_2\|_{\infty}$
+  for all $s \in S$. Because $0 \le \beta < 1$ and $(\R^S, \|\cdot\|_{\infty})$ is
   complete, Banach's fixed-point theorem yields a unique fixed point $v^\star$.
 \end{proof}
 
@@ -146,10 +146,10 @@ Chapter~\ref{chap:information}.
       \sum_{t=0}^{N-1} \beta^t c(s_t, u_t, w_t) + \beta^N v^\star(s_N)
     \right] \;\le\; v^\star(s_0).
   \]
-  Since $S, U, W$ are finite, $c$ is uniformly bounded by $M = \|c\|_\infty$, so
+  Since $S, U, W$ are finite, $c$ is uniformly bounded by $M = \|c\|_{\infty}$, so
   the discounted tail satisfies
   $\bigl|\sum_{t=N}^{\infty} \beta^t c(s_t, u_t, w_t) - \beta^N v^\star(s_N)\bigr|
-  \le \beta^N \bigl(\frac{M}{1 - \beta} + \|v^\star\|_\infty\bigr) \to 0$ as
+  \le \beta^N \bigl(\frac{M}{1 - \beta} + \|v^\star\|_{\infty}\bigr) \to 0$ as
   $N \to \infty$. Passing to the limit yields
   $J_\beta(s_0; \sigma^\star, \tau) \le v^\star(s_0)$, and the reverse
   inequality for $\tau^\star$ is symmetric.
