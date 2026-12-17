@@ -1,7 +1,10 @@
+import { projectMeta } from './meta.mjs'
+
 export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
-export const repo = 'https://github.com/hassanmunif/GameTheoryLib'
+export const repo = projectMeta.repo
+export const pagesUrl = projectMeta.pagesUrl
 export const docsIndex = 'docs/index.html'
 export const blueprintIndex = 'blueprint/index.html'
 export const blueprintPdf = 'blueprint.pdf'
@@ -17,7 +20,7 @@ const paths = {
   search: 'M16.5 16.5 21 21M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   graph: 'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm15 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 8v3.5M4.5 15.5v-4h15v4',
   code: 'm7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16',
-  copy: 'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0 2-2 2ZM15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1',
+  copy: 'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1',
   menu: 'M2 5h20M2 12h20M2 19h20',
   close: 'M5 5l14 14m0-14L5 19',
   check: 'm4 12 5 5L20 6',
@@ -25,6 +28,8 @@ const paths = {
   book: 'M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   layers: 'm12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5',
   shield: 'M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5Zm-4 10 3 3 5-6',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8M8 17h6',
+  terminal: 'M4 17l6-6-6-6M12 19h8',
   github: 'M12 .8a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.56v-2.2c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.78 1.06.78 2.14v3.23c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .8Z',
 }
 export function icon(name, size = 18) {
@@ -34,37 +39,82 @@ export function icon(name, size = 18) {
 
 const nav = [
   ['index', 'index.html', 'Overview'],
-  ['docs', docsIndex, 'Docs'],
+  ['docs', docsIndex, 'API Docs'],
   ['blueprint', blueprintIndex, 'Blueprint'],
   ['dependencies', 'dependencies.html', 'Dependencies'],
   ['examples', 'examples.html', 'Examples'],
   ['progress', 'progress.html', 'Progress'],
+  ['start', 'start.html', 'Get Started'],
 ]
-const brand = '<a class="brand" href="index.html"><img width="35" height="35" src="mark.svg" alt="">GameTheoryLib</a>'
-export function layout(data, active, title, description, body, scripts = []) {
+
+const brand = '<a class="brand" href="index.html"><img width="30" height="30" src="mark.svg" alt="">GameTheoryLib</a>'
+
+export function subpageBanner(title, text, eyebrow = '') {
+  return `<section class="page-header subpage-header"><div class="wrap">
+    ${eyebrow ? `<div class="banner-eyebrow">${esc(eyebrow)}</div>` : ''}
+    <h1>${esc(title)}</h1>
+    <p class="subpage-tagline">${esc(text)}</p>
+  </div></section>`
+}
+
+export function layout(data, active, title, description, body, scripts = [], opts = {}) {
+  const isHome = Boolean(opts.isHome)
+  const docTitle = isHome ? `${projectMeta.name} — ${title}` : `${title} · ${projectMeta.name}`
+  const canonical = `${pagesUrl}/${opts.path ?? ''}`
+  const banner = opts.banner !== undefined ? opts.banner : subpageBanner(title, description, opts.eyebrow)
+  const scholarMeta = isHome ? [
+    `<meta name="citation_title" content="${esc(projectMeta.title)}">`,
+    ...projectMeta.authors.map(a => `<meta name="citation_author" content="${esc(`${a.family}, ${a.given}`)}">`),
+    `<meta name="citation_publication_date" content="${esc(projectMeta.releaseDate)}">`,
+    `<meta name="citation_public_url" content="${esc(pagesUrl)}/">`,
+    ...(projectMeta.links.doi ? [`<meta name="citation_doi" content="${esc(projectMeta.links.doi)}">`] : []),
+  ].join('\n') : ''
+
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · GameTheoryLib</title>
+<title>${esc(docTitle)}</title>
 <meta name="description" content="${esc(description)}">
+<meta name="theme-color" content="#8f185d">
+<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(projectMeta.name)}">
+<meta property="og:title" content="${esc(docTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${esc(docTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+${scholarMeta}
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 ${['search-index', 'site', ...scripts].map(s => `<script defer src="${s}.js"></script>`).join('\n')}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar">
+<header class="topbar"><div class="wrap bar">
 ${brand}
 <nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
   `<a ${id === active ? 'aria-current="page"' : ''} href="${href}">${name}</a>`).join('')}</nav>
 <div class="tools">
-<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search')}<span>Search…</span><kbd>/</kbd></button>
-<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 23)}</a>
+<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 16)}<span>Search…</span><kbd>/</kbd></button>
+<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 21)}</a>
 <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav">${icon('menu', 22)}</button>
 </div></div></header>
-<main id="main">${body}</main>
-<footer><div class="wrap foot">${brand}<span>Lean ${esc(data.lean)} · mathlib</span>
-<a href="${docsIndex}">API docs</a><a href="${blueprintIndex}">Blueprint</a><a href="${blueprintPdf}">PDF</a><a href="start.html">Get started</a><a href="progress.html">Verification</a><a href="${repo}">GitHub ${icon('north', 14)}</a></div></footer>
+<main id="main">${banner}${body}</main>
+<footer><div class="wrap foot">
+  <div class="foot-brand">${brand}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
+  <div class="foot-links">
+    <a href="${docsIndex}">API Docs</a>
+    <a href="${blueprintIndex}">Blueprint</a>
+    <a href="${blueprintPdf}">PDF</a>
+    <a href="dependencies.html">Dependencies</a>
+    <a href="start.html">Get Started</a>
+    <a href="progress.html">Verification</a>
+    <a href="index.html#cite">Cite</a>
+    <a href="${repo}">GitHub ${icon('north', 14)}</a>
+  </div>
+</div></footer>
 <dialog id="finder" aria-label="Search the library">
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off" autofocus>
 <button data-close aria-label="Close search">${icon('close')}</button></div>
@@ -81,10 +131,11 @@ export function highlight(code) {
     .map((token, i) => i % 2 ? `<span class="${token.startsWith('--') || token.startsWith('/-') ? 'comment' : 'keyword'}">${esc(token)}</span>` : esc(token)).join('')
 }
 
-export function codebox(label, code, href = '') {
-  return `<div class="codebox"><div class="codehead">${icon('code')}${href ? link(href, label, 'north') : esc(label)}
+export function codebox(label, code, href = '', lang = 'lean') {
+  const rendered = lang === 'lean' ? highlight(code) : esc(code)
+  return `<div class="codebox"><div class="codehead">${icon('code', 16)}${href ? link(href, label, 'north') : esc(label)}
     <button class="copy" aria-label="Copy ${esc(label)}">${icon('copy', 15)}<span>Copy</span></button></div>
-    <pre tabindex="0"><code>${highlight(code)}</code></pre></div>`
+    <pre tabindex="0"><code>${rendered}</code></pre></div>`
 }
 
 export function refs(items) {

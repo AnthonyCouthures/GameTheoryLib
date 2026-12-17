@@ -24,6 +24,8 @@ authors:
     given-names: Anthony
   - family-names: Varma
     given-names: Vineeth
+  - family-names: Lasaulce
+    given-names: Samson
 keywords:
   - lean4
   - mathlib
@@ -46,6 +48,8 @@ preferred-citation:
       given-names: Anthony
     - family-names: Varma
       given-names: Vineeth
+    - family-names: Lasaulce
+      given-names: Samson
   version: 0.1.0
   date-released: 2026-12-13
   license: Apache-2.0

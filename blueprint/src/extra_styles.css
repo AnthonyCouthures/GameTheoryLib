@@ -2,18 +2,18 @@
 
 div.theorem_thmcontent,
 div.proposition_thmcontent {
-  border-left: .15rem solid #304ed8;
+  border-left: .15rem solid #8f185d;
 }
 
 div.lemma_thmcontent,
 div.corollary_thmcontent {
-  border-left: .1rem solid #5c76e8;
+  border-left: .1rem solid #5b2886;
 }
 
 div.definition_thmcontent {
-  border-left: .12rem solid #007161;
+  border-left: .12rem solid #b01e6e;
 }
 
 div.proof_content {
-  border-left: .08rem solid #8c98b3;
+  border-left: .08rem solid #6c657a;
 }

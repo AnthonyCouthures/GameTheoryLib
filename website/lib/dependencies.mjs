@@ -1,4 +1,4 @@
-import { docsIndex, esc, head, layout, link, modulePage, page, refs, source } from './html.mjs'
+import { docsIndex, esc, layout, link, modulePage, page, refs, source } from './html.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -117,7 +117,6 @@ export function dependencies(data) {
   const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
 
   return layout(data, 'dependencies', title, intro, `<div class="wrap page graph-page">
-    ${head(title, intro)}
     <div class="map-tools">
       <div class="switch"><a href="#proofs">Results</a><a href="#modules">Module imports</a></div>
       <div class="map-filters">
@@ -143,5 +142,5 @@ export function dependencies(data) {
         <p>Use the pillar filter to inspect one subject area with its direct prerequisites, or select a node to trace its proof chain.</p>${link(docsIndex, 'Browse API docs')}</section>
       </aside>
     </div>
-    <noscript>${refs(proofs)}</noscript></div>`, ['graph-data', 'graph'])
+    <noscript>${refs(proofs)}</noscript></div>`, ['graph-data', 'graph'], { path: 'dependencies.html', eyebrow: 'Interactive proof & import map' })
 }

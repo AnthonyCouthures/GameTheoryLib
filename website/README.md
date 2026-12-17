@@ -72,6 +72,9 @@ for fast feedback without invoking Lean.
 - **Whole-package axiom sweep (`progress.html`):** `Audit.lean` verifies every
   declaration across `GameTheoryLib/**/*.lean`; `progress.html` reports both
   whole-package status and headline `#print axioms` reports.
+- **Project metadata & links:** [meta.mjs](lib/meta.mjs) stores the project
+  authors, release version, BibTeX citation fields, and optional external link
+  placeholders (author URLs, affiliation, paper/arXiv, Zulip, DOI).
 - **Optional editorial metadata:** [notes.mjs](lib/notes.mjs) holds optional
   pillar summaries, module ordering, and short display titles for flagship
   nodes in the dependency graph. Contributors do not need to edit it when

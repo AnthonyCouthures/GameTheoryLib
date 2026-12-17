@@ -6,7 +6,7 @@ import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
-import { codebox, head, layout, link, repo } from './lib/html.mjs'
+import { codebox, layout, link, pagesUrl, repo } from './lib/html.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -19,7 +19,6 @@ export const blueprintPdfOut = root + 'blueprint/blueprint.pdf'
 export const hasBuiltBlueprintPdf = existsSync(blueprintPdfOut)
 const serving = process.argv.includes('--serve')
 const copyDocs = process.argv.includes('--copy-docs')
-const pagesUrl = 'https://hassanmunif.github.io/GameTheoryLib'
 
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
@@ -33,31 +32,28 @@ function write(name, content) {
 }
 
 function localizeSubpage(html, selfHref) {
-  return html
-    .replaceAll('href="styles.css"', 'href="../styles.css"')
-    .replaceAll('href="mark.svg"', 'href="../mark.svg"')
-    .replaceAll('src="mark.svg"', 'src="../mark.svg"')
-    .replaceAll('src="search-index.js"', 'src="../search-index.js"')
-    .replaceAll('src="site.js"', 'src="../site.js"')
-    .replaceAll('href="index.html"', 'href="../index.html"')
-    .replaceAll('href="dependencies.html"', 'href="../dependencies.html"')
-    .replaceAll('href="examples.html"', 'href="../examples.html"')
-    .replaceAll('href="progress.html"', 'href="../progress.html"')
-    .replaceAll('href="start.html"', 'href="../start.html"')
-    .replaceAll('href="blueprint.pdf"', 'href="../blueprint.pdf"')
-    .replaceAll('href="docs/index.html"', selfHref === 'docs' ? 'href="index.html"' : 'href="../docs/index.html"')
-    .replaceAll('href="blueprint/index.html"', selfHref === 'blueprint' ? 'href="index.html"' : 'href="../blueprint/index.html"')
+  return html.replace(/\b(href|src)="([^"]+)"/g, (full, attr, url) => {
+    if (url.startsWith('https://') || url.startsWith('http://') || url.startsWith('#') || url.startsWith('../')) {
+      return full
+    }
+    if (selfHref === 'docs' && (url === 'docs/index.html' || url.startsWith('docs/index.html#'))) {
+      return `${attr}="${url.slice(5)}"`
+    }
+    if (selfHref === 'blueprint' && (url === 'blueprint/index.html' || url.startsWith('blueprint/index.html#'))) {
+      return `${attr}="${url.slice(10)}"`
+    }
+    return `${attr}="../${url}"`
+  })
 }
 
 function docsFallback() {
   const title = 'API documentation'
   const intro = 'The API reference is generated with doc-gen4 from the isolated docbuild/ subproject.'
   return localizeSubpage(layout(data, 'docs', title, intro, `<div class="wrap page">
-    ${head(title, intro)}
     <div class="columns"><article>
       <h2>Build docs locally</h2>
       <p>Local <code>doc-gen4</code> output was not found under <code>docbuild/.lake/build/doc/</code>. Run the following command from the repository root to generate the full hyperlinked API documentation locally:</p>
-      ${codebox('Terminal', 'node docbuild/build.mjs\nnode website/build.mjs --serve')}
+      ${codebox('Terminal', 'node docbuild/build.mjs\nnode website/build.mjs --serve', '', 'plain')}
       <p>On GitHub Pages, CI builds and publishes <code>doc-gen4</code> automatically at <code>/docs/</code>.</p>
     </article><aside>
       <h3>Explore meanwhile</h3>
@@ -66,7 +62,7 @@ function docsFallback() {
       ${link('../examples.html', 'Worked examples')}
       ${link('../progress.html', 'Verification & progress')}
       ${link(repo, 'GitHub repository', 'north')}
-    </aside></div></div>`), 'docs')
+    </aside></div></div>`, [], { path: 'docs/', eyebrow: 'doc-gen4 reference' }), 'docs')
 }
 
 function blueprintFallback() {
@@ -74,15 +70,14 @@ function blueprintFallback() {
   const intro = 'A curated LaTeX monograph and dependency map linking informal statements and textbook proofs to GameTheoryLib declarations.'
   const pdfNote = hasBuiltBlueprintPdf
     ? `<p>The locally compiled monograph PDF is ready right here:</p><p>${link('../blueprint.pdf', 'Open blueprint.pdf')}</p>`
-    : `<p>Compile the printable PDF monograph locally with LaTeX (MiKTeX / TeX Live):</p>${codebox('Terminal', 'node blueprint/build.mjs')}`
+    : `<p>Compile the printable PDF monograph locally with LaTeX (MiKTeX / TeX Live):</p>${codebox('Terminal', 'node blueprint/build.mjs', '', 'plain')}`
   return localizeSubpage(layout(data, 'blueprint', title, intro, `<div class="wrap page">
-    ${head(title, intro)}
     <div class="columns"><article>
       <h2>Printable PDF monograph</h2>
       ${pdfNote}
       <h2>Interactive web blueprint</h2>
       <p>The HTML web blueprint and interactive status graph (<code>blueprint/web/</code>) are generated with <code>leanblueprint</code> (plasTeX + Graphviz) automatically in GitHub Actions on every push to <code>main</code>, or locally on Linux/macOS/WSL with:</p>
-      ${codebox('Terminal', 'node blueprint/build.mjs\nleanblueprint web\nnode website/build.mjs --serve')}
+      ${codebox('Terminal', 'node blueprint/build.mjs\nleanblueprint web\nnode website/build.mjs --serve', '', 'plain')}
       <p>Every <code>\\lean{...}</code> reference and <code>\\uses{...}</code> label inside <code>blueprint/src/</code> is verified locally by <code>node check.mjs</code> without needing Python or TeX Live.</p>
     </article><aside>
       <h3>Links</h3>
@@ -91,7 +86,7 @@ function blueprintFallback() {
       ${link('../docs/index.html', 'API documentation')}
       ${link('../dependencies.html', 'Lean dependency graph', 'graph')}
       ${link(`${repo}/tree/main/blueprint/src`, 'Blueprint LaTeX source', 'north')}
-    </aside></div></div>`), 'blueprint')
+    </aside></div></div>`, [], { path: 'blueprint/', eyebrow: 'LaTeX monograph & dependency map' }), 'blueprint')
 }
 
 for (const name of readdirSync(assets)) write(name, readFileSync(assets + name))
