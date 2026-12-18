@@ -1,5 +1,6 @@
 import GameTheoryLib
 import GameTheoryLib.Examples
+import Mathlib.Tactic.NormNum
 
 open GameTheoryLib.Examples.MatchingPennies
 
@@ -401,3 +402,32 @@ example : afterEntry.expectedPayoff (EntryDeterrence.profile .out .fight) .col <
   accommodate_strictly_better
 
 end Entry
+
+section TwoState
+
+open GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+variable (τ : Strategy Bool (Option Bool) Bool Bool)
+
+-- At the threshold the two policies tie, including against behavioral deviations.
+example : (TwoState.game ⟨1 / 2, by norm_num⟩).discountedCost false
+    (stationary fun _ => TwoState.greedy) τ =
+    (TwoState.game ⟨1 / 2, by norm_num⟩).discountedCost false
+      (stationary fun _ => .single none) τ := by
+  rw [TwoState.greedy_cost, TwoState.exit_cost]
+  norm_num [TwoState.playCost]
+
+-- At discount 3/4 the value is one while greedy play costs two.
+example : (TwoState.game ⟨3 / 4, by norm_num⟩).value false = 1 ∧
+    (TwoState.game ⟨3 / 4, by norm_num⟩).discountedCost false
+      (stationary fun _ => TwoState.greedy) τ = 2 := by
+  rw [TwoState.value_eq, TwoState.greedy_cost]
+  norm_num [TwoState.playCost]
+
+example (b : Set.Ico (0 : ℝ) 1) (hb : 1 / 2 < b.val)
+    (σ : Strategy Bool (Option Bool) Bool (Option Bool))
+    (h : ∀ τ, (TwoState.game b).discountedCost false σ τ ≤ (TwoState.game b).value false) :
+    σ 0 (false, Fin.elim0) = .single none :=
+  TwoState.optimal_first_move b hb σ h
+
+end TwoState

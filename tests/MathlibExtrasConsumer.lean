@@ -2,9 +2,46 @@ import GameTheoryLib.MathlibExtras
 
 open GameTheoryLib
 
+section PrefixLaws
+
+open Convexity MeasureTheory Trajectory
+
+variable {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
+  (p : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X)
+
+example : IsProbabilityMeasure (law p) := inferInstance
+
+example (n : ℕ) (u : Fin n → X) (y : X) :
+    (law p).real {x | past n x = u ∧ x n = y} =
+      (law p).real {x | past n x = u} * (p n u).weights y :=
+  cylinder_step p n u y
+
+-- Vector observations can depend on the entire prefix and the newest coordinate.
+attribute [local instance] ConvexSpace.ofModule in
+example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (n : ℕ) (f : (Fin n → X) → X → E) :
+    ∫ x, f (past n x) (x n) ∂law p =
+      ∫ x, (p n (past n x)).iConvexComb (f (past n x)) ∂law p :=
+  integral_step p n f
+
+-- Equality of conditional distributions at every prefix suffices for equality of laws.
+example (q : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X) (h : ∀ n a, p n a = q n a) :
+    law q = law p := by
+  apply law_unique
+  intro n f
+  simp_rw [h]
+  exact integral_step q n f
+
+end PrefixLaws
+
 section StdSimplex
 
 open Convexity
+
+example {X : Type*} (p : StdSimplex ℝ X) (f g : X → ℝ) (d : ℝ)
+    (h : ∀ i, f i ≤ g i + d) : p.iConvexComb f ≤ p.iConvexComb (fun i => g i + d) := by
+  rw [iConvexComb_add_const]
+  exact iConvexComb_le_add p fun i _ => h i
 
 example {ι R : Type*} [Semiring R] [PartialOrder R] [IsStrictOrderedRing R]
     (p q r : StdSimplex R ι) (f : ι → R)

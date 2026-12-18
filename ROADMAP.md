@@ -14,7 +14,7 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A, and
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A, 5A, and
 6A are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
@@ -29,6 +29,7 @@ The [research plan](PHASES.md) covers six phases plus the completed
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
   [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
 * Phase 4A: [quadratic optimization and convex–concave quadratic games](PHASES.md#4a-quadratic-games).
+* [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 
 **Next** is [4B (zero-sum LQ games and disturbance attenuation)](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation)
@@ -39,8 +40,8 @@ The [research plan](PHASES.md) covers six phases plus the completed
 
 - **Representation-first pillars:** Top-level directories represent distinct
   mathematical game representations or orthogonal structural layers
-  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/` and later `Information/` and
-  `Repeated/`). Each representation owns its own
+  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/` and later
+  `Information/`). Each representation owns its own
   zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax`, later
   `ExtensiveForm/ZeroSum/`), and bridges flow one way from richer
   representations down into `NormalForm/`. See [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -76,7 +77,7 @@ GameTheoryLib/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, and planned LQ/Riccati & H∞ control
   [planned] Information/    Decentralized teams (4D), Blackwell experiments (5D) & strategic communication (5E)
-  [planned] Repeated/       Discounted stochastic games, approachability, and no-regret learning (Phase 5)
+  Repeated/       Discounted zero-sum stochastic games and stationary mixed saddles
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws and normal-form reduction
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
@@ -107,12 +108,12 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C, 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Complete the square for quadratic saddles (4A), derive Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A; **Next** · 4B–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Prove discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, and strategic communication (persuasion & cheap talk) | **Planned** · 5A–5E |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A · **Planned** · 5B–5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, followed by Kuhn's theorem, backward induction and subgame perfection | **Proved** · 6A · **Planned** · 6B–6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–4A and 6A)
+### Summary of Proved Results (Phases 1–3, 4A, 5A and 6A)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -258,6 +259,16 @@ the unconstrained scalar game $(x+u+w)^2 + \rho u^2 - \gamma^2 w^2$ ($\rho > 0$)
 admits a saddle iff $1 \le \gamma^2$, with a unique closed-form saddle for
 $\gamma^2 > 1$, the unique affine-boundary saddle $(-x, \rho x)$ at
 $\gamma^2 = 1$, and unbounded rows for $\gamma^2 < 1$.
+
+In 5A, the [Shapley operator](GameTheoryLib/Repeated/Shapley.lean) contracts
+in the sup norm with factor $\beta$. Its unique fixed point is the value
+of the unnormalized discounted game. The [trajectory measure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
+and [explicit tail estimates](GameTheoryLib/Repeated/Discounted.lean)
+show that [stationary mixed strategies](GameTheoryLib/Repeated/Optimality.lean)
+secure that value against every behavioral deviation. In the
+[two-state example](GameTheoryLib/Examples/TwoState.lean), the greedy
+policy costs $1/(2(1-\beta))$ while the value is $\min(1/(2(1-\beta)),1)$.
+The [5A plan](plans/5A.md) explains how 5B can reuse the same path law.
 
 In 6A, [finite trees](GameTheoryLib/ExtensiveForm/Basic.lean) distinguish
 terminal histories even when their payoffs agree. Drawing a complete plan

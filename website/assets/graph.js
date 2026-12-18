@@ -76,6 +76,7 @@
 
   function indexView(view) {
     const nodes = [...view.querySelectorAll('.node')]
+    const positions = new Map(nodes.map((n, i) => [n, i]))
     const byId = new Map(nodes.map(n => [decodeHash(n.hash.slice(1)), n]))
     nodesByView.set(view, byId)
     const svg = view.querySelector('svg')
@@ -89,8 +90,7 @@
       else viasByKey.set(k, [el])
     }
     const markerId = svg.querySelector('marker').id
-    for (const node of nodes) {
-      const nodeId = decodeHash(node.hash.slice(1))
+    for (const [index, node] of nodes.entries()) {
       const inputs = (node.dataset.uses || '').split(' ').filter(Boolean)
       const incoming = []
       for (const id of inputs) {
@@ -99,7 +99,7 @@
         const edge = document.createElementNS(svgNS, 'path')
         edge.setAttribute('marker-end', `url(#${markerId})`)
         svg.append(edge)
-        const via = viasByKey.get(id + ':' + nodeId) ?? []
+        const via = viasByKey.get(positions.get(from) + ':' + index) ?? []
         incoming.push({ from, node, edge, via })
       }
       const last = line => line.via.at(-1) ?? line.from

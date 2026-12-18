@@ -1,10 +1,10 @@
 {
-  "digest": "f310d41d43ec7461f22689f753157cb5267321bf7782e3af10957b49d29456d3",
+  "digest": "410af110fca8ae1d7c25bd5e226ed4e0992114518c16d461c612791d0c61ed22",
   "files": [
     {
       "name": "GameTheoryLib",
       "doc": "# GameTheoryLib\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
-      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm"],
+      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm","GameTheoryLib.Repeated"],
       "items": []
     },
     {
@@ -840,7 +840,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -2230,6 +2230,101 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.TwoState",
+      "doc": "# Greedy play versus exit in a two-state stochastic game\n\nAt the active state `false`, the minimizer can play a sign in matching\npennies or exit for cost one. The state `true` is absorbing and free.\nAbove discount one half, even a history-dependent optimal strategy must\nexit with probability one on its very first move.",
+      "imports": ["GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Repeated.Optimality","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.TwoState.game",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "Playing `some u` keeps the game active. Playing `none` exits.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.StochasticGame","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.greedy",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "Mix equally on the two signs and never exit.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.playCost",
+          "kind": "Definition",
+          "line": 44,
+          "doc": "Cost of indefinite fair play from the active state.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.shapley_active",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "Bellman update of an active cost `r` with zero continuation after absorption.",
+          "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.greedy","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.shapley_eq_of_saddle","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.one_lt_playCost_iff",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "Continuing costs strictly more than exiting exactly above discount one half.",
+          "uses": ["GameTheoryLib.Examples.TwoState.playCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.value_eq",
+          "kind": "Theorem",
+          "line": 112,
+          "doc": "The value at the active state is the cheaper of fair play and immediate exit.\nThe absorbing state has value zero.",
+          "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.greedy","GameTheoryLib.Examples.TwoState.one_lt_playCost_iff","GameTheoryLib.Examples.TwoState.playCost","GameTheoryLib.Examples.TwoState.shapley_active","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.shapley_eq_of_saddle","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq_of_fixedPoint","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.greedy_stage_saddle",
+          "kind": "Theorem",
+          "line": 130,
+          "doc": "With no continuation, fair play and a fair column form a mixed saddle of cost one half.",
+          "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.greedy","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixedExtension","GameTheoryLib.ZeroSumGame.mixedExtension_cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.greedy_cost",
+          "kind": "Theorem",
+          "line": 145,
+          "doc": "Against any column strategy, always playing a fair sign costs the geometric sum.",
+          "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.greedy","GameTheoryLib.Examples.TwoState.playCost","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.discountedCost_eq_of_auxiliary_eq","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.exit_cost",
+          "kind": "Theorem",
+          "line": 154,
+          "doc": "Exit forces cost one against every column strategy.",
+          "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.discountedCost_eq_of_auxiliary_eq","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.exit_beats_greedy",
+          "kind": "Theorem",
+          "line": 163,
+          "doc": "Above the threshold, exit attains the value and strictly beats the greedy policy.",
+          "uses": ["GameTheoryLib.Examples.TwoState.exit_cost","GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.greedy","GameTheoryLib.Examples.TwoState.greedy_cost","GameTheoryLib.Examples.TwoState.one_lt_playCost_iff","GameTheoryLib.Examples.TwoState.playCost","GameTheoryLib.Examples.TwoState.value_eq","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoState.optimal_first_move",
+          "kind": "Theorem",
+          "line": 172,
+          "doc": "Any strategy securing the value above the threshold must exit with probability\none at the initial active state. Off-path behavior is unrestricted.",
+          "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.one_lt_playCost_iff","GameTheoryLib.Examples.TwoState.playCost","GameTheoryLib.Examples.TwoState.value_eq","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_le_discountedCost","GameTheoryLib.StochasticGame.estimate_one","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.minimizes_expectedCost_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.ExtensiveForm",
       "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction.",
       "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.NormalForm"],
@@ -2603,8 +2698,8 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, Schur-complement, and quadratic-optimization lemmas with no\ngame-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, trajectory measure, Schur-complement, and quadratic-optimization lemmas with no\ngame-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -2984,9 +3079,25 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
-          "id": "GameTheoryLib.iConvexComb_min_iff",
+          "id": "GameTheoryLib.iConvexComb_add_const",
           "kind": "Theorem",
           "line": 74,
+          "doc": "Translating every entry translates its average by the same amount.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_le_add",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "Averaging preserves a uniform one-sided error bound on the support.",
+          "uses": ["GameTheoryLib.iConvexComb_add_const"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_min_iff",
+          "kind": "Theorem",
+          "line": 87,
           "doc": "A mixture minimizes the average of `f` iff every index in its support minimizes `f`.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2994,7 +3105,7 @@
         {
           "id": "GameTheoryLib.iConvexComb_max_iff",
           "kind": "Theorem",
-          "line": 102,
+          "line": 115,
           "doc": "A mixture maximizes the average of `f` iff every index in its support maximizes `f`.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3002,7 +3113,7 @@
         {
           "id": "GameTheoryLib.independentProduct",
           "kind": "Definition",
-          "line": 138,
+          "line": 151,
           "doc": "The joint law of finitely many independent draws, with arbitrary coordinate\ntypes. Only the product of the supports needs to be enumerated.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3010,7 +3121,7 @@
         {
           "id": "GameTheoryLib.independentProduct_weights",
           "kind": "Theorem",
-          "line": 152,
+          "line": 165,
           "doc": "",
           "uses": ["GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3018,9 +3129,136 @@
         {
           "id": "GameTheoryLib.iConvexComb_independentProduct",
           "kind": "Theorem",
-          "line": 156,
+          "line": 169,
           "doc": "Evaluate an independent product by summing over the product of the supports.",
           "uses": ["GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.TrajectoryMeasure",
+      "doc": "# Infinite sequences from finite conditional distributions\n\nA distribution on the next symbol may depend on the entire finite prefix.\nThe Ionescu–Tulcea measure realizes all these distributions simultaneously.\nThe integral rule also applies to vector-valued functions of a prefix and\nits next symbol, without any condition on the probability of that prefix.",
+      "imports": ["Mathlib.Geometry.Convex.ConvexSpace.Module","Mathlib.Probability.Kernel.IonescuTulcea.Traj","Mathlib.Probability.ProbabilityMassFunction.Integrals","Mathlib.Data.Fin.Tuple.Basic","Mathlib.Probability.Kernel.Composition.IntegralCompProd"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Trajectory.toPMF",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "The probability mass function of a finitely supported real simplex.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.toPMF_apply",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "",
+          "uses": ["GameTheoryLib.Trajectory.toPMF"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.past",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "The first `n` coordinates in chronological order.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.measurable_past",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "",
+          "uses": ["GameTheoryLib.Trajectory.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.integrable_past",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "Every function of a finite prefix is integrable under any finite measure.",
+          "uses": ["GameTheoryLib.Trajectory.measurable_past","GameTheoryLib.Trajectory.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.tuple",
+          "kind": "Definition",
+          "line": 59,
+          "doc": "Index the coordinates through time `n` by `Fin (n + 1)` in their original order.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.kernel",
+          "kind": "Definition",
+          "line": 63,
+          "doc": "Conditional kernel after coordinates zero through `n` have been sampled.",
+          "uses": ["GameTheoryLib.Trajectory.toPMF","GameTheoryLib.Trajectory.tuple"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.instIsMarkovKernelForallSubtypeNatMemFinsetIicKernel",
+          "kind": "Instance",
+          "line": 67,
+          "doc": "",
+          "uses": ["GameTheoryLib.Trajectory.kernel"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.law",
+          "kind": "Definition",
+          "line": 71,
+          "doc": "Ionescu–Tulcea law with the first draw specified at the empty prefix.",
+          "uses": ["GameTheoryLib.Trajectory.instIsMarkovKernelForallSubtypeNatMemFinsetIicKernel","GameTheoryLib.Trajectory.kernel","GameTheoryLib.Trajectory.toPMF"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.instIsProbabilityMeasureForallNatLaw",
+          "kind": "Instance",
+          "line": 74,
+          "doc": "",
+          "uses": ["GameTheoryLib.Trajectory.instIsMarkovKernelForallSubtypeNatMemFinsetIicKernel","GameTheoryLib.Trajectory.kernel","GameTheoryLib.Trajectory.law","GameTheoryLib.Trajectory.toPMF"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.map_zero",
+          "kind": "Theorem",
+          "line": 79,
+          "doc": "Coordinate zero has the prescribed initial distribution.",
+          "uses": ["GameTheoryLib.Trajectory.instIsMarkovKernelForallSubtypeNatMemFinsetIicKernel","GameTheoryLib.Trajectory.kernel","GameTheoryLib.Trajectory.law","GameTheoryLib.Trajectory.toPMF"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.integral_toPMF",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "Integration against the discrete measure agrees with the weighted average.",
+          "uses": ["GameTheoryLib.Trajectory.toPMF"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.integral_step",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "Integrate the next coordinate first, retaining the observed prefix as a parameter.",
+          "uses": ["GameTheoryLib.Trajectory.instIsMarkovKernelForallSubtypeNatMemFinsetIicKernel","GameTheoryLib.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.Trajectory.integral_toPMF","GameTheoryLib.Trajectory.kernel","GameTheoryLib.Trajectory.law","GameTheoryLib.Trajectory.map_zero","GameTheoryLib.Trajectory.past","GameTheoryLib.Trajectory.toPMF","GameTheoryLib.Trajectory.tuple"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.cylinder_step",
+          "kind": "Theorem",
+          "line": 134,
+          "doc": "The probability of a specified prefix and one more symbol factors into\nthe prefix probability times the next conditional mass, even at a null prefix.",
+          "uses": ["GameTheoryLib.Trajectory.integral_step","GameTheoryLib.Trajectory.law","GameTheoryLib.Trajectory.measurable_past","GameTheoryLib.Trajectory.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Trajectory.law_unique",
+          "kind": "Theorem",
+          "line": 157,
+          "doc": "The one-step integral identities determine the probability of every cylinder,\nand hence the entire probability law.",
+          "uses": ["GameTheoryLib.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.Trajectory.integral_step","GameTheoryLib.Trajectory.law","GameTheoryLib.Trajectory.past"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5859,6 +6097,512 @@
           "line": 59,
           "doc": "The minimizing leader maximizes negative cost, so the optimal payoff\nis the negative of the upper value under either tie rule.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), §§2.2 and 3.6.",
           "uses": ["GameTheoryLib.TieBreaking","GameTheoryLib.TwoPlayerGame.IsStackelbergEquilibrium","GameTheoryLib.TwoPlayerGame.IsStackelbergEquilibrium.payoff_eq_stackelbergValue","GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.stackelbergValue","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.isStackelbergEquilibrium_iff","GameTheoryLib.ZeroSumGame.toTwoPlayerGame","GameTheoryLib.ZeroSumGame.upperValue"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated",
+      "doc": "# Repeated and stochastic games\n\nIn discounted zero-sum games the row minimizes and the column maximizes\nexpected cost over infinite paths, with stationary optimal strategies for both.",
+      "imports": ["GameTheoryLib.Repeated.Defs","GameTheoryLib.Repeated.Discounted","GameTheoryLib.Repeated.Optimality","GameTheoryLib.Repeated.Shapley"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Defs",
+      "doc": "# Discounted zero-sum stochastic games\n\nThe row player minimizes cost and the column player maximizes it. Both observe\nthe initial state and each completed step, including both actions. A mixed\naction is sampled afresh at each step. The discounted sum is unnormalized.",
+      "imports": ["GameTheoryLib.NormalForm.ZeroSum.MixedStrategy","Mathlib.Data.Fin.Tuple.Basic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame",
+          "kind": "Type",
+          "line": 24,
+          "doc": "A stage cost, a conditional distribution of the next state and a discount\nfactor in `[0, 1)`. Finiteness is imposed by the results that need it.\n\nReference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.cost",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "Immediate cost to the minimizing player.",
+          "uses": ["GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.transition",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "State distribution given the current state and both actions.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discount",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "Weight applied to each successive continuation.",
+          "uses": ["GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discount_nonneg",
+          "kind": "Theorem",
+          "line": 32,
+          "doc": "The discount preserves the direction of cost comparisons.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discount_lt_one",
+          "kind": "Theorem",
+          "line": 34,
+          "doc": "The discount is strictly less than one.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Step",
+          "kind": "Type",
+          "line": 41,
+          "doc": "One observation, recorded after the simultaneous moves and the transition.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Step.row",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "Action of the minimizing player.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Step.col",
+          "kind": "Definition",
+          "line": 45,
+          "doc": "Action of the maximizing player.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Step.next",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "State reached after the two actions.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instFiniteStep",
+          "kind": "Instance",
+          "line": 49,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.col","GameTheoryLib.StochasticGame.Step.next","GameTheoryLib.StochasticGame.Step.row"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.History",
+          "kind": "Definition",
+          "line": 54,
+          "doc": "Initial state and all completed steps before stage `n`.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.current",
+          "kind": "Definition",
+          "line": 57,
+          "doc": "The last state in a history, including the initial state at time zero.",
+          "uses": ["GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.next"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Strategy",
+          "kind": "Definition",
+          "line": 62,
+          "doc": "A behavioral strategy with action type `A`, usually `U` or `W`.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.History"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stationary",
+          "kind": "Definition",
+          "line": 65,
+          "doc": "Play a fixed mixture at each state independently of time and earlier observations.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.current"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stepDist",
+          "kind": "Definition",
+          "line": 71,
+          "doc": "Draw the two actions independently and then draw the next state conditionally.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stepDist_average",
+          "kind": "Theorem",
+          "line": 76,
+          "doc": "Test functions of one step can be averaged in sampling order.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.stepDist","GameTheoryLib.StochasticGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.auxiliary",
+          "kind": "Definition",
+          "line": 86,
+          "doc": "Matrix game of immediate cost plus discounted expected continuation.\n\nReference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.transition","GameTheoryLib.ZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stepDist_auxiliary",
+          "kind": "Theorem",
+          "line": 90,
+          "doc": "Expected cost of a step including the discounted terminal continuation.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.col","GameTheoryLib.StochasticGame.Step.next","GameTheoryLib.StochasticGame.Step.row","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.stepDist","GameTheoryLib.StochasticGame.stepDist_average","GameTheoryLib.StochasticGame.transition","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Discounted",
+      "doc": "# Discounted costs on infinite paths\n\nThe path records both actions and the next state at each date. The initial\nstate is a separate parameter. Truncating with a terminal cost approximates\nthe infinite discounted cost uniformly over paths and over strategies.",
+      "imports": ["GameTheoryLib.Repeated.Defs","GameTheoryLib.MathlibExtras.TrajectoryMeasure","Mathlib.Analysis.Normed.Group.Constructions","Mathlib.Analysis.SpecificLimits.Normed","Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.instMeasurableSpaceStep",
+          "kind": "Instance",
+          "line": 27,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep",
+          "kind": "Instance",
+          "line": 29,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.instMeasurableSpaceStep"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.history",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "History immediately before the actions at date `n`.",
+          "uses": ["GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.Trajectory.past"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.state",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "State just before the actions at date `n`.",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.history"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.state_zero",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.state"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.state_succ",
+          "kind": "Theorem",
+          "line": 42,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.next","GameTheoryLib.StochasticGame.state"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.playDist",
+          "kind": "Definition",
+          "line": 49,
+          "doc": "The next observation given the initial state and the preceding observations.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.stepDist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stage",
+          "kind": "Definition",
+          "line": 53,
+          "doc": "The undiscounted stage cost along a path.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.col","GameTheoryLib.StochasticGame.Step.row","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.state"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.total",
+          "kind": "Definition",
+          "line": 57,
+          "doc": "The sum of discounted costs along an infinite path.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.stage"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.truncated",
+          "kind": "Definition",
+          "line": 61,
+          "doc": "Discounted cost through date `n - 1` with continuation `v` at date `n`.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.state"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.tail_bound",
+          "kind": "Theorem",
+          "line": 77,
+          "doc": "The error of stopping after `n` terms, uniformly over all paths.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.total"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.truncated_error",
+          "kind": "Theorem",
+          "line": 90,
+          "doc": "Explicit pathwise error including the discounted terminal continuation.\n\nReference: Shapley, *Stochastic Games* (1953), proof of Theorem 2.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.tail_bound","GameTheoryLib.StochasticGame.total","GameTheoryLib.StochasticGame.truncated"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.pathMeasure",
+          "kind": "Definition",
+          "line": 105,
+          "doc": "Probability law of the whole play for the specified behavioral strategies.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.playDist","GameTheoryLib.Trajectory.law"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure",
+          "kind": "Instance",
+          "line": 108,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.playDist","GameTheoryLib.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.Trajectory.law"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedCost",
+          "kind": "Definition",
+          "line": 115,
+          "doc": "The expected discounted cost, integrating the actual infinite sum.\n\nReference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.total"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.integrable_stage",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "Each stage is a function of finitely many observations.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.col","GameTheoryLib.StochasticGame.Step.row","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.stage","GameTheoryLib.Trajectory.integrable_past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.integrable_truncated",
+          "kind": "Theorem",
+          "line": 125,
+          "doc": "Integrability of finite discounted sums with terminal costs.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.integrable_stage","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.truncated","GameTheoryLib.Trajectory.integrable_past","GameTheoryLib.Trajectory.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.integrable_total",
+          "kind": "Theorem",
+          "line": 131,
+          "doc": "The infinite sum is measurable and bounded by the geometric series.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.integrable_stage","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.tail_bound","GameTheoryLib.StochasticGame.total"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.estimate",
+          "kind": "Definition",
+          "line": 141,
+          "doc": "Expected cost of a finite prefix with the indicated terminal cost.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.truncated"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.estimate_zero",
+          "kind": "Theorem",
+          "line": 145,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.truncated"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.estimate_error",
+          "kind": "Theorem",
+          "line": 149,
+          "doc": "The same error bound holds in expectation, uniformly over both strategies.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.integrable_total","GameTheoryLib.StochasticGame.integrable_truncated","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.total","GameTheoryLib.StochasticGame.truncated","GameTheoryLib.StochasticGame.truncated_error"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.tendsto_estimate",
+          "kind": "Theorem",
+          "line": 159,
+          "doc": "Any bounded terminal continuation disappears in the infinite-horizon limit.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_error"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Optimality",
+      "doc": "# Stationary optimality against history-dependent strategies\n\nThe change in expected cost on extending a finite horizon by one step\nis the discounted average of the one-step Bellman residual. Its sign\ngives both verification inequalities after the terminal term vanishes.",
+      "imports": ["GameTheoryLib.Repeated.Discounted","GameTheoryLib.Repeated.Shapley","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.estimate_succ_sub",
+          "kind": "Theorem",
+          "line": 28,
+          "doc": "The expected increment of a truncated cost is the discounted mean\nof the one-step deviations from the continuation cost.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.col","GameTheoryLib.StochasticGame.Step.next","GameTheoryLib.StochasticGame.Step.row","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.history","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.integrable_truncated","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.playDist","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.stepDist","GameTheoryLib.StochasticGame.stepDist_auxiliary","GameTheoryLib.StochasticGame.truncated","GameTheoryLib.Trajectory.integral_step","GameTheoryLib.Trajectory.law","GameTheoryLib.Trajectory.past","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.estimate_one",
+          "kind": "Theorem",
+          "line": 58,
+          "doc": "At horizon one the estimate is exactly the auxiliary matrix cost\nat the initial mixtures, even for behavioral strategies.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_succ_sub","GameTheoryLib.StochasticGame.estimate_zero","GameTheoryLib.StochasticGame.history","GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.state","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedCost_le_estimate",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "An upper bound in every auxiliary game bounds the true cost by\nevery finite estimate with this terminal continuation.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_succ_sub","GameTheoryLib.StochasticGame.history","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.tendsto_estimate","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.estimate_le_discountedCost",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "A lower bound in every auxiliary game bounds the true cost below\nby every finite estimate with this terminal continuation.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_succ_sub","GameTheoryLib.StochasticGame.history","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.tendsto_estimate","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedCost_eq_of_auxiliary_eq",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "A behavioral pair satisfying the one-step continuation identity\nhas exactly the prescribed expected cost.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.discountedCost_le_estimate","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_le_discountedCost","GameTheoryLib.StochasticGame.estimate_zero","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.strategyGame",
+          "kind": "Definition",
+          "line": 102,
+          "doc": "The zero-sum game of full behavioral strategies starting at `s`.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.ZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stationary_guarantees",
+          "kind": "Theorem",
+          "line": 112,
+          "doc": "Any statewise saddle selection at the fixed point secures the discounted\nvalue against all history-dependent deviations by either player.\n\nReference: Shapley, *Stochastic Games* (1953), Theorem 2.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.discountedCost_le_estimate","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_le_discountedCost","GameTheoryLib.StochasticGame.estimate_zero","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.shapley_eq_of_saddle","GameTheoryLib.StochasticGame.shapley_value","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.exists_stationary_saddle",
+          "kind": "Theorem",
+          "line": 130,
+          "doc": "One stationary pair is a saddle from every initial state and its\nexpected discounted cost equals the unique Bellman fixed point.\n\nReference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.exists_auxiliary_saddles","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.stationary_guarantees","GameTheoryLib.StochasticGame.strategyGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Shapley",
+      "doc": "# Shapley's operator and discounted value\n\nThe statewise mixed minimax cost changes by at most the largest change of\na matrix entry. Comparing the minimizing row from one saddle with the\nmaximizing column from the other gives this bound directly.",
+      "imports": ["GameTheoryLib.Repeated.Defs","Mathlib.Analysis.Normed.Group.Constructions","Mathlib.Analysis.Normed.Group.Real","Mathlib.Topology.MetricSpace.Contracting","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.NormalForm.ZeroSum.Minimax","Mathlib.Tactic.Choose"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.shapley",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "The Bellman operator takes the mixed minimax value at each state.\n\nReference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.shapley_eq_of_saddle",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "Every mixed saddle of the auxiliary game computes the same Bellman update.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixedExtension","GameTheoryLib.ZeroSumGame.mixed_values_eq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.exists_auxiliary_saddles",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "Simultaneous selection of optimal mixtures for a given continuation vector.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint","GameTheoryLib.ZeroSumGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.shapley_le_add",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "A pointwise upper bound on the change of continuation costs propagates\nthrough the operator with the discount factor.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.shapley_eq_of_saddle","GameTheoryLib.StochasticGame.transition","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixedExtension","GameTheoryLib.iConvexComb_le_add"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.norm_shapley_sub_le",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "The statewise mixed minimax operator is Lipschitz for the supremum norm.\n\nReference: Shapley, *Stochastic Games* (1953), equation (3).",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.shapley_le_add"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.contracting_shapley",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "Banach contraction with the specified discount, including discount zero.\n\nReference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.norm_shapley_sub_le","GameTheoryLib.StochasticGame.shapley"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.existsUnique_fixedPoint",
+          "kind": "Theorem",
+          "line": 95,
+          "doc": "There is a unique solution of the discounted Bellman equations.\n\nReference: Shapley, *Stochastic Games* (1953), Theorem 1.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.contracting_shapley","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.shapley"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value",
+          "kind": "Definition",
+          "line": 101,
+          "doc": "The value vector of unnormalized discounted costs.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.existsUnique_fixedPoint","GameTheoryLib.StochasticGame.shapley"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.shapley_value",
+          "kind": "Theorem",
+          "line": 104,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.existsUnique_fixedPoint","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value_eq_of_fixedPoint",
+          "kind": "Theorem",
+          "line": 108,
+          "doc": "Identify the value by verifying a candidate solution.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.existsUnique_fixedPoint","GameTheoryLib.StochasticGame.shapley","GameTheoryLib.StochasticGame.shapley_value","GameTheoryLib.StochasticGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

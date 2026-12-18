@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3, 4A, and 6A) and planned extensions follow
+Active modules (Phases 0–3, 4A, 5A, and 6A) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -57,7 +57,7 @@ GameTheoryLib/
 │   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
-│   └── [planned] TrajectoryMeasure.lean  Ionescu–Tulcea trajectory measures (Phase 5)
+│   └── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
 │
 ├── NormalForm.lean                     (umbrella)
 ├── NormalForm/                         normal-form representation & general normal-form theory
@@ -101,7 +101,12 @@ GameTheoryLib/
 │   ├── Teams/                            decentralized teams & Radner optimality (Phase 4D)
 │   ├── Experiments/                      Blackwell comparison of experiments & garbling (Phase 5D)
 │   └── Communication/                    Bayesian persuasion & cheap talk (Phase 5E)
-├── [planned] Repeated/                 Phase 5: discounted stochastic games, approachability, no-regret
+├── Repeated.lean                       (umbrella)
+├── Repeated/                           stochastic games and repeated play
+│   ├── Defs.lean                         StochasticGame, behavioral strategies and auxiliary games
+│   ├── Shapley.lean                      Bellman contraction and unique fixed point
+│   ├── Discounted.lean                   path measures, discounted costs and truncation bounds
+│   └── Optimality.lean                   verification and stationary mixed saddles
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction and planned recall & subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -117,13 +122,17 @@ GameTheoryLib/
 ```text
 Active pillars (strictly acyclic):
   MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic
-                         └──────────────────────► ExtensiveForm
+                         ├──────────────────────► ExtensiveForm
+                         └──────────────────────► Repeated
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
+  NormalForm/ZeroSum/MixedStrategy ──► Repeated/Defs ──► Repeated/{Shapley, Discounted}
+  NormalForm/ZeroSum/Minimax ──► Repeated/Shapley ──► Repeated/Optimality
+  MathlibExtras/TrajectoryMeasure ──► Repeated/Discounted ──► Repeated/Optimality
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
@@ -172,6 +181,10 @@ Phases 4–5 land:
 * **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
   in `NormalForm/MixedStrategy.lean`. Its $N$-player `StrategicGame.mixedExtension`
   also evaluates independent draws of complete plans in extensive games.
+* **`StochasticGame S U W`** uses the same simplex for actions and transition
+  probabilities. A history contains the initial state and a finite sequence of
+  observed triples `(row, col, next)`. The generic `Trajectory.law` samples
+  these triples from the distributions assigned to successive prefixes.
 * **`ExtensiveGame N`** bundles finite information sets and menus with a rooted
   `GameTree` and a proof that every label occurs. The same label may occur in
   multiple branches or repeatedly along a path. A subtree accepts the original
@@ -187,7 +200,7 @@ Phases 4–5 land:
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and planned
   `Information/Communication/`.
-* **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` (row minimizes
+* **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `StochasticGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
   — controller minimizes cost in `Minimax`; each player minimizes cost in
   `FeedbackNash`), and planned `Information/Teams/`,

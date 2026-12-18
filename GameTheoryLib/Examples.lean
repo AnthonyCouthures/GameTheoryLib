@@ -14,6 +14,7 @@ public import GameTheoryLib.Examples.SignCancellation
 public import GameTheoryLib.Examples.SignInvariance
 public import GameTheoryLib.Examples.Stackelberg
 public import GameTheoryLib.Examples.TwoRoute
+public import GameTheoryLib.Examples.TwoState
 
 /-!
 # Worked examples

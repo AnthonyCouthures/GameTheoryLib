@@ -101,6 +101,16 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSymm_valueMatrix
 #print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero
 
+-- Phase 5 · Discounted stochastic games (5A)
+#print axioms GameTheoryLib.Trajectory.integral_step
+#print axioms GameTheoryLib.Trajectory.law_unique
+#print axioms GameTheoryLib.StochasticGame.contracting_shapley
+#print axioms GameTheoryLib.StochasticGame.existsUnique_fixedPoint
+#print axioms GameTheoryLib.StochasticGame.truncated_error
+#print axioms GameTheoryLib.StochasticGame.estimate_error
+#print axioms GameTheoryLib.StochasticGame.stationary_guarantees
+#print axioms GameTheoryLib.StochasticGame.exists_stationary_saddle
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -110,6 +120,9 @@ run_cmd do
 #print axioms GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff
 
 -- Headline worked examples
+#print axioms GameTheoryLib.Examples.TwoState.value_eq
+#print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
+#print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
 #print axioms GameTheoryLib.Examples.QuadraticMinimax.exists_saddle_iff

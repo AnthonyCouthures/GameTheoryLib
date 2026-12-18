@@ -70,6 +70,19 @@ private theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
   exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (h i hi) (p.weights_nonneg i)
 
+/-- Translating every entry translates its average by the same amount. -/
+theorem iConvexComb_add_const (p : StdSimplex R ι) (f : ι → R) (c : R) :
+    p.iConvexComb (fun i => f i + c) = p.iConvexComb f + c := by
+  have hc := iConvexComb_const p c
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_add, Finset.sum_add_distrib] at hc ⊢
+  rw [hc]
+
+/-- Averaging preserves a uniform one-sided error bound on the support. -/
+theorem iConvexComb_le_add (p : StdSimplex R ι) {f g : ι → R} {c : R}
+    (h : ∀ i ∈ p.weights.support, f i ≤ g i + c) :
+    p.iConvexComb f ≤ p.iConvexComb g + c :=
+  (iConvexComb_mono (g := fun i => g i + c) h).trans_eq (iConvexComb_add_const p g c)
+
 /-- A mixture minimizes the average of `f` iff every index in its support minimizes `f`. -/
 theorem iConvexComb_min_iff (p : StdSimplex R ι) (f : ι → R) :
     (∀ q : StdSimplex R ι, p.iConvexComb f ≤ q.iConvexComb f) ↔

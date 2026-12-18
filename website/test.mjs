@@ -282,8 +282,27 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     assert.ok(html.includes(`data-view="pillar-${pillar}"`), 'Missing pillar view: ' + pillar)
   }
 
-  const parseEdges = block => new Map([...block.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]
-    .map(([, id, uses]) => [id, uses.split(' ').filter(Boolean)]))
+  function parseEdges(block) {
+    const edges = new Map([...block.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]
+      .map(([, id, uses]) => [id, uses.split(' ').filter(Boolean)]))
+    // Every long edge must have one routing marker in each intervening rank.
+    const rows = [...block.matchAll(/<div class="rank">([\s\S]*?)<\/div>/g)].map(m => m[1])
+    const levels = rows.flatMap((row, i) => Array.from(row.matchAll(/class="node"/g), () => i))
+    const positions = new Map([...edges.keys()].map((id, i) => [id, i]))
+    const expected = rows.map(() => [])
+    for (const [id, parents] of edges) {
+      const target = positions.get(id)
+      for (const parent of parents) {
+        const source = positions.get(parent)
+        for (let i = levels[source] + 1; i < levels[target]; i++) expected[i].push(source + ':' + target)
+      }
+    }
+    rows.forEach((row, i) => {
+      const markers = [...row.matchAll(/data-via="([^"]+)"/g)].map(m => m[1])
+      assert.deepEqual(markers.sort(), expected[i].sort())
+    })
+    return edges
+  }
   const edges = parseEdges(proofsBlock)
   const modEdges = parseEdges(modulesBlock)
 
@@ -343,6 +362,8 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.Examples.SignInvariance.one_message_fails', 'GameTheoryLib.Invariance.canMaintainWith_iff_cover'],
     ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],
+    ['GameTheoryLib.StochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
+    ['GameTheoryLib.StochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
   ]
   for (const [result, prereq] of landmarkChains) {
     assert.ok(trace(result, id => edges.get(id)).has(prereq), `${result} should depend on ${prereq}`)

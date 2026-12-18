@@ -1,21 +1,19 @@
 \chapter{Stochastic and Repeated Games}
 \label{chap:stochastic}
 
-This chapter specifies the planned milestones for the \texttt{Repeated/} pillar
-(Subphases~5A--5C in \texttt{PHASES.md}), anchored on a shared infinite-horizon
-trajectory-measure layer:
+This chapter develops discounted stochastic games and describes the next
+two milestones for the \texttt{Repeated/} pillar.
 \begin{itemize}
-  \item \textbf{Trajectory measures for repeated play:} Ionescu--Tulcea path
-        measures for history-dependent mixed strategies, targeting
-        \texttt{MathlibExtras/TrajectoryMeasure.lean}.
-  \item \textbf{Discounted zero-sum stochastic games (Phase~5A):} Shapley's
-        Bellman contraction and stationary saddle theorem, reusing
-        \leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}.
-  \item \textbf{Blackwell approachability (Phase~5B):} half-space steering,
-        mean-square and almost-sure convergence, reusing
-        \leanmod{GameTheoryLib.MathlibExtras.MetricProjection} and
-        \leanmod{GameTheoryLib.NormalForm.ZeroSum.Minimax}.
-  \item \textbf{No-regret learning (Phase~5C):} finite-time Hedge bounds,
+  \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
+        Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
+  \item \textbf{Discounted stochastic games (Phase~5A).}
+        \leanmod{GameTheoryLib.Repeated.Shapley} proves the Bellman contraction.
+        \leanmod{GameTheoryLib.Repeated.Optimality} verifies stationary play
+        against all behavioral opponents.
+  \item \textbf{Blackwell approachability (Phase~5B, planned).}
+        Half-space steering uses metric projection and finite minimax to
+        control mean-square distance and prove almost-sure convergence.
+  \item \textbf{No-regret learning (Phase~5C, planned):} finite-time Hedge bounds,
         coarse correlated equilibria, and empirical zero-sum saddles.
 \end{itemize}
 Subphases~5D and~5E (Blackwell comparison of experiments and strategic
@@ -26,8 +24,9 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[History-dependent mixed strategies and trajectory measure]
   \label{def:trajectory-measure}
+  \lean{GameTheoryLib.StochasticGame.History, GameTheoryLib.StochasticGame.Strategy, GameTheoryLib.StochasticGame.stationary, GameTheoryLib.StochasticGame.stepDist, GameTheoryLib.StochasticGame.pathMeasure, GameTheoryLib.Trajectory.law, GameTheoryLib.Trajectory.integral_step, GameTheoryLib.Trajectory.cylinder_step, GameTheoryLib.Trajectory.law_unique}
+  \leanok
   \uses{def:mixed-extension}
-  \notready
   Fix finite nonempty state and action types $S, U, W$ and a transition kernel
   $P : S \times U \times W \to \DeltaSimp(S)$. Write
   $\mathcal{H}_t = S \times (U \times W \times S)^t$ for the finite space of
@@ -45,17 +44,25 @@ Chapter~\ref{chap:information}.
           construction (\texttt{Probability.Kernel.IonescuTulcea}), every
           initial state $s_0 \in S$ induces a unique probability measure
           $\Prob_{s_0}^{\sigma, \tau}$ on infinite trajectories
-          $(S \times U \times W)^\N$ whose finite-horizon marginals satisfy the
+          $(U \times W \times S)^\N$ whose finite-horizon marginals satisfy the
           product chain rule~\cite[Ch.~5]{Solan2022},~\cite[Ch.~14]{MaschlerSolanZamir2020}.
   \end{enumerate}
+  With $s_0$ supplied separately, coordinate $t$ is $z_t=(u_t,w_t,s_{t+1})$.
+  If $K_t(h_t)$ is the distribution of $z_t$, the chain rule in Lean reads
+  \[
+    \E[f(h_t,z_t)] = \E\left[\sum_z K_t(h_t)(z)\,f(h_t,z)\right].
+  \]
+  Taking indicators gives the recursion for cylinder probabilities. These
+  determine the law uniquely, even if some prefixes have probability zero.
 \end{definition}
 
 \section{Discounted zero-sum stochastic games}
 
 \begin{definition}[Discounted zero-sum stochastic game and Shapley operator]
   \label{def:stochastic-game}
+  \lean{GameTheoryLib.StochasticGame, GameTheoryLib.StochasticGame.discountedCost, GameTheoryLib.StochasticGame.auxiliary, GameTheoryLib.StochasticGame.shapley}
+  \leanok
   \uses{def:saddle-point, def:mixed-extension, thm:von-neumann, def:trajectory-measure}
-  \notready
   A \emph{finite discounted zero-sum stochastic game} consists of finite
   nonempty state space $S$, finite nonempty action sets $U, W$, stage cost
   $c : S \times U \times W \to \R$, transition kernel
@@ -86,8 +93,9 @@ Chapter~\ref{chap:information}.
 
 \begin{lemma}[Supremum-norm contraction of the Shapley operator]
   \label{lem:shapley-contraction}
+  \lean{GameTheoryLib.StochasticGame.norm_shapley_sub_le, GameTheoryLib.StochasticGame.contracting_shapley, GameTheoryLib.StochasticGame.existsUnique_fixedPoint}
+  \leanok
   \uses{thm:von-neumann, def:stochastic-game}
-  \notready
   Equipping $\R^S$ with the supremum norm $\|v\|_{\infty} = \max_{s \in S} |v(s)|$,
   the Shapley operator $\mathcal{T}_\beta$ is a $\beta$-contraction:
   \[
@@ -100,6 +108,7 @@ Chapter~\ref{chap:information}.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   \uses{thm:von-neumann, def:stochastic-game}
   For every $s \in S$ and $(u, w) \in U \times W$,
   \[
@@ -108,8 +117,9 @@ Chapter~\ref{chap:information}.
     \;\le\; \beta \|v_1 - v_2\|_{\infty}.
   \]
   Passing to expectations over any $(p, q) \in \DeltaSimp(U) \times \DeltaSimp(W)$
-  preserves the uniform perturbation bound $\beta \|v_1 - v_2\|_{\infty}$, and hence
-  so does taking $\inf_p \sup_q$ via Theorem~\ref{thm:von-neumann}. Thus
+  preserves this bound. Test the minimizing row for $v_2$ against the maximizing
+  column for $v_1$ to bound the first value above by the second plus the
+  perturbation. Interchange $v_1$ and $v_2$ for the reverse bound. Thus
   $|(\mathcal{T}_\beta v_1)(s) - (\mathcal{T}_\beta v_2)(s)| \le \beta \|v_1 - v_2\|_{\infty}$
   for all $s \in S$. Because $0 \le \beta < 1$ and $(\R^S, \|\cdot\|_{\infty})$ is
   complete, Banach's fixed-point theorem yields a unique fixed point $v^\star$.
@@ -117,8 +127,9 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Value and stationary saddle of discounted zero-sum stochastic games]
   \label{thm:shapley-value}
+  \lean{GameTheoryLib.StochasticGame.estimate_succ_sub, GameTheoryLib.StochasticGame.truncated_error, GameTheoryLib.StochasticGame.estimate_error, GameTheoryLib.StochasticGame.stationary_guarantees, GameTheoryLib.StochasticGame.exists_stationary_saddle}
+  \leanok
   \uses{thm:von-neumann, def:stochastic-game, lem:shapley-contraction}
-  \notready
   Let $v^\star \in \R^S$ be the unique fixed point of the Shapley operator
   $\mathcal{T}_\beta$ (Lemma~\ref{lem:shapley-contraction}), and for each
   $s \in S$ select a mixed saddle point $(p^\star(s), q^\star(s))$ of the
@@ -135,6 +146,7 @@ Chapter~\ref{chap:information}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:trajectory-measure, lem:shapley-contraction}
   Fix $s_0 \in S$ and any history-dependent opponent strategy $\tau$. At every
   stage $t$, conditioning on $h_t$ and applying the one-step saddle inequality
@@ -157,8 +169,9 @@ Chapter~\ref{chap:information}.
 
 \begin{proposition}[Greedy versus optimal stationary play in a two-state stochastic game]
   \label{prop:two-state-stochastic-example}
+  \lean{GameTheoryLib.Examples.TwoState.greedy_stage_saddle, GameTheoryLib.Examples.TwoState.greedy_cost, GameTheoryLib.Examples.TwoState.value_eq, GameTheoryLib.Examples.TwoState.exit_beats_greedy, GameTheoryLib.Examples.TwoState.optimal_first_move}
+  \leanok
   \uses{thm:shapley-value}
-  \notready
   Consider the two-state discounted zero-sum game with $S = \{s_0, s_1\}$, where
   $s_1$ is absorbing with zero cost, and at $s_0$ Player~1 chooses from
   $\{\mathrm{play}_0, \mathrm{play}_1, \mathrm{exit}\}$ against
@@ -178,11 +191,16 @@ Chapter~\ref{chap:information}.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{thm:shapley-value}
   Clearly $v^\star(s_1) = 0$. At $s_0$, the Shapley fixed-point equation reduces
   to $v^\star(s_0) = \min\bigl(\frac{1}{2} + \beta v^\star(s_0),\, 1\bigr)$,
   whose unique solution is $\frac{1}{2(1 - \beta)}$ for $\beta \le 1/2$ and $1$
   for $\beta > 1/2$. Theorem~\ref{thm:shapley-value} certifies optimality.
+  Against the fair column, either sign costs $1/2+\beta$ including optimal
+  continuation when $\beta>1/2$. This exceeds the exit cost, so any strategy
+  securing the value must exit on its first move. The actions chosen at the
+  absorbing state do not affect the cost.
 \end{proof}
 
 \section{Blackwell approachability}

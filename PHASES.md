@@ -8,7 +8,8 @@ players share an objective.
 
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
-[Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games), and
+[Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
+[5A (stochastic games)](#5a-stochastic-games), and
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction) are complete.**
 
 **Next up** is [4B (zero-sum LQ games and disturbance attenuation)](#4b-zero-sum-lq-games-and-disturbance-attenuation)
@@ -592,28 +593,31 @@ change can lower the cost.
 
 ## 5 Stochastic and repeated games
 
-Place 5A–5C under the new `Repeated/` pillar, and 5D–5E under `Information/`
-(`Information/Experiments/` and `Information/Communication/`). Factor a shared
-trajectory-measure helper (via Mathlib's Ionescu–Tulcea construction) for
-history-dependent mixed play in `GameTheoryLib/MathlibExtras/` so 5A and 5B do not
-duplicate probability-space plumbing.
+Subphases 5A–5C belong to `Repeated/`. Plan 5D under `Information/Experiments/`
+and 5E under `Information/Communication/`.
+The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
+constructs the law of infinite sequences from finite prefixes. Its one-step
+integral rule supports vector observations for 5B.
 
 ### 5A Stochastic games
 
-- [ ] **Prove Shapley's theorem for finite discounted zero-sum games.** Use
-  simultaneous mixed actions, observed states, finite nonempty state and
-  action sets, and $0\le\beta<1$. Apply 1C to each state game with entries
-  $c(s,u,w)+\beta\sum_{s'}P(s'\mid s,u,w)V(s')$. Prove that the resulting
-  operator is a sup-norm contraction and has a unique fixed point.
+- [x] **Prove Shapley's theorem for finite discounted zero-sum games.**
+  In the [observed-state model](GameTheoryLib/Repeated/Defs.lean), actions
+  are simultaneous and $0\le\beta<1$. Applying 1C to each matrix
+  $c(s,u,w)+\beta\sum_{s'}P(s'\mid s,u,w)V(s')$ gives a
+  [sup-norm contraction with a unique fixed point](GameTheoryLib/Repeated/Shapley.lean).
+  The [discounted tail bound](GameTheoryLib/Repeated/Discounted.lean)
+  holds pathwise and in expectation. At the fixed point, any statewise
+  mixed saddle selection [secures the value](GameTheoryLib/Repeated/Optimality.lean)
+  from every state against arbitrary history-dependent opponents
+  (`stationary_guarantees`, `exists_stationary_saddle`).
 
-Then verify that stationary saddle strategies selected at that fixed point
-secure the discounted value against arbitrary history-dependent opponents.
-Bound the discounted tail explicitly to pass from finite to infinite play.
+**Example.** In [two-state matching pennies with exit](GameTheoryLib/Examples/TwoState.lean),
+fair play costs $1/(2(1-\beta))$ and exit costs one. Above $\beta=1/2$,
+every optimal strategy must exit immediately in the active state.
 
-**Example.** In a two-state game, compare the stagewise greedy policy with
-the optimal policy when actions affect transitions.
-
-**Read.** `[Sol22]` ch. 5 (historical: `[Sha53]`).
+**Plan and reading.** [Implementation plan and notes for 5B](plans/5A.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · `[Sol22]` ch. 5 and `[Sha53]` Theorems 1–2.
 
 ### 5B Approachability
 

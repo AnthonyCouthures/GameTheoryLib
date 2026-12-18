@@ -30,16 +30,19 @@ function diagram(nodes, viewId) {
   for (const d of nodes) {
     for (const p of uses(d)) {
       for (let i = depth(p) + 1; i < depth(d); i++) {
-        rows[i].push({ via: p.id + ':' + d.id, source: p, target: d })
+        rows[i].push({ source: p, target: d })
       }
     }
   }
   const cmp = (a, b) => rankOrder(a.source ?? a, b.source ?? b)
     || (a.target && b.target ? rankOrder(a.target, b.target) : 0)
   for (const row of rows) row.sort(cmp)
+  // Use node positions in this view's DOM order for routing markers (see indexView in graph.js).
+  const positions = new Map(rows.flat().filter(d => !d.source).map((d, i) => [d.id, i]))
+  const viaKey = d => positions.get(d.source.id) + ':' + positions.get(d.target.id)
   return `<div class="diagram">
     <svg aria-hidden="true"><defs><marker id="tip-${esc(viewId)}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="context-stroke" d="M0 0 6 3 0 6Z"/></marker></defs></svg>
-    ${rows.map(row => `<div class="rank">${row.map(d => d.via ? `<span data-via="${esc(d.via)}"></span>` :
+    ${rows.map(row => `<div class="rank">${row.map(d => d.source ? `<span data-via="${viaKey(d)}"></span>` :
       `<a class="node" href="#${esc(d.id)}" data-uses="${esc(uses(d).map(p => p.id).join(' '))}">
         <small>${esc(d.file.label)}</small>${esc(d.title)}</a>`).join('')}</div>`).join('')}</div>`
 }
