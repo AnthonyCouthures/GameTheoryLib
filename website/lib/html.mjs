@@ -34,7 +34,8 @@ const paths = {
   github: 'M12 .8a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.56v-2.2c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.78 1.06.78 2.14v3.23c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .8Z',
 }
 export function icon(name, size = 18) {
-  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" ${name === 'github'
+  const cls = name === 'north' ? ' class="ext"' : ''
+  return `<svg${cls} aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" ${name === 'github'
     ? 'fill="currentColor"' : 'stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}><path d="${paths[name]}"/></svg>`
 }
 
@@ -71,30 +72,31 @@ export function layout(data, active, title, description, body, scripts = [], opt
     ...(projectMeta.links.doi ? [`<meta name="citation_doi" content="${esc(projectMeta.links.doi)}">`] : []),
   ].join('\n') : ''
 
-  const newTab = id => (id === 'docs' || id === 'dependencies') && id !== active
-    ? ' target="_blank" rel="noopener"' : ''
+  const isNewTab = id => (id === 'docs' || id === 'dependencies') && id !== active
+  const newTab = id => isNewTab(id) ? ' target="_blank" rel="noopener"' : ''
+  const tabArrow = id => isNewTab(id) ? ` ${icon('north', 12)}` : ''
 
   const chrome = isCanvas ? body : `<a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="wrap bar">
 ${brand}
 <nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
-  `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}</a>`).join('')}</nav>
+  `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}${tabArrow(id)}</a>`).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
-<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
+<a class="github" href="${repo}" target="_blank" rel="noopener" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
 <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
 </div></div></header>
 <main id="main">${banner}${body}</main>
 <footer><div class="wrap foot">
   <div class="foot-brand">${brand}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
   <div class="foot-links">
-    <a href="${docsIndex}"${newTab('docs')}>API Docs</a>
+    <a href="${docsIndex}"${newTab('docs')}>API Docs${tabArrow('docs')}</a>
     <a href="${blueprintIndex}">Blueprint</a>
     <a href="${blueprintPdf}">PDF</a>
-    <a href="dependencies.html"${newTab('dependencies')}>Dependencies</a>
+    <a href="dependencies.html"${newTab('dependencies')}>Dependencies${tabArrow('dependencies')}</a>
     <a href="progress.html">Progress</a>
     <a href="index.html#cite">Cite</a>
-    <a href="${repo}">GitHub ${icon('north', 13)}</a>
+    <a href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 12)}</a>
   </div>
 </div></footer>`
 
@@ -127,10 +129,13 @@ ${chrome}
 </body></html>`
 }
 
-const opensNewTab = href => /^(?:\.\.\/)?(?:docs\/|dependencies\.html)/.test(href)
+const opensNewTab = href => /^(?:https?:\/\/|(?:\.\.\/)?(?:docs\/|dependencies\.html))/.test(href)
 
-export const link = (href, label, glyph = 'arrow') =>
-  `<a class="link" href="${href}"${opensNewTab(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(label)} ${icon(glyph, 16)}</a>`
+export const link = (href, label, glyph = 'arrow') => {
+  const blank = opensNewTab(href)
+  const resolvedGlyph = blank ? 'north' : glyph
+  return `<a class="link" href="${href}"${blank ? ' target="_blank" rel="noopener"' : ''}>${esc(label)} ${icon(resolvedGlyph, blank ? 14 : 16)}</a>`
+}
 export const head = (title, text, before = '') => `<div class="intro">${before}<h1>${esc(title)}</h1><p>${esc(text)}</p></div>`
 
 export function highlight(code) {
@@ -146,6 +151,6 @@ export function codebox(label, code, href = '', lang = 'lean') {
 }
 
 export function refs(items, { showArrows = true } = {}) {
-  const arrow = showArrows ? ` ${icon('arrow', 15)}` : ''
+  const arrow = showArrows ? ` ${icon('north', 13)}` : ''
   return `<ul class="refs">${items.map(d => `<li><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)}${arrow}</a></li>`).join('')}</ul>`
 }

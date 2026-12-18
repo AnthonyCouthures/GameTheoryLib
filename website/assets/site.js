@@ -59,7 +59,22 @@
       a.rel = 'noopener'
       a.textContent = title
       code.textContent = name
-      tag.textContent = kind
+      tag.textContent = kind + ' '
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      arrow.setAttribute('class', 'ext')
+      arrow.setAttribute('aria-hidden', 'true')
+      arrow.setAttribute('width', '12')
+      arrow.setAttribute('height', '12')
+      arrow.setAttribute('viewBox', '0 0 24 24')
+      arrow.setAttribute('stroke', 'currentColor')
+      arrow.setAttribute('fill', 'none')
+      arrow.setAttribute('stroke-width', '1.8')
+      arrow.setAttribute('stroke-linecap', 'round')
+      arrow.setAttribute('stroke-linejoin', 'round')
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.setAttribute('d', 'M5 19 19 5M6 5h13v13')
+      arrow.append(path)
+      tag.append(arrow)
       a.append(tag, code)
       results.append(a)
     }

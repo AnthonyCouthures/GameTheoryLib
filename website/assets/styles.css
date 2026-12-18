@@ -43,6 +43,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, pre:focus-visible, 
   outline: 3px solid #d174ab; outline-offset: 2px;
 }
 svg { flex-shrink: 0; vertical-align: middle }
+svg.ext { opacity: .72; transform: translateY(-2px); transition: opacity .15s, transform .15s }
+a:hover svg.ext { opacity: 1; transform: translate(1px, -3px) }
 ul { padding: 0; list-style: none }
 h1, h2, h3, h4 { font-family: var(--sans); font-weight: 600; line-height: 1.24; letter-spacing: -.018em }
 h2 { font-size: clamp(1.28rem, 1.9vw, 1.48rem); color: var(--heading) }
@@ -67,7 +69,7 @@ header.topbar { border-bottom: 1px solid var(--line); position: relative; z-inde
 .brand { font-size: 1.08rem; font-weight: 700; letter-spacing: -.028em; gap: 8px; white-space: nowrap; color: var(--ink) }
 .brand:hover { color: var(--accent) }
 nav { align-self: stretch; align-items: stretch; gap: clamp(.85rem, 1.6vw, 1.55rem) }
-nav a { display: grid; align-items: center; position: relative; font-size: .89rem; font-weight: 500; color: var(--ink); white-space: nowrap }
+nav a { display: inline-flex; align-items: center; gap: 3px; position: relative; font-size: .89rem; font-weight: 500; color: var(--ink); white-space: nowrap }
 nav a:hover { color: var(--accent) }
 nav [aria-current] { color: var(--heading); font-weight: 600 }
 nav [aria-current]::after { content: ''; height: 2px; background: var(--grad-end); position: absolute; inset: auto 0 -1px }
@@ -131,6 +133,7 @@ kbd { margin-left: auto; font: .72rem/1.3 var(--mono); border: 1px solid var(--l
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: .35rem;
   padding: .55rem 1.08rem;
   font-size: .9rem;
   font-weight: 500;
@@ -205,6 +208,7 @@ kbd { margin-left: auto; font: .72rem/1.3 var(--mono); border: 1px solid var(--l
 }
 .verified-link:hover { color: #0e5433; text-decoration: underline; text-underline-offset: 3px }
 .meta-links { gap: .4rem 1.15rem; font-weight: 500 }
+.meta-links a { display: inline-flex; align-items: center; gap: 3px }
 
 /* Shared controls & single-row footer */
 .actions { gap: 12px; flex-wrap: wrap }
@@ -229,7 +233,7 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
 .foot-brand { gap: .8rem; flex-wrap: wrap }
 .foot-brand span { color: var(--muted) }
 .foot-links { gap: .55rem 1.15rem; flex-wrap: wrap }
-.foot-links a { color: var(--ink); white-space: nowrap }
+.foot-links a { display: inline-flex; align-items: center; gap: 3px; color: var(--ink); white-space: nowrap }
 .foot-links a:hover { color: var(--accent) }
 .foot .brand { font-size: .96rem }
 .foot img { width: 20px; height: 20px }
@@ -271,7 +275,7 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
   font-weight: 500;
   color: var(--line-strong);
 }
-.pillar-links a { color: var(--plum) }
+.pillar-links a { display: inline-flex; align-items: center; gap: 2px; color: var(--plum) }
 .pillar-links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .pillar-body p { font-size: .93rem; line-height: 1.6; color: var(--ink) }
 .pillar-details { margin-top: .42rem }
@@ -299,6 +303,9 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
   font: .8rem/1.7 var(--mono);
 }
 .pillar-mods a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: var(--plum);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
@@ -327,6 +334,7 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
 .author-list a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .author-list small { font-weight: 400; color: var(--muted) }
 .cite-links { font-size: .88rem; color: var(--muted) }
+.cite-links a { display: inline-flex; align-items: center; gap: 2px }
 .cite-note { font-size: .88rem; color: var(--muted); margin-top: .5rem }
 .cite-grid .codebox { margin-bottom: 0 }
 .cite-grid pre { white-space: pre-wrap; overflow-wrap: normal; overflow-x: auto; font-size: .82rem }
@@ -436,7 +444,7 @@ body:has(dialog[open]) { overflow: hidden }
 .results a { display: grid; align-items: center; grid-template-columns: 1fr auto; padding: 9px 12px; font-size: .93rem; border-radius: 6px; color: var(--ink) }
 .results a:hover, .results a:focus-visible { background: var(--wash); outline-offset: -2px }
 .results code { grid-column: 1 / -1; color: var(--muted); font-size: .81rem }
-.results small { color: var(--heading); margin-left: .5rem; font-size: .75rem; font-weight: 600 }
+.results small { display: inline-flex; align-items: center; gap: 3px; color: var(--heading); margin-left: .5rem; font-size: .75rem; font-weight: 600 }
 #plot { padding: 24px 28px }
 .corner { position: absolute; right: 20px; top: 22px }
 #plot p { font-size: .93rem; margin-top: 11px }

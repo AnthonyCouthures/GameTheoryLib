@@ -28,8 +28,8 @@ function heroBanner() {
     ? ` · ${links.affiliationUrl ? `<a href="${esc(links.affiliationUrl)}">${esc(links.affiliation)}</a>` : esc(links.affiliation)}`
     : ''
   const extraButtons = [
-    links.paper ? `<a class="btn" href="${esc(links.paper)}">${esc(links.paperLabel || 'Paper')}</a>` : '',
-    links.zulip ? `<a class="btn" href="${esc(links.zulip)}">${esc(links.zulipLabel || 'Zulip')}</a>` : '',
+    links.paper ? `<a class="btn" href="${esc(links.paper)}" target="_blank" rel="noopener">${esc(links.paperLabel || 'Paper')} ${icon('north', 13)}</a>` : '',
+    links.zulip ? `<a class="btn" href="${esc(links.zulip)}" target="_blank" rel="noopener">${esc(links.zulipLabel || 'Zulip')} ${icon('north', 13)}</a>` : '',
   ].filter(Boolean).join('')
 
   return `<section class="page-header hero-banner"><div class="wrap">
@@ -37,11 +37,11 @@ function heroBanner() {
     <p class="project-tagline">${esc(tagline)}</p>
     <p class="project-authors">${renderHeroAuthors(authors)}${affiliation}</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="${docsIndex}" target="_blank" rel="noopener">API Docs</a>
+      <a class="btn btn-primary" href="${docsIndex}" target="_blank" rel="noopener">API Docs ${icon('north', 13)}</a>
       <a class="btn" href="${blueprintIndex}">Blueprint</a>
       <a class="btn" href="start.html">Get Started</a>
       ${extraButtons}
-      <a class="btn" href="${repo}">GitHub</a>
+      <a class="btn" href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 13)}</a>
     </div>
   </div></section>`
 }
@@ -54,11 +54,11 @@ function pillarRow(pillar, mods, files) {
   const graphHref = thmCount ? `dependencies.html#pillar-${encodeURIComponent(pillar)}` : 'dependencies.html#modules'
   const modLinks = mods.map(m => {
     const short = m.label.includes('.') ? m.label.split('.').slice(1).join('.') : m.label
-    return `<a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(short)}</a>`
+    return `<a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(short)}${icon('north', 11)}</a>`
   }).join('')
   const quickLinks = [
-    umbrella ? `<a href="${modulePage(umbrella)}" target="_blank" rel="noopener">Docs</a>` : '',
-    `<a href="${graphHref}" target="_blank" rel="noopener">Graph</a>`,
+    umbrella ? `<a href="${modulePage(umbrella)}" target="_blank" rel="noopener">Docs${icon('north', 11)}</a>` : '',
+    `<a href="${graphHref}" target="_blank" rel="noopener">Graph${icon('north', 11)}</a>`,
     pillar === 'Examples' ? `<a href="examples.html">Walkthrough</a>` : '',
   ].filter(Boolean).join('<span aria-hidden="true">·</span>')
 
@@ -85,7 +85,7 @@ export function home(data) {
     const label = esc(fullName(a))
     const aff = a.affiliation ? ` <small>(${esc(a.affiliation)})</small>` : ''
     return a.url
-      ? `<li><a href="${esc(a.url)}">${label}${aff} ${icon('north', 12)}</a></li>`
+      ? `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${label}${aff} ${icon('north', 12)}</a></li>`
       : `<li>${label}${aff}</li>`
   }).join('')
 
@@ -110,7 +110,7 @@ export function home(data) {
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">
-        <a href="${repo}/blob/main/ROADMAP.md">Roadmap ${icon('north', 12)}</a>
+        <a href="${repo}/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap ${icon('north', 12)}</a>
         <a href="#cite">Cite</a>
       </div>
     </div>
@@ -129,7 +129,7 @@ export function home(data) {
       <div class="cite-grid" id="cite">
         <div class="cite-info">
           <ul class="author-list">${authorItems}</ul>
-          <p class="cite-links"><a href="${repo}/blob/main/LICENSE">${esc(projectMeta.license)} License</a> · <a href="${repo}/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="${repo}/blob/main/CITATION.cff">CITATION.cff</a></p>
+          <p class="cite-links"><a href="${repo}/blob/main/LICENSE" target="_blank" rel="noopener">${esc(projectMeta.license)} License ${icon('north', 11)}</a> · <a href="${repo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing ${icon('north', 11)}</a> · <a href="${repo}/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff ${icon('north', 11)}</a></p>
           ${extraMetaNotes.length ? `<p class="cite-note">${extraMetaNotes.join(' · ')}</p>` : ''}
         </div>
         ${codebox('BibTeX', bibtex(), `${repo}/blob/main/CITATION.cff`, 'plain')}

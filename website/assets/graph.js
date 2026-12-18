@@ -42,6 +42,7 @@
 
   function makeIcon(name, size = 16) {
     const svg = document.createElementNS(svgNS, 'svg')
+    if (name === 'north') svg.setAttribute('class', 'ext')
     svg.setAttribute('aria-hidden', 'true')
     svg.setAttribute('width', String(size))
     svg.setAttribute('height', String(size))
@@ -334,7 +335,7 @@
     const actions = document.createElement('div')
     actions.className = 'inspector-actions'
     actions.append(
-      makeLink(docHref, isModule ? 'Open module in docs' : 'Read in API docs', 'arrow', 'link', true),
+      makeLink(docHref, isModule ? 'Open module in docs' : 'Read in API docs', 'north', 'link', true),
       makeLink(srcHref, 'GitHub source', 'north', 'link', true),
     )
     if (!isModule && activeView !== localView && !small.matches) {
