@@ -59,7 +59,8 @@ export function subpageBanner(title, text) {
 
 export function layout(data, active, title, description, body, scripts = [], opts = {}) {
   const isHome = Boolean(opts.isHome)
-  const docTitle = isHome ? `${projectMeta.name} — ${title}` : `${title} · ${projectMeta.name}`
+  const isCanvas = Boolean(opts.canvas)
+  const docTitle = isHome ? projectMeta.name : `${title} · ${projectMeta.name}`
   const canonical = `${pagesUrl}/${opts.path ?? ''}`
   const banner = opts.banner !== undefined ? opts.banner : subpageBanner(title, description)
   const scholarMeta = isHome ? [
@@ -69,6 +70,33 @@ export function layout(data, active, title, description, body, scripts = [], opt
     `<meta name="citation_public_url" content="${esc(pagesUrl)}/">`,
     ...(projectMeta.links.doi ? [`<meta name="citation_doi" content="${esc(projectMeta.links.doi)}">`] : []),
   ].join('\n') : ''
+
+  const newTab = id => (id === 'docs' || id === 'dependencies') && id !== active
+    ? ' target="_blank" rel="noopener"' : ''
+
+  const chrome = isCanvas ? body : `<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap bar">
+${brand}
+<nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
+  `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}</a>`).join('')}</nav>
+<div class="tools">
+<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
+<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
+<button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
+</div></div></header>
+<main id="main">${banner}${body}</main>
+<footer><div class="wrap foot">
+  <div class="foot-brand">${brand}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
+  <div class="foot-links">
+    <a href="${docsIndex}"${newTab('docs')}>API Docs</a>
+    <a href="${blueprintIndex}">Blueprint</a>
+    <a href="${blueprintPdf}">PDF</a>
+    <a href="dependencies.html"${newTab('dependencies')}>Dependencies</a>
+    <a href="progress.html">Progress</a>
+    <a href="index.html#cite">Cite</a>
+    <a href="${repo}">GitHub ${icon('north', 13)}</a>
+  </div>
+</div></footer>`
 
   return `<!doctype html>
 <html lang="en"><head>
@@ -90,30 +118,8 @@ ${scholarMeta}
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 ${['search-index', 'site', ...scripts].map(s => `<script defer src="${s}.js"></script>`).join('\n')}
-</head><body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="topbar"><div class="wrap bar">
-${brand}
-<nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
-  `<a ${id === active ? 'aria-current="page"' : ''} href="${href}">${name}</a>`).join('')}</nav>
-<div class="tools">
-<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
-<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
-<button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
-</div></div></header>
-<main id="main">${banner}${body}</main>
-<footer><div class="wrap foot">
-  <div class="foot-brand">${brand}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
-  <div class="foot-links">
-    <a href="${docsIndex}">API Docs</a>
-    <a href="${blueprintIndex}">Blueprint</a>
-    <a href="${blueprintPdf}">PDF</a>
-    <a href="dependencies.html">Dependencies</a>
-    <a href="progress.html">Progress</a>
-    <a href="index.html#cite">Cite</a>
-    <a href="${repo}">GitHub ${icon('north', 13)}</a>
-  </div>
-</div></footer>
+</head><body${isCanvas ? ' class="canvas-page"' : ''}>
+${chrome}
 <dialog id="finder" aria-label="Search the library">
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off">
 <button data-close aria-label="Close search">${icon('close')}</button></div>
@@ -121,8 +127,10 @@ ${brand}
 </body></html>`
 }
 
+const opensNewTab = href => /^(?:\.\.\/)?(?:docs\/|dependencies\.html)/.test(href)
+
 export const link = (href, label, glyph = 'arrow') =>
-  `<a class="link" href="${href}">${esc(label)} ${icon(glyph, 16)}</a>`
+  `<a class="link" href="${href}"${opensNewTab(href) ? ' target="_blank" rel="noopener"' : ''}>${esc(label)} ${icon(glyph, 16)}</a>`
 export const head = (title, text, before = '') => `<div class="intro">${before}<h1>${esc(title)}</h1><p>${esc(text)}</p></div>`
 
 export function highlight(code) {
@@ -139,5 +147,5 @@ export function codebox(label, code, href = '', lang = 'lean') {
 
 export function refs(items, { showArrows = true } = {}) {
   const arrow = showArrows ? ` ${icon('arrow', 15)}` : ''
-  return `<ul class="refs">${items.map(d => `<li><a href="${page(d)}">${esc(d.title)}${arrow}</a></li>`).join('')}</ul>`
+  return `<ul class="refs">${items.map(d => `<li><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)}${arrow}</a></li>`).join('')}</ul>`
 }

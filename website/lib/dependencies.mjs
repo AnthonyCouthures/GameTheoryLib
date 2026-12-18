@@ -1,4 +1,4 @@
-import { esc, layout, modulePage, page, refs, source } from './html.mjs'
+import { esc, icon, layout, modulePage, page, refs, source } from './html.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -109,28 +109,33 @@ export function graphData(data) {
 
 export function dependencies(data) {
   const title = 'Dependency graph'
-  const intro = 'Module imports and theorem proof chains.'
+  const intro = 'Interactive module imports and theorem proof chains for GameTheoryLib.'
   const { proofs, pillarViews, modules } = buildGraphModel(data)
   const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
 
-  return layout(data, 'dependencies', title, intro, `<div class="wrap page graph-page">
-    <div class="map-tools">
-      <div class="map-filters">
-        <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
-        <select aria-label="Filter graph by pillar" id="pillar">
-          <option value="proofs">All pillars</option>
-          ${pillarViews.map(p => `<option value="${esc(p.id)}">${esc(p.pillar)} (${p.owned.length})</option>`).join('')}
-        </select>
-        <select aria-label="Focus declaration" id="focus">
-          <option value="modules">Find a declaration…</option>
-        </select>
-      </div>
+  return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
+    <div class="graph-bar-left">
+      <a class="brand" href="index.html"><img width="24" height="24" src="mark.svg" alt="">GameTheoryLib</a>
+      <h1 class="sr-only">Dependency graph</h1>
+      <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
+      <select aria-label="Filter graph by pillar" id="pillar">
+        <option value="proofs">All pillars</option>
+        ${pillarViews.map(p => `<option value="${esc(p.id)}">${esc(p.pillar)} (${p.owned.length})</option>`).join('')}
+      </select>
+      <select aria-label="Focus declaration" id="focus">
+        <option value="modules">Find a declaration…</option>
+      </select>
+    </div>
+    <div class="graph-bar-right">
       <div class="zoom-tools" aria-label="Graph zoom controls">
         <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
         <button type="button" id="zoom-fit" title="Fit graph to view">Fit</button>
         <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       </div>
+      <button id="search" class="graph-search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 16)}</button>
     </div>
+  </header>
+  <main id="main" class="graph-stage">
     <div class="map-area" data-default="${esc(defaultNode)}">
       <div class="map">
         <div data-view="proofs">${diagram(proofs, 'proofs')}</div>
@@ -140,5 +145,6 @@ export function dependencies(data) {
       </div>
       <aside class="inspector" aria-live="polite" hidden></aside>
     </div>
-    <noscript>${refs(proofs, { showArrows: false })}</noscript></div>`, ['graph-data', 'graph'], { path: 'dependencies.html' })
+    <noscript>${refs(proofs, { showArrows: false })}</noscript>
+  </main>`, ['graph-data', 'graph'], { path: 'dependencies.html', canvas: true })
 }

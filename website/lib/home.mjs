@@ -37,7 +37,7 @@ function heroBanner() {
     <p class="project-tagline">${esc(tagline)}</p>
     <p class="project-authors">${renderHeroAuthors(authors)}${affiliation}</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="${docsIndex}">API Docs</a>
+      <a class="btn btn-primary" href="${docsIndex}" target="_blank" rel="noopener">API Docs</a>
       <a class="btn" href="${blueprintIndex}">Blueprint</a>
       <a class="btn" href="start.html">Get Started</a>
       ${extraButtons}
@@ -54,11 +54,11 @@ function pillarRow(pillar, mods, files) {
   const graphHref = thmCount ? `dependencies.html#pillar-${encodeURIComponent(pillar)}` : 'dependencies.html#modules'
   const modLinks = mods.map(m => {
     const short = m.label.includes('.') ? m.label.split('.').slice(1).join('.') : m.label
-    return `<a href="${modulePage(m)}">${esc(short)}</a>`
+    return `<a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(short)}</a>`
   }).join('')
   const quickLinks = [
-    umbrella ? `<a href="${modulePage(umbrella)}">Docs</a>` : '',
-    `<a href="${graphHref}">Graph</a>`,
+    umbrella ? `<a href="${modulePage(umbrella)}" target="_blank" rel="noopener">Docs</a>` : '',
+    `<a href="${graphHref}" target="_blank" rel="noopener">Graph</a>`,
     pillar === 'Examples' ? `<a href="examples.html">Walkthrough</a>` : '',
   ].filter(Boolean).join('<span aria-hidden="true">·</span>')
 

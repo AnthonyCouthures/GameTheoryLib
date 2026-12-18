@@ -2,10 +2,11 @@
   const menu = document.querySelector('#menu')
   const nav = document.querySelector('#nav')
   function openMenu(open) {
+    if (!menu || !nav) return
     menu.setAttribute('aria-expanded', open)
     nav.classList.toggle('open', open)
   }
-  menu.addEventListener('click', () => openMenu(!nav.classList.contains('open')))
+  menu?.addEventListener('click', () => openMenu(!nav.classList.contains('open')))
   for (const button of document.querySelectorAll('[data-close]')) {
     button.addEventListener('click', () => button.closest('dialog').close())
   }
@@ -54,6 +55,8 @@
       const code = document.createElement('code')
       const tag = document.createElement('small')
       a.href = url
+      a.target = '_blank'
+      a.rel = 'noopener'
       a.textContent = title
       code.textContent = name
       tag.textContent = kind

@@ -29,7 +29,7 @@
 
   const views = [...area.querySelectorAll('[data-view]')]
   const localView = views.find(v => v.dataset.view === 'local')
-  const links = [...document.querySelectorAll('.map-tools .switch a')]
+  const links = [...document.querySelectorAll('.graph-bar .switch a')]
   const small = matchMedia('(max-width: 800px)')
   const defaultNode = area.dataset.default || 'modules'
   const decodeHash = h => { try { return decodeURIComponent(h) } catch { return h } }
@@ -57,10 +57,14 @@
     return svg
   }
 
-  function makeLink(href, label, glyph = 'arrow', cls = 'link') {
+  function makeLink(href, label, glyph = 'arrow', cls = 'link', newTab = false) {
     const a = document.createElement('a')
     if (cls) a.className = cls
     a.href = href
+    if (newTab) {
+      a.target = '_blank'
+      a.rel = 'noopener'
+    }
     a.append(label + ' ', makeIcon(glyph, cls ? 15 : 14))
     return a
   }
@@ -284,10 +288,10 @@
   })
   mapEl.addEventListener('wheel', e => {
     if (small.matches || !activeDiagram()) return
-    if (!e.ctrlKey && !e.metaKey) return
     e.preventDefault()
     const rect = mapEl.getBoundingClientRect()
-    const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16
+    const step = e.ctrlKey ? 1.08 : 1.14
+    const factor = e.deltaY < 0 ? step : 1 / step
     zoomAt(factor, e.clientX - rect.left, e.clientY - rect.top)
   }, { passive: false })
 
@@ -330,8 +334,8 @@
     const actions = document.createElement('div')
     actions.className = 'inspector-actions'
     actions.append(
-      makeLink(docHref, isModule ? 'Open module in docs' : 'Read in API docs'),
-      makeLink(srcHref, 'GitHub source', 'north'),
+      makeLink(docHref, isModule ? 'Open module in docs' : 'Read in API docs', 'arrow', 'link', true),
+      makeLink(srcHref, 'GitHub source', 'north', 'link', true),
     )
     if (!isModule && activeView !== localView && !small.matches) {
       const isolate = document.createElement('button')

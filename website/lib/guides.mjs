@@ -20,13 +20,13 @@ function surfaceFigure(data) {
     <label>y <input type="range" min="0" max="1" step="0.01" value="0.71"></label></div>
     <output></output>
     <p>The expected payoff is <i>u₁ = pq + (1 − p)(1 − q)</i>. The axes use <i>p = sin²(πx/2)</i> and <i>q = sin²(πy/2)</i> to show more detail near the corners.</p>
-    <p>Set either slider to 0.5 and move the other. The probability of a match stays at ½. The <a href="${modulePage(mixed.file)}">mixed matching pennies proofs</a> use this probability as the row player’s expected cost.</p>
+    <p>Set either slider to 0.5 and move the other. The probability of a match stays at ½. The <a href="${modulePage(mixed.file)}" target="_blank" rel="noopener">mixed matching pennies proofs</a> use this probability as the row player’s expected cost.</p>
   </dialog>`
 }
 
 export function examples(data) {
   const title = 'Worked examples'
-  const intro = 'Concrete games, control benchmarks, and counterexamples paired with library theorems — illustrating value gaps, commitment, binding constraints, information value, feedback subgame perfection, and invariance.'
+  const intro = 'Concrete games, control benchmarks, and counterexamples paired with library theorems, illustrating value gaps, commitment, binding constraints, information value, feedback subgame perfection, and invariance.'
   const exampleMods = data.chapters.filter(m => m.pillar === 'Examples')
   const ex = data.files.find(f => f.name === 'GameTheoryLib.Examples.MatchingPenniesExit')
   const rows = ['Top', 'Bottom', 'Exit']
@@ -49,7 +49,7 @@ export function examples(data) {
     const thms = m.items.filter(d => d.kind === 'Theorem').length
     const defs = m.items.filter(d => d.kind === 'Definition').length
     const counts = [thms ? count(thms, 'theorem') : '', defs ? count(defs, 'definition') : ''].filter(Boolean)
-    return `<a class="module-card" href="${modulePage(m)}">
+    return `<a class="module-card" href="${modulePage(m)}" target="_blank" rel="noopener">
       <div><code>${esc(m.label)}</code>${icon('north', 16)}</div>
       <h3>${esc(m.title ?? m.label)}</h3>
       <p>${formatDoc(m.summary ?? m.name)}</p>
@@ -102,7 +102,7 @@ export function progress(data) {
     <h2>Formalization by module</h2>
     <div class="table-wrap"><table class="audit">
       <thead><tr><th>Module</th><th>Theorems</th><th>Definitions</th><th>Types</th><th>Instances</th></tr></thead>
-      <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}">${esc(m.label)}</a></th>
+      <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(m.label)}</a></th>
         ${['Theorem','Definition','Type','Instance'].map(kind => `<td>${m.items.filter(d => d.kind === kind).length}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <h2 id="audit">Axiom audit</h2>
     <p>Every declaration in <code>GameTheoryLib</code> (public and private) is automatically checked against Lean’s standard axioms by <code>Audit.lean</code>. In addition, ${headline} of ${count(theorems.length, 'theorem')} have explicit headline <code>#print axioms</code> reports.</p>
@@ -110,7 +110,7 @@ export function progress(data) {
     `<p class="good">${icon('shield', 20)} No sorryAx or unexpected axioms across ${count(items.length, 'declaration')}.</p>`}
     <div class="table-wrap"><table class="audit">
     <thead><tr><th>Theorem</th><th>Axioms</th><th>Headline report</th></tr></thead>
-    <tbody>${theorems.map(d => `<tr><th><a href="${page(d)}">${esc(d.title)}</a></th>
+    <tbody>${theorems.map(d => `<tr><th><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)}</a></th>
       <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Yes' : 'Auto-swept'}</td></tr>`).join('')}</tbody></table></div>
     </article><aside>
     <h3>Roadmap &amp; blueprint</h3>
