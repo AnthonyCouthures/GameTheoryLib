@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3 and 6A) and planned extensions follow
+Active modules (Phases 0–3, 4A, and 6A) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -55,6 +55,8 @@ GameTheoryLib/
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
+│   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
+│   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   └── [planned] TrajectoryMeasure.lean  Ionescu–Tulcea trajectory measures (Phase 5)
 │
 ├── NormalForm.lean                     (umbrella)
@@ -75,8 +77,9 @@ GameTheoryLib/
 │   │   ├── MixedStrategy.lean              expected cost, mixedExtension & support optimality
 │   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
 │   │   ├── Stackelberg.lean                minimizing leader & upper security value
-│   │   └── [planned] Quadratic.lean        convex–concave quadratic saddles (Phase 4A)
-│   └── [planned] Decomposition/          Candogan–Menache–Ozdaglar–Parrilo decomposition (Phase 2D)
+│   │   └── Quadratic.lean                  convex–concave quadratic saddles & state-feedback values
+│   ├── Decomposition.lean              (umbrella)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (Phase 2D)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
 │       ├── Harmonic.lean                   potential, harmonic & non-strategic subspaces
@@ -208,8 +211,7 @@ Phases 4–5 land:
   `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
 * **Umbrella modules are import-only (with heading + summary docstring):**
   `GameTheoryLib.lean`, `Examples.lean`, and every directory umbrella (`D.lean`
-  paired with subdirectory `D/`, currently `MathlibExtras.lean`,
-  `NormalForm.lean`, `NormalForm/ZeroSum.lean`, `Dynamic.lean`) contain only
+  paired with subdirectory `D/`) contain only
   `module`, exact `public import` statements for their immediate children, and
   a `/-! # Title` + one-sentence body summary docstring (zero mathematical
   declarations, `namespace`, or `section` blocks) so `doc-gen4` `(file)` pages

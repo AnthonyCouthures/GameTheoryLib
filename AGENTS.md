@@ -26,8 +26,10 @@ always inspect actual Lean files before relying on documentation.
 - Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
 - Before writing Lean code, inspect existing definitions, the subphase's readings,
   and pinned Mathlib `v4.36.0` under `.lake/packages/mathlib`.
-- Write a short Markdown implementation plan for the subphase (target statement,
-  hypotheses, proof outline, worked example, and Lean file paths) before coding.
+- For new multi-file mathematical subphases, write a short Markdown
+  implementation plan (target statement, hypotheses, proof outline, worked
+  example, and Lean file paths) before coding; skip this for small edits,
+  bugfixes, or website/docs changes.
 - If pausing before completion, record the first unfinished proof in the subphase
   notes; never commit `sorry` or `admit`.
 
@@ -38,10 +40,9 @@ always inspect actual Lean files before relying on documentation.
   `Convexity.StdSimplex` over deprecated `stdSimplex`, and reuse `Order.SaddlePoint`,
   `Topology.Sion`, `Topology.MetricSpace.Contracting`,
   `InformationTheory.KullbackLeibler`, and `Probability.Kernel`.
-- **Module placement.** Place files under the matching active pillar
-  (`MathlibExtras/`, `NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/`, or
-  `Examples/`). Create a new pillar directory (such as `Information/`,
-  `Repeated/`, or `ExtensiveForm/`) only when adding proved code.
+- **Module placement.** Place files under the matching active pillar under
+  `GameTheoryLib/` (inspect existing directories first). Create a new pillar
+  directory (such as `Information/` or `Repeated/`) only when adding proved code.
 - **Separate general math and definitions.** Put reusable analysis, matrix, or
   measure-theory lemmas in `GameTheoryLib/MathlibExtras/` rather than inside game files.
   As a pillar grows past one or two files, keep core definitions in `Defs.lean`
@@ -91,7 +92,7 @@ always inspect actual Lean files before relying on documentation.
 - `doc-gen4` (under `docbuild/`) builds the `/docs/` API reference and
   [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
   dependencies automatically; do **not** edit `website/lib/notes.mjs` unless
-  curating flagship display titles.
+  curating short graph/search display titles.
 
 ## Editing and verification
 
@@ -100,11 +101,26 @@ always inspect actual Lean files before relying on documentation.
   (keeping [tests/Consumer.lean](tests/Consumer.lean) as a concise root-import
   quickstart) and list headline/landmark theorems in [Audit.lean](Audit.lean)
   with `#print axioms`.
-- Before finishing any change, run from the repository root:
+- Scope verification to what changed from the repository root:
+  - **Website-only (`website/` except `Inspect.lean`), `blueprint/src/`, or
+    Markdown-only changes** (~3s; skips Lean while still checking the Lean
+    catalog fingerprint, links, `doc-gen4` anchors, blueprint macros, and graph
+    invariants):
 
 ```sh
-node website/build.mjs --refresh   # required after any Lean or lakefile change
-node check.mjs                     # conventions, lake build --wfail, Audit, Consumer, catalog, site tests
+node check.mjs --site
+git diff --check
+```
+
+  - **While iterating on a single Lean module**, build only that module and run
+    its matching pillar consumer test (`lake build --wfail GameTheoryLib.<Module>`
+    and `lake env lean -EhasSorry tests/<Pillar>Consumer.lean`).
+  - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
+    `website/Inspect.lean` change** (single-pass build, audit, consumer tests,
+    catalog refresh, and site tests):
+
+```sh
+node check.mjs --refresh           # or plain `node check.mjs` when catalog.json needs no update
 git diff --check
 ```
 

@@ -169,7 +169,15 @@ export function checkCatalog(leanEnv) {
 export async function checkCatalogAsync(leanEnv) {
   const actual = await inspectAsync(fingerprint(), leanEnv)
   if (serialize(actual) !== read(snapshot)) {
-    throw new Error('website/catalog.json differs from Lean. Run node website/build.mjs --refresh and review the diff.')
+    throw new Error('website/catalog.json differs from Lean. Run node check.mjs --refresh (or node website/build.mjs --refresh) and review the diff.')
+  }
+}
+
+export async function refreshCatalogAsync(leanEnv) {
+  const actual = await inspectAsync(fingerprint(), leanEnv)
+  const next = serialize(actual)
+  if (next !== read(snapshot)) {
+    writeFileSync(root + snapshot, next)
   }
 }
 

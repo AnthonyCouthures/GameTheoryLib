@@ -2,14 +2,20 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
-import { checkCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
+import { checkCatalogAsync, refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
 
 const { values } = parseArgs({
   options: {
     cache: { type: 'boolean' },
     jobs: { type: 'string' },
+    refresh: { type: 'boolean' },
+    site: { type: 'boolean' },
   },
 })
+
+if (values.site && (values.cache || values.refresh)) {
+  throw new Error('Cannot combine --site with --cache or --refresh.')
+}
 
 const defaultJobs = Math.min(4, Math.max(1, availableParallelism()))
 const jobs = values.jobs ? Number.parseInt(values.jobs, 10) : defaultJobs
@@ -274,6 +280,11 @@ function checkConventions() {
   }
 }
 
+if (values.site) {
+  run(process.execPath, '--test', 'website/test.mjs')
+  process.exit(0)
+}
+
 if (values.cache) {
   const mathlibImports = collectMathlibImports()
   if (mathlibImports.length) {
@@ -318,10 +329,13 @@ const leanChecks = [
     run: () => runLeanAsync('-EhasSorry', file),
   })),
   {
-    label: 'Checking website/catalog.json against the compiled library',
+    label: values.refresh
+      ? 'Refreshing website/catalog.json from the compiled library'
+      : 'Checking website/catalog.json against the compiled library',
     run: async () => {
       try {
-        await checkCatalogAsync(leanEnv)
+        if (values.refresh) await refreshCatalogAsync(leanEnv)
+        else await checkCatalogAsync(leanEnv)
         return { status: 0, stdout: '', stderr: '' }
       } catch (err) {
         return { status: 1, stdout: '', stderr: (err?.message ?? String(err)) + '\n' }

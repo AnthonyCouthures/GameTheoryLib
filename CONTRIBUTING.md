@@ -31,13 +31,13 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 |---|---|
 | One Lean module | `lake build --wfail GameTheoryLib.NormalForm.TwoPlayer` (substitute your module) |
 | Full Lean + audit | `lake build --wfail` then `lake env lean -EhasSorry Audit.lean` |
-| Website only | `node --test website/test.mjs` or `node website/build.mjs --serve` |
+| Website / blueprint / docs only | `node check.mjs --site` or `node website/build.mjs --serve` |
 
 ### Library conventions
 
-- **Pillar layout:** Place modules in the matching active pillar
-  (`MathlibExtras/`, `NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/`, or
-  `Examples/`). Create new pillar directories only when adding actual proofs.
+- **Pillar layout:** Place modules in the matching active pillar under
+  `GameTheoryLib/` (inspect existing directories first). Create new pillar
+  directories only when adding actual proofs.
 - **Root, umbrellas, and examples:** Every subdirectory `D/` under
   `GameTheoryLib/` has an import-only sibling umbrella `D.lean` (with a
   `# Title` + summary docstring and zero declarations). Re-export active theory
@@ -64,23 +64,28 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   declaration across all `GameTheoryLib/**/*.lean` files against
   `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
   `Audit.lean` only for **headline / landmark theorems**.
-- **Catalog refresh:** Whenever you edit Lean sources, the toolchain, Lake
-  configuration, or `website/Inspect.lean`, run:
+- **Catalog refresh & verification:** Whenever you edit Lean sources, the
+  toolchain, Lake configuration, or `website/Inspect.lean`, run:
 
 ```sh
-node website/build.mjs --refresh
+node check.mjs --refresh
 ```
 
+It builds once with `--wfail`, runs [Audit.lean](Audit.lean) and `tests/`,
+refreshes `website/catalog.json`, and runs the website tests in a single pass.
 Review `git diff -- website/catalog.json` and include it in your commit. Keep
 generated HTML under `website/dist/` out of Git.
 
 ## Verify and submit
 
-Run `node check.mjs` before opening a pull request. It checks module/export and
-statement conventions, builds the library and examples with `--wfail` and
-`-EhasSorry`, runs [Audit.lean](Audit.lean), compiles the consumer test suites under `tests/`
-(including [tests/Consumer.lean](tests/Consumer.lean)), confirms `website/catalog.json`
-matches Lean without modifying it, and runs all website tests.
+Run `node check.mjs` before opening a pull request that touches Lean, tests, or
+build configuration (or `node check.mjs --site` for website-, blueprint-, or
+docs-only changes). Plain `node check.mjs` checks module/export and statement
+conventions, builds the library and examples with `--wfail` and `-EhasSorry`,
+runs [Audit.lean](Audit.lean), compiles the consumer test suites under `tests/`
+(including [tests/Consumer.lean](tests/Consumer.lean)), confirms
+`website/catalog.json` matches Lean without modifying it, and runs all website
+tests.
 
 ```sh
 git status --short
