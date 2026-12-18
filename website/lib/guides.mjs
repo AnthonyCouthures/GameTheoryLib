@@ -26,7 +26,7 @@ function surfaceFigure(data) {
 
 export function examples(data) {
   const title = 'Worked examples'
-  const intro = 'Concrete games, control benchmarks, and counterexamples paired with library theorems, illustrating value gaps, commitment, binding constraints, information value, feedback subgame perfection, and invariance.'
+  const intro = 'Concrete games, control benchmarks, and counterexamples.'
   const exampleMods = data.chapters.filter(m => m.pillar === 'Examples')
   const ex = data.files.find(f => f.name === 'GameTheoryLib.Examples.MatchingPenniesExit')
   const rows = ['Top', 'Bottom', 'Exit']
@@ -89,7 +89,7 @@ export function examples(data) {
 
 export function progress(data) {
   const title = 'Library progress'
-  const intro = 'GameTheoryLib is built on top of Mathlib with zero sorrys and strict axiom checks. Counts and axiom tables below come directly from the compiled Lean declarations.'
+  const intro = 'Module counts and automated axiom checks.'
   const { theorems, items, chapters } = data
   const main = theorems.filter(d => d.file.pillar !== 'Examples').length
   const unexpected = items.filter(d => d.unexpected.length)
@@ -133,7 +133,7 @@ export function progress(data) {
 
 export function start(data) {
   const title = 'Get started'
-  const intro = 'Use GameTheoryLib in a local checkout with Git, Lean via elan, and Node.js 20 or newer.'
+  const intro = 'Build and verify GameTheoryLib locally.'
   return layout(data, 'start', title, intro, `<div class="wrap page">
   <div class="columns"><article><h2>Build and verify the package</h2>
   <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a>, Git, and Node.js 20+. In a fresh checkout, run the verification script with <code>--cache</code> to fetch only the Mathlib modules imported by GameTheoryLib, build the library and examples, run the axiom audit, and check the site:</p>

@@ -48,7 +48,7 @@ function localizeSubpage(html, selfHref) {
 
 function docsFallback() {
   const title = 'API documentation'
-  const intro = 'The API reference is generated with doc-gen4 from the isolated docbuild/ subproject.'
+  const intro = 'Lean 4 API reference generated with doc-gen4.'
   return localizeSubpage(layout(data, 'docs', title, intro, `<div class="wrap page">
     <div class="columns"><article>
       <h2>Build docs locally</h2>
@@ -67,7 +67,7 @@ function docsFallback() {
 
 function blueprintFallback() {
   const title = 'Mathematical blueprint'
-  const intro = 'A curated LaTeX monograph and dependency map linking informal statements and textbook proofs to GameTheoryLib declarations.'
+  const intro = 'LaTeX monograph and dependency map linked to Lean declarations.'
   const pdfNote = hasBuiltBlueprintPdf
     ? `<p>The locally compiled monograph PDF is available below:</p><p>${link('../blueprint.pdf', 'Open blueprint.pdf')}</p>`
     : `<p>Compile the printable PDF monograph locally with LaTeX (MiKTeX / TeX Live):</p>${codebox('Terminal', 'node blueprint/build.mjs', '', 'plain')}`
