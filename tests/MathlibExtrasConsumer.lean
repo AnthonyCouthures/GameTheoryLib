@@ -75,6 +75,17 @@ example {ι : Type*} {X : ι → Type*} (p : StdSimplex ℝ ι) (q : ∀ i, StdS
       p.weights i * (q i).weights x :=
   weights_iConvexComb_sigma p q i x
 
+example {ι : Type*} (p : StdSimplex ℝ ι) (s : Set ι) (f : ι → ℝ) :
+    eventWeight p s * (condOn p s).iConvexComb f = p.iConvexComb (s.indicator f) :=
+  eventWeight_mul_iConvexComb_condOn p s f
+
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
+    (p : ∀ i, StdSimplex ℝ (X i)) (i : ι) (c : X i → ℝ) (f : (∀ j, X j) → ℝ)
+    (hf : ∀ x b, f (Function.update x i b) = f x) :
+    ((independentProduct p).iConvexComb fun x => c (x i) * f x) =
+      (p i).iConvexComb c * (independentProduct p).iConvexComb f :=
+  iConvexComb_independentProduct_mul p i c f hf
+
 end StdSimplex
 
 section VariationalInequalities

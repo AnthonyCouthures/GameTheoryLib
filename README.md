@@ -52,7 +52,7 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3 and 6A),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A, 5A, and 6A–6B),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
 `GameTheoryLib.Dynamic`, and `GameTheoryLib.ExtensiveForm`). Worked games and
@@ -97,6 +97,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [finite game trees](GameTheoryLib/ExtensiveForm/Basic.lean) with chance moves
   and information sets. The [normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean)
   preserves expected terminal payoffs and both pure and mixed Nash equilibria.
+  [Kuhn's theorem](GameTheoryLib/ExtensiveForm/Kuhn.lean) identifies mixed and
+  [behavioral strategies](GameTheoryLib/ExtensiveForm/Behavioral.lean) under
+  [perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean).
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
@@ -110,7 +113,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   quadratic minimax thresholds, two-route congestion, Stackelberg commitment
   and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
-  [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean), and
+  [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
+  [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean), and
   [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).
 
 ### Worked example: matching pennies with an exit

@@ -9,9 +9,13 @@ and Osborne and Rubinstein~\cite[Chs.~6, 11]{OsborneRubinstein1994}:
         \leanmod{GameTheoryLib.ExtensiveForm.Basic} defines trees and terminal laws.
         \leanmod{GameTheoryLib.ExtensiveForm.NormalForm} proves that the reduction
         to strategic form preserves pure and mixed Nash equilibria.
-  \item \textbf{Perfect recall and Kuhn's theorem (Phase~6B):} equivalence of
-        mixed and behavioral strategies under perfect recall, paired with an
-        imperfect-recall counterexample (planned).
+  \item \textbf{Perfect recall and Kuhn's theorem (Phase~6B):}
+        \leanmod{GameTheoryLib.ExtensiveForm.Behavioral} defines behavioral
+        strategies and factors their terminal law over the players.
+        \leanmod{GameTheoryLib.ExtensiveForm.PerfectRecall} defines perfect recall.
+        \leanmod{GameTheoryLib.ExtensiveForm.Kuhn} proves the equivalence of
+        mixed and behavioral strategies, paired with an imperfect-recall
+        counterexample.
   \item \textbf{Backward induction and subgame-perfect equilibria (Phase~6C):}
         subgames, Zermelo--Kuhn existence of subgame-perfect equilibria (and
         pure saddle values under \texttt{ExtensiveForm/ZeroSum/}), and the
@@ -174,115 +178,213 @@ and~\ref{chap:zerosum}.
 
 \begin{definition}[Behavioral strategies and perfect recall]
   \label{def:behavioral-perfect-recall}
+  \lean{GameTheoryLib.InformationSets.BehavioralStrategy, GameTheoryLib.InformationSets.BehavioralProfile, GameTheoryLib.InformationSets.toBehavioral, GameTheoryLib.GameTree.behavioralOutcome, GameTheoryLib.ExtensiveGame.behavioralOutcome, GameTheoryLib.InformationSets.Move, GameTheoryLib.InformationSets.record, GameTheoryLib.InformationSets.agreeing, GameTheoryLib.GameTree.Experience, GameTheoryLib.GameTree.PerfectRecall, GameTheoryLib.GameTree.NoAbsentMindedness, GameTheoryLib.GameTree.reaching, GameTheoryLib.ExtensiveGame.PerfectRecall, GameTheoryLib.ExtensiveGame.NoAbsentMindedness}
+  \leanok
   \uses{def:mixed-extension, def:extensive-game}
-  \notready
-  Let $\Gamma$ be a finite extensive-form game~\cite[Ch.~6]{MaschlerSolanZamir2020}.
+  Let $\Gamma$ be a finite extensive-form game~\cite[Definitions~6.2, 6.13]{MaschlerSolanZamir2020}.
   \begin{enumerate}
     \item A \emph{behavioral strategy} for player $i \in N$ is a family
           $b_i = \bigl(b_i(\cdot \mid I)\bigr)_{I \in \mathcal{I}_i}
-          \in \prod_{I \in \mathcal{I}_i} \DeltaSimp(A(I))$ assigning an
-          independent local randomization to each information set
-          $I \in \mathcal{I}_i$. A behavioral profile $b = (b_i)_{i \in N}$
-          induces a terminal outcome distribution $\rho_{\mathrm{beh}}(b) \in \DeltaSimp(Z)$
-          by multiplying chance and behavioral probabilities along each
-          root-to-leaf path.
-    \item Player~$i$ has \emph{perfect recall} if for every information set
-          $I \in \mathcal{I}_i$ and any two nodes $v, v' \in I$, the ordered
-          sequence of player-$i$ information sets and actions taken strictly
-          prior to $v$ on the root-to-$v$ path coincides with that strictly
-          prior to $v'$ on the root-to-$v'$ path (in particular, no path
-          visits any $I \in \mathcal{I}_i$ more than once). The game $\Gamma$
-          has \emph{perfect recall} if every player $i \in N$ has perfect
-          recall.
+          \in \prod_{I \in \mathcal{I}_i} \DeltaSimp(A(I))$ assigning a
+          local randomization to each information set $I \in \mathcal{I}_i$,
+          drawn afresh at every visit. A behavioral profile
+          $b = (b_i)_{i \in N}$ induces a terminal law
+          $\rho_{\mathrm{beh}}(b) \in \DeltaSimp(Z)$ on every subtree by
+          mixing the continuation laws with the chance or local
+          probabilities. A pure plan $s_i$ is the behavioral strategy of
+          point masses $\delta_{s_i(I)}$.
+    \item The \emph{record} of player~$i$ at a node is the ordered list of
+          the pairs $(I, a)$ of information sets of $i$ met strictly before
+          the node and actions taken there. Moves of the other players and
+          of chance are not recorded. Player~$i$ has \emph{perfect recall} if
+          any two nodes of one information set $I \in \mathcal{I}_i$ carry
+          the same record.
+    \item Player~$i$ is \emph{not absent-minded} if no root-to-leaf path
+          meets an information set of $i$ twice.
+    \item A plan $s_i$ \emph{does not exclude} $I \in \mathcal{I}_i$ if it
+          chooses every recorded action on the way to some node of $I$.
+          These plans form the set $S_i(I) \subseteq S_i$.
   \end{enumerate}
+  In Lean the record is passed down the tree, so the same definitions apply
+  to a subtree entered with a given record.
 \end{definition}
 
-\begin{lemma}[Embedding behavioral strategies into mixed strategies]
-  \label{lem:behavioral-to-mixed}
-  \uses{def:extensive-to-normal, def:behavioral-perfect-recall}
-  \notready
-  Let $\Gamma$ be a finite extensive-form game in which no root-to-leaf path
-  visits any information set of player~$i$ more than once (in particular,
-  whenever player~$i$ has perfect recall). For every behavioral strategy $b_i$
-  of player~$i$, the product mixed strategy $\mu_i \in \DeltaSimp(S_i)$ defined
-  by $\mu_i(s_i) = \prod_{I \in \mathcal{I}_i} b_i(s_i(I) \mid I)$ is
-  \emph{outcome-equivalent} to $b_i$: against every strategy profile of the
-  other players, $\mu_i$ and $b_i$ induce the exact same terminal distribution
-  on $Z$~\cite[\S6.2]{MaschlerSolanZamir2020}.
+\begin{lemma}[Consequences of perfect recall]
+  \label{lem:perfect-recall-consequences}
+  \lean{GameTheoryLib.GameTree.Experience.prefix, GameTheoryLib.GameTree.exists_experience_of_occurs, GameTheoryLib.GameTree.PerfectRecall.noAbsentMindedness, GameTheoryLib.GameTree.PerfectRecall.reaching_eq}
+  \leanok
+  \uses{def:behavioral-perfect-recall}
+  If player~$i$ has perfect recall, then $i$ is not absent-minded, and for
+  every node of $I \in \mathcal{I}_i$ with record $e$ the set $S_i(I)$ consists
+  of the plans choosing every action recorded in
+  $e$~\cite[Theorem~6.14]{MaschlerSolanZamir2020}.
 \end{lemma}
 
 \begin{proof}
-  \uses{def:behavioral-perfect-recall}
-  Fix a terminal leaf $z \in Z$ whose unique root-to-$z$ path visits distinct
-  player-$i$ information sets $I_1, \dots, I_k$ with actions $a_1, \dots, a_k$.
-  Summing the product weights $\prod_{I \in \mathcal{I}_i} b_i(s_i(I) \mid I)$
-  over all pure strategies $s_i \in S_i$ satisfying $s_i(I_r) = a_r$ ($1 \le r \le k$)
-  factors out $\sum_{a \in A(I)} b_i(a \mid I) = 1$ at every unvisited
-  information set $I \notin \{I_1, \dots, I_k\}$, leaving
-  $\prod_{r=1}^{k} b_i(a_r \mid I_r)$, which matches the behavioral path weight
-  of player~$i$.
+  \leanok
+  The record at a node extends the record on entering any subtree containing
+  it. If $I$ recurred below one of its own nodes, the lower node would carry
+  a strictly longer record. The description of $S_i(I)$ holds because all
+  nodes of $I$ share the record $e$.
+\end{proof}
+
+\begin{lemma}[Factorization of terminal laws over the players]
+  \label{lem:behavioral-realization}
+  \lean{GameTheoryLib.GameTree.chanceWeight, GameTheoryLib.InformationSets.localWeight, GameTheoryLib.GameTree.realization, GameTheoryLib.GameTree.behavioralOutcome_chance_weights, GameTheoryLib.GameTree.behavioralOutcome_decision_weights, GameTheoryLib.GameTree.behavioralOutcome_toBehavioral, GameTheoryLib.GameTree.realization_congr, GameTheoryLib.GameTree.exists_behavioralOutcome_update_weights, GameTheoryLib.GameTree.behavioralOutcome_weights, GameTheoryLib.ExtensiveGame.mixedOutcome_weights_eq_prod}
+  \leanok
+  \uses{def:behavioral-perfect-recall, def:extensive-mixed-outcome}
+  For a terminal history $z$ let $c(z)$ be the product of the chance
+  probabilities along $z$, and let the \emph{realization weight}
+  $r_i(b_i; z)$ be the product of the local probabilities $b_i(a \mid I)$
+  over the decisions of player~$i$ along $z$. Then
+  \[
+    \rho_{\mathrm{beh}}(b)(z) = c(z) \prod_{i \in N} r_i(b_i; z),
+    \qquad
+    \rho(\mu)(z) = c(z) \prod_{i \in N} \sum_{s_i \in S_i} \mu_i(s_i)\, r_i(s_i; z).
+  \]
+  Point masses give $\rho_{\mathrm{beh}}(s) = \rho(s)$. With the strategies of
+  the other players fixed, $\rho_{\mathrm{beh}}(b)(z)$ is a constant multiple
+  of $r_i(b_i; z)$, and $r_i(b_i; z)$ only depends on the lotteries at
+  information sets occurring in the tree.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extensive-evaluation}
+  Induct on the tree. A chance edge multiplies $c$ and a decision of
+  player~$j$ multiplies $r_j$ alone. For independent lotteries on complete
+  plans, average the pure laws and exchange the sum over profiles with the
+  product over players.
+\end{proof}
+
+\begin{definition}[Realization equivalence]
+  \label{def:realization-equivalent}
+  \lean{GameTheoryLib.GameTree.RealizationEquivalent, GameTheoryLib.ExtensiveGame.RealizationEquivalent}
+  \leanok
+  \uses{lem:behavioral-realization}
+  A mixed strategy $\mu_i \in \DeltaSimp(S_i)$ and a behavioral strategy $b_i$
+  of player~$i$ are \emph{equivalent} if
+  $\sum_{s_i} \mu_i(s_i)\, r_i(s_i; z) = r_i(b_i; z)$ for every terminal
+  history $z$~\cite[Definition~6.5 and \S6.2.2]{MaschlerSolanZamir2020}. The left side is the
+  probability that the drawn plan follows $z$.
+\end{definition}
+
+\begin{proposition}[Equivalent strategies have the same terminal laws]
+  \label{prop:realization-outcome}
+  \lean{GameTheoryLib.GameTree.RealizationEquivalent.behavioralOutcome_update, GameTheoryLib.ExtensiveGame.behavioralOutcome_eq_mixedOutcome}
+  \leanok
+  \uses{def:realization-equivalent}
+  Let $\mu_i$ and $b_i$ be equivalent. For every behavioral profile $b_{-i}$
+  of the other players, in particular every pure profile,
+  \[
+    \rho_{\mathrm{beh}}(b_i, b_{-i}) = \sum_{s_i \in S_i} \mu_i(s_i)\, \rho_{\mathrm{beh}}(s_i, b_{-i}).
+  \]
+  If $\mu_j$ and $b_j$ are equivalent for every player~$j$, then
+  $\rho_{\mathrm{beh}}(b) = \rho(\mu)$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:behavioral-realization}
+  Both claims follow from Lemma~\ref{lem:behavioral-realization}, since
+  each law depends on a player only through the realization weights.
+\end{proof}
+
+\begin{lemma}[Embedding behavioral strategies into mixed strategies]
+  \label{lem:behavioral-to-mixed}
+  \lean{GameTheoryLib.InformationSets.mixedOfBehavioral, GameTheoryLib.InformationSets.mixedOfBehavioral_weights, GameTheoryLib.iConvexComb_independentProduct_mul, GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral, GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral}
+  \leanok
+  \uses{def:extensive-to-normal, def:realization-equivalent, prop:realization-outcome}
+  Let player~$i$ be not absent-minded. For every behavioral strategy $b_i$,
+  the product mixed strategy
+  $\mu_i(s_i) = \prod_{I \in \mathcal{I}_i} b_i(s_i(I) \mid I)$ is equivalent
+  to $b_i$~\cite[Theorem~6.11]{MaschlerSolanZamir2020}. If no player is absent-minded,
+  the product strategies of a behavioral profile $b$ satisfy
+  $\rho(\mu) = \rho_{\mathrm{beh}}(b)$. Perfect recall is not needed.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:behavioral-realization, prop:realization-outcome}
+  Induct on the tree. At a decision of player~$i$ in $I$ with action $a$, the
+  weight of a plan $s_i$ is $\mathbf{1}_{s_i(I) = a}$ times its weight in the
+  child. Since $I$ does not recur, the latter ignores the coordinate
+  $s_i(I)$. Under a product law a function of one coordinate is independent
+  of any quantity ignoring that coordinate, so the average factors as
+  $b_i(a \mid I)$ times the average in the child. Other nodes leave the
+  weight of player~$i$ unchanged.
 \end{proof}
 
 \begin{theorem}[Kuhn's theorem]
   \label{thm:kuhn-theorem}
-  \uses{def:behavioral-perfect-recall, lem:behavioral-to-mixed}
-  \notready
-  In every finite extensive-form game $\Gamma$ in which player~$i$ has perfect
-  recall, every mixed strategy $\mu_i \in \DeltaSimp(S_i)$ is outcome-equivalent
-  to a behavioral strategy $b_i$ (and conversely by
-  Lemma~\ref{lem:behavioral-to-mixed})~\cite[Theorem~6.12]{MaschlerSolanZamir2020}.
-  Specifically, letting $S_i(I) \subseteq S_i$ denote the set of pure
-  strategies of player~$i$ consistent with reaching $I \in \mathcal{I}_i$ (well
-  defined independently of the node $v \in I$ by perfect recall), setting
+  \lean{GameTheoryLib.eventWeight, GameTheoryLib.condOn, GameTheoryLib.eventWeight_mul_iConvexComb_condOn, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent, GameTheoryLib.GameTree.conditionalBehavioral, GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral, GameTheoryLib.GameTree.conditionalBehavioral_weights, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral, GameTheoryLib.ExtensiveGame.kuhn, GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome, GameTheoryLib.ExtensiveGame.exists_behavioral_payoff_eq}
+  \leanok
+  \uses{def:behavioral-perfect-recall, lem:perfect-recall-consequences, def:realization-equivalent, prop:realization-outcome, lem:behavioral-to-mixed}
+  Let player~$i$ have perfect recall and let
+  $\mu_i \in \DeltaSimp(S_i)$~\cite[Theorem~6.15]{MaschlerSolanZamir2020}. Every
+  behavioral strategy $b_i$ satisfying
   \[
-    b_i(a \mid I)
+    \mu_i(S_i(I))\, b_i(a \mid I)
     \;=\;
-    \frac{\mu_i\bigl(\{s_i \in S_i(I) : s_i(I) = a\}\bigr)}{\mu_i(S_i(I))}
+    \mu_i\bigl(\{s_i \in S_i(I) : s_i(I) = a\}\bigr)
+    \qquad (I \in \mathcal{I}_i,\ a \in A(I))
   \]
-  whenever $\mu_i(S_i(I)) > 0$ (and arbitrarily in $\DeltaSimp(A(I))$ when
-  $\mu_i(S_i(I)) = 0$) yields a behavioral strategy $b_i$ inducing the same
-  terminal distribution on $Z$ as $\mu_i$ against every opposing strategy
-  profile.
+  is equivalent to $\mu_i$. When $\mu_i(S_i(I)) > 0$ the condition prescribes
+  the conditional probability. When $\mu_i(S_i(I)) = 0$ it is void and
+  $b_i(\cdot \mid I)$ is arbitrary. Conditioning $\mu_i$ on $S_i(I)$, and
+  using $\mu_i$ itself on null sets, gives such a strategy. Together with
+  Lemma~\ref{lem:behavioral-to-mixed}, every mixed strategy of player~$i$ has
+  an equivalent behavioral strategy and conversely. If every player has
+  perfect recall, each mixed profile $\mu$ admits a behavioral profile $b$
+  with $\rho_{\mathrm{beh}}(b) = \rho(\mu)$, hence with the expected payoffs of
+  $\mu$ in the mixed extension of $G(\Gamma)$.
 \end{theorem}
 
 \begin{proof}
-  \uses{def:behavioral-perfect-recall, lem:behavioral-to-mixed}
-  Fix a terminal leaf $z \in Z$ whose root-to-$z$ path visits player-$i$
-  information sets $I_1, \dots, I_k$ in chronological order with required
-  actions $a_1, \dots, a_k$, and let $S_i(z)$ be the set of pure strategies of
-  player~$i$ consistent with reaching $z$. Perfect recall ensures that
-  $S_i(I_1) = S_i$, that $\{s_i \in S_i(I_r) : s_i(I_r) = a_r\} = S_i(I_{r+1})$
-  for each $1 \le r < k$, and that
-  $\{s_i \in S_i(I_k) : s_i(I_k) = a_k\} = S_i(z)$. If $\mu_i(S_i(I_r)) > 0$
-  for all $r$, the product $\prod_{r=1}^{k} b_i(a_r \mid I_r)$ telescopes to
-  $\mu_i(S_i(z)) / \mu_i(S_i) = \mu_i(S_i(z))$. If $\mu_i(S_i(I_r)) = 0$ for
-  some least $r > 1$, then $b_i(a_{r-1} \mid I_{r-1}) = 0$ and
-  $S_i(z) \subseteq S_i(I_r)$ forces $\mu_i(S_i(z)) = 0$, so both path weights
-  vanish. Since the remaining chance and opponent factors along each path are
-  identical, $b_i$ and $\mu_i$ induce the exact same distribution on $Z$.
+  \leanok
+  \uses{lem:perfect-recall-consequences, lem:behavioral-realization, prop:realization-outcome, lem:behavioral-to-mixed}
+  For a record $e$ let $C(e) \subseteq S_i$ be the plans choosing every
+  action recorded in $e$. For a subtree entered with record $e$ we show, by
+  induction on the subtree, that for each of its terminal histories $z$
+  \[
+    \mu_i(C(e))\, r_i(b_i; z) = \sum_{s_i \in C(e)} \mu_i(s_i)\, r_i(s_i; z).
+  \]
+  At a terminal node both sides equal $\mu_i(C(e))$. Chance nodes and
+  decisions of other players change neither $e$ nor the weights. At a
+  decision of player~$i$ in $I$ with action $a$,
+  Lemma~\ref{lem:perfect-recall-consequences} gives $C(e) = S_i(I)$, so the
+  hypothesis turns $\mu_i(C(e))\, b_i(a \mid I)$ into $\mu_i(C(e'))$ for the
+  extended record $e' = e \cdot (I, a)$, and the induction hypothesis for the
+  child applies with $e'$. If $\mu_i(C(e)) = 0$ both sides vanish, so
+  null information sets need no separate argument. At the root $C(\emptyset) = S_i$
+  has mass one.
 \end{proof}
 
 \begin{proposition}[Failure of Kuhn's equivalence under imperfect recall]
   \label{prop:imperfect-recall-counterexample}
+  \lean{GameTheoryLib.Examples.ImperfectRecall.game, GameTheoryLib.Examples.ImperfectRecall.matching, GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall, GameTheoryLib.Examples.ImperfectRecall.noAbsentMindedness, GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_weights, GameTheoryLib.Examples.ImperfectRecall.mixedOutcome_weights, GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome, GameTheoryLib.Examples.ImperfectRecall.not_exists_realizationEquivalent}
+  \leanok
   \uses{thm:kuhn-theorem}
-  \notready
-  Consider the one-player imperfect-recall tree where Player~1 first chooses
-  $a_0 \in \{L, R\}$ at root information set $I_0 = \{r\}$, then enters a
+  Consider the one-player tree where Player~1 first chooses
+  $a_0 \in \{L, R\}$ at the root information set $I_0 = \{r\}$, then enters a
   single pooled information set $I_1 = \{v_L, v_R\}$ (forgetting $a_0$) and
-  chooses $a_1 \in \{L, R\}$, terminating at $(a_0, a_1) \in \{L, R\}^2$. The
-  mixed strategy placing probability $1/2$ on pure plan $(L, L)$ and $1/2$ on
-  $(R, R)$ produces outcome distribution
-  $\frac{1}{2}\delta_{(L, L)} + \frac{1}{2}\delta_{(R, R)}$, which cannot be
-  reproduced by any behavioral strategy~\cite[\S6.1]{MaschlerSolanZamir2020}.
+  chooses $a_1 \in \{L, R\}$, terminating at $(a_0, a_1) \in \{L, R\}^2$ with
+  payoff one when $a_0 = a_1$. The player is not absent-minded but lacks
+  perfect recall. The mixed strategy placing probability $1/2$ on each of the
+  constant plans $(L, L)$ and $(R, R)$ has terminal law
+  $\frac{1}{2}\delta_{(L, L)} + \frac{1}{2}\delta_{(R, R)}$. No behavioral
+  strategy has this law, and none is equivalent to the mixed
+  strategy~\cite[Example~6.8]{MaschlerSolanZamir2020}.
 \end{proposition}
 
 \begin{proof}
-  \uses{thm:kuhn-theorem}
-  Any behavioral strategy chooses $L$ with probability $p \in [0, 1]$ at $I_0$
-  and $q \in [0, 1]$ at $I_1$, assigning probabilities $p(1 - q)$ to $(L, R)$
-  and $(1 - p)q$ to $(R, L)$. For both to vanish requires
-  $(p, q) \in \{(0, 0), (1, 1)\}$, which puts probability~$1$ on a single leaf
-  and never reproduces $\frac{1}{2}\delta_{(L, L)} + \frac{1}{2}\delta_{(R, R)}$.
+  \leanok
+  \uses{lem:behavioral-realization, prop:realization-outcome}
+  The two nodes of $I_1$ carry the records $(I_0, L)$ and $(I_0, R)$. A
+  behavioral strategy gives $(a_0, a_1)$ probability
+  $b(a_0 \mid I_0)\, b(a_1 \mid I_1)$. If $(L, R)$ has probability zero, then
+  $b(L \mid I_0) = 0$ or $b(R \mid I_1) = 0$, so $(L, L)$ or $(R, R)$ has
+  probability zero instead of $1/2$.
 \end{proof}
 
 \section{Backward induction and subgame-perfect equilibria}

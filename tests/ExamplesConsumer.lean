@@ -401,6 +401,19 @@ example : afterEntry.expectedPayoff (EntryDeterrence.profile .out .fight) .col <
     afterEntry.expectedPayoff (EntryDeterrence.profile .out .accommodate) .col :=
   accommodate_strictly_better
 
+-- The entrant moves once, at the root, with nothing to remember.
+example : EntryDeterrence.game.PerfectRecall .row := by
+  have key : ∀ e, EntryDeterrence.game.tree.Experience .row () [] e → e = [] := by
+    rintro e (⟨-, rfl⟩ | ⟨a, ha⟩)
+    · rfl
+    · cases a
+      · exact ha.elim
+      · obtain ⟨h, -⟩ | ⟨r, hr⟩ := ha
+        · cases h
+        · cases r <;> exact hr.elim
+  intro h e₁ e₂ h₁ h₂
+  rw [key e₁ h₁, key e₂ h₂]
+
 end Entry
 
 section TwoState
@@ -431,3 +444,33 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 1 / 2 < b.val)
   TwoState.optimal_first_move b hb σ h
 
 end TwoState
+
+section Forgetful
+
+open GameTheoryLib.Examples.ImperfectRecall
+
+-- Forgetting the first choice breaks perfect recall without any repeated visit.
+example : ¬ ImperfectRecall.game.PerfectRecall () ∧ ImperfectRecall.game.NoAbsentMindedness () :=
+  ⟨not_perfectRecall, noAbsentMindedness⟩
+
+-- Product laws still reproduce every behavioral strategy.
+example (β : ImperfectRecall.game.BehavioralProfile) :
+    ImperfectRecall.game.mixedOutcome (fun i => ImperfectRecall.info.mixedOfBehavioral (β i)) =
+      ImperfectRecall.game.behavioralOutcome β :=
+  ImperfectRecall.game.mixedOutcome_mixedOfBehavioral (fun _ => noAbsentMindedness) β
+
+-- The correlated lottery never mismatches, which no local randomization achieves
+-- together with both matching histories.
+example : (ImperfectRecall.game.mixedOutcome fun _ => matching).weights (leaf false true) = 0 ∧
+    (ImperfectRecall.game.mixedOutcome fun _ => matching).weights (leaf true true) = 1 / 2 := by
+  rw [ImperfectRecall.mixedOutcome_weights, ImperfectRecall.mixedOutcome_weights]
+  simp
+
+example (β : ImperfectRecall.game.BehavioralProfile) :
+    ImperfectRecall.game.behavioralOutcome β ≠ ImperfectRecall.game.mixedOutcome fun _ => matching :=
+  behavioralOutcome_ne_mixedOutcome β
+
+example : ¬ ∃ β, ImperfectRecall.game.RealizationEquivalent () matching β :=
+  not_exists_realizationEquivalent
+
+end Forgetful

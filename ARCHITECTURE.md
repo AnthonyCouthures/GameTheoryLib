@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3, 4A, 5A, and 6A) and planned extensions follow
+Active modules (Phases 0–3, 4A, 5A, and 6A–6B) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -108,9 +108,12 @@ GameTheoryLib/
 │   ├── Discounted.lean                   path measures, discounted costs and truncation bounds
 │   └── Optimality.lean                   verification and stationary mixed saddles
 ├── ExtensiveForm.lean                  (umbrella)
-├── ExtensiveForm/                      finite trees, strategic reduction and planned recall & subgames
+├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and planned subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
-│   └── NormalForm.lean                   toNormalForm, mixed outcomes & Nash correspondence
+│   ├── NormalForm.lean                   toNormalForm, mixed outcomes & Nash correspondence
+│   ├── Behavioral.lean                   behavioral strategies, terminal laws & realization weights
+│   ├── PerfectRecall.lean                own-move records, perfect recall & plans reaching an information set
+│   └── Kuhn.lean                         realization equivalence & Kuhn's theorem
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -130,6 +133,8 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
+  ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
+  ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Defs ──► Repeated/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Shapley ──► Repeated/Optimality
   MathlibExtras/TrajectoryMeasure ──► Repeated/Discounted ──► Repeated/Optimality

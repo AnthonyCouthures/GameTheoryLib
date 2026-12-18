@@ -139,7 +139,76 @@ theorem iConvexComb_max_iff (p : StdSimplex R ι) (f : ι → R) :
           _ ≤ p.iConvexComb f := iConvexComb_mono fun i hi => h i hi j
       _ = p.iConvexComb f := iConvexComb_const q _
 
+/-- The total weight that a finitely supported law gives to a set of points. -/
+noncomputable def eventWeight (p : StdSimplex R ι) (s : Set ι) : R :=
+  p.iConvexComb (s.indicator fun _ => 1)
+
+/-- Integrating over a set only involves the points of the support inside it. -/
+theorem iConvexComb_indicator (p : StdSimplex R ι) (s : Set ι) [DecidablePred (· ∈ s)]
+    (f : ι → R) :
+    p.iConvexComb (s.indicator f) = ∑ x ∈ p.weights.support with x ∈ s, p.weights x * f x := by
+  rw [iConvexComb_eq_sum, Finsupp.sum, Finset.sum_filter]
+  exact Finset.sum_congr rfl fun x _ => by by_cases hx : x ∈ s <;> simp [hx]
+
+@[simp]
+theorem eventWeight_univ (p : StdSimplex R ι) : eventWeight p Set.univ = 1 := by
+  rw [eventWeight, Set.indicator_univ, iConvexComb_const]
+
+/-- The weight of `p` at `i` is recovered by averaging the weights of point masses. -/
+theorem iConvexComb_weights_single (p : StdSimplex R ι) (i : ι) :
+    (p.iConvexComb fun j => (StdSimplex.single (R := R) j).weights i) = p.weights i := by
+  rw [← weights_iConvexComb_apply, StdSimplex.iConvexComb_single]
+
 end Semiring
+
+section Conditioning
+
+variable {K : Type*} [Semifield K] [LinearOrder K] [IsStrictOrderedRing K]
+
+open Classical in
+/-- The law conditioned on a set. When the set has weight zero the law is
+left unchanged, so that conditioning is defined for every set. -/
+noncomputable def condOn (p : StdSimplex K ι) (s : Set ι) : StdSimplex K ι :=
+  if hs : ∃ x ∈ s, p.weights x ≠ 0 then p.restrict s hs else p
+
+/-- Averaging against the conditional law and rescaling by the weight of the
+set integrates over the set. Both sides vanish when the set has weight zero. -/
+theorem eventWeight_mul_iConvexComb_condOn (p : StdSimplex K ι) (s : Set ι) (f : ι → K) :
+    eventWeight p s * (condOn p s).iConvexComb f = p.iConvexComb (s.indicator f) := by
+  classical
+  rw [eventWeight, iConvexComb_indicator, iConvexComb_indicator, condOn]
+  split_ifs with hs
+  · have hfilter : ∀ x ∈ p.weights.support.filter (· ∈ s),
+        (p.weights.filter (· ∈ s)) x = p.weights x := fun x hx =>
+      Finsupp.filter_apply_pos _ _ (Finset.mem_filter.mp hx).2
+    have hsum : ((p.weights.filter (· ∈ s)).sum fun _ k => k) =
+        ∑ x ∈ p.weights.support with x ∈ s, p.weights x := by
+      rw [Finsupp.sum, Finsupp.support_filter]
+      exact Finset.sum_congr rfl hfilter
+    have hpos : ∑ x ∈ p.weights.support with x ∈ s, p.weights x ≠ 0 := by
+      obtain ⟨x, hxs, hx⟩ := hs
+      refine (Finset.sum_pos' (fun y _ => p.weights_nonneg y) ⟨x, ?_, ?_⟩).ne'
+      · exact Finset.mem_filter.mpr ⟨Finsupp.mem_support_iff.mpr hx, hxs⟩
+      · exact (p.weights_nonneg x).lt_of_ne' hx
+    rw [iConvexComb_eq_sum, Finsupp.sum, StdSimplex.support_weights_restrict,
+      StdSimplex.weights_restrict, hsum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x hx => ?_
+    rw [Finsupp.smul_apply, hfilter x hx]
+    simp only [mul_one, smul_eq_mul]
+    rw [← mul_assoc, ← mul_assoc, mul_inv_cancel₀ hpos, one_mul]
+  · have hempty : (p.weights.support.filter (· ∈ s)) = ∅ :=
+      Finset.filter_eq_empty_iff.mpr fun x hx hxs =>
+        hs ⟨x, hxs, Finsupp.mem_support_iff.mp hx⟩
+    rw [hempty, Finset.sum_empty, Finset.sum_empty, zero_mul]
+
+end Conditioning
+
+/-- Scalars factor out of averages. -/
+theorem iConvexComb_const_mul [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R]
+    (p : StdSimplex R ι) (c : R) (f : ι → R) :
+    (p.iConvexComb fun i => c * f i) = c * p.iConvexComb f := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
 section Product
 
@@ -173,6 +242,65 @@ theorem iConvexComb_independentProduct [IsStrictOrderedRing R] (p : ∀ i, StdSi
         (∏ i, (p i).weights (x i)) * f x := by
   rw [iConvexComb_eq_sum, independentProduct, Finsupp.sum_onFinset _ _ _ _ (by simp)]
   rfl
+
+/-- Under an independent product, a function of one coordinate is independent
+of any quantity that ignores this coordinate. -/
+theorem iConvexComb_independentProduct_mul [IsStrictOrderedRing R] (p : ∀ i, StdSimplex R (X i))
+    (i : ι) (c : X i → R) (f : (∀ j, X j) → R) (hf : ∀ x b, f (Function.update x i b) = f x) :
+    ((independentProduct p).iConvexComb fun x => c (x i) * f x) =
+      (p i).iConvexComb c * (independentProduct p).iConvexComb f := by
+  rw [iConvexComb_independentProduct, iConvexComb_independentProduct, iConvexComb_eq_sum,
+    Finsupp.sum]
+  simp only [smul_eq_mul]
+  have hprod (x : ∀ j, X j) (b : X i) :
+      ∏ j, (p j).weights (Function.update x i b j) =
+        (p i).weights b * ∏ j ∈ Finset.univ.erase i, (p j).weights (x j) := by
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self]
+    exact congrArg _ (Finset.prod_congr rfl fun j hj => by
+      rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)])
+  have hself (x : ∀ j, X j) :
+      ∏ j, (p j).weights (x j) =
+        (p i).weights (x i) * ∏ j ∈ Finset.univ.erase i, (p j).weights (x j) :=
+    (Finset.mul_prod_erase _ _ (Finset.mem_univ i)).symm
+  have swap (bx : X i × ∀ j, X j)
+      (hbx : bx ∈ (p i).weights.support ×ˢ Fintype.piFinset fun j => (p j).weights.support) :
+      (bx.2 i, Function.update bx.2 i bx.1) ∈
+        (p i).weights.support ×ˢ Fintype.piFinset fun j => (p j).weights.support := by
+    obtain ⟨hb, hx⟩ := Finset.mem_product.mp hbx
+    rw [Fintype.mem_piFinset] at hx
+    refine Finset.mem_product.mpr ⟨hx i, Fintype.mem_piFinset.mpr fun j => ?_⟩
+    dsimp only
+    by_cases hj : j = i
+    · subst hj
+      rwa [Function.update_self]
+    · rw [Function.update_of_ne hj]
+      exact hx j
+  calc
+    ∑ x ∈ Fintype.piFinset fun j => (p j).weights.support,
+        (∏ j, (p j).weights (x j)) * (c (x i) * f x)
+      = (∑ b ∈ (p i).weights.support, (p i).weights b) *
+          ∑ x ∈ Fintype.piFinset fun j => (p j).weights.support,
+            (∏ j, (p j).weights (x j)) * (c (x i) * f x) := by
+        rw [show ∑ b ∈ (p i).weights.support, (p i).weights b = 1 from (p i).total, one_mul]
+    _ = ∑ bx ∈ (p i).weights.support ×ˢ Fintype.piFinset fun j => (p j).weights.support,
+          (p i).weights bx.1 * ((∏ j, (p j).weights (bx.2 j)) * (c (bx.2 i) * f bx.2)) := by
+        rw [Finset.sum_mul_sum, Finset.sum_product]
+    _ = ∑ bx ∈ (p i).weights.support ×ˢ Fintype.piFinset fun j => (p j).weights.support,
+          (p i).weights bx.1 * c bx.1 * ((∏ j, (p j).weights (bx.2 j)) * f bx.2) := by
+        refine Finset.sum_nbij' (fun bx => (bx.2 i, Function.update bx.2 i bx.1))
+          (fun bx => (bx.2 i, Function.update bx.2 i bx.1)) swap swap ?_ ?_ ?_
+        · intro bx _
+          simp
+        · intro bx _
+          simp
+        · intro bx _
+          dsimp only
+          rw [hprod, hf, hself bx.2]
+          ring
+    _ = (∑ b ∈ (p i).weights.support, (p i).weights b * c b) *
+          ∑ x ∈ Fintype.piFinset fun j => (p j).weights.support,
+            (∏ j, (p j).weights (x j)) * f x := by
+        rw [Finset.sum_mul_sum, Finset.sum_product]
 
 end Product
 

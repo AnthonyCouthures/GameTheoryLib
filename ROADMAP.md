@@ -15,7 +15,7 @@ layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
 [Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A, 5A, and
-6A are **Proved** / **Done** with zero `sorry`:
+6A–6B are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
@@ -31,6 +31,7 @@ The [research plan](PHASES.md) covers six phases plus the completed
 * Phase 4A: [quadratic optimization and convex–concave quadratic games](PHASES.md#4a-quadratic-games).
 * [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
+* Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 
 **Next** is [4B (zero-sum LQ games and disturbance attenuation)](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation)
 (or [4C (non-zero-sum LQ games)](PHASES.md#4c-non-zero-sum-lq-games) /
@@ -78,7 +79,8 @@ GameTheoryLib/
                   minimax DP, feedback Nash, reachability, and planned LQ/Riccati & H∞ control
   [planned] Information/    Decentralized teams (4D), Blackwell experiments (5D) & strategic communication (5E)
   Repeated/       Discounted zero-sum stochastic games and stationary mixed saddles
-  ExtensiveForm/  Finite trees, chance, information sets, terminal laws and normal-form reduction
+  ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
+                  behavioral strategies, perfect recall and Kuhn's theorem
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
 
@@ -109,11 +111,11 @@ and references.
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Complete the square for quadratic saddles (4A), derive Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A; **Next** · 4B–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A · **Planned** · 5B–5E |
-| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, followed by Kuhn's theorem, backward induction and subgame perfection | **Proved** · 6A · **Planned** · 6B–6C |
+| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, Kuhn's theorem under perfect recall, followed by backward induction and subgame perfection | **Proved** · 6A, 6B · **Planned** · 6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–3, 4A, 5A and 6A)
+### Summary of Proved Results (Phases 1–3, 4A, 5A, and 6A–6B)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -279,6 +281,17 @@ equilibria. In [entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean)
 the threat to fight supports a Nash equilibrium even though the incumbent
 strictly prefers accommodation after entry.
 
+In 6B, the [terminal law of a behavioral profile](GameTheoryLib/ExtensiveForm/Behavioral.lean)
+factors into chance weights and one realization weight per player. Under
+[perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean),
+[Kuhn's theorem](GameTheoryLib/ExtensiveForm/Kuhn.lean) replaces every mixed
+strategy by a behavioral strategy with the same realization weights, hence
+the same terminal law against all opponents. Information sets that the mixed
+strategy excludes may carry any local lottery. The product of the local
+lotteries gives the converse whenever no history meets an information set
+twice. A [player who forgets an earlier choice](GameTheoryLib/Examples/ImperfectRecall.lean)
+can correlate two actions with a mixed strategy but with no behavioral one.
+
 ### How the Upcoming Tracks Connect
 
 * **Phase 4 (LQ & teams)** builds on the verification theorems in
@@ -291,9 +304,9 @@ strictly prefers accommodation after entry.
   [5E (strategic communication)](PHASES.md#5e-strategic-communication-games)
   links [5D (Blackwell experiments)](PHASES.md#5d-information-theoretic-games)
   directly with [2B (Stackelberg commitment)](PHASES.md#2b-stackelberg-games).
-* **Phase 6 (Extensive-form games)** continues with perfect recall and
-  behavioral strategies (6B), then subgames and backward induction (6C).
-  Both build on the [terminal histories and subtree evaluation from 6A](GameTheoryLib/ExtensiveForm/Basic.lean).
+* **Phase 6 (Extensive-form games)** continues with subgames and backward
+  induction (6C), built on the [terminal histories and subtree evaluation from 6A](GameTheoryLib/ExtensiveForm/Basic.lean)
+  and the [behavioral strategies from 6B](GameTheoryLib/ExtensiveForm/Behavioral.lean).
 
 ### Further Directions
 

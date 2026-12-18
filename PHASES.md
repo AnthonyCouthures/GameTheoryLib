@@ -9,8 +9,9 @@ players share an objective.
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
-[5A (stochastic games)](#5a-stochastic-games), and
-[6A](#6a-game-trees-information-sets-and-normal-form-reduction) are complete.**
+[5A (stochastic games)](#5a-stochastic-games),
+[6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
+[6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
 
 **Next up** is [4B (zero-sum LQ games and disturbance attenuation)](#4b-zero-sum-lq-games-and-disturbance-attenuation)
 (or [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games) /
@@ -721,16 +722,39 @@ its labels to those occurring there and check that no information set is split.
 
 ### 6B Perfect recall and Kuhn's theorem
 
-- [ ] **Prove Kuhn's equivalence of behavioral and mixed strategies.** Define
-  behavioral strategies (local mixing at each information set) and perfect
-  recall. Prove that in every finite extensive-form game with perfect recall,
-  every mixed strategy is outcome-equivalent to a behavioral strategy (and
-  conversely).
+- [x] **Kuhn's equivalence of behavioral and mixed strategies.**
+  [Behavioral strategies](GameTheoryLib/ExtensiveForm/Behavioral.lean) mix
+  locally at each information set. `GameTree.behavioralOutcome_weights` factors
+  their terminal law into chance weights and one realization weight per player.
+  [Perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean) says that the
+  nodes of an information set share one ordered record of the player's own
+  earlier moves. [`ExtensiveGame.kuhn`](GameTheoryLib/ExtensiveForm/Kuhn.lean)
+  gives every mixed strategy an equivalent behavioral strategy and conversely.
+  `GameTree.PerfectRecall.realizationEquivalent` accepts every local lottery at
+  an information set that the mixed strategy excludes. The converse,
+  `GameTree.realizationEquivalent_mixedOfBehavioral`, only needs each
+  information set to be met at most once per history. Equivalent strategies
+  have the same terminal law against all opponents
+  (`RealizationEquivalent.behavioralOutcome_update`), so under perfect recall
+  each mixed profile has a behavioral profile with the same law and payoffs
+  (`exists_behavioralOutcome_eq_mixedOutcome`).
+  [Implementation plan](plans/6B.md) · [Consumer tests](tests/ExtensiveFormConsumer.lean).
 
-**Example.** An absent-minded / imperfect-recall counterexample where a mixed
-strategy cannot be reproduced by any behavioral strategy.
+**Example.** A [player who forgets the first of two choices](GameTheoryLib/Examples/ImperfectRecall.lean)
+meets each information set once but lacks perfect recall. Mixing evenly over
+the two constant plans never mismatches the choices. Every behavioral strategy
+either mismatches with positive probability or misses a matching history.
 
-**Read.** `[MSZ20]` ch. 6.
+**For 6C.** `Basic.lean` and `NormalForm.lean` are unchanged. Behavioral laws
+and realization weights are defined on every subtree with the original plans.
+`GameTree.Experience` takes the record on entering a subtree, so a subgame
+inherits perfect recall from the whole tree once that record is fixed. Perfect
+information is not yet a definition. When each label occurs at one node,
+perfect recall is immediate. `exists_behavioral_payoff_eq` moves payoffs from
+the mixed extension to behavioral profiles. Stating equilibria in behavioral
+strategies still needs the payoff of a behavioral profile as a definition.
+
+**Read.** `[MSZ20]` ch. 6 and `[OR94]` §11.4.
 
 ### 6C Backward induction and subgame-perfect equilibria
 

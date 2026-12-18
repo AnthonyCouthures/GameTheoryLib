@@ -40,12 +40,12 @@ function walkTex(dir) {
   return out
 }
 
-test('the extensive-form pillar uses its Lean umbrella and links both theory modules', () => {
+test('the extensive-form pillar uses its Lean umbrella and links its theory modules', () => {
   const pillar = data.files.find(m => m.name === 'GameTheoryLib.ExtensiveForm')
   const html = read('index.html')
   assert.ok(html.includes(`<h3>${pillar.title}</h3>`))
   assert.ok(html.includes(pillar.summary))
-  for (const name of ['Basic', 'NormalForm']) {
+  for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn']) {
     const leaf = data.chapters.find(m => m.name === `${pillar.name}.${name}`)
     assert.ok(html.includes(`href="${modulePage(leaf)}"`))
   }
@@ -269,7 +269,7 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const html = read('dependencies.html')
   // Inspector panels are rendered dynamically from graph-data.js rather than stamped into hidden HTML.
   assert.ok(!html.includes('data-detail='), 'dependencies.html should not embed hidden inspector sections')
-  assert.ok(html.length < 400_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
+  assert.ok(html.length < 500_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
   const fallback = html.match(/<noscript>(<ul class="refs">[\s\S]*?<\/ul>)<\/noscript>/)?.[1] ?? ''
   assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.theorems.map(page))
 
@@ -364,6 +364,8 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],
     ['GameTheoryLib.StochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
     ['GameTheoryLib.StochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
+    ['GameTheoryLib.ExtensiveGame.kuhn', 'GameTheoryLib.GameTree.PerfectRecall.reaching_eq'],
+    ['GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome', 'GameTheoryLib.GameTree.behavioralOutcome_weights'],
   ]
   for (const [result, prereq] of landmarkChains) {
     assert.ok(trace(result, id => edges.get(id)).has(prereq), `${result} should depend on ${prereq}`)

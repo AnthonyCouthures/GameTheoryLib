@@ -1,5 +1,5 @@
 {
-  "digest": "410af110fca8ae1d7c25bd5e226ed4e0992114518c16d461c612791d0c61ed22",
+  "digest": "52e45cebd076a433e5b9514ee4387beee97bf0052ce62c8eff60c36248b97521",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -840,7 +840,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -1379,6 +1379,117 @@
           "line": 268,
           "doc": "The non-strategic component of `composite` is nonzero.",
           "uses": ["GameTheoryLib.Examples.HodgeDecomposition.Actions","GameTheoryLib.Examples.HodgeDecomposition.composite","GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent","GameTheoryLib.Examples.HodgeDecomposition.constPayoff","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.nonStrategicComponent"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.ImperfectRecall",
+      "doc": "# A player who forgets the first choice\n\nOne player chooses between two actions twice and earns one when the choices\nmatch. At the second decision the first choice is forgotten, so both\ncontinuations lie in one information set. A lottery on the two constant plans\nalways matches. No behavioral strategy has the same terminal law, although no\nhistory meets an information set twice.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Kuhn","Mathlib.Geometry.Convex.ConvexSpace.Barycenter","Mathlib.Tactic.NormNum"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.info",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "The first decision is information set `false` and the second is `true`.\nBoth offer two actions.",
+          "uses": ["GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.second",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The second decision after first choice `a`. The label does not depend on `a`.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.info","GameTheoryLib.GameTree","GameTheoryLib.InformationSets.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.game",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "The player chooses twice and is paid one for matching choices.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.info","GameTheoryLib.Examples.ImperfectRecall.second","GameTheoryLib.ExtensiveGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.leaf",
+          "kind": "Definition",
+          "line": 44,
+          "doc": "The terminal history with first choice `a` and second choice `c`.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.info","GameTheoryLib.Examples.ImperfectRecall.second","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.matching",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "The lottery that plays each of the two constant plans with probability one half.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "The second information set is reached with two different records.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.info","GameTheoryLib.Examples.ImperfectRecall.second","GameTheoryLib.ExtensiveGame.PerfectRecall","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Experience","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.noAbsentMindedness",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "Each information set is met once on every history.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.info","GameTheoryLib.Examples.ImperfectRecall.second","GameTheoryLib.ExtensiveGame.NoAbsentMindedness","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree.NoAbsentMindedness","GameTheoryLib.GameTree.Occurs","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.realization_leaf",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "The player's own choices follow a history with the product of the two\nlocal probabilities.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.leaf","GameTheoryLib.ExtensiveGame.BehavioralStrategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.localWeight","GameTheoryLib.InformationSets.localWeight_self"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_weights",
+          "kind": "Theorem",
+          "line": 76,
+          "doc": "Local randomization chooses the two actions independently.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.leaf","GameTheoryLib.Examples.ImperfectRecall.realization_leaf","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.behavioralOutcome_weights","GameTheoryLib.GameTree.chanceWeight","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets.action","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.iConvexComb_matching",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "Averaging against the lottery weighs the two constant plans equally.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.matching","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.mixedOutcome_weights",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "The lottery puts mass one half on each of the two matching histories.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.iConvexComb_matching","GameTheoryLib.Examples.ImperfectRecall.leaf","GameTheoryLib.Examples.ImperfectRecall.matching","GameTheoryLib.Examples.ImperfectRecall.realization_leaf","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.mixedOutcome_weights_eq_prod","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.chanceWeight","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.toBehavioral"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome",
+          "kind": "Theorem",
+          "line": 103,
+          "doc": "No behavioral strategy has the terminal law of the lottery on the two\nconstant plans.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Example 6.8.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_weights","GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.leaf","GameTheoryLib.Examples.ImperfectRecall.matching","GameTheoryLib.Examples.ImperfectRecall.mixedOutcome_weights","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.InformationSets.action","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ImperfectRecall.not_exists_realizationEquivalent",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "The conclusion of Kuhn's theorem fails for the forgetful player.",
+          "uses": ["GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome","GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.matching","GameTheoryLib.ExtensiveGame.BehavioralStrategy","GameTheoryLib.ExtensiveGame.RealizationEquivalent","GameTheoryLib.ExtensiveGame.behavioralOutcome_eq_mixedOutcome"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -2326,8 +2437,8 @@
     },
     {
       "name": "GameTheoryLib.ExtensiveForm",
-      "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction.",
-      "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.NormalForm"],
+      "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction, and Kuhn's equivalence of\nmixed and behavioral strategies under perfect recall.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.Behavioral","GameTheoryLib.ExtensiveForm.Kuhn","GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.ExtensiveForm.PerfectRecall"],
       "items": []
     },
     {
@@ -2522,6 +2633,340 @@
       ]
     },
     {
+      "name": "GameTheoryLib.ExtensiveForm.Behavioral",
+      "doc": "# Behavioral strategies\n\nA behavioral strategy holds one lottery per information set and draws afresh\nat every visit. The probability of a terminal history is nature's weight\ntimes, for each player, the product of that player's own local probabilities\nalong the history. Point masses recover pure plans.",
+      "imports": ["GameTheoryLib.ExtensiveForm.NormalForm","Mathlib.Algebra.BigOperators.Ring.Finset"],
+      "items": [
+        {
+          "id": "GameTheoryLib.InformationSets.BehavioralStrategy",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "A behavioral strategy randomizes separately at each information set.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 6.2.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.BehavioralProfile",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "One behavioral strategy per player.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.toBehavioral",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "The behavioral strategy that follows a pure plan with certainty.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.localWeight",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "The probability with which player `i` takes action `a` at a decision of\nplayer `j`. Decisions of other players get weight one.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.localWeight_self",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.localWeight_of_ne",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "Decisions of other players contribute weight one.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.behavioralOutcome",
+          "kind": "Definition",
+          "line": 70,
+          "doc": "The terminal law when every decision is drawn from the lottery of its\ninformation set, independently at each visit.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.1.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.chanceWeight",
+          "kind": "Definition",
+          "line": 79,
+          "doc": "Nature's probability of the chance edges along a terminal history.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.behavioralOutcome_terminal",
+          "kind": "Theorem",
+          "line": 89,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.behavioralOutcome_chance_weights",
+          "kind": "Theorem",
+          "line": 93,
+          "doc": "Chance multiplies the continuation probability by the probability of the edge.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.MixedStrategy","GameTheoryLib.weights_iConvexComb_sigma"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.behavioralOutcome_decision_weights",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "A decision multiplies the continuation probability by the local\nprobability of the chosen action.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.weights_iConvexComb_sigma"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.behavioralOutcome_toBehavioral",
+          "kind": "Theorem",
+          "line": 108,
+          "doc": "Point masses at the actions of pure plans give the pure terminal law.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.outcome","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.realization",
+          "kind": "Definition",
+          "line": 129,
+          "doc": "The probability with which a behavioral strategy of player `i` takes all\nof `i`'s own actions along a terminal history.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.2.2.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.realization_terminal",
+          "kind": "Theorem",
+          "line": 138,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.realization_chance",
+          "kind": "Theorem",
+          "line": 142,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.realization_decision",
+          "kind": "Theorem",
+          "line": 147,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.realization_congr",
+          "kind": "Theorem",
+          "line": 154,
+          "doc": "The realization weight only reads the lotteries at information sets that\noccur in the tree.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.realization","GameTheoryLib.GameTree.realization_decision","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight","GameTheoryLib.InformationSets.localWeight_of_ne","GameTheoryLib.InformationSets.localWeight_self","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.exists_behavioralOutcome_update_weights",
+          "kind": "Theorem",
+          "line": 174,
+          "doc": "Against fixed behavioral strategies of the other players, the probability\nof a terminal history is proportional to player `i`'s own realization weight.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.behavioralOutcome_chance_weights","GameTheoryLib.GameTree.behavioralOutcome_decision_weights","GameTheoryLib.GameTree.realization","GameTheoryLib.GameTree.realization_chance","GameTheoryLib.GameTree.realization_decision","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight","GameTheoryLib.InformationSets.localWeight_of_ne","GameTheoryLib.InformationSets.localWeight_self","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.behavioralOutcome_weights",
+          "kind": "Theorem",
+          "line": 204,
+          "doc": "A behavioral profile gives a terminal history nature's weight times\nevery player's own realization weight.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.2.2.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.behavioralOutcome_chance_weights","GameTheoryLib.GameTree.behavioralOutcome_decision_weights","GameTheoryLib.GameTree.chanceWeight","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight","GameTheoryLib.InformationSets.localWeight_of_ne","GameTheoryLib.InformationSets.localWeight_self","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.BehavioralStrategy",
+          "kind": "Definition",
+          "line": 235,
+          "doc": "Behavioral strategies of a single player.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.BehavioralStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.BehavioralProfile",
+          "kind": "Definition",
+          "line": 238,
+          "doc": "A profile of behavioral strategies.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.BehavioralProfile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.behavioralOutcome",
+          "kind": "Definition",
+          "line": 243,
+          "doc": "The probability distribution on terminal histories under local randomization.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.1.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.behavioralOutcome_toBehavioral",
+          "kind": "Theorem",
+          "line": 247,
+          "doc": "Point masses at the actions of pure plans give the pure terminal law.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.behavioralOutcome_toBehavioral","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.Kuhn",
+      "doc": "# Kuhn's theorem\n\nA lottery on complete plans and a behavioral strategy of one player are\ncompared through the probability that the player's own choices follow a\nterminal history. If these agree on every history, the two strategies give\nthe same terminal law against all strategies of the other players.\n\nWithout absent-mindedness the product law of a behavioral strategy is\nequivalent to it. With perfect recall, conditioning a lottery on the plans\nthat do not exclude an information set gives an equivalent behavioral\nstrategy, with a free choice wherever these plans have probability zero.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Behavioral","GameTheoryLib.ExtensiveForm.PerfectRecall","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Algebra.BigOperators.Ring.Finset"],
+      "items": [
+        {
+          "id": "GameTheoryLib.InformationSets.mixedOfBehavioral",
+          "kind": "Definition",
+          "line": 41,
+          "doc": "The lottery on complete plans that draws an action at every information\nset independently from a behavioral strategy.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.11.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteLabel","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.mixedOfBehavioral_weights",
+          "kind": "Theorem",
+          "line": 48,
+          "doc": "A plan has the product of the local probabilities of its actions.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteLabel","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.mixedOfBehavioral"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.RealizationEquivalent",
+          "kind": "Definition",
+          "line": 73,
+          "doc": "A lottery on complete plans and a behavioral strategy of player `i` are\nequivalent when they follow every terminal history with the same probability.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 6.5 and §6.2.2.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.RealizationEquivalent.behavioralOutcome_update",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "Equivalent strategies of one player give the same terminal law against\nevery behavioral profile of the others, in particular against pure plans.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 6.5.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.RealizationEquivalent","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.exists_behavioralOutcome_update_weights","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralProfile","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_const_mul","GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral",
+          "kind": "Theorem",
+          "line": 95,
+          "doc": "Without absent-mindedness, drawing a complete plan from the product law\nof a behavioral strategy is equivalent to randomizing locally.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.11.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.NoAbsentMindedness","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.RealizationEquivalent","GameTheoryLib.GameTree.realization","GameTheoryLib.GameTree.realization_congr","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteLabel","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.localWeight","GameTheoryLib.InformationSets.localWeight_of_ne","GameTheoryLib.InformationSets.localWeight_self","GameTheoryLib.InformationSets.mixedOfBehavioral","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_independentProduct_mul","GameTheoryLib.iConvexComb_weights_single"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent",
+          "kind": "Theorem",
+          "line": 154,
+          "doc": "With perfect recall, a behavioral strategy that agrees at every\ninformation set with the conditional law of the action given the plans that do\nnot exclude it is equivalent to the lottery. The condition is void where these\nplans have probability zero, so the choice there is free.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.15.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.PerfectRecall","GameTheoryLib.GameTree.PerfectRecall.reaching_eq","GameTheoryLib.GameTree.RealizationEquivalent","GameTheoryLib.GameTree.reaching","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.agreeing","GameTheoryLib.InformationSets.agreeing_nil","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy","GameTheoryLib.eventWeight","GameTheoryLib.eventWeight_univ"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.conditionalBehavioral",
+          "kind": "Definition",
+          "line": 169,
+          "doc": "The behavioral strategy that draws each action from the lottery\nconditioned on the plans that do not exclude the information set. Where these\nplans have probability zero it uses the unconditioned lottery.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.15.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.reaching","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.BehavioralStrategy","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy","GameTheoryLib.condOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral",
+          "kind": "Theorem",
+          "line": 175,
+          "doc": "The conditional behavioral strategy satisfies the product rule at every\ninformation set, including those of probability zero.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.conditionalBehavioral","GameTheoryLib.GameTree.reaching","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy","GameTheoryLib.condOn","GameTheoryLib.eventWeight","GameTheoryLib.eventWeight_mul_iConvexComb_condOn","GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.conditionalBehavioral_weights",
+          "kind": "Theorem",
+          "line": 185,
+          "doc": "At an information set of positive probability the local lottery is the\nconditional probability of the action.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.conditionalBehavioral","GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral","GameTheoryLib.GameTree.reaching","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy","GameTheoryLib.eventWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral",
+          "kind": "Theorem",
+          "line": 195,
+          "doc": "With perfect recall, conditioning a lottery on complete plans at each\ninformation set gives an equivalent behavioral strategy.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.15.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.PerfectRecall","GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent","GameTheoryLib.GameTree.RealizationEquivalent","GameTheoryLib.GameTree.conditionalBehavioral","GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.RealizationEquivalent",
+          "kind": "Definition",
+          "line": 210,
+          "doc": "A lottery on complete plans and a behavioral strategy of player `i`\nfollow every terminal history with the same probability.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 6.5 and §6.2.2.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralStrategy","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.RealizationEquivalent","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.kuhn",
+          "kind": "Theorem",
+          "line": 219,
+          "doc": "**Kuhn's theorem.** For a player with perfect recall, every lottery on\ncomplete plans has an equivalent behavioral strategy and every behavioral\nstrategy has an equivalent lottery on complete plans.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorems 6.11 and 6.15.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralStrategy","GameTheoryLib.ExtensiveGame.PerfectRecall","GameTheoryLib.ExtensiveGame.RealizationEquivalent","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectRecall.noAbsentMindedness","GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral","GameTheoryLib.GameTree.conditionalBehavioral","GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral","GameTheoryLib.InformationSets.mixedOfBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedOutcome_weights_eq_prod",
+          "kind": "Theorem",
+          "line": 229,
+          "doc": "Independent lotteries on complete plans give a terminal history nature's\nweight times every player's probability of following it.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.behavioralOutcome_toBehavioral","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.behavioralOutcome_weights","GameTheoryLib.GameTree.chanceWeight","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct","GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.behavioralOutcome_eq_mixedOutcome",
+          "kind": "Theorem",
+          "line": 243,
+          "doc": "If every player's behavioral strategy is equivalent to their lottery on\ncomplete plans, both profiles have the same terminal law.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.RealizationEquivalent","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.mixedOutcome_weights_eq_prod","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.behavioralOutcome","GameTheoryLib.GameTree.behavioralOutcome_weights","GameTheoryLib.GameTree.chanceWeight","GameTheoryLib.GameTree.realization","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome",
+          "kind": "Theorem",
+          "line": 254,
+          "doc": "In a game of perfect recall every profile of independent lotteries on\ncomplete plans has the terminal law of a behavioral profile.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.15.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.PerfectRecall","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.behavioralOutcome_eq_mixedOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral","GameTheoryLib.GameTree.conditionalBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral",
+          "kind": "Theorem",
+          "line": 263,
+          "doc": "Without absent-mindedness the product laws of a behavioral profile have\nits terminal law.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.11.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.NoAbsentMindedness","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.behavioralOutcome_eq_mixedOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral","GameTheoryLib.InformationSets.mixedOfBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.exists_behavioral_payoff_eq",
+          "kind": "Theorem",
+          "line": 273,
+          "doc": "In a game of perfect recall every payoff vector of the mixed extension\nof the strategic form is the expected payoff of a behavioral profile.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Corollary 6.7 and Theorem 6.15.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.BehavioralProfile","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.MixedProfile","GameTheoryLib.ExtensiveGame.PerfectRecall","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.mixedExtension_payoff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.ExtensiveForm.NormalForm",
       "doc": "# Reduction to strategic form\n\nEach player chooses a complete plan. Independent randomization draws one plan\nper player before play starts. The resulting lottery on terminal histories\nevaluates every player's payoff, including after any unilateral change of plan.\nPayoffs are maximized throughout.",
       "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.MathlibExtras.StdSimplex"],
@@ -2692,6 +3137,157 @@
           "line": 171,
           "doc": "Embedding a pure profile by point masses preserves and reflects Nash equilibrium.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Corollary 5.8.",
           "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium","GameTheoryLib.ExtensiveGame.IsNashEquilibrium","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support","GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff","GameTheoryLib.ExtensiveGame.mixedOutcome","GameTheoryLib.ExtensiveGame.mixedOutcome_single","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.payoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.PerfectRecall",
+      "doc": "# Perfect recall\n\nA player's experience at a node is the ordered list of the information sets\nthey met earlier and the actions they took there. Perfect recall requires all\nnodes of one information set to carry the same experience. It rules out\nmeeting an information set twice along a history, and it makes the set of\nplans that do not exclude an information set independent of the node.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Basic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.InformationSets.Move",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "An information set of player `i` together with an action available there.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.agreeing",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The plans that choose every recorded action at its information set.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.agreeing_nil",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.agreeing","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.agreeing_append_singleton",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "One more recorded move restricts the plans at its information set.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.agreeing","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.record",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "Player `i`'s record after action `a` at a decision of player `j`. Moves of\nthe other players are not recorded.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.record_self",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.record_of_ne",
+          "kind": "Theorem",
+          "line": 58,
+          "doc": "Moves of other players leave the record unchanged.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.InformationSets.prefix_record",
+          "kind": "Theorem",
+          "line": 63,
+          "doc": "Records only grow.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record","GameTheoryLib.InformationSets.record_of_ne","GameTheoryLib.InformationSets.record_self"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.NoAbsentMindedness",
+          "kind": "Definition",
+          "line": 78,
+          "doc": "No terminal history meets an information set of player `i` twice.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Experience",
+          "kind": "Definition",
+          "line": 89,
+          "doc": "`t.Experience i h e e'` holds when the tree `t`, entered by player `i` with\nrecord `e`, has a node in information set `h` of player `i` that is reached\nwith record `e'`.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectRecall",
+          "kind": "Definition",
+          "line": 101,
+          "doc": "Player `i` has perfect recall when all nodes of each of their information\nsets are reached with the same ordered record of their own earlier\ninformation sets and actions.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 6.13.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.reaching",
+          "kind": "Definition",
+          "line": 108,
+          "doc": "The plans of player `i` that do not exclude information set `h`: they\nchoose the recorded actions on the way to some node of `h`.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.2.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.agreeing","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Experience.prefix",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "The record on entering a subtree is kept at each of its nodes.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.prefix_record","GameTheoryLib.InformationSets.record","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.exists_experience_of_occurs",
+          "kind": "Theorem",
+          "line": 127,
+          "doc": "An information set that occurs in a subtree has a node with some record.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.GameTree.Occurs","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectRecall.noAbsentMindedness",
+          "kind": "Theorem",
+          "line": 159,
+          "doc": "Under perfect recall no history meets an information set of the player twice.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.NoAbsentMindedness","GameTheoryLib.GameTree.PerfectRecall","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectRecall.reaching_eq",
+          "kind": "Theorem",
+          "line": 167,
+          "doc": "Under perfect recall the plans that do not exclude an information set are\nthose agreeing with the record at any one of its nodes.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 6.14.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.GameTree.PerfectRecall","GameTheoryLib.GameTree.reaching","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.agreeing","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.PerfectRecall",
+          "kind": "Definition",
+          "line": 183,
+          "doc": "Player `i` remembers their own earlier information sets and actions.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 6.13.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectRecall"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.NoAbsentMindedness",
+          "kind": "Definition",
+          "line": 186,
+          "doc": "No terminal history meets an information set of player `i` twice.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.NoAbsentMindedness"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -3111,9 +3707,65 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.eventWeight",
+          "kind": "Definition",
+          "line": 143,
+          "doc": "The total weight that a finitely supported law gives to a set of points.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_indicator",
+          "kind": "Theorem",
+          "line": 147,
+          "doc": "Integrating over a set only involves the points of the support inside it.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.eventWeight_univ",
+          "kind": "Theorem",
+          "line": 154,
+          "doc": "",
+          "uses": ["GameTheoryLib.eventWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_weights_single",
+          "kind": "Theorem",
+          "line": 158,
+          "doc": "The weight of `p` at `i` is recovered by averaging the weights of point masses.",
+          "uses": ["GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.condOn",
+          "kind": "Definition",
+          "line": 171,
+          "doc": "The law conditioned on a set. When the set has weight zero the law is\nleft unchanged, so that conditioning is defined for every set.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.eventWeight_mul_iConvexComb_condOn",
+          "kind": "Theorem",
+          "line": 176,
+          "doc": "Averaging against the conditional law and rescaling by the weight of the\nset integrates over the set. Both sides vanish when the set has weight zero.",
+          "uses": ["GameTheoryLib.condOn","GameTheoryLib.eventWeight","GameTheoryLib.iConvexComb_indicator"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_const_mul",
+          "kind": "Theorem",
+          "line": 207,
+          "doc": "Scalars factor out of averages.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.independentProduct",
           "kind": "Definition",
-          "line": 151,
+          "line": 220,
           "doc": "The joint law of finitely many independent draws, with arbitrary coordinate\ntypes. Only the product of the supports needs to be enumerated.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3121,7 +3773,7 @@
         {
           "id": "GameTheoryLib.independentProduct_weights",
           "kind": "Theorem",
-          "line": 165,
+          "line": 234,
           "doc": "",
           "uses": ["GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3129,9 +3781,17 @@
         {
           "id": "GameTheoryLib.iConvexComb_independentProduct",
           "kind": "Theorem",
-          "line": 169,
+          "line": 238,
           "doc": "Evaluate an independent product by summing over the product of the supports.",
           "uses": ["GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_independentProduct_mul",
+          "kind": "Theorem",
+          "line": 248,
+          "doc": "Under an independent product, a function of one coordinate is independent\nof any quantity that ignores this coordinate.",
+          "uses": ["GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

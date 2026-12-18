@@ -119,6 +119,16 @@ run_cmd do
 #print axioms GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff
 #print axioms GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff
 
+-- Phase 6 · Perfect recall and Kuhn's theorem (6B)
+#print axioms GameTheoryLib.GameTree.behavioralOutcome_weights
+#print axioms GameTheoryLib.GameTree.PerfectRecall.noAbsentMindedness
+#print axioms GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral
+#print axioms GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent
+#print axioms GameTheoryLib.GameTree.RealizationEquivalent.behavioralOutcome_update
+#print axioms GameTheoryLib.ExtensiveGame.kuhn
+#print axioms GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome
+#print axioms GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral
+
 -- Headline worked examples
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
@@ -150,3 +160,5 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
+#print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall
+#print axioms GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome

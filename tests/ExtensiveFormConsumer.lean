@@ -70,6 +70,70 @@ example (h : G.toNormalForm.IsNashEquilibrium s) :
 
 end Reduction
 
+section Kuhn
+
+variable {N : Type*} [DecidableEq N] (G : ExtensiveGame N) (i : N)
+
+example (s : G.Profile) : G.behavioralOutcome (fun j => G.info.toBehavioral (s j)) = G.outcome s :=
+  G.behavioralOutcome_toBehavioral s
+
+example (hi : G.PerfectRecall i) : G.NoAbsentMindedness i := hi.noAbsentMindedness
+
+-- A lottery on plans can be replaced by local randomization against any opponents.
+example (hi : G.PerfectRecall i) (μ : MixedStrategy (G.Strategy i)) :
+    ∃ β : G.BehavioralStrategy i, ∀ b : G.BehavioralProfile,
+      G.behavioralOutcome (Function.update b i β) =
+        μ.iConvexComb fun s =>
+          G.behavioralOutcome (Function.update b i (G.info.toBehavioral s)) :=
+  ((G.kuhn hi).1 μ).imp fun _ h => h.behavioralOutcome_update
+
+-- The converse only needs each information set to be met at most once.
+example (hi : G.NoAbsentMindedness i) (β : G.BehavioralStrategy i) (b : G.BehavioralProfile) :
+    G.behavioralOutcome (Function.update b i β) =
+      (G.info.mixedOfBehavioral β).iConvexComb fun s =>
+        G.behavioralOutcome (Function.update b i (G.info.toBehavioral s)) :=
+  (GameTree.realizationEquivalent_mixedOfBehavioral hi β).behavioralOutcome_update b
+
+example [Fintype (G.info.label i)] (β : G.BehavioralStrategy i) (s : G.Strategy i) :
+    (G.info.mixedOfBehavioral β).weights s = ∏ h, (β h).weights (s h) :=
+  G.info.mixedOfBehavioral_weights β s
+
+-- The product rule leaves the lottery free where the plans reaching `h` have weight zero.
+example (hi : G.PerfectRecall i) (μ : MixedStrategy (G.Strategy i)) (β : G.BehavioralStrategy i)
+    (hβ : ∀ h a, eventWeight μ (G.tree.reaching i h) * (β h).weights a =
+      eventWeight μ (G.tree.reaching i h ∩ {s | s h = a})) :
+    G.RealizationEquivalent i μ β :=
+  hi.realizationEquivalent hβ
+
+example (μ : MixedStrategy (G.Strategy i)) (h : G.info.label i) (a : G.info.action i h)
+    (hμ : eventWeight μ (G.tree.reaching i h) ≠ 0) :
+    (G.tree.conditionalBehavioral μ h).weights a =
+      eventWeight μ (G.tree.reaching i h ∩ {s | s h = a}) / eventWeight μ (G.tree.reaching i h) :=
+  G.tree.conditionalBehavioral_weights μ h a hμ
+
+variable [Fintype N]
+
+example (b : G.BehavioralProfile) (z : G.Leaf) :
+    (G.behavioralOutcome b).weights z =
+      G.tree.chanceWeight z * ∏ j, G.tree.realization j (b j) z :=
+  G.tree.behavioralOutcome_weights b z
+
+example (hG : ∀ j, G.PerfectRecall j) (μ : G.MixedProfile) :
+    ∃ b : G.BehavioralProfile, G.behavioralOutcome b = G.mixedOutcome μ :=
+  G.exists_behavioralOutcome_eq_mixedOutcome hG μ
+
+example (hG : ∀ j, G.NoAbsentMindedness j) (b : G.BehavioralProfile) :
+    G.mixedOutcome (fun j => G.info.mixedOfBehavioral (b j)) = G.behavioralOutcome b :=
+  G.mixedOutcome_mixedOfBehavioral hG b
+
+example (hG : ∀ j, G.PerfectRecall j) (μ : G.MixedProfile) :
+    ∃ b : G.BehavioralProfile, ∀ j,
+      ((G.behavioralOutcome b).iConvexComb fun z => G.tree.payoff z j) =
+        G.toNormalForm.expectedPayoff μ j :=
+  G.exists_behavioral_payoff_eq hG μ
+
+end Kuhn
+
 namespace HiddenCoin
 
 -- Nature chooses a bit. The two decision nodes share the same information set.
@@ -117,5 +181,31 @@ example (μ : repeated.MixedProfile) :
   erw [ExtensiveGame.mixedOutcome, weights_iConvexComb_apply]
   exact (congrArg (fun f : repeated.Profile → ℝ => (independentProduct μ).iConvexComb f)
     (funext zero)).trans (iConvexComb_const _ _)
+
+-- Local randomization draws afresh at the second visit, so it can switch.
+example : ¬ repeated.NoAbsentMindedness () := fun h => (h true).1 rfl (Or.inl rfl)
+
+def switch : repeated.Leaf := ⟨false, true, PUnit.unit⟩
+
+example : (repeated.behavioralOutcome fun _ _ => .barycenter).weights switch = 1 / 4 := by
+  rw [ExtensiveGame.behavioralOutcome, GameTree.behavioralOutcome_weights, Fintype.prod_unique]
+  change 1 * (info.localWeight () (fun _ => .barycenter) () () false *
+    (info.localWeight () (fun _ => .barycenter) () () true * 1)) = _
+  simp only [info.localWeight_self, StdSimplex.weights_barycenter_apply, Fintype.card_bool]
+  norm_num
+
+-- Nature's hidden bit is the only chance edge on a history.
+example (p : MixedStrategy Bool) (bit a : Bool) :
+    (game p).tree.chanceWeight ⟨bit, a, PUnit.unit⟩ = p.weights bit :=
+  mul_one _
+
+-- The player never moves twice on a history and has nothing to remember.
+example (p : MixedStrategy Bool) : (game p).PerfectRecall () := by
+  have key : ∀ e, (game p).tree.Experience () () [] e → e = [] := by
+    rintro e ⟨bit, ⟨-, rfl⟩ | ⟨a, ha⟩⟩
+    · rfl
+    · exact ha.elim
+  intro h e₁ e₂ h₁ h₂
+  rw [key e₁ h₁, key e₂ h₂]
 
 end HiddenCoin
