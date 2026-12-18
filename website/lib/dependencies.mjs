@@ -1,4 +1,4 @@
-import { docsIndex, esc, layout, link, modulePage, page, refs, source } from './html.mjs'
+import { esc, layout, modulePage, page, refs, source } from './html.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -109,21 +109,26 @@ export function graphData(data) {
 
 export function dependencies(data) {
   const title = 'Dependency graph'
-  const intro = 'Follow arrows from prerequisites to results. Filter by library pillar or select any node to trace its proof and jump directly into API docs.'
+  const intro = 'Module imports and theorem proof chains.'
   const { proofs, pillarViews, modules } = buildGraphModel(data)
   const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
 
   return layout(data, 'dependencies', title, intro, `<div class="wrap page graph-page">
     <div class="map-tools">
-      <div class="switch"><a href="#proofs">Results</a><a href="#modules">Module imports</a></div>
       <div class="map-filters">
+        <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
         <select aria-label="Filter graph by pillar" id="pillar">
           <option value="proofs">All pillars</option>
           ${pillarViews.map(p => `<option value="${esc(p.id)}">${esc(p.pillar)} (${p.owned.length})</option>`).join('')}
         </select>
         <select aria-label="Focus declaration" id="focus">
-          <option value="proofs">Find a declaration…</option>
+          <option value="modules">Find a declaration…</option>
         </select>
+      </div>
+      <div class="zoom-tools" aria-label="Graph zoom controls">
+        <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="zoom-fit" title="Fit graph to view">Fit</button>
+        <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       </div>
     </div>
     <div class="map-area" data-default="${esc(defaultNode)}">
@@ -133,10 +138,7 @@ export function dependencies(data) {
         <div data-view="modules" hidden>${diagram(modules, 'modules')}</div>
         <div data-view="local" hidden></div>
       </div>
-      <aside class="inspector" aria-live="polite">
-        <section><h2>All results</h2><p>The map connects theorems across all pillars. An arrow means a result uses an earlier declaration in its type or proof.</p>
-        <p>Use the pillar filter to inspect one subject area with its direct prerequisites, or select a node to trace its proof chain.</p>${link(docsIndex, 'Browse API docs')}</section>
-      </aside>
+      <aside class="inspector" aria-live="polite" hidden></aside>
     </div>
     <noscript>${refs(proofs, { showArrows: false })}</noscript></div>`, ['graph-data', 'graph'], { path: 'dependencies.html' })
 }

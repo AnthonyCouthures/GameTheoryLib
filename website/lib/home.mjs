@@ -1,18 +1,9 @@
 import {
-  blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc,
-  graph, icon, layout, link, modulePage, page, repo,
+  blueprintIndex, codebox, count, docsIndex, esc, formatDoc,
+  icon, layout, link, modulePage, repo,
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
 import { pillarMeta } from './notes.mjs'
-
-const selectedResults = [
-  ['GameTheoryLib.ZeroSumGame.mixed_minimax', 'Von Neumann’s finite minimax theorem'],
-  ['GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition', 'Orthogonal Hodge decomposition of finite games'],
-  ['GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium', 'Unique Nash equilibrium for monotone concave games'],
-  ['GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_isSaddlePoint', 'Quadratic zero-sum saddle points'],
-  ['GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le', 'Finite-horizon minimax dynamic programming'],
-  ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff', 'Extensive-form to normal-form mixed Nash equivalence'],
-]
 
 function formatAuthorList(authors) {
   const names = authors.map(fullName)
@@ -74,26 +65,14 @@ function pillarRow(pillar, mods, files) {
   return `<div class="pillar-row">
     <div class="pillar-meta">
       <h3>${esc(meta.title)}</h3>
-      <div class="pillar-counts">${count(mods.length, 'module')} · ${count(thmCount, 'theorem')}</div>
       <div class="pillar-links">${quickLinks}</div>
     </div>
     <div class="pillar-body">
       <p>${formatDoc(meta.summary)}</p>
-      <div class="pillar-mods">${modLinks}</div>
-    </div>
-  </div>`
-}
-
-function resultRow(data, [id, title]) {
-  const d = data.byId.get(id)
-  if (!d) return ''
-  return `<div class="result-row">
-    <div class="result-main">
-      <div class="result-head"><strong>${esc(title)}</strong> <code>${esc(d.file.label)}</code></div>
-      <p>${formatDoc(d.summary)}</p>
-    </div>
-    <div class="result-links">
-      <a href="${page(d)}">Docs</a><span aria-hidden="true">·</span><a href="${graph(d)}">Proof</a>
+      <details class="pillar-details">
+        <summary>${count(mods.length, 'module')}${thmCount ? ` · ${count(thmCount, 'theorem')}` : ''}</summary>
+        <div class="pillar-mods">${modLinks}</div>
+      </details>
     </div>
   </div>`
 }
@@ -128,15 +107,10 @@ export function home(data) {
       <div class="meta-facts">
         <span><strong>Lean v${esc(data.lean)}</strong> · Mathlib</span>
         <span class="sep" aria-hidden="true">·</span>
-        <span>${count(data.chapters.length, 'module')} · ${count(data.theorems.length, 'theorem')}</span>
-        <span class="sep" aria-hidden="true">·</span>
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">
-        <a href="${blueprintPdf}">Blueprint PDF</a>
-        <a href="dependencies.html">Dependencies</a>
         <a href="${repo}/blob/main/ROADMAP.md">Roadmap ${icon('north', 12)}</a>
-        <a href="${repo}/blob/main/PHASES.md">Phases ${icon('north', 12)}</a>
         <a href="#cite">Cite</a>
       </div>
     </div>
@@ -145,17 +119,9 @@ export function home(data) {
     <section class="home-section" id="pillars">
       <div class="section-head">
         <h2>Library pillars</h2>
-        ${link(docsIndex, `Browse all ${data.items.length} declarations`)}
+        ${link(docsIndex, 'API reference')}
       </div>
       <div class="pillar-list">${grouped.map(([p, mods]) => pillarRow(p, mods, data.files)).join('')}</div>
-    </section>
-
-    <section class="home-section" id="results">
-      <div class="section-head">
-        <h2>Selected results</h2>
-        ${link('dependencies.html', 'Dependency graph')}
-      </div>
-      <div class="results-list">${selectedResults.map(entry => resultRow(data, entry)).join('')}</div>
     </section>
 
     <section class="home-section" id="contributors">
@@ -163,7 +129,7 @@ export function home(data) {
       <div class="cite-grid" id="cite">
         <div class="cite-info">
           <ul class="author-list">${authorItems}</ul>
-          <p>Developed in Lean 4 + Mathlib under the <a href="${repo}/blob/main/LICENSE">${esc(projectMeta.license)} License</a>. See <a href="${repo}/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> to contribute, or <a href="${repo}/blob/main/CITATION.cff">CITATION.cff</a> for structured citation metadata.</p>
+          <p class="cite-links"><a href="${repo}/blob/main/LICENSE">${esc(projectMeta.license)} License</a> · <a href="${repo}/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="${repo}/blob/main/CITATION.cff">CITATION.cff</a></p>
           ${extraMetaNotes.length ? `<p class="cite-note">${extraMetaNotes.join(' · ')}</p>` : ''}
         </div>
         ${codebox('BibTeX', bibtex(), `${repo}/blob/main/CITATION.cff`, 'plain')}
