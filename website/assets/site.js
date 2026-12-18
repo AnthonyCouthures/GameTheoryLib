@@ -61,16 +61,26 @@
       results.append(a)
     }
   }
-  function show() {
+  let ignoreSlash = false
+  function show(fromSlash = false) {
     openMenu(false)
+    ignoreSlash = fromSlash
     input.value = ''
     search()
     finder.showModal()
     input.focus()
     results.scrollTop = 0
   }
-  document.querySelector('#search').addEventListener('click', show)
-  input.addEventListener('input', search)
+  document.querySelector('#search').addEventListener('click', () => show(false))
+  input.addEventListener('input', () => {
+    if (ignoreSlash && input.value === '/') {
+      input.value = ''
+      ignoreSlash = false
+    } else if (input.value) {
+      ignoreSlash = false
+    }
+    search()
+  })
   finder.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       e.preventDefault()
@@ -85,12 +95,17 @@
       list[(list.indexOf(e.target) + delta + list.length) % list.length].focus()
     }
   })
+  document.addEventListener('keyup', e => {
+    if (e.key === '/') ignoreSlash = false
+  })
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') openMenu(false)
     if (document.querySelector('dialog[open]') || e.target.matches('input,select,textarea')) return
     if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
       e.preventDefault()
-      show()
+      e.stopPropagation()
+      const fromSlash = e.key === '/'
+      requestAnimationFrame(() => show(fromSlash))
     }
   })
 }

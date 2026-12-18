@@ -62,14 +62,14 @@ function docsFallback() {
       ${link('../examples.html', 'Worked examples')}
       ${link('../progress.html', 'Verification & progress')}
       ${link(repo, 'GitHub repository', 'north')}
-    </aside></div></div>`, [], { path: 'docs/', eyebrow: 'doc-gen4 reference' }), 'docs')
+    </aside></div></div>`, [], { path: 'docs/' }), 'docs')
 }
 
 function blueprintFallback() {
   const title = 'Mathematical blueprint'
   const intro = 'A curated LaTeX monograph and dependency map linking informal statements and textbook proofs to GameTheoryLib declarations.'
   const pdfNote = hasBuiltBlueprintPdf
-    ? `<p>The locally compiled monograph PDF is ready right here:</p><p>${link('../blueprint.pdf', 'Open blueprint.pdf')}</p>`
+    ? `<p>The locally compiled monograph PDF is available below:</p><p>${link('../blueprint.pdf', 'Open blueprint.pdf')}</p>`
     : `<p>Compile the printable PDF monograph locally with LaTeX (MiKTeX / TeX Live):</p>${codebox('Terminal', 'node blueprint/build.mjs', '', 'plain')}`
   return localizeSubpage(layout(data, 'blueprint', title, intro, `<div class="wrap page">
     <div class="columns"><article>
@@ -80,13 +80,12 @@ function blueprintFallback() {
       ${codebox('Terminal', 'node blueprint/build.mjs\nleanblueprint web\nnode website/build.mjs --serve', '', 'plain')}
       <p>Every <code>\\lean{...}</code> reference and <code>\\uses{...}</code> label inside <code>blueprint/src/</code> is verified locally by <code>node check.mjs</code> without needing Python or TeX Live.</p>
     </article><aside>
-      <h3>Links</h3>
-      ${hasBuiltBlueprintPdf ? link('../blueprint.pdf', 'Open blueprint.pdf') : ''}
+      <h3>Related links</h3>
       ${link(`${pagesUrl}/blueprint/`, 'Hosted web blueprint', 'north')}
       ${link('../docs/index.html', 'API documentation')}
       ${link('../dependencies.html', 'Lean dependency graph', 'graph')}
       ${link(`${repo}/tree/main/blueprint/src`, 'Blueprint LaTeX source', 'north')}
-    </aside></div></div>`, [], { path: 'blueprint/', eyebrow: 'LaTeX monograph & dependency map' }), 'blueprint')
+    </aside></div></div>`, [], { path: 'blueprint/' }), 'blueprint')
 }
 
 for (const name of readdirSync(assets)) write(name, readFileSync(assets + name))

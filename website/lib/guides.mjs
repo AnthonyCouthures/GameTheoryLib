@@ -1,9 +1,32 @@
 import { readFileSync } from 'node:fs'
-import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
+import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
+
+function surfaceFigure(data) {
+  const mixed = data.byId.get('GameTheoryLib.Examples.MatchingPennies.uniform_saddle')
+  return `<div class="surface-aside">
+    <h3>Mixed subgame surface</h3>
+    <p>Drop Exit to inspect the 2×2 expected row payoff surface interactively.</p>
+    <button class="figure" type="button" aria-label="Explore the payoff surface" aria-haspopup="dialog">
+      <span class="surface"></span>
+      <span class="caption"><i>Fig. 1</i> <span>Row payoff surface</span> ${icon('expand', 14)}</span>
+    </button>
+  </div>
+  <dialog id="plot" aria-labelledby="plot-title">
+    <button class="corner" data-close aria-label="Close figure">${icon('close', 22)}</button>
+    <h2 id="plot-title">Row payoff surface</h2>
+    <p>Leave out Exit in the six-outcome game above. Row and Column independently choose Top and Left with probabilities <i>p</i> and <i>q</i>. Row earns one at (Top, Left) and (Bottom, Right), and zero otherwise.</p>
+    <div class="preview"></div>
+    <div class="sliders"><label>x <input type="range" min="0" max="1" step="0.01" value="0.78"></label>
+    <label>y <input type="range" min="0" max="1" step="0.01" value="0.71"></label></div>
+    <output></output>
+    <p>The expected payoff is <i>u₁ = pq + (1 − p)(1 − q)</i>. The axes use <i>p = sin²(πx/2)</i> and <i>q = sin²(πy/2)</i> to show more detail near the corners.</p>
+    <p>Set either slider to 0.5 and move the other. The probability of a match stays at ½. The <a href="${modulePage(mixed.file)}">mixed matching pennies proofs</a> use this probability as the row player’s expected cost.</p>
+  </dialog>`
+}
 
 export function examples(data) {
   const title = 'Worked examples'
-  const intro = 'Concrete games, control benchmarks, and counterexamples paired with the library theorems — illustrating value gaps, commitment, binding constraints, information value, feedback subgame perfection, and invariance.'
+  const intro = 'Concrete games, control benchmarks, and counterexamples paired with library theorems — illustrating value gaps, commitment, binding constraints, information value, feedback subgame perfection, and invariance.'
   const exampleMods = data.chapters.filter(m => m.pillar === 'Examples')
   const ex = data.files.find(f => f.name === 'GameTheoryLib.Examples.MatchingPenniesExit')
   const rows = ['Top', 'Bottom', 'Exit']
@@ -27,9 +50,9 @@ export function examples(data) {
     const defs = m.items.filter(d => d.kind === 'Definition').length
     const counts = [thms ? count(thms, 'theorem') : '', defs ? count(defs, 'definition') : ''].filter(Boolean)
     return `<a class="module-card" href="${modulePage(m)}">
-      <div><code>${esc(m.label)}</code>${icon('north', 18)}</div>
+      <div><code>${esc(m.label)}</code>${icon('north', 16)}</div>
       <h3>${esc(m.title ?? m.label)}</h3>
-      <p>${esc(m.summary ?? m.name)}</p>
+      <p>${formatDoc(m.summary ?? m.name)}</p>
       <small>${counts.join(' <span>·</span> ') || count(m.items.length, 'declaration')}</small>
     </a>`
   }).join('')
@@ -37,9 +60,8 @@ export function examples(data) {
     <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#pillar-Examples', 'Examples graph', 'graph')}</div>
     <div class="examples-grid">${modCards}</div>
     <section class="walkthrough" id="walkthrough">
-    <span class="eyebrow">Interactive walkthrough</span>
     <h2>Matching pennies with an exit</h2>
-    <p class="walk-intro">One profile survives elimination, yet players can keep making profitable moves forever. Compare the two processes on the same board.</p>
+    <p class="walk-intro">One profile survives strict dominance elimination, yet players can keep making strictly profitable moves forever. Compare the two processes on the same board.</p>
     <div class="switch" id="modes"><button aria-pressed="true">Elimination</button><button aria-pressed="false">Improvement cycle</button></div>
     <div class="demo">
       <div class="board"><table aria-label="Payoffs by action pair">
@@ -60,9 +82,9 @@ export function examples(data) {
       <p>Elimination reasons about which actions can survive. An improvement path records moves that players actually choose in the original game. Players can keep choosing an action that pays more than their current one even when a better alternative exists.</p>
       <p>The four moves disprove the claim that every sequence of strict improvements must terminate in a dominance-solvable game. They leave open what happens if players always choose a best reply.</p>
       ${link(modulePage(ex), 'Open MatchingPenniesExit in API docs')}</article>
-    <aside><h3>Related proofs</h3>${refs(['exit_left_nash', 'solvable', 'unique_nash', 'improvement_cycle', 'no_exit_left_improvement'].map(result))}</aside></div>
+    <aside><h3>Related proofs</h3>${refs(['exit_left_nash', 'solvable', 'unique_nash', 'improvement_cycle', 'no_exit_left_improvement'].map(result))}${surfaceFigure(data)}</aside></div>
     </section>
-    </div>`, ['example'], { path: 'examples.html', eyebrow: 'Benchmarks & counterexamples' })
+    </div>`, ['example', 'surface'], { path: 'examples.html' })
 }
 
 export function progress(data) {
@@ -106,7 +128,7 @@ export function progress(data) {
     <p><code>propext</code> identifies equivalent propositions.</p>
     <p><code>Classical.choice</code> selects an element of an inhabited type.</p>
     <p><code>Quot.sound</code> equates the images of related elements in a quotient.</p>
-    </aside></div></div>`, [], { path: 'progress.html', eyebrow: 'Verification & axiom audit' })
+    </aside></div></div>`, [], { path: 'progress.html' })
 }
 
 export function start(data) {
@@ -127,5 +149,5 @@ export function start(data) {
   <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','StrategicGame.isNashEquilibrium_iff_no_improvement','StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium','ZeroSumGame.mixed_minimax','DynamicGame.canGuarantee_iff_minimaxValue_le'].map(id => data.byId.get('GameTheoryLib.' + id)))}
   <h3>Documentation</h3><p>Explore every module, signature, instance, and proof cross-reference in the generated <code>doc-gen4</code> API reference.</p>${link(docsIndex, 'Open API docs')}
   <h3>Worked examples</h3><p>Use <code>import GameTheoryLib.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the games')}</aside>
-  </div></div>`, [], { path: 'start.html', eyebrow: 'Local setup & quickstart' })
+  </div></div>`, [], { path: 'start.html' })
 }

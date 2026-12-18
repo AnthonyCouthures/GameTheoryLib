@@ -31,6 +31,20 @@ function fingerprint() {
   return hash.digest('hex')
 }
 
+function firstSentence(paragraph) {
+  let inCode = false
+  for (let i = 0; i < paragraph.length; i++) {
+    const ch = paragraph[i]
+    if (ch === '`') {
+      inCode = !inCode
+    } else if (!inCode && (ch === '.' || ch === '!' || ch === '?')) {
+      const next = paragraph[i + 1]
+      if (!next || /\s/.test(next)) return paragraph.slice(0, i + 1)
+    }
+  }
+  return paragraph.replace(/:\s*$/, '.')
+}
+
 function parseModuleDoc(raw) {
   const text = (raw ?? '').trim()
   if (!text) return {}
@@ -41,8 +55,8 @@ function parseModuleDoc(raw) {
   }
   const paragraphs = lines.join('\n').trim().split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(Boolean)
   const intro = paragraphs.join(' ')
-  const firstSentence = intro.match(/^[^.!?]+[.!?]/)?.[0] ?? intro
-  return { title, summary: firstSentence || undefined, intro: intro || undefined }
+  const summary = paragraphs[0] ? firstSentence(paragraphs[0]) : undefined
+  return { title, summary: summary || undefined, intro: intro || undefined }
 }
 
 function parseDeclDoc(raw) {

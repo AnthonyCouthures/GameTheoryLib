@@ -2,6 +2,7 @@ import { projectMeta } from './meta.mjs'
 
 export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+export const formatDoc = text => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
 export const repo = projectMeta.repo
 export const pagesUrl = projectMeta.pagesUrl
@@ -47,11 +48,10 @@ const nav = [
   ['start', 'start.html', 'Get Started'],
 ]
 
-const brand = '<a class="brand" href="index.html"><img width="30" height="30" src="mark.svg" alt="">GameTheoryLib</a>'
+const brand = '<a class="brand" href="index.html"><img width="26" height="26" src="mark.svg" alt="">GameTheoryLib</a>'
 
-export function subpageBanner(title, text, eyebrow = '') {
+export function subpageBanner(title, text) {
   return `<section class="page-header subpage-header"><div class="wrap">
-    ${eyebrow ? `<div class="banner-eyebrow">${esc(eyebrow)}</div>` : ''}
     <h1>${esc(title)}</h1>
     <p class="subpage-tagline">${esc(text)}</p>
   </div></section>`
@@ -61,7 +61,7 @@ export function layout(data, active, title, description, body, scripts = [], opt
   const isHome = Boolean(opts.isHome)
   const docTitle = isHome ? `${projectMeta.name} — ${title}` : `${title} · ${projectMeta.name}`
   const canonical = `${pagesUrl}/${opts.path ?? ''}`
-  const banner = opts.banner !== undefined ? opts.banner : subpageBanner(title, description, opts.eyebrow)
+  const banner = opts.banner !== undefined ? opts.banner : subpageBanner(title, description)
   const scholarMeta = isHome ? [
     `<meta name="citation_title" content="${esc(projectMeta.title)}">`,
     ...projectMeta.authors.map(a => `<meta name="citation_author" content="${esc(`${a.family}, ${a.given}`)}">`),
@@ -97,9 +97,9 @@ ${brand}
 <nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
   `<a ${id === active ? 'aria-current="page"' : ''} href="${href}">${name}</a>`).join('')}</nav>
 <div class="tools">
-<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 16)}<span>Search…</span><kbd>/</kbd></button>
-<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 21)}</a>
-<button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav">${icon('menu', 22)}</button>
+<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
+<a class="github" href="${repo}" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
+<button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
 </div></div></header>
 <main id="main">${banner}${body}</main>
 <footer><div class="wrap foot">
@@ -109,14 +109,13 @@ ${brand}
     <a href="${blueprintIndex}">Blueprint</a>
     <a href="${blueprintPdf}">PDF</a>
     <a href="dependencies.html">Dependencies</a>
-    <a href="start.html">Get Started</a>
-    <a href="progress.html">Verification</a>
+    <a href="progress.html">Progress</a>
     <a href="index.html#cite">Cite</a>
-    <a href="${repo}">GitHub ${icon('north', 14)}</a>
+    <a href="${repo}">GitHub ${icon('north', 13)}</a>
   </div>
 </div></footer>
 <dialog id="finder" aria-label="Search the library">
-<div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off" autofocus>
+<div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off">
 <button data-close aria-label="Close search">${icon('close')}</button></div>
 <div class="results" aria-live="polite"></div></dialog>
 </body></html>`
