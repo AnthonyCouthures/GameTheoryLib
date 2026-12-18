@@ -21,6 +21,14 @@ When sources disagree, follow this strict order:
 Never treat a planned refactor or planned theorem as already implemented, and
 always inspect actual Lean files before relying on documentation.
 
+**Consult local textbook PDFs first.** For mathematical references, open the
+relevant PDF in `textbooks/` and read the cited section before searching online.
+Check the edition, theorem statement, hypotheses, and proof against
+[REFERENCES.md](REFERENCES.md). Git ignores `textbooks/`, so if a PDF is
+missing in a linked worktree, check `textbooks/` in the main checkout listed
+first by `git worktree list`. Use online sources to supplement the local
+readings, fill gaps when a source is unavailable, or cross-check details.
+
 ## Working on a subphase
 
 - Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
