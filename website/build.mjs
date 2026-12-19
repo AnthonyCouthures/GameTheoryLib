@@ -77,7 +77,7 @@ function blueprintFallback() {
       ${pdfNote}
       <h2>Interactive web blueprint</h2>
       <p>The HTML web blueprint and interactive status graph (<code>blueprint/web/</code>) are generated with <code>leanblueprint</code> (plasTeX + Graphviz) automatically in GitHub Actions on every push to <code>main</code>, or locally on Linux/macOS/WSL with:</p>
-      ${codebox('Terminal', 'node blueprint/build.mjs\nleanblueprint web\nnode website/build.mjs --serve', '', 'plain')}
+      ${codebox('Terminal', 'node blueprint/build.mjs\nleanblueprint web\npython3 scripts/prerender_dep_graph.py --require-dot blueprint/web\nnode website/build.mjs --serve', '', 'plain')}
       <p>Every <code>\\lean{...}</code> reference and <code>\\uses{...}</code> label inside <code>blueprint/src/</code> is verified locally by <code>node check.mjs</code> without needing Python or TeX Live.</p>
     </article><aside>
       <h3>Related links</h3>
