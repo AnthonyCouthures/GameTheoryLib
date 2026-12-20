@@ -14,7 +14,7 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A, 5A, 5C, and
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A–4B, 5A, 5C, and
 6A–6B are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
@@ -29,14 +29,14 @@ The [research plan](PHASES.md) covers six phases plus the completed
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
   [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
 * Phase 4A: [quadratic optimization and convex–concave quadratic games](PHASES.md#4a-quadratic-games).
+* Phase 4B proves [zero-sum LQ feedback saddles and disturbance attenuation](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation).
 * [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 
-**Next** is [4B (zero-sum LQ games and disturbance attenuation)](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation)
-(or [4C (non-zero-sum LQ games)](PHASES.md#4c-non-zero-sum-lq-games) /
-[4D (decentralized teams)](PHASES.md#4d-decentralized-teams)).
+**Next** is [4C (non-zero-sum LQ games)](PHASES.md#4c-non-zero-sum-lq-games)
+or [4D (decentralized teams)](PHASES.md#4d-decentralized-teams).
 
 ## Design Principles
 
@@ -77,7 +77,7 @@ GameTheoryLib/
   NormalForm/     Strategic, two-player, mixed & constrained games; dominance, improvement,
                   potential, congestion, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
-                  minimax DP, feedback Nash, reachability, and planned LQ/Riccati & H∞ control
+                  minimax DP, feedback Nash, reachability, zero-sum LQ/Riccati & H∞ control
   [planned] Information/    Decentralized teams (4D), Blackwell experiments (5D) & strategic communication (5E)
   Repeated/       Discounted stochastic games, stationary mixed saddles and no-regret learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
@@ -110,13 +110,13 @@ and references.
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C, 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
-| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Complete the square for quadratic saddles (4A), derive Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A; **Next** · 4B–4D |
+| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Complete the square for quadratic saddles (4A), derive Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4B · **Next** · 4C–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C · **Planned** · 5B, 5D–5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, Kuhn's theorem under perfect recall, followed by backward induction and subgame perfection | **Proved** · 6A, 6B · **Planned** · 6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–3, 4A, 5A, 5C, and 6A–6B)
+### Summary of Proved Results (Phases 1–3, 4A–4B, 5A, 5C, and 6A–6B)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -262,6 +262,20 @@ the unconstrained scalar game $(x+u+w)^2 + \rho u^2 - \gamma^2 w^2$ ($\rho > 0$)
 admits a saddle iff $1 \le \gamma^2$, with a unique closed-form saddle for
 $\gamma^2 > 1$, the unique affine-boundary saddle $(-x, \rho x)$ at
 $\gamma^2 = 1$, and unbounded rows for $\gamma^2 < 1$.
+
+In 4B, [`ZeroSumLQGame`](GameTheoryLib/Dynamic/LQ/Defs.lean) specializes
+3B to linear dynamics with time-varying quadratic weights. The
+[Riccati proof](GameTheoryLib/Dynamic/LQ/Riccati.lean) assumes nonnegative
+state weights, positive definite control weights and strict disturbance
+concavity at every step. It derives invertibility of $\Lambda_t$,
+positive semidefinite value matrices and explicit linear feedback gains.
+[Verification](GameTheoryLib/Dynamic/LQ/Verification.lean) proves a saddle
+after every history and bounds output plus terminal energy by
+$\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0$. The
+[two-stage scalar example](GameTheoryLib/Examples/ScalarLQ.lean) has
+sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
+saddle survives zero first-stage disturbance curvature. Below the threshold
+the total cost is unbounded against every history-dependent controller.
 
 In 5A, the [Shapley operator](GameTheoryLib/Repeated/Shapley.lean) contracts
 in the sup norm with factor $\beta$. Its unique fixed point is the value

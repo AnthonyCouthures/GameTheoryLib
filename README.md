@@ -59,7 +59,7 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A, 5A, 5C, and 6A–6B),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A–4B, 5A, 5C, and 6A–6B),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
 `GameTheoryLib.Dynamic`, `GameTheoryLib.Repeated`, and
@@ -96,11 +96,13 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
   [Minimax](GameTheoryLib/Dynamic/Minimax.lean),
   [FeedbackNash](GameTheoryLib/Dynamic/FeedbackNash.lean),
+  [LQ](GameTheoryLib/Dynamic/LQ.lean),
   [Reachability](GameTheoryLib/Dynamic/Reachability.lean)):
   finite-horizon trajectories and costs to go, causal observations and
   policy-lifting refinements, worst-case guarantee monotonicity, minimax dynamic
-  programming and feedback saddles, feedback Nash verification, controlled
-  invariance/safety/reachability, and noiseless invariance covers.
+  programming and feedback saddles, feedback Nash verification, zero-sum
+  Riccati feedback and disturbance attenuation, controlled invariance,
+  safety, reachability, and noiseless invariance covers.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** covers
   [finite game trees](GameTheoryLib/ExtensiveForm/Basic.lean) with chance moves
   and information sets. The [normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean)
@@ -128,6 +130,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   quadratic minimax thresholds, two-route congestion, Stackelberg commitment
   and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
+  [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),
   [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
   [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean), and
   [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).

@@ -101,6 +101,18 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSymm_valueMatrix
 #print axioms GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero
 
+-- Phase 4B · Zero-sum LQ games and disturbance attenuation
+#print axioms GameTheoryLib.ZeroSumLQGame.isUnit_lambda
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.controlGain_eq
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.disturbanceGain_eq
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.costToGo_eq
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound
+
 -- Phase 5 · Discounted stochastic games (5A)
 #print axioms GameTheoryLib.Trajectory.integral_step
 #print axioms GameTheoryLib.Trajectory.law_unique
@@ -173,6 +185,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
+#print axioms GameTheoryLib.Examples.ScalarLQ.wellPosed_iff
+#print axioms GameTheoryLib.Examples.ScalarLQ.boundary_saddle
+#print axioms GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt
+#print axioms GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall

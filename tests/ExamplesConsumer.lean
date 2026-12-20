@@ -1,5 +1,6 @@
 import GameTheoryLib
 import GameTheoryLib.Examples
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 open GameTheoryLib.Examples.MatchingPennies
@@ -413,6 +414,69 @@ example {ρ γ : ℝ} (hρ : 0 < ρ) (x : ℝ) :
   QuadraticSaddle.exists_saddle_iff hρ x
 
 end ScalarQuadraticSaddle
+
+section TwoStageLQ
+
+open DynamicGame ScalarLQ
+
+-- At γ = 2 the continuation weight is 11/7 and the strict test succeeds.
+example : system.riccati 2 1 () () = 11 / 7 := by
+  rw [riccati_one (by norm_num)]
+  norm_num
+
+example : system.WellPosed 2 := by
+  rw [wellPosed_iff (by norm_num)]
+  unfold criticalSq
+  have hs : Real.sqrt 2 ≤ 2 := by
+    rw [Real.sqrt_le_iff]
+    norm_num
+  linarith
+
+example {γ : ℝ} (hγ : 0 < γ) (h : criticalSq < γ ^ 2)
+    (q : (t : Fin 2) → History (Unit → ℝ) ((Unit → ℝ) × (Unit → ℝ)) t → Unit → ℝ) :
+    let play := jointAction stateFeedback (simultaneous fullHistory) (system.controller γ) q
+    let k := (system.toDynamicGame γ).trajectory 0 play (Fin.last 2)
+    system.outputEnergy k ≤ γ ^ 2 * ZeroSumLQGame.disturbanceEnergy k :=
+  ScalarLQ.hinf_bound hγ h q
+
+-- The strict test fails at the sharp level, but the boundary saddle survives.
+example : (system.curvature critical 1 (system.riccati critical (Fin.last 2))).PosDef :=
+  last_curvature_iff.mpr (by rw [critical_sq]; exact one_lt_criticalSq)
+
+example : ¬system.WellPosed critical := by
+  have hc : 0 < critical := Real.sqrt_pos.mpr (zero_lt_one.trans one_lt_criticalSq)
+  rw [wellPosed_iff hc, critical_sq]
+  exact lt_irrefl _
+
+example : system.riccati critical 0 () () = 1 := riccati_zero_boundary
+
+example : system.riccati critical 1 () () = criticalSq := riccati_one_boundary
+
+example : system.curvature critical 0 (system.riccati critical 1) = 0 := curvature_boundary
+
+-- At the cancelling control the first continuation cost is independent of w.
+example (x w : Unit → ℝ) :
+    ((system.toDynamicGame critical).continuationGame 0 x (system.costToGo critical 1)).cost
+      (-x) w = x () ^ 2 := by
+  rw [boundary_affine]
+  simp
+
+example :
+    (system.toDynamicGame critical).IsFeedbackSaddle boundaryController boundaryDisturbance :=
+  boundary_saddle
+
+example : (system.toDynamicGame critical).CanGuarantee 0 stateFeedback
+    (simultaneous fullHistory) 0 :=
+  (canGuarantee_iff (Real.sqrt_pos.mpr (zero_lt_one.trans one_lt_criticalSq))).mpr le_rfl
+
+-- At γ = 1 even the last disturbance curvature is singular.
+example (x : Unit → ℝ)
+    (p : (t : Fin 2) → History (Unit → ℝ) ((Unit → ℝ) × (Unit → ℝ)) t → Unit → ℝ) :
+    ¬ BddAbove (Set.range (((system.toDynamicGame 1).policyGame x fullHistory
+      (simultaneous stateFeedback)).cost p)) :=
+  not_bddAbove_of_lt (by simpa using one_lt_criticalSq) x p
+
+end TwoStageLQ
 
 section Entry
 

@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3, 4A, 5A, 5C, and 6A–6B) and planned extensions follow
+Active modules (Phases 0–3, 4A–4B, 5A, 5C, and 6A–6B) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -96,7 +96,11 @@ GameTheoryLib/
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
 │   ├── Reachability.lean                 CanStaySafe, CanReachSafely & invariant-code trajectories
-│   └── [planned] LQ/                     quadratic games, Riccati recursions, H∞ & feedback LQ Nash (Phase 4)
+│   ├── LQ.lean                         (umbrella)
+│   └── LQ/                               finite-horizon linear-quadratic games
+│       ├── Defs.lean                       ZeroSumLQGame, stageGame, riccati, WellPosed & feedback gains
+│       ├── Riccati.lean                    invertibility, positive semidefiniteness & closed forms
+│       └── Verification.lean               feedback saddles, cost to go & H∞ energy bounds
 │
 ├── [planned] Information/              Phases 4D, 5D–5E: decentralized teams, experiments & strategic communication
 │   ├── Teams/                            decentralized teams & Radner optimality (Phase 4D)
@@ -151,6 +155,8 @@ Active module flow:
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
+  NormalForm/ZeroSum/Quadratic + Dynamic/Minimax ──► Dynamic/LQ/Defs
+  MathlibExtras/SchurComplement + Dynamic/LQ/Defs ──► Dynamic/LQ/Riccati ──► Dynamic/LQ/Verification
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
 ```
 

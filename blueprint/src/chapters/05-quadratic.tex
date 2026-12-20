@@ -13,10 +13,12 @@ This chapter develops the linear-quadratic (LQ) milestones of Phase~4
         (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Quadratic}), and the
         unconstrained scalar cross-term threshold benchmark
         (\leanmod{GameTheoryLib.Examples.QuadraticSaddle}).
-  \item \textbf{Zero-sum LQ games and disturbance attenuation (Phase~4B, planned):}
-        generalized difference Riccati recursions and finite-horizon $H^{\infty}$
-        gain bounds, targeting \texttt{Dynamic/LQ/} on top of
-        \leanmod{GameTheoryLib.Dynamic.Minimax}.
+  \item \textbf{Zero-sum LQ games and disturbance attenuation (Phase~4B, proved):}
+        finite-horizon dynamics (\leanmod{GameTheoryLib.Dynamic.LQ.Defs}),
+        the generalized difference Riccati equation
+        (\leanmod{GameTheoryLib.Dynamic.LQ.Riccati}), feedback verification
+        and $H^{\infty}$ bounds (\leanmod{GameTheoryLib.Dynamic.LQ.Verification}),
+        and a sharp scalar threshold (\leanmod{GameTheoryLib.Examples.ScalarLQ}).
   \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C, planned):}
         coupled difference Riccati equations, targeting
         \texttt{Dynamic/LQ/} on top of
@@ -24,9 +26,8 @@ This chapter develops the linear-quadratic (LQ) milestones of Phase~4
 \end{itemize}
 Planned Phase~4D (decentralized teams) belongs to the planned
 \texttt{Information/} pillar and appears in Chapter~\ref{chap:information}.
-Section~5.1 is formalized with zero \texttt{sorry}; declarations in
-Sections~5.2--5.3 remain marked planned (\texttt{\textbackslash notready})
-until proved without \texttt{sorry}.
+Sections~5.1--5.2 are formalized with zero \texttt{sorry}.
+Section~5.3 remains planned (\texttt{\textbackslash notready}).
 
 \section{Static quadratic optimization and saddles}
 
@@ -149,8 +150,9 @@ until proved without \texttt{sorry}.
 
 \begin{definition}[Zero-sum LQ dynamic game and generalized difference Riccati recursion]
   \label{def:lq-zerosum-riccati}
+  \lean{GameTheoryLib.ZeroSumLQGame, GameTheoryLib.ZeroSumLQGame.toDynamicGame, GameTheoryLib.ZeroSumLQGame.stageGame, GameTheoryLib.ZeroSumLQGame.curvature, GameTheoryLib.ZeroSumLQGame.lambda, GameTheoryLib.ZeroSumLQGame.riccati, GameTheoryLib.ZeroSumLQGame.riccati_last, GameTheoryLib.ZeroSumLQGame.riccati_castSucc, GameTheoryLib.ZeroSumLQGame.WellPosed}
+  \leanok
   \uses{def:dynamic-game}
-  \notready
   A \emph{$T$-stage discrete-time zero-sum LQ game}~\cite[Ch.~3]{BasarBernhard1995}
   has linear dynamics $x_{t+1} = A_t x_t + B_t u_t + D_t w_t$ on state space
   $\R^n$ with controls $u_t \in \R^m$ and disturbances $w_t \in \R^p$, symmetric
@@ -177,11 +179,13 @@ until proved without \texttt{sorry}.
 
 \begin{theorem}[Finite-horizon linear-quadratic Riccati saddle]
   \label{thm:lq-riccati-saddle}
+  \lean{GameTheoryLib.ZeroSumLQGame.continuationGame_eq, GameTheoryLib.ZeroSumLQGame.rowQuad_posDef, GameTheoryLib.ZeroSumLQGame.isUnit_lambda, GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati, GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix, GameTheoryLib.ZeroSumLQGame.WellPosed.controlGain_eq, GameTheoryLib.ZeroSumLQGame.WellPosed.disturbanceGain_eq, GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint_continuation_iff, GameTheoryLib.ZeroSumLQGame.WellPosed.costToGo_eq, GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle, GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint}
+  \leanok
   \uses{def:saddle-point, thm:feedback-saddle-verification, thm:static-quad-saddle, def:lq-zerosum-riccati}
-  \notready
   Consider a $T$-stage zero-sum LQ game (Definition~\ref{def:lq-zerosum-riccati})
   whose generalized difference Riccati recursion is well-posed at level
-  $\gamma > 0$~\cite[Ch.~3]{BasarBernhard1995},~\cite[Ch.~6, Theorem~6.1]{BasarOlsder1999}.
+  $\gamma > 0$. We allow general $R_t\succ0$ in the feedback result
+  of~\cite[Theorem~3.2]{BasarBernhard1995}.
   \begin{enumerate}
     \item Every Riccati matrix $P_s$ ($s = 0, \dots, T$) is symmetric positive
           semidefinite ($P_s^\top = P_s \succeq 0$).
@@ -199,6 +203,7 @@ until proved without \texttt{sorry}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{thm:feedback-saddle-verification, thm:static-quad-saddle, def:lq-zerosum-riccati}
   We verify the hypotheses of Theorem~\ref{thm:feedback-saddle-verification}
   backward from $s = T$, where $P_T = Q_T \succeq 0$. Given $P_{t+1} \succeq 0$
@@ -209,8 +214,12 @@ until proved without \texttt{sorry}.
   Theorem~\ref{thm:static-quad-saddle} yields a unique stage saddle
   $(p_t^\star(x), q_t^\star(x))$. Substituting the stationarity relations
   $u = -R_t^{-1} B_t^\top P_{t+1} x^+$ and $w = \gamma^{-2} D_t^\top P_{t+1} x^+$
-  into $x^+ = A_t x + B_t u + D_t w$ gives $\Lambda_t x^+ = A_t x$, confirming
-  both the stated feedback gains and the stage saddle value
+  into $x^+ = A_t x + B_t u + D_t w$ gives $\Lambda_t F_t = A_t$, where
+  $x^+=F_t x$ under the saddle gains. Repeating this calculation with
+  $A_t=I$ leaves both curvature blocks and $\Lambda_t$ unchanged, so the
+  resulting closed-loop matrix is a right inverse of $\Lambda_t$. Thus
+  $\Lambda_t$ is invertible even if $A_t$ is singular. Substitution of
+  $F_t=\Lambda_t^{-1}A_t$ gives the stated gains and the stage saddle value
   $x^\top P_t x = x^\top (Q_t + A_t^\top P_{t+1} \Lambda_t^{-1} A_t) x$.
   Testing $w = 0$ in the saddle inequality gives
   $x^\top P_t x \ge c_{t, x, V_{t+1}}(p_t^\star(x), 0) \ge 0$, preserving
@@ -220,26 +229,29 @@ until proved without \texttt{sorry}.
 
 \begin{theorem}[Finite-horizon $H^{\infty}$ disturbance attenuation bound]
   \label{thm:hinf-gain-bound}
+  \lean{GameTheoryLib.ZeroSumLQGame.outputSq, GameTheoryLib.ZeroSumLQGame.outputEnergy, GameTheoryLib.ZeroSumLQGame.disturbanceEnergy, GameTheoryLib.ZeroSumLQGame.totalCost_eq, GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le, GameTheoryLib.ZeroSumLQGame.WellPosed.outputEnergy_le, GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound}
+  \leanok
   \uses{thm:lq-riccati-saddle}
-  \notready
   Under the Riccati well-posedness conditions of
   Theorem~\ref{thm:lq-riccati-saddle} at attenuation level $\gamma > 0$, let the
   regulated output energy be $\|z_t\|^2 = x_t^\top Q_t x_t + u_t^\top R_t u_t$
   (for example, $z_t = C_t x_t + E_t u_t$ with $C_t^\top E_t = 0$,
-  $Q_t = C_t^\top C_t$, and $R_t = E_t^\top E_t$). Then the Riccati controller
-  $p^\star$ guarantees against every initial state $x_0 \in \R^n$ and every
-  history-dependent disturbance policy $w$~\cite[Ch.~3]{BasarBernhard1995}:
+  $Q_t = C_t^\top C_t$, and $R_t = E_t^\top E_t$). For every initial state
+  $x_0 \in \R^n$ and every history-dependent disturbance policy $w$, even if
+  the disturbance sees the current control, the Riccati controller $p^\star$
+  guarantees the bound of~\cite[\S3.3.1, (3.27)--(3.28)]{BasarBernhard1995}
   \[
     \sum_{t=0}^{T-1} \|z_t\|^2
     \;\le\;
     \gamma^2 \sum_{t=0}^{T-1} \|w_t\|^2 + x_0^\top P_0 x_0.
   \]
   In particular, when $x_0 = 0$, the controller achieves finite-horizon
-  $\ell^2$-gain at most $\gamma$:
+  $\ell^2$-gain at most $\gamma$ since
   $\sum_{t=0}^{T-1} \|z_t\|^2 \le \gamma^2 \sum_{t=0}^{T-1} \|w_t\|^2$.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{thm:lq-riccati-saddle}
   By Theorem~\ref{thm:lq-riccati-saddle}, $p^\star$ bounds the total cost from
   $x_0$ by $V_0(x_0) = x_0^\top P_0 x_0$ against every history-dependent
@@ -255,35 +267,47 @@ until proved without \texttt{sorry}.
 
 \begin{proposition}[Critical attenuation threshold in a two-stage scalar LQ system]
   \label{prop:scalar-hinf-example}
+  \lean{GameTheoryLib.Examples.ScalarLQ.system, GameTheoryLib.Examples.ScalarLQ.last_curvature_iff, GameTheoryLib.Examples.ScalarLQ.riccati_one, GameTheoryLib.Examples.ScalarLQ.wellPosed_iff, GameTheoryLib.Examples.ScalarLQ.hinf_bound, GameTheoryLib.Examples.ScalarLQ.critical, GameTheoryLib.Examples.ScalarLQ.curvature_boundary, GameTheoryLib.Examples.ScalarLQ.boundary_affine, GameTheoryLib.Examples.ScalarLQ.riccati_zero_boundary, GameTheoryLib.Examples.ScalarLQ.boundary_saddle, GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt, GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff}
+  \leanok
   \uses{thm:lq-riccati-saddle, thm:hinf-gain-bound, prop:scalar-quad-saddle-example}
-  \notready
   Consider the two-stage scalar system $x_{t+1} = x_t + u_t + w_t$ ($t = 0, 1$)
   with weights $Q_0 = 0$, $Q_1 = Q_2 = 1$, and $R_0 = R_1 = 1$.
+  Write $c=1+\sqrt{2}/2$. For the sharp gain we include terminal energy
+  $x_2^2$ in the output as in~\cite[\S3.3.2, (3.37)]{BasarBernhard1995}.
   \begin{enumerate}
     \item Stage~$1$ is well-posed for $\gamma^2 > 1$ with
           $P_1 = 1 + \frac{\gamma^2}{2\gamma^2 - 1} = \frac{3\gamma^2 - 1}{2\gamma^2 - 1}$,
-          whereas stage~$0$ requires the strictly stricter threshold
+          whereas stage~$0$ requires the stronger condition
           $\gamma^2 > P_1$, i.e., $\gamma^2 > 1 + \frac{\sqrt{2}}{2}$.
     \item For every $\gamma^2 > 1 + \frac{\sqrt{2}}{2}$, the Riccati feedback law
-          achieves the attenuation bound of Theorem~\ref{thm:hinf-gain-bound}; at
-          the singular boundary $\gamma^2 = 1 + \frac{\sqrt{2}}{2}$ where
+          achieves the attenuation bound of Theorem~\ref{thm:hinf-gain-bound}.
+          At the singular boundary $\gamma^2 = 1 + \frac{\sqrt{2}}{2}$ where
           $\gamma^2 - P_1 = 0$, the stage-$0$ continuation game is affine in
-          $w_0$ and retains a saddle with $u_0^\star(x_0) = -x_0$ and $P_0 = 1$,
-          while for $\gamma^2 < 1 + \frac{\sqrt{2}}{2}$ the stage-$0$ upper value
-          is $+\infty$.
+          $w_0$ and retains a saddle with $u_0^\star(x_0) = -x_0$,
+          $w_0^\star(x_0)=x_0/c$ and $P_0 = 1$.
+    \item For $\gamma^2<c$ the total cost is unbounded above against each
+          history-dependent controller. Thus, from rest with $\gamma>0$,
+          a controller can guarantee $J_\gamma\le 0$ exactly when
+          $\gamma\ge\sqrt c$.
   \end{enumerate}
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{thm:lq-riccati-saddle, prop:scalar-quad-saddle-example}
   Direct substitution into Definition~\ref{def:lq-zerosum-riccati} from
   $P_2 = 1$ gives $\Lambda_1 = 2 - \gamma^{-2}$ and
-  $P_1 = \frac{3\gamma^2 - 1}{2\gamma^2 - 1}$. The inequality $\gamma^2 > P_1$
-  reduces to $2\gamma^4 - 4\gamma^2 + 1 > 0$, whose largest root is
-  $1 + \frac{\sqrt{2}}{2}$. At the boundary $\gamma^2 = P_1$, the same
-  affine-saddle calculation as in Proposition~\ref{prop:scalar-quad-saddle-example}(2)
-  verifies the boundary saddle at stage~$0$ and unboundedness below the
-  threshold.
+  $P_1 = \frac{3\gamma^2 - 1}{2\gamma^2 - 1}$. For $r=\gamma^2>1$, the
+  test $r>P_1$ reduces to $2r^2-4r+1>0$, equivalent to $r>c$.
+  At $\gamma^2=P_1=c$ the first continuation cost is
+  $u^2+c(x+u)^2+2c(x+u)w$. Choosing $u=-x$ fixes it at $x^2$,
+  while $w=x/c$ gives $x^2+(1+c)(x+u)^2$. Combining these inequalities
+  with the last-stage saddle proves the boundary claim.
+  For any $\gamma^2<c$, use the maximizing last-stage law at level
+  $\sqrt c$. Decreasing the penalty only raises the cost, so the last
+  stage still guarantees at least $c x_1^2$. The total cost is therefore
+  at least $u_0^2-\gamma^2 w_0^2+c(x_0+u_0+w_0)^2$, unbounded in $w_0$
+  for each fixed $u_0$. This proof also covers $\gamma^2\le 1$.
 \end{proof}
 
 \section{Non-zero-sum LQ feedback Nash games}

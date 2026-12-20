@@ -318,3 +318,119 @@ example {Y : Fin T → Type*} (hc : CanMaintainWith f S k) (hx : x ∈ S)
   exact h y hy w
 
 end Safety
+
+section ZeroSumLQ
+
+open Matrix ZeroSumLQGame
+
+variable {T : ℕ} {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
+  [DecidableEq n] [DecidableEq m] [DecidableEq p]
+  {G : ZeroSumLQGame T n m p} {γ : ℝ} (h : G.WellPosed γ)
+
+-- A zero-stage system has no curvature tests or gains to evaluate.
+example (H : ZeroSumLQGame 0 n m p) : H.riccati γ 0 = H.Q 0 :=
+  H.riccati_last γ
+
+example (t : Fin T) (P : Matrix n n ℝ) (hP : P.IsSymm) (x : n → ℝ) :
+    (G.toDynamicGame γ).continuationGame t x (fun y => y ⬝ᵥ P *ᵥ y) =
+      ((G.stageGame γ t P).atState x).toZeroSumGame :=
+  G.continuationGame_eq γ t hP x
+
+example (x : n → ℝ) (play : JointRule T (n → ℝ) ((m → ℝ) × (p → ℝ))) :
+    let k := (G.toDynamicGame γ).trajectory x play (Fin.last T)
+    (G.toDynamicGame γ).totalCost x play =
+      G.outputEnergy k - γ ^ 2 * disturbanceEnergy k + G.costToGo γ (Fin.last T) k.state := by
+  rw [G.costToGo_last]
+  exact G.totalCost_eq γ x play
+
+include h
+
+-- Test the matrix API independently of the feedback verifier.
+example (t : Fin T) (P : Matrix n n ℝ) (hP : P.PosSemidef)
+    (hS : (G.curvature γ t P).PosDef) :
+    IsUnit (G.lambda γ t P) :=
+  isUnit_lambda h.level.ne' (h.control t) hP hS
+
+example (t : Fin T) (P : Matrix n n ℝ) (hP : P.PosSemidef)
+    (hS : (G.curvature γ t P).PosDef) :
+    (G.stageGame γ t P).valueMatrix =
+      G.Q t.castSucc + (G.A t)ᵀ * P * (G.lambda γ t P)⁻¹ * G.A t :=
+  ZeroSumLQGame.valueMatrix_eq h.level.ne' (h.control t) hP hS
+
+example (t : Fin T) :
+    (G.stageGame γ t (G.riccati γ t.succ)).rowQuad.PosDef :=
+  rowQuad_posDef (h.control t) (h.posSemidef_riccati _)
+
+example (t : Fin T) :
+    (G.stageGame γ t (G.riccati γ t.succ)).valueMatrix =
+      G.Q t.castSucc + (G.A t)ᵀ * G.riccati γ t.succ *
+        (G.lambda γ t (G.riccati γ t.succ))⁻¹ * G.A t := by
+  rw [← h.riccati_eq_valueMatrix, riccati_castSucc]
+
+example (s : Fin (T + 1)) : (G.riccati γ s).IsSymm :=
+  (h.posSemidef_riccati s).isHermitian.isSymm
+
+example (t : Fin T) : IsUnit (G.lambda γ t (G.riccati γ t.succ)) :=
+  h.lambda_isUnit t
+
+example (t : Fin T) :
+    G.controlGain γ t = -((G.R t)⁻¹ * (G.B t)ᵀ * G.riccati γ t.succ *
+      (G.lambda γ t (G.riccati γ t.succ))⁻¹ * G.A t) :=
+  h.controlGain_eq t
+
+example (t : Fin T) :
+    G.disturbanceGain γ t = (γ ^ 2)⁻¹ • ((G.D t)ᵀ * G.riccati γ t.succ *
+      (G.lambda γ t (G.riccati γ t.succ))⁻¹ * G.A t) :=
+  h.disturbanceGain_eq t
+
+example (t : Fin T) (x : n → ℝ) (u : m → ℝ) (w : p → ℝ)
+    (hs : ((G.toDynamicGame γ).continuationGame t x (G.costToGo γ t.succ)).IsSaddlePoint u w) :
+    u = G.controller γ t x ∧ w = G.disturbance γ t x :=
+  (h.isSaddlePoint_continuation_iff t x u w).mp hs
+
+example (t : Fin T) (x : n → ℝ) (w : p → ℝ) :
+    ((G.toDynamicGame γ).continuationGame t x (G.costToGo γ t.succ)).cost
+      (G.controller γ t x) w ≤ G.costToGo γ t.castSucc x :=
+  (h.stageSaddle t x (G.controller γ t x) w).trans_eq (h.stageCost_eq t x)
+
+example : (G.toDynamicGame γ).IsFeedbackSaddle (G.controller γ) (G.disturbance γ) :=
+  h.isFeedbackSaddle
+
+example (x : n → ℝ) :
+    ((G.toDynamicGame γ).policyGame x stateFeedback (simultaneous stateFeedback)).IsSaddlePoint
+      (G.controller γ) (G.disturbance γ) :=
+  h.isSaddlePoint x
+
+-- Compute the full-horizon saddle cost via the empty history.
+example (x : n → ℝ) :
+    ((G.toDynamicGame γ).policyGame x stateFeedback (simultaneous stateFeedback)).cost
+      (G.controller γ) (G.disturbance γ) = x ⬝ᵥ G.riccati γ 0 *ᵥ x := by
+  have he := h.costToGo_eq 0 ⟨Fin.elim0, x⟩
+  rw [DynamicGame.costToGo_zero] at he
+  exact he
+
+-- The disturbance can use the full history and even the current control.
+example (x : n → ℝ)
+    (q : (t : Fin T) → History (n → ℝ) ((m → ℝ) × (p → ℝ)) t × (m → ℝ) → p → ℝ) :
+    let play := jointAction stateFeedback (controllerFirst fullHistory) (G.controller γ) q
+    let k := (G.toDynamicGame γ).trajectory x play (Fin.last T)
+    G.outputEnergy k + (G.toDynamicGame γ).terminalCost k.state ≤
+      γ ^ 2 * disturbanceEnergy k + x ⬝ᵥ G.riccati γ 0 *ᵥ x :=
+  h.energy_add_terminal_le (controllerFirst fullHistory) q x
+
+example (x : n → ℝ) (q : (t : Fin T) → History (n → ℝ) ((m → ℝ) × (p → ℝ)) t → p → ℝ) :
+    let play := jointAction stateFeedback (simultaneous fullHistory) (G.controller γ) q
+    let k := (G.toDynamicGame γ).trajectory x play (Fin.last T)
+    G.outputEnergy k ≤ γ ^ 2 * disturbanceEnergy k + G.costToGo γ 0 x :=
+  h.outputEnergy_le (simultaneous fullHistory) q x
+
+-- Open-loop disturbances recover the usual bound for arbitrary input sequences.
+example (w : Fin T → p → ℝ) :
+    let play := jointAction stateFeedback (simultaneous openLoop) (G.controller γ) (fun t _ => w t)
+    let k := (G.toDynamicGame γ).trajectory 0 play (Fin.last T)
+    G.outputEnergy k ≤ γ ^ 2 * ∑ t, w t ⬝ᵥ w t := by
+  have hb := h.hinf_bound (simultaneous openLoop) (fun t _ => w t)
+  simp only [disturbanceEnergy, trajectory_past, jointAction] at hb
+  exact hb
+
+end ZeroSumLQ

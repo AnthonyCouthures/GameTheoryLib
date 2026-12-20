@@ -5,6 +5,7 @@ public import GameTheoryLib.Dynamic.FeedbackNash
 public import GameTheoryLib.Dynamic.Guarantees
 public import GameTheoryLib.Dynamic.Invariance
 public import GameTheoryLib.Dynamic.InvariantCover
+public import GameTheoryLib.Dynamic.LQ
 public import GameTheoryLib.Dynamic.Minimax
 public import GameTheoryLib.Dynamic.Observation
 public import GameTheoryLib.Dynamic.Reachability
@@ -14,5 +15,5 @@ public import GameTheoryLib.Dynamic.Reachability
 
 Finite-horizon state-space games, causal observations, worst-case guarantees,
 minimax dynamic programming, feedback Nash equilibria, controlled invariance,
-reachability, and noiseless invariance covers.
+reachability, noiseless invariance covers, and zero-sum linear-quadratic control.
 -/
