@@ -1,4 +1,5 @@
 import { esc, icon, layout, modulePage, page, refs, source } from './html.mjs'
+import { modules as moduleNotes, pillarMeta } from './notes.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -47,6 +48,125 @@ function diagram(nodes, viewId) {
         <small>${esc(d.file.label)}</small>${esc(d.title)}</a>`).join('')}</div>`).join('')}</div>`
 }
 
+const pillarAccents = {
+  MathlibExtras: '#2b6cb0',
+  NormalForm: '#9c1963',
+  Dynamic: '#4d227a',
+  ExtensiveForm: '#7b2c6f',
+  Repeated: '#321963',
+  Examples: '#9a5b13',
+}
+
+function subgroupOf(fileName, pillar) {
+  const prefix = `GameTheoryLib.${pillar}.`
+  if (!fileName.startsWith(prefix)) return ''
+  const rest = fileName.slice(prefix.length)
+  const parts = rest.split('.')
+  return parts.length > 1 ? parts[0] : ''
+}
+
+function humanizeSegment(seg) {
+  if (seg === 'PiL2') return 'PiL2'
+  if (seg === 'StdSimplex') return 'Standard simplex'
+  if (seg === 'Defs') return 'Core definitions'
+  const words = seg
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .split(/\s+/)
+  const keepCaps = new Set(['VI', 'LP', 'LQ', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg', 'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Sion', 'PiL2'])
+  return words.map((w, i) => (i === 0 || keepCaps.has(w) ? w : w.toLowerCase())).join(' ')
+}
+
+function shortModuleLabel(file, role) {
+  const curated = moduleNotes[file.name]?.title
+  if (curated) return curated
+  const segs = file.name.split('.')
+  if (role === 'umbrella') return segs.length === 1 ? 'GameTheoryLib (root)' : `${segs.at(-1)} (umbrella)`
+  return humanizeSegment(segs.at(-1))
+}
+
+function buildArchitecture(data, modules) {
+  const meta = {}
+  const theoryByPillar = new Map()
+
+  for (const m of modules) {
+    const f = m.file
+    const isUmbrella = f.items.length === 0
+    const role = isUmbrella ? 'umbrella' : f.pillar === 'Examples' ? 'example' : 'theory'
+    const defs = f.items.filter(d => d.kind !== 'Theorem').length
+    const theorems = f.items.filter(d => d.kind === 'Theorem').length
+    const subgroup = role === 'theory' ? subgroupOf(f.name, f.pillar) : ''
+    const shortLabel = shortModuleLabel(f, role)
+    meta[m.id] = {
+      name: f.name,
+      shortName: f.name.replace(/^GameTheoryLib\./, ''),
+      label: m.title,
+      shortLabel,
+      pillar: f.pillar,
+      role,
+      subgroup,
+      defs,
+      theorems,
+    }
+    if (role === 'theory') {
+      if (!theoryByPillar.has(f.pillar)) theoryByPillar.set(f.pillar, [])
+      theoryByPillar.get(f.pillar).push(m)
+    }
+  }
+
+  // Compute cross-pillar theory edges (directed: imported pillar -> importing pillar).
+  const crossMap = new Map()
+  const pillarParents = new Map([...theoryByPillar.keys()].map(p => [p, new Set()]))
+  for (const [pillar, mods] of theoryByPillar) {
+    for (const m of mods) {
+      for (const dep of m.dependencies) {
+        const depMeta = meta[dep.id]
+        if (!depMeta || depMeta.role !== 'theory' || depMeta.pillar === pillar) continue
+        const key = `${depMeta.pillar}->${pillar}`
+        if (!crossMap.has(key)) crossMap.set(key, { from: depMeta.pillar, to: pillar, pairs: [] })
+        crossMap.get(key).pairs.push([dep.id, m.id])
+        pillarParents.get(pillar).add(depMeta.pillar)
+      }
+    }
+  }
+
+  // Topological layer per theory pillar so foundations sit at Layer 0, core at Layer 1, extensions at Layer 2+.
+  const layerMemo = new Map()
+  function pillarLayer(p, stack = new Set()) {
+    if (layerMemo.has(p)) return layerMemo.get(p)
+    if (stack.has(p)) return 0
+    stack.add(p)
+    const ps = [...(pillarParents.get(p) ?? [])]
+    const lvl = ps.length ? 1 + Math.max(...ps.map(q => pillarLayer(q, stack))) : 0
+    stack.delete(p)
+    layerMemo.set(p, lvl)
+    return lvl
+  }
+
+  const pillars = [...theoryByPillar.entries()].map(([id, mods]) => {
+    const umbrella = data.files.find(f => f.label === id)
+    const info = umbrella ?? pillarMeta[id] ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
+    const sorted = [...mods].sort(rankOrder)
+    const subgroups = [...new Set(sorted.map(m => meta[m.id].subgroup).filter(Boolean))]
+    return {
+      id,
+      title: info.title,
+      summary: info.summary,
+      layer: pillarLayer(id),
+      color: pillarAccents[id] ?? '#4d227a',
+      modules: sorted.map(m => m.id),
+      subgroups,
+      defs: sorted.reduce((n, m) => n + meta[m.id].defs, 0),
+      theorems: sorted.reduce((n, m) => n + meta[m.id].theorems, 0),
+    }
+  }).sort((a, b) => a.layer - b.layer || b.modules.length - a.modules.length || a.title.localeCompare(b.title, 'en'))
+
+  const crossEdges = [...crossMap.values()]
+    .sort((a, b) => b.pairs.length - a.pairs.length || a.from.localeCompare(b.from, 'en'))
+
+  return { pillars, crossEdges, meta, accents: pillarAccents }
+}
+
 function buildGraphModel(data) {
   const proofs = data.items.filter(d => d.kind === 'Theorem')
   const proofSet = new Set(proofs.map(d => d.id))
@@ -75,12 +195,13 @@ function buildGraphModel(data) {
     m.dependencies = modules.filter(f => m.file.imports.includes(f.name))
     m.usedBy = modules.filter(f => f.file.imports.includes(m.name))
   }
-  return { proofs, pillarViews, modules }
+  const arch = buildArchitecture(data, modules)
+  return { proofs, pillarViews, modules, arch }
 }
 
-/** Compact JSON payload for the dependency inspector, avoiding thousands of hidden DOM nodes. */
+/** Compact JSON payload for the dependency inspector & architecture view, avoiding huge hidden DOM. */
 export function graphData(data) {
-  const { pillarViews, modules } = buildGraphModel(data)
+  const { pillarViews, modules, arch } = buildGraphModel(data)
   const pillars = {}
   for (const p of pillarViews) pillars[p.id] = [p.pillar, p.owned.length]
   const nodes = {}
@@ -107,13 +228,13 @@ export function graphData(data) {
     ]
   }
   const groups = data.chapters.map(m => [m.label, m.items.map(d => d.id)])
-  return { pillars, nodes, groups }
+  return { pillars, nodes, groups, arch }
 }
 
 export function dependencies(data) {
   const title = 'Dependency graph'
-  const intro = 'Interactive module imports and theorem proof chains for GameTheoryLib.'
-  const { proofs, pillarViews, modules } = buildGraphModel(data)
+  const intro = 'Interactive module architecture and theorem proof chains for GameTheoryLib.'
+  const { proofs, pillarViews } = buildGraphModel(data)
   const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
 
   return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
@@ -143,7 +264,7 @@ export function dependencies(data) {
       <div class="map">
         <div data-view="proofs">${diagram(proofs, 'proofs')}</div>
         ${pillarViews.map(p => `<div data-view="${esc(p.id)}" hidden>${diagram(p.nodes, p.id)}</div>`).join('')}
-        <div data-view="modules" hidden>${diagram(modules, 'modules')}</div>
+        <div data-view="modules" class="arch-view" hidden></div>
         <div data-view="local" hidden></div>
       </div>
       <aside class="inspector" aria-live="polite" hidden></aside>
