@@ -12,6 +12,7 @@ public import GameTheoryLib.Examples.MixedMatchingPennies
 public import GameTheoryLib.Examples.NoRegret
 public import GameTheoryLib.Examples.QuadraticMinimax
 public import GameTheoryLib.Examples.QuadraticSaddle
+public import GameTheoryLib.Examples.ScalarLQ
 public import GameTheoryLib.Examples.SignCancellation
 public import GameTheoryLib.Examples.SignInvariance
 public import GameTheoryLib.Examples.Stackelberg

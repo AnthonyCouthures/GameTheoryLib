@@ -1,5 +1,5 @@
 {
-  "digest": "b1c96cab5746f1c042cb4277fe334ed662274d96f26947915bad58531aad3532",
+  "digest": "de9755c962d66e76f298bd67a22b666867f597146f27b2421b0c61def76c80fe",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -9,8 +9,8 @@
     },
     {
       "name": "GameTheoryLib.Dynamic",
-      "doc": "# Dynamic games\n\nFinite-horizon state-space games, causal observations, worst-case guarantees,\nminimax dynamic programming, feedback Nash equilibria, controlled invariance,\nreachability, and noiseless invariance covers.",
-      "imports": ["GameTheoryLib.Dynamic.Defs","GameTheoryLib.Dynamic.FeedbackNash","GameTheoryLib.Dynamic.Guarantees","GameTheoryLib.Dynamic.Invariance","GameTheoryLib.Dynamic.InvariantCover","GameTheoryLib.Dynamic.Minimax","GameTheoryLib.Dynamic.Observation","GameTheoryLib.Dynamic.Reachability"],
+      "doc": "# Dynamic games\n\nFinite-horizon state-space games, causal observations, worst-case guarantees,\nminimax dynamic programming, feedback Nash equilibria, controlled invariance,\nreachability, noiseless invariance covers, and zero-sum linear-quadratic control.",
+      "imports": ["GameTheoryLib.Dynamic.Defs","GameTheoryLib.Dynamic.FeedbackNash","GameTheoryLib.Dynamic.Guarantees","GameTheoryLib.Dynamic.Invariance","GameTheoryLib.Dynamic.InvariantCover","GameTheoryLib.Dynamic.LQ","GameTheoryLib.Dynamic.Minimax","GameTheoryLib.Dynamic.Observation","GameTheoryLib.Dynamic.Reachability"],
       "items": []
     },
     {
@@ -521,6 +521,401 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Dynamic.LQ",
+      "doc": "# Linear-quadratic dynamic games\n\nFinite-horizon Riccati recursion, zero-sum feedback saddles and disturbance attenuation.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.Defs","GameTheoryLib.Dynamic.LQ.Riccati","GameTheoryLib.Dynamic.LQ.Verification"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Dynamic.LQ.Defs",
+      "doc": "# Finite-horizon zero-sum linear-quadratic games\n\nBoth players observe the state before moving simultaneously. The controller\nminimizes output energy plus terminal cost less the weighted disturbance\nenergy. The disturbance maximizes the same cost. The attenuation level is a\nparameter so that one system can be tested at several levels.",
+      "imports": ["GameTheoryLib.Dynamic.Minimax","GameTheoryLib.NormalForm.ZeroSum.Quadratic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame",
+          "kind": "Type",
+          "line": 26,
+          "doc": "Time-varying linear dynamics and quadratic weights. The last state weight\nis the terminal penalty. Definiteness is imposed separately in `WellPosed`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.1, (3.1)–(3.2).",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.A",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "State transition matrix.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.B",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "Control input matrix.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.D",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "Disturbance input matrix.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.Q",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "State weights, including the terminal weight.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.R",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "Control effort weights.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.outputSq",
+          "kind": "Definition",
+          "line": 44,
+          "doc": "Squared regulated output at one decision time.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.toDynamicGame",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "The soft-constrained dynamic game at attenuation level `γ`.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.outputSq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.curvature",
+          "kind": "Definition",
+          "line": 55,
+          "doc": "The negative of the disturbance quadratic coefficient after adding the\ncontinuation cost with weight `P`.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.D"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.stageGame",
+          "kind": "Definition",
+          "line": 59,
+          "doc": "Coefficients of the state-parameterized continuation game.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.curvature"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.lambda",
+          "kind": "Definition",
+          "line": 75,
+          "doc": "The matrix `Λ` relating the saddle next state to the uncontrolled\ntransition, with a general positive definite control weight.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.2, (3.4b).",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.R"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.riccati",
+          "kind": "Definition",
+          "line": 83,
+          "doc": "Generalized difference Riccati recursion. The inverse is total in Lean.\n`WellPosed` ensures it is a genuine inverse at each step.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.2, (3.4a).",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.lambda"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.riccati_last",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.riccati_castSucc",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "One backward step with the next Riccati matrix.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.costToGo",
+          "kind": "Definition",
+          "line": 99,
+          "doc": "Proposed quadratic cost to go at every state and time.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed",
+          "kind": "Type",
+          "line": 109,
+          "doc": "Strict solvability test. Positivity of the control block and invertibility\nof `Λ` will follow from these conditions.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2, (3.7).",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.level",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "Positive attenuation level.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.state",
+          "kind": "Theorem",
+          "line": 113,
+          "doc": "Nonnegative state and terminal costs.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.WellPosed"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.control",
+          "kind": "Theorem",
+          "line": 115,
+          "doc": "Strictly positive control weights.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.WellPosed"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance",
+          "kind": "Theorem",
+          "line": 117,
+          "doc": "Strict disturbance concavity at every backward step.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.curvature","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.controlGain",
+          "kind": "Definition",
+          "line": 120,
+          "doc": "Linear control gain from the continuation saddle.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.stageGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.disturbanceGain",
+          "kind": "Definition",
+          "line": 124,
+          "doc": "Linear disturbance gain from the continuation saddle.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.stageGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.controller",
+          "kind": "Definition",
+          "line": 128,
+          "doc": "The minimizing state-feedback law.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.controlGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.disturbance",
+          "kind": "Definition",
+          "line": 132,
+          "doc": "The maximizing state-feedback law.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.disturbanceGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Dynamic.LQ.Riccati",
+      "doc": "# Riccati recursion from quadratic continuation saddles\n\nThe stationarity equations give a right inverse for the state-space matrix\n`Λ` by taking the uncontrolled transition to be the identity. Thus the\nRiccati update and both gains follow from the static saddle without assuming\nthat the state weight or the transition matrix is invertible.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.Defs","GameTheoryLib.MathlibExtras.SchurComplement","Mathlib.Tactic.Abel","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.continuationGame_eq",
+          "kind": "Theorem",
+          "line": 29,
+          "doc": "Expanding the quadratic cost of the next state gives exactly the static\nstate-dependent game, including the control-disturbance cross term.",
+          "uses": ["GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.transition","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.QuadraticGame","GameTheoryLib.ZeroSumGame.QuadraticGame.colLin","GameTheoryLib.ZeroSumGame.QuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.const","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.cross","GameTheoryLib.ZeroSumGame.QuadraticGame.rowLin","GameTheoryLib.ZeroSumGame.QuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cross","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.stageGame","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.rowQuad_posDef",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "The extra control curvature is positive semidefinite by congruence.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowQuad","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.stageGame","GameTheoryLib.posSemidef_transpose_mul_mul_same"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.isUnit_lambda",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "The state-space matrix is invertible under the one-step curvature test.\nChoosing `A = I` gives a right inverse even when the actual `A` is singular.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(ii).",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.curvature","GameTheoryLib.ZeroSumLQGame.lambda"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.valueMatrix_eq",
+          "kind": "Theorem",
+          "line": 123,
+          "doc": "The state-space update is the Schur-complement value matrix of the\nstatic continuation saddle.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.2, (3.4a).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.colState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.stateQuad","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix_eq_add_gains","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.curvature","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.stageGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati",
+          "kind": "Theorem",
+          "line": 142,
+          "doc": "All the Riccati matrices are symmetric positive semidefinite. With zero\ndisturbance the stage cost and the future cost are both nonnegative.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(i).",
+          "uses": ["GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.QuadraticGame.cost","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame_cost","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.level","GameTheoryLib.ZeroSumLQGame.WellPosed.state","GameTheoryLib.ZeroSumLQGame.continuationGame_eq","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.riccati_castSucc","GameTheoryLib.ZeroSumLQGame.riccati_last","GameTheoryLib.ZeroSumLQGame.rowQuad_posDef","GameTheoryLib.ZeroSumLQGame.stageGame","GameTheoryLib.ZeroSumLQGame.toDynamicGame","GameTheoryLib.ZeroSumLQGame.valueMatrix_eq","GameTheoryLib.posSemidef_transpose_mul_mul_same"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.lambda_isUnit",
+          "kind": "Theorem",
+          "line": 161,
+          "doc": "Each backward step has an invertible state-space matrix.",
+          "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.level","GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati","GameTheoryLib.ZeroSumLQGame.isUnit_lambda","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix",
+          "kind": "Theorem",
+          "line": 165,
+          "doc": "The Riccati update coincides with the value matrix at every decision.",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.level","GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.riccati_castSucc","GameTheoryLib.ZeroSumLQGame.stageGame","GameTheoryLib.ZeroSumLQGame.valueMatrix_eq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.controlGain_eq",
+          "kind": "Theorem",
+          "line": 174,
+          "doc": "Closed form of the minimizing feedback gain with general control weights.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(ii), (3.8).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame.rowGain","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.level","GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati","GameTheoryLib.ZeroSumLQGame.controlGain","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.stageGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.disturbanceGain_eq",
+          "kind": "Theorem",
+          "line": 186,
+          "doc": "Closed form of the maximizing feedback gain.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(ii), (3.9).",
+          "uses": ["GameTheoryLib.ZeroSumGame.StateQuadraticGame.colGain","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.level","GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati","GameTheoryLib.ZeroSumLQGame.disturbanceGain","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.stageGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Dynamic.LQ.Verification",
+      "doc": "# Feedback saddles and finite-horizon disturbance attenuation\n\nStage saddles verify a simultaneous feedback saddle after every history.\nThe controller's upper bound also holds against disturbances that see the\ncurrent control. Measuring both energies on the same completed history\nkeeps this distinction independent of the choice of trajectory.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.Riccati","Mathlib.Algebra.BigOperators.Ring.Finset","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.outputEnergy",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "Accumulated regulated output energy, excluding the terminal penalty.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.past","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.outputSq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.disturbanceEnergy",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "Accumulated squared Euclidean norm of the realized disturbance.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.totalCost_eq",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "The soft-constrained objective splits into output, disturbance and\nterminal terms for any causal joint rule.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.past","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.JointRule","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.totalCost","GameTheoryLib.DynamicGame.trajectory","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.disturbanceEnergy","GameTheoryLib.ZeroSumLQGame.outputEnergy","GameTheoryLib.ZeroSumLQGame.outputSq","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.costToGo_last",
+          "kind": "Theorem",
+          "line": 48,
+          "doc": "",
+          "uses": ["GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.riccati_last","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint_continuation_iff",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "The two feedback actions are the unique saddle of every continuation game.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(i).",
+          "uses": ["GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.isSaddlePoint_atState_iff","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati","GameTheoryLib.ZeroSumLQGame.continuationGame_eq","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.rowQuad_posDef","GameTheoryLib.ZeroSumLQGame.stageGame","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.stageSaddle",
+          "kind": "Theorem",
+          "line": 72,
+          "doc": "At every time and state the feedback pair solves the one-stage game.",
+          "uses": ["GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint_continuation_iff","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq",
+          "kind": "Theorem",
+          "line": 78,
+          "doc": "The saddle cost satisfies the quadratic Bellman identity.",
+          "uses": ["GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.QuadraticGame.toZeroSumGame","GameTheoryLib.ZeroSumGame.StateQuadraticGame.atState","GameTheoryLib.ZeroSumGame.StateQuadraticGame.cost_gains_eq_dotProduct_valueMatrix","GameTheoryLib.ZeroSumGame.StateQuadraticGame.valueMatrix","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.control","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati","GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix","GameTheoryLib.ZeroSumLQGame.continuationGame_eq","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.rowQuad_posDef","GameTheoryLib.ZeroSumLQGame.stageGame","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.costToGo_eq",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "The quadratic form equals the cost of following both laws from any\nhistory, including histories off the equilibrium trajectory.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(ii), (3.11).",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_eq_of_feedback","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.simultaneous","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle",
+          "kind": "Theorem",
+          "line": 105,
+          "doc": "The linear feedback laws form a saddle against arbitrary history-dependent\ndeviations after every history.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(ii).",
+          "uses": ["GameTheoryLib.DynamicGame.IsFeedbackSaddle","GameTheoryLib.DynamicGame.isFeedbackSaddle_of_stageSaddle","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq","GameTheoryLib.ZeroSumLQGame.WellPosed.stageSaddle","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint",
+          "kind": "Theorem",
+          "line": 115,
+          "doc": "The policies also form a saddle in the full-horizon state-feedback game\nfor every initial state.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(ii).",
+          "uses": ["GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.isSaddlePoint_of_stageSaddle","GameTheoryLib.DynamicGame.policyGame","GameTheoryLib.DynamicGame.simultaneous","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq","GameTheoryLib.ZeroSumLQGame.WellPosed.stageSaddle","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le",
+          "kind": "Theorem",
+          "line": 129,
+          "doc": "The controller guarantees the energy inequality with terminal cost,\neven against an adversary that sees the current control.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.1, (3.27b).",
+          "uses": ["GameTheoryLib.DynamicGame.AdversaryObservation","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.JointRule","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_le_of_control","GameTheoryLib.DynamicGame.costToGo_zero","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.totalCost","GameTheoryLib.DynamicGame.trajectory","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq","GameTheoryLib.ZeroSumLQGame.WellPosed.stageSaddle","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.disturbanceEnergy","GameTheoryLib.ZeroSumLQGame.outputEnergy","GameTheoryLib.ZeroSumLQGame.toDynamicGame","GameTheoryLib.ZeroSumLQGame.totalCost_eq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.outputEnergy_le",
+          "kind": "Theorem",
+          "line": 147,
+          "doc": "The general initial-state output bound includes the initial quadratic\ncost to go.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.1, (3.27b).",
+          "uses": ["GameTheoryLib.DynamicGame.AdversaryObservation","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.JointRule","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.trajectory","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le","GameTheoryLib.ZeroSumLQGame.WellPosed.state","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.disturbanceEnergy","GameTheoryLib.ZeroSumLQGame.outputEnergy","GameTheoryLib.ZeroSumLQGame.outputSq","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound",
+          "kind": "Theorem",
+          "line": 162,
+          "doc": "From rest the finite-horizon squared output energy is at most `γ²`\ntimes the squared disturbance energy.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.1, (3.28a).",
+          "uses": ["GameTheoryLib.DynamicGame.AdversaryObservation","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.JointRule","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.trajectory","GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.outputEnergy_le","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.disturbanceEnergy","GameTheoryLib.ZeroSumLQGame.outputEnergy","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Dynamic.Minimax",
       "doc": "# Minimax dynamic programming\n\nThe controller sees the state and moves first. The disturbance observes\nboth the state and the control. One-step inequalities bound the remaining\ncost after every history. For simultaneous moves, a saddle of each\ncontinuation game supplies both inequalities without observing the other\nplayer's current action.\n\nVerification allows arbitrary action spaces. Finite nonempty actions give\na backward recursion and a choice of both policies for every state.",
       "imports": ["GameTheoryLib.Dynamic.Guarantees","Mathlib.Algebra.Order.Monoid.Unbundled.OrderDual"],
@@ -840,7 +1235,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -2059,6 +2454,157 @@
           "line": 259,
           "doc": "For `ρ > 0` and any state `x`, the unconstrained scalar quadratic game admits a\npure saddle point if and only if `1 ≤ γ²`.",
           "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq","GameTheoryLib.Examples.QuadraticSaddle.no_saddle_of_sq_lt_one","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.IsSaddlePoint"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.ScalarLQ",
+      "doc": "# Sharp two-stage scalar disturbance attenuation\n\nFor `x⁺ = x + u + w`, charge the two next states and both controls.\nThe first disturbance curvature vanishes at the critical squared gain.\nThe resulting affine game still has a saddle. Below that level even an\narbitrary history-dependent controller faces unbounded total cost.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.Verification","GameTheoryLib.Examples.QuadraticSaddle","Mathlib.Analysis.Real.Sqrt","GameTheoryLib.MathlibExtras.QuadraticOptimization","Mathlib.Algebra.Order.Star.Real","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.FinCases","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.system",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "Two moves with unit dynamics, effort and next-state weights.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.2.4, (3.21).",
+          "uses": ["GameTheoryLib.ZeroSumLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.criticalSq",
+          "kind": "Definition",
+          "line": 44,
+          "doc": "Square of the optimal attenuation level when terminal energy is counted.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.2, (3.37).",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.one_lt_criticalSq",
+          "kind": "Theorem",
+          "line": 47,
+          "doc": "The first decision requires a strictly larger level than the last.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.criticalSq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.last_curvature_iff",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "At the last decision strict concavity requires only `γ² > 1`.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.curvature","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.riccati_last"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.riccati_one",
+          "kind": "Theorem",
+          "line": 77,
+          "doc": "The second-stage Riccati weight, including the cost of the current state.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.riccati_castSucc","GameTheoryLib.ZeroSumLQGame.riccati_last"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.wellPosed_iff",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "The strict Riccati test holds exactly above the critical squared gain.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §§3.2.4, 3.3.2.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.last_curvature_iff","GameTheoryLib.Examples.ScalarLQ.one_lt_criticalSq","GameTheoryLib.Examples.ScalarLQ.riccati_one","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.disturbance","GameTheoryLib.ZeroSumLQGame.curvature","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.hinf_bound",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "Above the threshold the Riccati controller bounds output energy for\nevery history-dependent disturbance.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.JointRule","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.simultaneous","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.trajectory","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.Examples.ScalarLQ.wellPosed_iff","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.disturbanceEnergy","GameTheoryLib.ZeroSumLQGame.outputEnergy","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.critical",
+          "kind": "Definition",
+          "line": 131,
+          "doc": "Critical attenuation level for the two-stage cost including the terminal state.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.2, (3.37).",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.criticalSq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.critical_sq",
+          "kind": "Theorem",
+          "line": 134,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.one_lt_criticalSq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.riccati_one_boundary",
+          "kind": "Theorem",
+          "line": 142,
+          "doc": "At the threshold the next weight exactly cancels the disturbance penalty.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.critical_sq","GameTheoryLib.Examples.ScalarLQ.one_lt_criticalSq","GameTheoryLib.Examples.ScalarLQ.riccati_one","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.curvature_boundary",
+          "kind": "Theorem",
+          "line": 148,
+          "doc": "At the boundary the first curvature matrix vanishes.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.critical_sq","GameTheoryLib.Examples.ScalarLQ.riccati_one_boundary","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.curvature","GameTheoryLib.ZeroSumLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.riccati_zero_boundary",
+          "kind": "Theorem",
+          "line": 153,
+          "doc": "Although the disturbance curvature is zero, the initial Riccati weight is one.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.critical_sq","GameTheoryLib.Examples.ScalarLQ.one_lt_criticalSq","GameTheoryLib.Examples.ScalarLQ.riccati_one_boundary","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.lambda","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.riccati_castSucc"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.boundaryController",
+          "kind": "Definition",
+          "line": 169,
+          "doc": "At stage zero the controller cancels the current state. At stage one it\nuses the strict scalar feedback law.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.ScalarLQ.critical"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.boundaryDisturbance",
+          "kind": "Definition",
+          "line": 173,
+          "doc": "The matching boundary disturbance has first gain `1 / criticalSq`.",
+          "uses": ["GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.boundary_affine",
+          "kind": "Theorem",
+          "line": 177,
+          "doc": "At the singular first step the continuation cost is affine in the disturbance.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.transition","GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.critical_sq","GameTheoryLib.Examples.ScalarLQ.riccati_one_boundary","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.outputSq","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.boundary_saddle",
+          "kind": "Theorem",
+          "line": 247,
+          "doc": "The affine boundary still gives a feedback saddle from every history.",
+          "uses": ["GameTheoryLib.DynamicGame.IsFeedbackSaddle","GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.isFeedbackSaddle_of_stageSaddle","GameTheoryLib.Examples.ScalarLQ.boundaryController","GameTheoryLib.Examples.ScalarLQ.boundaryDisturbance","GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt",
+          "kind": "Theorem",
+          "line": 275,
+          "doc": "Below the threshold, against each history-dependent controller even\nstate-feedback disturbances can drive the total cost arbitrarily high.\nThe critical last-stage law works also when `γ² ≤ 1`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), Theorem 3.2(iii) and §3.2.4.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.past","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.JointRule","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_castSucc","GameTheoryLib.DynamicGame.costToGo_last","GameTheoryLib.DynamicGame.costToGo_zero","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.policyGame","GameTheoryLib.DynamicGame.simultaneous","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.totalCost","GameTheoryLib.DynamicGame.transition","GameTheoryLib.Examples.ScalarLQ.boundaryDisturbance","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame.A","GameTheoryLib.ZeroSumLQGame.B","GameTheoryLib.ZeroSumLQGame.D","GameTheoryLib.ZeroSumLQGame.Q","GameTheoryLib.ZeroSumLQGame.R","GameTheoryLib.ZeroSumLQGame.outputSq","GameTheoryLib.ZeroSumLQGame.toDynamicGame","GameTheoryLib.not_bddAbove_neg_quadratic_of_exists_neg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff",
+          "kind": "Theorem",
+          "line": 318,
+          "doc": "With the terminal energy included, a controller starting from rest can\nguarantee nonpositive soft-constrained cost exactly at and above the\ncritical level. The opposing disturbance may use the full history.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.2, (3.37).",
+          "uses": ["GameTheoryLib.DynamicGame.CanGuarantee","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_le_of_control","GameTheoryLib.DynamicGame.costToGo_zero","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.policyGame","GameTheoryLib.DynamicGame.simultaneous","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.totalCost","GameTheoryLib.Examples.ScalarLQ.boundaryController","GameTheoryLib.Examples.ScalarLQ.boundaryDisturbance","GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.critical_sq","GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.Examples.ScalarLQ.wellPosed_iff","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq","GameTheoryLib.ZeroSumLQGame.WellPosed.stageSaddle","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

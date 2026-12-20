@@ -9,13 +9,13 @@ players share an objective.
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
+[4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
 [6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
 
-**Next up** is [4B (zero-sum LQ games and disturbance attenuation)](#4b-zero-sum-lq-games-and-disturbance-attenuation)
-(or [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games) /
-[4D (decentralized teams)](#4d-decentralized-teams)). The [roadmap](ROADMAP.md) lists
+**Next up** is [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games)
+or [4D (decentralized teams)](#4d-decentralized-teams). The [roadmap](ROADMAP.md) lists
 the existing Lean results. Each checkbox below marks one milestone or subphase.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -547,21 +547,46 @@ and is unbounded above in $w$ with no saddle for $\gamma^2 < 1$
 
 ### 4B Zero-sum LQ games and disturbance attenuation
 
-- [ ] **Derive a finite-horizon Riccati recursion and verify a linear feedback
-  saddle.** Use 4A at each stage of a discrete-time linear system with
-  quadratic costs. State the definiteness and solvability conditions at
-  every backward step, then apply 3B.
+- [x] **Derive a finite-horizon Riccati recursion and verify a linear feedback
+  saddle.** [`ZeroSumLQGame`](GameTheoryLib/Dynamic/LQ/Defs.lean) uses
+  $x^+=A_tx+B_tu+D_tw$ and simultaneous state feedback. The controller
+  minimizes $\|z_t\|^2-\gamma^2\|w_t\|^2$ plus continuation cost, where
+  $\|z_t\|^2=x_t^\top Q_tx_t+u_t^\top R_tu_t$. The disturbance maximizes it.
+  Starting with $P_T=Q_T$, `WellPosed` requires $\gamma>0$, $Q_s\succeq0$
+  for all $s$, $R_t\succ0$ and $\gamma^2I-D_t^\top P_{t+1}D_t\succ0$
+  at each decision.
 
-For $\gamma>0$, use stage cost $\|z_t\|^2-\gamma^2\|w_t\|^2$ and a
-nonnegative terminal cost. With $x_0=0$ and $V_0(0)=0$, deduce the
-finite-horizon $H_\infty$ guarantee
-$\sum_{t<T}\|z_t\|^2\le\gamma^2\sum_{t<T}\|w_t\|^2$ for every disturbance.
-For general initial states keep the $V_0(x_0)$ term on the right.
+The [Riccati proof](GameTheoryLib/Dynamic/LQ/Riccati.lean) identifies the
+continuation game with 4A's `StateQuadraticGame`. It proves invertibility of
+$\Lambda_t$ and derives the update $P_t=Q_t+A_t^\top P_{t+1}\Lambda_t^{-1}A_t$
+from the static value matrix (`riccati_eq_valueMatrix`). Each $P_s$ is
+symmetric positive semidefinite (`posSemidef_riccati`). The closed forms
+`controlGain_eq` and `disturbanceGain_eq` give the two linear laws.
 
-**Example.** Compute the critical attenuation level for a scalar system.
-Check the boundary separately if a matrix becomes singular.
+[Verification](GameTheoryLib/Dynamic/LQ/Verification.lean) applies 3B after
+every history (`isFeedbackSaddle`, `costToGo_eq`) and from every initial state
+(`isSaddlePoint`). Even when the disturbance sees the current control, the
+controller guarantees
+$\sum_{t<T}\|z_t\|^2+x_T^\top Q_T x_T\le\gamma^2\sum_{t<T}\|w_t\|^2+x_0^\top P_0 x_0$
+(`energy_add_terminal_le`). Dropping the terminal cost gives `outputEnergy_le`
+and starting from rest gives the finite-horizon $H_\infty$ bound (`hinf_bound`).
 
-**Read.** `[BB95]` ch. 3 (discrete-time minimax design with perfect-state measurements).
+**Example.** For [two scalar stages](GameTheoryLib/Examples/ScalarLQ.lean)
+with $x^+=x+u+w$, $Q_0=0$ and all remaining weights one, the strict test
+holds iff $\gamma^2>c=1+\sqrt{2}/2$ for $\gamma>0$ (`wellPosed_iff`).
+At equality the first disturbance curvature vanishes. The first-stage
+saddle $(-x,x/c)$ still has value $x^2$ (`boundary_saddle`). Below the threshold
+every causal controller faces unbounded total cost (`not_bddAbove_of_lt`). Including terminal
+energy, the exact achievable levels from rest are $\gamma\ge\sqrt c$
+(`canGuarantee_iff`).
+
+**Plan & Read.** [Implementation plan](plans/4B.md). `[BB95]` §§3.2.2, 3.2.4,
+3.3.1–2, Theorem 3.2 and equations (3.27)–(3.28), (3.37).
+
+*Notes for 4C.* Keep the same `Fin.reverseInduction` indexing and use
+`DynamicGame.costToGo_eq_of_feedback` for player-wise cost identities.
+The proof of invertibility here relies on a single saddle matrix. For
+different player costs, check the coupled best-response system separately.
 
 ### 4C Non-zero-sum LQ games
 
