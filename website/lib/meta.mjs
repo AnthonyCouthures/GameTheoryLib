@@ -3,6 +3,7 @@
 // automatically across the homepage header, contributors section, and meta tags.
 export const projectMeta = {
   name: 'GameTheoryLib',
+  homeTitle: 'GameTheoryLib — Game Theory, Control & Information in Lean 4',
   title: 'GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4',
   tagline: 'A Lean 4 + Mathlib library for game theory, dynamic control, optimization, and information.',
   version: '0.1.0',

@@ -4,6 +4,11 @@
 foundations of game theory, with emphasis on **dynamic games, control systems,
 optimization, and information theory**.
 
+Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
+([API docs](https://gametheorylib.org/docs/),
+[blueprint](https://gametheorylib.org/blueprint/),
+[dependency graph](https://gametheorylib.org/dependencies.html)).
+
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
 Stackelberg, variational inequalities, and harmonic decomposition), dynamic
 games, quadratic and decentralized control, stochastic/repeated and strategic

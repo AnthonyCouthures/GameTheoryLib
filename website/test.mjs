@@ -400,8 +400,10 @@ test('Google Search Console verification file is published at the site root', ()
 
 test('robots.txt, sitemap.xml, and canonical links publish the custom domain', () => {
   assert.equal(pagesUrl, 'https://gametheorylib.org')
-  assert.ok(read('index.html').includes(`<link rel="canonical" href="${pagesUrl}/">`))
-  assert.ok(!read('index.html').includes('hassanmunif.github.io'))
+  const indexHtml = read('index.html')
+  assert.ok(indexHtml.includes(`<link rel="canonical" href="${pagesUrl}/">`))
+  assert.ok(indexHtml.includes('<title>GameTheoryLib — Game Theory, Control &amp; Information in Lean 4</title>'))
+  assert.ok(!indexHtml.includes('hassanmunif.github.io'))
 
   assert.ok(built.has('robots.txt'), 'Missing robots.txt in built output')
   const robots = read('robots.txt')

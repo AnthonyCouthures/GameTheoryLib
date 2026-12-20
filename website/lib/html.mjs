@@ -66,7 +66,7 @@ export function subpageBanner(title, text) {
 export function layout(data, active, title, description, body, scripts = [], opts = {}) {
   const isHome = Boolean(opts.isHome)
   const isCanvas = Boolean(opts.canvas)
-  const docTitle = isHome ? projectMeta.name : `${title} · ${projectMeta.name}`
+  const docTitle = isHome ? (projectMeta.homeTitle ?? projectMeta.name) : `${title} · ${projectMeta.name}`
   const canonical = `${pagesUrl}/${opts.path ?? ''}`
   const banner = opts.banner !== undefined ? opts.banner : subpageBanner(title, description)
   const scholarMeta = isHome ? [
