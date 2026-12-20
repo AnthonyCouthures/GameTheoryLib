@@ -80,8 +80,8 @@ jobs:
           test -f blueprint/blueprint.pdf
           test -f blueprint/web/index.html
           test -f blueprint/web/dep_graph_document.html
-          test -d blueprint/web/dep_graph_data/svg
-          test -d blueprint/web/dep_graph_data/statements
+          test -n "$(ls -A blueprint/web/dep_graph_data/svg)"
+          test -n "$(ls -A blueprint/web/dep_graph_data/statements)"
       - name: Upload blueprint output
         uses: actions/upload-artifact@v4
         with:
@@ -118,7 +118,8 @@ jobs:
           test -f website/dist/docs/index.html
           test -f website/dist/blueprint/index.html
           test -f website/dist/blueprint/dep_graph_document.html
-          test -d website/dist/blueprint/dep_graph_data/svg
+          test -n "$(ls -A website/dist/blueprint/dep_graph_data/svg)"
+          test -n "$(ls -A website/dist/blueprint/dep_graph_data/statements)"
           test -f website/dist/blueprint.pdf
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

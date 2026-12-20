@@ -25,7 +25,6 @@ import math
 import os
 import re
 import shutil
-import statistics
 import subprocess
 import sys
 import time
@@ -290,8 +289,6 @@ def wrap_label(text: str) -> str:
 
 def smart_id(node_id: str) -> str:
     parts = node_id.split(":")
-    if len(parts) >= 3 and parts[0] == "ctds":
-        return ":".join(parts[2:])
     return ":".join(parts[1:]) if len(parts) >= 2 else node_id
 
 
@@ -780,7 +777,7 @@ G_TAG_RE = re.compile(r"<g\b|</g>")
 NODE_G_RE = re.compile(r'<g\s+[^>]*class="node"[^>]*>')
 TITLE_RE = re.compile(r"<title>(.*?)</title>", re.DOTALL)
 POLY_PTS_RE = re.compile(r'<polygon[^>]*points="([^"]+)"')
-ID_ATTR_RE = re.compile(r'\bid="([^"]+)"')
+ID_ATTR_RE = re.compile(r'(?<![-\w])id="([^"]+)"')
 
 
 def parse_svg_geometry(svg: str, id_prefix: str) -> tuple[float, float, str]:
@@ -1086,25 +1083,29 @@ def main() -> None:
     data_dir = args.blueprint_dir / "dep_graph_data"
     stmt_dir = data_dir / "statements"
     svg_dir = data_dir / "svg"
-    if data_dir.exists():
-        shutil.rmtree(data_dir)
-    stmt_dir.mkdir(parents=True, exist_ok=True)
+    if svg_dir.exists():
+        shutil.rmtree(svg_dir)
 
-    # 1. Extract statement modals into per-section JSON chunks.
+    # 1. Extract statement modals into per-section JSON chunks (idempotent on re-runs).
     stripped_html, modals = extract_statements(html)
     buckets: dict[str, dict[str, str]] = {}
-    for nid, modal_html in modals.items():
-        loc = model.node_loc.get(nid)
-        bucket = loc["sectionId"] if loc else "other"
-        buckets.setdefault(bucket, {})[nid] = modal_html
-    for bucket, chunk in buckets.items():
-        (stmt_dir / f"{bucket}.json").write_text(
-            json.dumps(chunk, separators=(",", ":")),
-            encoding="utf-8",
-        )
-
-    manifest: dict = {"graphs": {}}
     if modals:
+        if stmt_dir.exists():
+            shutil.rmtree(stmt_dir)
+        stmt_dir.mkdir(parents=True, exist_ok=True)
+        for nid, modal_html in modals.items():
+            loc = model.node_loc.get(nid)
+            bucket = loc["sectionId"] if loc else "other"
+            buckets.setdefault(bucket, {})[nid] = modal_html
+        for bucket, chunk in buckets.items():
+            (stmt_dir / f"{bucket}.json").write_text(
+                json.dumps(chunk, separators=(",", ":")),
+                encoding="utf-8",
+            )
+
+    existing_stmt_chunks = list(stmt_dir.glob("*.json")) if stmt_dir.exists() else []
+    manifest: dict = {"graphs": {}}
+    if modals or existing_stmt_chunks:
         manifest["statementDir"] = "dep_graph_data/statements"
 
     # 2. Pre-render canonical views with native Graphviz dot.
@@ -1117,6 +1118,7 @@ def main() -> None:
 
     rendered = 0
     svg_bytes = 0
+    failures: list[str] = []
     if dot_bin:
         svg_dir.mkdir(parents=True, exist_ok=True)
         workers = max(1, min(os.cpu_count() or 4, 8))
@@ -1142,7 +1144,9 @@ def main() -> None:
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             for key, fname, stats, svg, err in pool.map(run_flat, views):
                 if svg is None:
-                    print(f"warning: failed to render {fname}: {err}", file=sys.stderr)
+                    msg = f"{fname}: {err}"
+                    failures.append(msg)
+                    print(f"warning: failed to render {msg}", file=sys.stderr)
                     continue
                 save_view(key, fname, stats, svg)
 
@@ -1162,7 +1166,9 @@ def main() -> None:
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
                 for sid, geom, err in pool.map(run_inner_sec, all_sections):
                     if geom is None:
-                        print(f"warning: failed internal section {sid}: {err}", file=sys.stderr)
+                        msg = f"internal section {sid}: {err}"
+                        failures.append(msg)
+                        print(f"warning: failed {msg}", file=sys.stderr)
                     else:
                         sec_inner[sid] = geom
 
@@ -1187,7 +1193,9 @@ def main() -> None:
                         )
                         ch_inner[cid] = parse_svg_geometry(ch_svg_inner, cid)
                     except Exception as exc:  # noqa: BLE001
-                        print(f"warning: failed internal chapter {cid}: {exc}", file=sys.stderr)
+                        msg = f"internal chapter {cid}: {exc}"
+                        failures.append(msg)
+                        print(f"warning: failed {msg}", file=sys.stderr)
 
                 if len(ch["sections"]) > 1 and ch["nodeCount"] > CONFIG["shapeMaxNodes"]:
                     try:
@@ -1202,9 +1210,11 @@ def main() -> None:
                             w, h = float(vb.group(3)), float(vb.group(4))
                             print(f"  hierarchical {cid}_all.svg: {len(ch_svg)/1e6:.2f} MB, {w:.0f}x{h:.0f} ({w/h:.1f}:1)")
                     except Exception as exc:  # noqa: BLE001
-                        print(f"warning: failed hierarchical {cid}_all.svg: {exc}", file=sys.stderr)
+                        msg = f"hierarchical {cid}_all.svg: {exc}"
+                        failures.append(msg)
+                        print(f"warning: failed {msg}", file=sys.stderr)
 
-            # Compose full.svg from the 7 chapter boxes arranged by the chapter overview.
+            # Compose full.svg from the chapter boxes arranged by the chapter overview.
             if ch_inner:
                 try:
                     full_links, _ = model.group_links(None, include_external=False)
@@ -1218,16 +1228,29 @@ def main() -> None:
                         w, h = float(vb.group(3)), float(vb.group(4))
                         print(f"  hierarchical full.svg: {len(full_svg)/1e6:.2f} MB, {w:.0f}x{h:.0f} ({w/h:.1f}:1)")
                 except Exception as exc:  # noqa: BLE001
-                    print(f"warning: failed hierarchical full.svg: {exc}", file=sys.stderr)
+                    msg = f"hierarchical full.svg: {exc}"
+                    failures.append(msg)
+                    print(f"warning: failed {msg}", file=sys.stderr)
+
+    if args.require_dot and not args.skip_svg:
+        if failures:
+            sys.exit(f"Graphviz pre-rendering failed for {len(failures)} view(s):\n  " + "\n  ".join(failures))
+        if rendered == 0:
+            sys.exit("Graphviz pre-rendering produced 0 SVGs.")
 
     final_html = inject_manifest(stripped_html, manifest)
     page_path.write_text(final_html, encoding="utf-8")
     new_size = len(final_html.encode("utf-8"))
     elapsed = time.monotonic() - t0
 
+    stmt_summary = (
+        f"{len(modals)} modals in {len(buckets)} chunks"
+        if modals
+        else f"preserved {len(existing_stmt_chunks)} existing chunks"
+    )
     print(
         f"dep_graph_document.html: {orig_size / 1e6:.2f} MB -> {new_size / 1e6:.2f} MB | "
-        f"statements: {len(modals)} modals in {len(buckets)} chunks | "
+        f"statements: {stmt_summary} | "
         f"SVGs: {rendered} rendered ({svg_bytes / 1e6:.2f} MB) | "
         f"time: {elapsed:.1f}s"
     )
