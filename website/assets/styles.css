@@ -561,7 +561,6 @@ body.canvas-page { height: 100dvh; overflow: hidden; background: var(--paper) }
 .node small { color: var(--heading); font-size: .55rem; text-transform: uppercase; letter-spacing: .025em }
 .node.selected { background: var(--plum); color: #fff; border-color: var(--plum) }
 .node.selected small { color: rgba(255, 255, 255, .92) }
-[data-view=modules] .node { flex-basis: 122px; font-size: .72rem; min-height: 48px }
 [data-via] { flex: 0 0 10px }
 
 /* Module Architecture Explorer (#modules and #modules/<Pillar>) */
@@ -856,7 +855,7 @@ button.arch-edge-badge.edge-active:hover {
 .pillar-mobile-imports button:hover { border-color: var(--accent); color: var(--accent); background: var(--wash) }
 
 /* Level 2: Focused Pillar Internal Module DAG */
-.pillar-dag-stage { gap: 14px; justify-content: flex-start; padding-top: 16px }
+.pillar-dag-stage { gap: 14px; align-items: flex-start; justify-content: flex-start; padding-top: 16px }
 .pillar-dag-viewport {
   position: relative;
   overflow: visible;
@@ -992,6 +991,7 @@ button.arch-edge-badge.edge-active:hover {
 .pillar-dag-canvas.dag-focus .edge-dep { stroke: var(--accent); stroke-width: 2.3 }
 
 .dag-legend {
+  margin-inline: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

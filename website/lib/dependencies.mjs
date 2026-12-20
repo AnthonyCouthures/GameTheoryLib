@@ -77,20 +77,16 @@ function humanizeSegment(seg) {
   return words.map((w, i) => (i === 0 || keepCaps.has(w) ? w : w.toLowerCase())).join(' ')
 }
 
-function shortModuleLabel(file, role, subgroup) {
+function shortModuleLabel(file, role) {
   const curated = moduleNotes[file.name]?.title
   if (curated) return curated
   const segs = file.name.split('.')
   if (role === 'umbrella') return segs.length === 1 ? 'GameTheoryLib (root)' : `${segs.at(-1)} (umbrella)`
-  const leaf = segs.at(-1)
-  return humanizeSegment(leaf)
+  return humanizeSegment(segs.at(-1))
 }
 
 function buildArchitecture(data, modules) {
-  const byName = new Map(data.files.map(f => [f.name, f]))
   const meta = {}
-  const umbrellas = []
-  const examples = []
   const theoryByPillar = new Map()
 
   for (const m of modules) {
@@ -100,7 +96,7 @@ function buildArchitecture(data, modules) {
     const defs = f.items.filter(d => d.kind !== 'Theorem').length
     const theorems = f.items.filter(d => d.kind === 'Theorem').length
     const subgroup = role === 'theory' ? subgroupOf(f.name, f.pillar) : ''
-    const shortLabel = shortModuleLabel(f, role, subgroup)
+    const shortLabel = shortModuleLabel(f, role)
     meta[m.id] = {
       name: f.name,
       shortName: f.name.replace(/^GameTheoryLib\./, ''),
@@ -112,28 +108,7 @@ function buildArchitecture(data, modules) {
       defs,
       theorems,
     }
-    if (role === 'umbrella') {
-      umbrellas.push({
-        id: m.id,
-        name: f.name,
-        label: m.title,
-        pillar: f.pillar,
-        reexports: m.dependencies.map(d => d.id),
-      })
-    } else if (role === 'example') {
-      const touched = new Set()
-      for (const imp of f.imports) {
-        const target = byName.get(imp)
-        if (target && target.items.length > 0 && target.pillar !== 'Examples') {
-          touched.add(target.pillar)
-        }
-      }
-      examples.push({
-        id: m.id,
-        label: m.title,
-        pillars: [...touched],
-      })
-    } else {
+    if (role === 'theory') {
       if (!theoryByPillar.has(f.pillar)) theoryByPillar.set(f.pillar, [])
       theoryByPillar.get(f.pillar).push(m)
     }
@@ -163,12 +138,14 @@ function buildArchitecture(data, modules) {
     stack.add(p)
     const ps = [...(pillarParents.get(p) ?? [])]
     const lvl = ps.length ? 1 + Math.max(...ps.map(q => pillarLayer(q, stack))) : 0
+    stack.delete(p)
     layerMemo.set(p, lvl)
     return lvl
   }
 
   const pillars = [...theoryByPillar.entries()].map(([id, mods]) => {
-    const info = pillarMeta[id] ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
+    const umbrella = data.files.find(f => f.label === id)
+    const info = umbrella ?? pillarMeta[id] ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
     const sorted = [...mods].sort(rankOrder)
     const subgroups = [...new Set(sorted.map(m => meta[m.id].subgroup).filter(Boolean))]
     return {
@@ -187,10 +164,7 @@ function buildArchitecture(data, modules) {
   const crossEdges = [...crossMap.values()]
     .sort((a, b) => b.pairs.length - a.pairs.length || a.from.localeCompare(b.from, 'en'))
 
-  examples.sort((a, b) => a.label.localeCompare(b.label, 'en'))
-  umbrellas.sort((a, b) => (a.name === 'GameTheoryLib' ? -1 : b.name === 'GameTheoryLib' ? 1 : a.name.localeCompare(b.name, 'en')))
-
-  return { pillars, crossEdges, examples, umbrellas, meta, accents: pillarAccents }
+  return { pillars, crossEdges, meta, accents: pillarAccents }
 }
 
 function buildGraphModel(data) {

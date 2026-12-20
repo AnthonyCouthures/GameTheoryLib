@@ -31,7 +31,7 @@
   const modulesView = views.find(v => v.dataset.view === 'modules')
   const localView = views.find(v => v.dataset.view === 'local')
   const links = [...document.querySelectorAll('.graph-bar .switch a')]
-  const small = matchMedia('(max-width: 800px)')
+  const small = matchMedia('(max-width: 820px)')
   const defaultNode = area.dataset.default || 'modules'
   const decodeHash = h => { try { return decodeURIComponent(h) } catch { return h } }
   const svgNS = 'http://www.w3.org/2000/svg'
@@ -314,8 +314,7 @@
     }
     const interactive = e.target.closest('.node, .mod-card, .ext-chip, .pillar-card, .arch-edge-badge, .arch-bar button, .arch-bar a')
     if (!interactive && !inspector.hidden && !small.matches) {
-      hideInspector()
-      clearArchHighlights()
+      dismissInspector()
     }
   }, true)
   mapEl.addEventListener('dblclick', e => {
@@ -377,14 +376,28 @@
   function clearArchHighlights() {
     archState.selectedEdge = null
     if (archState.applySelection) archState.applySelection(null)
-    modulesView?.querySelectorAll('.edge-active, .pillar-highlight, .mod-selected').forEach(el => {
-      el.classList.remove('edge-active', 'pillar-highlight', 'mod-selected')
+    modulesView?.querySelectorAll('.edge-active, .edge-hover, .pillar-highlight, .pillar-hover, .mod-selected').forEach(el => {
+      el.classList.remove('edge-active', 'edge-hover', 'pillar-highlight', 'pillar-hover', 'mod-selected')
+    })
+    modulesView?.querySelectorAll('.arch-edge').forEach(path => {
+      path.setAttribute('marker-end', 'url(#arch-tip)')
     })
   }
 
   function hideInspector() {
     inspector.hidden = true
     inspector.replaceChildren()
+  }
+
+  function dismissInspector() {
+    hideInspector()
+    clearArchHighlights()
+    if (activeView === modulesView) {
+      archState.selectedMod = null
+      if (decodeHash(location.hash.slice(1)).startsWith('module-')) {
+        history.replaceState(null, '', archState.pillar ? '#modules/' + encodeURIComponent(archState.pillar) : '#modules')
+      }
+    }
   }
 
   // Constant-size crisp dart arrowhead; refX sits inside the triangle so thick strokes never poke past the sharp tip
@@ -420,7 +433,7 @@
     closeBtn.className = 'inspector-close'
     closeBtn.setAttribute('aria-label', 'Close details')
     closeBtn.append(makeIcon('close', 18))
-    closeBtn.addEventListener('click', () => { hideInspector(); clearArchHighlights() })
+    closeBtn.addEventListener('click', dismissInspector)
     header.append(ey, closeBtn)
 
     const h2 = document.createElement('h2')
@@ -460,6 +473,7 @@
     section.append(header, h2, p, actions, h4, list)
     inspector.replaceChildren(section)
     inspector.hidden = false
+    if (small.matches) inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
   function renderArchOverview() {
@@ -680,13 +694,14 @@
         return (ta?.cx ?? 0) - (tb?.cx ?? 0) || (sa?.cx ?? 0) - (sb?.cx ?? 0)
       })
 
-      const outCounts = new Map()
+      const bottomOutCounts = new Map()
       const inCounts = new Map()
       for (const e of sortedEdges) {
-        outCounts.set(e.from, (outCounts.get(e.from) ?? 0) + 1)
+        const span = (archPillarById.get(e.to)?.layer ?? 0) - (archPillarById.get(e.from)?.layer ?? 0)
+        if (span <= 1) bottomOutCounts.set(e.from, (bottomOutCounts.get(e.from) ?? 0) + 1)
         inCounts.set(e.to, (inCounts.get(e.to) ?? 0) + 1)
       }
-      const outIdx = new Map()
+      const bottomOutIdx = new Map()
       const inIdx = new Map()
       let leftFlankCount = 0
       let rightFlankCount = 0
@@ -695,16 +710,12 @@
         const sb = boxes.get(e.from)
         const db = boxes.get(e.to)
         if (!sb || !db) continue
-        const oi = outIdx.get(e.from) ?? 0
-        outIdx.set(e.from, oi + 1)
-        const ii = inIdx.get(e.to) ?? 0
-        inIdx.set(e.to, ii + 1)
-        const oc = outCounts.get(e.from)
-        const ic = inCounts.get(e.to)
-
         const fromLayer = archPillarById.get(e.from)?.layer ?? 0
         const toLayer = archPillarById.get(e.to)?.layer ?? 0
         const spanLayers = toLayer - fromLayer
+        const ii = inIdx.get(e.to) ?? 0
+        inIdx.set(e.to, ii + 1)
+        const ic = inCounts.get(e.to)
         const tx = db.cx + (ii - (ic - 1) / 2) * Math.min(54, (db.width * 0.45) / Math.max(1, ic))
         const ty = db.top - 3
         const landY = ty - 12
@@ -717,23 +728,25 @@
           // Measure ALL cards in intermediate layers so the curve passes completely clear outside them
           let midLeft = sb.left
           let midRight = sb.right
-          let midTop = sb.bottom
-          let midBottom = db.top
+          let midTop = Infinity
+          let midBottom = -Infinity
           for (let l = fromLayer + 1; l < toLayer; l++) {
             const lb = layerBounds.get(l)
             if (!lb) continue
             midLeft = Math.min(midLeft, lb.left)
             midRight = Math.max(midRight, lb.right)
-            midTop = lb.top
-            midBottom = lb.bottom
+            midTop = Math.min(midTop, lb.top)
+            midBottom = Math.max(midBottom, lb.bottom)
           }
+          if (!Number.isFinite(midTop)) midTop = sb.bottom
+          if (!Number.isFinite(midBottom)) midBottom = db.top
           const side = tx < sb.cx ? -1 : 1
           const lane = side < 0 ? leftFlankCount++ : rightFlankCount++
           const gutter = 56 + lane * 34
           const flankX = side < 0
             ? Math.max(20, midLeft - gutter)
             : Math.min(canvas.scrollWidth - 20, midRight + gutter)
-          // Exit from the side of the source card, run vertically clear past Layer 1's bottom, then turn into target
+          // Exit from the side of the source card, run vertically clear past intermediate layers, then turn into target
           const sx = side < 0 ? sb.left : sb.right
           const sy = sb.top + (sb.bottom - sb.top) * 0.56
           const midY = (midTop + midBottom) / 2
@@ -747,6 +760,9 @@
           lx = flankX
           ly = midY
         } else {
+          const oi = bottomOutIdx.get(e.from) ?? 0
+          bottomOutIdx.set(e.from, oi + 1)
+          const oc = bottomOutCounts.get(e.from)
           const sx = sb.cx + (oi - (oc - 1) / 2) * Math.min(78, (sb.width * 0.5) / Math.max(1, oc))
           const sy = sb.bottom
           const dy = Math.max(16, landY - sy)
@@ -786,11 +802,15 @@
         })
         badge.addEventListener('mouseenter', () => {
           path.classList.add('edge-hover')
+          path.setAttribute('marker-end', 'url(#arch-tip-active)')
           srcEl.classList.add('pillar-hover')
           dstEl.classList.add('pillar-hover')
         })
         badge.addEventListener('mouseleave', () => {
           path.classList.remove('edge-hover')
+          if (!path.classList.contains('edge-active')) {
+            path.setAttribute('marker-end', 'url(#arch-tip)')
+          }
           srcEl.classList.remove('pillar-hover')
           dstEl.classList.remove('pillar-hover')
         })
@@ -1027,7 +1047,7 @@
         a.style.setProperty('--pillar-accent', arch.accents[m.pillar] ?? '#4d227a')
         a.title = m.name
         const sm = document.createElement('small')
-        sm.textContent = m.pillar
+        sm.textContent = m.subgroup ? `${m.pillar} · ${m.subgroup}` : m.pillar
         const title = document.createElement('span')
         title.textContent = m.shortLabel || m.label
         a.append(sm, title)
@@ -1267,7 +1287,7 @@
     if (modMeta) {
       const roleLabel = modMeta.role === 'umbrella' ? 'Umbrella barrel'
         : modMeta.role === 'example' ? 'Worked example'
-        : `${archPillarById.get(modMeta.pillar)?.title ?? modMeta.pillar} · Module`
+        : `${archPillarById.get(modMeta.pillar)?.title ?? modMeta.pillar}${modMeta.subgroup ? ' · ' + modMeta.subgroup : ''} · Module`
       ey.textContent = roleLabel
       ey.style.color = arch.accents[modMeta.pillar] ?? ''
     } else {
@@ -1278,10 +1298,7 @@
     closeBtn.className = 'inspector-close'
     closeBtn.setAttribute('aria-label', 'Close details')
     closeBtn.append(makeIcon('close', 18))
-    closeBtn.addEventListener('click', () => {
-      hideInspector()
-      clearArchHighlights()
-    })
+    closeBtn.addEventListener('click', dismissInspector)
     header.append(ey, closeBtn)
 
     const h2 = document.createElement('h2')
@@ -1345,9 +1362,15 @@
           if (!dep) continue
           const dm = arch.meta[depId]
           const baseName = dm?.shortLabel || dep[1]
-          const label = dm && dm.pillar !== modMeta.pillar && dm.role === 'theory'
-            ? `${baseName} (${dm.pillar})`
-            : baseName
+          let label = baseName
+          if (dm && dm.role === 'theory') {
+            if (dm.pillar !== modMeta.pillar) {
+              const scope = dm.subgroup ? `${dm.pillar} · ${dm.subgroup}` : dm.pillar
+              label = `${baseName} (${scope})`
+            } else if (dm.subgroup && dm.subgroup !== modMeta.subgroup) {
+              label = `${dm.subgroup} · ${baseName}`
+            }
+          }
           list.append(makeLink('#' + depId, label, 'arrow', ''))
         }
         section.append(list)
@@ -1376,6 +1399,7 @@
 
     inspector.replaceChildren(section)
     inspector.hidden = false
+    if (small.matches && isModule) inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
   function buildProofConeDiagram(key) {
@@ -1633,17 +1657,23 @@
   if (focus) focus.addEventListener('change', () => { location.hash = encodeURIComponent(focus.value) })
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !inspector.hidden) {
-      hideInspector()
-      clearArchHighlights()
+      dismissInspector()
     }
   })
   window.addEventListener('hashchange', selectNode)
   small.addEventListener('change', selectNode)
   let resizeRaf = 0
+  let lastMapW = 0
+  let lastMapH = 0
   new ResizeObserver(() => {
     cancelAnimationFrame(resizeRaf)
     resizeRaf = requestAnimationFrame(() => {
       if (!activeView) return
+      const w = mapEl.offsetWidth
+      const h = mapEl.offsetHeight
+      if (w === lastMapW && h === lastMapH) return
+      lastMapW = w
+      lastMapH = h
       if (activeView === modulesView) {
         if (archState.drawFn) archState.drawFn()
         return

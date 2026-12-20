@@ -10,14 +10,6 @@ export const pillarMeta = {
     title: 'Dynamic games',
     summary: 'Finite-horizon trajectories, causal observations, worst-case guarantees, minimax DP, feedback Nash, controlled invariance, reachability, and invariance covers.',
   },
-  ExtensiveForm: {
-    title: 'Extensive-form games',
-    summary: 'Finite game trees, information sets, normal-form reduction, behavioral strategies, perfect recall, and Kuhn’s equivalence theorem.',
-  },
-  Repeated: {
-    title: 'Repeated & stochastic games',
-    summary: 'Trajectory measures for repeated play, discounted zero-sum stochastic games, Shapley operator contraction, and stationary saddle points.',
-  },
   MathlibExtras: {
     title: 'Mathlib extras',
     summary: 'Reusable convex analysis, Hilbert projection, variational inequality, and simplex lemmas.',
