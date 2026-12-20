@@ -324,16 +324,13 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
   const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
   assert.ok(gData.arch && Array.isArray(gData.arch.pillars) && gData.arch.pillars.length >= 4, 'Missing architecture pillar layers')
-  const classifiedIds = new Set([
-    ...gData.arch.pillars.flatMap(p => p.modules),
-    ...gData.arch.examples.map(e => e.id),
-    ...gData.arch.umbrellas.map(u => u.id),
-  ])
+  const theoryIds = new Set(gData.arch.pillars.flatMap(p => p.modules))
   for (const f of data.files) {
     const id = 'module-' + f.name
+    const meta = gData.arch.meta[id]
     assert.ok(gData.nodes[id], 'Missing graph-data module node: ' + id)
-    assert.ok(gData.arch.meta[id], 'Missing architecture metadata for module: ' + id)
-    assert.ok(classifiedIds.has(id), 'Module not classified in architecture view: ' + id)
+    assert.ok(meta && ['theory', 'example', 'umbrella'].includes(meta.role), 'Missing architecture metadata for module: ' + id)
+    if (meta.role === 'theory') assert.ok(theoryIds.has(id), 'Theory module missing from pillar layers: ' + id)
     assert.deepEqual(trace(id, m => gData.nodes[m][5]), trace(id, leanMod), id)
     assert.ok(gData.nodes[id][5].every(dep => leanMod(id).includes(dep)), id)
   }
