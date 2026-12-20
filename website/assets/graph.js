@@ -2,12 +2,20 @@
   const area = document.querySelector('.map-area')
   const mapEl = area.querySelector('.map')
   const inspector = area.querySelector('.inspector')
-  const pillar = document.querySelector('#pillar')
   const focus = document.querySelector('#focus')
   const zoomInBtn = document.querySelector('#zoom-in')
   const zoomOutBtn = document.querySelector('#zoom-out')
   const zoomFitBtn = document.querySelector('#zoom-fit')
   const zoomTools = document.querySelector('.zoom-tools')
+
+  const modulesView = area.querySelector('[data-view="modules"]')
+  const proofsView = area.querySelector('[data-view="proofs"]')
+  const links = [...document.querySelectorAll('.graph-bar .switch a')]
+  const small = matchMedia('(max-width: 820px)')
+  const decodeHash = h => { try { return decodeURIComponent(h) } catch { return h } }
+  const svgNS = 'http://www.w3.org/2000/svg'
+  const arch = graphData.arch
+  const proofsData = graphData.proofs
 
   if (focus && Array.isArray(graphData.groups)) {
     const frag = document.createDocumentFragment()
@@ -27,20 +35,12 @@
     focus.append(frag)
   }
 
-  const views = [...area.querySelectorAll('[data-view]')]
-  const modulesView = views.find(v => v.dataset.view === 'modules')
-  const localView = views.find(v => v.dataset.view === 'local')
-  const links = [...document.querySelectorAll('.graph-bar .switch a')]
-  const small = matchMedia('(max-width: 820px)')
-  const defaultNode = area.dataset.default || 'modules'
-  const decodeHash = h => { try { return decodeURIComponent(h) } catch { return h } }
-  const svgNS = 'http://www.w3.org/2000/svg'
-  const arch = graphData.arch
   const glyphPaths = {
     arrow: 'M4 12h16m-7-7 7 7-7 7',
     back: 'M20 12H4m7-7-7 7 7 7',
     north: 'M5 19 19 5M6 5h13v13',
     close: 'M5 5l14 14m0-14L5 19',
+    search: 'M16.5 16.5 21 21M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   }
 
   function makeIcon(name, size = 16) {
@@ -73,331 +73,25 @@
     return a
   }
 
-  function countLabel(n, singular) {
-    return `${n} ${singular}${n === 1 ? '' : 's'}`
+  function countLabel(n, singular, plural = singular + 's') {
+    return `${n} ${n === 1 ? singular : plural}`
   }
 
-  const edgesByView = new Map()
-  const nodesByView = new Map()
-
-  function indexView(view) {
-    const nodes = [...view.querySelectorAll('.node')]
-    const positions = new Map(nodes.map((n, i) => [n, i]))
-    const byId = new Map(nodes.map(n => [decodeHash(n.hash.slice(1)), n]))
-    nodesByView.set(view, byId)
-    const svg = view.querySelector('svg')
-    if (!svg) return
-    const viewEdges = []
-    const viasByKey = new Map()
-    for (const el of view.querySelectorAll('[data-via]')) {
-      const k = el.dataset.via
-      const list = viasByKey.get(k)
-      if (list) list.push(el)
-      else viasByKey.set(k, [el])
+  // Safely render inline markdown (`code`, **bold**, *italic*) as DOM nodes
+  function appendRichText(parent, text) {
+    const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g
+    let last = 0
+    for (const m of text.matchAll(re)) {
+      if (m.index > last) parent.append(document.createTextNode(text.slice(last, m.index)))
+      const tok = m[0]
+      let el
+      if (tok.startsWith('`')) { el = document.createElement('code'); el.textContent = tok.slice(1, -1) }
+      else if (tok.startsWith('**')) { el = document.createElement('strong'); el.textContent = tok.slice(2, -2) }
+      else { el = document.createElement('em'); el.textContent = tok.slice(1, -1) }
+      parent.append(el)
+      last = m.index + tok.length
     }
-    const markerId = svg.querySelector('marker')?.id
-    for (const [index, node] of nodes.entries()) {
-      const inputs = (node.dataset.uses || '').split(' ').filter(Boolean)
-      const incoming = []
-      for (const id of inputs) {
-        const from = byId.get(id)
-        if (!from) continue
-        const edge = document.createElementNS(svgNS, 'path')
-        if (markerId) edge.setAttribute('marker-end', `url(#${markerId})`)
-        svg.append(edge)
-        const via = viasByKey.get(positions.get(from) + ':' + index) ?? []
-        incoming.push({ from, node, edge, via })
-      }
-      const last = line => line.via.at(-1) ?? line.from
-      incoming.sort((a, b) => last(a).compareDocumentPosition(last(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
-      incoming.forEach((line, i) => {
-        const port = (i - (inputs.length - 1) / 2) * Math.min(24, 90 / inputs.length)
-        viewEdges.push({ ...line, port })
-      })
-    }
-    edgesByView.set(view, viewEdges)
-  }
-
-  for (const view of views) {
-    if (view === localView || view === modulesView) continue
-    indexView(view)
-  }
-
-  const drawnViews = new WeakSet()
-  function draw(view) {
-    const viewEdges = edgesByView.get(view)
-    const diagram = view.querySelector('.diagram')
-    const svg = diagram?.querySelector('svg')
-    if (!diagram || !svg || !viewEdges || view.hidden || drawnViews.has(view)) return
-    svg.setAttribute('width', String(diagram.scrollWidth))
-    svg.setAttribute('height', String(diagram.scrollHeight))
-    const boxes = new Map()
-    const measure = el => {
-      let b = boxes.get(el)
-      if (!b) {
-        b = { cx: el.offsetLeft + el.offsetWidth / 2, top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight }
-        boxes.set(el, b)
-      }
-      return b
-    }
-    for (const { from, node, via } of viewEdges) {
-      measure(from)
-      measure(node)
-      for (const el of via) measure(el)
-    }
-    for (const { from, node, edge, via, port } of viewEdges) {
-      const fb = boxes.get(from)
-      let x = fb.cx, y = fb.bottom
-      let path = `M${x} ${y}`
-      for (const el of [...via, node]) {
-        const eb = boxes.get(el)
-        const tx = eb.cx + (el === node ? port : 0)
-        const ty = eb.top - 2
-        const mid = (y + ty) / 2
-        path += ` C${x} ${mid} ${tx} ${mid} ${tx} ${ty}`
-        x = tx
-        y = eb.bottom
-        if (el !== node) path += ' V' + y
-      }
-      edge.setAttribute('d', path)
-    }
-    drawnViews.add(view)
-  }
-
-  // Pan & zoom state for desktop proof diagrams
-  let activeView = null
-  let scale = 1
-  let tx = 0
-  let ty = 0
-  let exactFitted = false
-
-  // Lightweight zoom state for drilled-in pillar DAGs (keeps 100% when fitting, auto-fits wide pillars)
-  const dagZoom = {
-    canvas: null,
-    viewport: null,
-    scale: 1,
-    fitScale: 1,
-    baseW: 0,
-    baseH: 0,
-  }
-
-  function applyDagZoom(nextScale) {
-    if (!dagZoom.canvas || !dagZoom.viewport) return
-    dagZoom.scale = Math.min(1.6, Math.max(0.45, nextScale))
-    dagZoom.canvas.style.transform = `scale(${dagZoom.scale.toFixed(4)})`
-    dagZoom.viewport.style.width = `${Math.ceil(dagZoom.baseW * dagZoom.scale)}px`
-    dagZoom.viewport.style.height = `${Math.ceil(dagZoom.baseH * dagZoom.scale)}px`
-    if (zoomFitBtn) zoomFitBtn.textContent = `${Math.round(dagZoom.scale * 100)}%`
-  }
-
-  function fitDagZoom() {
-    if (!dagZoom.canvas || !dagZoom.viewport) return
-    dagZoom.canvas.style.transform = 'none'
-    dagZoom.viewport.style.width = ''
-    dagZoom.viewport.style.height = ''
-    dagZoom.baseW = dagZoom.canvas.scrollWidth
-    dagZoom.baseH = dagZoom.canvas.scrollHeight
-    const availW = Math.max(320, mapEl.clientWidth - 48)
-    dagZoom.fitScale = dagZoom.baseW > availW ? Math.max(0.55, availW / dagZoom.baseW) : 1
-    applyDagZoom(dagZoom.fitScale)
-  }
-
-  function activeDiagram() {
-    if (!activeView || activeView === modulesView || small.matches) return null
-    return activeView.querySelector('.diagram')
-  }
-
-  function applyTransform() {
-    const diagram = activeDiagram()
-    if (!diagram) return
-    diagram.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(4)})`
-    if (zoomFitBtn) zoomFitBtn.textContent = `${Math.round(scale * 100)}%`
-  }
-
-  function fitView(view, exact = false) {
-    if (small.matches || view === modulesView) return
-    const diagram = view?.querySelector('.diagram')
-    if (!diagram) return
-    const vw = mapEl.clientWidth
-    const vh = mapEl.clientHeight
-    const dw = diagram.scrollWidth
-    const dh = diagram.scrollHeight
-    if (!vw || !vh || !dw || !dh) return
-    const reserveRight = (!inspector.hidden && vw > 720) ? Math.min(356, vw * 0.34) : 0
-    const availW = Math.max(240, vw - reserveRight)
-    const fit = Math.min(1, (availW - 32) / dw, (vh - 32) / dh)
-    const minReadable = 0.36
-    scale = (exact || fit >= minReadable) ? Math.max(0.06, fit) : minReadable
-    exactFitted = exact || fit >= minReadable
-    tx = (availW - dw * scale) / 2
-    ty = Math.max(16, (vh - dh * scale) / 2)
-    applyTransform()
-  }
-
-  function centerOnNode(view, node) {
-    if (small.matches || !node || view === modulesView) return
-    const diagram = view?.querySelector('.diagram')
-    if (!diagram) return
-    const vw = mapEl.clientWidth
-    const vh = mapEl.clientHeight
-    const reserveRight = (!inspector.hidden && vw > 720) ? Math.min(356, vw * 0.34) : 0
-    const availW = Math.max(240, vw - reserveRight)
-    scale = Math.min(1, Math.max(scale, 0.85))
-    exactFitted = false
-    const cx = node.offsetLeft + node.offsetWidth / 2
-    const cy = node.offsetTop + node.offsetHeight / 2
-    tx = availW / 2 - cx * scale
-    ty = vh / 2 - cy * scale
-    applyTransform()
-  }
-
-  function zoomAt(factor, cx, cy) {
-    const diagram = activeDiagram()
-    if (!diagram) return
-    const next = Math.min(2, Math.max(0.06, scale * factor))
-    const ratio = next / scale
-    tx = cx - (cx - tx) * ratio
-    ty = cy - (cy - ty) * ratio
-    scale = next
-    exactFitted = false
-    applyTransform()
-  }
-
-  // Pointer drag-to-pan without interfering with node clicks (proofs & local views)
-  let pointerDown = false
-  let dragging = false
-  let suppressClick = false
-  let startX = 0
-  let startY = 0
-  let startTx = 0
-  let startTy = 0
-
-  mapEl.addEventListener('pointerdown', e => {
-    if (small.matches || e.button !== 0 || !activeDiagram()) return
-    pointerDown = true
-    dragging = false
-    startX = e.clientX
-    startY = e.clientY
-    startTx = tx
-    startTy = ty
-  })
-  window.addEventListener('pointermove', e => {
-    if (!pointerDown) return
-    const dx = e.clientX - startX
-    const dy = e.clientY - startY
-    if (!dragging && Math.hypot(dx, dy) > 5) {
-      dragging = true
-      mapEl.classList.add('panning')
-    }
-    if (dragging) {
-      tx = startTx + dx
-      ty = startTy + dy
-      applyTransform()
-    }
-  })
-  window.addEventListener('pointerup', () => {
-    if (!pointerDown) return
-    pointerDown = false
-    if (dragging) {
-      dragging = false
-      suppressClick = true
-      mapEl.classList.remove('panning')
-      setTimeout(() => { suppressClick = false }, 0)
-    }
-  })
-  mapEl.addEventListener('click', e => {
-    if (suppressClick) {
-      e.preventDefault()
-      e.stopPropagation()
-      suppressClick = false
-      return
-    }
-    const interactive = e.target.closest('.node, .mod-card, .ext-chip, .pillar-card, .arch-edge-badge, .arch-bar button, .arch-bar a')
-    if (!interactive && !inspector.hidden && !small.matches) {
-      dismissInspector()
-    }
-  }, true)
-  mapEl.addEventListener('dblclick', e => {
-    if (small.matches || e.target.closest('.node') || !activeDiagram()) return
-    const rect = mapEl.getBoundingClientRect()
-    zoomAt(1.35, e.clientX - rect.left, e.clientY - rect.top)
-  })
-  mapEl.addEventListener('wheel', e => {
-    if (small.matches) return
-    if (activeView === modulesView && archState.pillar && e.ctrlKey && dagZoom.canvas) {
-      e.preventDefault()
-      applyDagZoom(dagZoom.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1))
-      return
-    }
-    if (!activeDiagram()) return
-    e.preventDefault()
-    const rect = mapEl.getBoundingClientRect()
-    const step = e.ctrlKey ? 1.08 : 1.14
-    const factor = e.deltaY < 0 ? step : 1 / step
-    zoomAt(factor, e.clientX - rect.left, e.clientY - rect.top)
-  }, { passive: false })
-
-  zoomInBtn?.addEventListener('click', () => {
-    if (activeView === modulesView && archState.pillar && dagZoom.canvas) {
-      applyDagZoom(dagZoom.scale * 1.18)
-      return
-    }
-    zoomAt(1.28, mapEl.clientWidth / 2, mapEl.clientHeight / 2)
-  })
-  zoomOutBtn?.addEventListener('click', () => {
-    if (activeView === modulesView && archState.pillar && dagZoom.canvas) {
-      applyDagZoom(dagZoom.scale / 1.18)
-      return
-    }
-    zoomAt(1 / 1.28, mapEl.clientWidth / 2, mapEl.clientHeight / 2)
-  })
-  zoomFitBtn?.addEventListener('click', () => {
-    if (activeView === modulesView && archState.pillar && dagZoom.canvas) {
-      fitDagZoom()
-      return
-    }
-    fitView(activeView, true)
-  })
-
-  // =====================================================================
-  // Module Architecture Explorer (#modules, #modules/<Pillar>, #module-*)
-  // =====================================================================
-  const archState = {
-    pillar: null,
-    selectedMod: null,
-    selectedEdge: null,
-    drawFn: null,
-    applySelection: null,
-  }
-
-  const archPillarById = new Map((arch?.pillars ?? []).map(p => [p.id, p]))
-  const layerNames = ['Foundations', 'Core theory', 'Dynamic, extensive & repeated', 'Higher layers']
-
-  function clearArchHighlights() {
-    archState.selectedEdge = null
-    if (archState.applySelection) archState.applySelection(null)
-    modulesView?.querySelectorAll('.edge-active, .edge-hover, .pillar-highlight, .pillar-hover, .mod-selected').forEach(el => {
-      el.classList.remove('edge-active', 'edge-hover', 'pillar-highlight', 'pillar-hover', 'mod-selected')
-    })
-    modulesView?.querySelectorAll('.arch-edge').forEach(path => {
-      path.setAttribute('marker-end', 'url(#arch-tip)')
-    })
-  }
-
-  function hideInspector() {
-    inspector.hidden = true
-    inspector.replaceChildren()
-  }
-
-  function dismissInspector() {
-    hideInspector()
-    clearArchHighlights()
-    if (activeView === modulesView) {
-      archState.selectedMod = null
-      if (decodeHash(location.hash.slice(1)).startsWith('module-')) {
-        history.replaceState(null, '', archState.pillar ? '#modules/' + encodeURIComponent(archState.pillar) : '#modules')
-      }
-    }
+    if (last < text.length) parent.append(document.createTextNode(text.slice(last)))
   }
 
   // Constant-size crisp dart arrowhead; refX sits inside the triangle so thick strokes never poke past the sharp tip
@@ -418,6 +112,453 @@
     defs.append(m)
   }
 
+  // =====================================================================
+  // Shared zoom state for drilled-in DAG views (modules & proofs)
+  // =====================================================================
+  const dagZoom = {
+    canvas: null,
+    viewport: null,
+    container: null,
+    scale: 1,
+    fitScale: 1,
+    baseW: 0,
+    baseH: 0,
+  }
+
+  function applyDagZoom(nextScale) {
+    if (!dagZoom.canvas || !dagZoom.viewport) return
+    dagZoom.scale = Math.min(1.6, Math.max(0.32, nextScale))
+    dagZoom.canvas.style.transform = `scale(${dagZoom.scale.toFixed(4)})`
+    dagZoom.viewport.style.width = `${Math.ceil(dagZoom.baseW * dagZoom.scale)}px`
+    dagZoom.viewport.style.height = `${Math.ceil(dagZoom.baseH * dagZoom.scale)}px`
+    if (zoomFitBtn) zoomFitBtn.textContent = `${Math.round(dagZoom.scale * 100)}%`
+  }
+
+  function fitDagZoom() {
+    if (!dagZoom.canvas || !dagZoom.viewport) return
+    dagZoom.canvas.style.transform = 'none'
+    dagZoom.viewport.style.width = ''
+    dagZoom.viewport.style.height = ''
+    dagZoom.baseW = dagZoom.canvas.scrollWidth
+    dagZoom.baseH = dagZoom.canvas.scrollHeight
+    const hostW = (dagZoom.container?.clientWidth || mapEl.clientWidth) - 48
+    const availW = Math.max(300, hostW)
+    dagZoom.fitScale = dagZoom.baseW > availW ? Math.max(0.34, availW / dagZoom.baseW) : 1
+    applyDagZoom(dagZoom.fitScale)
+  }
+
+  // =====================================================================
+  // Global state & lookup maps
+  // =====================================================================
+  const archPillarById = new Map((arch?.pillars ?? []).map(p => [p.id, p]))
+  const proofPillarById = new Map((proofsData?.pillars ?? []).map(p => [p.id, p]))
+  const layerNames = ['Foundations', 'Core theory', 'Dynamic, extensive & repeated', 'Higher layers']
+
+  const state = {
+    mode: 'modules',        // 'modules' | 'proofs'
+    modPillar: null,
+    proofPillar: null,
+    proofModule: 'ALL',
+    proofScope: 'headline', // 'headline' | 'all'
+    proofLabels: 'human',   // 'human' | 'lean'
+    proofConeId: null,
+    proofSearch: '',
+    sidebarOpen: false,
+    selectedId: null,
+    selectedEdge: null,
+    drawFn: null,
+    applySelection: null,
+  }
+
+  function hideInspector() {
+    inspector.hidden = true
+    inspector.replaceChildren()
+  }
+
+  function clearHighlights() {
+    state.selectedEdge = null
+    if (state.applySelection) state.applySelection(null)
+    area.querySelectorAll('.edge-active, .edge-hover, .pillar-highlight, .pillar-hover, .mod-selected').forEach(el => {
+      el.classList.remove('edge-active', 'edge-hover', 'pillar-highlight', 'pillar-hover', 'mod-selected')
+    })
+    area.querySelectorAll('.arch-edge').forEach(path => {
+      path.setAttribute('marker-end', 'url(#arch-tip)')
+    })
+  }
+
+  function dismissInspector() {
+    hideInspector()
+    clearHighlights()
+    const current = decodeHash(location.hash.slice(1))
+    if (state.mode === 'modules') {
+      state.selectedId = null
+      if (current.startsWith('module-')) {
+        history.replaceState(null, '', state.modPillar ? '#modules/' + encodeURIComponent(state.modPillar) : '#modules')
+      }
+    } else if (state.mode === 'proofs' && !state.proofConeId && state.proofPillar) {
+      state.selectedId = null
+      if (graphData.nodes[current] && graphData.nodes[current][0] !== 'Module') {
+        history.replaceState(null, '', '#pillar-' + encodeURIComponent(state.proofPillar))
+      }
+    }
+  }
+
+  mapEl.addEventListener('click', e => {
+    const interactive = e.target.closest('.mod-card, .ext-chip, .pillar-card, .arch-edge-badge, .arch-bar button, .arch-bar a, .arch-bar select, .arch-bar input, .proofs-sidebar, .atlas-card a, .atlas-card button, .landmark-card')
+    if (!interactive && !inspector.hidden && !small.matches) {
+      dismissInspector()
+    }
+  }, true)
+
+  mapEl.addEventListener('wheel', e => {
+    if (small.matches || !e.ctrlKey || !dagZoom.canvas) return
+    e.preventDefault()
+    applyDagZoom(dagZoom.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1))
+  }, { passive: false })
+
+  zoomInBtn?.addEventListener('click', () => {
+    if (dagZoom.canvas) applyDagZoom(dagZoom.scale * 1.18)
+  })
+  zoomOutBtn?.addEventListener('click', () => {
+    if (dagZoom.canvas) applyDagZoom(dagZoom.scale / 1.18)
+  })
+  zoomFitBtn?.addEventListener('click', () => {
+    if (dagZoom.canvas) fitDagZoom()
+  })
+
+  // =====================================================================
+  // Shared Layered DAG Renderer (Modules, Pillar Proofs, Proof Cones)
+  // =====================================================================
+  function renderInteractiveDag(stage, opts) {
+    const {
+      accentColor,
+      externalIds = [],
+      standaloneIds = [],
+      edges,
+      ranks,
+      makeCard,
+      makeExternalChip,
+      extTitle,
+      soloTitle,
+      legendHtml,
+      selectedId = null,
+      reachParents,
+      reachChildren,
+      scrollHost = mapEl,
+      canvasClass = '',
+    } = opts
+
+    const viewport = document.createElement('div')
+    viewport.className = 'pillar-dag-viewport'
+    const canvas = document.createElement('div')
+    canvas.className = 'pillar-dag-canvas' + (canvasClass ? ' ' + canvasClass : '')
+    canvas.style.setProperty('--pillar-accent', accentColor)
+
+    const svg = document.createElementNS(svgNS, 'svg')
+    svg.className.baseVal = 'pillar-dag-svg'
+    svg.setAttribute('aria-hidden', 'true')
+    const defs = document.createElementNS(svgNS, 'defs')
+    makeSvgMarker(defs, 'dag-tip', '#8e7c96')
+    makeSvgMarker(defs, 'dag-tip-ext', '#96879f')
+    makeSvgMarker(defs, 'dag-tip-prereq', '#4d227a')
+    makeSvgMarker(defs, 'dag-tip-dep', '#b01e6e')
+    svg.append(defs)
+    const edgeLayer = document.createElementNS(svgNS, 'g')
+    svg.append(edgeLayer)
+    canvas.append(svg)
+
+    const elById = new Map()
+
+    if (externalIds.length) {
+      const extBand = document.createElement('div')
+      extBand.className = 'ext-strip'
+      const extLbl = document.createElement('div')
+      extLbl.className = 'ext-strip-label'
+      extLbl.textContent = extTitle
+      const extRow = document.createElement('div')
+      extRow.className = 'ext-strip-chips'
+      for (const id of externalIds) {
+        const chip = makeExternalChip(id)
+        extRow.append(chip)
+        elById.set(id, chip)
+      }
+      extBand.append(extLbl, extRow)
+      canvas.append(extBand)
+    }
+
+    if (ranks.length) {
+      const ranksWrap = document.createElement('div')
+      ranksWrap.className = 'dag-ranks'
+      for (const row of ranks) {
+        const rankEl = document.createElement('div')
+        rankEl.className = 'dag-rank'
+        for (const id of row) {
+          const card = makeCard(id)
+          rankEl.append(card)
+          elById.set(id, card)
+        }
+        ranksWrap.append(rankEl)
+      }
+      canvas.append(ranksWrap)
+    }
+
+    if (standaloneIds.length) {
+      const soloBand = document.createElement('div')
+      soloBand.className = 'solo-strip'
+      const soloLbl = document.createElement('div')
+      soloLbl.className = 'solo-strip-label'
+      soloLbl.textContent = soloTitle
+      const soloRow = document.createElement('div')
+      soloRow.className = 'solo-strip-cards'
+      for (const id of standaloneIds) {
+        const card = makeCard(id)
+        soloRow.append(card)
+        elById.set(id, card)
+      }
+      soloBand.append(soloLbl, soloRow)
+      canvas.append(soloBand)
+    }
+
+    viewport.append(canvas)
+
+    const legend = document.createElement('div')
+    legend.className = 'dag-legend'
+    legend.innerHTML = legendHtml
+    stage.append(viewport, legend)
+
+    dagZoom.canvas = canvas
+    dagZoom.viewport = viewport
+    dagZoom.container = scrollHost
+
+    const visSet = new Set(elById.keys())
+    function collectReach(startId, nextFn) {
+      const out = new Set()
+      const q = [startId]
+      while (q.length) {
+        const cur = q.shift()
+        for (const nxt of nextFn(cur)) {
+          if (visSet.has(nxt) && !out.has(nxt)) {
+            out.add(nxt)
+            q.push(nxt)
+          }
+        }
+      }
+      return out
+    }
+
+    let edgePaths = []
+    let pinnedId = selectedId && visSet.has(selectedId) ? selectedId : null
+
+    function applyHighlight(focusId) {
+      const activeId = focusId ?? pinnedId
+      canvas.classList.toggle('dag-focus', Boolean(activeId))
+      const prereqs = activeId ? collectReach(activeId, reachParents) : new Set()
+      const dependents = activeId ? collectReach(activeId, reachChildren) : new Set()
+      for (const [id, el] of elById) {
+        el.classList.toggle('mod-selected', id === pinnedId)
+        el.classList.toggle('mod-self', id === activeId)
+        el.classList.toggle('mod-prereq', prereqs.has(id))
+        el.classList.toggle('mod-dep', dependents.has(id))
+      }
+      for (const { from, to, external, path } of edgePaths) {
+        const isPrereq = activeId && (to === activeId || prereqs.has(to)) && (from === activeId || prereqs.has(from))
+        const isDep = activeId && (from === activeId || dependents.has(from)) && (to === activeId || dependents.has(to))
+        path.classList.toggle('edge-prereq', Boolean(isPrereq))
+        path.classList.toggle('edge-dep', Boolean(isDep))
+        if (isPrereq) path.setAttribute('marker-end', 'url(#dag-tip-prereq)')
+        else if (isDep) path.setAttribute('marker-end', 'url(#dag-tip-dep)')
+        else path.setAttribute('marker-end', `url(#${external ? 'dag-tip-ext' : 'dag-tip'})`)
+      }
+    }
+
+    for (const [id, el] of elById) {
+      el.addEventListener('mouseenter', () => applyHighlight(id))
+      el.addEventListener('mouseleave', () => applyHighlight(null))
+    }
+
+    state.applySelection = id => {
+      pinnedId = id && visSet.has(id) ? id : null
+      applyHighlight(null)
+    }
+
+    function drawEdges(refit = true) {
+      if (!canvas.isConnected) return
+      const prevTransform = canvas.style.transform
+      canvas.style.transform = 'none'
+      svg.setAttribute('width', '0')
+      svg.setAttribute('height', '0')
+      edgeLayer.replaceChildren()
+      edgePaths = []
+
+      const cRect = canvas.getBoundingClientRect()
+      if (!cRect.width || !cRect.height) return
+      const cw = canvas.scrollWidth
+      const ch = canvas.scrollHeight
+      svg.setAttribute('width', String(cw))
+      svg.setAttribute('height', String(ch))
+      svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`)
+
+      const boxes = new Map()
+      const allCardBoxes = []
+      for (const [id, el] of elById) {
+        const r = el.getBoundingClientRect()
+        const b = {
+          id,
+          left: r.left - cRect.left,
+          right: r.right - cRect.left,
+          top: r.top - cRect.top,
+          bottom: r.bottom - cRect.top,
+          cx: r.left - cRect.left + r.width / 2,
+          width: r.width,
+        }
+        boxes.set(id, b)
+        allCardBoxes.push(b)
+      }
+
+      function findClearX(sx, tx, sy, ty, fromId, toId, laneShift) {
+        const blockers = allCardBoxes.filter(b =>
+          b.id !== fromId && b.id !== toId && b.bottom > sy + 6 && b.top < ty - 6
+        )
+        if (!blockers.length) return null
+        const ctrl = Math.max(18, (ty - sy) * 0.5)
+        let directBlocked = false
+        for (let step = 1; step <= 9; step++) {
+          const t = step / 10
+          const u = 1 - t
+          const x = u * u * u * sx + 3 * u * u * t * sx + 3 * u * t * t * tx + t * t * t * tx
+          const y = u * u * u * sy + 3 * u * u * t * (sy + ctrl) + 3 * u * t * t * (ty - ctrl) + t * t * t * ty
+          if (blockers.some(b => x > b.left - 8 && x < b.right + 8 && y > b.top - 4 && y < b.bottom + 4)) {
+            directBlocked = true
+            break
+          }
+        }
+        if (!directBlocked) return null
+
+        const prefX = (sx + tx) / 2
+        const hitsAt = x => blockers.some(b => x > b.left - 8 && x < b.right + 8)
+        const sorted = [...blockers].sort((a, b) => a.left - b.left)
+        const candidates = [Math.max(12, sorted[0].left - 18 - laneShift)]
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const gap = sorted[i + 1].left - sorted[i].right
+          if (gap >= 10) candidates.push((sorted[i].right + sorted[i + 1].left) / 2)
+        }
+        candidates.push(Math.min(cw - 12, sorted.at(-1).right + 18 + laneShift))
+        const clear = candidates.filter(x => !hitsAt(x))
+        const pool = clear.length ? clear : candidates
+        pool.sort((a, b) => Math.abs(a - prefX) - Math.abs(b - prefX))
+        return pool[0]
+      }
+
+      const incoming = new Map()
+      for (const e of edges) {
+        if (!boxes.has(e.from) || !boxes.has(e.to)) continue
+        if (!incoming.has(e.to)) incoming.set(e.to, [])
+        incoming.get(e.to).push(e)
+      }
+
+      let routedLane = 0
+      for (const [to, list] of incoming) {
+        list.sort((a, b) => boxes.get(a.from).cx - boxes.get(b.from).cx)
+        const tb = boxes.get(to)
+        list.forEach((e, i) => {
+          const fb = boxes.get(e.from)
+          const spread = Math.min(20, (tb.width * 0.5) / Math.max(1, list.length))
+          const tx = tb.cx + (i - (list.length - 1) / 2) * spread
+          const ty = tb.top - 3
+          const landY = ty - 12
+          const sx = fb.cx
+          const sy = fb.bottom
+
+          const detourX = findClearX(sx, tx, sy, landY, e.from, e.to, (routedLane++ % 4) * 8)
+          let d
+          if (detourX !== null) {
+            const y1 = sy + 18
+            const y2 = landY - 18
+            const midY = (y1 + y2) / 2
+            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} ` +
+                `C${sx.toFixed(1)} ${(sy + 16).toFixed(1)} ${detourX.toFixed(1)} ${y1.toFixed(1)} ${detourX.toFixed(1)} ${midY.toFixed(1)} ` +
+                `C${detourX.toFixed(1)} ${y2.toFixed(1)} ${tx.toFixed(1)} ${(landY - 16).toFixed(1)} ${tx.toFixed(1)} ${landY.toFixed(1)} ` +
+                `V${ty.toFixed(1)}`
+          } else {
+            const ctrl = Math.max(18, (landY - sy) * 0.5)
+            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${(sy + ctrl).toFixed(1)} ${tx.toFixed(1)} ${(landY - ctrl).toFixed(1)} ${tx.toFixed(1)} ${landY.toFixed(1)} V${ty.toFixed(1)}`
+          }
+
+          const path = document.createElementNS(svgNS, 'path')
+          path.setAttribute('d', d)
+          const cls = 'dag-edge' + (e.external ? ' external' : '') + (e.transitive ? ' transitive' : '')
+          path.setAttribute('class', cls)
+          path.setAttribute('marker-end', `url(#${e.external ? 'dag-tip-ext' : 'dag-tip'})`)
+          edgeLayer.append(path)
+          edgePaths.push({ ...e, path })
+        })
+      }
+
+      if (refit) fitDagZoom()
+      else canvas.style.transform = prevTransform
+      applyHighlight(null)
+    }
+
+    state.drawFn = () => drawEdges(true)
+    requestAnimationFrame(() => drawEdges(true))
+    return { elById, applyHighlight }
+  }
+
+  function buildBarycenterRanks(ids, parentFn, childFn, tieBreaker) {
+    const idSet = new Set(ids)
+    const parents = id => parentFn(id).filter(p => idSet.has(p))
+    const children = id => childFn(id).filter(c => idSet.has(c))
+    const levels = new Map()
+    const ancestors = new Map()
+    function depth(id, stack = new Set()) {
+      if (levels.has(id)) return levels.get(id)
+      if (stack.has(id)) return 0
+      stack.add(id)
+      const ps = parents(id)
+      const d = 1 + Math.max(-1, ...ps.map(p => depth(p, stack)))
+      stack.delete(id)
+      levels.set(id, d)
+      ancestors.set(id, new Set(ps.flatMap(q => [q, ...(ancestors.get(q) ?? [])])))
+      return d
+    }
+    const ranks = []
+    for (const id of ids) (ranks[depth(id)] ??= []).push(id)
+    for (const row of ranks) row.sort(tieBreaker)
+
+    const posOf = new Map()
+    const refreshPos = () => {
+      posOf.clear()
+      ranks.forEach(row => row.forEach((id, i) => posOf.set(id, i)))
+    }
+    refreshPos()
+    for (let pass = 0; pass < 3; pass++) {
+      for (let r = 1; r < ranks.length; r++) {
+        ranks[r].sort((a, b) => {
+          const pa = parents(a).map(x => posOf.get(x)).filter(x => x !== undefined)
+          const pb = parents(b).map(x => posOf.get(x)).filter(x => x !== undefined)
+          const ba = pa.length ? pa.reduce((s, x) => s + x, 0) / pa.length : posOf.get(a)
+          const bb = pb.length ? pb.reduce((s, x) => s + x, 0) / pb.length : posOf.get(b)
+          return ba - bb || tieBreaker(a, b)
+        })
+        refreshPos()
+      }
+      for (let r = ranks.length - 2; r >= 0; r--) {
+        ranks[r].sort((a, b) => {
+          const ca = children(a).map(x => posOf.get(x)).filter(x => x !== undefined)
+          const cb = children(b).map(x => posOf.get(x)).filter(x => x !== undefined)
+          const ba = ca.length ? ca.reduce((s, x) => s + x, 0) / ca.length : posOf.get(a)
+          const bb = cb.length ? cb.reduce((s, x) => s + x, 0) / cb.length : posOf.get(b)
+          return ba - bb || tieBreaker(a, b)
+        })
+        refreshPos()
+      }
+    }
+    return { ranks, ancestors, posOf }
+  }
+
+  // =====================================================================
+  // #modules Views (3-Layer Architecture Map + Pillar Module DAG)
+  // =====================================================================
   function renderBridgeInspector(edge) {
     const fromP = archPillarById.get(edge.from)
     const toP = archPillarById.get(edge.to)
@@ -478,7 +619,7 @@
 
   function renderArchOverview() {
     modulesView.replaceChildren()
-    archState.applySelection = null
+    state.applySelection = null
     dagZoom.canvas = null
     dagZoom.viewport = null
 
@@ -514,12 +655,13 @@
       a.textContent = p.id
       switcher.append(a)
     }
-    const proofJump = makeLink('#proofs', 'Proofs', 'arrow', 'arch-proof-jump', false)
-    right.append(switcher, proofJump)
+    right.append(switcher, makeLink('#proofs', 'Proofs', 'arrow', 'arch-proof-jump', false))
     bar.append(left, right)
 
     const stage = document.createElement('div')
     stage.className = 'arch-stage'
+    const overviewViewport = document.createElement('div')
+    overviewViewport.className = 'arch-overview-viewport'
     const canvas = document.createElement('div')
     canvas.className = 'arch-canvas'
 
@@ -602,8 +744,7 @@
         foot.className = 'pillar-card-foot'
         const metaTxt = document.createElement('span')
         metaTxt.textContent = `${countLabel(p.defs, 'def')} · ${countLabel(p.theorems, 'thm')}`
-        const openBtn = makeLink('#modules/' + encodeURIComponent(p.id), 'Explore DAG', 'arrow', 'pillar-open', false)
-        foot.append(metaTxt, openBtn)
+        foot.append(metaTxt, makeLink('#modules/' + encodeURIComponent(p.id), 'Explore DAG', 'arrow', 'pillar-open', false))
 
         const incomingCross = arch.crossEdges.filter(e => e.to === p.id)
         if (incomingCross.length) {
@@ -616,10 +757,7 @@
             const btn = document.createElement('button')
             btn.type = 'button'
             btn.textContent = `${edge.from} (${edge.pairs.length})`
-            btn.addEventListener('click', ev => {
-              ev.stopPropagation()
-              renderBridgeInspector(edge)
-            })
+            btn.addEventListener('click', ev => { ev.stopPropagation(); renderBridgeInspector(edge) })
             mobImports.append(btn)
           }
           card.append(top, summary, chips, mobImports, foot)
@@ -629,22 +767,17 @@
         grid.append(card)
         cardByPillar.set(p.id, card)
       }
-
       row.append(tag, grid)
       layersWrap.append(row)
     }
 
     canvas.append(layersWrap)
-    // Place the overview inside a clean fit-to-viewport container so short laptop screens never need scrolling
-    const overviewViewport = document.createElement('div')
-    overviewViewport.className = 'arch-overview-viewport'
     overviewViewport.append(canvas)
     stage.append(overviewViewport)
     modulesView.append(bar, stage)
 
-    // Draw SVG cross-pillar arrows with obstacle-free flank routing around intermediate layers
     function drawOverviewEdges() {
-      if (modulesView.hidden || archState.pillar !== null) return
+      if (modulesView.hidden || state.modPillar !== null) return
       canvas.style.transform = 'none'
       canvas.style.width = ''
       overviewViewport.style.width = ''
@@ -653,6 +786,7 @@
       svg.setAttribute('height', '0')
       edgeLayer.replaceChildren()
       badgeLayer.replaceChildren()
+
       const cRect = canvas.getBoundingClientRect()
       if (!cRect.width || !cRect.height) return
       const natW = canvas.offsetWidth
@@ -674,7 +808,6 @@
         })
       }
 
-      // Compute horizontal extents of each layer so multi-layer edges route cleanly outside them
       const layerBounds = new Map()
       for (const p of arch.pillars) {
         const b = boxes.get(p.id)
@@ -687,7 +820,6 @@
         layerBounds.set(p.layer, cur)
       }
 
-      // Partition into adjacent-layer vs spanning edges so ports & flanks align cleanly
       const sortedEdges = [...arch.crossEdges].sort((a, b) => {
         const ta = boxes.get(a.to), tb = boxes.get(b.to)
         const sa = boxes.get(a.from), sb = boxes.get(b.from)
@@ -721,32 +853,28 @@
         const landY = ty - 12
 
         const edgeKey = `${e.from}->${e.to}`
-        const isActive = archState.selectedEdge === edgeKey
+        const isActive = state.selectedEdge === edgeKey
         let d, lx, ly
 
         if (spanLayers > 1) {
-          // Measure ALL cards in intermediate layers so the curve passes completely clear outside them
           let midLeft = sb.left
           let midRight = sb.right
-          let midTop = Infinity
-          let midBottom = -Infinity
+          let midTop = sb.bottom
+          let midBottom = db.top
           for (let l = fromLayer + 1; l < toLayer; l++) {
             const lb = layerBounds.get(l)
             if (!lb) continue
             midLeft = Math.min(midLeft, lb.left)
             midRight = Math.max(midRight, lb.right)
-            midTop = Math.min(midTop, lb.top)
-            midBottom = Math.max(midBottom, lb.bottom)
+            midTop = lb.top
+            midBottom = lb.bottom
           }
-          if (!Number.isFinite(midTop)) midTop = sb.bottom
-          if (!Number.isFinite(midBottom)) midBottom = db.top
           const side = tx < sb.cx ? -1 : 1
           const lane = side < 0 ? leftFlankCount++ : rightFlankCount++
           const gutter = 56 + lane * 34
           const flankX = side < 0
             ? Math.max(20, midLeft - gutter)
-            : Math.min(canvas.scrollWidth - 20, midRight + gutter)
-          // Exit from the side of the source card, run vertically clear past intermediate layers, then turn into target
+            : Math.min(natW - 20, midRight + gutter)
           const sx = side < 0 ? sb.left : sb.right
           const sy = sb.top + (sb.bottom - sb.top) * 0.56
           const midY = (midTop + midBottom) / 2
@@ -762,7 +890,7 @@
         } else {
           const oi = bottomOutIdx.get(e.from) ?? 0
           bottomOutIdx.set(e.from, oi + 1)
-          const oc = bottomOutCounts.get(e.from)
+          const oc = bottomOutCounts.get(e.from) ?? 1
           const sx = sb.cx + (oi - (oc - 1) / 2) * Math.min(78, (sb.width * 0.5) / Math.max(1, oc))
           const sy = sb.bottom
           const dy = Math.max(16, landY - sy)
@@ -791,8 +919,8 @@
         badge.title = `${e.from} → ${e.to}: ${countLabel(e.pairs.length, 'import')} (click to inspect)`
         badge.addEventListener('click', ev => {
           ev.stopPropagation()
-          clearArchHighlights()
-          archState.selectedEdge = edgeKey
+          clearHighlights()
+          state.selectedEdge = edgeKey
           path.classList.add('edge-active')
           path.setAttribute('marker-end', 'url(#arch-tip-active)')
           badge.classList.add('edge-active')
@@ -802,25 +930,20 @@
         })
         badge.addEventListener('mouseenter', () => {
           path.classList.add('edge-hover')
-          path.setAttribute('marker-end', 'url(#arch-tip-active)')
           srcEl.classList.add('pillar-hover')
           dstEl.classList.add('pillar-hover')
         })
         badge.addEventListener('mouseleave', () => {
           path.classList.remove('edge-hover')
-          if (!path.classList.contains('edge-active')) {
-            path.setAttribute('marker-end', 'url(#arch-tip)')
-          }
           srcEl.classList.remove('pillar-hover')
           dstEl.classList.remove('pillar-hover')
         })
         badgeLayer.append(badge)
       }
 
-      // On compact desktop/laptop heights, gently scale overview to fit without vertical scrolling
       if (!small.matches) {
         const barH = bar.getBoundingClientRect().height || 44
-        const availH = Math.max(320, mapEl.clientHeight - barH - 36)
+        const availH = Math.max(320, mapEl.clientHeight - barH - 44)
         const availW = Math.max(360, mapEl.clientWidth - 32)
         const fit = Math.min(1, availH / natH, availW / natW)
         if (fit < 0.995) {
@@ -833,16 +956,13 @@
       }
     }
 
-    archState.drawFn = drawOverviewEdges
+    state.drawFn = drawOverviewEdges
     requestAnimationFrame(drawOverviewEdges)
   }
 
-  function renderPillarDag(pillarId, selectedModId = null) {
+  function renderPillarModuleDag(pillarId, selectedModId = null) {
     const p = archPillarById.get(pillarId)
-    if (!p) {
-      renderArchOverview()
-      return
-    }
+    if (!p) { renderArchOverview(); return }
     modulesView.replaceChildren()
 
     const modSet = new Set(p.modules)
@@ -852,75 +972,23 @@
         if (!modSet.has(dep) && arch.meta[dep]?.role === 'theory') extIds.add(dep)
       }
     }
-    const extList = [...extIds].sort((a, b) => (arch.meta[a]?.shortName ?? a).localeCompare(arch.meta[b]?.shortName ?? b, 'en'))
-
     const internalParents = id => (graphData.nodes[id]?.[5] ?? []).filter(dep => modSet.has(dep))
     const internalChildren = id => (graphData.nodes[id]?.[6] ?? []).filter(u => modSet.has(u))
     const extParents = id => (graphData.nodes[id]?.[5] ?? []).filter(dep => extIds.has(dep))
 
-    // Separate standalone modules (no internal edges and no external prereqs) so they never block edges
-    const connectedMods = []
-    const standaloneMods = []
+    const connected = []
+    const standalone = []
     for (const id of p.modules) {
-      if (internalParents(id).length || internalChildren(id).length || extParents(id).length) {
-        connectedMods.push(id)
-      } else {
-        standaloneMods.push(id)
-      }
+      if (internalParents(id).length || internalChildren(id).length || extParents(id).length) connected.push(id)
+      else standalone.push(id)
     }
-    standaloneMods.sort((a, b) => (arch.meta[a].shortLabel || '').localeCompare(arch.meta[b].shortLabel || '', 'en'))
+    standalone.sort((a, b) => (arch.meta[a].shortLabel || '').localeCompare(arch.meta[b].shortLabel || '', 'en'))
 
-    // Topological ranks for connected modules
-    const levels = new Map()
-    const ancestors = new Map()
-    function depth(id) {
-      if (!levels.has(id)) {
-        const ps = internalParents(id)
-        levels.set(id, 1 + Math.max(-1, ...ps.map(depth)))
-        ancestors.set(id, new Set(ps.flatMap(q => [q, ...ancestors.get(q)])))
-      }
-      return levels.get(id)
-    }
-    const ranks = []
-    for (const id of connectedMods) (ranks[depth(id)] ??= []).push(id)
+    const tie = (a, b) => (arch.meta[a].subgroup || '').localeCompare(arch.meta[b].subgroup || '', 'en')
+      || (arch.meta[a].shortLabel || '').localeCompare(arch.meta[b].shortLabel || '', 'en')
+    const { ranks, ancestors, posOf } = buildBarycenterRanks(connected, internalParents, internalChildren, tie)
 
-    // Initial subgroup + alpha sort, followed by 2-pass Sugiyama barycenter ordering to minimize crossings
-    for (const row of ranks) {
-      row.sort((a, b) => (arch.meta[a].subgroup || '').localeCompare(arch.meta[b].subgroup || '', 'en')
-        || (arch.meta[a].shortLabel || '').localeCompare(arch.meta[b].shortLabel || '', 'en'))
-    }
-    const posOf = new Map()
-    const refreshPos = () => {
-      posOf.clear()
-      ranks.forEach(row => row.forEach((id, i) => posOf.set(id, i)))
-    }
-    refreshPos()
-    for (let pass = 0; pass < 3; pass++) {
-      // Top-down: align each node under its parents' average position
-      for (let r = 1; r < ranks.length; r++) {
-        ranks[r].sort((a, b) => {
-          const pa = internalParents(a).map(x => posOf.get(x)).filter(x => x !== undefined)
-          const pb = internalParents(b).map(x => posOf.get(x)).filter(x => x !== undefined)
-          const ba = pa.length ? pa.reduce((s, x) => s + x, 0) / pa.length : posOf.get(a)
-          const bb = pb.length ? pb.reduce((s, x) => s + x, 0) / pb.length : posOf.get(b)
-          return ba - bb || (arch.meta[a].subgroup || '').localeCompare(arch.meta[b].subgroup || '', 'en')
-        })
-        refreshPos()
-      }
-      // Bottom-up: align parents above their children's average position
-      for (let r = ranks.length - 2; r >= 0; r--) {
-        ranks[r].sort((a, b) => {
-          const ca = internalChildren(a).map(x => posOf.get(x)).filter(x => x !== undefined)
-          const cb = internalChildren(b).map(x => posOf.get(x)).filter(x => x !== undefined)
-          const ba = ca.length ? ca.reduce((s, x) => s + x, 0) / ca.length : posOf.get(a)
-          const bb = cb.length ? cb.reduce((s, x) => s + x, 0) / cb.length : posOf.get(b)
-          return ba - bb
-        })
-        refreshPos()
-      }
-    }
-    // Also order external prerequisites to sit directly above the internal modules that import them
-    extList.sort((a, b) => {
+    const extList = [...extIds].sort((a, b) => {
       const ca = (graphData.nodes[a]?.[6] ?? []).filter(u => posOf.has(u)).map(u => posOf.get(u))
       const cb = (graphData.nodes[b]?.[6] ?? []).filter(u => posOf.has(u)).map(u => posOf.get(u))
       const ba = ca.length ? ca.reduce((s, x) => s + x, 0) / ca.length : 0
@@ -928,18 +996,13 @@
       return ba - bb || (arch.meta[a]?.shortLabel || '').localeCompare(arch.meta[b]?.shortLabel || '', 'en')
     })
 
-    // Transitive reduction within the pillar so arrows stay crisp; direct external edges stay intact.
-    const reducedEdges = []
-    for (const id of connectedMods) {
+    const edges = []
+    for (const id of connected) {
       const ps = internalParents(id)
-      const direct = ps.filter(q => !ps.some(r => ancestors.get(r).has(q)))
-      for (const q of direct) reducedEdges.push({ from: q, to: id, external: false })
-      for (const dep of extParents(id)) {
-        reducedEdges.push({ from: dep, to: id, external: true })
-      }
+      for (const q of ps.filter(q => !ps.some(r => ancestors.get(r).has(q)))) edges.push({ from: q, to: id, external: false })
+      for (const dep of extParents(id)) edges.push({ from: dep, to: id, external: true })
     }
 
-    // Sub-toolbar with back button & pillar switcher
     const bar = document.createElement('div')
     bar.className = 'arch-bar'
     const left = document.createElement('div')
@@ -977,69 +1040,29 @@
       a.textContent = other.id
       switcher.append(a)
     }
-    if (graphData.pillars['pillar-' + pillarId]) {
-      const proofJump = makeLink('#pillar-' + encodeURIComponent(pillarId), 'Proofs', 'arrow', 'arch-proof-jump', false)
-      right.append(switcher, proofJump)
-    } else {
-      right.append(switcher)
+    right.append(switcher)
+    if (proofPillarById.has(pillarId)) {
+      right.append(makeLink('#pillar-' + encodeURIComponent(pillarId), 'Proofs', 'arrow', 'arch-proof-jump', false))
     }
     bar.append(left, right)
 
-    // Pillar DAG stage with scalable viewport wrapper
     const stage = document.createElement('div')
     stage.className = 'arch-stage pillar-dag-stage'
-    const viewport = document.createElement('div')
-    viewport.className = 'pillar-dag-viewport'
-    const canvas = document.createElement('div')
-    canvas.className = 'pillar-dag-canvas'
-    canvas.style.setProperty('--pillar-accent', p.color)
+    modulesView.append(bar, stage)
 
-    const svg = document.createElementNS(svgNS, 'svg')
-    svg.className.baseVal = 'pillar-dag-svg'
-    svg.setAttribute('aria-hidden', 'true')
-    const defs = document.createElementNS(svgNS, 'defs')
-    makeSvgMarker(defs, 'dag-tip', '#8e7c96')
-    makeSvgMarker(defs, 'dag-tip-ext', '#96879f')
-    makeSvgMarker(defs, 'dag-tip-prereq', '#4d227a')
-    makeSvgMarker(defs, 'dag-tip-dep', '#b01e6e')
-    svg.append(defs)
-    const edgeLayer = document.createElementNS(svgNS, 'g')
-    svg.append(edgeLayer)
-    canvas.append(svg)
-
-    const elById = new Map()
-    const makeModCard = id => {
-      const m = arch.meta[id]
-      const a = document.createElement('a')
-      a.className = 'mod-card'
-      a.href = '#' + id
-      a.dataset.modId = id
-      a.title = m.name
-      if (m.subgroup) {
-        const sub = document.createElement('small')
-        sub.className = 'mod-subgroup'
-        sub.textContent = m.subgroup
-        a.append(sub)
-      }
-      const title = document.createElement('strong')
-      title.textContent = m.shortLabel || m.label
-      const counts = document.createElement('span')
-      counts.className = 'mod-counts'
-      counts.textContent = `${countLabel(m.defs, 'def')} · ${countLabel(m.theorems, 'thm')}`
-      a.append(title, counts)
-      elById.set(id, a)
-      return a
-    }
-
-    if (extList.length) {
-      const extBand = document.createElement('div')
-      extBand.className = 'ext-strip'
-      const extLbl = document.createElement('div')
-      extLbl.className = 'ext-strip-label'
-      extLbl.textContent = `External prerequisites from other pillars (${extList.length})`
-      const extRow = document.createElement('div')
-      extRow.className = 'ext-strip-chips'
-      for (const id of extList) {
+    renderInteractiveDag(stage, {
+      accentColor: p.color,
+      externalIds: extList,
+      standaloneIds: standalone,
+      edges,
+      ranks,
+      selectedId: selectedModId,
+      extTitle: `External prerequisites from other pillars (${extList.length})`,
+      soloTitle: `Standalone modules in ${p.title} (${standalone.length} · no internal imports)`,
+      legendHtml: '<span><i class="swatch prereq"></i>Imports</span><span><i class="swatch dep"></i>Imported by</span><span><i class="swatch ext"></i>External pillar import</span><span class="dag-hint">Hover to trace · Click to inspect</span>',
+      reachParents: id => graphData.nodes[id]?.[5] ?? [],
+      reachChildren: id => graphData.nodes[id]?.[6] ?? [],
+      makeExternalChip: id => {
         const m = arch.meta[id]
         const a = document.createElement('a')
         a.className = 'ext-chip'
@@ -1051,233 +1074,760 @@
         const title = document.createElement('span')
         title.textContent = m.shortLabel || m.label
         a.append(sm, title)
-        extRow.append(a)
-        elById.set(id, a)
-      }
-      extBand.append(extLbl, extRow)
-      canvas.append(extBand)
-    }
-
-    if (ranks.length) {
-      const ranksWrap = document.createElement('div')
-      ranksWrap.className = 'dag-ranks'
-      for (const row of ranks) {
-        const rankEl = document.createElement('div')
-        rankEl.className = 'dag-rank'
-        for (const id of row) rankEl.append(makeModCard(id))
-        ranksWrap.append(rankEl)
-      }
-      canvas.append(ranksWrap)
-    }
-
-    if (standaloneMods.length) {
-      const soloBand = document.createElement('div')
-      soloBand.className = 'solo-strip'
-      const soloLbl = document.createElement('div')
-      soloLbl.className = 'solo-strip-label'
-      soloLbl.textContent = `Standalone modules in ${p.title} (${standaloneMods.length} · no internal imports)`
-      const soloRow = document.createElement('div')
-      soloRow.className = 'solo-strip-cards'
-      for (const id of standaloneMods) soloRow.append(makeModCard(id))
-      soloBand.append(soloLbl, soloRow)
-      canvas.append(soloBand)
-    }
-
-    viewport.append(canvas)
-
-    const legend = document.createElement('div')
-    legend.className = 'dag-legend'
-    legend.innerHTML = '<span><i class="swatch prereq"></i>Imports</span><span><i class="swatch dep"></i>Imported by</span><span><i class="swatch ext"></i>External pillar import</span><span class="dag-hint">Hover to trace · Click to inspect</span>'
-    stage.append(viewport, legend)
-    modulesView.append(bar, stage)
-
-    dagZoom.canvas = canvas
-    dagZoom.viewport = viewport
-
-    const visSet = new Set(elById.keys())
-    function collectReach(startId, dirIdx) {
-      const out = new Set()
-      const q = [startId]
-      while (q.length) {
-        const cur = q.shift()
-        for (const nxt of graphData.nodes[cur]?.[dirIdx] ?? []) {
-          if (visSet.has(nxt) && !out.has(nxt)) {
-            out.add(nxt)
-            q.push(nxt)
-          }
+        return a
+      },
+      makeCard: id => {
+        const m = arch.meta[id]
+        const a = document.createElement('a')
+        a.className = 'mod-card'
+        a.href = '#' + id
+        a.dataset.modId = id
+        a.title = m.name
+        if (m.subgroup) {
+          const sub = document.createElement('small')
+          sub.className = 'mod-subgroup'
+          sub.textContent = m.subgroup
+          a.append(sub)
         }
-      }
-      return out
-    }
-
-    let edgePaths = []
-    let pinnedMod = selectedModId && visSet.has(selectedModId) ? selectedModId : null
-
-    function applyHighlight(focusId) {
-      const activeId = focusId ?? pinnedMod
-      canvas.classList.toggle('dag-focus', Boolean(activeId))
-      const prereqs = activeId ? collectReach(activeId, 5) : new Set()
-      const dependents = activeId ? collectReach(activeId, 6) : new Set()
-      for (const [id, el] of elById) {
-        el.classList.toggle('mod-selected', id === pinnedMod)
-        el.classList.toggle('mod-self', id === activeId)
-        el.classList.toggle('mod-prereq', prereqs.has(id))
-        el.classList.toggle('mod-dep', dependents.has(id))
-      }
-      for (const { from, to, external, path } of edgePaths) {
-        const isPrereq = activeId && (to === activeId || prereqs.has(to)) && (from === activeId || prereqs.has(from))
-        const isDep = activeId && (from === activeId || dependents.has(from)) && (to === activeId || dependents.has(to))
-        path.classList.toggle('edge-prereq', Boolean(isPrereq))
-        path.classList.toggle('edge-dep', Boolean(isDep))
-        if (isPrereq) path.setAttribute('marker-end', 'url(#dag-tip-prereq)')
-        else if (isDep) path.setAttribute('marker-end', 'url(#dag-tip-dep)')
-        else path.setAttribute('marker-end', `url(#${external ? 'dag-tip-ext' : 'dag-tip'})`)
-      }
-    }
-
-    for (const [id, el] of elById) {
-      el.addEventListener('mouseenter', () => applyHighlight(id))
-      el.addEventListener('mouseleave', () => applyHighlight(null))
-    }
-
-    archState.applySelection = id => {
-      pinnedMod = id && visSet.has(id) ? id : null
-      applyHighlight(null)
-    }
-
-    // Measure unscaled coordinates inside canvas (temporarily resetting transform for exact geometry)
-    function drawPillarEdges(refit = true) {
-      if (modulesView.hidden || archState.pillar !== pillarId) return
-      const prevTransform = canvas.style.transform
-      canvas.style.transform = 'none'
-      edgeLayer.replaceChildren()
-      edgePaths = []
-
-      const cRect = canvas.getBoundingClientRect()
-      if (!cRect.width || !cRect.height) return
-      const cw = canvas.scrollWidth
-      const ch = canvas.scrollHeight
-      svg.setAttribute('width', String(cw))
-      svg.setAttribute('height', String(ch))
-      svg.setAttribute('viewBox', `0 0 ${cw} ${ch}`)
-
-      const boxes = new Map()
-      const allCardBoxes = []
-      for (const [id, el] of elById) {
-        const r = el.getBoundingClientRect()
-        const b = {
-          id,
-          left: r.left - cRect.left,
-          right: r.right - cRect.left,
-          top: r.top - cRect.top,
-          bottom: r.bottom - cRect.top,
-          cx: r.left - cRect.left + r.width / 2,
-          width: r.width,
-        }
-        boxes.set(id, b)
-        allCardBoxes.push(b)
-      }
-
-      // Find nearest clear horizontal corridor x-coordinate whenever a direct cubic clips any intervening card
-      function findClearX(sx, tx, sy, ty, fromId, toId, laneShift) {
-        const blockers = allCardBoxes.filter(b =>
-          b.id !== fromId && b.id !== toId && b.bottom > sy + 6 && b.top < ty - 6
-        )
-        if (!blockers.length) return null
-        const ctrl = Math.max(22, (ty - sy) * 0.48)
-        let directBlocked = false
-        for (let step = 1; step <= 9; step++) {
-          const t = step / 10
-          const u = 1 - t
-          const x = u * u * u * sx + 3 * u * u * t * sx + 3 * u * t * t * tx + t * t * t * tx
-          const y = u * u * u * sy + 3 * u * u * t * (sy + ctrl) + 3 * u * t * t * (ty - ctrl) + t * t * t * ty
-          if (blockers.some(b => x > b.left - 8 && x < b.right + 8 && y > b.top - 4 && y < b.bottom + 4)) {
-            directBlocked = true
-            break
-          }
-        }
-        if (!directBlocked) return null
-
-        const prefX = (sx + tx) / 2
-        const hitsAt = x => blockers.some(b => x > b.left - 8 && x < b.right + 8)
-        const sorted = [...blockers].sort((a, b) => a.left - b.left)
-        const candidates = [Math.max(12, sorted[0].left - 18 - laneShift)]
-        for (let i = 0; i < sorted.length - 1; i++) {
-          const gap = sorted[i + 1].left - sorted[i].right
-          if (gap >= 10) candidates.push((sorted[i].right + sorted[i + 1].left) / 2)
-        }
-        candidates.push(Math.min(cw - 12, sorted.at(-1).right + 18 + laneShift))
-        const clear = candidates.filter(x => !hitsAt(x))
-        const pool = clear.length ? clear : candidates
-        pool.sort((a, b) => Math.abs(a - prefX) - Math.abs(b - prefX))
-        return pool[0]
-      }
-
-      const incoming = new Map()
-      for (const e of reducedEdges) {
-        if (!boxes.has(e.from) || !boxes.has(e.to)) continue
-        if (!incoming.has(e.to)) incoming.set(e.to, [])
-        incoming.get(e.to).push(e)
-      }
-
-      let routedLane = 0
-      for (const [to, list] of incoming) {
-        list.sort((a, b) => boxes.get(a.from).cx - boxes.get(b.from).cx)
-        const tb = boxes.get(to)
-        list.forEach((e, i) => {
-          const fb = boxes.get(e.from)
-          const spread = Math.min(20, (tb.width * 0.5) / Math.max(1, list.length))
-          const tx = tb.cx + (i - (list.length - 1) / 2) * spread
-          const ty = tb.top - 3
-          const landY = ty - 12
-          const sx = fb.cx
-          const sy = fb.bottom
-
-          const detourX = findClearX(sx, tx, sy, landY, e.from, e.to, (routedLane++ % 4) * 8)
-          let d
-          if (detourX !== null) {
-            const y1 = sy + 18
-            const y2 = landY - 18
-            const midY = (y1 + y2) / 2
-            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} ` +
-                `C${sx.toFixed(1)} ${(sy + 16).toFixed(1)} ${detourX.toFixed(1)} ${y1.toFixed(1)} ${detourX.toFixed(1)} ${midY.toFixed(1)} ` +
-                `C${detourX.toFixed(1)} ${y2.toFixed(1)} ${tx.toFixed(1)} ${(landY - 16).toFixed(1)} ${tx.toFixed(1)} ${landY.toFixed(1)} ` +
-                `V${ty.toFixed(1)}`
-          } else {
-            const ctrl = Math.max(18, (landY - sy) * 0.5)
-            d = `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${(sy + ctrl).toFixed(1)} ${tx.toFixed(1)} ${(landY - ctrl).toFixed(1)} ${tx.toFixed(1)} ${landY.toFixed(1)} V${ty.toFixed(1)}`
-          }
-
-          const path = document.createElementNS(svgNS, 'path')
-          path.setAttribute('d', d)
-          path.setAttribute('class', 'dag-edge' + (e.external ? ' external' : ''))
-          path.setAttribute('marker-end', `url(#${e.external ? 'dag-tip-ext' : 'dag-tip'})`)
-          edgeLayer.append(path)
-          edgePaths.push({ ...e, path })
-        })
-      }
-
-      if (refit) fitDagZoom()
-      else canvas.style.transform = prevTransform
-      applyHighlight(null)
-    }
-
-    archState.drawFn = () => drawPillarEdges(true)
-    requestAnimationFrame(() => drawPillarEdges(true))
+        const title = document.createElement('strong')
+        title.textContent = m.shortLabel || m.label
+        const counts = document.createElement('span')
+        counts.className = 'mod-counts'
+        counts.textContent = `${countLabel(m.defs, 'def')} · ${countLabel(m.theorems, 'thm')}`
+        a.append(title, counts)
+        return a
+      },
+    })
   }
 
   // =====================================================================
-  // Inspector (enhanced for modules, preserved for declarations)
+  // #proofs Workbench (Persistent Left Sidebar + Clean Ivory Proof Stage)
+  // =====================================================================
+  function theoremLabel(id) {
+    const pm = proofsData.meta[id]
+    if (!pm) return graphData.nodes[id]?.[1] ?? id
+    return state.proofLabels === 'lean' ? pm.leanName : pm.title
+  }
+
+  let proofsMainEl = null
+  let proofsSidebarEl = null
+
+  function ensureProofsShell() {
+    if (proofsSidebarEl && proofsMainEl && proofsSidebarEl.isConnected) return
+    proofsView.replaceChildren()
+    proofsSidebarEl = document.createElement('aside')
+    proofsSidebarEl.className = 'proofs-sidebar'
+    proofsSidebarEl.setAttribute('aria-label', 'Proof explorer navigation')
+    proofsMainEl = document.createElement('div')
+    proofsMainEl.className = 'proofs-main'
+    proofsView.append(proofsSidebarEl, proofsMainEl)
+  }
+
+  function renderProofsSidebar() {
+    ensureProofsShell()
+    const totalThms = proofsData.pillars.reduce((n, p) => n + p.total, 0)
+    const activeThmMeta = state.selectedId ? proofsData.meta[state.selectedId] : null
+    const activePillar = state.proofPillar ?? activeThmMeta?.pillar ?? null
+    const activeMod = state.proofModule !== 'ALL' ? state.proofModule : (state.proofConeId ? activeThmMeta?.moduleId : null)
+
+    proofsSidebarEl.replaceChildren()
+
+    // Search box (global across all 507 theorems)
+    const searchWrap = document.createElement('div')
+    searchWrap.className = 'ps-search-wrap'
+    const searchIcon = makeIcon('search', 15)
+    const searchInput = document.createElement('input')
+    searchInput.type = 'search'
+    searchInput.className = 'ps-search'
+    searchInput.placeholder = `Search ${totalThms} theorems…`
+    searchInput.setAttribute('aria-label', 'Search all theorems')
+    searchInput.value = state.proofSearch
+    searchWrap.append(searchIcon, searchInput)
+    proofsSidebarEl.append(searchWrap)
+
+    const body = document.createElement('div')
+    body.className = 'ps-body'
+    proofsSidebarEl.append(body)
+
+    function renderTree() {
+      body.replaceChildren()
+      const q = state.proofSearch.trim().toLowerCase()
+
+      if (q) {
+        const matches = []
+        for (const [id, pm] of Object.entries(proofsData.meta)) {
+          const titleL = pm.title.toLowerCase()
+          const leanL = pm.leanName.toLowerCase()
+          const hay = `${titleL} ${leanL} ${pm.moduleLabel} ${pm.pillar}`.toLowerCase()
+          if (!hay.includes(q)) continue
+          const score = (titleL.startsWith(q) || leanL === q ? 4 : titleL.includes(q) || leanL.includes(q) ? 2 : 0) + (pm.headline ? 1 : 0)
+          matches.push([id, pm, score])
+        }
+        matches.sort((a, b) => (b[2] - a[2]) || a[1].title.localeCompare(b[1].title, 'en'))
+        const countHdr = document.createElement('div')
+        countHdr.className = 'ps-section-label'
+        countHdr.textContent = matches.length ? `${matches.length} matching theorem${matches.length === 1 ? '' : 's'}` : 'No theorems match'
+        body.append(countHdr)
+
+        const list = document.createElement('div')
+        list.className = 'ps-search-results'
+        for (const [id, pm] of matches.slice(0, 40)) {
+          const a = document.createElement('a')
+          a.className = 'ps-result' + (state.selectedId === id ? ' active' : '')
+          a.href = '#' + encodeURIComponent(id)
+          a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
+          const top = document.createElement('span')
+          top.className = 'ps-result-title'
+          top.textContent = (pm.headline ? '★ ' : '') + pm.title
+          const sub = document.createElement('small')
+          sub.textContent = `${pm.pillar} · ${pm.moduleLabel}`
+          a.append(top, sub)
+          list.append(a)
+        }
+        body.append(list)
+        return
+      }
+
+      // Landmark Atlas home link
+      const atlasLink = document.createElement('a')
+      atlasLink.href = '#proofs'
+      atlasLink.className = 'ps-atlas-link' + (!state.proofPillar && !state.proofConeId ? ' active' : '')
+      atlasLink.innerHTML = '<span class="ps-star">★</span><span>Theorem Atlas</span>'
+      const badge = document.createElement('small')
+      badge.textContent = String(totalThms)
+      atlasLink.append(badge)
+      body.append(atlasLink)
+
+      // Theory Pillars + Modules Tree
+      const theoryHdr = document.createElement('div')
+      theoryHdr.className = 'ps-section-label'
+      theoryHdr.textContent = 'Theory pillars'
+      body.append(theoryHdr)
+
+      const renderPillarNode = p => {
+        const isCurrentPillar = activePillar === p.id
+        const group = document.createElement('div')
+        group.className = 'ps-pillar-group' + (isCurrentPillar ? ' open' : '')
+
+        const pLink = document.createElement('a')
+        pLink.href = '#' + encodeURIComponent(p.viewId)
+        pLink.className = 'ps-pillar-link' + (state.proofPillar === p.id && state.proofModule === 'ALL' && !state.proofConeId ? ' active' : '')
+        pLink.style.setProperty('--pillar-accent', p.color)
+        const dot = document.createElement('i')
+        dot.className = 'ps-dot'
+        dot.style.background = p.color
+        const name = document.createElement('span')
+        name.textContent = p.title
+        const cnt = document.createElement('small')
+        cnt.textContent = `${p.headlineCount}/${p.total}`
+        cnt.title = `${p.headlineCount} headline / ${p.total} total theorems`
+        pLink.append(dot, name, cnt)
+        pLink.addEventListener('click', () => { state.proofModule = 'ALL' })
+        group.append(pLink)
+
+        if (isCurrentPillar && p.modules.length > 0) {
+          const modList = document.createElement('div')
+          modList.className = 'ps-mod-list'
+          for (const m of p.modules) {
+            const mBtn = document.createElement('button')
+            mBtn.type = 'button'
+            mBtn.className = 'ps-mod-link' + (activeMod === m.id ? ' active' : '')
+            mBtn.style.setProperty('--pillar-accent', p.color)
+            const ml = document.createElement('span')
+            ml.textContent = m.subgroup ? `${m.subgroup} · ${m.label}` : m.label
+            const mc = document.createElement('small')
+            mc.textContent = String(m.total)
+            mBtn.append(ml, mc)
+            mBtn.addEventListener('click', () => {
+              state.proofModule = m.id
+              state.proofConeId = null
+              state.proofPillar = p.id
+              if (decodeHash(location.hash.slice(1)) === p.viewId) {
+                renderPillarProofDag(p.id, null)
+                renderProofsSidebar()
+              } else {
+                location.hash = encodeURIComponent(p.viewId)
+              }
+            })
+            modList.append(mBtn)
+          }
+          group.append(modList)
+        }
+        return group
+      }
+
+      for (const p of proofsData.pillars.filter(x => !x.isExample)) body.append(renderPillarNode(p))
+
+      const exPillar = proofsData.pillars.find(x => x.isExample)
+      if (exPillar) {
+        const exHdr = document.createElement('div')
+        exHdr.className = 'ps-section-label'
+        exHdr.textContent = 'Worked examples'
+        body.append(exHdr, renderPillarNode(exPillar))
+      }
+
+      // Quick landmark proof chains
+      if (proofsData.landmarks?.length) {
+        const lmHdr = document.createElement('div')
+        lmHdr.className = 'ps-section-label'
+        lmHdr.textContent = 'Landmark proof chains'
+        body.append(lmHdr)
+        const lmList = document.createElement('div')
+        lmList.className = 'ps-landmarks'
+        for (const id of proofsData.landmarks) {
+          const pm = proofsData.meta[id]
+          if (!pm) continue
+          const a = document.createElement('a')
+          a.href = '#' + encodeURIComponent(id)
+          a.className = 'ps-landmark-link' + (state.proofConeId === id ? ' active' : '')
+          a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
+          const dot = document.createElement('i')
+          dot.className = 'ps-dot'
+          dot.style.background = arch.accents[pm.pillar] ?? '#4d227a'
+          const t = document.createElement('span')
+          t.textContent = pm.title
+          a.append(dot, t)
+          lmList.append(a)
+        }
+        body.append(lmList)
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      state.proofSearch = searchInput.value
+      renderTree()
+    })
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const first = body.querySelector('.ps-result')
+        if (first) location.hash = first.getAttribute('href').slice(1)
+      } else if (e.key === 'Escape' && state.proofSearch) {
+        state.proofSearch = ''
+        searchInput.value = ''
+        renderTree()
+      }
+    })
+
+    renderTree()
+  }
+
+  // Level 1: Editorial Theorem Atlas (completely distinct from #modules 3-layer pyramid!)
+  function renderProofsAtlas() {
+    ensureProofsShell()
+    renderProofsSidebar()
+    proofsMainEl.replaceChildren()
+    state.applySelection = null
+    state.drawFn = null
+    dagZoom.canvas = null
+    dagZoom.viewport = null
+
+    const totalThms = proofsData.pillars.reduce((n, p) => n + p.total, 0)
+    const totalHeadlines = proofsData.pillars.reduce((n, p) => n + p.headlineCount, 0)
+
+    const wrap = document.createElement('div')
+    wrap.className = 'atlas-wrap'
+
+    // Clean plum-tinted editorial header
+    const hero = document.createElement('header')
+    hero.className = 'atlas-hero'
+    const heroText = document.createElement('div')
+    const h2 = document.createElement('h2')
+    h2.textContent = 'Theorem Proof Atlas'
+    const sub = document.createElement('p')
+    sub.textContent = `${totalThms} proved Lean 4 theorems (${totalHeadlines} headline results audited against standard axioms). Pick a landmark chain below or browse any pillar and module on the left.`
+    heroText.append(h2, sub)
+    const modJump = makeLink('#modules', 'Module architecture', 'arrow', 'arch-proof-jump', false)
+    hero.append(heroText, modJump)
+    wrap.append(hero)
+
+    // Flagship Proof Chains showcase
+    if (proofsData.landmarks?.length) {
+      const lmSec = document.createElement('section')
+      lmSec.className = 'atlas-section'
+      const lmTitle = document.createElement('h3')
+      lmTitle.className = 'atlas-section-title'
+      lmTitle.textContent = 'Flagship proof chains'
+      const lmGrid = document.createElement('div')
+      lmGrid.className = 'landmark-grid'
+      for (const id of proofsData.landmarks.slice(0, 6)) {
+        const pm = proofsData.meta[id]
+        if (!pm) continue
+        const a = document.createElement('a')
+        a.className = 'landmark-card'
+        a.href = '#' + encodeURIComponent(id)
+        a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
+        const top = document.createElement('div')
+        top.className = 'landmark-card-top'
+        const tag = document.createElement('small')
+        tag.textContent = `${pm.pillar} · ${pm.moduleLabel}`
+        const star = document.createElement('span')
+        star.className = 'headline-star'
+        star.textContent = '★'
+        top.append(tag, star)
+        const title = document.createElement('strong')
+        title.textContent = pm.title
+        const foot = document.createElement('span')
+        foot.className = 'landmark-card-foot'
+        foot.append('Trace proof chain ', makeIcon('arrow', 13))
+        a.append(top, title, foot)
+        lmGrid.append(a)
+      }
+      lmSec.append(lmTitle, lmGrid)
+      wrap.append(lmSec)
+    }
+
+    // 2-column Editorial Pillar Catalog (distinct from #modules pyramid)
+    const catSec = document.createElement('section')
+    catSec.className = 'atlas-section'
+    const catTitle = document.createElement('h3')
+    catTitle.className = 'atlas-section-title'
+    catTitle.textContent = 'Browse proof graphs by pillar'
+    const catGrid = document.createElement('div')
+    catGrid.className = 'atlas-grid'
+
+    for (const p of proofsData.pillars) {
+      const card = document.createElement('article')
+      card.className = 'atlas-card'
+      card.style.setProperty('--pillar-accent', p.color)
+
+      const head = document.createElement('div')
+      head.className = 'atlas-card-head'
+      const titleLink = document.createElement('a')
+      titleLink.className = 'atlas-card-title'
+      titleLink.href = '#' + encodeURIComponent(p.viewId)
+      titleLink.textContent = p.title
+      const badge = document.createElement('span')
+      badge.className = 'atlas-card-meta'
+      badge.textContent = `${p.headlineCount} headline · ${p.total} total`
+      head.append(titleLink, badge)
+
+      const list = document.createElement('ul')
+      list.className = 'atlas-thm-list'
+      for (const tid of p.featured) {
+        const pm = proofsData.meta[tid]
+        const li = document.createElement('li')
+        const a = document.createElement('a')
+        a.href = '#' + encodeURIComponent(tid)
+        const star = document.createElement('span')
+        star.className = 'atlas-glyph'
+        star.textContent = pm.headline ? '★' : '⊢'
+        const t = document.createElement('span')
+        t.className = 'atlas-thm-name'
+        t.textContent = pm.title
+        const m = document.createElement('small')
+        m.textContent = pm.moduleLabel
+        a.append(star, t, m)
+        li.append(a)
+        list.append(li)
+      }
+
+      const foot = document.createElement('div')
+      foot.className = 'atlas-card-foot'
+      const modCount = document.createElement('span')
+      modCount.textContent = countLabel(p.modules.length, 'module')
+      const openBtn = makeLink('#' + encodeURIComponent(p.viewId), 'Open proof graph', 'arrow', 'pillar-open', false)
+      foot.append(modCount, openBtn)
+
+      card.append(head, list, foot)
+      catGrid.append(card)
+    }
+
+    catSec.append(catTitle, catGrid)
+    wrap.append(catSec)
+    proofsMainEl.append(wrap)
+  }
+
+  function buildTheoremEdges(visibleIds, allowTransitive) {
+    const visSet = new Set(visibleIds)
+    const directParents = new Map()
+    const transitiveParents = new Map()
+    const extIds = new Set()
+    const extParentsByNode = new Map()
+
+    for (const id of visibleIds) {
+      const directs = new Set()
+      const indirects = new Set()
+      const exts = new Set()
+      const immediate = (graphData.nodes[id]?.[5] ?? []).filter(p => proofsData.meta[p])
+      for (const p of immediate) {
+        if (visSet.has(p)) directs.add(p)
+        else if (!allowTransitive) {
+          exts.add(p)
+          extIds.add(p)
+        }
+      }
+      if (allowTransitive) {
+        const seen = new Set([id])
+        const queue = [...immediate]
+        while (queue.length) {
+          const cur = queue.shift()
+          if (seen.has(cur)) continue
+          seen.add(cur)
+          if (visSet.has(cur)) {
+            if (!directs.has(cur)) indirects.add(cur)
+            continue
+          }
+          const cm = proofsData.meta[cur]
+          if (cm && cm.pillar !== proofsData.meta[id]?.pillar && cm.headline) {
+            exts.add(cur)
+            extIds.add(cur)
+            continue
+          }
+          for (const next of graphData.nodes[cur]?.[5] ?? []) {
+            if (proofsData.meta[next] && !seen.has(next)) queue.push(next)
+          }
+        }
+      }
+      directParents.set(id, [...directs])
+      transitiveParents.set(id, [...indirects])
+      extParentsByNode.set(id, [...exts])
+    }
+    return { directParents, transitiveParents, extIds: [...extIds], extParentsByNode }
+  }
+
+  // Level 2: Pillar or Single-Module Proof DAG
+  function renderPillarProofDag(pillarId, selectedId = null) {
+    const p = proofPillarById.get(pillarId)
+    if (!p) { renderProofsAtlas(); return }
+    ensureProofsShell()
+    renderProofsSidebar()
+    proofsMainEl.replaceChildren()
+
+    const activeModObj = state.proofModule !== 'ALL' ? p.modules.find(m => m.id === state.proofModule) : null
+    const modFiltered = Boolean(activeModObj)
+    const effectiveScope = modFiltered ? 'all' : (p.headlineCount ? state.proofScope : 'all')
+
+    let primaryAll = p.theorems.filter(id => !modFiltered || proofsData.meta[id].moduleId === state.proofModule)
+    if (effectiveScope === 'headline') {
+      primaryAll = primaryAll.filter(id => proofsData.meta[id].headline)
+    }
+
+    const allowTransitive = effectiveScope === 'headline'
+    const { directParents, transitiveParents, extIds, extParentsByNode } = buildTheoremEdges(primaryAll, allowTransitive)
+
+    const allVisParents = id => [...(directParents.get(id) ?? []), ...(transitiveParents.get(id) ?? [])]
+    const visChildrenMap = new Map(primaryAll.map(id => [id, []]))
+    for (const id of primaryAll) {
+      for (const par of allVisParents(id)) visChildrenMap.get(par)?.push(id)
+    }
+    const allVisChildren = id => visChildrenMap.get(id) ?? []
+
+    const connected = []
+    const standalone = []
+    for (const id of primaryAll) {
+      if (allVisParents(id).length || allVisChildren(id).length || (extParentsByNode.get(id)?.length ?? 0)) connected.push(id)
+      else standalone.push(id)
+    }
+
+    const tie = (a, b) => (proofsData.meta[a].moduleLabel || '').localeCompare(proofsData.meta[b].moduleLabel || '', 'en')
+      || theoremLabel(a).localeCompare(theoremLabel(b), 'en')
+    const { ranks, ancestors, posOf } = buildBarycenterRanks(connected, allVisParents, allVisChildren, tie)
+    standalone.sort(tie)
+
+    const extConsumers = new Map(extIds.map(e => [e, []]))
+    for (const id of connected) {
+      for (const ex of extParentsByNode.get(id) ?? []) extConsumers.get(ex)?.push(id)
+    }
+    const sortedExt = [...extIds].sort((a, b) => {
+      const ca = (extConsumers.get(a) ?? []).filter(u => posOf.has(u)).map(u => posOf.get(u))
+      const cb = (extConsumers.get(b) ?? []).filter(u => posOf.has(u)).map(u => posOf.get(u))
+      const ba = ca.length ? ca.reduce((s, x) => s + x, 0) / ca.length : 0
+      const bb = cb.length ? cb.reduce((s, x) => s + x, 0) / cb.length : 0
+      return ba - bb || theoremLabel(a).localeCompare(theoremLabel(b), 'en')
+    })
+
+    const edges = []
+    for (const id of connected) {
+      const directs = new Set(directParents.get(id) ?? [])
+      const ps = allVisParents(id)
+      const reduced = ps.filter(q => !ps.some(r => ancestors.get(r)?.has(q)))
+      for (const q of reduced) edges.push({ from: q, to: id, external: false, transitive: !directs.has(q) })
+      for (const ex of extParentsByNode.get(id) ?? []) edges.push({ from: ex, to: id, external: true, transitive: false })
+    }
+
+    // Workbench subbar (plum-tinted, distinct from #modules white bar)
+    const bar = document.createElement('div')
+    bar.className = 'arch-bar proofs-workbench-bar'
+
+    const left = document.createElement('div')
+    left.className = 'arch-bar-left'
+    if (modFiltered) {
+      const allBtn = document.createElement('button')
+      allBtn.type = 'button'
+      allBtn.className = 'arch-back'
+      allBtn.append(makeIcon('back', 14), document.createTextNode(' ' + p.title))
+      allBtn.addEventListener('click', () => {
+        state.proofModule = 'ALL'
+        renderPillarProofDag(pillarId, null)
+        renderProofsSidebar()
+      })
+      const sep = document.createElement('span')
+      sep.className = 'arch-sep'
+      sep.textContent = '/'
+      const crumb = document.createElement('span')
+      crumb.className = 'arch-crumb'
+      crumb.style.setProperty('--pillar-accent', p.color)
+      crumb.textContent = activeModObj.subgroup ? `${activeModObj.subgroup} · ${activeModObj.label}` : activeModObj.label
+      const stats = document.createElement('span')
+      stats.className = 'arch-stats'
+      stats.textContent = `${countLabel(primaryAll.length, 'thm')}`
+      left.append(allBtn, sep, crumb, stats)
+    } else {
+      const crumb = document.createElement('span')
+      crumb.className = 'arch-crumb'
+      crumb.style.setProperty('--pillar-accent', p.color)
+      crumb.textContent = p.title
+      const stats = document.createElement('span')
+      stats.className = 'arch-stats'
+      stats.textContent = `${primaryAll.length} shown · ${p.total} total`
+      left.append(crumb, stats)
+    }
+
+    const controls = document.createElement('div')
+    controls.className = 'proof-controls'
+
+    if (!modFiltered && p.headlineCount > 0 && p.headlineCount < p.total) {
+      const seg = document.createElement('div')
+      seg.className = 'seg-toggle'
+      for (const [val, lbl] of [['headline', `Headline (${p.headlineCount})`], ['all', `All (${p.total})`]]) {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = effectiveScope === val ? 'active' : ''
+        b.textContent = lbl
+        b.addEventListener('click', () => {
+          state.proofScope = val
+          renderPillarProofDag(pillarId, state.selectedId)
+        })
+        seg.append(b)
+      }
+      controls.append(seg)
+    }
+
+    const lblSeg = document.createElement('div')
+    lblSeg.className = 'seg-toggle'
+    for (const [val, lbl] of [['human', 'Human'], ['lean', 'Lean']]) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = state.proofLabels === val ? 'active' : ''
+      b.textContent = lbl
+      b.addEventListener('click', () => {
+        state.proofLabels = val
+        renderPillarProofDag(pillarId, state.selectedId)
+      })
+      lblSeg.append(b)
+    }
+    controls.append(lblSeg)
+
+    if (archPillarById.has(pillarId)) {
+      controls.append(makeLink('#modules/' + encodeURIComponent(pillarId), 'Module DAG', 'arrow', 'arch-proof-jump', false))
+    }
+
+    bar.append(left, controls)
+
+    const stage = document.createElement('div')
+    stage.className = 'arch-stage pillar-dag-stage proofs-dag-stage'
+    proofsMainEl.append(bar, stage)
+
+    const visParLookup = new Map()
+    const visChLookup = new Map()
+    for (const e of edges) {
+      if (!visParLookup.has(e.to)) visParLookup.set(e.to, [])
+      visParLookup.get(e.to).push(e.from)
+      if (!visChLookup.has(e.from)) visChLookup.set(e.from, [])
+      visChLookup.get(e.from).push(e.to)
+    }
+
+    const legendBits = [
+      '<span><i class="swatch prereq"></i>Depends on</span>',
+      '<span><i class="swatch dep"></i>Used by</span>',
+      allowTransitive ? '<span><i class="swatch trans"></i>Via helper lemmas</span>' : '',
+      sortedExt.length ? '<span><i class="swatch ext"></i>External theorem</span>' : '',
+      '<span class="dag-hint">★ Headline · ⊢ Lemma · Hover to trace</span>',
+    ].filter(Boolean).join('')
+
+    renderInteractiveDag(stage, {
+      accentColor: p.color,
+      externalIds: sortedExt,
+      standaloneIds: standalone,
+      edges,
+      ranks,
+      selectedId,
+      scrollHost: proofsMainEl,
+      canvasClass: 'proofs-dag-canvas',
+      extTitle: modFiltered ? `Prerequisites from other modules (${sortedExt.length})` : `External theorem prerequisites (${sortedExt.length})`,
+      soloTitle: `Standalone results in this view (${standalone.length} · click to trace full chain)`,
+      legendHtml: legendBits,
+      reachParents: id => visParLookup.get(id) ?? [],
+      reachChildren: id => visChLookup.get(id) ?? [],
+      makeExternalChip: id => {
+        const pm = proofsData.meta[id]
+        const a = document.createElement('a')
+        a.className = 'ext-chip thm-ext-chip'
+        a.href = '#' + encodeURIComponent(id)
+        a.style.setProperty('--pillar-accent', arch.accents[pm?.pillar] ?? '#4d227a')
+        a.title = `${pm?.pillar ?? ''} · ${id}`
+        const sm = document.createElement('small')
+        sm.textContent = pm ? `${pm.pillar} · ${pm.moduleLabel}` : 'External'
+        const title = document.createElement('span')
+        title.textContent = theoremLabel(id)
+        a.append(sm, title)
+        return a
+      },
+      makeCard: id => {
+        const pm = proofsData.meta[id]
+        const a = document.createElement('a')
+        a.className = 'mod-card thm-pill-card' + (pm.headline ? ' is-headline' : ' is-helper') + (state.proofLabels === 'lean' ? ' is-lean-name' : '')
+        a.href = '#' + encodeURIComponent(id)
+        a.title = `${pm.title}\n${id}`
+        const head = document.createElement('div')
+        head.className = 'thm-card-top'
+        const glyph = document.createElement('span')
+        glyph.className = pm.headline ? 'thm-glyph headline' : 'thm-glyph'
+        glyph.textContent = pm.headline ? '★' : '⊢'
+        const modTag = document.createElement('small')
+        modTag.className = 'thm-mod-tag'
+        modTag.textContent = pm.moduleLabel
+        head.append(glyph, modTag)
+        const title = document.createElement('strong')
+        title.textContent = theoremLabel(id)
+        a.append(head, title)
+        return a
+      },
+    })
+  }
+
+  // Level 3: Isolated Proof Cone DAG (inside the same Proofs Workbench!)
+  function renderProofCone(key) {
+    const entry = graphData.nodes[key]
+    if (!entry) { renderProofsAtlas(); return }
+    state.proofConeId = key
+    ensureProofsShell()
+    renderProofsSidebar()
+    proofsMainEl.replaceChildren()
+
+    const subIds = new Set([key])
+    const queue = [key]
+    while (queue.length) {
+      const cur = queue.shift()
+      for (const dep of graphData.nodes[cur]?.[5] ?? []) {
+        if (graphData.nodes[dep] && !subIds.has(dep)) {
+          subIds.add(dep)
+          queue.push(dep)
+        }
+      }
+    }
+    for (const u of graphData.nodes[key]?.[6] ?? []) {
+      if (graphData.nodes[u]) subIds.add(u)
+    }
+
+    const ids = [...subIds]
+    const parentFn = id => (graphData.nodes[id]?.[5] ?? []).filter(p => subIds.has(p))
+    const childFn = id => (graphData.nodes[id]?.[6] ?? []).filter(c => subIds.has(c))
+    const tie = (a, b) => (proofsData.meta[a]?.pillar ?? '').localeCompare(proofsData.meta[b]?.pillar ?? '', 'en')
+      || theoremLabel(a).localeCompare(theoremLabel(b), 'en')
+    const { ranks, ancestors } = buildBarycenterRanks(ids, parentFn, childFn, tie)
+
+    const edges = []
+    for (const id of ids) {
+      const ps = parentFn(id)
+      for (const q of ps.filter(q => !ps.some(r => ancestors.get(r)?.has(q)))) {
+        edges.push({ from: q, to: id, external: false, transitive: false })
+      }
+    }
+
+    const pm = proofsData.meta[key]
+    const accent = arch.accents[pm?.pillar] ?? '#4d227a'
+    const backHref = pm ? '#' + encodeURIComponent('pillar-' + pm.pillar) : '#proofs'
+    const backText = pm ? `Back to ${pm.pillar}` : 'Theorem Atlas'
+
+    const bar = document.createElement('div')
+    bar.className = 'arch-bar proofs-workbench-bar'
+    const left = document.createElement('div')
+    left.className = 'arch-bar-left'
+    const back = document.createElement('a')
+    back.className = 'arch-back'
+    back.href = backHref
+    back.append(makeIcon('back', 14), document.createTextNode(' ' + backText))
+    const sep = document.createElement('span')
+    sep.className = 'arch-sep'
+    sep.textContent = '/'
+    const crumb = document.createElement('span')
+    crumb.className = 'arch-crumb'
+    crumb.style.setProperty('--pillar-accent', accent)
+    crumb.textContent = 'Proof chain: ' + theoremLabel(key)
+    const stats = document.createElement('span')
+    stats.className = 'arch-stats'
+    stats.textContent = `${ids.length} declarations`
+    left.append(back, sep, crumb, stats)
+
+    const right = document.createElement('div')
+    right.className = 'proof-controls'
+    const lblSeg = document.createElement('div')
+    lblSeg.className = 'seg-toggle'
+    for (const [val, lbl] of [['human', 'Human'], ['lean', 'Lean']]) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.className = state.proofLabels === val ? 'active' : ''
+      b.textContent = lbl
+      b.addEventListener('click', () => {
+        state.proofLabels = val
+        renderProofCone(key)
+      })
+      lblSeg.append(b)
+    }
+    right.append(lblSeg)
+    bar.append(left, right)
+
+    const stage = document.createElement('div')
+    stage.className = 'arch-stage pillar-dag-stage proofs-dag-stage'
+    proofsMainEl.append(bar, stage)
+
+    renderInteractiveDag(stage, {
+      accentColor: accent,
+      edges,
+      ranks,
+      selectedId: key,
+      scrollHost: proofsMainEl,
+      canvasClass: 'proofs-dag-canvas',
+      legendHtml: '<span><i class="swatch prereq"></i>Prerequisites</span><span><i class="swatch dep"></i>Direct dependents</span><span class="dag-hint">Hover to trace · Click any node to inspect</span>',
+      reachParents: parentFn,
+      reachChildren: childFn,
+      makeCard: id => {
+        const nodeEntry = graphData.nodes[id]
+        const tm = proofsData.meta[id]
+        const cardAccent = arch.accents[tm?.pillar] ?? '#6c657a'
+        const a = document.createElement('a')
+        a.className = 'mod-card thm-pill-card' + (tm?.headline ? ' is-headline' : ' is-helper') + (state.proofLabels === 'lean' ? ' is-lean-name' : '')
+        a.style.setProperty('--pillar-accent', cardAccent)
+        a.href = '#' + encodeURIComponent(id)
+        a.title = `${nodeEntry[1]}\n${id}`
+        const head = document.createElement('div')
+        head.className = 'thm-card-top'
+        const glyph = document.createElement('span')
+        glyph.className = tm?.headline ? 'thm-glyph headline' : 'thm-glyph'
+        glyph.textContent = tm?.headline ? '★' : (tm ? '⊢' : '◦')
+        const tag = document.createElement('small')
+        tag.className = 'thm-mod-tag'
+        tag.textContent = tm ? `${tm.pillar} · ${tm.moduleLabel}` : nodeEntry[0]
+        head.append(glyph, tag)
+        const title = document.createElement('strong')
+        title.textContent = tm ? theoremLabel(id) : (state.proofLabels === 'lean' ? id.split('.').at(-1) : nodeEntry[1])
+        a.append(head, title)
+        return a
+      },
+    })
+  }
+
+  // =====================================================================
+  // Inspector (Modules + Theorems with Rich Markdown & Reference Box)
   // =====================================================================
   function renderInspector(key) {
     const entry = graphData.nodes[key]
-    if (!entry) {
-      hideInspector()
-      return
-    }
+    if (!entry) { hideInspector(); return }
     const [kind, title, summary, docHref, srcHref, deps, usedBy] = entry
     const isModule = kind === 'Module'
     const modMeta = isModule ? arch?.meta?.[key] : null
+    const thmMeta = !isModule ? proofsData?.meta?.[key] : null
     const section = document.createElement('section')
 
     const header = document.createElement('div')
@@ -1290,6 +1840,9 @@
         : `${archPillarById.get(modMeta.pillar)?.title ?? modMeta.pillar}${modMeta.subgroup ? ' · ' + modMeta.subgroup : ''} · Module`
       ey.textContent = roleLabel
       ey.style.color = arch.accents[modMeta.pillar] ?? ''
+    } else if (thmMeta) {
+      ey.textContent = `${proofPillarById.get(thmMeta.pillar)?.title ?? thmMeta.pillar} · ${thmMeta.moduleLabel}`
+      ey.style.color = arch.accents[thmMeta.pillar] ?? ''
     } else {
       ey.textContent = kind
     }
@@ -1302,17 +1855,17 @@
     header.append(ey, closeBtn)
 
     const h2 = document.createElement('h2')
-    h2.textContent = modMeta?.shortLabel || title
+    h2.textContent = modMeta?.shortLabel || thmMeta?.title || title
     section.append(header, h2)
 
-    if (modMeta) {
-      const codeName = document.createElement('div')
-      codeName.className = 'inspector-qualname'
-      codeName.textContent = modMeta.name
-      section.append(codeName)
+    const codeName = document.createElement('div')
+    codeName.className = 'inspector-qualname'
+    codeName.textContent = modMeta ? modMeta.name : key
+    section.append(codeName)
 
-      const pills = document.createElement('div')
-      pills.className = 'inspector-pills'
+    const pills = document.createElement('div')
+    pills.className = 'inspector-pills'
+    if (modMeta) {
       if (modMeta.role === 'umbrella') {
         const s = document.createElement('span')
         s.textContent = `Re-exports ${countLabel(deps.length, 'module')}`
@@ -1324,366 +1877,228 @@
         s2.textContent = countLabel(modMeta.theorems, 'theorem')
         pills.append(s1, s2)
       }
-      section.append(pills)
+    } else if (thmMeta) {
+      if (thmMeta.headline) {
+        const s = document.createElement('span')
+        s.className = 'pill-headline'
+        s.textContent = '★ Headline result'
+        pills.append(s)
+      }
+      if (thmMeta.axiomsOk) {
+        const s = document.createElement('span')
+        s.className = 'pill-good'
+        s.textContent = '✓ Standard axioms'
+        pills.append(s)
+      }
     }
+    if (pills.childElementCount) section.append(pills)
 
     const p = document.createElement('p')
-    p.textContent = summary
+    appendRichText(p, summary)
+    section.append(p)
+
+    if (thmMeta?.reference) {
+      const refBox = document.createElement('div')
+      refBox.className = 'inspector-ref'
+      const lbl = document.createElement('strong')
+      lbl.textContent = 'Reference '
+      refBox.append(lbl)
+      appendRichText(refBox, thmMeta.reference)
+      section.append(refBox)
+    }
+
     const actions = document.createElement('div')
     actions.className = 'inspector-actions'
     actions.append(
       makeLink(docHref, isModule ? 'Open module in docs' : 'Read in API docs', 'north', 'link', true),
       makeLink(srcHref, 'GitHub source', 'north', 'link', true),
     )
-    if (modMeta && modMeta.role === 'theory' && graphData.pillars['pillar-' + modMeta.pillar]) {
-      actions.append(makeLink('#pillar-' + encodeURIComponent(modMeta.pillar), `View ${modMeta.pillar} proofs`, 'arrow', 'link', false))
+    if (modMeta && modMeta.role === 'theory' && proofPillarById.has(modMeta.pillar)) {
+      const jump = document.createElement('button')
+      jump.type = 'button'
+      jump.className = 'link isolate-btn'
+      jump.append(`Open proofs in ${modMeta.shortLabel} `, makeIcon('arrow', 15))
+      jump.addEventListener('click', () => {
+        state.proofModule = key
+        location.hash = encodeURIComponent('pillar-' + modMeta.pillar)
+      })
+      actions.append(jump)
     }
-    if (!isModule && activeView !== localView && !small.matches) {
+    if (!isModule && state.proofConeId !== key) {
       const isolate = document.createElement('button')
       isolate.type = 'button'
       isolate.className = 'link isolate-btn'
-      isolate.textContent = 'Isolate proof chain'
-      isolate.addEventListener('click', () => showProofCone(key))
+      isolate.append('Isolate full proof chain ', makeIcon('arrow', 15))
+      isolate.addEventListener('click', () => {
+        renderProofCone(key)
+        renderInspector(key)
+        if (zoomTools) zoomTools.hidden = small.matches
+      })
       actions.append(isolate)
     }
+    section.append(actions)
 
-    section.append(p, actions)
+    const appendList = (heading, ids) => {
+      if (!ids.length) return
+      const h4 = document.createElement('h4')
+      h4.textContent = heading
+      section.append(h4)
+      const list = document.createElement('div')
+      list.className = 'inspector-list'
+      for (const depId of ids) {
+        const dep = graphData.nodes[depId]
+        if (!dep) continue
+        const dm = arch.meta[depId]
+        const tm = proofsData.meta[depId]
+        let label = dm?.shortLabel || tm?.title || dep[1]
+        if (dm && modMeta && dm.role === 'theory') {
+          if (dm.pillar !== modMeta.pillar) {
+            const scope = dm.subgroup ? `${dm.pillar} · ${dm.subgroup}` : dm.pillar
+            label = `${label} (${scope})`
+          } else if (dm.subgroup && dm.subgroup !== modMeta.subgroup) {
+            label = `${dm.subgroup} · ${label}`
+          }
+        } else if (tm && thmMeta && tm.pillar !== thmMeta.pillar) {
+          label += ` (${tm.pillar})`
+        }
+        list.append(makeLink('#' + encodeURIComponent(depId), label, 'arrow', ''))
+      }
+      section.append(list)
+    }
 
     if (modMeta) {
-      const appendList = (heading, ids) => {
-        if (!ids.length) return
-        const h4 = document.createElement('h4')
-        h4.textContent = heading
-        section.append(h4)
-        const list = document.createElement('div')
-        list.className = 'inspector-list'
-        for (const depId of ids) {
-          const dep = graphData.nodes[depId]
-          if (!dep) continue
-          const dm = arch.meta[depId]
-          const baseName = dm?.shortLabel || dep[1]
-          let label = baseName
-          if (dm && dm.role === 'theory') {
-            if (dm.pillar !== modMeta.pillar) {
-              const scope = dm.subgroup ? `${dm.pillar} · ${dm.subgroup}` : dm.pillar
-              label = `${baseName} (${scope})`
-            } else if (dm.subgroup && dm.subgroup !== modMeta.subgroup) {
-              label = `${dm.subgroup} · ${baseName}`
-            }
-          }
-          list.append(makeLink('#' + depId, label, 'arrow', ''))
-        }
-        section.append(list)
-      }
       appendList(modMeta.role === 'umbrella' ? 'Re-exports' : 'Imports', deps)
-      const theoryUsers = usedBy.filter(id => arch.meta[id]?.role === 'theory')
-      const exampleUsers = usedBy.filter(id => arch.meta[id]?.role === 'example')
-      appendList('Imported by (theory)', theoryUsers)
-      appendList('Used in worked examples', exampleUsers)
+      appendList('Imported by (theory)', usedBy.filter(id => arch.meta[id]?.role === 'theory'))
+      appendList('Used in worked examples', usedBy.filter(id => arch.meta[id]?.role === 'example'))
     } else {
-      for (const [heading, ids] of [['Depends on', deps], ['Used by', usedBy]]) {
-        if (!ids.length) continue
-        const h4 = document.createElement('h4')
-        h4.textContent = heading
-        section.append(h4)
-        const list = document.createElement('div')
-        list.className = 'inspector-list'
-        for (const depId of ids) {
-          const dep = graphData.nodes[depId]
-          if (!dep) continue
-          list.append(makeLink('#' + depId, dep[1], 'arrow', ''))
-        }
-        section.append(list)
-      }
+      appendList('Depends on', deps)
+      appendList('Used by', usedBy)
     }
 
     inspector.replaceChildren(section)
     inspector.hidden = false
-    if (small.matches && isModule) inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    if (small.matches) inspector.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
-  function buildProofConeDiagram(key) {
-    const subIds = new Set([key])
-    const queue = [key]
-    while (queue.length) {
-      const cur = queue.shift()
-      const deps = graphData.nodes[cur]?.[5] ?? []
-      for (const dep of deps) {
-        if (graphData.nodes[dep] && !subIds.has(dep)) {
-          subIds.add(dep)
-          queue.push(dep)
-        }
-      }
-    }
-    for (const u of graphData.nodes[key]?.[6] ?? []) {
-      if (graphData.nodes[u]) subIds.add(u)
-    }
-
-    const parents = id => (graphData.nodes[id]?.[5] ?? []).filter(p => subIds.has(p))
-    const levels = new Map()
-    const ancestors = new Map()
-    function depth(id) {
-      if (!levels.has(id)) {
-        const ps = parents(id)
-        levels.set(id, 1 + Math.max(-1, ...ps.map(depth)))
-        ancestors.set(id, new Set(ps.flatMap(p => [p, ...ancestors.get(p)])))
-      }
-      return levels.get(id)
-    }
-    const rows = []
-    for (const id of subIds) (rows[depth(id)] ??= []).push(id)
-    const uses = id => parents(id).filter(p => !parents(id).some(q => ancestors.get(q).has(p)))
-
-    const diag = document.createElement('div')
-    diag.className = 'diagram'
-    const svg = document.createElementNS(svgNS, 'svg')
-    svg.setAttribute('aria-hidden', 'true')
-    const defs = document.createElementNS(svgNS, 'defs')
-    const marker = document.createElementNS(svgNS, 'marker')
-    marker.id = 'tip-local'
-    marker.setAttribute('markerWidth', '7')
-    marker.setAttribute('markerHeight', '7')
-    marker.setAttribute('refX', '6')
-    marker.setAttribute('refY', '3')
-    marker.setAttribute('orient', 'auto')
-    const mp = document.createElementNS(svgNS, 'path')
-    mp.setAttribute('fill', 'context-stroke')
-    mp.setAttribute('d', 'M0 0 6 3 0 6Z')
-    marker.append(mp)
-    defs.append(marker)
-    svg.append(defs)
-    diag.append(svg)
-
-    for (const row of rows) {
-      const rank = document.createElement('div')
-      rank.className = 'rank'
-      for (const id of row) {
-        const entry = graphData.nodes[id]
-        const a = document.createElement('a')
-        a.className = 'node'
-        a.href = '#' + id
-        a.dataset.uses = uses(id).join(' ')
-        const smallTag = document.createElement('small')
-        smallTag.textContent = entry[0]
-        a.append(smallTag, document.createTextNode(entry[1]))
-        rank.append(a)
-      }
-      diag.append(rank)
-    }
-
-    localView.replaceChildren(diag)
-    drawnViews.delete(localView)
-    indexView(localView)
-  }
-
-  function renderLocalMobile(key) {
-    const entry = graphData.nodes[key]
-    if (!entry) return
-    const [kind, title, , , , deps, usedBy] = entry
-    const isModule = kind === 'Module'
-    const makeGroup = (heading, ids) => {
-      const box = document.createElement('div')
-      const h4 = document.createElement('h4')
-      h4.textContent = heading
-      box.append(h4)
-      if (!ids.length) {
-        const none = document.createElement('p')
-        none.textContent = 'None in the catalog.'
-        box.append(none)
-      } else {
-        for (const depId of ids) {
-          const dep = graphData.nodes[depId]
-          if (!dep) continue
-          const a = document.createElement('a')
-          a.href = '#' + depId
-          a.textContent = dep[1]
-          box.append(a)
-        }
-      }
-      return box
-    }
-    const center = document.createElement('strong')
-    center.textContent = title
-    localView.replaceChildren(
-      makeGroup(isModule ? 'Imports' : 'Depends on', deps),
-      center,
-      makeGroup(isModule ? 'Imported by' : 'Used by', usedBy),
-    )
-  }
-
-  function highlightTrace(view, node) {
-    const trace = new Set(node ? [node] : [])
-    const activeEdges = edgesByView.get(view) ?? []
-    for (let i = activeEdges.length - 1; i >= 0; i--) {
-      const { from, node: to, edge } = activeEdges[i]
-      const onPath = trace.has(to)
-      edge.classList.toggle('traced', onPath)
-      edge.classList.toggle('active', from === node || to === node)
-      if (onPath) trace.add(from)
-    }
-    for (const el of (nodesByView.get(view)?.values() ?? [])) {
-      el.classList.toggle('selected', el === node)
-      el.classList.toggle('traced', trace.has(el))
-    }
-  }
-
-  function showProofCone(key) {
-    buildProofConeDiagram(key)
-    for (const v of views) v.hidden = v !== localView
-    activeView = localView
-    mapEl.classList.remove('arch-mode')
-    area.classList.remove('has-arch-bar')
-    const node = nodesByView.get(localView)?.get(key) ?? null
-    highlightTrace(localView, node)
-    draw(localView)
-    renderInspector(key)
-    fitView(localView, true)
-  }
-
-  function selectNode() {
+  // =====================================================================
+  // Hash Router
+  // =====================================================================
+  function selectRoute() {
     let id = decodeHash(location.hash.slice(1))
-    if (!id) id = small.matches ? defaultNode : 'modules'
+    if (!id) id = 'modules'
 
     const isModulesSub = id.startsWith('modules/') && archPillarById.has(id.slice(8))
-    if (small.matches && (id === 'proofs' || graphData.pillars[id])) id = defaultNode
-    const key = (id === 'proofs' || id === 'modules' || isModulesSub || graphData.pillars[id] || graphData.nodes[id]) ? id : 'modules'
+    const isPillarProof = id.startsWith('pillar-') && proofPillarById.has(id.slice(7))
+    const isNode = Boolean(graphData.nodes[id])
+    const isModuleNode = isNode && graphData.nodes[id][0] === 'Module'
 
-    const isNode = Boolean(graphData.nodes[key])
-    const isModuleNode = isNode && graphData.nodes[key][0] === 'Module'
-    const inArch = key === 'modules' || isModulesSub || isModuleNode
+    const inModules = id === 'modules' || isModulesSub || isModuleNode || (!isPillarProof && id !== 'proofs' && !isNode)
 
-    let view = null
-    let node = null
-
-    if (inArch) {
-      view = modulesView
-    } else if (small.matches) {
-      view = localView
-    } else if (key === 'proofs' || graphData.pillars[key]) {
-      view = views.find(v => v.dataset.view === key)
-    } else if (isNode) {
-      const stayingInPillar = activeView && activeView.dataset.view.startsWith('pillar-')
-        && nodesByView.get(activeView)?.has(key)
-      if (stayingInPillar) {
-        view = activeView
-        node = nodesByView.get(view).get(key)
-      } else {
-        view = localView
-        buildProofConeDiagram(key)
-        node = nodesByView.get(localView)?.get(key) ?? null
-      }
-    }
-
-    if (!view) view = modulesView
-
-    for (const v of views) v.hidden = view !== v
-    activeView = view
-
-    const inModules = view === modulesView
+    state.mode = inModules ? 'modules' : 'proofs'
+    modulesView.hidden = !inModules
+    proofsView.hidden = inModules
     mapEl.classList.toggle('arch-mode', inModules)
-    area.classList.toggle('has-arch-bar', inModules)
+    mapEl.classList.toggle('proofs-mode', !inModules)
+    area.classList.toggle('has-arch-bar', true)
+
     for (const a of links) a.classList.toggle('active', a.hash === (inModules ? '#modules' : '#proofs'))
-    if (pillar) {
-      pillar.value = view.dataset.view.startsWith('pillar-') ? view.dataset.view : 'proofs'
-      pillar.hidden = inModules
-    }
-    if (focus) {
-      focus.value = (!isNode || isModuleNode) ? 'modules' : key
-    }
+    if (focus) focus.value = (!isNode || isModuleNode) ? 'modules' : id
+
+    state.selectedEdge = null
 
     if (inModules) {
-      archState.selectedEdge = null
-      if (key === 'modules') {
-        archState.pillar = null
-        archState.selectedMod = null
-        renderArchOverview()
-        mapEl.scrollTop = 0
-        hideInspector()
-      } else if (isModulesSub) {
-        archState.pillar = key.slice(8)
-        archState.selectedMod = null
-        renderPillarDag(archState.pillar, null)
+      state.proofConeId = null
+      if (isModulesSub) {
+        state.modPillar = id.slice(8)
+        state.selectedId = null
+        renderPillarModuleDag(state.modPillar, null)
         mapEl.scrollTop = 0
         hideInspector()
       } else if (isModuleNode) {
-        const m = arch?.meta?.[key]
-        archState.selectedMod = key
+        const m = arch?.meta?.[id]
+        state.selectedId = id
         if (m && m.role === 'theory' && archPillarById.has(m.pillar)) {
-          const samePillar = archState.pillar === m.pillar && modulesView.querySelector('.pillar-dag-canvas')
-          archState.pillar = m.pillar
-          if (samePillar && archState.applySelection) {
-            archState.applySelection(key)
-          } else {
-            renderPillarDag(m.pillar, key)
-            mapEl.scrollTop = 0
-          }
+          const same = state.modPillar === m.pillar && modulesView.querySelector('.pillar-dag-canvas')
+          state.modPillar = m.pillar
+          if (same && state.applySelection) state.applySelection(id)
+          else { renderPillarModuleDag(m.pillar, id); mapEl.scrollTop = 0 }
         } else {
-          if (archState.pillar !== null || !modulesView.querySelector('.arch-canvas')) {
-            archState.pillar = null
+          if (state.modPillar !== null || !modulesView.querySelector('.arch-canvas')) {
+            state.modPillar = null
             renderArchOverview()
           }
         }
-        renderInspector(key)
-      }
-      if (zoomTools) {
-        zoomTools.hidden = small.matches || !archState.pillar
-      }
-    } else {
-      if (zoomTools) zoomTools.hidden = small.matches
-      if (small.matches && view === localView) {
-        renderLocalMobile(key)
-        renderInspector(key)
+        renderInspector(id)
       } else {
-        highlightTrace(view, node)
-        draw(view)
-        if (isNode) renderInspector(key)
-        else hideInspector()
-        if (view === localView) {
-          fitView(view, true)
-        } else if (node) {
-          if (view.querySelector('.diagram').scrollWidth > mapEl.clientWidth * 1.5) {
-            centerOnNode(view, node)
-          } else {
-            fitView(view, true)
-          }
-        } else {
-          fitView(view, false)
-        }
+        state.modPillar = null
+        state.selectedId = null
+        renderArchOverview()
+        mapEl.scrollTop = 0
+        hideInspector()
       }
+      if (zoomTools) zoomTools.hidden = small.matches || !state.modPillar
+      return
+    }
+
+    // Proofs Workbench mode
+    if (id === 'proofs') {
+      state.proofPillar = null
+      state.proofModule = 'ALL'
+      state.proofConeId = null
+      state.selectedId = null
+      renderProofsAtlas()
+      if (proofsMainEl) proofsMainEl.scrollTop = 0
+      hideInspector()
+      if (zoomTools) zoomTools.hidden = true
+    } else if (isPillarProof) {
+      const pid = id.slice(7)
+      if (state.proofPillar !== pid) {
+        const validMod = proofPillarById.get(pid)?.modules.some(m => m.id === state.proofModule)
+        if (!validMod) state.proofModule = 'ALL'
+      }
+      state.proofPillar = pid
+      state.proofConeId = null
+      state.selectedId = null
+      renderPillarProofDag(pid, null)
+      if (proofsMainEl) proofsMainEl.scrollTop = 0
+      hideInspector()
+      if (zoomTools) zoomTools.hidden = small.matches
+    } else if (isNode) {
+      state.selectedId = id
+      const inCurrentDag = !state.proofConeId && state.proofPillar && proofsView.querySelector(`.thm-pill-card[href="#${CSS.escape(encodeURIComponent(id))}"]`)
+      if (inCurrentDag && state.applySelection) {
+        state.applySelection(id)
+        renderProofsSidebar()
+      } else {
+        renderProofCone(id)
+        if (proofsMainEl) proofsMainEl.scrollTop = 0
+      }
+      renderInspector(id)
+      if (zoomTools) zoomTools.hidden = small.matches
     }
   }
 
-  if (pillar) pillar.addEventListener('change', () => { location.hash = encodeURIComponent(pillar.value) })
   if (focus) focus.addEventListener('change', () => { location.hash = encodeURIComponent(focus.value) })
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !inspector.hidden) {
-      dismissInspector()
-    }
+    if (e.key === 'Escape' && !inspector.hidden) dismissInspector()
   })
-  window.addEventListener('hashchange', selectNode)
-  small.addEventListener('change', selectNode)
+  window.addEventListener('hashchange', selectRoute)
+  small.addEventListener('change', selectRoute)
+
   let resizeRaf = 0
   let lastMapW = 0
   let lastMapH = 0
   new ResizeObserver(() => {
     cancelAnimationFrame(resizeRaf)
     resizeRaf = requestAnimationFrame(() => {
-      if (!activeView) return
       const w = mapEl.offsetWidth
       const h = mapEl.offsetHeight
       if (w === lastMapW && h === lastMapH) return
       lastMapW = w
       lastMapH = h
-      if (activeView === modulesView) {
-        if (archState.drawFn) archState.drawFn()
-        return
-      }
-      if (small.matches) return
-      drawnViews.delete(activeView)
-      draw(activeView)
-      fitView(activeView, exactFitted)
+      if (state.drawFn) state.drawFn()
     })
   }).observe(mapEl)
 
-  selectNode()
+  selectRoute()
 }
