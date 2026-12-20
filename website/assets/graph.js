@@ -127,7 +127,7 @@
 
   function applyDagZoom(nextScale) {
     if (!dagZoom.canvas || !dagZoom.viewport) return
-    dagZoom.scale = Math.min(1.6, Math.max(0.32, nextScale))
+    dagZoom.scale = Math.min(1.6, Math.max(0.15, nextScale))
     dagZoom.canvas.style.transform = `scale(${dagZoom.scale.toFixed(4)})`
     dagZoom.viewport.style.width = `${Math.ceil(dagZoom.baseW * dagZoom.scale)}px`
     dagZoom.viewport.style.height = `${Math.ceil(dagZoom.baseH * dagZoom.scale)}px`
@@ -143,7 +143,7 @@
     dagZoom.baseH = dagZoom.canvas.scrollHeight
     const hostW = (dagZoom.container?.clientWidth || mapEl.clientWidth) - 48
     const availW = Math.max(300, hostW)
-    dagZoom.fitScale = dagZoom.baseW > availW ? Math.max(0.34, availW / dagZoom.baseW) : 1
+    dagZoom.fitScale = dagZoom.baseW > availW ? Math.max(0.18, availW / dagZoom.baseW) : 1
     applyDagZoom(dagZoom.fitScale)
   }
 
