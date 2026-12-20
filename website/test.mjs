@@ -288,6 +288,9 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   // Every theorem is cataloged in graph-data.js + proof metadata and preserves exact proof-dependency closure.
   assert.ok(gData.proofs && Array.isArray(gData.proofs.pillars) && gData.proofs.pillars.length >= 5, 'Missing proof pillars')
   assert.ok(Array.isArray(gData.proofs.landmarks) && gData.proofs.landmarks.length >= 5, 'Missing landmark theorem list')
+  for (const id of gData.proofs.landmarks) {
+    assert.ok(gData.proofs.meta[id], 'Landmark theorem missing from proof metadata: ' + id)
+  }
   const theoremSet = new Set(data.theorems.map(d => d.id))
   const thmParents = id => (gData.nodes[id]?.[5] ?? []).filter(p => theoremSet.has(p))
   for (const d of data.theorems) {

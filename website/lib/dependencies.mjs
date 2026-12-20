@@ -84,7 +84,7 @@ const theoremPhraseMap = {
   of: 'from',
   nonneg: '≥ 0',
   pos: '> 0',
-  zero: 'at zero',
+  zero: 'zero',
   succ: 'at step n+1',
   mem: 'membership in',
   exists: 'existence of',
@@ -137,13 +137,14 @@ const flagshipTitles = {
   'GameTheoryLib.ExtensiveGame.kuhn': 'Kuhn’s equivalence theorem',
   'GameTheoryLib.ZeroSumGame.mixed_minimax': 'von Neumann’s minimax theorem',
   'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint': 'Mixed saddle-point existence',
-  'GameTheoryLib.ZeroSumGame.sion_minimax': 'Sion’s minimax theorem',
+  'GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn': 'Sion’s minimax theorem',
   'GameTheoryLib.StochasticGame.contracting_shapley': 'Shapley operator contraction',
   'GameTheoryLib.StochasticGame.exists_stationary_saddle': 'Stationary saddle existence',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential': 'Rosenthal potential theorem',
   'GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue': 'First-mover value of commitment',
   'GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium': 'Stackelberg equilibrium existence',
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI': 'Constrained Nash iff VI solution',
+  'GameTheoryLib.existsUnique_solvesVI': 'Unique variational inequality solution',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le': 'Minimax DP characterization',
   'GameTheoryLib.Invariance.isGreatest_safetySet': 'Greatest controlled safety set',
   'GameTheoryLib.Invariance.canMaintainWith_iff_cover': 'Information cover characterization',
@@ -185,6 +186,7 @@ function humanizeTheorem(d) {
   else if (text.endsWith(' ≥')) text = text.slice(0, -2) + ' lower bound'
   else if (text.endsWith(' =')) text = text.slice(0, -2) + ' identity'
   text = text
+    .replace(/([=≠≤≥<>]) zero\b/g, '$1 0')
     .replace(/^existence of (a |an )?/i, 'Existence of ')
     .replace(/^membership in (.+) characterization$/i, (_, s) => `${s} membership`)
     .replace(/\bnon (\w+)/g, 'non-$1')
@@ -348,7 +350,13 @@ function buildProofModel(data, proofs, arch) {
     }
   })
 
-  const landmarks = landmarkOrder.filter(id => Boolean(meta[id]))
+  for (const id of Object.keys(flagshipTitles)) {
+    if (!meta[id]) throw new Error('Outdated flagshipTitles entry in dependencies.mjs: ' + id)
+  }
+  for (const id of landmarkOrder) {
+    if (!meta[id]) throw new Error('Outdated landmarkOrder entry in dependencies.mjs: ' + id)
+  }
+  const landmarks = [...landmarkOrder]
 
   return { pillars, landmarks, meta }
 }
@@ -414,18 +422,13 @@ export function graphData(data) {
 export function dependencies(data) {
   const title = 'Dependency graph'
   const intro = 'Interactive module architecture and theorem proof explorer for GameTheoryLib.'
-  const { proofs, pillarViews } = buildGraphModel(data)
-  const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
+  const proofs = data.items.filter(d => d.kind === 'Theorem')
 
   return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
     <div class="graph-bar-left">
       <a class="brand" href="index.html"><img width="24" height="24" src="mark.svg" alt="">GameTheoryLib</a>
       <h1 class="sr-only">Dependency graph</h1>
       <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
-      <select aria-label="Filter graph by pillar" id="pillar" hidden>
-        <option value="proofs">All pillars</option>
-        ${pillarViews.map(p => `<option value="${esc(p.id)}">${esc(p.pillar)} (${p.owned.length})</option>`).join('')}
-      </select>
       <select aria-label="Focus declaration" id="focus">
         <option value="modules">Find a declaration…</option>
       </select>
@@ -440,7 +443,7 @@ export function dependencies(data) {
     </div>
   </header>
   <main id="main" class="graph-stage">
-    <div class="map-area" data-default="${esc(defaultNode)}">
+    <div class="map-area">
       <div class="map">
         <div data-view="modules" class="arch-view" hidden></div>
         <div data-view="proofs" class="proofs-shell" hidden></div>

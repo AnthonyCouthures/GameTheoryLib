@@ -1466,8 +1466,6 @@ input.ps-search {
 .isolate-btn:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .inspector-list { margin-top: 4px }
 
-[data-view=local] { position: relative }
-
 /* Worked example and audit tables */
 .demo { display: grid; grid-template-columns: 1.1fr 1fr; border: 1px solid var(--line); border-radius: 10px; margin: 16px 0 40px; overflow: hidden }
 .board { background: var(--paper); border-right: 1px solid var(--line); text-align: center; padding: 28px 7% }
@@ -1556,11 +1554,6 @@ input.ps-search {
   .proofs-shell { flex-direction: column; height: auto }
   .proofs-sidebar { flex: none; width: 100%; border-right: 0; border-bottom: 1px solid var(--line); max-height: 320px }
   .atlas-grid { grid-template-columns: 1fr }
-  [data-view=local] { padding: 14px; display: grid; justify-items: center; gap: 8px }
-  [data-view=local] > div { background: #fff; border: 1px solid var(--line); width: 100%; border-radius: 8px; padding: 14px }
-  [data-view=local] a { display: block; font-size: .92rem; margin: 8px 0 0; color: var(--plum) }
-  [data-view=local] strong { color: var(--accent); text-align: center }
-  [data-view=local] strong::before, [data-view=local] strong::after { display: block; content: '↓' }
 }
 @media (max-width: 580px) {
   .wrap { width: 91% }
