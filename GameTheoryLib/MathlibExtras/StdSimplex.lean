@@ -302,6 +302,36 @@ theorem iConvexComb_independentProduct_mul [IsStrictOrderedRing R] (p : ∀ i, S
             (∏ j, (p j).weights (x j)) * f x := by
         rw [Finset.sum_mul_sum, Finset.sum_product]
 
+/-- Resampling a single coordinate independently from its original marginal
+leaves the expectation of any function under a product law unchanged. -/
+theorem iConvexComb_independentProduct_resample [IsStrictOrderedRing R]
+    (p : ∀ i, StdSimplex R (X i)) (i : ι) (f : (∀ j, X j) → R) :
+    ((p i).iConvexComb fun a =>
+      (independentProduct p).iConvexComb fun x => f (Function.update x i a)) =
+      (independentProduct p).iConvexComb f := by
+  classical
+  have h (a : X i) :
+      (p i).weights a * ((independentProduct p).iConvexComb fun x => f (Function.update x i a)) =
+        (independentProduct p).iConvexComb fun x => if x i = a then f x else 0 := by
+    rw [← iConvexComb_weights_single (p i) a, ← iConvexComb_independentProduct_mul p i
+      (fun b => (StdSimplex.single (R := R) b).weights a)
+      (fun x => f (Function.update x i a)) (by simp)]
+    refine iConvexComb_congr fun x _ => ?_
+    by_cases hx : x i = a
+    · subst a
+      simp
+    · simp [hx, Ne.symm hx]
+  rw [iConvexComb_eq_sum, Finsupp.sum]
+  simp only [smul_eq_mul, h]
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  have hi : x i ∈ (p i).weights.support :=
+    Finsupp.mem_support_iff.mpr fun he =>
+      Finsupp.mem_support_iff.mp hx (Finset.prod_eq_zero (Finset.mem_univ i) he)
+  rw [← Finset.mul_sum]
+  simp [hi]
+
 end Product
 
 end

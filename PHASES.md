@@ -9,7 +9,7 @@ players share an objective.
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
-[5A (stochastic games)](#5a-stochastic-games),
+[5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
 [6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
 
@@ -638,17 +638,26 @@ direction for a second, unattainable target.
 
 ### 5C No-regret learning
 
-- [ ] **Connect external regret to equilibrium.** Prove a finite-time
-  Hedge bound for losses in $[0,1]$. In finite games, show that if every
-  player's average external regret is at most $\varepsilon$, the empirical
-  joint distribution is an $\varepsilon$-coarse correlated equilibrium.
-  In two-player zero-sum games, bound the saddle gap of the empirical
-  marginals by the sum of the two regret bounds.
+- [x] **Connect external regret to equilibrium.** For losses in $[0,1]$
+  on a finite nonempty action set, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean)
+  has regret at most $\log |A|/\eta+\eta T/8$ for every $\eta>0$.
+  Tuning gives $\sqrt{T\log |A|/2}$ when $T>0$ and $|A|>1$.
+  In a finite game with independent draws within each round, the
+  [empirical joint law](GameTheoryLib/Repeated/NoRegret/Defs.lean) is an
+  [$\varepsilon$-coarse correlated equilibrium](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean)
+  exactly when every player's average external regret is at most $\varepsilon$
+  (`isApproxCCE_empirical_iff`). In zero-sum games the
+  [empirical saddle gap](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean)
+  equals the sum of both average regrets (`mixedSaddleGap_empirical_eq`).
 
-**Example.** Return to matching pennies. Compare the average strategies
-with the last action pair along a cycle.
+**Example.** In [matching pennies](GameTheoryLib/Examples/NoRegret.lean)
+each iterate of the four-step cycle has gap one. After any positive number
+of periods both regrets vanish and the marginals form the fair saddle.
+Two tuned Hedge learners have empirical gap at most $\sqrt{2\log 2/T}$.
 
-**Read.** `[CBL06]` chs. 2 and 7.
+**Plan and reading.** [Implementation and reuse notes](plans/5C.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.4](blueprint/src/chapters/06-stochastic.tex) ·
+`[CBL06]` Theorem 2.2 and §§7.3–7.4.
 
 ### 5D Information-theoretic games
 

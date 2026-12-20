@@ -38,6 +38,18 @@ section StdSimplex
 
 open Convexity
 
+example {A : Type*} [Finite A] (p : StdSimplex ℝ A) {f : A → ℝ}
+    (h : ∀ a, f a ∈ Set.Icc (0 : ℝ) 1) (t : ℝ) :
+    (p.iConvexComb fun a => Real.exp (t * f a)) ≤ Real.exp (t * p.iConvexComb f + t ^ 2 / 8) := by
+  simpa only [sub_zero, one_pow, mul_one] using iConvexComb_exp_le p h t
+
+-- Resampling a coordinate still works when the outcome spaces are infinite.
+example (p : Bool → StdSimplex ℝ ℕ) (f : (Bool → ℕ) → ℝ) :
+    ((p true).iConvexComb fun a =>
+      (independentProduct p).iConvexComb fun x => f (Function.update x true a)) =
+      (independentProduct p).iConvexComb f :=
+  iConvexComb_independentProduct_resample p true f
+
 example {X : Type*} (p : StdSimplex ℝ X) (f g : X → ℝ) (d : ℝ)
     (h : ∀ i, f i ≤ g i + d) : p.iConvexComb f ≤ p.iConvexComb (fun i => g i + d) := by
   rw [iConvexComb_add_const]

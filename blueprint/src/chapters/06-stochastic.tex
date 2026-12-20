@@ -1,8 +1,8 @@
 \chapter{Stochastic and Repeated Games}
 \label{chap:stochastic}
 
-This chapter develops discounted stochastic games and describes the next
-two milestones for the \texttt{Repeated/} pillar.
+This chapter develops discounted stochastic games and no-regret learning
+in the \texttt{Repeated/} pillar and outlines the approachability problem.
 \begin{itemize}
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
@@ -13,8 +13,10 @@ two milestones for the \texttt{Repeated/} pillar.
   \item \textbf{Blackwell approachability (Phase~5B, planned).}
         Half-space steering uses metric projection and finite minimax to
         control mean-square distance and prove almost-sure convergence.
-  \item \textbf{No-regret learning (Phase~5C, planned):} finite-time Hedge bounds,
-        coarse correlated equilibria, and empirical zero-sum saddles.
+  \item \textbf{No-regret learning (Phase~5C).}
+        \leanmod{GameTheoryLib.Repeated.NoRegret} proves finite-time Hedge
+        bounds and relates external regret to coarse correlated equilibria
+        and empirical zero-sum saddles.
 \end{itemize}
 Subphases~5D and~5E (Blackwell comparison of experiments and strategic
 communication) belong to the planned \texttt{Information/} pillar and appear in
@@ -339,10 +341,11 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[External regret and the Hedge algorithm]
   \label{def:external-regret-hedge}
+  \lean{GameTheoryLib.NoRegret.externalRegret, GameTheoryLib.NoRegret.externalRegret_le_iff, GameTheoryLib.NoRegret.hedge, GameTheoryLib.NoRegret.hedge_zero, GameTheoryLib.NoRegret.hedge_weights}
+  \leanok
   \uses{def:mixed-extension}
-  \notready
-  Fix a finite nonempty action set $A$ and an online sequence of bounded loss
-  vectors $\ell_t : A \to [0, 1]$ ($t = 0, \dots, T - 1$).
+  Fix a finite nonempty action set $A$ and an online sequence of real loss
+  vectors $\ell_t : A \to \R$ ($t = 0, \dots, T - 1$).
   \begin{enumerate}
     \item The \emph{external regret} of a sequence of mixed strategies
           $(p_t)_{t < T}$ in $\DeltaSimp(A)$ is
@@ -365,10 +368,11 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Finite-time regret bound for Hedge]
   \label{thm:hedge-regret-bound}
+  \lean{GameTheoryLib.iConvexComb_exp_le, GameTheoryLib.NoRegret.externalRegret_hedge_le, GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le}
+  \leanok
   \uses{def:external-regret-hedge}
-  \notready
   For every loss sequence $\ell_t : A \to [0, 1]$ ($t < T$) and every
-  $\eta > 0$, the Hedge algorithm satisfies~\cite[Corollary~2.2]{CesaBianchiLugosi2006}
+  $\eta > 0$, the Hedge algorithm satisfies~\cite[Theorem~2.2]{CesaBianchiLugosi2006}
   \[
     \mathrm{Reg}_T \;\le\; \frac{\ln |A|}{\eta} + \frac{\eta T}{8}.
   \]
@@ -378,6 +382,7 @@ Chapter~\ref{chap:information}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:external-regret-hedge}
   Set $L_t(a) = \sum_{s < t} \ell_s(a)$ and $W_t = \sum_{a \in A} e^{-\eta L_t(a)}$.
   Since $\ell_t(a) \in [0, 1]$, Hoeffding's lemma yields
@@ -391,8 +396,9 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[Approximate coarse correlated equilibrium]
   \label{def:coarse-correlated-eq}
+  \lean{GameTheoryLib.StrategicGame.IsApproxCCE, GameTheoryLib.StrategicGame.deviationLoss}
+  \leanok
   \uses{def:strategic-game, def:mixed-extension}
-  \notready
   Let $G$ be a finite strategic game with finite player set $N$, finite nonempty
   action sets $(A_i)_{i \in N}$, and real payoffs $u_i$. For $\varepsilon \ge 0$,
   a joint distribution $\mu \in \DeltaSimp\bigl(\prod_{j \in N} A_j\bigr)$ is an
@@ -401,28 +407,39 @@ Chapter~\ref{chap:information}.
   \[
     \E_{\sigma \sim \mu}\!\bigl[u_i\dev{\sigma}{i}{a}\bigr]
     \;\le\;
-    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon
+    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon.
   \]
-  \cite[\S7.4]{CesaBianchiLugosi2006}.
+  At $\varepsilon=0$ these are the Hannan set inequalities
+  of~\cite[\S7.4]{CesaBianchiLugosi2006}.
 \end{definition}
 
 \begin{theorem}[No-regret dynamics yield coarse correlated equilibria]
   \label{thm:noregret-cce}
+  \lean{GameTheoryLib.NoRegret.empirical, GameTheoryLib.NoRegret.iConvexComb_empirical, GameTheoryLib.StrategicGame.iConvexComb_deviationLoss, GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff, GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le}
+  \leanok
   \uses{def:external-regret-hedge, def:coarse-correlated-eq}
-  \notready
-  Suppose players in a finite strategic game $G$ play mixed strategies
-  $(p_{i,t})_{i \in N}$ independently over rounds $t = 0, \dots, T - 1$,
+  Let $T\ge 1$ and let $N$ be finite and nonempty. Suppose the players
+  of $G$ draw independently within each round $t<T$ from $(p_{i,t})_{i \in N}$,
   inducing product distributions $\mu_t = \bigotimes_{i \in N} p_{i,t}$ and
   empirical joint distribution $\bar{\mu}_T = \frac{1}{T} \sum_{t=0}^{T-1} \mu_t$.
-  If every player $i \in N$ has average external regret (with respect to
-  realized opponent mixtures) at most $\varepsilon_i \ge 0$, then $\bar{\mu}_T$
-  is an $\varepsilon$-CCE for $\varepsilon = \max_{i \in N} \varepsilon_i$~\cite[\S7.4]{CesaBianchiLugosi2006}.
+  Use the loss $\ell_{i,t}(a)=-\E_{\sigma\sim\mu_t}[u_i\dev{\sigma}{i}{a}]$.
+  Then $\bar{\mu}_T$ is an $\varepsilon$-CCE exactly when every player's
+  average external regret is at most $\varepsilon$. In particular, individual
+  bounds $\varepsilon_i\ge 0$ give $\varepsilon=\max_i\varepsilon_i$
+  by the finite-time form of~\cite[\S7.4]{CesaBianchiLugosi2006}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:external-regret-hedge, def:coarse-correlated-eq}
-  Fix $i \in N$ and $a \in A_i$. By linearity of expectation over the uniform
-  time average $\bar{\mu}_T$,
+  Resampling coordinate $i$ independently from $p_{i,t}$ preserves the
+  product law. In particular,
+  \[
+    \langle p_{i,t},\ell_{i,t}\rangle
+      =-\sum_{a\in A_i}p_{i,t}(a)\,\E_{\sigma\sim\mu_t}[u_i\dev{\sigma}{i}{a}]
+      =-\E_{\sigma\sim\mu_t}[u_i(\sigma)].
+  \]
+  For each fixed action $a\in A_i$, linearity of the time average gives
   \[
     \E_{\sigma \sim \bar{\mu}_T}\!\bigl[u_i\dev{\sigma}{i}{a} - u_i(\sigma)\bigr]
     \;=\;
@@ -431,66 +448,76 @@ Chapter~\ref{chap:information}.
     \;\le\; \frac{1}{T} \mathrm{Reg}_{i, T}
     \;\le\; \varepsilon_i \;\le\; \varepsilon.
   \]
+  Maximizing over $a$ attains the regret term, giving the converse.
 \end{proof}
 
 \begin{theorem}[Empirical marginals in zero-sum no-regret play]
   \label{thm:noregret-zerosum-saddle}
+  \lean{GameTheoryLib.ZeroSumGame.rowLoss, GameTheoryLib.ZeroSumGame.columnLoss, GameTheoryLib.ZeroSumGame.mixedSaddleGap, GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq, GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le, GameTheoryLib.ZeroSumGame.minimax_mem_averageCost_Icc, GameTheoryLib.ZeroSumGame.empirical_cost_errors_le}
+  \leanok
   \uses{def:mixed-extension, thm:von-neumann, def:external-regret-hedge}
-  \notready
   In a finite cost-form zero-sum game $G = (U, W, c)$, suppose mixed sequences
   $(p_t, q_t)_{t < T}$ ($T \ge 1$) achieve average external regrets at most
-  $\varepsilon_1$ for the minimizer and $\varepsilon_2$ for the maximizer. Let
+  $\varepsilon_1$ for the minimizer and $\varepsilon_2$ for the maximizer.
+  Write $r_1,r_2$ for the actual average regrets with losses $M(u,q_t)$
+  and $1-M(p_t,w)$ respectively. Let
   $\bar{p}_T = \frac{1}{T} \sum_{t < T} p_t$ and
   $\bar{q}_T = \frac{1}{T} \sum_{t < T} q_t$. Then $(\bar{p}_T, \bar{q}_T)$ has
-  mixed saddle gap at most $\varepsilon_1 + \varepsilon_2$~\cite[\S7.2]{CesaBianchiLugosi2006}:
+  the following mixed saddle gap, quantifying~\cite[\S7.3, Remark~7.4]{CesaBianchiLugosi2006}.
   \[
     \sup_{q \in \DeltaSimp(W)} M(\bar{p}_T, q)
     \;-\;
     \inf_{p \in \DeltaSimp(U)} M(p, \bar{q}_T)
-    \;\le\; \varepsilon_1 + \varepsilon_2.
+    \;=\;r_1+r_2\;\le\; \varepsilon_1 + \varepsilon_2.
   \]
-  Consequently, both $M(\bar{p}_T, \bar{q}_T)$ and
-  $\frac{1}{T} \sum_{t < T} M(p_t, q_t)$ lie within $\varepsilon_1 + \varepsilon_2$
+  The cost $M(\bar{p}_T, \bar{q}_T)$ is within $\varepsilon_1+\varepsilon_2$
   of the minimax value of $G$ (Theorem~\ref{thm:von-neumann}).
+  For the average stage cost $C_T=\frac{1}{T}\sum_{t<T}M(p_t,q_t)$ the
+  error is at most $\max(\varepsilon_1,\varepsilon_2)$, hence at most
+  their sum when the two bounds are nonnegative.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:mixed-extension, thm:von-neumann, def:external-regret-hedge}
-  By bilinearity of $M$ and the maximizer's regret bound, every
-  $q \in \DeltaSimp(W)$ satisfies
-  $M(\bar{p}_T, q) = \frac{1}{T} \sum_{t < T} M(p_t, q) \le \frac{1}{T} \sum_{t < T} M(p_t, q_t) + \varepsilon_2$.
-  Symmetrically, every $p \in \DeltaSimp(U)$ satisfies
-  $\frac{1}{T} \sum_{t < T} M(p_t, q_t) - \varepsilon_1 \le M(p, \bar{q}_T)$.
-  Subtracting the two inequalities bounds the saddle gap by
-  $\varepsilon_1 + \varepsilon_2$, and evaluating at a minimax saddle
-  $(p^\star, q^\star)$ from Theorem~\ref{thm:von-neumann} bounds the value
-  approximation error.
+  Linearity gives $M(u,\bar q_T)=T^{-1}\sum_{t<T}M(u,q_t)$ for every
+  fixed row, and likewise for each fixed column. Pure best responses
+  attain the mixed extrema. Consequently
+  \[
+    \inf_p M(p,\bar q_T)=C_T-r_1,\qquad
+    \sup_q M(\bar p_T,q)=C_T+r_2.
+  \]
+  Their difference is the gap. The cost at the empirical pair lies
+  between them. Testing against a minimax saddle places the value in
+  the same interval and gives both error bounds.
 \end{proof}
 
 \begin{proposition}[Time-average convergence versus last-iterate cycling in matching pennies]
   \label{prop:matching-pennies-cycling}
+  \lean{GameTheoryLib.Examples.MatchingPennies.cycle, GameTheoryLib.Examples.MatchingPennies.cycle_gap, GameTheoryLib.Examples.MatchingPennies.cycle_regrets, GameTheoryLib.Examples.MatchingPennies.cycle_marginals, GameTheoryLib.Examples.MatchingPennies.cycle_saddle, GameTheoryLib.Examples.MatchingPennies.cycle_empirical_gap, GameTheoryLib.Examples.MatchingPennies.hedge_gap_le}
+  \leanok
   \uses{prop:minimax-examples, thm:hedge-regret-bound, thm:noregret-zerosum-saddle}
-  \notready
-  In cost-form matching pennies on $\{0, 1\} \times \{0, 1\}$
-  (Proposition~\ref{prop:minimax-examples}):
+  Consider cost-form matching pennies on $\{0, 1\} \times \{0, 1\}$
+  (Proposition~\ref{prop:minimax-examples}).
   \begin{enumerate}
     \item Along the periodic four-step pure cycle
           $(0, 0) \to (0, 1) \to (1, 1) \to (1, 0)$, every individual iterate
           $(u_t, w_t)$ has maximal saddle gap~$1$, yet over every full period
-          $T = 4k$ both players incur zero external regret and the empirical
+          $T = 4k$ with $k\ge 1$ both players incur zero external regret and the empirical
           marginals $(\bar{p}_T, \bar{q}_T)$ equal the exact uniform mixed
           saddle $(1/2, 1/2)$ with saddle gap~$0$.
-    \item If both players run Hedge with $\eta = \sqrt{8 (\ln 2) / T}$, their
+    \item For $T\ge 1$, if both players run Hedge with $\eta = \sqrt{8 (\ln 2) / T}$, their
           time-averaged marginals $(\bar{p}_T, \bar{q}_T)$ achieve mixed saddle
           gap at most $\sqrt{(2 \ln 2) / T}$.
   \end{enumerate}
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{prop:minimax-examples, thm:hedge-regret-bound, thm:noregret-zerosum-saddle}
   Along each four-step period, both actions occur twice per player and the
   realized cost averages to $1/2$, matching every constant pure action for zero
-  regret; Theorem~\ref{thm:noregret-zerosum-saddle} yields zero gap on the
+  regret. Theorem~\ref{thm:noregret-zerosum-saddle} yields zero gap on the
   uniform marginals, whereas every pure pair $(u, w)$ has
   $\max_{w'} c(u, w') - \min_{u'} c(u', w) = 1$. Part~(2) combines
   Theorem~\ref{thm:hedge-regret-bound} (with $|A| = 2$) and

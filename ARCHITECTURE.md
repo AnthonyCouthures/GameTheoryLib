@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3, 4A, 5A, and 6A–6B) and planned extensions follow
+Active modules (Phases 0–3, 4A, 5A, 5C, and 6A–6B) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -57,7 +57,8 @@ GameTheoryLib/
 │   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
-│   └── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
+│   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
+│   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
 ├── NormalForm/                         normal-form representation & general normal-form theory
@@ -106,7 +107,13 @@ GameTheoryLib/
 │   ├── Defs.lean                         StochasticGame, behavioral strategies and auxiliary games
 │   ├── Shapley.lean                      Bellman contraction and unique fixed point
 │   ├── Discounted.lean                   path measures, discounted costs and truncation bounds
-│   └── Optimality.lean                   verification and stationary mixed saddles
+│   ├── Optimality.lean                   verification and stationary mixed saddles
+│   ├── NoRegret.lean                   (umbrella)
+│   └── NoRegret/                         learning from repeated play
+│       ├── Defs.lean                       external regret and empirical distributions
+│       ├── Hedge.lean                      exponential weights and finite-time bounds
+│       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
+│       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and planned subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -138,6 +145,9 @@ Active module flow:
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Defs ──► Repeated/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Shapley ──► Repeated/Optimality
   MathlibExtras/TrajectoryMeasure ──► Repeated/Discounted ──► Repeated/Optimality
+  MathlibExtras/TrajectoryMeasure ──► MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
+  NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
+  NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
@@ -208,8 +218,10 @@ Phases 4–5 land:
 * **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `StochasticGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
   — controller minimizes cost in `Minimax`; each player minimizes cost in
-  `FeedbackNash`), and planned `Information/Teams/`,
-  `Information/Experiments/`, and `Repeated/NoRegret`.
+  `FeedbackNash`), `Repeated/NoRegret`, and planned `Information/Teams/` and
+  `Information/Experiments/`. Online learners minimize losses. For strategic
+  games use negative payoff. For zero-sum games use row cost and its
+  complement for the column, preserving unit-interval bounds.
 * **`CongestionGame` exception inside `NormalForm/`:** Although
   `CongestionGame` lives under `NormalForm/`, resource latencies are naturally
   costs (`cost`). Keep `CongestionGame` cost-native with `toStrategicGame` as

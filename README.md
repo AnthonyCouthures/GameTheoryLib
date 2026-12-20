@@ -52,10 +52,11 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A, 5A, and 6A–6B),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A, 5A, 5C, and 6A–6B),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
-`GameTheoryLib.Dynamic`, and `GameTheoryLib.ExtensiveForm`). Worked games and
+`GameTheoryLib.Dynamic`, `GameTheoryLib.Repeated`, and
+`GameTheoryLib.ExtensiveForm`). Worked games and
 counterexamples live separately behind `import GameTheoryLib.Examples`.
 
 - **NormalForm** ([GameTheoryLib.NormalForm](GameTheoryLib/NormalForm.lean):
@@ -100,6 +101,13 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Kuhn's theorem](GameTheoryLib/ExtensiveForm/Kuhn.lean) identifies mixed and
   [behavioral strategies](GameTheoryLib/ExtensiveForm/Behavioral.lean) under
   [perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean).
+- **[Repeated](GameTheoryLib/Repeated.lean)** covers discounted zero-sum
+  [stochastic games](GameTheoryLib/Repeated/Shapley.lean) (Shapley contraction
+  and [stationary mixed saddles](GameTheoryLib/Repeated/Optimality.lean)) and
+  [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
+  [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
+  [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
+  and [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean)).
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),

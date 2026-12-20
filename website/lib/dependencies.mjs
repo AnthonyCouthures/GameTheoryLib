@@ -27,7 +27,7 @@ function subgroupOf(fileName, pillar) {
 }
 
 const keepCaps = new Set([
-  'VI', 'LP', 'LQ', 'DP', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
+  'VI', 'LP', 'LQ', 'DP', 'CCE', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
   'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Sion', 'Rosenthal',
 ])
 
@@ -48,6 +48,7 @@ const properWords = {
   lq: 'LQ',
   lp: 'LP',
   dp: 'DP',
+  cce: 'CCE',
 }
 
 function humanizeSegment(seg) {
@@ -101,6 +102,7 @@ const theoremPhraseMap = {
   isFeedbackNash: 'feedback Nash',
   isFeedbackSaddle: 'feedback saddle',
   isExactPotential: 'exact potential',
+  isApproxCCE: 'approximate CCE',
   isDominanceSolvable: 'dominance-solvable',
   isGreatest: 'greatest',
   isLeast: 'least',
@@ -140,6 +142,10 @@ const flagshipTitles = {
   'GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn': 'Sion’s minimax theorem',
   'GameTheoryLib.StochasticGame.contracting_shapley': 'Shapley operator contraction',
   'GameTheoryLib.StochasticGame.exists_stationary_saddle': 'Stationary saddle existence',
+  'GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le': 'Tuned Hedge regret bound',
+  'GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff': 'No-regret empirical CCE characterization',
+  'GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq': 'Empirical zero-sum saddle gap identity',
+  'GameTheoryLib.iConvexComb_exp_le': 'Hoeffding’s lemma for simplex averages',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential': 'Rosenthal potential theorem',
   'GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue': 'First-mover value of commitment',
   'GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium': 'Stackelberg equilibrium existence',

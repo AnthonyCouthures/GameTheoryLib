@@ -1,5 +1,5 @@
 {
-  "digest": "52e45cebd076a433e5b9514ee4387beee97bf0052ce62c8eff60c36248b97521",
+  "digest": "b1c96cab5746f1c042cb4277fe334ed662274d96f26947915bad58531aad3532",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -840,7 +840,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -1806,6 +1806,85 @@
           "line": 56,
           "doc": "Mixed minimax closes the pure value gap, giving both players value one half.",
           "uses": ["GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.Examples.MatchingPennies.mixed_maximin_eq_half","GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.mixed_minimax"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.NoRegret",
+      "doc": "# Cycling and Hedge in matching pennies\n\nThe minimizer wants different signs. Every pure pair has gap one, yet\nthe empirical strategies after complete cycles are an exact saddle.\nSeparately, applying the two Hedge guarantees gives a finite-time bound\nfor simultaneous exponential weights.",
+      "imports": ["GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.ZeroSum","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycle",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "A periodic walk through all four pairs, changing one sign at each step.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycleRow",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "The row player's pure strategy at each date of the cycle.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycle","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycleColumn",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "The column player's pure strategy at each date of the cycle.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycle","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycle_gap",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "The last iterate is always a full unit away from a saddle in gap,\nsince the column can match and the row can mismatch.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycle","GameTheoryLib.Examples.MatchingPennies.cycleColumn","GameTheoryLib.Examples.MatchingPennies.cycleRow","GameTheoryLib.Examples.MatchingPennies.expectedCost_eq_sum_mul","GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.expectedCost_single_single","GameTheoryLib.ZeroSumGame.mixedSaddleGap"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycle_regrets",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "Every fixed sign ties the actual play over any number of full cycles.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycle","GameTheoryLib.Examples.MatchingPennies.cycleColumn","GameTheoryLib.Examples.MatchingPennies.cycleRow","GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycle_marginals",
+          "kind": "Theorem",
+          "line": 95,
+          "doc": "Each marginal is exactly fair after a positive number of periods.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycle","GameTheoryLib.Examples.MatchingPennies.cycleColumn","GameTheoryLib.Examples.MatchingPennies.cycleRow","GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.iConvexComb_weights_single"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycle_saddle",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "Each completed period ends with an exact saddle of the averaged strategies.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycleColumn","GameTheoryLib.Examples.MatchingPennies.cycleRow","GameTheoryLib.Examples.MatchingPennies.cycle_marginals","GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.Examples.MatchingPennies.uniform_saddle","GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.cycle_empirical_gap",
+          "kind": "Theorem",
+          "line": 117,
+          "doc": "The empirical saddle gap vanishes even though the last pair keeps cycling.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.cycleColumn","GameTheoryLib.Examples.MatchingPennies.cycleRow","GameTheoryLib.Examples.MatchingPennies.cycle_regrets","GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.mixedSaddleGap","GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MatchingPennies.hedge_gap_le",
+          "kind": "Theorem",
+          "line": 136,
+          "doc": "If both learners use Hedge against the opponent mixtures up to `T`,\nthe two sharp regret bounds give the stated inverse square-root gap.",
+          "uses": ["GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.hedge","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.mixedSaddleGap","GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le","GameTheoryLib.ZeroSumGame.rowLoss"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -3294,8 +3373,8 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, trajectory measure, Schur-complement, and quadratic-optimization lemmas with no\ngame-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -3317,6 +3396,21 @@
           "line": 48,
           "doc": "A feasible point maximizes a concave function exactly when its derivative\nis nonpositive in every feasible direction. Differentiability within the\ndomain at the candidate alone suffices.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, §1.3.",
           "uses": ["GameTheoryLib.sub_le_fderiv_of_concaveOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.Hoeffding",
+      "doc": "# Hoeffding's lemma for simplex averages\n\nThe probability measure of a real simplex turns Mathlib's centered\nsub-Gaussian estimate into an exponential bound for a weighted sum.",
+      "imports": ["Mathlib.Analysis.SpecialFunctions.Exp","Mathlib.Geometry.Convex.ConvexSpace.Module","GameTheoryLib.MathlibExtras.TrajectoryMeasure","Mathlib.Probability.Moments.SubGaussian"],
+      "items": [
+        {
+          "id": "GameTheoryLib.iConvexComb_exp_le",
+          "kind": "Theorem",
+          "line": 26,
+          "doc": "The exponential moment on a bounded interval is controlled by the mean\nand the squared interval length.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Lemma 2.2.",
+          "uses": ["GameTheoryLib.Trajectory.integral_toPMF","GameTheoryLib.Trajectory.toPMF"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -3792,6 +3886,14 @@
           "line": 248,
           "doc": "Under an independent product, a function of one coordinate is independent\nof any quantity that ignores this coordinate.",
           "uses": ["GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.iConvexComb_independentProduct_resample",
+          "kind": "Theorem",
+          "line": 307,
+          "doc": "Resampling a single coordinate independently from its original marginal\nleaves the expectation of any function under a product law unchanged.",
+          "uses": ["GameTheoryLib.iConvexComb_independentProduct_mul","GameTheoryLib.iConvexComb_weights_single","GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6763,8 +6865,8 @@
     },
     {
       "name": "GameTheoryLib.Repeated",
-      "doc": "# Repeated and stochastic games\n\nIn discounted zero-sum games the row minimizes and the column maximizes\nexpected cost over infinite paths, with stationary optimal strategies for both.",
-      "imports": ["GameTheoryLib.Repeated.Defs","GameTheoryLib.Repeated.Discounted","GameTheoryLib.Repeated.Optimality","GameTheoryLib.Repeated.Shapley"],
+      "doc": "# Repeated and stochastic games\n\nStationary optimal strategies for discounted stochastic games and\nfinite-time guarantees for learning from repeated play.",
+      "imports": ["GameTheoryLib.Repeated.Defs","GameTheoryLib.Repeated.Discounted","GameTheoryLib.Repeated.NoRegret","GameTheoryLib.Repeated.Optimality","GameTheoryLib.Repeated.Shapley"],
       "items": []
     },
     {
@@ -7105,6 +7207,256 @@
           "line": 159,
           "doc": "Any bounded terminal continuation disappears in the infinite-horizon limit.",
           "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.cost","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_error"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret",
+      "doc": "# No-regret learning\n\nHedge controls external regret, which bounds coarse deviations of the\nempirical joint law and the saddle gap of zero-sum empirical marginals.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.CoarseCorrelated",
+      "doc": "# External regret and coarse correlated equilibrium\n\nA strategic game maximizes payoff, so the learner incurs the negative\npayoff. Players randomize independently within a round. Averaging the\nresulting joint laws retains correlations across players due to time.",
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.Repeated.NoRegret.Defs","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCCE",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "No player gains more than `ε` in expectation by committing to a single\naction before seeing the profile. At zero this is the Hannan set condition.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.deviationLoss",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "The full-information loss vector for player `i` against the opponent\nmixtures in `p`. The player's own draw is overwritten by the candidate action.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.iConvexComb_deviationLoss",
+          "kind": "Theorem",
+          "line": 42,
+          "doc": "Averaging deviation losses against the current strategy recovers the\nnegative mixed-extension payoff. The independence assumption enters here.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.iConvexComb_independentProduct_resample","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "The empirical joint law satisfies exactly the fixed-deviation inequalities\nencoded by the players' average external regrets.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
+          "uses": ["GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.externalRegret_le_iff","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.iConvexComb_deviationLoss","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le",
+          "kind": "Theorem",
+          "line": 73,
+          "doc": "With player-specific bounds the largest average regret bound suffices\nfor the whole joint distribution.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
+          "uses": ["GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.Defs",
+      "doc": "# External regret and empirical play\n\nThe learner minimizes loss. Streams start at time zero, and horizon `T`\nincludes exactly the rounds strictly before `T`. Only the empirical\ndistribution requires a positive horizon.",
+      "imports": ["GameTheoryLib.NormalForm.MixedStrategy","Mathlib.Algebra.Order.Archimedean.Real.Basic","Mathlib.Algebra.BigOperators.Fin","Mathlib.Order.ConditionallyCompleteLattice.Finset"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NoRegret.externalRegret",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "Cumulative expected loss minus the loss of the best fixed action in hindsight.\nOn finite action sets the infimum is attained. Regret can be negative.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §2.1.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.externalRegret_le_iff",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "Bounding external regret is equivalent to competing with each fixed action.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.externalRegret"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.empirical",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "The empirical law draws a round uniformly, then samples that round's law.\nThis works for joint distributions and for individual mixed strategies.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.iConvexComb_empirical",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "Integrating under the empirical law averages the round-by-round expectations.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.Hedge",
+      "doc": "# Hedge with full loss feedback\n\nHedge minimizes cumulative loss. At round `t` it uses only the loss\nvectors before `t`. A one-step exponential moment estimate controls the\nchange in the logarithm of the total weight for any positive learning rate.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.Defs","Mathlib.Analysis.SpecialFunctions.Log.Basic","Mathlib.Analysis.Real.Sqrt","GameTheoryLib.MathlibExtras.Hoeffding","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NoRegret.hedgeMass",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "Sum of the unnormalized exponential weights just before round `t`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.hedgeMass_pos",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "The Hedge normalization is strictly positive even for signed losses.",
+          "uses": ["GameTheoryLib.NoRegret.hedgeMass"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.hedge",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "Exponential weights normalized over all actions, with a uniform prior.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §2.2.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.hedgeMass"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.hedge_weights",
+          "kind": "Theorem",
+          "line": 48,
+          "doc": "The probability of an action depends only on losses strictly before this round.",
+          "uses": ["GameTheoryLib.NoRegret.hedge"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.hedge_zero",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.hedge"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.externalRegret_hedge_le",
+          "kind": "Theorem",
+          "line": 79,
+          "doc": "Hedge competes with the best fixed action for every positive rate and\nevery prefix of losses in the unit interval, including the empty prefix.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2.",
+          "uses": ["GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.externalRegret_le_iff","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.hedgeMass"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "At the horizon-dependent rate the cumulative regret is at most\n`√(T log |A| / 2)`. Two or more actions ensure a positive rate.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2.",
+          "uses": ["GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.externalRegret_hedge_le","GameTheoryLib.NoRegret.hedge"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.ZeroSum",
+      "doc": "# Empirical saddles in two-player zero-sum games\n\nThe row minimizes cost. The column minimizes one minus cost, so both\nloss streams stay in the unit interval whenever the game does. The\nsaddle gap is exactly the sum of the signed average regrets. The cost\nof the averaged strategies and the average cost of play can differ.",
+      "imports": ["GameTheoryLib.NormalForm.ZeroSum.MixedStrategy","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.NormalForm.ZeroSum.Minimax","Mathlib.Order.ConditionallyCompleteLattice.Finset","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ZeroSumGame.rowLoss",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The minimizer's loss vector against the column distribution at round `t`.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.columnLoss",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "The maximizer's loss vector against the row distribution at round `t`.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.mixedSaddleGap",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "The gap between the two best-response costs, over all opposing mixtures.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.averageCost",
+          "kind": "Definition",
+          "line": 42,
+          "doc": "Mean of the stage costs under the actual pairs of mixtures.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.iConvexComb_columnLoss",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "The two players' expected losses in each round sum to one.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.expectedCost_eq_iConvexComb_right"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.isLeast_empirical_column",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "A best row against the empirical column recovers the average cost\nless the row player's average external regret.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.averageCost","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.minimizes_expectedCost_iff","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.isGreatest_empirical_row",
+          "kind": "Theorem",
+          "line": 80,
+          "doc": "A best column against the empirical row recovers the average cost\nplus the column player's average external regret.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.averageCost","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.expectedCost_eq_iConvexComb_right","GameTheoryLib.ZeroSumGame.iConvexComb_columnLoss","GameTheoryLib.ZeroSumGame.maximizes_expectedCost_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq",
+          "kind": "Theorem",
+          "line": 113,
+          "doc": "The saddle gap of the time-averaged marginals is exactly the sum of\nthe two average external regrets, even when one regret is negative.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Remark 7.4.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.averageCost","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.isGreatest_empirical_row","GameTheoryLib.ZeroSumGame.isLeast_empirical_column","GameTheoryLib.ZeroSumGame.mixedSaddleGap","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le",
+          "kind": "Theorem",
+          "line": 123,
+          "doc": "Separate regret guarantees add to a bound on the empirical saddle gap.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Remark 7.4.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.mixedSaddleGap","GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.minimax_mem_averageCost_Icc",
+          "kind": "Theorem",
+          "line": 134,
+          "doc": "The mean stage cost is at most the row regret above minimax and at\nmost the column regret below it. The minimax value is the infimum of\nrow security costs.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Theorem 7.2.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.averageCost","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.isGreatest_empirical_row","GameTheoryLib.ZeroSumGame.isLeast_empirical_column","GameTheoryLib.ZeroSumGame.mixedExtension","GameTheoryLib.ZeroSumGame.mixed_values_eq","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ZeroSumGame.empirical_cost_errors_le",
+          "kind": "Theorem",
+          "line": 149,
+          "doc": "The empirical pair's cost is within the sum of the regret bounds of\nminimax. The average stage cost satisfies the sharper maximum bound.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Corollary 7.1.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.averageCost","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.isGreatest_empirical_row","GameTheoryLib.ZeroSumGame.isLeast_empirical_column","GameTheoryLib.ZeroSumGame.minimax_mem_averageCost_Icc","GameTheoryLib.ZeroSumGame.rowLoss"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

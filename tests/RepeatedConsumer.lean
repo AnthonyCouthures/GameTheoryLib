@@ -69,3 +69,112 @@ example [Nonempty U] [Nonempty W] (v w : S → ℝ) :
   G.norm_shapley_sub_le v w
 
 end Bounds
+
+section Learning
+
+open NoRegret Real
+
+variable {A : Type*} [Fintype A] [Nonempty A] {T : ℕ} (loss : ℕ → A → ℝ)
+
+example (η : ℝ) : hedge η loss 0 = .barycenter := hedge_zero η loss
+
+example (η : ℝ) (a : A) (t : ℕ) :
+    (hedge η loss t).weights a * hedgeMass η loss t =
+      exp (-η * ∑ s ∈ Finset.range t, loss s a) := by
+  rw [hedge_weights]
+  exact div_mul_cancel₀ _ (hedgeMass_pos η loss t).ne'
+
+-- A fixed observer can evaluate the empirical law without enumerating its support.
+example {X : Type*} (p : ℕ → MixedStrategy X) (hT : 0 < T) (f : X → ℝ) :
+    (empirical hT p).iConvexComb f * T = ∑ t ∈ Finset.range T, (p t).iConvexComb f := by
+  rw [iConvexComb_empirical, div_mul_cancel₀ _ (by positivity)]
+
+-- Only losses inside this prefix need to be bounded.
+example {η : ℝ} (hη : 0 < η) (hl : ∀ t < T, ∀ a, loss t a ∈ Set.Icc (0 : ℝ) 1) (a : A) :
+    (∑ t ∈ Finset.range T, (hedge η loss t).iConvexComb (loss t)) -
+      (∑ t ∈ Finset.range T, loss t a) ≤ log (Fintype.card A) / η + η * T / 8 :=
+  (externalRegret_le_iff _ _).mp (externalRegret_hedge_le hη hl) a
+
+example (hT : 0 < T) (hA : 1 < Fintype.card A)
+    (hl : ∀ t < T, ∀ a, loss t a ∈ Set.Icc (0 : ℝ) 1) :
+    externalRegret (hedge (√(8 * log (Fintype.card A) / T)) loss) loss T ≤
+      √(T * log (Fintype.card A) / 2) :=
+  externalRegret_hedge_tuned_le hT hA hl
+
+end Learning
+
+section JointPlay
+
+open NoRegret
+
+variable {N : Type*} [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ)
+  [∀ i, Finite (G.strategy i)] {T : ℕ} (hT : 0 < T) (p : ℕ → G.mixedExtension.Profile)
+
+example (i : N) (t : ℕ) :
+    (p t i).iConvexComb (G.deviationLoss (p t) i) = -G.expectedPayoff (p t) i :=
+  G.iConvexComb_deviationLoss (p t) i
+
+-- A common guarantee does not require the player type to be inhabited.
+example (ε : ℝ) (h : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε) :
+    G.IsApproxCCE (empirical hT fun t => independentProduct (p t)) ε :=
+  (G.isApproxCCE_empirical_iff hT p ε).mpr h
+
+example [Nonempty N] (ε : N → ℝ) (h : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε i)
+    (i : N) (a : G.strategy i) :
+    let μ := empirical hT fun t => independentProduct (p t)
+    (μ.iConvexComb fun s => G.payoff (StrategicGame.deviate s i a) i) ≤
+      (μ.iConvexComb fun s => G.payoff s i) + ⨆ j, ε j :=
+  G.isApproxCCE_of_externalRegret_le hT p ε h i a
+
+end JointPlay
+
+section EmpiricalSaddles
+
+open NoRegret
+
+variable {U W : Type*} [Finite U] [Finite W] (G : ZeroSumGame U W ℝ)
+  (p : ℕ → MixedStrategy U) (q : ℕ → MixedStrategy W) {T : ℕ} (hT : 0 < T)
+  {ε₁ ε₂ : ℝ} (hp : externalRegret p (G.rowLoss q) T / T ≤ ε₁)
+  (hq : externalRegret q (G.columnLoss p) T / T ≤ ε₂)
+
+example (t : ℕ) :
+    (q t).iConvexComb (G.columnLoss p t) = 1 - G.expectedCost (p t) (q t) :=
+  G.iConvexComb_columnLoss p q t
+
+-- The opposing action space need not be finite for a one-sided guarantee.
+example {Y : Type*} (H : ZeroSumGame U Y ℝ) (y : ℕ → MixedStrategy Y) (x : MixedStrategy U) :
+    H.averageCost p y T - externalRegret p (H.rowLoss y) T / T ≤
+      H.expectedCost x (empirical hT y) :=
+  (H.isLeast_empirical_column p y hT).2 ⟨x, rfl⟩
+
+example {X : Type*} (H : ZeroSumGame X W ℝ) (x : ℕ → MixedStrategy X) (y : MixedStrategy W) :
+    H.expectedCost (empirical hT x) y ≤
+      H.averageCost x q T + externalRegret q (H.columnLoss x) T / T :=
+  (H.isGreatest_empirical_row x q hT).2 ⟨y, rfl⟩
+
+example :
+    (⨆ y, G.expectedCost (empirical hT p) y) - (⨅ x, G.expectedCost x (empirical hT q)) =
+      externalRegret p (G.rowLoss q) T / T + externalRegret q (G.columnLoss p) T / T :=
+  G.mixedSaddleGap_empirical_eq p q hT
+
+include hp hq in
+example : G.mixedSaddleGap (empirical hT p) (empirical hT q) ≤ ε₁ + ε₂ :=
+  G.mixedSaddleGap_empirical_le p q hT hp hq
+
+include hp hq in
+example :
+    |G.expectedCost (empirical hT p) (empirical hT q) - (⨅ x, ⨆ y, G.expectedCost x y)| ≤
+      ε₁ + ε₂ :=
+  (G.empirical_cost_errors_le p q hT hp hq).1
+
+include hT hp hq in
+example : |G.averageCost p q T - (⨅ x, ⨆ y, G.expectedCost x y)| ≤ max ε₁ ε₂ :=
+  (G.empirical_cost_errors_le p q hT hp hq).2
+
+include hT hp in
+example : G.averageCost p q T - ε₁ ≤ ⨅ x, ⨆ y, G.expectedCost x y :=
+  (sub_le_sub_left hp _).trans (G.minimax_mem_averageCost_Icc p q hT).1
+
+end EmpiricalSaddles

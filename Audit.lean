@@ -111,6 +111,16 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.StochasticGame.exists_stationary_saddle
 
+-- Phase 5C · No-regret learning
+#print axioms GameTheoryLib.iConvexComb_exp_le
+#print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
+#print axioms GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le
+#print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
+#print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
+#print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
+#print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le
+#print axioms GameTheoryLib.ZeroSumGame.empirical_cost_errors_le
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -135,6 +145,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_regrets
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_saddle
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_empirical_gap
+#print axioms GameTheoryLib.Examples.MatchingPennies.hedge_gap_le
 #print axioms GameTheoryLib.Examples.QuadraticMinimax.exists_saddle_iff
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.unique_nash
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential

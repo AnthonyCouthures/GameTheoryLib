@@ -13,6 +13,59 @@ example : ¬ ∃ u w, (game ℕ).IsSaddlePoint u w :=
 
 open GameTheoryLib
 
+section RepeatedMatchingPennies
+
+open NoRegret Real
+
+example (k : ℕ) :
+    externalRegret cycleRow ((game ℝ).rowLoss cycleColumn) (4 * k) = 0 ∧
+      externalRegret cycleColumn ((game ℝ).columnLoss cycleRow) (4 * k) = 0 :=
+  cycle_regrets k
+
+example {k : ℕ} (h : 0 < 4 * k) :
+    (game ℝ).mixedSaddleGap (empirical h cycleRow) (empirical h cycleColumn) <
+      (game ℝ).mixedSaddleGap (cycleRow (4 * k - 1)) (cycleColumn (4 * k - 1)) := by
+  rw [cycle_empirical_gap, cycle_gap]
+  exact zero_lt_one
+
+example : (game ℝ).mixedExtension.IsSaddlePoint
+    (empirical (T := 8) (by decide) cycleRow) (empirical (T := 8) (by decide) cycleColumn) :=
+  cycle_saddle (k := 2) (by decide)
+
+-- A concrete simultaneous Hedge path. Both signs tie against a fair opponent.
+open Convexity in
+example (η : ℝ) (t : ℕ) :
+    let fair : ℕ → MixedStrategy Bool := fun _ => .barycenter
+    hedge η ((game ℝ).rowLoss fair) t = fair t ∧
+      hedge η ((game ℝ).columnLoss fair) t = fair t := by
+  intro fair
+  have tied (loss : ℕ → Bool → ℝ) (h : ∀ s b, loss s b = 1 / 2) :
+      hedge η loss t = StdSimplex.barycenter := by
+    ext b
+    rw [hedge_weights, StdSimplex.weights_barycenter_apply]
+    simp only [h, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    rw [div_mul_eq_div_div_swap, div_self (Real.exp_pos _).ne', one_div]
+  constructor
+  · apply tied
+    intro s b
+    simpa only [ZeroSumGame.rowLoss, fair, ZeroSumGame.expectedCost, iConvexComb_single] using
+      expectedCost_uniform_right (.single b)
+  · apply tied
+    intro s b
+    have h := expectedCost_uniform_left (.single b)
+    rw [ZeroSumGame.expectedCost_eq_iConvexComb_right, iConvexComb_single] at h
+    change 1 - (StdSimplex.barycenter (K := ℝ)).iConvexComb (fun u => (game ℝ).cost u b) = 1 / 2
+    rw [h]
+    norm_num
+
+example {T : ℕ} (hT : 0 < T) (p q : ℕ → MixedStrategy Bool)
+    (hp : ∀ t < T, p t = hedge (√(8 * log 2 / T)) ((game ℝ).rowLoss q) t)
+    (hq : ∀ t < T, q t = hedge (√(8 * log 2 / T)) ((game ℝ).columnLoss p) t) :
+    (game ℝ).mixedSaddleGap (empirical hT p) (empirical hT q) ≤ √(2 * log 2 / T) :=
+  hedge_gap_le hT p q hp hq
+
+end RepeatedMatchingPennies
+
 -- Even without a pure saddle the follower matches the sign, costing the leader one.
 example (rule : TieBreaking) : (game ℤ).toTwoPlayerGame.stackelbergValue rule = -1 := by
   rw [ZeroSumGame.stackelbergValue_eq_neg_upperValue, upperValue_eq_one]

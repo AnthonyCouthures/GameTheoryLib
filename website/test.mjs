@@ -364,6 +364,9 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.StochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
     ['GameTheoryLib.ExtensiveGame.kuhn', 'GameTheoryLib.GameTree.PerfectRecall.reaching_eq'],
     ['GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome', 'GameTheoryLib.GameTree.behavioralOutcome_weights'],
+    ['GameTheoryLib.Examples.MatchingPennies.hedge_gap_le', 'GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq'],
+    ['GameTheoryLib.ZeroSumGame.empirical_cost_errors_le', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
+    ['GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le', 'GameTheoryLib.iConvexComb_independentProduct_resample'],
   ]
   for (const [result, prereq] of landmarkChains) {
     assert.ok(trace(result, thmParents).has(prereq), `${result} should depend on ${prereq}`)
