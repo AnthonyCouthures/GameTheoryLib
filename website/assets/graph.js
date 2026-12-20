@@ -526,7 +526,7 @@
       row.className = 'arch-layer'
       const tag = document.createElement('div')
       tag.className = 'arch-layer-label'
-      tag.textContent = `Layer ${layerIdx} · ${layerNames[layerIdx] ?? 'Extensions'}`
+      tag.innerHTML = `<strong>L${layerIdx}</strong> ${layerNames[layerIdx] ?? 'Extensions'}`
       const grid = document.createElement('div')
       grid.className = 'arch-layer-cards'
 
@@ -553,7 +553,7 @@
 
         const chips = document.createElement('div')
         chips.className = 'pillar-card-chips'
-        const previewMods = p.modules.slice(0, 6)
+        const previewMods = p.modules.slice(0, 3)
         for (const modId of previewMods) {
           const m = arch.meta[modId]
           const chip = document.createElement('a')
@@ -608,19 +608,31 @@
     }
 
     canvas.append(layersWrap)
-    stage.append(canvas)
+    // Place the overview inside a clean fit-to-viewport container so short laptop screens never need scrolling
+    const overviewViewport = document.createElement('div')
+    overviewViewport.className = 'arch-overview-viewport'
+    overviewViewport.append(canvas)
+    stage.append(overviewViewport)
     modulesView.append(bar, stage)
 
     // Draw SVG cross-pillar arrows with obstacle-free flank routing around intermediate layers
     function drawOverviewEdges() {
       if (modulesView.hidden || archState.pillar !== null) return
+      canvas.style.transform = 'none'
+      canvas.style.width = ''
+      overviewViewport.style.width = ''
+      overviewViewport.style.height = ''
+      svg.setAttribute('width', '0')
+      svg.setAttribute('height', '0')
       edgeLayer.replaceChildren()
       badgeLayer.replaceChildren()
       const cRect = canvas.getBoundingClientRect()
       if (!cRect.width || !cRect.height) return
-      svg.setAttribute('width', String(canvas.scrollWidth))
-      svg.setAttribute('height', String(canvas.scrollHeight))
-      svg.setAttribute('viewBox', `0 0 ${canvas.scrollWidth} ${canvas.scrollHeight}`)
+      const natW = canvas.offsetWidth
+      const natH = layersWrap.offsetHeight
+      svg.setAttribute('width', String(natW))
+      svg.setAttribute('height', String(natH))
+      svg.setAttribute('viewBox', `0 0 ${natW} ${natH}`)
 
       const boxes = new Map()
       for (const [pid, el] of cardByPillar) {
@@ -770,6 +782,21 @@
           dstEl.classList.remove('pillar-hover')
         })
         badgeLayer.append(badge)
+      }
+
+      // On compact desktop/laptop heights, gently scale overview to fit without vertical scrolling
+      if (!small.matches) {
+        const barH = bar.getBoundingClientRect().height || 44
+        const availH = Math.max(320, mapEl.clientHeight - barH - 36)
+        const availW = Math.max(360, mapEl.clientWidth - 32)
+        const fit = Math.min(1, availH / natH, availW / natW)
+        if (fit < 0.995) {
+          const s = Math.max(0.65, fit)
+          canvas.style.width = `${natW}px`
+          canvas.style.transform = `scale(${s.toFixed(4)})`
+          overviewViewport.style.width = `${Math.floor(natW * s)}px`
+          overviewViewport.style.height = `${Math.floor(natH * s)}px`
+        }
       }
     }
 

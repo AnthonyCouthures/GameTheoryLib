@@ -586,16 +586,16 @@ body.canvas-page { height: 100dvh; overflow: hidden; background: var(--paper) }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
+  gap: 8px 16px;
   flex-wrap: wrap;
-  padding: 10px 22px;
+  padding: 7px 20px;
   background: rgba(255, 255, 255, .96);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
 .map-area.has-arch-bar .inspector {
-  top: 62px;
-  max-height: calc(100% - 76px);
+  top: 52px;
+  max-height: calc(100% - 66px);
   z-index: 7;
 }
 .arch-bar-left, .arch-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
@@ -649,15 +649,22 @@ body.canvas-page { height: 100dvh; overflow: hidden; background: var(--paper) }
 
 .arch-stage {
   flex: 1;
-  padding: 24px clamp(16px, 3.5vw, 44px) 44px;
+  padding: 12px clamp(12px, 2.5vw, 32px) 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+}
+.arch-overview-viewport {
+  position: relative;
+  width: min(100%, 1240px);
+  margin-inline: auto;
 }
 .arch-canvas {
   position: relative;
-  width: min(100%, 1240px);
+  width: 100%;
   padding-inline: clamp(24px, 5vw, 72px);
+  transform-origin: top left;
 }
 .arch-svg, .pillar-dag-svg {
   position: absolute;
@@ -711,46 +718,48 @@ button.arch-edge-badge.edge-active:hover {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 54px;
+  gap: 38px;
 }
 .arch-layer {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 .arch-layer-label {
   position: relative;
   z-index: 3;
-  font-size: .72rem;
-  font-weight: 700;
+  font-size: .68rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: .08em;
+  letter-spacing: .07em;
   color: var(--muted);
   background: var(--paper);
   border: 1px solid var(--line);
-  padding: 3px 12px;
+  padding: 1px 10px;
   border-radius: 999px;
 }
+.arch-layer-label strong { color: var(--plum); margin-right: 4px }
 .arch-layer-cards {
   width: 100%;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 16px;
 }
 .pillar-card {
   flex: 1 1 250px;
-  max-width: 420px;
+  max-width: 400px;
   background: #fff;
   border: 1px solid var(--line-strong);
   border-top: 4px solid var(--pillar-accent, var(--plum));
-  border-radius: 10px;
-  padding: 15px 17px 14px;
-  box-shadow: 0 4px 16px rgba(50, 25, 99, .055);
+  border-radius: 9px;
+  padding: 11px 14px 10px;
+  box-shadow: 0 4px 14px rgba(50, 25, 99, .055);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .pillar-card:hover, .pillar-card.pillar-hover {
@@ -783,19 +792,23 @@ button.arch-edge-badge.edge-active:hover {
   color: var(--muted);
 }
 .pillar-card-summary {
-  font-size: .84rem;
-  line-height: 1.48;
+  font-size: .79rem;
+  line-height: 1.4;
   color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .pillar-card-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 .pillar-mod-chip {
-  font-size: .74rem;
+  font-size: .71rem;
   font-weight: 500;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 5px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -814,12 +827,12 @@ button.arch-edge-badge.edge-active:hover {
 }
 .pillar-card-foot {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: .78rem;
+  font-size: .75rem;
   color: var(--muted);
 }
 .pillar-open {
@@ -843,7 +856,7 @@ button.arch-edge-badge.edge-active:hover {
 .pillar-mobile-imports button:hover { border-color: var(--accent); color: var(--accent); background: var(--wash) }
 
 /* Level 2: Focused Pillar Internal Module DAG */
-.pillar-dag-stage { gap: 18px }
+.pillar-dag-stage { gap: 14px; justify-content: flex-start; padding-top: 16px }
 .pillar-dag-viewport {
   position: relative;
   overflow: visible;
