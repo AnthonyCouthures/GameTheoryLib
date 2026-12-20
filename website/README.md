@@ -38,7 +38,9 @@ node website/build.mjs --serve   # serves the site with live /docs/ & /blueprint
 On Windows, `doc-gen4`'s C dependencies (`leansqlite`, `UnicodeBasic`) require
 `cc` or `gcc` on `PATH`; `docbuild/build.mjs` automatically creates a local
 `cc.exe` shim when `gcc` is available. The interactive HTML web blueprint
-(`blueprint/web/`) is built via `leanblueprint web` (plasTeX + Graphviz)
+(`blueprint/web/`) is built via `leanblueprint web` (plasTeX + Graphviz) and
+post-processed by `python3 scripts/prerender_dep_graph.py --require-dot blueprint/web`
+(pre-rendered SVGs, lazy statements, and semantic-zoom LOD covers)
 automatically in [pages.yml](../.github/workflows/pages.yml) in parallel with
 `doc-gen4`, while `node check.mjs` verifies every `\lean{...}` declaration name
 and `\uses{...}` label locally without requiring Python or TeX Live.

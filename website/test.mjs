@@ -180,6 +180,11 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   assert.ok(leanModCount >= 10, `Expected \\leanmod module citations in blueprint, found ${leanModCount}`)
   assert.ok(usesCount >= 5, `Expected \\uses edges in blueprint, found ${usesCount}`)
 
+  assert.ok(existsSync(join(srcDir, 'dep-graph.html')), 'Expected custom blueprint/src/dep-graph.html template')
+  assert.ok(existsSync(join(root, 'scripts', 'prerender_dep_graph.py')), 'Expected scripts/prerender_dep_graph.py')
+  const webTex = readFileSync(join(srcDir, 'web.tex'), 'utf8')
+  assert.ok(webTex.includes('tpl=dep-graph.html'), 'Expected blueprint/src/web.tex to enable tpl=dep-graph.html')
+
   if (hasBuiltBlueprintPdf) {
     const head = readFileSync(dist + 'blueprint.pdf').subarray(0, 5).toString('ascii')
     assert.equal(head, '%PDF-', 'website/dist/blueprint.pdf should be a valid PDF')
@@ -187,6 +192,7 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   }
   if (hasBuiltBlueprintWeb) {
     assert.ok(existsSync(dist + 'blueprint/index.html'), 'Expected copied web blueprint index')
+    assert.ok(existsSync(dist + 'blueprint/dep_graph_document.html'), 'Expected copied blueprint dependency graph')
     assert.ok(readFileSync(dist + 'blueprint/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied web blueprint')
   }
   if (hasBuiltDocs) {
