@@ -267,42 +267,14 @@ test('core game models, zero-sum bridge and dominance proofs are cataloged and l
 
 test('dependency graph preserves proof paths, stays compact, and provides pillar and module views', () => {
   const html = read('dependencies.html')
-  // Inspector panels are rendered dynamically from graph-data.js rather than stamped into hidden HTML.
+  // Inspector panels and graph views are rendered dynamically from graph-data.js rather than stamped into huge HTML.
   assert.ok(!html.includes('data-detail='), 'dependencies.html should not embed hidden inspector sections')
-  assert.ok(html.length < 500_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
+  assert.ok(html.length < 250_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
   const fallback = html.match(/<noscript>(<ul class="refs">[\s\S]*?<\/ul>)<\/noscript>/)?.[1] ?? ''
   assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.theorems.map(page))
 
-  // Extract the main "proofs" overview and confirm the module architecture container exists.
-  const proofsBlock = html.match(/<div data-view="proofs">([\s\S]*?)<\/div>\s*<div data-view="pillar-/)?.[1]
-  assert.ok(proofsBlock, 'Missing proofs view')
   assert.ok(html.includes('<div data-view="modules" class="arch-view" hidden></div>'), 'Missing modules architecture view')
-  for (const pillar of data.pillars) {
-    assert.ok(html.includes(`data-view="pillar-${pillar}"`), 'Missing pillar view: ' + pillar)
-  }
-
-  function parseEdges(block) {
-    const edges = new Map([...block.matchAll(/class="node" href="#([^"]+)" data-uses="([^"]*)"/g)]
-      .map(([, id, uses]) => [id, uses.split(' ').filter(Boolean)]))
-    // Every long edge must have one routing marker in each intervening rank.
-    const rows = [...block.matchAll(/<div class="rank">([\s\S]*?)<\/div>/g)].map(m => m[1])
-    const levels = rows.flatMap((row, i) => Array.from(row.matchAll(/class="node"/g), () => i))
-    const positions = new Map([...edges.keys()].map((id, i) => [id, i]))
-    const expected = rows.map(() => [])
-    for (const [id, parents] of edges) {
-      const target = positions.get(id)
-      for (const parent of parents) {
-        const source = positions.get(parent)
-        for (let i = levels[source] + 1; i < levels[target]; i++) expected[i].push(source + ':' + target)
-      }
-    }
-    rows.forEach((row, i) => {
-      const markers = [...row.matchAll(/data-via="([^"]+)"/g)].map(m => m[1])
-      assert.deepEqual(markers.sort(), expected[i].sort())
-    })
-    return edges
-  }
-  const edges = parseEdges(proofsBlock)
+  assert.ok(html.includes('<div data-view="proofs" class="proofs-shell" hidden></div>'), 'Missing proofs workbench view')
 
   function trace(id, parents, seen = new Set()) {
     for (const p of parents(id)) {
@@ -312,11 +284,31 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     }
     return seen
   }
+
+  // Every theorem is cataloged in graph-data.js + proof metadata and preserves exact proof-dependency closure.
+  assert.ok(gData.proofs && Array.isArray(gData.proofs.pillars) && gData.proofs.pillars.length >= 5, 'Missing proof pillars')
+  assert.ok(Array.isArray(gData.proofs.landmarks) && gData.proofs.landmarks.length >= 5, 'Missing landmark theorem list')
+  const theoremSet = new Set(data.theorems.map(d => d.id))
+  const thmParents = id => (gData.nodes[id]?.[5] ?? []).filter(p => theoremSet.has(p))
   for (const d of data.theorems) {
-    assert.ok(edges.has(d.id), 'Missing theorem node: ' + d.id)
-    const lean = id => data.byId.get(id).dependencies.map(p => p.id).filter(p => edges.has(p))
-    assert.deepEqual(trace(d.id, id => edges.get(id)), trace(d.id, lean), d.id)
-    assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
+    assert.ok(gData.nodes[d.id], 'Missing theorem node: ' + d.id)
+    assert.ok(gData.proofs.meta[d.id], 'Missing proof metadata: ' + d.id)
+    assert.ok(gData.proofs.meta[d.id].title.length > 0, 'Missing humanized title: ' + d.id)
+    const lean = id => data.byId.get(id).dependencies.map(p => p.id).filter(p => theoremSet.has(p))
+    assert.deepEqual(trace(d.id, thmParents), trace(d.id, lean), d.id)
+    assert.ok(thmParents(d.id).every(id => lean(d.id).includes(id)), d.id)
+  }
+
+  // Every pillar with theorems has a pillar entry in gData.pillars and gData.proofs.pillars covering all owned theorems.
+  const proofPillarById = new Map(gData.proofs.pillars.map(p => [p.id, p]))
+  for (const pillar of data.pillars) {
+    const owned = data.theorems.filter(d => d.file.pillar === pillar)
+    if (!owned.length) continue
+    assert.ok(gData.pillars['pillar-' + pillar], 'Missing pillar entry: ' + pillar)
+    const pEntry = proofPillarById.get(pillar)
+    assert.ok(pEntry, 'Missing proof pillar model: ' + pillar)
+    const pSet = new Set(pEntry.theorems)
+    for (const d of owned) assert.ok(pSet.has(d.id), `Pillar ${pillar} missing theorem ${d.id}`)
   }
 
   // Every local module appears in graph-data.js with exact local-import closure and architecture classification.
@@ -336,21 +328,6 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   }
   const crossPairs = gData.arch.crossEdges.reduce((n, e) => n + e.pairs.length, 0)
   assert.ok(crossPairs > 0, 'Expected cross-pillar theory module imports')
-
-  // Every pillar view includes all theorems owned by that pillar and preserves local paths.
-  for (const pillar of data.pillars) {
-    const viewRe = new RegExp(`<div data-view="pillar-${pillar}" hidden>([\\s\\S]*?)<\\/div>\\s*<div data-view="`)
-    const pillarBlock = html.match(viewRe)?.[1]
-    assert.ok(pillarBlock, 'Missing pillar graph block: ' + pillar)
-    const pEdges = parseEdges(pillarBlock)
-    const owned = data.theorems.filter(d => d.file.pillar === pillar)
-    for (const d of owned) {
-      assert.ok(pEdges.has(d.id), `Pillar ${pillar} missing theorem ${d.id}`)
-      const lean = id => data.byId.get(id).dependencies.map(p => p.id).filter(p => pEdges.has(p))
-      assert.deepEqual(trace(d.id, id => pEdges.get(id)), trace(d.id, lean), `${pillar}: ${d.id}`)
-      assert.ok(pEdges.get(d.id).every(id => lean(d.id).includes(id)), `${pillar}: ${d.id}`)
-    }
-  }
 
   // Representative cross-module landmark proof chains remain connected.
   const landmarkChains = [
@@ -372,7 +349,7 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome', 'GameTheoryLib.GameTree.behavioralOutcome_weights'],
   ]
   for (const [result, prereq] of landmarkChains) {
-    assert.ok(trace(result, id => edges.get(id)).has(prereq), `${result} should depend on ${prereq}`)
+    assert.ok(trace(result, thmParents).has(prereq), `${result} should depend on ${prereq}`)
   }
 })
 
