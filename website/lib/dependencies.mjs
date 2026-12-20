@@ -27,8 +27,8 @@ function subgroupOf(fileName, pillar) {
 }
 
 const keepCaps = new Set([
-  'VI', 'LP', 'LQ', 'DP', 'CCE', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
-  'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Sion', 'Rosenthal',
+  'VI', 'LP', 'LQ', 'DP', 'CCE', 'H∞', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
+  'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Riccati', 'Sion', 'Rosenthal',
 ])
 
 const properWords = {
@@ -42,6 +42,7 @@ const properWords = {
   bellman: 'Bellman',
   blackwell: 'Blackwell',
   radner: 'Radner',
+  riccati: 'Riccati',
   sion: 'Sion',
   rosenthal: 'Rosenthal',
   vi: 'VI',
@@ -49,6 +50,7 @@ const properWords = {
   lp: 'LP',
   dp: 'DP',
   cce: 'CCE',
+  hinf: 'H∞',
 }
 
 function humanizeSegment(seg) {
@@ -152,6 +154,11 @@ const flagshipTitles = {
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI': 'Constrained Nash iff VI solution',
   'GameTheoryLib.existsUnique_solvesVI': 'Unique variational inequality solution',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le': 'Minimax DP characterization',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati': 'Positive semidefiniteness of Riccati matrices',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix': 'Riccati update equals stage value matrix',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle': 'Zero-sum LQ Riccati feedback saddle',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound': 'Finite-horizon H∞ disturbance attenuation',
+  'GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff': 'Sharp scalar H∞ attenuation threshold',
   'GameTheoryLib.Invariance.isGreatest_safetySet': 'Greatest controlled safety set',
   'GameTheoryLib.Invariance.canMaintainWith_iff_cover': 'Information cover characterization',
 }
