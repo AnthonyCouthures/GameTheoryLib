@@ -273,11 +273,10 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const fallback = html.match(/<noscript>(<ul class="refs">[\s\S]*?<\/ul>)<\/noscript>/)?.[1] ?? ''
   assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.theorems.map(page))
 
-  // Extract the main "proofs" overview and the "modules" view separately.
+  // Extract the main "proofs" overview and confirm the module architecture container exists.
   const proofsBlock = html.match(/<div data-view="proofs">([\s\S]*?)<\/div>\s*<div data-view="pillar-/)?.[1]
-  const modulesBlock = html.match(/<div data-view="modules" hidden>([\s\S]*?)<\/div>\s*<div data-view="local"/)?.[1]
   assert.ok(proofsBlock, 'Missing proofs view')
-  assert.ok(modulesBlock, 'Missing modules view')
+  assert.ok(html.includes('<div data-view="modules" class="arch-view" hidden></div>'), 'Missing modules architecture view')
   for (const pillar of data.pillars) {
     assert.ok(html.includes(`data-view="pillar-${pillar}"`), 'Missing pillar view: ' + pillar)
   }
@@ -304,7 +303,6 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     return edges
   }
   const edges = parseEdges(proofsBlock)
-  const modEdges = parseEdges(modulesBlock)
 
   function trace(id, parents, seen = new Set()) {
     for (const p of parents(id)) {
@@ -321,17 +319,26 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     assert.ok(edges.get(d.id).every(id => lean(d.id).includes(id)))
   }
 
-  // Every local module appears in the module graph and preserves its local-import closure.
+  // Every local module appears in graph-data.js with exact local-import closure and architecture classification.
   const localModules = new Set(data.files.map(f => f.name))
   const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
   const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
+  assert.ok(gData.arch && Array.isArray(gData.arch.pillars) && gData.arch.pillars.length >= 4, 'Missing architecture pillar layers')
+  const classifiedIds = new Set([
+    ...gData.arch.pillars.flatMap(p => p.modules),
+    ...gData.arch.examples.map(e => e.id),
+    ...gData.arch.umbrellas.map(u => u.id),
+  ])
   for (const f of data.files) {
     const id = 'module-' + f.name
-    assert.ok(modEdges.has(id), 'Missing module node: ' + id)
     assert.ok(gData.nodes[id], 'Missing graph-data module node: ' + id)
-    assert.deepEqual(trace(id, m => modEdges.get(m)), trace(id, leanMod), id)
-    assert.ok(modEdges.get(id).every(dep => leanMod(id).includes(dep)), id)
+    assert.ok(gData.arch.meta[id], 'Missing architecture metadata for module: ' + id)
+    assert.ok(classifiedIds.has(id), 'Module not classified in architecture view: ' + id)
+    assert.deepEqual(trace(id, m => gData.nodes[m][5]), trace(id, leanMod), id)
+    assert.ok(gData.nodes[id][5].every(dep => leanMod(id).includes(dep)), id)
   }
+  const crossPairs = gData.arch.crossEdges.reduce((n, e) => n + e.pairs.length, 0)
+  assert.ok(crossPairs > 0, 'Expected cross-pillar theory module imports')
 
   // Every pillar view includes all theorems owned by that pillar and preserves local paths.
   for (const pillar of data.pillars) {
