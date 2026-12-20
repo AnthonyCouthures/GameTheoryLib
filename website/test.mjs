@@ -52,7 +52,9 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
 })
 
 test('each local page, script, image and fragment resolves', () => {
-  const pages = new Map([...built].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
+  const pages = new Map(
+    [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f)).map(f => [f, read(f)])
+  )
   const docCache = new Map()
   const readDoc = rel => {
     if (!docCache.has(rel)) docCache.set(rel, readFileSync(docGenOut + rel, 'utf8'))
@@ -405,4 +407,10 @@ test('Lean payoffs support the illustrated subgame, elimination rounds and four 
     assert.equal(board.flat()[start][mover], 0)
     assert.equal(board.flat()[cycle[i + 1]][mover], 1)
   }
+})
+
+test('Google Search Console verification file is published at the site root', () => {
+  const file = 'google5563dc5dd6900dc8.html'
+  assert.ok(built.has(file), `Missing ${file} in built output`)
+  assert.equal(read(file), `google-site-verification: ${file}`)
 })
