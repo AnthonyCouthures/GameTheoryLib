@@ -61,6 +61,8 @@ test('each local page, script, image and fragment resolves', () => {
 
   for (const [file, html] of pages) {
     assert.match(html, /<h1(?: |>)/, file)
+    assert.ok(html.includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in ' + file)
+    assert.ok(html.includes('src="https://gc.zgo.at/count.js"'), 'Missing GoatCounter script in ' + file)
     const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
@@ -185,6 +187,10 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   }
   if (hasBuiltBlueprintWeb) {
     assert.ok(existsSync(dist + 'blueprint/index.html'), 'Expected copied web blueprint index')
+    assert.ok(readFileSync(dist + 'blueprint/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied web blueprint')
+  }
+  if (hasBuiltDocs) {
+    assert.ok(readFileSync(dist + 'docs/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied doc-gen4 index')
   }
 })
 

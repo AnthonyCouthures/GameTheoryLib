@@ -31,6 +31,11 @@ export const projectMeta = {
     doi: '',             // e.g. '10.5281/zenodo.XXXXXXX'
     doiUrl: '',          // e.g. 'https://doi.org/10.5281/zenodo.XXXXXXX'
   },
+
+  // Cookieless analytics (leave empty '' to disable).
+  analytics: {
+    goatcounter: 'gametheorylib',
+  },
 }
 
 export const fullName = a => `${a.given} ${a.family}`

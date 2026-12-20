@@ -13,6 +13,11 @@ export const modulePage = f => `docs/${f.name.replaceAll('.', '/')}.html`
 export const page = d => `${modulePage(d.file)}#${d.id}`
 export const source = (f, line) => `${repo}/blob/main/${f.path}${line ? '#L' + line : ''}`
 export const graph = d => `dependencies.html#${encodeURIComponent(d.id)}`
+export function analyticsTag() {
+  const site = projectMeta.analytics?.goatcounter?.trim()
+  if (!site) return ''
+  return `<script data-goatcounter="https://${esc(site)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`
+}
 
 const paths = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
@@ -126,6 +131,7 @@ ${chrome}
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off">
 <button data-close aria-label="Close search">${icon('close')}</button></div>
 <div class="results" aria-live="polite"></div></dialog>
+${analyticsTag()}
 </body></html>`
 }
 
