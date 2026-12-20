@@ -1,5 +1,7 @@
 # GameTheoryLib
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460552.svg)](https://doi.org/10.5281/zenodo.25460552)
+
 **GameTheoryLib** is an open-source Lean 4 + Mathlib library for the mathematical
 foundations of game theory, with emphasis on **dynamic games, control systems,
 optimization, and information theory**.
@@ -177,4 +179,5 @@ example checked on every CI run.
 ## License and citation
 
 Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). If you use
-GameTheoryLib in research, please cite it using [CITATION.cff](CITATION.cff).
+GameTheoryLib in research, please cite it using [CITATION.cff](CITATION.cff)
+(DOI: [10.5281/zenodo.25460552](https://doi.org/10.5281/zenodo.25460552)).

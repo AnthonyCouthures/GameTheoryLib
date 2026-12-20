@@ -403,6 +403,8 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   const indexHtml = read('index.html')
   assert.ok(indexHtml.includes(`<link rel="canonical" href="${pagesUrl}/">`))
   assert.ok(indexHtml.includes('<title>GameTheoryLib — Game Theory, Control &amp; Information in Lean 4</title>'))
+  assert.ok(indexHtml.includes('<meta name="citation_doi" content="10.5281/zenodo.25460552">'))
+  assert.ok(indexHtml.includes('https://doi.org/10.5281/zenodo.25460552'))
   assert.ok(!indexHtml.includes('hassanmunif.github.io'))
 
   assert.ok(built.has('robots.txt'), 'Missing robots.txt in built output')

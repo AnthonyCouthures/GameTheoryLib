@@ -29,8 +29,8 @@ export const projectMeta = {
     paperLabel: 'Paper',
     zulip: '',           // e.g. 'https://leanprover.zulipchat.com/...'
     zulipLabel: 'Zulip',
-    doi: '',             // e.g. '10.5281/zenodo.XXXXXXX'
-    doiUrl: '',          // e.g. 'https://doi.org/10.5281/zenodo.XXXXXXX'
+    doi: '10.5281/zenodo.25460552',
+    doiUrl: 'https://doi.org/10.5281/zenodo.25460552',
   },
 
   // Cookieless analytics (leave empty '' to disable).

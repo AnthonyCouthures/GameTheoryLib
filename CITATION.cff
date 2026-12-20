@@ -3,6 +3,7 @@ message: "If you use this library in your research, please cite it as below."
 title: "GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4"
 version: 0.1.0
 date-released: 2026-12-20
+doi: 10.5281/zenodo.25460552
 license: Apache-2.0
 repository-code: https://github.com/hassanmunif/GameTheoryLib
 url: https://gametheorylib.org/
@@ -60,6 +61,7 @@ preferred-citation:
       given-names: Samson
   version: 0.1.0
   date-released: 2026-12-20
+  doi: 10.5281/zenodo.25460552
   license: Apache-2.0
   repository-code: https://github.com/hassanmunif/GameTheoryLib
   url: https://gametheorylib.org/
