@@ -6,7 +6,7 @@ import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
-import { codebox, layout, link, pagesUrl, repo } from './lib/html.mjs'
+import { analyticsTag, codebox, layout, link, pagesUrl, repo } from './lib/html.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -97,17 +97,38 @@ write('examples.html', examples(data))
 write('progress.html', progress(data))
 write('start.html', start(data))
 
+function injectAnalytics(dir) {
+  const tag = analyticsTag()
+  if (!tag || !existsSync(dir)) return
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) {
+      injectAnalytics(full)
+    } else if (entry.name.endsWith('.html')) {
+      const html = readFileSync(full, 'utf8')
+      if (!html.includes('data-goatcounter=') && /<\/body>/i.test(html)) {
+        writeFileSync(full, html.replace(/<\/body>/i, `${tag}\n</body>`))
+      }
+    }
+  }
+}
+
 if (copyDocs) {
   if (!hasBuiltDocs) throw new Error('doc-gen4 output missing at docbuild/.lake/build/doc/. Run `node docbuild/build.mjs` first.')
   cpSync(docGenOut, dist + 'docs', { recursive: true })
+  injectAnalytics(dist + 'docs')
 } else if (!hasBuiltDocs) {
   write('docs/index.html', docsFallback())
 } else if (!serving) {
   cpSync(docGenOut, dist + 'docs', { recursive: true })
+  injectAnalytics(dist + 'docs')
 }
 
 if (hasBuiltBlueprintWeb) {
-  if (!serving) cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
+  if (!serving) {
+    cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
+    injectAnalytics(dist + 'blueprint')
+  }
 } else {
   write('blueprint/index.html', blueprintFallback())
 }
