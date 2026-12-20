@@ -19,15 +19,15 @@ This chapter develops the linear-quadratic (LQ) milestones of Phase~4
         (\leanmod{GameTheoryLib.Dynamic.LQ.Riccati}), feedback verification
         and $H^{\infty}$ bounds (\leanmod{GameTheoryLib.Dynamic.LQ.Verification}),
         and a sharp scalar threshold (\leanmod{GameTheoryLib.Examples.ScalarLQ}).
-  \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C, planned):}
-        coupled difference Riccati equations, targeting
-        \texttt{Dynamic/LQ/} on top of
-        \leanmod{GameTheoryLib.Dynamic.FeedbackNash}.
+  \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C, proved):}
+        two controllers with separate costs (\leanmod{GameTheoryLib.Dynamic.LQ.NashDefs}),
+        coupled Riccati equations (\leanmod{GameTheoryLib.Dynamic.LQ.CoupledRiccati}),
+        verification after every history (\leanmod{GameTheoryLib.Dynamic.LQ.NashVerification}),
+        and asymmetric scalar effort penalties (\leanmod{GameTheoryLib.Examples.ScalarLQNash}).
 \end{itemize}
 Planned Phase~4D (decentralized teams) belongs to the planned
 \texttt{Information/} pillar and appears in Chapter~\ref{chap:information}.
-Sections~5.1--5.2 are formalized with zero \texttt{sorry}.
-Section~5.3 remains planned (\texttt{\textbackslash notready}).
+All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
 
 \section{Static quadratic optimization and saddles}
 
@@ -314,8 +314,9 @@ Section~5.3 remains planned (\texttt{\textbackslash notready}).
 
 \begin{definition}[Two-player non-zero-sum LQ game and coupled Riccati recursion]
   \label{def:lq-coupled-riccati}
+  \lean{GameTheoryLib.NashLQGame, GameTheoryLib.NashLQGame.Actions, GameTheoryLib.NashLQGame.toDynamicGame, GameTheoryLib.NashLQGame.rowCurvature, GameTheoryLib.NashLQGame.colCurvature, GameTheoryLib.NashLQGame.responseMatrix, GameTheoryLib.NashLQGame.stateLin, GameTheoryLib.NashLQGame.gain, GameTheoryLib.NashLQGame.closedLoop, GameTheoryLib.NashLQGame.riccatiStep, GameTheoryLib.NashLQGame.riccati, GameTheoryLib.NashLQGame.riccati_last, GameTheoryLib.NashLQGame.riccati_castSucc, GameTheoryLib.NashLQGame.WellPosed}
+  \leanok
   \uses{def:dynamic-game, def:feedback-nash}
-  \notready
   Consider a $T$-stage two-player linear system on $\R^n$,
   \[
     x_{t+1} \;=\; A_t x_t + B_{1,t} u_{1,t} + B_{2,t} u_{2,t},
@@ -329,11 +330,14 @@ Section~5.3 remains planned (\texttt{\textbackslash notready}).
       + u_{i,t}^\top R_{ii,t} u_{i,t}
       + u_{-i,t}^\top R_{i,-i,t} u_{-i,t}\Bigr),
   \]
-  with symmetric matrices $Q_{i,t}, R_{ij,t}$~\cite[\S6.2.2]{BasarOlsder1999}.
+  with symmetric matrices $Q_{i,t}, R_{ij,t}$. We specialize
+  \cite[\S6.2.2, (6.17a)--(6.17c), Remarks~6.4--6.5]{BasarOlsder1999}
+  to homogeneous dynamics and two players, charging the current state at each
+  decision and the terminal state separately.
   Starting from $P_{i,T} = Q_{i,T}$, the \emph{coupled difference Riccati
   recursion} is \emph{solvable} if at every backward step $t = T - 1, \dots, 0$:
   \begin{enumerate}
-    \item each player's own-action Hessian
+    \item each player's own-action quadratic coefficient (half the Hessian)
           $H_{i,t} = R_{ii,t} + B_{i,t}^\top P_{i,t+1} B_{i,t}$ is symmetric
           positive definite ($H_{i,t} \succ 0$);
     \item the joint best-response block matrix
@@ -346,11 +350,14 @@ Section~5.3 remains planned (\texttt{\textbackslash notready}).
           \]
           is invertible.
   \end{enumerate}
-  Defining gains $(K_{1,t}, K_{2,t})$ by
-  $\begin{pmatrix} K_{1,t} \\ K_{2,t} \end{pmatrix}
-  = \Phi_t^{-1} \begin{pmatrix} B_{1,t}^\top P_{1,t+1} A_t \\ B_{2,t}^\top P_{2,t+1} A_t \end{pmatrix}$
-  and closed-loop matrix $F_t = A_t - B_{1,t} K_{1,t} - B_{2,t} K_{2,t}$, the
-  coupled Riccati update sets
+  Stack the state coefficients and solve for both gains together,
+  \[
+    L_t=\begin{pmatrix} B_{1,t}^\top P_{1,t+1} A_t \\ B_{2,t}^\top P_{2,t+1} A_t \end{pmatrix},
+    \qquad
+    \begin{pmatrix} K_{1,t} \\ K_{2,t} \end{pmatrix} = \Phi_t^{-1} L_t.
+  \]
+  With the closed-loop matrix $F_t = A_t - B_{1,t} K_{1,t} - B_{2,t} K_{2,t}$,
+  the coupled Riccati update sets
   \[
     P_{i,t} \;=\; Q_{i,t} + K_{i,t}^\top R_{ii,t} K_{i,t}
                   + K_{-i,t}^\top R_{i,-i,t} K_{-i,t}
@@ -360,36 +367,49 @@ Section~5.3 remains planned (\texttt{\textbackslash notready}).
 
 \begin{theorem}[Construction of linear feedback Nash equilibria]
   \label{thm:lq-feedback-nash}
+  \lean{GameTheoryLib.isGlobalMin_affine_quadratic_iff, GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity, GameTheoryLib.NashLQGame.isSymm_riccati, GameTheoryLib.NashLQGame.responseMatrix_mul_gain, GameTheoryLib.NashLQGame.feedback, GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff, GameTheoryLib.NashLQGame.WellPosed.stageNash, GameTheoryLib.NashLQGame.costToGo, GameTheoryLib.NashLQGame.costToGo_last, GameTheoryLib.NashLQGame.transition_feedback, GameTheoryLib.NashLQGame.stageCost_eq, GameTheoryLib.NashLQGame.costToGo_eq, GameTheoryLib.NashLQGame.WellPosed.le_costToGo, GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash}
+  \leanok
   \uses{lem:quad-complete-square, thm:feedback-nash-verification, def:lq-coupled-riccati}
-  \notready
   If the coupled difference Riccati recursion of
   Definition~\ref{def:lq-coupled-riccati} is solvable at every stage $t < T$,
-  then the linear state-feedback profile
-  $p_t^\star(x) = (-K_{1,t} x,\, -K_{2,t} x)$ is a feedback Nash equilibrium
+  then each $P_{i,s}$ is symmetric. The unique Nash profile at each state
+  in the stage game with continuation weights $P_{i,t+1}$ is
+  $p_t^\star(x) = (-K_{1,t} x,\, -K_{2,t} x)$. These laws form a feedback Nash equilibrium
   (Definition~\ref{def:feedback-nash}) against arbitrary history-dependent
   unilateral deviations from every history, realizing cost-to-go
   $V_{i,s}(x) = x^\top P_{i,s} x$~\cite[\S6.2.2, Theorem~6.6]{BasarOlsder1999}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{lem:quad-complete-square, thm:feedback-nash-verification, def:lq-coupled-riccati}
-  At each stage $t < T$ and state $x \in \R^n$, holding player~$-i$'s action
-  fixed at $-K_{-i,t} x$, player~$i$'s stage-game cost with continuation
-  $V_{i,t+1}(y) = y^\top P_{i,t+1} y$ is a strictly convex quadratic in $u_i$
-  with Hessian $H_{i,t} \succ 0$. By Lemma~\ref{lem:quad-complete-square}, its
-  unique minimizer is characterized by the linear stationarity equation
-  $H_{i,t} u_i + B_{i,t}^\top P_{i,t+1} (A_t x - B_{-i,t} K_{-i,t} x) = 0$.
-  By definition of $(K_{1,t}, K_{2,t})$ via $\Phi_t^{-1}$, the pair
-  $(-K_{1,t} x, -K_{2,t} x)$ simultaneously solves both equations, so it is a
-  pure Nash equilibrium of the stage game at $(t, x)$ and attains stage cost
-  $x^\top P_{i,t} x = V_{i,t}(x)$. Applying
-  Theorem~\ref{thm:feedback-nash-verification} yields feedback Nash optimality.
+  Every term in the Riccati update preserves symmetry by congruence or
+  addition, starting with the symmetric terminal weights.
+  At time $t$ and state $x$, fix the opponent's action and write
+  $y_i=A_tx+B_{-i,t}u_{-i}$. Expanding the continuation cost at
+  $y_i+B_{i,t}u_i$, the terms in player~$i$'s objective that depend on $u_i$ are
+  \[
+    u_i^\top H_{i,t} u_i + 2u_i^\top B_{i,t}^\top P_{i,t+1}y_i.
+  \]
+  Since $2H_{i,t}\succ0$, Lemma~\ref{lem:quad-complete-square} characterizes
+  the unique best response by
+  \[
+    H_{i,t} u_i + B_{i,t}^\top P_{i,t+1} (A_t x + B_{-i,t} u_{-i}) = 0.
+  \]
+  Stacking both equations gives $\Phi_t u=-L_t x$. The two off-diagonal
+  blocks use different continuation weights, so $\Phi_t$ need not be
+  symmetric. Its assumed invertibility makes $(-K_{1,t}x,-K_{2,t}x)$ the
+  unique Nash pair. Substitution gives next state $F_t x$ and stage cost
+  plus continuation $x^\top P_{i,t}x=V_{i,t}(x)$ for each player.
+  Since $P_{i,T}=Q_{i,T}$, Theorem~\ref{thm:feedback-nash-verification}
+  applies after every history.
 \end{proof}
 
 \begin{proposition}[Two asymmetric controllers on a scalar state]
   \label{prop:scalar-lq-nash-example}
+  \lean{GameTheoryLib.Examples.ScalarLQNash.game, GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix, GameTheoryLib.Examples.ScalarLQNash.wellPosed, GameTheoryLib.Examples.ScalarLQNash.gain_eq, GameTheoryLib.Examples.ScalarLQNash.feedback_eq, GameTheoryLib.Examples.ScalarLQNash.riccati_zero, GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash, GameTheoryLib.Examples.ScalarLQNash.cost_le_deviation, GameTheoryLib.Examples.ScalarLQNash.row_deviation, GameTheoryLib.Examples.ScalarLQNash.col_deviation, GameTheoryLib.Examples.ScalarLQNash.asymmetric_gains, GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs}
+  \leanok
   \uses{thm:lq-feedback-nash}
-  \notready
   Consider the one-stage scalar game $x_1 = x_0 + u_1 + u_2$ where player
   $i \in \{1, 2\}$ minimizes $r_i u_i^2 + x_1^2$ with effort penalties
   $r_1, r_2 > 0$. The coupled Riccati conditions of
@@ -400,21 +420,29 @@ Section~5.3 remains planned (\texttt{\textbackslash notready}).
     \qquad
     K_2 = \frac{r_1}{r_1 r_2 + r_1 + r_2},
   \]
-  and equilibrium costs
-  $P_{1,0} x_0^2 = \frac{r_1(r_1 + 1) r_2^2}{(r_1 r_2 + r_1 + r_2)^2} x_0^2$
-  and $P_{2,0} x_0^2 = \frac{r_2(r_2 + 1) r_1^2}{(r_1 r_2 + r_1 + r_2)^2} x_0^2$.
+  and equilibrium costs $P_{i,0}x_0^2$ with
+  \[
+    P_{1,0} = \frac{r_1(r_1 + 1) r_2^2}{(r_1 r_2 + r_1 + r_2)^2},
+    \qquad
+    P_{2,0} = \frac{r_2(r_2 + 1) r_1^2}{(r_1 r_2 + r_1 + r_2)^2}.
+  \]
   For $r_1 = 1, r_2 = 2$, $(K_1, K_2) = (2/5, 1/5)$ and
-  $(P_{1,0}, P_{2,0}) = (8/25, 6/25)$: the lower-penalty player absorbs more
-  stabilization effort and incurs higher total cost.
+  $(P_{1,0}, P_{2,0}) = (8/25, 6/25)$. For $x_0\ne0$, the lower-penalty player
+  supplies twice the control magnitude and incurs higher total cost.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{thm:lq-feedback-nash}
-  Both own-action Hessians $r_i + 1$ are positive and $\Phi_0 = \begin{pmatrix} r_1 + 1 & 1 \\ 1 & r_2 + 1 \end{pmatrix}$
+  Both quadratic coefficients $r_i + 1$ are positive and $\Phi_0 = \begin{pmatrix} r_1 + 1 & 1 \\ 1 & r_2 + 1 \end{pmatrix}$
   has determinant $r_1 r_2 + r_1 + r_2 > 0$. Solving $\Phi_0 (K_1, K_2)^\top = (1, 1)^\top$
   gives the stated gains and closed-loop factor
   $F_0 = 1 - K_1 - K_2 = r_1 K_1 = r_2 K_2$, whence
   $P_{i,0} = r_i K_i^2 + F_0^2 = r_i(r_i + 1) K_i^2$. Applying
   Theorem~\ref{thm:lq-feedback-nash} certifies both unilateral deviation
-  inequalities directly.
+  inequalities for every $u,v\in\R$,
+  \begin{align*}
+    P_{1,0}x_0^2 &\le r_1u^2+(x_0+u-K_2x_0)^2,\\
+    P_{2,0}x_0^2 &\le r_2v^2+(x_0-K_1x_0+v)^2.
+  \end{align*}
 \end{proof}

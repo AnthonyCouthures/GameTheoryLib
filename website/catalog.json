@@ -1,5 +1,5 @@
 {
-  "digest": "de9755c962d66e76f298bd67a22b666867f597146f27b2421b0c61def76c80fe",
+  "digest": "afac8eddfa6a32535c4c2ab1a9b78842a26a8a39bf4a44ee5c9766adab988d00",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -9,7 +9,7 @@
     },
     {
       "name": "GameTheoryLib.Dynamic",
-      "doc": "# Dynamic games\n\nFinite-horizon state-space games, causal observations, worst-case guarantees,\nminimax dynamic programming, feedback Nash equilibria, controlled invariance,\nreachability, noiseless invariance covers, and zero-sum linear-quadratic control.",
+      "doc": "# Dynamic games\n\nFinite-horizon games with causal observations, worst-case guarantees, minimax DP,\nfeedback Nash equilibria, zero-sum and coupled LQ Riccati equations, controlled\ninvariance, reachability, and invariance covers.",
       "imports": ["GameTheoryLib.Dynamic.Defs","GameTheoryLib.Dynamic.FeedbackNash","GameTheoryLib.Dynamic.Guarantees","GameTheoryLib.Dynamic.Invariance","GameTheoryLib.Dynamic.InvariantCover","GameTheoryLib.Dynamic.LQ","GameTheoryLib.Dynamic.Minimax","GameTheoryLib.Dynamic.Observation","GameTheoryLib.Dynamic.Reachability"],
       "items": []
     },
@@ -522,9 +522,56 @@
     },
     {
       "name": "GameTheoryLib.Dynamic.LQ",
-      "doc": "# Linear-quadratic dynamic games\n\nFinite-horizon Riccati recursion, zero-sum feedback saddles and disturbance attenuation.",
-      "imports": ["GameTheoryLib.Dynamic.LQ.Defs","GameTheoryLib.Dynamic.LQ.Riccati","GameTheoryLib.Dynamic.LQ.Verification"],
+      "doc": "# Linear-quadratic dynamic games\n\nFinite-horizon Riccati recursions for feedback Nash equilibria, zero-sum saddles\nand disturbance attenuation.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.CoupledRiccati","GameTheoryLib.Dynamic.LQ.Defs","GameTheoryLib.Dynamic.LQ.NashDefs","GameTheoryLib.Dynamic.LQ.NashVerification","GameTheoryLib.Dynamic.LQ.Riccati","GameTheoryLib.Dynamic.LQ.Verification"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.Dynamic.LQ.CoupledRiccati",
+      "doc": "# Coupled Riccati equations and stage equilibria\n\nEach player faces a quadratic minimization with the other action fixed.\nThe two first-order equations give a single block system. Its invertibility\nselects a unique joint action at every state.",
+      "imports": ["GameTheoryLib.Dynamic.FeedbackNash","GameTheoryLib.Dynamic.LQ.NashDefs","GameTheoryLib.MathlibExtras.QuadraticOptimization"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "The stage Nash conditions are exactly the stacked stationarity equations.\nThis reduction works with semidefinite own-action blocks, even when the\njoint matrix is singular.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, (6.16)–(6.17a).",
+          "uses": ["GameTheoryLib.DynamicGame.stageGame","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.rowCurvature","GameTheoryLib.NashLQGame.stateLin","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.isGlobalMin_affine_quadratic_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.isSymm_riccati",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "Symmetry propagates through the coupled recursion by congruence, without\nany sign or invertibility assumptions.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.closedLoop","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.riccatiStep","GameTheoryLib.NashLQGame.riccati_castSucc","GameTheoryLib.NashLQGame.riccati_last","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.responseMatrix_mul_gain",
+          "kind": "Theorem",
+          "line": 85,
+          "doc": "The stacked gains solve both matrix equations with the same right-hand\nside as the uncontrolled state transition.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, (6.17a).",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.stateLin","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff",
+          "kind": "Theorem",
+          "line": 100,
+          "doc": "At every state the negative gains give the unique Nash profile of the\ncontinuation game.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Corollary 6.1 and Remark 6.5.",
+          "uses": ["GameTheoryLib.DynamicGame.stageGame","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.WellPosed.colPos","GameTheoryLib.NashLQGame.WellPosed.colWeight","GameTheoryLib.NashLQGame.WellPosed.joint","GameTheoryLib.NashLQGame.WellPosed.rowPos","GameTheoryLib.NashLQGame.WellPosed.rowWeight","GameTheoryLib.NashLQGame.WellPosed.state","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity","GameTheoryLib.NashLQGame.isSymm_riccati","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.responseMatrix_mul_gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.rowCurvature","GameTheoryLib.NashLQGame.stateLin","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.stageNash",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "The feedback profile is Nash at every decision, including off-path states.",
+          "uses": ["GameTheoryLib.DynamicGame.stageGame","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.Dynamic.LQ.Defs",
@@ -721,6 +768,292 @@
           "line": 132,
           "doc": "The maximizing state-feedback law.",
           "uses": ["GameTheoryLib.ZeroSumLQGame","GameTheoryLib.ZeroSumLQGame.disturbanceGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Dynamic.LQ.NashDefs",
+      "doc": "# Two-player linear-quadratic games\n\nTwo controllers act simultaneously on a common state. Each minimizes its own\ncost, which may charge both controls. The row and column actions can have\ndifferent dimensions. We store the gains with the sign convention `uᵢ = -Kᵢ x`.",
+      "imports": ["GameTheoryLib.Dynamic.Defs","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Basic.Real.Basic","Mathlib.Data.Matrix.ColumnRowPartitioned","Mathlib.LinearAlgebra.Matrix.NonsingularInverse","Mathlib.LinearAlgebra.Matrix.PosDef","Mathlib.LinearAlgebra.Matrix.Symmetric"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NashLQGame",
+          "kind": "Type",
+          "line": 33,
+          "doc": "Linear dynamics and separate quadratic costs. The player argument of\neach weight specifies who pays. The subscript on an effort weight specifies\nwhose action is charged.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Corollary 6.1 (homogeneous two-player case).",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.A",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "Uncontrolled transition.",
+          "uses": ["GameTheoryLib.NashLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.B₁",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "Input matrix of the row player.",
+          "uses": ["GameTheoryLib.NashLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.B₂",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "Input matrix of the column player.",
+          "uses": ["GameTheoryLib.NashLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.Q",
+          "kind": "Definition",
+          "line": 41,
+          "doc": "State penalties, including the terminal weights.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.R₁",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "Weights on the row player's effort.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.R₂",
+          "kind": "Definition",
+          "line": 45,
+          "doc": "Weights on the column player's effort.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.Actions",
+          "kind": "Definition",
+          "line": 50,
+          "doc": "Joint controls indexed by player, as required by the feedback Nash game.",
+          "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.toDynamicGame",
+          "kind": "Definition",
+          "line": 56,
+          "doc": "Simultaneous controls with a separate running and terminal cost for each player.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.rowCurvature",
+          "kind": "Definition",
+          "line": 65,
+          "doc": "Own-action quadratic coefficient for the row player.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.colCurvature",
+          "kind": "Definition",
+          "line": 68,
+          "doc": "Own-action quadratic coefficient for the column player.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.responseMatrix",
+          "kind": "Definition",
+          "line": 75,
+          "doc": "Joint best-response matrix `Φ`. Its two off-diagonal blocks use different\ncontinuation weights, so it need not be symmetric.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Remark 6.5.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.rowCurvature","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.stateLin",
+          "kind": "Definition",
+          "line": 80,
+          "doc": "State coefficients in the two first-order equations, stacked in player order.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.gain",
+          "kind": "Definition",
+          "line": 85,
+          "doc": "Both gain matrices stacked vertically. The inverse is total in Lean.\n`WellPosed` requires it to be genuine along the recursion.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.stateLin","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.closedLoop",
+          "kind": "Definition",
+          "line": 89,
+          "doc": "State transition when both players apply the negative gains.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.gain","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.riccatiStep",
+          "kind": "Definition",
+          "line": 97,
+          "doc": "One step of the coupled Riccati recursion. Each player accounts for\nboth efforts and the same closed-loop transition.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, (6.17b–c).",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.closedLoop","GameTheoryLib.NashLQGame.gain","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.riccati",
+          "kind": "Definition",
+          "line": 104,
+          "doc": "Backward recursion from the two terminal penalties.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.riccatiStep","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.riccati_last",
+          "kind": "Theorem",
+          "line": 109,
+          "doc": "",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.riccatiStep","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.riccati_castSucc",
+          "kind": "Theorem",
+          "line": 113,
+          "doc": "Both updates use the same pair of next-stage matrices.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.riccatiStep","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.feedback",
+          "kind": "Definition",
+          "line": 118,
+          "doc": "Linear state-feedback profile obtained from the coupled gains.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.costToGo",
+          "kind": "Definition",
+          "line": 123,
+          "doc": "Proposed cost to go from a state, indexed by player.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed",
+          "kind": "Type",
+          "line": 132,
+          "doc": "Symmetric weights, strict convexity in each player's own action and\na separate joint invertibility test at every step. The state and opponent\nweights may be indefinite.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Remarks 6.4–6.5.",
+          "uses": ["GameTheoryLib.NashLQGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.state",
+          "kind": "Theorem",
+          "line": 134,
+          "doc": "Symmetric state weights at all times.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.rowWeight",
+          "kind": "Theorem",
+          "line": 136,
+          "doc": "Symmetric penalties on the row action.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.colWeight",
+          "kind": "Theorem",
+          "line": 138,
+          "doc": "Symmetric penalties on the column action.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.rowPos",
+          "kind": "Theorem",
+          "line": 140,
+          "doc": "Strict row curvature including continuation.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.rowCurvature"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.colPos",
+          "kind": "Theorem",
+          "line": 142,
+          "doc": "Strict column curvature including continuation.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.joint",
+          "kind": "Theorem",
+          "line": 144,
+          "doc": "Unique solvability of the simultaneous equations.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Dynamic.LQ.NashVerification",
+      "doc": "# Feedback Nash verification for linear-quadratic games\n\nSubstitution of the feedback laws into the dynamics and costs gives the\nquadratic cost to go. The stage Nash theorem then rules out arbitrary\nhistory-dependent unilateral deviations after every history.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.CoupledRiccati"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NashLQGame.costToGo_last",
+          "kind": "Theorem",
+          "line": 25,
+          "doc": "",
+          "uses": ["GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.riccati_last","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.transition_feedback",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "Under feedback the state evolves by the closed-loop matrix.",
+          "uses": ["GameTheoryLib.DynamicGame.transition","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.closedLoop","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.stageCost_eq",
+          "kind": "Theorem",
+          "line": 42,
+          "doc": "The coupled Riccati update charges both efforts and the continuation\ncost at the closed-loop next state, for each player separately.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, (6.17b–c).",
+          "uses": ["GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.transition","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.closedLoop","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.riccatiStep","GameTheoryLib.NashLQGame.riccati_castSucc","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.NashLQGame.transition_feedback","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.costToGo_eq",
+          "kind": "Theorem",
+          "line": 54,
+          "doc": "Following the gains realizes both quadratic costs from any history.\nThe identity itself requires no equilibrium hypotheses.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_eq_of_feedback","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.costToGo_last","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.stageCost_eq","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.le_costToGo",
+          "kind": "Theorem",
+          "line": 69,
+          "doc": "A deviator with the full history cannot pay less than the quadratic\ncost, even if the deviation changes all subsequent states.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Theorem 6.6.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.le_costToGo_of_stageNash","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.WellPosed.stageNash","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.costToGo_last","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.stageCost_eq","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "The coupled Riccati gains form a feedback Nash equilibrium against\nhistory-dependent unilateral deviations from every history.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Theorem 6.6 and Corollary 6.1.",
+          "uses": ["GameTheoryLib.DynamicGame.IsFeedbackNash","GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.WellPosed.stageNash","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.costToGo_last","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.stageCost_eq","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -1235,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -2605,6 +2938,109 @@
           "line": 318,
           "doc": "With the terminal energy included, a controller starting from rest can\nguarantee nonpositive soft-constrained cost exactly at and above the\ncritical level. The opposing disturbance may use the full history.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), §3.3.2, (3.37).",
           "uses": ["GameTheoryLib.DynamicGame.CanGuarantee","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.continuationGame","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_le_of_control","GameTheoryLib.DynamicGame.costToGo_zero","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.jointAction","GameTheoryLib.DynamicGame.policyGame","GameTheoryLib.DynamicGame.simultaneous","GameTheoryLib.DynamicGame.stateFeedback","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.totalCost","GameTheoryLib.Examples.ScalarLQ.boundaryController","GameTheoryLib.Examples.ScalarLQ.boundaryDisturbance","GameTheoryLib.Examples.ScalarLQ.critical","GameTheoryLib.Examples.ScalarLQ.criticalSq","GameTheoryLib.Examples.ScalarLQ.critical_sq","GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt","GameTheoryLib.Examples.ScalarLQ.system","GameTheoryLib.Examples.ScalarLQ.wellPosed_iff","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumLQGame.WellPosed","GameTheoryLib.ZeroSumLQGame.WellPosed.stageCost_eq","GameTheoryLib.ZeroSumLQGame.WellPosed.stageSaddle","GameTheoryLib.ZeroSumLQGame.controller","GameTheoryLib.ZeroSumLQGame.costToGo","GameTheoryLib.ZeroSumLQGame.costToGo_last","GameTheoryLib.ZeroSumLQGame.disturbance","GameTheoryLib.ZeroSumLQGame.riccati","GameTheoryLib.ZeroSumLQGame.toDynamicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.ScalarLQNash",
+      "doc": "# Two controllers on a scalar state\n\nBoth players pay the squared next state. Their effort penalties can differ.\nFor penalties one and two, the first controller supplies twice the effort\nof the second and pays more in total whenever the initial state is nonzero.",
+      "imports": ["GameTheoryLib.Dynamic.LQ.NashVerification","Mathlib.Algebra.Order.Star.Real","Mathlib.Logic.Equiv.Fin.Basic","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.NormNum","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.game",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "One step of `x⁺ = x + u + v` with costs `r u² + (x⁺)²` and `s v² + (x⁺)²`.",
+          "uses": ["GameTheoryLib.NashLQGame","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "Determinant of the simultaneous best-response equations.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.rowCurvature","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.wellPosed",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Positive effort prices give strict own curvature and a positive determinant.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.WellPosed","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.rowCurvature","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.gain_eq",
+          "kind": "Theorem",
+          "line": 78,
+          "doc": "The cheaper control receives the larger gain. The common denominator\nis the determinant of the response matrix.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.Examples.ScalarLQNash.wellPosed","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.WellPosed.joint","GameTheoryLib.NashLQGame.colCurvature","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.responseMatrix","GameTheoryLib.NashLQGame.responseMatrix_mul_gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.rowCurvature","GameTheoryLib.NashLQGame.stateLin","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.feedback_eq",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "Both controllers act against the current state, in inverse proportion\nto their respective effort penalties.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.gain_eq","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.riccati_zero",
+          "kind": "Theorem",
+          "line": 99,
+          "doc": "Initial Riccati coefficients for the row and column costs.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.gain_eq","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.closedLoop","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.riccatiStep","GameTheoryLib.NashLQGame.riccati_castSucc","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash",
+          "kind": "Theorem",
+          "line": 109,
+          "doc": "The linear laws solve the feedback game for every initial state.",
+          "uses": ["GameTheoryLib.DynamicGame.IsFeedbackNash","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.Examples.ScalarLQNash.wellPosed","GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.cost_le_deviation",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "A unilateral deviation pays at least the corresponding quadratic cost.\nThe opponent keeps the feedback action at the observed state.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_castSucc","GameTheoryLib.DynamicGame.costToGo_last","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.DynamicGame.transition","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.Examples.ScalarLQNash.wellPosed","GameTheoryLib.NashLQGame","GameTheoryLib.NashLQGame.A","GameTheoryLib.NashLQGame.Actions","GameTheoryLib.NashLQGame.B₁","GameTheoryLib.NashLQGame.B₂","GameTheoryLib.NashLQGame.Q","GameTheoryLib.NashLQGame.R₁","GameTheoryLib.NashLQGame.R₂","GameTheoryLib.NashLQGame.WellPosed.le_costToGo","GameTheoryLib.NashLQGame.costToGo","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.NashLQGame.toDynamicGame","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.row_deviation",
+          "kind": "Theorem",
+          "line": 129,
+          "doc": "No row action beats the row equilibrium cost with the column law fixed.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.cost_le_deviation","GameTheoryLib.Examples.ScalarLQNash.feedback_eq","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.Examples.ScalarLQNash.riccati_zero","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.col_deviation",
+          "kind": "Theorem",
+          "line": 136,
+          "doc": "No column action beats the column equilibrium cost with the row law fixed.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.cost_le_deviation","GameTheoryLib.Examples.ScalarLQNash.feedback_eq","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.Examples.ScalarLQNash.riccati_zero","GameTheoryLib.NashLQGame.feedback","GameTheoryLib.NashLQGame.riccati","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.asymmetric_gains",
+          "kind": "Theorem",
+          "line": 144,
+          "doc": "With prices one and two the row player contributes twice as much control.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.gain_eq","GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.NashLQGame.gain","GameTheoryLib.NashLQGame.riccati"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs",
+          "kind": "Theorem",
+          "line": 152,
+          "doc": "The same prices give cost coefficients eight and six twenty-fifths.",
+          "uses": ["GameTheoryLib.Examples.ScalarLQNash.game","GameTheoryLib.Examples.ScalarLQNash.riccati_zero","GameTheoryLib.NashLQGame.riccati"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -4069,9 +4505,17 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.isGlobalMin_affine_quadratic_iff",
+          "kind": "Theorem",
+          "line": 185,
+          "doc": "Minimize a quadratic plus the pullback of a symmetric quadratic along\n`u ↦ y + B u`. Only the combined curvature needs to be positive semidefinite.",
+          "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.min_le_quadratic_of_posDef",
           "kind": "Theorem",
-          "line": 188,
+          "line": 206,
           "doc": "For a positive definite matrix `H`, the value `c - b ⬝ᵥ H⁻¹ *ᵥ b` lower-bounds\nthe quadratic objective everywhere on `m → ℝ`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
           "uses": ["GameTheoryLib.complete_square"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4079,7 +4523,7 @@
         {
           "id": "GameTheoryLib.min_lt_quadratic_of_posDef",
           "kind": "Theorem",
-          "line": 201,
+          "line": 219,
           "doc": "For a positive definite matrix `H`, any vector different from `-(H⁻¹ *ᵥ b)`\nincurs strictly greater quadratic cost than `c - b ⬝ᵥ H⁻¹ *ᵥ b`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
           "uses": ["GameTheoryLib.complete_square"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4087,7 +4531,7 @@
         {
           "id": "GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec",
           "kind": "Theorem",
-          "line": 217,
+          "line": 235,
           "doc": "For a positive definite matrix `H`, `uStar` is a global minimizer of\n`u ↦ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c` if and only if `uStar = -(H⁻¹ *ᵥ b)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
           "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero","GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4095,7 +4539,7 @@
         {
           "id": "GameTheoryLib.existsUnique_isGlobalMin_quadratic",
           "kind": "Theorem",
-          "line": 230,
+          "line": 248,
           "doc": "Every strictly convex quadratic objective (`H.PosDef`) has a unique global\nminimizer on `m → ℝ`, namely `-(H⁻¹ *ᵥ b)`.\n\nReference: Başar & Bernhard, *$H_\\infty$-Optimal Control and Related Minimax\nDesign Problems* (2nd ed.), ch. 2.",
           "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4103,7 +4547,7 @@
         {
           "id": "GameTheoryLib.isGlobalMax_neg_quadratic_iff_mulVec_eq",
           "kind": "Theorem",
-          "line": 242,
+          "line": 260,
           "doc": "Dual maximization criterion: for a positive semidefinite matrix `S`, `wStar`\nglobally maximizes `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` if and only if\n`S *ᵥ wStar = s`.",
           "uses": ["GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4111,7 +4555,7 @@
         {
           "id": "GameTheoryLib.isGlobalMax_neg_quadratic_iff_eq_inv_mulVec",
           "kind": "Theorem",
-          "line": 260,
+          "line": 278,
           "doc": "Dual strict maximization criterion: for a positive definite matrix `S`, `wStar`\nglobally maximizes `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` if and only if\n`wStar = S⁻¹ *ᵥ s`.",
           "uses": ["GameTheoryLib.isGlobalMax_neg_quadratic_iff_mulVec_eq","GameTheoryLib.mulVec_eq_iff_eq_inv_mulVec"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4119,7 +4563,7 @@
         {
           "id": "GameTheoryLib.not_bddBelow_quadratic_of_exists_neg",
           "kind": "Theorem",
-          "line": 270,
+          "line": 288,
           "doc": "If `H` has a direction of negative curvature (`v ⬝ᵥ H *ᵥ v < 0`), then the\nquadratic objective `u ↦ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c` is unbounded below.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4127,7 +4571,7 @@
         {
           "id": "GameTheoryLib.not_bddAbove_neg_quadratic_of_exists_neg",
           "kind": "Theorem",
-          "line": 281,
+          "line": 299,
           "doc": "If `S` has a direction of negative curvature (`v ⬝ᵥ S *ᵥ v < 0`), then the\nobjective `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` is unbounded above.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]

@@ -59,7 +59,7 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A–4B, 5A, 5C, and 6A–6B),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A–4C, 5A, 5C, and 6A–6B),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
 `GameTheoryLib.Dynamic`, `GameTheoryLib.Repeated`, and
@@ -102,7 +102,12 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   policy-lifting refinements, worst-case guarantee monotonicity, minimax dynamic
   programming and feedback saddles, feedback Nash verification, zero-sum
   Riccati feedback and disturbance attenuation, controlled invariance,
-  safety, reachability, and noiseless invariance covers.
+  safety, reachability, and noiseless invariance covers. For two controllers
+  with separate quadratic costs, the [coupled Riccati equations](GameTheoryLib/Dynamic/LQ/CoupledRiccati.lean)
+  give a [feedback Nash equilibrium](GameTheoryLib/Dynamic/LQ/NashVerification.lean)
+  under symmetric weights, strict convexity in each player's action and
+  invertibility of the joint response matrix at each step. Neither player
+  can improve by deviating after any history.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** covers
   [finite game trees](GameTheoryLib/ExtensiveForm/Basic.lean) with chance moves
   and information sets. The [normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean)
@@ -122,15 +127,18 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
+  [QuadraticOptimization](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
+  [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean)):
-  reusable convex-simplex, concave first-order optimality, Hilbert metric
-  projection, and contracting projected-step lemmas.
+  reusable convex-simplex, concave first-order optimality, quadratic minimization,
+  block matrix, Hilbert metric projection, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion, Stackelberg commitment
   and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
   [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),
+  [scalar feedback Nash with unequal effort penalties](GameTheoryLib/Examples/ScalarLQNash.lean),
   [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
   [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean), and
   [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).

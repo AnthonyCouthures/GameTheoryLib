@@ -478,6 +478,61 @@ example (x : Unit → ℝ)
 
 end TwoStageLQ
 
+section ScalarNash
+
+open ScalarLQNash Matrix
+
+example : ((game 1 2).responseMatrix 0 ((game 1 2).riccati (0 : Fin 1).succ)).det = 5 := by
+  rw [det_responseMatrix]
+  norm_num
+
+example : (game 1 2).WellPosed := wellPosed (by norm_num) (by norm_num)
+
+-- Free effort leaves both diagonal blocks positive but the joint matrix singular.
+example : (game 0 0).rowCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 ∧
+    (game 0 0).colCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 := by
+  rw [show (0 : Fin 1).succ = Fin.last 1 from rfl, NashLQGame.riccati_last]
+  simp [NashLQGame.rowCurvature, NashLQGame.colCurvature, ScalarLQNash.game]
+
+example : ¬ (game 0 0).WellPosed := by
+  intro h
+  have hj := h.joint 0
+  rw [isUnit_iff_isUnit_det, det_responseMatrix] at hj
+  norm_num at hj
+
+example : (game 1 2).toDynamicGame.IsFeedbackNash (game 1 2).feedback :=
+  ScalarLQNash.isFeedbackNash (by norm_num) (by norm_num)
+
+example : (game 1 2).gain 0 ((game 1 2).riccati (0 : Fin 1).succ) =
+    fromRows (of fun _ _ => 2 / 5) (of fun _ _ => 1 / 5) := asymmetric_gains
+
+example : (game 1 2).riccati 0 .row 0 0 = 8 / 25 ∧
+    (game 1 2).riccati 0 .col 0 0 = 6 / 25 := asymmetric_costs
+
+example : (game 1 2).feedback 0 (fun _ => 5) .row 0 = -2 ∧
+    (game 1 2).feedback 0 (fun _ => 5) .col 0 = -1 := by
+  have h := feedback_eq (r := 1) (s := 2) (by norm_num) (by norm_num) 5
+  norm_num at h
+  exact h
+
+-- Substitution of a zero control only changes the deviator's component.
+example (x : ℝ) : 8 / 25 * x ^ 2 ≤ (x + (game 1 2).feedback 0 (fun _ => x) .col 0) ^ 2 := by
+  simpa [Function.update, asymmetric_costs.1] using
+    cost_le_deviation (r := 1) (s := 2) (by norm_num) (by norm_num) .row x (fun _ => 0)
+
+-- Swap the prices and test each player at x = 5.
+example (u : ℝ) : 6 ≤ 2 * u ^ 2 + (5 + u - 2) ^ 2 := by
+  have h := row_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 u
+  norm_num at h
+  exact h
+
+example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
+  have h := col_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 v
+  norm_num at h
+  exact h
+
+end ScalarNash
+
 section Entry
 
 open GameTheoryLib.Examples.EntryDeterrence

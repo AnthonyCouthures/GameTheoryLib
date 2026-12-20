@@ -51,6 +51,17 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
   }
 })
 
+test('the module and proof views identify coupled LQ games and their scalar example', () => {
+  const dynamic = data.files.find(m => m.name === 'GameTheoryLib.Dynamic')
+  assert.match(dynamic.summary, /coupled LQ Riccati/)
+  for (const view of [gData.arch, gData.proofs]) {
+    assert.equal(view.pillars.find(p => p.id === 'Dynamic').summary, dynamic.summary)
+  }
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.NashDefs'].shortLabel, 'Nash definitions')
+  assert.match(gData.proofs.meta['GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash'].title, /Coupled Riccati.*Nash/)
+  assert.match(gData.proofs.meta['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash'].title, /Scalar.*Nash/)
+})
+
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map(
     [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f)).map(f => [f, read(f)])
@@ -361,6 +372,14 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati', 'GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero'],
     ['GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle', 'GameTheoryLib.DynamicGame.isFeedbackSaddle_of_stageSaddle'],
     ['GameTheoryLib.Examples.ScalarLQ.hinf_bound', 'GameTheoryLib.DynamicGame.costToGo_le_of_control'],
+    ['GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity', 'GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero'],
+    ['GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff', 'GameTheoryLib.NashLQGame.responseMatrix_mul_gain'],
+    ['GameTheoryLib.NashLQGame.costToGo_eq', 'GameTheoryLib.DynamicGame.costToGo_eq_of_feedback'],
+    ['GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash', 'GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash'],
+    ['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash', 'GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity'],
+    ['GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs', 'GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix'],
+    ['GameTheoryLib.Examples.ScalarLQNash.row_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
+    ['GameTheoryLib.Examples.ScalarLQNash.col_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
     ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],
     ['GameTheoryLib.StochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],

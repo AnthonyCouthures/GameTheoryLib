@@ -10,12 +10,12 @@ players share an objective.
 [Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
 [4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
+[4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
 [6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
 
-**Next up** is [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games)
-or [4D (decentralized teams)](#4d-decentralized-teams). The [roadmap](ROADMAP.md) lists
+**Next up** is [4D (decentralized teams)](#4d-decentralized-teams). The [roadmap](ROADMAP.md) lists
 the existing Lean results. Each checkbox below marks one milestone or subphase.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -543,7 +543,11 @@ and is unbounded above in $w$ with no saddle for $\gamma^2 < 1$
 `exists_saddle_iff` ($\iff 1 \le \gamma^2$).
 
 **Plan & Read.** [Implementation plan](plans/4A.md). `[BB95]` ch. 2 and `[BO99]` §4.3.
-*Notes for 4B/4C:* Coordinate vectors use `m → ℝ` with `[Fintype _]` (and `[DecidableEq _]` only where inverses/identities appear), matching Mathlib's `Matrix.PosDef`, `Matrix.PosSemidef`, and `Matrix.toQuadraticForm'`; 4B can build directly on `StateQuadraticGame`, `valueMatrix_eq_add_gains`, `rowQuad_mul_rowGain_add`, `cross_transpose_mul_rowGain_sub`, and `posSemidef_valueMatrix_of_nonneg_zero`, while 4C can apply `isGlobalMin_quadratic_iff_mulVec_add_eq_zero` directly to each player's strictly convex stage cost without importing zero-sum game definitions.
+*Reuse in 4B and 4C.* Coordinate vectors use `m → ℝ` with `[Fintype m]`.
+4B uses `StateQuadraticGame` and its saddle gains. For 4C,
+[`isGlobalMin_affine_quadratic_iff`](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean)
+reduces a quadratic plus the cost of an affine next state to
+`isGlobalMin_quadratic_iff_mulVec_add_eq_zero`.
 
 ### 4B Zero-sum LQ games and disturbance attenuation
 
@@ -583,23 +587,50 @@ energy, the exact achievable levels from rest are $\gamma\ge\sqrt c$
 **Plan & Read.** [Implementation plan](plans/4B.md). `[BB95]` §§3.2.2, 3.2.4,
 3.3.1–2, Theorem 3.2 and equations (3.27)–(3.28), (3.37).
 
-*Notes for 4C.* Keep the same `Fin.reverseInduction` indexing and use
-`DynamicGame.costToGo_eq_of_feedback` for player-wise cost identities.
-The proof of invertibility here relies on a single saddle matrix. For
-different player costs, check the coupled best-response system separately.
+*Reuse in 4C.* Both recursions use `Fin.reverseInduction` and
+`DynamicGame.costToGo_eq_of_feedback`. The invertibility proof for a
+single saddle matrix depends on the zero-sum structure.
 
 ### 4C Non-zero-sum LQ games
 
-- [ ] **Construct a two-player feedback Nash equilibrium.** Derive the
-  coupled difference Riccati equations for a finite-horizon linear system
-  with separate quadratic costs. Require each player's own-action Hessian
-  to be positive definite and the joint best-response system to be
-  invertible at every stage. Apply 3C to the resulting feedback gains.
+- [x] **Construct a two-player feedback Nash equilibrium.**
+  [`NashLQGame`](GameTheoryLib/Dynamic/LQ/NashDefs.lean) models simultaneous
+  controls in $x^+=A_tx+B_{1,t}u_1+B_{2,t}u_2$. Each player pays a separate
+  quadratic cost on the state and both efforts. Starting at $P_{i,T}=Q_{i,T}$,
+  `WellPosed` requires symmetric weights, positive definite own-action
+  blocks $H_i=R_{ii}+B_i^\top P_{i,t+1}B_i$ and an invertible joint
+  response matrix $\Phi$ at every decision.
 
-**Example.** Two controllers act on a common scalar state and face different
-effort penalties. Verify both unilateral deviation inequalities.
+The [coupled Riccati proof](GameTheoryLib/Dynamic/LQ/CoupledRiccati.lean)
+identifies stage Nash profiles with the stacked stationarity equations
+even for semidefinite own-action blocks (`isNashEquilibrium_iff_stationarity`).
+The off-diagonal blocks $B_i^\top P_{i,t+1}B_j$ need not be transposes of one another.
+Under `WellPosed`, $\Phi K=[B_i^\top P_{i,t+1}A]_i$ gives the unique
+stage Nash actions $u_i=-K_ix$ (`isNashEquilibrium_stageGame_iff`).
+For $F=A-B_1K_1-B_2K_2$ the update
+$P_{i,t}=Q_{i,t}+\sum_j K_j^\top R_{ij,t}K_j+F^\top P_{i,t+1}F$
+preserves symmetry (`isSymm_riccati`).
 
-**Read.** `[BO99]` §6.2.2 (discrete-time feedback Nash equilibria).
+[Verification](GameTheoryLib/Dynamic/LQ/NashVerification.lean) identifies
+each remaining cost with $x^\top P_{i,t}x$ (`costToGo_eq`). Phase 3C then
+rules out improvements by arbitrary unilateral history-dependent policies
+after every history (`le_costToGo`, `isFeedbackNash`).
+
+**Example.** In [the scalar game](GameTheoryLib/Examples/ScalarLQNash.lean)
+with $x^+=x+u_1+u_2$ and costs $r_i u_i^2+(x^+)^2$ for $r_i>0$, the gains
+are $(r_2,r_1)/(r_1r_2+r_1+r_2)$. Both unilateral bounds are explicit
+(`row_deviation`, `col_deviation`). Prices $(1,2)$ give gains $(2/5,1/5)$
+and costs $(8/25,6/25)x^2$. The [consumer tests](tests/ExamplesConsumer.lean)
+also show that at zero prices both own blocks are identities while the
+joint system is singular.
+
+**Plan & Read.** [Implementation plan](plans/4C.md). `[BO99]` §6.2.2,
+Theorem 6.6, Corollary 6.1, (6.17a–c) and Remarks 6.4–6.5.
+
+*Notes for 4D.* A unilateral minimum supplies a first-order inequality for
+one decision rule. In a team, summing those inequalities uses a common
+objective and joint convexity. The affine quadratic lemma can handle the
+individual minimizations in the estimation example.
 
 ### 4D Decentralized teams
 

@@ -434,3 +434,65 @@ example (w : Fin T → p → ℝ) :
   exact hb
 
 end ZeroSumLQ
+
+section NashLQ
+
+open Matrix NashLQGame
+
+universe u
+
+variable {T : ℕ} {n : Type*} {m p : Type u} [Fintype n] [Fintype m] [Fintype p]
+  {G : NashLQGame T n m p}
+
+-- This equivalence still works for singular best-response systems.
+example (t : Fin T) (P : TwoPlayer → Matrix n n ℝ) (hP : ∀ i, (P i).IsSymm)
+    (h₁ : (G.rowCurvature t P).PosSemidef) (h₂ : (G.colCurvature t P).PosSemidef)
+    (x : n → ℝ) (a : Actions m p) :
+    (G.toDynamicGame.stageGame t x (fun y i => y ⬝ᵥ P i *ᵥ y)).IsNashEquilibrium a ↔
+      G.responseMatrix t P *ᵥ Sum.elim (a .row) (a .col) + G.stateLin t P *ᵥ x = 0 :=
+  G.isNashEquilibrium_iff_stationarity t P hP h₁ h₂ x a
+
+variable [DecidableEq m] [DecidableEq p]
+
+example (H : NashLQGame 0 n m p) : H.riccati 0 = H.Q 0 := H.riccati_last
+
+example (t : Fin T) (x : n → ℝ) :
+    G.toDynamicGame.stageCost t x (G.feedback t x) +
+      G.costToGo t.succ (G.closedLoop t (G.riccati t.succ) *ᵥ x) =
+        fun i => x ⬝ᵥ G.riccatiStep t (G.riccati t.succ) i *ᵥ x := by
+  rw [← G.transition_feedback, G.stageCost_eq, ← G.riccati_castSucc]
+  rfl
+
+-- Policy evaluation requires no definiteness hypotheses.
+example (x : n → ℝ) (i : TwoPlayer) :
+    G.toDynamicGame.totalCost x (fun t h => G.feedback t h.state) i =
+      x ⬝ᵥ G.riccati 0 i *ᵥ x := by
+  rw [← DynamicGame.costToGo_zero, G.costToGo_eq]
+  rfl
+
+variable (h : G.WellPosed)
+include h
+
+example (s : Fin (T + 1)) (i : TwoPlayer) : (G.riccati s i).IsSymm :=
+  G.isSymm_riccati h.state h.rowWeight h.colWeight s i
+
+example (t : Fin T) :
+    G.responseMatrix t (G.riccati t.succ) * G.gain t (G.riccati t.succ) =
+      G.stateLin t (G.riccati t.succ) :=
+  G.responseMatrix_mul_gain t _ (h.joint t)
+
+example (t : Fin T) (x : n → ℝ) :
+    ∃! a, (G.toDynamicGame.stageGame t x (G.costToGo t.succ)).IsNashEquilibrium a :=
+  ⟨G.feedback t x, h.stageNash t x, fun a ha => (h.isNashEquilibrium_stageGame_iff t x a).mp ha⟩
+
+example : G.toDynamicGame.IsFeedbackNash G.feedback := h.isFeedbackNash
+
+-- A row deviator can observe the entire history of both controls.
+example (s : Fin (T + 1)) (k : History (n → ℝ) (Actions m p) s)
+    (d : (t : Fin T) → History (n → ℝ) (Actions m p) t → m → ℝ) :
+    G.costToGo s k.state .row ≤
+      G.toDynamicGame.costToGo (fun t l => Function.update (G.feedback t l.state) .row (d t l))
+        s k .row :=
+  h.le_costToGo .row d s k
+
+end NashLQ

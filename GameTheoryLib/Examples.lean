@@ -13,6 +13,7 @@ public import GameTheoryLib.Examples.NoRegret
 public import GameTheoryLib.Examples.QuadraticMinimax
 public import GameTheoryLib.Examples.QuadraticSaddle
 public import GameTheoryLib.Examples.ScalarLQ
+public import GameTheoryLib.Examples.ScalarLQNash
 public import GameTheoryLib.Examples.SignCancellation
 public import GameTheoryLib.Examples.SignInvariance
 public import GameTheoryLib.Examples.Stackelberg

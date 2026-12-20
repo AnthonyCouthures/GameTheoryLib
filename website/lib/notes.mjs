@@ -8,7 +8,7 @@ export const pillarMeta = {
   },
   Dynamic: {
     title: 'Dynamic games',
-    summary: 'Finite-horizon trajectories, causal observations, worst-case guarantees, minimax DP, feedback Nash, zero-sum LQ Riccati control, controlled invariance, reachability, and invariance covers.',
+    summary: 'Finite-horizon games with causal observations, worst-case guarantees, minimax DP, feedback Nash equilibria, zero-sum and coupled LQ Riccati equations, controlled invariance, reachability, and invariance covers.',
   },
   MathlibExtras: {
     title: 'Mathlib extras',

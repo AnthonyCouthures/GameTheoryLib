@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3, 4A–4B, 5A, 5C, and 6A–6B) and planned extensions follow
+Active modules (Phases 0–3, 4A–4C, 5A, 5C, and 6A–6B) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -100,7 +100,10 @@ GameTheoryLib/
 │   └── LQ/                               finite-horizon linear-quadratic games
 │       ├── Defs.lean                       ZeroSumLQGame, stageGame, riccati, WellPosed & feedback gains
 │       ├── Riccati.lean                    invertibility, positive semidefiniteness & closed forms
-│       └── Verification.lean               feedback saddles, cost to go & H∞ energy bounds
+│       ├── Verification.lean               feedback saddles, cost to go & H∞ energy bounds
+│       ├── NashDefs.lean                   NashLQGame, joint response matrix & coupled recursion
+│       ├── CoupledRiccati.lean             symmetry, stationarity & unique stage Nash profiles
+│       └── NashVerification.lean           cost identities, unilateral bounds & feedback Nash
 │
 ├── [planned] Information/              Phases 4D, 5D–5E: decentralized teams, experiments & strategic communication
 │   ├── Teams/                            decentralized teams & Radner optimality (Phase 4D)
@@ -157,6 +160,9 @@ Active module flow:
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
   NormalForm/ZeroSum/Quadratic + Dynamic/Minimax ──► Dynamic/LQ/Defs
   MathlibExtras/SchurComplement + Dynamic/LQ/Defs ──► Dynamic/LQ/Riccati ──► Dynamic/LQ/Verification
+  NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/NashDefs
+  MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/NashDefs
+      ──► Dynamic/LQ/CoupledRiccati ──► Dynamic/LQ/NashVerification
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
 ```
 
@@ -196,6 +202,14 @@ Phases 4–5 land:
 * **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
   beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
   lives under `NormalForm/ZeroSum/`.
+* **Linear-quadratic games** share zero-based `Fin.reverseInduction` indexing.
+  `ZeroSumLQGame` uses a control–disturbance pair and one saddle cost.
+  [`NashLQGame`](GameTheoryLib/Dynamic/LQ/NashDefs.lean) uses a dependent
+  `TwoPlayer` profile so 3C can update just one policy. Both players minimize
+  their own costs. The index of `R₁` or `R₂` identifies the payer and the
+  subscript identifies the control. Stack the two gains with row first and
+  apply the negative gains to the state. The resulting block system can be
+  nonsymmetric, so `WellPosed.joint` records invertibility separately.
 * **`ConstrainedGame N E U`** keeps ambient spaces `E : N → Type*` as a type
   parameter so Fréchet differentiation works cleanly even when feasible-set
   constraints bind.

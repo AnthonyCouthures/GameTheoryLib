@@ -13,7 +13,7 @@ public import GameTheoryLib.Dynamic.Reachability
 /-!
 # Dynamic games
 
-Finite-horizon state-space games, causal observations, worst-case guarantees,
-minimax dynamic programming, feedback Nash equilibria, controlled invariance,
-reachability, noiseless invariance covers, and zero-sum linear-quadratic control.
+Finite-horizon games with causal observations, worst-case guarantees, minimax DP,
+feedback Nash equilibria, zero-sum and coupled LQ Riccati equations, controlled
+invariance, reachability, and invariance covers.
 -/
