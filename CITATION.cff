@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this library in your research, please cite it as below."
 title: "GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4"
 version: 0.1.0
-date-released: 2026-12-13
+date-released: 2026-12-20
 license: Apache-2.0
 repository-code: https://github.com/hassanmunif/GameTheoryLib
 url: https://gametheorylib.org/
@@ -10,16 +10,21 @@ abstract: >
   GameTheoryLib is a Lean 4 / Mathlib library providing machine-checked
   formalizations of the mathematical foundations of game theory, oriented
   toward dynamic games, control systems, optimization, and information theory.
-  It covers strategic, two-player, zero-sum, mixed, constrained, and
-  Stackelberg games; Sion and von Neumann minimax theorems; dominance
-  elimination, unilateral improvement dynamics, potential and congestion games;
-  variational inequalities on Hilbert spaces; causal observations and policy
-  refinements; finite-horizon minimax dynamic programming, feedback Nash
-  equilibria, controlled safety/reachability, and noiseless invariance covers.
+  It covers strategic, two-player, zero-sum, mixed, constrained, Stackelberg,
+  and quadratic games; Sion and von Neumann minimax theorems; dominance
+  elimination, unilateral improvement dynamics, potential and congestion games,
+  variational inequalities on Hilbert spaces, and harmonic/Hodge game
+  decomposition; causal observations and policy refinements, finite-horizon
+  minimax dynamic programming, feedback Nash equilibria, controlled
+  safety/reachability, and noiseless invariance covers; discounted zero-sum
+  stochastic games (Shapley's theorem) and finite-time no-regret learning
+  (Hedge, coarse correlated equilibria, and empirical zero-sum saddles); and
+  finite extensive-form game trees, strategic reduction, behavioral strategies,
+  perfect recall, and Kuhn's theorem.
 authors:
   - family-names: Munif
     given-names: Hassan
-    email: hassan.mohamad@univ-lorraine.fr
+    email: hassan.munif0@gmail.com
   - family-names: Couthures
     given-names: Anthony
   - family-names: Varma
@@ -31,6 +36,9 @@ keywords:
   - mathlib
   - game theory
   - dynamic games
+  - extensive-form games
+  - stochastic games
+  - no-regret learning
   - minimax
   - control theory
   - optimization
@@ -43,7 +51,7 @@ preferred-citation:
   authors:
     - family-names: Munif
       given-names: Hassan
-      email: hassan.mohamad@univ-lorraine.fr
+      email: hassan.munif0@gmail.com
     - family-names: Couthures
       given-names: Anthony
     - family-names: Varma
@@ -51,7 +59,7 @@ preferred-citation:
     - family-names: Lasaulce
       given-names: Samson
   version: 0.1.0
-  date-released: 2026-12-13
+  date-released: 2026-12-20
   license: Apache-2.0
   repository-code: https://github.com/hassanmunif/GameTheoryLib
   url: https://gametheorylib.org/
