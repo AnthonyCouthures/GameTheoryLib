@@ -113,6 +113,16 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound
 
+-- Phase 4C · Coupled Riccati equations and feedback Nash verification
+#print axioms GameTheoryLib.isGlobalMin_affine_quadratic_iff
+#print axioms GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity
+#print axioms GameTheoryLib.NashLQGame.isSymm_riccati
+#print axioms GameTheoryLib.NashLQGame.responseMatrix_mul_gain
+#print axioms GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff
+#print axioms GameTheoryLib.NashLQGame.costToGo_eq
+#print axioms GameTheoryLib.NashLQGame.WellPosed.le_costToGo
+#print axioms GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash
+
 -- Phase 5 · Discounted stochastic games (5A)
 #print axioms GameTheoryLib.Trajectory.integral_step
 #print axioms GameTheoryLib.Trajectory.law_unique
@@ -189,6 +199,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ScalarLQ.boundary_saddle
 #print axioms GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt
 #print axioms GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff
+#print axioms GameTheoryLib.Examples.ScalarLQNash.gain_eq
+#print axioms GameTheoryLib.Examples.ScalarLQNash.riccati_zero
+#print axioms GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash
+#print axioms GameTheoryLib.Examples.ScalarLQNash.row_deviation
+#print axioms GameTheoryLib.Examples.ScalarLQNash.col_deviation
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall

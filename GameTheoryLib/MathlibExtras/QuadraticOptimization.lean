@@ -180,6 +180,24 @@ theorem isGlobalMin_quadratic_iff_mulVec_add_eq_zero {H : Matrix m m ℝ} (hH : 
     simpa only [star_trivial] using hH.dotProduct_mulVec_nonneg (u - uStar)
   linarith
 
+/-- Minimize a quadratic plus the pullback of a symmetric quadratic along
+`u ↦ y + B u`. Only the combined curvature needs to be positive semidefinite. -/
+theorem isGlobalMin_affine_quadratic_iff {n : Type*} [Fintype n]
+    {P : Matrix n n ℝ} {R : Matrix m m ℝ} {B : Matrix n m ℝ}
+    (hP : P.IsSymm) (hH : (R + Bᵀ * P * B).PosSemidef) (c : ℝ) (y : n → ℝ) (u : m → ℝ) :
+    (∀ v, c + u ⬝ᵥ R *ᵥ u + (y + B *ᵥ u) ⬝ᵥ P *ᵥ (y + B *ᵥ u) ≤
+      c + v ⬝ᵥ R *ᵥ v + (y + B *ᵥ v) ⬝ᵥ P *ᵥ (y + B *ᵥ v)) ↔
+      (R + Bᵀ * P * B) *ᵥ u + (Bᵀ * P) *ᵥ y = 0 := by
+  have expand (v : m → ℝ) :
+      c + v ⬝ᵥ R *ᵥ v + (y + B *ᵥ v) ⬝ᵥ P *ᵥ (y + B *ᵥ v) =
+        v ⬝ᵥ (R + Bᵀ * P * B) *ᵥ v + 2 * (((Bᵀ * P) *ᵥ y) ⬝ᵥ v) + (c + y ⬝ᵥ P *ᵥ y) := by
+    rw [dotProduct_comm ((Bᵀ * P) *ᵥ y) v]
+    simp only [add_mulVec, ← mulVec_mulVec, mulVec_add, add_dotProduct, dotProduct_add,
+      dotProduct_mulVec _ Bᵀ, vecMul_transpose, hP.dotProduct_mulVec_comm (x := y) (y := B *ᵥ v)]
+    ring
+  simp_rw [expand]
+  exact isGlobalMin_quadratic_iff_mulVec_add_eq_zero hH
+
 /-- For a positive definite matrix `H`, the value `c - b ⬝ᵥ H⁻¹ *ᵥ b` lower-bounds
 the quadratic objective everywhere on `m → ℝ`.
 

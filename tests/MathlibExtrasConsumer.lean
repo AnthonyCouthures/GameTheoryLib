@@ -188,6 +188,15 @@ example {m : Type*} [Fintype m] {H : Matrix m m ℝ} (hH : H.PosDef) (b : m → 
       uStar ⬝ᵥ H *ᵥ uStar + 2 * (b ⬝ᵥ uStar) + c ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
   existsUnique_isGlobalMin_quadratic hH b c
 
+-- No individual sign conditions on the two weights are needed.
+example {m n : Type*} [Fintype m] [Fintype n] {B : Matrix n m ℝ}
+    {P : Matrix n n ℝ} {R : Matrix m m ℝ} (hP : P.IsSymm)
+    (hH : (R + Bᵀ * P * B).PosSemidef) (y : n → ℝ) (u : m → ℝ)
+    (hu : (R + Bᵀ * P * B) *ᵥ u + (Bᵀ * P) *ᵥ y = 0) (v : m → ℝ) :
+    u ⬝ᵥ R *ᵥ u + (y + B *ᵥ u) ⬝ᵥ P *ᵥ (y + B *ᵥ u) ≤
+      v ⬝ᵥ R *ᵥ v + (y + B *ᵥ v) ⬝ᵥ P *ᵥ (y + B *ᵥ v) := by
+  simpa only [zero_add] using (isGlobalMin_affine_quadratic_iff hP hH 0 y u).mpr hu v
+
 example {m : Type*} [Fintype m] [DecidableEq m] {S : Matrix m m ℝ} (hS : S.PosDef)
     (s wStar : m → ℝ) (c : ℝ) :
     (∀ w, -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c ≤
