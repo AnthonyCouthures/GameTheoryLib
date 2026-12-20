@@ -1373,16 +1373,33 @@ input.ps-search {
   background: #fff;
   box-shadow: 0 3px 10px rgba(50, 25, 99, .06);
 }
-.thm-pill-card.is-headline {
+.thm-pill-card.is-headline:not(.mod-selected) {
   border-color: var(--pillar-accent, var(--plum));
   background: linear-gradient(180deg, #ffffff 0%, #faf7fd 100%);
   box-shadow: 0 4px 14px rgba(50, 25, 99, .09);
 }
-.thm-pill-card.is-helper {
+.thm-pill-card.is-helper:not(.mod-selected) {
   border-style: solid;
   border-color: #ddd6e8;
   background: #fcfbfe;
   box-shadow: 0 1px 4px rgba(50, 25, 99, .035);
+}
+.pillar-dag-canvas.dag-focus .thm-pill-card.mod-prereq:not(.mod-selected) {
+  border-color: var(--plum);
+  background: var(--wash-plum);
+  color: var(--ink);
+}
+.pillar-dag-canvas.dag-focus .thm-pill-card.mod-dep:not(.mod-selected) {
+  border-color: var(--accent);
+  background: var(--wash);
+  color: var(--ink);
+}
+.mod-card.thm-pill-card.mod-selected,
+.mod-card.thm-pill-card.mod-selected:hover {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(77, 34, 122, .28);
 }
 .thm-pill-card.is-lean-name strong {
   font-family: var(--mono);
