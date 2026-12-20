@@ -1048,6 +1048,398 @@ button.arch-edge-badge.edge-active:hover {
 .bridge-row a:hover { color: var(--accent); text-decoration: underline }
 .bridge-arrow { color: var(--muted); font-weight: 700 }
 
+/* =====================================================================
+   Proofs Workbench (#proofs): Distinct Sidebar + Clean Ivory Paper Atlas
+   ===================================================================== */
+.map.proofs-mode {
+  overflow: hidden;
+  cursor: default;
+  user-select: auto;
+  touch-action: auto;
+  background: #f5f4f9;
+}
+.proofs-shell {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+.proofs-sidebar {
+  flex: 0 0 272px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  min-height: 0;
+  z-index: 4;
+}
+.ps-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #faf8fc;
+}
+.ps-search-wrap svg {
+  position: absolute;
+  left: 22px;
+  color: var(--muted);
+  pointer-events: none;
+}
+input.ps-search {
+  width: 100%;
+  height: 34px;
+  padding: 4px 10px 4px 36px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: #fff;
+  font-size: .8rem;
+  color: var(--ink);
+  appearance: none;
+}
+.ps-search:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 2px rgba(77, 34, 122, .14) }
+.ps-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ps-atlas-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.ps-atlas-link small { margin-left: auto; font: 600 .72rem/1 var(--mono); color: var(--muted) }
+.ps-atlas-link .ps-star { color: var(--accent) }
+.ps-atlas-link:hover { background: var(--paper-alt) }
+.ps-atlas-link.active { background: var(--wash-plum); color: var(--plum) }
+
+.ps-section-label {
+  font-size: .66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  padding: 10px 10px 4px;
+}
+.ps-pillar-group { display: flex; flex-direction: column }
+.ps-pillar-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ps-pillar-link:hover { background: var(--paper-alt); color: var(--ink) }
+.ps-pillar-link.active {
+  background: var(--pillar-accent, var(--plum));
+  color: #fff;
+}
+.ps-pillar-link.active .ps-dot { background: #fff !important }
+.ps-pillar-link.active small { color: rgba(255, 255, 255, .86) }
+.ps-pillar-link small { margin-left: auto; font: 500 .7rem/1 var(--mono); color: var(--muted) }
+.ps-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0 }
+
+.ps-mod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 6px 13px;
+  padding-left: 10px;
+  border-left: 1.5px solid var(--line);
+}
+.ps-mod-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: .76rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.ps-mod-link:hover { background: var(--paper-alt); color: var(--ink) }
+.ps-mod-link.active {
+  background: var(--wash-plum);
+  color: var(--pillar-accent, var(--plum));
+  font-weight: 700;
+}
+.ps-mod-link small { font: 500 .68rem/1 var(--mono); opacity: .8 }
+
+.ps-landmarks, .ps-search-results { display: flex; flex-direction: column; gap: 2px }
+.ps-landmark-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: .77rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ps-landmark-link:hover { background: var(--paper-alt); color: var(--accent) }
+.ps-landmark-link.active { background: var(--wash); color: var(--accent); font-weight: 700 }
+.ps-result {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border-left: 3px solid var(--pillar-accent, var(--plum));
+  background: #faf9fc;
+}
+.ps-result:hover, .ps-result.active { background: var(--wash-plum) }
+.ps-result-title { font-size: .78rem; font-weight: 600; color: var(--ink); line-height: 1.25 }
+.ps-result small { font-size: .68rem; color: var(--muted) }
+
+/* Right Proof Stage */
+.proofs-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  background: #f5f4f9;
+}
+.proofs-workbench-bar {
+  background: rgba(247, 244, 252, .96);
+  border-bottom: 1px solid #dfd7eb;
+}
+.proof-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.seg-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: #eeeaf5;
+  gap: 2px;
+}
+.seg-toggle button {
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: .76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.seg-toggle button:hover { color: var(--ink) }
+.seg-toggle button.active {
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 1px 3px rgba(77, 34, 122, .14);
+}
+
+/* Landing: Editorial Theorem Atlas */
+.atlas-wrap {
+  width: min(100%, 1060px);
+  margin-inline: auto;
+  padding: 22px clamp(16px, 3vw, 34px) 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.atlas-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #321963 0%, #5b1d70 62%, #8f185d 100%);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(50, 25, 99, .14);
+}
+.atlas-hero h2 { color: #fff; font-size: 1.32rem; margin-bottom: 4px }
+.atlas-hero p { color: rgba(255, 255, 255, .88); font-size: .86rem; max-width: 68ch }
+.atlas-hero .arch-proof-jump {
+  background: rgba(255, 255, 255, .14);
+  border-color: rgba(255, 255, 255, .35);
+  color: #fff;
+}
+.atlas-hero .arch-proof-jump:hover { background: #fff; color: var(--plum); border-color: #fff }
+
+.atlas-section { display: flex; flex-direction: column; gap: 11px }
+.atlas-section-title {
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.landmark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.landmark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 15px;
+  background: #fff;
+  border: 1px solid #dfd7eb;
+  border-radius: 12px;
+  border-left: 4px solid var(--pillar-accent, var(--plum));
+  box-shadow: 0 2px 10px rgba(50, 25, 99, .045);
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.landmark-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--pillar-accent, var(--accent));
+  box-shadow: 0 6px 18px rgba(50, 25, 99, .1);
+  color: var(--ink);
+}
+.landmark-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px }
+.landmark-card-top small { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--pillar-accent, var(--plum)) }
+.landmark-card strong { font-size: .92rem; line-height: 1.28; color: var(--ink) }
+.landmark-card-foot { margin-top: 2px; display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; font-weight: 600; color: var(--plum) }
+
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.atlas-card {
+  background: #fff;
+  border: 1px solid #dfd7eb;
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(50, 25, 99, .04);
+}
+.atlas-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--pillar-accent, var(--plum));
+}
+.atlas-card-title { font-size: 1rem; font-weight: 700; color: var(--ink) }
+.atlas-card-title:hover { color: var(--pillar-accent, var(--accent)) }
+.atlas-card-meta { font: 600 .72rem/1 var(--mono); color: var(--muted) }
+.atlas-thm-list { display: flex; flex-direction: column; gap: 4px }
+.atlas-thm-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: .82rem;
+  color: var(--ink);
+}
+.atlas-thm-list a:hover { background: #f4effa; color: var(--plum) }
+.atlas-glyph { color: var(--pillar-accent, var(--accent)); font-size: .76rem; flex-shrink: 0 }
+.atlas-thm-name { font-weight: 600; flex: 1; min-width: 0 }
+.atlas-thm-list small { font-size: .7rem; color: var(--muted); flex-shrink: 0 }
+.atlas-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .76rem;
+  color: var(--muted);
+}
+
+/* Distinct Pill-Rounded Theorem Nodes inside Proof DAGs */
+.proofs-dag-stage { background: #f5f4f9 }
+.thm-pill-card {
+  border-radius: 16px;
+  border-left-width: 1px;
+  border: 1.5px solid #d4c8e2;
+  min-width: 168px;
+  max-width: 228px;
+  padding: 9px 13px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(50, 25, 99, .06);
+}
+.thm-pill-card.is-headline:not(.mod-selected) {
+  border-color: var(--pillar-accent, var(--plum));
+  background: linear-gradient(180deg, #ffffff 0%, #faf7fd 100%);
+  box-shadow: 0 4px 14px rgba(50, 25, 99, .09);
+}
+.thm-pill-card.is-helper:not(.mod-selected) {
+  border-style: solid;
+  border-color: #ddd6e8;
+  background: #fcfbfe;
+  box-shadow: 0 1px 4px rgba(50, 25, 99, .035);
+}
+.pillar-dag-canvas.dag-focus .thm-pill-card.mod-prereq:not(.mod-selected) {
+  border-color: var(--plum);
+  background: var(--wash-plum);
+  color: var(--ink);
+}
+.pillar-dag-canvas.dag-focus .thm-pill-card.mod-dep:not(.mod-selected) {
+  border-color: var(--accent);
+  background: var(--wash);
+  color: var(--ink);
+}
+.mod-card.thm-pill-card.mod-selected,
+.mod-card.thm-pill-card.mod-selected:hover {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(77, 34, 122, .28);
+}
+.thm-pill-card.is-lean-name strong {
+  font-family: var(--mono);
+  font-size: .73rem;
+  overflow-wrap: anywhere;
+}
+.thm-card-top { display: flex; align-items: center; gap: 5px }
+.thm-glyph { font-size: .72rem; line-height: 1; color: var(--muted); font-weight: 700 }
+.thm-glyph.headline { color: var(--pillar-accent, var(--accent)) }
+.thm-mod-tag { font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.mod-card.mod-selected .thm-glyph,
+.mod-card.mod-selected .thm-mod-tag { color: rgba(255, 255, 255, .9) }
+.thm-ext-chip { border-radius: 14px }
+.headline-star { font-size: .74rem; line-height: 1; color: var(--accent) }
+
+.dag-edge.transitive { stroke-dasharray: 4 3; stroke: #7f6b8f }
+.dag-legend .swatch.trans { border-top: 2px dashed #7f6b8f; height: 0 }
+
+.inspector-pills span.pill-headline {
+  background: var(--wash);
+  border-color: #dfb2cd;
+  color: var(--accent);
+}
+.inspector-pills span.pill-good {
+  background: #eaf7f0;
+  border-color: #bfe6d2;
+  color: #146c43;
+}
+.inspector-ref {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--paper);
+  border-left: 3px solid var(--plum);
+  font-size: .8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.inspector-ref strong { color: var(--ink); margin-right: 4px }
+
 /* Dismissible floating node inspector */
 .inspector {
   position: absolute;
@@ -1073,8 +1465,6 @@ button.arch-edge-badge.edge-active:hover {
 .isolate-btn { color: var(--plum) }
 .isolate-btn:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .inspector-list { margin-top: 4px }
-
-[data-view=local] { position: relative }
 
 /* Worked example and audit tables */
 .demo { display: grid; grid-template-columns: 1.1fr 1fr; border: 1px solid var(--line); border-radius: 10px; margin: 16px 0 40px; overflow: hidden }
@@ -1161,11 +1551,9 @@ button.arch-edge-badge.edge-active:hover {
   .pillar-mobile-imports { display: flex }
   .arch-bar { padding: 10px 14px }
   .arch-hint { display: none }
-  [data-view=local] { padding: 14px; display: grid; justify-items: center; gap: 8px }
-  [data-view=local] > div { background: #fff; border: 1px solid var(--line); width: 100%; border-radius: 8px; padding: 14px }
-  [data-view=local] a { display: block; font-size: .92rem; margin: 8px 0 0; color: var(--plum) }
-  [data-view=local] strong { color: var(--accent); text-align: center }
-  [data-view=local] strong::before, [data-view=local] strong::after { display: block; content: '↓' }
+  .proofs-shell { flex-direction: column; height: auto }
+  .proofs-sidebar { flex: none; width: 100%; border-right: 0; border-bottom: 1px solid var(--line); max-height: 320px }
+  .atlas-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 580px) {
   .wrap { width: 91% }

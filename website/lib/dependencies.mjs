@@ -1,5 +1,5 @@
 import { esc, icon, layout, modulePage, page, refs, source } from './html.mjs'
-import { modules as moduleNotes, pillarMeta } from './notes.mjs'
+import { descriptions, modules as moduleNotes, pillarMeta } from './notes.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -7,45 +7,6 @@ function rankOrder(a, b) {
     || (a.file?.name ?? '').localeCompare(b.file?.name ?? '', 'en')
     || (a.line ?? 0) - (b.line ?? 0)
     || a.id.localeCompare(b.id, 'en')
-}
-
-function diagram(nodes, viewId) {
-  if (!nodes.length) return ''
-  const ids = new Set(nodes.map(d => d.id))
-  const parents = d => d.dependencies.filter(p => ids.has(p.id))
-  const levels = new Map()
-  const ancestors = new Map()
-  function depth(d) {
-    if (!levels.has(d)) {
-      const deps = parents(d)
-      levels.set(d, 1 + Math.max(-1, ...deps.map(depth)))
-      ancestors.set(d, new Set(deps.flatMap(p => [p, ...ancestors.get(p)])))
-    }
-    return levels.get(d)
-  }
-  const rows = []
-  for (const d of nodes) (rows[depth(d)] ??= []).push(d)
-  // Omit shortcuts in the overview; the inspector retains every direct edge.
-  const uses = d => parents(d).filter(p => !parents(d).some(q => ancestors.get(q).has(p)))
-  // Reserve space for edges spanning multiple ranks so arrows never cross behind a node.
-  for (const d of nodes) {
-    for (const p of uses(d)) {
-      for (let i = depth(p) + 1; i < depth(d); i++) {
-        rows[i].push({ source: p, target: d })
-      }
-    }
-  }
-  const cmp = (a, b) => rankOrder(a.source ?? a, b.source ?? b)
-    || (a.target && b.target ? rankOrder(a.target, b.target) : 0)
-  for (const row of rows) row.sort(cmp)
-  // Use node positions in this view's DOM order for routing markers (see indexView in graph.js).
-  const positions = new Map(rows.flat().filter(d => !d.source).map((d, i) => [d.id, i]))
-  const viaKey = d => positions.get(d.source.id) + ':' + positions.get(d.target.id)
-  return `<div class="diagram">
-    <svg aria-hidden="true"><defs><marker id="tip-${esc(viewId)}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="context-stroke" d="M0 0 6 3 0 6Z"/></marker></defs></svg>
-    ${rows.map(row => `<div class="rank">${row.map(d => d.source ? `<span data-via="${viaKey(d)}"></span>` :
-      `<a class="node" href="#${esc(d.id)}" data-uses="${esc(uses(d).map(p => p.id).join(' '))}">
-        <small>${esc(d.file.label)}</small>${esc(d.title)}</a>`).join('')}</div>`).join('')}</div>`
 }
 
 const pillarAccents = {
@@ -65,6 +26,30 @@ function subgroupOf(fileName, pillar) {
   return parts.length > 1 ? parts[0] : ''
 }
 
+const keepCaps = new Set([
+  'VI', 'LP', 'LQ', 'DP', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
+  'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Sion', 'Rosenthal',
+])
+
+const properWords = {
+  nash: 'Nash',
+  kuhn: 'Kuhn',
+  shapley: 'Shapley',
+  stackelberg: 'Stackelberg',
+  hodge: 'Hodge',
+  schur: 'Schur',
+  markov: 'Markov',
+  bellman: 'Bellman',
+  blackwell: 'Blackwell',
+  radner: 'Radner',
+  sion: 'Sion',
+  rosenthal: 'Rosenthal',
+  vi: 'VI',
+  lq: 'LQ',
+  lp: 'LP',
+  dp: 'DP',
+}
+
 function humanizeSegment(seg) {
   if (seg === 'PiL2') return 'PiL2'
   if (seg === 'StdSimplex') return 'Standard simplex'
@@ -73,8 +58,11 @@ function humanizeSegment(seg) {
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .split(/\s+/)
-  const keepCaps = new Set(['VI', 'LP', 'LQ', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg', 'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Sion', 'PiL2'])
-  return words.map((w, i) => (i === 0 || keepCaps.has(w) ? w : w.toLowerCase())).join(' ')
+  return words.map((w, i) => {
+    const lower = w.toLowerCase()
+    if (properWords[lower]) return properWords[lower]
+    return i === 0 || keepCaps.has(w) ? w : lower
+  }).join(' ')
 }
 
 function shortModuleLabel(file, role) {
@@ -83,6 +71,126 @@ function shortModuleLabel(file, role) {
   const segs = file.name.split('.')
   if (role === 'umbrella') return segs.length === 1 ? 'GameTheoryLib (root)' : `${segs.at(-1)} (umbrella)`
   return humanizeSegment(segs.at(-1))
+}
+
+const theoremPhraseMap = {
+  iff: 'iff',
+  eq: '=',
+  ne: '≠',
+  le: '≤',
+  lt: '<',
+  ge: '≥',
+  gt: '>',
+  of: 'from',
+  nonneg: '≥ 0',
+  pos: '> 0',
+  zero: 'zero',
+  succ: 'at step n+1',
+  mem: 'membership in',
+  exists: 'existence of',
+  existsUnique: 'uniqueness of',
+  not: 'no',
+  no: 'no',
+  isNashEquilibrium: 'Nash equilibrium',
+  isMixedNashEquilibrium: 'mixed Nash equilibrium',
+  isStrictNashEquilibrium: 'strict Nash equilibrium',
+  isBestResponse: 'best response',
+  isSaddlePoint: 'saddle point',
+  isSaddlePointOn: 'constrained saddle point',
+  isStackelbergEquilibrium: 'Stackelberg equilibrium',
+  isFeedbackNash: 'feedback Nash',
+  isFeedbackSaddle: 'feedback saddle',
+  isExactPotential: 'exact potential',
+  isDominanceSolvable: 'dominance-solvable',
+  isGreatest: 'greatest',
+  isLeast: 'least',
+  symm: 'symmetry',
+  mono: 'monotonicity',
+  anti: 'antitonicity',
+  unique: 'uniqueness',
+  solvesVI: 'solves VI',
+  mixedExtension: 'mixed extension',
+  safetySet: 'safety set',
+  reachSet: 'reachability set',
+  costToGo: 'cost-to-go',
+  minimaxValue: 'minimax value',
+  lowerValue: 'lower value',
+  upperValue: 'upper value',
+  stackelbergValue: 'Stackelberg value',
+  rosenthalPotential: 'Rosenthal potential',
+  expectedPayoff: 'expected payoff',
+  behavioralOutcome: 'behavioral outcome',
+  mixedOutcome: 'mixed outcome',
+  stageNash: 'stage Nash',
+  stageSaddle: 'stage saddle',
+  canGuarantee: 'cost guarantee',
+  canMaintainWith: 'invariance maintenance',
+  matchingPennies: 'Matching Pennies',
+  twoRoute: 'Two-Route',
+  entryDeterrence: 'Entry Deterrence',
+  backupPower: 'Backup Power',
+  mixedMinimax: 'mixed minimax',
+  perfectRecall: 'perfect recall',
+}
+
+const flagshipTitles = {
+  'GameTheoryLib.ExtensiveGame.kuhn': 'Kuhn’s equivalence theorem',
+  'GameTheoryLib.ZeroSumGame.mixed_minimax': 'von Neumann’s minimax theorem',
+  'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint': 'Mixed saddle-point existence',
+  'GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn': 'Sion’s minimax theorem',
+  'GameTheoryLib.StochasticGame.contracting_shapley': 'Shapley operator contraction',
+  'GameTheoryLib.StochasticGame.exists_stationary_saddle': 'Stationary saddle existence',
+  'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential': 'Rosenthal potential theorem',
+  'GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue': 'First-mover value of commitment',
+  'GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium': 'Stackelberg equilibrium existence',
+  'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI': 'Constrained Nash iff VI solution',
+  'GameTheoryLib.existsUnique_solvesVI': 'Unique variational inequality solution',
+  'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le': 'Minimax DP characterization',
+  'GameTheoryLib.Invariance.isGreatest_safetySet': 'Greatest controlled safety set',
+  'GameTheoryLib.Invariance.canMaintainWith_iff_cover': 'Information cover characterization',
+}
+
+const landmarkOrder = [
+  'GameTheoryLib.ExtensiveGame.kuhn',
+  'GameTheoryLib.ZeroSumGame.mixed_minimax',
+  'GameTheoryLib.StochasticGame.exists_stationary_saddle',
+  'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le',
+  'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential',
+  'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI',
+  'GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue',
+  'GameTheoryLib.Invariance.isGreatest_safetySet',
+]
+
+function humanizeTheoremToken(tok) {
+  if (theoremPhraseMap[tok]) return theoremPhraseMap[tok]
+  return tok
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .split(/\s+/)
+    .map(w => {
+      const lower = w.toLowerCase()
+      if (properWords[lower]) return properWords[lower]
+      return keepCaps.has(w) ? w : lower
+    })
+    .join(' ')
+}
+
+function humanizeTheorem(d) {
+  if (descriptions[d.id]?.[0]) return descriptions[d.id][0]
+  if (flagshipTitles[d.id]) return flagshipTitles[d.id]
+  const leaf = d.name.split('.').at(-1)
+  const parts = leaf.split('_').filter(Boolean).map(humanizeTheoremToken)
+  let text = parts.join(' ').replace(/\s+/g, ' ').trim()
+  if (text.endsWith(' iff')) text = text.slice(0, -4) + ' characterization'
+  else if (text.endsWith(' ≤')) text = text.slice(0, -2) + ' upper bound'
+  else if (text.endsWith(' ≥')) text = text.slice(0, -2) + ' lower bound'
+  else if (text.endsWith(' =')) text = text.slice(0, -2) + ' identity'
+  text = text
+    .replace(/([=≠≤≥<>]) zero\b/g, '$1 0')
+    .replace(/^existence of (a |an )?/i, 'Existence of ')
+    .replace(/^membership in (.+) characterization$/i, (_, s) => `${s} membership`)
+    .replace(/\bnon (\w+)/g, 'non-$1')
+  return text ? text[0].toUpperCase() + text.slice(1) : leaf
 }
 
 function buildArchitecture(data, modules) {
@@ -167,19 +275,97 @@ function buildArchitecture(data, modules) {
   return { pillars, crossEdges, meta, accents: pillarAccents }
 }
 
+function buildProofModel(data, proofs, arch) {
+  const headlineSet = new Set([...data.audit.matchAll(/^#print axioms\s+(\S+)/gm)].map(m => m[1]))
+  const meta = {}
+  const byPillar = new Map()
+
+  for (const d of proofs) {
+    const modId = 'module-' + d.file.name
+    const modMeta = arch.meta[modId]
+    const headline = headlineSet.has(d.id)
+    meta[d.id] = {
+      title: humanizeTheorem(d),
+      leanName: d.name,
+      moduleId: modId,
+      moduleLabel: modMeta?.shortLabel ?? d.file.label,
+      subgroup: modMeta?.subgroup ?? '',
+      pillar: d.file.pillar,
+      headline,
+      reference: d.reference ?? '',
+      axiomsOk: (d.unexpected?.length ?? 0) === 0,
+    }
+    if (!byPillar.has(d.file.pillar)) byPillar.set(d.file.pillar, [])
+    byPillar.get(d.file.pillar).push(d)
+  }
+
+  // Order pillars with NormalForm first for theorem browsing, then Dynamic/Extensive/Repeated/MathlibExtras, then Examples.
+  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Repeated', 'MathlibExtras', 'Examples']
+  const pillarOrder = [
+    ...preferredOrder.filter(p => byPillar.has(p)),
+    ...[...byPillar.keys()].filter(p => !preferredOrder.includes(p)),
+  ]
+
+  const pillars = pillarOrder.map(pid => {
+    const items = [...byPillar.get(pid)].sort(rankOrder)
+    const umbrella = data.files.find(f => f.label === pid)
+    const info = umbrella ?? pillarMeta[pid] ?? { title: pid, summary: `Theorems in ${pid}.` }
+    const headlines = items.filter(d => meta[d.id].headline)
+    const featured = [...(headlines.length ? headlines : items)]
+      .sort((a, b) => (Boolean(flagshipTitles[b.id] || descriptions[b.id]) - Boolean(flagshipTitles[a.id] || descriptions[a.id]))
+        || (b.dependencies.length + b.usedBy.length) - (a.dependencies.length + a.usedBy.length))
+      .slice(0, 4)
+      .map(d => d.id)
+
+    const modMap = new Map()
+    for (const d of items) {
+      const mid = 'module-' + d.file.name
+      if (!modMap.has(mid)) {
+        const mm = arch.meta[mid]
+        modMap.set(mid, {
+          id: mid,
+          label: mm?.shortLabel ?? d.file.label,
+          subgroup: mm?.subgroup ?? '',
+          total: 0,
+          headlineCount: 0,
+        })
+      }
+      const entry = modMap.get(mid)
+      entry.total++
+      if (meta[d.id].headline) entry.headlineCount++
+    }
+
+    return {
+      id: pid,
+      viewId: 'pillar-' + pid,
+      title: info.title,
+      summary: info.summary,
+      isExample: pid === 'Examples',
+      color: pillarAccents[pid] ?? '#4d227a',
+      total: items.length,
+      headlineCount: headlines.length,
+      featured,
+      modules: [...modMap.values()],
+      theorems: items.map(d => d.id),
+    }
+  })
+
+  for (const id of Object.keys(flagshipTitles)) {
+    if (!meta[id]) throw new Error('Outdated flagshipTitles entry in dependencies.mjs: ' + id)
+  }
+  for (const id of landmarkOrder) {
+    if (!meta[id]) throw new Error('Outdated landmarkOrder entry in dependencies.mjs: ' + id)
+  }
+  const landmarks = [...landmarkOrder]
+
+  return { pillars, landmarks, meta }
+}
+
 function buildGraphModel(data) {
   const proofs = data.items.filter(d => d.kind === 'Theorem')
-  const proofSet = new Set(proofs.map(d => d.id))
   const pillarViews = data.pillars.map(pillar => {
     const owned = proofs.filter(d => d.file.pillar === pillar)
-    // Include direct proof prerequisites from other pillars for context.
-    const included = new Map(owned.map(d => [d.id, d]))
-    for (const d of owned) {
-      for (const dep of d.dependencies) {
-        if (proofSet.has(dep.id)) included.set(dep.id, dep)
-      }
-    }
-    return { id: 'pillar-' + pillar, pillar, nodes: [...included.values()], owned }
+    return { id: 'pillar-' + pillar, pillar, owned }
   }).filter(p => p.owned.length)
 
   const modules = data.files.map(file => ({
@@ -196,19 +382,21 @@ function buildGraphModel(data) {
     m.usedBy = modules.filter(f => f.file.imports.includes(m.name))
   }
   const arch = buildArchitecture(data, modules)
-  return { proofs, pillarViews, modules, arch }
+  const proofModel = buildProofModel(data, proofs, arch)
+  return { proofs, pillarViews, modules, arch, proofModel }
 }
 
-/** Compact JSON payload for the dependency inspector & architecture view, avoiding huge hidden DOM. */
+/** Compact JSON payload for the module architecture explorer, proof workbench, and inspector. */
 export function graphData(data) {
-  const { pillarViews, modules, arch } = buildGraphModel(data)
+  const { pillarViews, modules, arch, proofModel } = buildGraphModel(data)
   const pillars = {}
   for (const p of pillarViews) pillars[p.id] = [p.pillar, p.owned.length]
   const nodes = {}
   for (const d of data.items) {
+    const humanTitle = proofModel.meta[d.id]?.title ?? d.title
     nodes[d.id] = [
       d.kind,
-      d.title,
+      humanTitle,
       d.summary,
       page(d),
       source(d.file, d.line),
@@ -228,24 +416,19 @@ export function graphData(data) {
     ]
   }
   const groups = data.chapters.map(m => [m.label, m.items.map(d => d.id)])
-  return { pillars, nodes, groups, arch }
+  return { pillars, nodes, groups, arch, proofs: proofModel }
 }
 
 export function dependencies(data) {
   const title = 'Dependency graph'
-  const intro = 'Interactive module architecture and theorem proof chains for GameTheoryLib.'
-  const { proofs, pillarViews } = buildGraphModel(data)
-  const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
+  const intro = 'Interactive module architecture and theorem proof explorer for GameTheoryLib.'
+  const proofs = data.items.filter(d => d.kind === 'Theorem')
 
   return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
     <div class="graph-bar-left">
       <a class="brand" href="index.html"><img width="24" height="24" src="mark.svg" alt="">GameTheoryLib</a>
       <h1 class="sr-only">Dependency graph</h1>
       <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
-      <select aria-label="Filter graph by pillar" id="pillar">
-        <option value="proofs">All pillars</option>
-        ${pillarViews.map(p => `<option value="${esc(p.id)}">${esc(p.pillar)} (${p.owned.length})</option>`).join('')}
-      </select>
       <select aria-label="Focus declaration" id="focus">
         <option value="modules">Find a declaration…</option>
       </select>
@@ -260,12 +443,10 @@ export function dependencies(data) {
     </div>
   </header>
   <main id="main" class="graph-stage">
-    <div class="map-area" data-default="${esc(defaultNode)}">
+    <div class="map-area">
       <div class="map">
-        <div data-view="proofs">${diagram(proofs, 'proofs')}</div>
-        ${pillarViews.map(p => `<div data-view="${esc(p.id)}" hidden>${diagram(p.nodes, p.id)}</div>`).join('')}
         <div data-view="modules" class="arch-view" hidden></div>
-        <div data-view="local" hidden></div>
+        <div data-view="proofs" class="proofs-shell" hidden></div>
       </div>
       <aside class="inspector" aria-live="polite" hidden></aside>
     </div>
