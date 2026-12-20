@@ -485,10 +485,23 @@
 
     const right = document.createElement('div')
     right.className = 'arch-bar-right'
-    const hint = document.createElement('span')
-    hint.className = 'arch-hint'
-    hint.textContent = 'Click a count badge to inspect bridging imports, or open a pillar for its internal module DAG.'
-    right.append(hint)
+    const switcher = document.createElement('div')
+    switcher.className = 'pillar-pills'
+    const overviewPill = document.createElement('a')
+    overviewPill.href = '#modules'
+    overviewPill.className = 'pillar-pill active'
+    overviewPill.textContent = 'Overview'
+    switcher.append(overviewPill)
+    for (const p of arch.pillars) {
+      const a = document.createElement('a')
+      a.href = '#modules/' + encodeURIComponent(p.id)
+      a.className = 'pillar-pill'
+      a.style.setProperty('--pillar-accent', p.color)
+      a.textContent = p.id
+      switcher.append(a)
+    }
+    const proofJump = makeLink('#proofs', 'Proofs', 'arrow', 'arch-proof-jump', false)
+    right.append(switcher, proofJump)
     bar.append(left, right)
 
     const stage = document.createElement('div')
@@ -931,6 +944,11 @@
     right.className = 'arch-bar-right'
     const switcher = document.createElement('div')
     switcher.className = 'pillar-pills'
+    const overviewPill = document.createElement('a')
+    overviewPill.href = '#modules'
+    overviewPill.className = 'pillar-pill'
+    overviewPill.textContent = 'Overview'
+    switcher.append(overviewPill)
     for (const other of arch.pillars) {
       const a = document.createElement('a')
       a.href = '#modules/' + encodeURIComponent(other.id)
