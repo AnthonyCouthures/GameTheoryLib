@@ -5,7 +5,7 @@ version: 0.1.0
 date-released: 2026-12-13
 license: Apache-2.0
 repository-code: https://github.com/hassanmunif/GameTheoryLib
-url: https://hassanmunif.github.io/GameTheoryLib/
+url: https://gametheorylib.org/
 abstract: >
   GameTheoryLib is a Lean 4 / Mathlib library providing machine-checked
   formalizations of the mathematical foundations of game theory, oriented
@@ -54,4 +54,4 @@ preferred-citation:
   date-released: 2026-12-13
   license: Apache-2.0
   repository-code: https://github.com/hassanmunif/GameTheoryLib
-  url: https://hassanmunif.github.io/GameTheoryLib/
+  url: https://gametheorylib.org/

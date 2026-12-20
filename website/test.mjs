@@ -13,7 +13,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
-import { modulePage, page, source } from './lib/html.mjs'
+import { modulePage, page, pagesUrl, source } from './lib/html.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -396,4 +396,24 @@ test('Google Search Console verification file is published at the site root', ()
   const file = 'google5563dc5dd6900dc8.html'
   assert.ok(built.has(file), `Missing ${file} in built output`)
   assert.equal(read(file), `google-site-verification: ${file}`)
+})
+
+test('robots.txt, sitemap.xml, and canonical links publish the custom domain', () => {
+  assert.equal(pagesUrl, 'https://gametheorylib.org')
+  assert.ok(read('index.html').includes(`<link rel="canonical" href="${pagesUrl}/">`))
+  assert.ok(!read('index.html').includes('hassanmunif.github.io'))
+
+  assert.ok(built.has('robots.txt'), 'Missing robots.txt in built output')
+  const robots = read('robots.txt')
+  assert.ok(robots.includes('User-agent: *'))
+  assert.ok(robots.includes(`Sitemap: ${pagesUrl}/sitemap.xml`))
+
+  assert.ok(built.has('sitemap.xml'), 'Missing sitemap.xml in built output')
+  const sitemap = read('sitemap.xml')
+  assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+  assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+    assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
+  }
 })

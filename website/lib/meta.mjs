@@ -10,7 +10,7 @@ export const projectMeta = {
   year: '2026',
   license: 'Apache-2.0',
   repo: 'https://github.com/hassanmunif/GameTheoryLib',
-  pagesUrl: 'https://hassanmunif.github.io/GameTheoryLib',
+  pagesUrl: 'https://gametheorylib.org',
 
   // Authors: set `url` to an https:// homepage, ORCID, or GitHub profile to hyperlink the name.
   authors: [

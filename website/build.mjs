@@ -6,7 +6,7 @@ import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
-import { analyticsTag, codebox, layout, link, pagesUrl, repo } from './lib/html.mjs'
+import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo } from './lib/html.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -88,6 +88,23 @@ function blueprintFallback() {
     </aside></div></div>`, [], { path: 'blueprint/' }), 'blueprint')
 }
 
+function sitemapXml(data) {
+  const paths = [
+    '',
+    'dependencies.html',
+    'examples.html',
+    'progress.html',
+    'start.html',
+    'docs/',
+    'blueprint/',
+    'blueprint/dep_graph_document.html',
+    'blueprint.pdf',
+    ...data.files.map(modulePage),
+  ]
+  const urls = paths.map(p => `  <url><loc>${esc(`${pagesUrl}/${p}`)}</loc></url>`).join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+}
+
 for (const name of readdirSync(assets)) write(name, readFileSync(assets + name))
 write('search-index.js', 'const searchIndex = ' + JSON.stringify(searchIndex(data)) + '\n')
 write('graph-data.js', 'const graphData = ' + JSON.stringify(graphData(data)) + '\n')
@@ -96,6 +113,8 @@ write('dependencies.html', dependencies(data))
 write('examples.html', examples(data))
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
+write('sitemap.xml', sitemapXml(data))
 
 function injectAnalytics(dir) {
   const tag = analyticsTag()
@@ -154,6 +173,7 @@ if (serving) {
     '.bmp': 'application/json; charset=utf-8',
     '.bib': 'text/plain; charset=utf-8',
     '.txt': 'text/plain; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
     '.lean': 'text/plain; charset=utf-8',
     '.pdf': 'application/pdf',
     '.png': 'image/png',
