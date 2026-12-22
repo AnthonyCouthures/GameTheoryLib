@@ -22,7 +22,7 @@ the existing Lean results. Each checkbox below marks one milestone or subphase.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2E | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2E, 2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -172,7 +172,7 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 ## 2 Static non-zero-sum games
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
-`NormalForm/TwoPlayer`. Topic 2E builds on 2A and is in progress.
+`NormalForm/TwoPlayer`. Topics 2E and 2G build on 2A and are in progress.
 
 ### 2A Potential and congestion games
 
@@ -366,6 +366,38 @@ where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
 Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
 
 **Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
+
+### 2G Potential games with continuous actions
+
+- [x] **Find equilibria by maximizing a potential.** A pure equilibrium exists on
+  [compact action spaces](GameTheoryLib/NormalForm/ConcavePotential.lean) when a
+  generalized ordinal potential is upper semicontinuous
+  (`exists_isNashEquilibrium_of_upperSemicontinuous`). For finitely many players
+  and a concave ordinal potential, a profile where the potential is differentiable
+  is an equilibrium if and only if it maximizes the potential
+  (`isNashEquilibrium_iff_isMaxOn_potential`). Strict concavity then allows at
+  most one equilibrium, and compact action sets give exactly one
+  (`existsUnique_isNashEquilibrium_of_strictConcaveOn_potential`).
+- [ ] **Approximate improvement.** Finite $\varepsilon$-improvement paths for
+  exact potentials that are bounded above.
+- [ ] **Cross-derivative test.** Equal cross-partial derivatives give an exact
+  potential on intervals.
+
+The first-order step is a [coordinate test](GameTheoryLib/MathlibExtras/PiL2.lean):
+a concave function that is differentiable at a point is maximized there once no
+change of a single coordinate increases it (`isMaxOn_pi_iff_forall_update`).
+
+**Examples.** [Cournot competition](GameTheoryLib/Examples/Cournot.lean) with price
+$a-b\sum_j q_j$ has an exact potential for any production costs. With $b>0$, convex
+differentiable costs, and capacity limits it has exactly one equilibrium. With a
+common marginal cost $c\le a$ and enough capacity, each of the $n$ firms produces
+$(a-c)/(b(n+1))$ (`isNashEquilibrium_iff`).
+The potential itself must be differentiable. In a
+[two-player game on $[-1,1]^2$](GameTheoryLib/Examples/ConcavePotentialTies.lean)
+with differentiable payoffs, $-|x-y|-(x^2+y^2)/4$ is a strictly concave ordinal
+potential, yet every profile with $x=y$ is an equilibrium.
+
+**Plan & Read.** [Implementation plan](plans/2G.md). `[MS96]` §4 and `[LCS16]` §2.2.1.
 
 ---
 

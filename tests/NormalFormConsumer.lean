@@ -22,6 +22,15 @@ example [LinearOrder U] [LinearOrder V] (h : G.IsOrdinalPotential Φ)
     {σ : G.Profile} (hmax : ∀ τ, Φ τ ≤ Φ σ) : G.IsNashEquilibrium σ :=
   (h.isNashEquilibrium_iff σ).mpr fun _ _ => hmax _
 
+-- Infinitely many players, each with a compact action space.
+example [LinearOrder U] [LinearOrder V] [TopologicalSpace V] [OrderTopology V]
+    [∀ i, TopologicalSpace (G.strategy i)]
+    [∀ i, CompactSpace (G.strategy i)] [Nonempty G.Profile] (h : G.IsOrdinalPotential Φ)
+    (hc : Continuous Φ) : ∃ σ, ¬ ∃ τ, G.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    h.isGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
+      hc.upperSemicontinuous
+
 variable [Finite G.Profile] [Preorder V]
 
 example [LT U] (h : G.IsOrdinalPotential Φ) {n : ℕ} (p : Fin (n + 1) → G.Profile)
@@ -235,6 +244,33 @@ example {m : ℝ} {L : ℝ≥0} (hm : 0 < m)
     G.existsUnique_isNashEquilibrium hr hconc hd hne hc hmono hlip.lipschitzOnWith hm
 
 end ContinuousGames
+
+section ConcavePotential
+
+variable {N : Type*} [Finite N] [DecidableEq N] {E : N → Type*}
+  [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℝ (E i)]
+  {G : ConstrainedGame N E ℝ} {P : PiLp 2 E → ℝ}
+
+-- Two equilibria of a concave potential game have the same potential.
+example (hP : G.toStrategicGame.IsExactPotential fun σ => P (G.profileEquiv σ))
+    (hconc : ConcaveOn ℝ G.feasible P) (hd : DifferentiableOn ℝ P G.feasible)
+    {σ τ : G.toStrategicGame.Profile} (hσ : G.toStrategicGame.IsNashEquilibrium σ)
+    (hτ : G.toStrategicGame.IsNashEquilibrium τ) :
+    P (G.profileEquiv σ) = P (G.profileEquiv τ) := by
+  have h (υ : G.toStrategicGame.Profile) :=
+    ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential hP.isOrdinalPotential hconc υ
+      (hd _ (G.profileEquiv υ).property)
+  exact le_antisymm ((h τ).mp hτ (G.profileEquiv σ).property)
+    ((h σ).mp hσ (G.profileEquiv τ).property)
+
+example (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv σ))
+    (hconc : StrictConcaveOn ℝ G.feasible P) (hd : DifferentiableOn ℝ P G.feasible)
+    (hne : ∀ i, (G.actions i).Nonempty) (hc : ∀ i, IsCompact (G.actions i)) :
+    ∃! σ, ¬ ∃ τ, G.toStrategicGame.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential hP hconc hd hne hc
+
+end ConcavePotential
 
 section MixedExtension
 

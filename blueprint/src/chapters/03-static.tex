@@ -14,7 +14,8 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.MetricProjection},
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
-        \leanmod{GameTheoryLib.NormalForm.ConcaveVI}.
+        \leanmod{GameTheoryLib.NormalForm.ConcaveVI},
+        \leanmod{GameTheoryLib.NormalForm.ConcavePotential}.
   \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
@@ -625,6 +626,72 @@ This chapter develops Phase~2 of GameTheoryLib:
   $\langle F(1, 1/2), (y_1 - 1, y_2 - 1/2) \rangle = -\frac{1}{2}(y_1 - 1) \ge 0$.
   By Theorem~\ref{thm:constrained-game-vi}(1), $(1, 1/2)$ is the unique
   equilibrium.
+\end{proof}
+
+\begin{theorem}[Maximizers of a potential]
+  \label{thm:concave-potential}
+  \lean{GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous, GameTheoryLib.isMaxOn_pi_iff_forall_update, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential, GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential, GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential}
+  \leanok
+  \uses{def:nash-eq, def:potential-games, prop:potential-hierarchy, thm:constrained-game-vi}
+  \begin{enumerate}
+    \item If a game has nonempty compact action spaces and an upper semicontinuous
+          generalized ordinal potential, then it has a pure Nash
+          equilibrium~\cite[Lemma~4.3]{MondererShapley1996}.
+    \item Let finitely many players choose from sets $K_i$ in real normed spaces, and
+          let $P$ be an ordinal potential that is concave on $K = \prod_i K_i$. If $P$ is
+          differentiable at $x \in K$, then $x$ is a pure Nash equilibrium if and only if
+          $x$ maximizes $P$ on $K$.
+    \item If $P$ is strictly concave and differentiable on $K$, there is at most one pure
+          Nash equilibrium. If the sets $K_i$ are also nonempty and compact, there is
+          exactly one.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:potential-hierarchy}
+  An improving move strictly raises the potential, so no player can improve at a
+  maximizer. On a compact product an upper semicontinuous potential has one. For
+  part~(2), let $x$ be an equilibrium and $y \in K$. No player gains from replacing $x_i$
+  by $y_i$, so the derivative of $P$ at $x$ is nonpositive along each of these
+  displacements. Their sum is $y - x$, hence $DP(x)(y - x) \le 0$, and concavity gives
+  $P(y) \le P(x)$. A strictly concave function has at most one maximizer, which gives
+  part~(3).
+\end{proof}
+
+\begin{proposition}[Cournot competition and a potential with a kink]
+  \label{prop:concave-potential-examples}
+  \lean{GameTheoryLib.Examples.Cournot.isExactPotential, GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium, GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff, GameTheoryLib.Examples.ConcavePotentialTies.isOrdinalPotential, GameTheoryLib.Examples.ConcavePotentialTies.differentiable_payoff, GameTheoryLib.Examples.ConcavePotentialTies.strictConcaveOn_potential, GameTheoryLib.Examples.ConcavePotentialTies.isNashEquilibrium_diagonal, GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne}
+  \leanok
+  \uses{thm:concave-potential, def:potential-games}
+  \begin{enumerate}
+    \item Let $n$ firms choose $q_i \in [0, k_i]$ and earn
+          $(a - b \sum_j q_j) q_i - C_i(q_i)$. Then
+          \[
+            \sum_i \bigl(a q_i - C_i(q_i)\bigr)
+            - \frac{b}{2} \Bigl(\sum_i q_i^2 + \bigl(\textstyle\sum_i q_i\bigr)^2\Bigr)
+          \]
+          is an exact potential~\cite[eq.~(1.2)]{MondererShapley1996}. If $b > 0$ and the
+          costs are convex and differentiable, there is exactly one pure Nash equilibrium.
+          If $C_i(q) = cq$ with $c \le a$ and every capacity is at least
+          $q^* = (a - c)/(b(n + 1))$, every firm produces $q^*$ in equilibrium.
+    \item Let two players choose from $[-1, 1]$, where action $a$ against $b$ pays
+          $-(|a - b| + (a^2 - b^2)/4)^2$. The payoffs are differentiable and
+          $-|x - y| - (x^2 + y^2)/4$ is a strictly concave ordinal potential, yet every
+          profile with $x = y$ is a pure Nash equilibrium.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:concave-potential}
+  For $b > 0$ the quadratic part of the first potential is strictly concave, so
+  Theorem~\ref{thm:concave-potential}(3) applies. At the symmetric profile, moving one
+  output from $q^*$ to $t$ changes that firm's profit by $-b(t - q^*)^2 \le 0$. In the
+  second game, $|a - b| + (a^2 - b^2)/4$ is nonnegative because $|a + b| \le 2$, and it
+  equals the potential at $(b, b)$ minus the potential at $(a, b)$. Squaring keeps the
+  order of own actions and gives a differentiable function, since $t|t|$ is
+  differentiable. Payoffs are at most zero, and they are zero when $a = b$.
 \end{proof}
 
 \section{Harmonic games and Hodge decomposition}

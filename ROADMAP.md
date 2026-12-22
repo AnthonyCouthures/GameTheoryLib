@@ -184,6 +184,14 @@ for [5B](PHASES.md#5b-approachability). In the
 [coupled quadratic game](GameTheoryLib/Examples/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 
+In 2G (in progress), a pure equilibrium exists on compact action spaces when a
+potential is upper semicontinuous. For a
+[concave differentiable potential](GameTheoryLib/NormalForm/ConcavePotential.lean),
+equilibria are exactly its maximizers, so strict concavity leaves at most one.
+[Cournot competition](GameTheoryLib/Examples/Cournot.lean) with linear demand is
+the worked example. A [potential with a kink](GameTheoryLib/Examples/ConcavePotentialTies.lean)
+is strictly concave and still has many equilibria.
+
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
 fixed-action finite games and skew-symmetric unilateral-deviation flows with

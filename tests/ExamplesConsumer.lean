@@ -669,3 +669,30 @@ example : PayoffSpace.potentialComponent HodgeDecomposition.Actions
     not_isExactPotentialGame_matchingPennies⟩
 
 end PotentialPrisonersDilemma
+
+section ConcavePotentials
+
+-- Two firms, price `10 - Q`, marginal cost one: each produces three.
+example (σ : (Cournot.game (N := Bool) 10 1 (fun _ t => 1 * t) fun _ => 5).toStrategicGame.Profile)
+    (h : (Cournot.game 10 1 (fun _ t => 1 * t) fun _ => 5).toStrategicGame.IsNashEquilibrium σ)
+    (i : Bool) : (σ i).val = 3 := by
+  rw [(Cournot.isNashEquilibrium_iff one_pos (by norm_num) (by norm_num) σ).mp h i]
+  norm_num
+
+-- Costs can differ between firms.
+example : ∃! σ, (Cournot.game (N := Bool) 4 1 (fun i t => if i then t else 2 * t)
+    fun _ => 4).toStrategicGame.IsNashEquilibrium σ := by
+  refine Cournot.existsUnique_isNashEquilibrium one_pos (fun i => ?_) (fun i => ?_)
+    fun _ => by norm_num
+  · cases i
+    · exact (LinearMap.mulLeft ℝ (2 : ℝ)).convexOn (convex_Icc _ _)
+    · exact convexOn_id (convex_Icc _ _)
+  · cases i
+    · exact (differentiable_id.const_mul (2 : ℝ)).differentiableOn
+    · exact differentiableOn_id
+
+example : ¬ ∃! σ, ConcavePotentialTies.game.toStrategicGame.IsNashEquilibrium σ := fun h =>
+  let ⟨_, _, hσ, hτ, hne⟩ := ConcavePotentialTies.exists_isNashEquilibrium_ne
+  hne (h.unique hσ hτ)
+
+end ConcavePotentials
