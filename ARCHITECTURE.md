@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–3, 4A–4C, 5A, 5C, and 6A–6B) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C, and 6A–6B) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -51,7 +51,7 @@ GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
-│   ├── FirstOrder.lean                   first-order optimality on convex sets
+│   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
@@ -107,10 +107,14 @@ GameTheoryLib/
 │       ├── CoupledRiccati.lean             symmetry, stationarity & unique stage Nash profiles
 │       └── NashVerification.lean           cost identities, unilateral bounds & feedback Nash
 │
-├── [planned] Information/              Phases 4D, 5D–5E: decentralized teams, experiments & strategic communication
-│   ├── Teams/                            decentralized teams & Radner optimality (Phase 4D)
-│   ├── Experiments/                      Blackwell comparison of experiments & garbling (Phase 5D)
-│   └── Communication/                    Bayesian persuasion & cheap talk (Phase 5E)
+├── Information.lean                    (umbrella)
+├── Information/                        information structures and decentralized decisions
+│   ├── Teams.lean                      (umbrella)
+│   ├── Teams/                            decentralized teams (Phase 4D)
+│   │   ├── Defs.lean                       StaticTeam, expected cost, policy game and optimality
+│   │   └── Radner.lean                     convexity, differentiability and Radner optimality
+│   ├── [planned] Experiments/             Blackwell comparison of experiments & garbling (Phase 5D)
+│   └── [planned] Communication/           Bayesian persuasion & cheap talk (Phase 5E)
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Defs.lean                         StochasticGame, behavioral strategies and auxiliary games
@@ -142,12 +146,15 @@ GameTheoryLib/
 Active pillars (strictly acyclic):
   MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic
                          ├──────────────────────► ExtensiveForm
+                         ├──────────────────────► Information
                          └──────────────────────► Repeated
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  NormalForm/{Constrained, MixedStrategy} ──► Information/Teams/Defs
+  MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
@@ -168,17 +175,13 @@ Active module flow:
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
 ```
 
-Two choices keep the pillar and module graphs strictly acyclic both now and as
-Phases 4–5 land:
+Two choices keep the pillar and module graphs acyclic as the library grows.
 
-1. **`Dynamic/` owns Phase 3's `Observation.lean` and `InvariantCover.lean`,
-   deferring `Information/` until Phase 4D/5D:** causal observations operate
-   directly on `DynamicGame.History`, and `InvariantCover.lean` is Phase 3D
-   control-invariance coding paired with `Dynamic/Invariance.lean` and
-   `Dynamic/Reachability.lean`. Keeping both under `Dynamic/` avoids a
-   single-file `Information/` pillar and leaves the future pillar direction
-   `Information ──► Dynamic` open if imperfect-state dynamic games later build
-   on `Information/Teams/` or `Information/Experiments/`.
+1. **`Dynamic/` owns causal observations and invariance covers.** These operate
+   on `DynamicGame.History` or stationary control systems. Static teams in
+   `Information/` observe functions of a state of nature. They have no
+   dependency on histories, which leaves the direction `Information ──► Dynamic`
+   open for future imperfect-state games.
 2. **`Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean` under
    `namespace GameTheoryLib.Invariance`:** `controlledPre`,
    `IsControlledInvariant`, `safetySet`, and `reachSet` (and `safeRegion` /
@@ -218,6 +221,15 @@ Phases 4–5 land:
 * **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
   in `NormalForm/MixedStrategy.lean`. Its $N$-player `StrategicGame.mixedExtension`
   also evaluates independent draws of complete plans in extensive games.
+* **[`StaticTeam N Ω Y E`](GameTheoryLib/Information/Teams/Defs.lean)** uses
+  a common `Convexity.StdSimplex ℝ Ω` prior and private observations
+  `signal i : Ω → Y i`. The policy type is `∀ i, Y i → E i`. Independent
+  constraints apply to whole rules. Both optimality predicates require
+  feasibility. The constrained `policyGame` pays each agent `-expectedCost`.
+  For finite agents and signals with real normed action spaces, the Radner
+  theorem assumes joint convexity of expected cost on the feasible product
+  and differentiability within it at the candidate. The state space may
+  be infinite because the prior has finite support.
 * **`StochasticGame S U W`** uses the same simplex for actions and transition
   probabilities. A history contains the initial state and a finite sequence of
   observed triples `(row, col, next)`. The generic `Trajectory.law` samples
@@ -240,7 +252,7 @@ Phases 4–5 land:
 * **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `StochasticGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
   — controller minimizes cost in `Minimax`; each player minimizes cost in
-  `FeedbackNash`), `Repeated/NoRegret`, and planned `Information/Teams/` and
+  `FeedbackNash`), `Repeated/NoRegret`, `Information/Teams/` and planned
   `Information/Experiments/`. Online learners minimize losses. For strategic
   games use negative payoff. For zero-sum games use row cost and its
   complement for the column, preserving unit-interval bounds.

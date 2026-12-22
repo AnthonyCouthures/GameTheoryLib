@@ -14,6 +14,7 @@ const pillarAccents = {
   NormalForm: '#9c1963',
   Dynamic: '#4d227a',
   ExtensiveForm: '#7b2c6f',
+  Information: '#086b68',
   Repeated: '#321963',
   Examples: '#9a5b13',
 }
@@ -191,6 +192,19 @@ const flagshipTitles = {
   'GameTheoryLib.Examples.ScalarLQNash.col_deviation': 'Column player’s deviation bound',
   'GameTheoryLib.Examples.ScalarLQNash.asymmetric_gains': 'Gains for unequal effort prices',
   'GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs': 'Costs for unequal effort prices',
+  'GameTheoryLib.isMinOn_of_coordinatewise': 'From coordinate minima to a joint minimum',
+  'GameTheoryLib.StaticTeam.IsTeamOptimal.isPersonByPersonOptimal': 'Team optimality rules out unilateral gains',
+  'GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal': 'Nash equilibrium of the policy game',
+  'GameTheoryLib.StaticTeam.convex_feasible': 'Convex sets of admissible rules',
+  'GameTheoryLib.StaticTeam.convexOn_expectedCost': 'Convexity of expected cost',
+  'GameTheoryLib.StaticTeam.strictConvexOn_expectedCost': 'Strict convexity with full signal support',
+  'GameTheoryLib.StaticTeam.differentiableAt_expectedCost': 'Differentiating the expected cost',
+  'GameTheoryLib.Examples.TeamEstimation.estimate_isTeamOptimal': 'Optimal estimates from private bits',
+  'GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate': 'Optimal two-bit cost equals seven',
+  'GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff': 'Unique optimal two-bit estimates',
+  'GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal': 'No agent can improve alone at zero',
+  'GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost': 'Failure of joint convexity',
+  'GameTheoryLib.Examples.NonconvexTeam.convexOn_unilateral': 'Convexity in each rule separately',
   'GameTheoryLib.Invariance.isGreatest_safetySet': 'Greatest controlled safety set',
   'GameTheoryLib.Invariance.canMaintainWith_iff_cover': 'Information cover characterization',
 }
@@ -199,6 +213,7 @@ const landmarkOrder = [
   'GameTheoryLib.ExtensiveGame.kuhn',
   'GameTheoryLib.ZeroSumGame.mixed_minimax',
   'GameTheoryLib.StochasticGame.exists_stationary_saddle',
+  'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential',
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI',
@@ -344,8 +359,7 @@ function buildProofModel(data, proofs, arch) {
     byPillar.get(d.file.pillar).push(d)
   }
 
-  // Order pillars with NormalForm first for theorem browsing, then Dynamic/Extensive/Repeated/MathlibExtras, then Examples.
-  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Repeated', 'MathlibExtras', 'Examples']
+  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Information', 'Repeated', 'MathlibExtras', 'Examples']
   const pillarOrder = [
     ...preferredOrder.filter(p => byPillar.has(p)),
     ...[...byPillar.keys()].filter(p => !preferredOrder.includes(p)),

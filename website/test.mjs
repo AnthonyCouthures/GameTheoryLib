@@ -62,6 +62,36 @@ test('the module and proof views identify coupled LQ games and their scalar exam
   assert.match(gData.proofs.meta['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash'].title, /Scalar.*Nash/)
 })
 
+test('Information appears in both graph views with the Radner proof and its applications', () => {
+  const umbrella = data.files.find(m => m.name === 'GameTheoryLib.Information')
+  const html = read('index.html')
+  assert.ok(html.includes(`<h3>${umbrella.title}</h3>`))
+  assert.ok(html.includes(umbrella.summary))
+  const arch = gData.arch.pillars.find(p => p.id === 'Information')
+  const proofs = gData.proofs.pillars.find(p => p.id === 'Information')
+  for (const pillar of [arch, proofs]) {
+    assert.equal(pillar.title, umbrella.title)
+    assert.equal(pillar.summary, umbrella.summary)
+    assert.equal(pillar.color, gData.arch.accents.Information)
+  }
+  assert.deepEqual(arch.subgroups, ['Teams'])
+  for (const leaf of ['Defs', 'Radner']) {
+    const name = `${umbrella.name}.Teams.${leaf}`
+    assert.ok(html.includes(`href="${modulePage(data.chapters.find(m => m.name === name))}"`))
+    assert.ok(arch.modules.includes('module-' + name))
+    assert.ok(proofs.modules.some(m => m.id === 'module-' + name && m.subgroup === 'Teams'))
+  }
+  for (const from of ['MathlibExtras', 'NormalForm']) {
+    assert.ok(gData.arch.crossEdges.some(e => e.from === from && e.to === 'Information'))
+  }
+  const radner = 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'
+  assert.ok(proofs.featured.includes(radner))
+  assert.ok(gData.proofs.landmarks.slice(0, 6).includes(radner))
+  assert.match(gData.proofs.meta[radner].title, /Radner/)
+  assert.ok(sIndex.some(([title, id]) => id === radner && /Radner/.test(title)))
+  assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
+})
+
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map(
     [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f)).map(f => [f, read(f)])
@@ -379,6 +409,10 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash', 'GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity'],
     ['GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs', 'GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix'],
     ['GameTheoryLib.Examples.ScalarLQNash.row_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
+    ['GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', 'GameTheoryLib.isMaxOn_iff_fderiv_nonpos'],
+    ['GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff', 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'],
+    ['GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff', 'GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero'],
+    ['GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost', 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'],
     ['GameTheoryLib.Examples.ScalarLQNash.col_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
     ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],

@@ -152,7 +152,7 @@
   // =====================================================================
   const archPillarById = new Map((arch?.pillars ?? []).map(p => [p.id, p]))
   const proofPillarById = new Map((proofsData?.pillars ?? []).map(p => [p.id, p]))
-  const layerNames = ['Foundations', 'Core theory', 'Dynamic, extensive & repeated', 'Higher layers']
+  const layerNames = ['Foundations', 'Core theory', 'Game models', 'Higher layers']
 
   const state = {
     mode: 'modules',        // 'modules' | 'proofs'
@@ -907,8 +907,12 @@
           const dy = Math.max(16, landY - sy)
           const ctrl = Math.max(20, dy * 0.5)
           d = `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${(sy + ctrl).toFixed(1)} ${tx.toFixed(1)} ${(landY - ctrl).toFixed(1)} ${tx.toFixed(1)} ${landY.toFixed(1)} V${ty.toFixed(1)}`
-          lx = 0.5 * (sx + tx)
-          ly = 0.5 * (sy + landY)
+          // Wider curves cross the imports from the outer lanes near their
+          // midpoints. Put their badges a third of the way along the cubic.
+          const t = Math.abs(tx - sx) > sb.width / 2 ? 1 / 3 : 1 / 2
+          const w = t * t * (3 - 2 * t)
+          lx = sx + w * (tx - sx)
+          ly = sy + w * (landY - sy) + 3 * t * (1 - t) * (1 - 2 * t) * ctrl
         }
 
         const path = document.createElementNS(svgNS, 'path')

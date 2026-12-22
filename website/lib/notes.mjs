@@ -73,6 +73,15 @@ export const modules = {
 
 // Optional short display titles and summaries for flagship declarations.
 const curated = {
+  'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal': [
+    'Radner team optimality',
+  ],
+  'GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff': [
+    'Conditional equations for optimal estimates',
+  ],
+  'GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal': [
+    'A joint move beats the zero profile',
+  ],
   'GameTheoryLib.StrategicGame': [
     'Strategic game',
     'A type of actions for each player and a payoff for every player at each profile.',

@@ -192,6 +192,7 @@ const pillarOrder = {
   NormalForm: 100,
   Dynamic: 200,
   ExtensiveForm: 225,
+  Information: 235,
   Repeated: 250,
   MathlibExtras: 300,
   Examples: 400,

@@ -56,6 +56,47 @@ theorem isMaxOn_iff_fderiv_nonpos (hf : ConcaveOn ℝ s f) (hx : x ∈ s)
     exact isMaxOn_iff.mpr fun y hy =>
       sub_nonpos.mp ((sub_le_fderiv_of_concaveOn hf hx hd hy).trans (h y hy))
 
+/-- On a finite product, a convex function differentiable within the domain
+at a point attains its minimum there if no single coordinate can improve it.
+The feasible sets may have empty interior. -/
+theorem isMinOn_of_coordinatewise {ι : Type*} [Finite ι] [DecidableEq ι]
+    {V : ι → Type*} [∀ i, NormedAddCommGroup (V i)] [∀ i, NormedSpace ℝ (V i)]
+    {S : ∀ i, Set (V i)} {F : (∀ i, V i) → ℝ} {p : ∀ i, V i}
+    (hc : ConvexOn ℝ {q | ∀ i, q i ∈ S i} F) (hp : ∀ i, p i ∈ S i)
+    (hd : DifferentiableWithinAt ℝ F {q | ∀ i, q i ∈ S i} p)
+    (hmin : ∀ i, ∀ a ∈ S i, F p ≤ F (Function.update p i a)) :
+    IsMinOn F {q | ∀ i, q i ∈ S i} p := by
+  let := Fintype.ofFinite ι
+  obtain ⟨L, hL⟩ := hd
+  suffices IsMaxOn (-F) {q | ∀ i, q i ∈ S i} p by
+    simpa only [isMaxOn_iff, Pi.neg_apply, neg_le_neg_iff, isMinOn_iff] using this
+  refine (isMaxOn_iff_fderiv_nonpos hc.neg hp hL.neg).mpr fun q hq => ?_
+  have hsum : ∑ i, (Function.update p i (q i) - p) = q - p := by
+    funext j
+    rw [Finset.sum_apply, Finset.sum_eq_single_of_mem j (Finset.mem_univ _)]
+    · simp
+    · intro i _ hij
+      simp [Function.update_of_ne (Ne.symm hij)]
+  rw [neg_apply, neg_nonpos, ← hsum, map_sum]
+  refine Finset.sum_nonneg fun i _ => ?_
+  let r := Function.update p i (q i)
+  have hr : ∀ j, r j ∈ S j :=
+    (Function.forall_update_iff p (fun j a => a ∈ S j)).mpr ⟨hq i, fun j _ => hp j⟩
+  have hseg := hc.1.segment_subset hp hr
+  have hm : IsMinOn F (segment ℝ p r) p := by
+    refine isMinOn_iff.mpr fun z hz => ?_
+    have he : Function.update p i (z i) = z := by
+      obtain ⟨a, b, _, _, hab, rfl⟩ := hz
+      funext j
+      by_cases hj : j = i
+      · subst j
+        rw [Function.update_self]
+      · simp only [Function.update_of_ne hj, Pi.add_apply, Pi.smul_apply, r, ← add_smul,
+          hab, one_smul]
+    exact (hmin i _ (hseg hz i)).trans_eq (congrArg F he)
+  exact hm.isLocalMinOn.hasFDerivWithinAt_nonneg (hL.mono hseg)
+    (sub_mem_posTangentConeAt_of_segment_subset Set.Subset.rfl)
+
 end
 
 end GameTheoryLib

@@ -14,7 +14,7 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–3, 4A–4C, 5A, 5C, and
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C, and
 6A–6B are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
@@ -31,18 +31,19 @@ The [research plan](PHASES.md) covers six phases plus the completed
 * Phase 4A: [quadratic optimization and convex–concave quadratic games](PHASES.md#4a-quadratic-games).
 * Phase 4B proves [zero-sum LQ feedback saddles and disturbance attenuation](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation).
 * Phase 4C constructs [non-zero-sum LQ feedback Nash equilibria](PHASES.md#4c-non-zero-sum-lq-games).
+* Phase 4D proves [Radner optimality for decentralized teams](PHASES.md#4d-decentralized-teams).
 * [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 
-**Next** is [4D (decentralized teams)](PHASES.md#4d-decentralized-teams).
+The remaining subphases are 5B, 5D–5E and 6C.
 
 ## Design Principles
 
 - **Representation-first pillars:** Top-level directories represent distinct
   mathematical game representations or orthogonal structural layers
-  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/` and later
+  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/` and
   `Information/`). Each representation owns its own
   zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax`, later
   `ExtensiveForm/ZeroSum/`), and bridges flow one way from richer
@@ -78,7 +79,7 @@ GameTheoryLib/
                   potential, congestion, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
-  [planned] Information/    Decentralized teams (4D), Blackwell experiments (5D) & strategic communication (5E)
+  Information/    Static teams and Radner optimality, with experiments and communication planned
   Repeated/       Discounted stochastic games, stationary mixed saddles and no-regret learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
                   behavioral strategies, perfect recall and Kuhn's theorem
@@ -110,13 +111,13 @@ and references.
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C, 2D |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
-| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4C · **Next** · 4D |
+| [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C · **Planned** · 5B, 5D–5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, Kuhn's theorem under perfect recall, followed by backward induction and subgame perfection | **Proved** · 6A, 6B · **Planned** · 6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–3, 4A–4C, 5A, 5C, and 6A–6B)
+### Summary of Proved Results (Phases 1–4, 5A, 5C, and 6A–6B)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -304,6 +305,15 @@ unilateral deviations after every history. In the [scalar example](GameTheoryLib
 effort prices $(1,2)$ give controls $(-2x/5,-x/5)$ and costs
 $(8x^2/25,6x^2/25)$. The [4C plan](plans/4C.md) records the conventions.
 
+In 4D, [static teams](GameTheoryLib/Information/Teams/Defs.lean) minimize
+a common cost under private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
+turns unilateral optimality into a global minimum under joint convexity and
+differentiability within the feasible product at the candidate. In
+[two-agent estimation](GameTheoryLib/Examples/TeamEstimation.lean) this gives
+coupled conditional equations and a unique two-bit solution of cost $7$.
+The [nonconvex example](GameTheoryLib/Examples/NonconvexTeam.lean) separates
+the two optimality notions even with smooth, convex unilateral objectives.
+
 In 5A, the [Shapley operator](GameTheoryLib/Repeated/Shapley.lean) contracts
 in the sup norm with factor $\beta$. Its unique fixed point is the value
 of the unnormalized discounted game. The [trajectory measure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -350,10 +360,9 @@ can correlate two actions with a mixed strategy but with no behavioral one.
 
 ### How the Upcoming Tracks Connect
 
-* **Phase 4 (LQ & teams)** completes the LQ track with [3B](PHASES.md#3b-minimax-dynamic-programming)
-  and [3C](PHASES.md#3c-feedback-nash-equilibria) verification.
-  [4D](PHASES.md#4d-decentralized-teams) can proceed independently under
-  `Information/Teams/` using a common objective and joint convexity.
+* **Information structures.** The [4D notes](plans/4D.md) describe how
+  5D can use the same simplex averages for randomized channels and decision
+  rules, with risk evaluated separately at each state.
 * **Phase 5 (Repeated, stochastic & communication)** reuses finite minimax
   ([1C](PHASES.md#1c-minimax-theorems)) and metric projection
   ([2C](PHASES.md#2c-continuous-games-and-variational-inequalities)), while
