@@ -272,6 +272,22 @@ example (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv �
 
 end ConcavePotential
 
+section CrossDerivative
+
+-- A common payoff is its own potential, so the test recovers the symmetry of second
+-- derivatives.
+example {N : Type*} [Fintype N] [DecidableEq N] {f : (N → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)
+    (x : N → ℝ) (i j : N) :
+    fderiv ℝ (fderiv ℝ f) x (Pi.single j 1) (Pi.single i 1) =
+      fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
+  let G : ConstrainedGame N (fun _ => ℝ) ℝ := ⟨fun _ => Set.univ, fun x _ => f x⟩
+  have h : G.toStrategicGame.IsExactPotentialGame :=
+    ⟨fun σ => f fun i => (σ i).val, fun _ _ _ => rfl⟩
+  exact (ConstrainedGame.isExactPotentialGame_iff_cross_derivatives (fun _ => convex_univ)
+    (fun _ => isOpen_univ) fun _ => hf.contDiffOn).mp h x (fun _ _ => trivial) i j 1 1
+
+end CrossDerivative
+
 section MixedExtension
 
 open Convexity

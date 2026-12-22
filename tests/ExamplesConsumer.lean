@@ -696,3 +696,14 @@ example : ¬ ∃! σ, ConcavePotentialTies.game.toStrategicGame.IsNashEquilibriu
   hne (h.unique hσ hτ)
 
 end ConcavePotentials
+
+section BilinearGame
+
+-- One player reacts to the other, who does not react back.
+example : ¬ (Examples.BilinearGame.game (N := Bool)
+    fun i j => if i && !j then 1 else 0).toStrategicGame.IsExactPotentialGame := by
+  rw [Examples.BilinearGame.isExactPotentialGame_iff]
+  intro h
+  simpa using h true false
+
+end BilinearGame

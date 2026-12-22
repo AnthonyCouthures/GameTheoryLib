@@ -1,5 +1,5 @@
 {
-  "digest": "9fd7aa905220acebd4ea6a41d9c80cf107841b41dcba47b7b0a2883d833b63c1",
+  "digest": "fd6bc508a9001844f79c1172ee05233768816408ec545319034ae668d19296fb",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -1670,6 +1670,29 @@
           "line": 103,
           "doc": "The two feedback policies are Nash initially and after every first move,\neven against deviations that use the entire past.",
           "uses": ["GameTheoryLib.DynamicGame.IsFeedbackNash","GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash","GameTheoryLib.DynamicGame.stageGame","GameTheoryLib.Examples.BackupPower.feedback","GameTheoryLib.Examples.BackupPower.game","GameTheoryLib.Examples.BackupPower.value","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.BilinearGame",
+      "doc": "# Bilinear payoffs and symmetric influence\n\nEvery player picks a real number, and the payoff of player `i` is their number times a\nweighted sum of all numbers. The cross-derivative of players `i` and `j` is the weight\nbetween them. So the game has an exact potential exactly when the weights are symmetric.",
+      "imports": ["GameTheoryLib.NormalForm.CrossDerivative","Mathlib.Analysis.Calculus.ContDiff.Operations","Mathlib.Analysis.Calculus.FDeriv.Mul","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.BilinearGame.game",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "Player `i` receives `x i * ∑ j, A i j * x j`. Every real number is allowed.",
+          "uses": ["GameTheoryLib.ConstrainedGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff",
+          "kind": "Theorem",
+          "line": 68,
+          "doc": "A bilinear game has an exact potential if and only if any two players weigh each\nother equally.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.BilinearGame.game","GameTheoryLib.StrategicGame.IsExactPotentialGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5285,8 +5308,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, the cross-derivative test, harmonic games and\nHodge decomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.CrossDerivative","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -5649,6 +5672,29 @@
           "doc": "Player `i`'s payoff as a function of their action with all opponents fixed.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.payoff"],
           "axioms": []
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.CrossDerivative",
+      "doc": "# The cross-derivative test for exact potentials\n\nLet finitely many players choose from convex sets in real normed spaces. If the\nplayers' marginal payoffs are differentiable, equal cross-derivatives make the marginal\npayoffs a closed one-form. The Poincaré lemma then gives an exact potential, also when\nconstraints bind. On open convex action sets and for twice continuously differentiable\npayoffs, the condition is necessary as well.",
+      "imports": ["GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Potential","Mathlib.Analysis.Calculus.ContDiff.Defs","Mathlib.Analysis.Calculus.FDeriv.Pi","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Analysis.Calculus.ContDiff.Comp","Mathlib.Analysis.Calculus.FDeriv.Symmetric","Mathlib.Analysis.Calculus.MeanValue","Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Equal cross-derivatives of the marginal payoffs give an exact potential. `D i x` is\nthe derivative of player `i`'s payoff in their own action, and `D' i x` is its derivative\nin the whole profile. Derivatives are taken within the convex feasible sets.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats\nintervals of real numbers.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives",
+          "kind": "Theorem",
+          "line": 122,
+          "doc": "On open convex action sets, a game with twice continuously differentiable payoffs has\nan exact potential if and only if the cross-derivatives of any two players' payoffs agree.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats\nintervals of real numbers.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },

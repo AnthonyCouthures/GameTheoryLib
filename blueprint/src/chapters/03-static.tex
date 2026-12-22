@@ -15,7 +15,8 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
         \leanmod{GameTheoryLib.NormalForm.ConcaveVI},
-        \leanmod{GameTheoryLib.NormalForm.ConcavePotential}.
+        \leanmod{GameTheoryLib.NormalForm.ConcavePotential},
+        \leanmod{GameTheoryLib.NormalForm.CrossDerivative}.
   \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
@@ -692,6 +693,57 @@ This chapter develops Phase~2 of GameTheoryLib:
   equals the potential at $(b, b)$ minus the potential at $(a, b)$. Squaring keeps the
   order of own actions and gives a differentiable function, since $t|t|$ is
   differentiable. Payoffs are at most zero, and they are zero when $a = b$.
+\end{proof}
+
+\begin{theorem}[Cross-derivative test]
+  \label{thm:cross-derivative}
+  \lean{GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt, GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  Let finitely many players choose from convex sets $K_i$ in real normed spaces, and let
+  $K = \prod_i K_i$. Write $D_i$ for the derivative in $x_i$.
+  \begin{enumerate}
+    \item If every marginal payoff $D_i u_i$ is differentiable on $K$ and
+          $D_j D_i u_i = D_i D_j u_j$ on $K$ for all $i$ and $j$, the game has an exact
+          potential. Derivatives are taken within $K$.
+    \item If the sets $K_i$ are open and the payoffs are twice continuously
+          differentiable on $K$, the game has an exact potential if and only if
+          \[
+            \frac{\partial^2 u_i}{\partial x_i \partial x_j}
+            = \frac{\partial^2 u_j}{\partial x_i \partial x_j}
+            \qquad \text{on } K \text{ for all } i, j.
+          \]
+  \end{enumerate}
+  For intervals of real numbers this is~\cite[Theorem~4.5]{MondererShapley1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test}
+  The one-form $\omega = \sum_i D_i u_i\, dx_i$ is closed by assumption, so the Poincaré
+  lemma on the convex set $K$ gives a function $P$ with $DP = \omega$. In the action of
+  player $i$, the functions $P$ and $u_i$ have the same derivative, so their difference is
+  constant on $K_i$. For the converse, fix $i \ne j$ and $x \in K$, and let
+  $v = u_i - u_j$. By the four-cycle test, $v$ is near $x$ a function of $x_i$ plus a
+  function of $x_j$ when the other actions are fixed. Hence
+  $\partial^2 v / \partial x_i \partial x_j = 0$. The case $i = j$ is the symmetry of
+  second derivatives.
+\end{proof}
+
+\begin{proposition}[Bilinear payoffs]
+  \label{prop:bilinear-potential}
+  \lean{GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff}
+  \leanok
+  \uses{thm:cross-derivative}
+  Let every player choose a real number, and let player $i$ receive
+  $x_i \sum_j A_{ij} x_j$. The game has an exact potential if and only if
+  $A_{ij} = A_{ji}$ for all $i$ and $j$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:cross-derivative}
+  For $i \ne j$ the two cross-derivatives are $A_{ij}$ and $A_{ji}$.
 \end{proof}
 
 \section{Harmonic games and Hodge decomposition}

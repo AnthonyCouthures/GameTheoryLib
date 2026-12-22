@@ -380,8 +380,12 @@ Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
   (`existsUnique_isNashEquilibrium_of_strictConcaveOn_potential`).
 - [ ] **Approximate improvement.** Finite $\varepsilon$-improvement paths for
   exact potentials that are bounded above.
-- [ ] **Cross-derivative test.** Equal cross-partial derivatives give an exact
-  potential on intervals.
+- [x] **Cross-derivative test.** On convex action sets in real normed spaces, equal
+  cross-derivatives of the marginal payoffs
+  [give an exact potential](GameTheoryLib/NormalForm/CrossDerivative.lean), also when
+  constraints bind (`isExactPotentialGame_of_hasFDerivWithinAt`). On open convex sets and
+  for twice continuously differentiable payoffs the condition is also necessary
+  (`isExactPotentialGame_iff_cross_derivatives`).
 
 The first-order step is a [coordinate test](GameTheoryLib/MathlibExtras/PiL2.lean):
 a concave function that is differentiable at a point is maximized there once no
@@ -396,6 +400,9 @@ The potential itself must be differentiable. In a
 [two-player game on $[-1,1]^2$](GameTheoryLib/Examples/ConcavePotentialTies.lean)
 with differentiable payoffs, $-|x-y|-(x^2+y^2)/4$ is a strictly concave ordinal
 potential, yet every profile with $x=y$ is an equilibrium.
+If player $i$ receives $x_i\sum_j A_{ij}x_j$, an exact potential exists
+[if and only if $A$ is symmetric](GameTheoryLib/Examples/BilinearGame.lean)
+(`BilinearGame.isExactPotentialGame_iff`).
 
 **Plan & Read.** [Implementation plan](plans/2G.md). `[MS96]` §4 and `[LCS16]` §2.2.1.
 

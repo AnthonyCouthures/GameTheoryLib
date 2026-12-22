@@ -55,6 +55,8 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential
+#print axioms GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt
+#print axioms GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium
@@ -190,6 +192,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Cournot.isExactPotential
 #print axioms GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne
+#print axioms GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent

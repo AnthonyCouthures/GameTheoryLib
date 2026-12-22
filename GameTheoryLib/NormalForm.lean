@@ -5,6 +5,7 @@ public import GameTheoryLib.NormalForm.ConcavePotential
 public import GameTheoryLib.NormalForm.ConcaveVI
 public import GameTheoryLib.NormalForm.Congestion
 public import GameTheoryLib.NormalForm.Constrained
+public import GameTheoryLib.NormalForm.CrossDerivative
 public import GameTheoryLib.NormalForm.Decomposition
 public import GameTheoryLib.NormalForm.Dominance
 public import GameTheoryLib.NormalForm.ExactPotential
@@ -21,6 +22,6 @@ public import GameTheoryLib.NormalForm.ZeroSum
 Strategic, two-player, zero-sum, mixed, and constrained normal-form games,
 including dominance elimination, improvement dynamics, potential games and the
 four-cycle test, congestion games, Stackelberg commitment, concave variational
-inequalities, concave potentials, harmonic games and Hodge decomposition, and
-minimax.
+inequalities, concave potentials, the cross-derivative test, harmonic games and
+Hodge decomposition, and minimax.
 -/
