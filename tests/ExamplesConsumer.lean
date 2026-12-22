@@ -670,6 +670,45 @@ example : PayoffSpace.potentialComponent HodgeDecomposition.Actions
 
 end PotentialPrisonersDilemma
 
+section WeightedPrisonersDilemma
+
+open Examples.PotentialPrisonersDilemma Examples.WeightedPrisonersDilemma
+
+-- Payoffs scaled by two and three keep an ordinal potential but lose every exact one.
+example : (scaledGame (fun i => if i then 3 else 2) (0 : ℤ) (-1) (-4) (-6)).IsOrdinalPotential
+      (potential 0 (-1) (-4) (-6)) ∧
+    ¬ (scaledGame (fun i => if i then 3 else 2) (0 : ℤ) (-1) (-4) (-6)).IsExactPotentialGame :=
+  ⟨(isWeightedPotential _ _ _ _ _).isOrdinalPotential fun i => by cases i <;> decide,
+    not_isExactPotentialGame⟩
+
+end WeightedPrisonersDilemma
+
+section PotentialClasses
+
+open Examples.PotentialClasses
+
+-- Exact, ordinal and generalized ordinal potential games are three different classes.
+example : dilemma.IsOrdinalPotentialGame ℕ ∧ ¬ dilemma.IsExactPotentialGame :=
+  ⟨⟨_, dilemma_isOrdinalPotential⟩, dilemma_not_isExactPotentialGame⟩
+
+example : (∃ Φ : indifference.Profile → ℕ, indifference.IsGeneralizedOrdinalPotential Φ) ∧
+    ¬ indifference.IsOrdinalPotentialGame ℝ :=
+  ⟨⟨_, indifference_isGeneralizedOrdinalPotential⟩, indifference_not_isOrdinalPotentialGame⟩
+
+end PotentialClasses
+
+section PseudoPotentialCycle
+
+open Examples.PseudoPotentialCycle
+
+-- An equilibrium exists, but best-response play need not find it.
+example : (∃ σ, game.IsNashEquilibrium σ) ∧
+    ∃ p : ℕ → game.Profile, ∀ n, game.BestResponds (p n) (p (n + 1)) :=
+  have : Nonempty game.Profile := ⟨pair 0 0⟩
+  ⟨isPseudoPotential.exists_isNashEquilibrium, exists_infinite_best_response_path⟩
+
+end PseudoPotentialCycle
+
 section ConcavePotentials
 
 -- Two firms, price `10 - Q`, marginal cost one: each produces three.
@@ -696,3 +735,44 @@ example : ¬ ∃! σ, ConcavePotentialTies.game.toStrategicGame.IsNashEquilibriu
   hne (h.unique hσ hτ)
 
 end ConcavePotentials
+
+section MaxCut
+
+-- In a triangle with unit weights, putting one player alone is an equilibrium.
+example : (MaxCut.game fun _ _ : Fin 3 => (1 : ℤ)).IsNashEquilibrium
+    (fun i => decide (i = 0)) := by
+  rw [MaxCut.isNashEquilibrium_iff]
+  decide
+
+-- Putting everyone on the same side is not.
+example : ¬ (MaxCut.game fun _ _ : Fin 3 => (1 : ℤ)).IsNashEquilibrium (fun _ => true) := by
+  rw [MaxCut.isNashEquilibrium_iff]
+  decide
+
+example (c : Fin 5 → Fin 5 → ℤ) (hc : ∀ i j, c i j = c j i) :
+    ∃ σ, (MaxCut.game c).IsNashEquilibrium σ :=
+  MaxCut.exists_isNashEquilibrium hc
+
+end MaxCut
+
+section BilinearGame
+
+-- One player reacts to the other, who does not react back.
+example : ¬ (Examples.BilinearGame.game (N := Bool)
+    fun i j => if i && !j then 1 else 0).toStrategicGame.IsExactPotentialGame := by
+  rw [Examples.BilinearGame.isExactPotentialGame_iff]
+  intro h
+  simpa using h true false
+
+end BilinearGame
+
+section UnboundedPotential
+
+open Examples.UnboundedPotential
+
+-- Bounded payoffs and an ordinal potential do not give an approximate equilibrium.
+example : game.IsOrdinalPotentialGame ℝ ∧ ¬ ∃ σ, game.IsApproxNashEquilibrium (1 / 2) σ :=
+  ⟨⟨_, isOrdinalPotential⟩, fun ⟨σ, hσ⟩ =>
+    not_isApproxNashEquilibrium (by linarith [Real.two_le_pi]) σ hσ⟩
+
+end UnboundedPotential

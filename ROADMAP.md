@@ -108,7 +108,7 @@ and references.
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, and harmonic Hodge decomposition (`[CMOP11]`) | **Proved** · 2A, 2B, 2C, 2D |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), and recognizing, building and maximizing potentials | **Proved** · 2A–2G |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4C · **Next** · 4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C · **Planned** · 5B, 5D–5E |
@@ -153,12 +153,26 @@ profile spaces (without requiring a finite resource type). On
 split the drivers. In [matching pennies with an exit](GameTheoryLib/Examples/MatchingPenniesExit.lean),
 a unique equilibrium coexists with a cycle that rules out every such potential.
 
-In 2E (in progress), a game has an exact potential
+In 2E, a game has an exact potential
 [exactly when payoff changes cancel around every four-move cycle](GameTheoryLib/NormalForm/ExactPotential.lean),
 even with infinitely many players. With finitely many players, that potential is
 unique up to a constant.
 Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
-passes this test and matching pennies fails it.
+passes this test and matching pennies fails it. An exact potential is also the same as
+[a common payoff plus dummy terms](GameTheoryLib/NormalForm/PotentialConstructions.lean),
+and symmetric pairwise interactions give one, as in the
+[max-cut game](GameTheoryLib/Examples/MaxCut.lean).
+A [weighted potential](GameTheoryLib/NormalForm/WeightedPotential.lean) allows each
+player their own payoff scale.
+
+In 2F, a game has an ordinal potential with values in some linear order
+[exactly when it has no weak improvement cycle](GameTheoryLib/NormalForm/OrdinalPotential.lean).
+For countably many profiles the potential can be real-valued. [Two small games](GameTheoryLib/Examples/PotentialClasses.lean)
+separate exact, ordinal, and generalized ordinal potentials.
+Finite games with a [pseudo-potential](GameTheoryLib/NormalForm/BestResponsePotential.lean)
+have a pure equilibrium. Best-response play stops when there is a best-response
+potential. In a [two-by-three game](GameTheoryLib/Examples/PseudoPotentialCycle.lean)
+with a pseudo-potential it can cycle.
 
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
@@ -184,13 +198,19 @@ for [5B](PHASES.md#5b-approachability). In the
 [coupled quadratic game](GameTheoryLib/Examples/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 
-In 2G (in progress), a pure equilibrium exists on compact action spaces when a
+In 2G, a pure equilibrium exists on compact action spaces when a
 potential is upper semicontinuous. For a
 [concave differentiable potential](GameTheoryLib/NormalForm/ConcavePotential.lean),
 equilibria are exactly its maximizers, so strict concavity leaves at most one.
 [Cournot competition](GameTheoryLib/Examples/Cournot.lean) with linear demand is
 the worked example. A [potential with a kink](GameTheoryLib/Examples/ConcavePotentialTies.lean)
-is strictly concave and still has many equilibria.
+is strictly concave and still has many equilibria. Games with smooth payoffs on open
+convex sets have an exact potential
+[exactly when their cross-derivatives agree](GameTheoryLib/NormalForm/CrossDerivative.lean).
+If an exact potential is bounded above,
+[$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/ApproximateImprovement.lean).
+Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/UnboundedPotential.lean)
+do not suffice.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip

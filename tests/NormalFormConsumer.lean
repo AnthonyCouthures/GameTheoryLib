@@ -1,5 +1,6 @@
 import GameTheoryLib.NormalForm
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Linarith
 
 open GameTheoryLib
 
@@ -116,6 +117,50 @@ example : ¬ pursuit.IsExactPotentialGame := by
   exact absurd (h p (fun k => k % 2 = 1) 4 hpath hclosed) (by decide)
 
 end ExactPotential
+
+section WeightedPotential
+
+variable {N : Type*} [DecidableEq N] {G : StrategicGame N ℝ} {w : N → ℝ} {Φ : G.Profile → ℝ}
+
+example [Finite G.Profile] [Nonempty G.Profile] (h : G.IsWeightedPotential w Φ)
+    (hw : ∀ i, 0 < w i) : ∃ σ, G.IsNashEquilibrium σ :=
+  (h.isOrdinalPotential hw).isGeneralizedOrdinalPotential.exists_isNashEquilibrium
+
+end WeightedPotential
+
+section OrdinalPotential
+
+variable {N U : Type*} [DecidableEq N] [LinearOrder U] {G : StrategicGame N U}
+
+-- With finitely many profiles, a real-valued potential can be replaced by a counting one.
+example [Finite G.Profile] (h : G.IsOrdinalPotentialGame ℝ) : G.IsOrdinalPotentialGame ℕ := by
+  obtain ⟨Φ, hΦ⟩ := h
+  exact ⟨_, hΦ.hasNoWeakImprovementCycle.isOrdinalPotential_ncard⟩
+
+-- With countably many profiles, rational and real potentials exist for the same games.
+example [Countable G.Profile] : G.IsOrdinalPotentialGame ℚ ↔ G.IsOrdinalPotentialGame ℝ := by
+  rw [StrategicGame.isOrdinalPotentialGame_iff_of_countable,
+    StrategicGame.isOrdinalPotentialGame_iff_of_countable]
+
+end OrdinalPotential
+
+section BestResponsePotential
+
+variable {N U V : Type*} [DecidableEq N] [LinearOrder U] [LinearOrder V]
+  {G : StrategicGame N U} {Φ : G.Profile → V} [Finite G.Profile]
+
+example [Nonempty G.Profile] (h : G.IsGeneralizedOrdinalPotential Φ) :
+    ∃ σ, ¬ ∃ τ, G.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    h.isPseudoPotential.exists_isNashEquilibrium
+
+-- Best-response play in an ordinal potential game stops after finitely many moves.
+example (h : G.IsOrdinalPotential Φ) (p : ℕ → G.Profile) :
+    ∃ n, ¬ G.BestResponds (p n) (p (n + 1)) := by
+  by_contra! hp
+  exact h.isBestResponsePotential.no_infinite_best_response_path ⟨p, hp⟩
+
+end BestResponsePotential
 
 section Congestion
 
@@ -272,6 +317,36 @@ example (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv �
 
 end ConcavePotential
 
+section CrossDerivative
+
+-- A common payoff is its own potential, so the test recovers the symmetry of second
+-- derivatives.
+example {N : Type*} [Fintype N] [DecidableEq N] {f : (N → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)
+    (x : N → ℝ) (i j : N) :
+    fderiv ℝ (fderiv ℝ f) x (Pi.single j 1) (Pi.single i 1) =
+      fderiv ℝ (fderiv ℝ f) x (Pi.single i 1) (Pi.single j 1) := by
+  let G : ConstrainedGame N (fun _ => ℝ) ℝ := ⟨fun _ => Set.univ, fun x _ => f x⟩
+  have h : G.toStrategicGame.IsExactPotentialGame :=
+    ⟨fun σ => f fun i => (σ i).val, fun _ _ _ => rfl⟩
+  exact (ConstrainedGame.isExactPotentialGame_iff_cross_derivatives (fun _ => convex_univ)
+    (fun _ => isOpen_univ) fun _ => hf.contDiffOn).mp h x (fun _ _ => trivial) i j 1 1
+
+end CrossDerivative
+
+section ApproximateImprovement
+
+variable {N : Type*} [Finite N] [DecidableEq N] {G : StrategicGame N ℝ} {Φ : G.Profile → ℝ}
+
+-- Bounded payoffs give approximate equilibria, without compact action sets.
+example [Nonempty G.Profile] (h : G.IsExactPotential Φ) {C ε : ℝ}
+    (hC : ∀ σ i, |G.payoff σ i| ≤ C) (hε : 0 < ε) : ∃ σ, G.IsApproxNashEquilibrium ε σ := by
+  refine h.exists_isApproxNashEquilibrium (h.bddAbove_range (C := 2 * C) fun σ i a => ?_) hε
+  have h₁ := (abs_le.mp (hC (StrategicGame.deviate σ i a) i)).2
+  have h₂ := (abs_le.mp (hC σ i)).1
+  linarith
+
+end ApproximateImprovement
+
 section MixedExtension
 
 open Convexity
@@ -297,3 +372,38 @@ example (μ : ∀ j, MixedStrategy (G.strategy j)) :
   G.isNashEquilibrium_mixedExtension_iff μ
 
 end MixedExtension
+
+section PotentialConstructions
+
+open StrategicGame
+
+variable {N U : Type*} [DecidableEq N] [AddCommGroup U]
+
+-- A common payoff is its own exact potential.
+example {S : N → Type*} (F : (∀ i, S i) → U) :
+    (StrategicGame.mk S fun σ _ => F σ).IsExactPotential F :=
+  isExactPotential_iff_exists_dummy.mpr
+    ⟨fun _ _ => 0, fun _ _ _ => rfl, fun _ _ => (add_zero _).symm⟩
+
+-- Imposing action constraints keeps the potential.
+example {E : N → Type*} (G : ConstrainedGame N E U) {P : (∀ i, E i) → U}
+    (hP : (StrategicGame.mk E G.payoff).IsExactPotential P) :
+    G.toStrategicGame.IsExactPotential fun σ => P fun i => (σ i).val :=
+  hP.comap fun _ => Subtype.val
+
+-- Real linear combinations of exact potential games.
+example {S : N → Type*} {u v : (∀ i, S i) → N → ℝ} {Φ Ψ : (∀ i, S i) → ℝ} (a b : ℝ)
+    (hu : (StrategicGame.mk S u).IsExactPotential Φ)
+    (hv : (StrategicGame.mk S v).IsExactPotential Ψ) :
+    (StrategicGame.mk S (a • u + b • v)).IsExactPotential (a • Φ + b • Ψ) :=
+  (hu.smul a).add (hv.smul b)
+
+-- Three players on a line of integers, with pairwise products as interactions.
+example : (StrategicGame.mk (fun _ : Fin 3 => ℤ) fun σ i =>
+    ∑ j ∈ Finset.univ.erase i, σ i * σ j + σ i ^ 2).IsExactPotential fun σ =>
+      ∑ i, ∑ j with j < i, σ i * σ j + ∑ i, σ i ^ 2 :=
+  isExactPotential_of_symmetric_interactions (G := .mk (fun _ => ℤ) _)
+    (fun _ _ (x y : ℤ) => x * y) (fun _ (x : ℤ) => x ^ 2)
+    (fun _ _ _ (x y : ℤ) => mul_comm x y) fun _ _ => rfl
+
+end PotentialConstructions
