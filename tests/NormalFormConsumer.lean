@@ -117,6 +117,22 @@ example : ¬ pursuit.IsExactPotentialGame := by
 
 end ExactPotential
 
+section OrdinalPotential
+
+variable {N U : Type*} [DecidableEq N] [LinearOrder U] {G : StrategicGame N U}
+
+-- With finitely many profiles, a real-valued potential can be replaced by a counting one.
+example [Finite G.Profile] (h : G.IsOrdinalPotentialGame ℝ) : G.IsOrdinalPotentialGame ℕ := by
+  obtain ⟨Φ, hΦ⟩ := h
+  exact ⟨_, hΦ.hasNoWeakImprovementCycle.isOrdinalPotential_ncard⟩
+
+-- With countably many profiles, rational and real potentials exist for the same games.
+example [Countable G.Profile] : G.IsOrdinalPotentialGame ℚ ↔ G.IsOrdinalPotentialGame ℝ := by
+  rw [StrategicGame.isOrdinalPotentialGame_iff_of_countable,
+    StrategicGame.isOrdinalPotentialGame_iff_of_countable]
+
+end OrdinalPotential
+
 section Congestion
 
 variable {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]

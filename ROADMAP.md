@@ -160,6 +160,11 @@ unique up to a constant.
 Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
 passes this test and matching pennies fails it.
 
+In 2F (in progress), a game has an ordinal potential with values in some linear order
+[exactly when it has no weak improvement cycle](GameTheoryLib/NormalForm/OrdinalPotential.lean).
+For countably many profiles the potential can be real-valued. [Two small games](GameTheoryLib/Examples/PotentialClasses.lean)
+separate exact, ordinal, and generalized ordinal potentials.
+
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
 optimistic and pessimistic tie-breaking.

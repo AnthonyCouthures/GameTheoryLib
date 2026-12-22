@@ -46,12 +46,15 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2E, 2G)
+-- Phase 2 · Static non-zero-sum games (2A–2G)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path
+#print axioms GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff
+#print axioms GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable
+#print axioms GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential
@@ -184,6 +187,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies
+#print axioms GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame
+#print axioms GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff

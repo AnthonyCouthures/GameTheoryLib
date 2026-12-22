@@ -670,6 +670,20 @@ example : PayoffSpace.potentialComponent HodgeDecomposition.Actions
 
 end PotentialPrisonersDilemma
 
+section PotentialClasses
+
+open Examples.PotentialClasses
+
+-- Exact, ordinal and generalized ordinal potential games are three different classes.
+example : dilemma.IsOrdinalPotentialGame ℕ ∧ ¬ dilemma.IsExactPotentialGame :=
+  ⟨⟨_, dilemma_isOrdinalPotential⟩, dilemma_not_isExactPotentialGame⟩
+
+example : (∃ Φ : indifference.Profile → ℕ, indifference.IsGeneralizedOrdinalPotential Φ) ∧
+    ¬ indifference.IsOrdinalPotentialGame ℝ :=
+  ⟨⟨_, indifference_isGeneralizedOrdinalPotential⟩, indifference_not_isOrdinalPotentialGame⟩
+
+end PotentialClasses
+
 section ConcavePotentials
 
 -- Two firms, price `10 - Q`, marginal cost one: each produces three.

@@ -70,6 +70,7 @@ GameTheoryLib/
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
 │   ├── Potential.lean                    exact / ordinal / generalized potentials & convergence
 │   ├── ExactPotential.lean               uniqueness, four-cycle & closed-path tests
+│   ├── OrdinalPotential.lean             weak improvement cycles & existence of ordinal potentials
 │   ├── Congestion.lean                   unweighted congestion games & Rosenthal's potential
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities

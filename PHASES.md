@@ -22,7 +22,7 @@ the existing Lean results. Each checkbox below marks one milestone or subphase.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2E, 2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -172,7 +172,7 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 ## 2 Static non-zero-sum games
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
-`NormalForm/TwoPlayer`. Topics 2E and 2G build on 2A and are in progress.
+`NormalForm/TwoPlayer`. Topics 2E–2G build on 2A and are in progress.
 
 ### 2A Potential and congestion games
 
@@ -366,6 +366,30 @@ where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
 Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
 
 **Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
+
+### 2F Ordinal and best-response potentials
+
+- [x] **Recognize ordinal potential games.** For arbitrary player and action sets,
+  a game has an ordinal potential with values in some linear order
+  [if and only if it has no weak improvement cycle](GameTheoryLib/NormalForm/OrdinalPotential.lean)
+  (`exists_isOrdinalPotentialGame_iff`). With countably many profiles, the
+  potential can be rational or real (`isOrdinalPotentialGame_iff_of_countable`).
+  With finitely many, it can count the profiles from which weak improvements arrive
+  (`HasNoWeakImprovementCycle.isOrdinalPotential_ncard`).
+- [ ] **Best-response and pseudo-potentials.** Functions whose unilateral
+  maximizers are best responses, with equilibrium existence and convergence of
+  best-response play.
+
+A weak improvement is a unilateral move that does not lower the mover's payoff. In a
+weak improvement cycle at least one move raises it strictly
+(`HasNoWeakImprovementCycle` rules this out).
+
+**Example.** [Two small games](GameTheoryLib/Examples/PotentialClasses.lean) separate
+the three classes. A prisoner's dilemma whose gains do not match has an ordinal
+potential and no exact one. In the second game a single indifference closes a weak
+improvement cycle, so only a generalized ordinal potential exists.
+
+**Plan & Read.** [Implementation plan](plans/2F.md). `[VN97]` and `[LCS16]` §2.3.1.
 
 ### 2G Potential games with continuous actions
 

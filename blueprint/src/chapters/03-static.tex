@@ -6,6 +6,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential},
         \leanmod{GameTheoryLib.NormalForm.ExactPotential},
+        \leanmod{GameTheoryLib.NormalForm.OrdinalPotential},
         \leanmod{GameTheoryLib.NormalForm.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
@@ -283,6 +284,57 @@ This chapter develops Phase~2 of GameTheoryLib:
   \uses{thm:exact-potential-test}
   In a symmetric game the four changes cancel in pairs. In matching pennies all
   four changes around the cycle have the same sign, so their sum is nonzero.
+\end{proof}
+
+\begin{theorem}[Recognizing ordinal potential games]
+  \label{thm:ordinal-potential-test}
+  \lean{GameTheoryLib.StrategicGame.WeaklyImproves, GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle, GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff, GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable, GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard}
+  \leanok
+  \uses{def:potential-games}
+  Let $G$ be a strategic game with linearly ordered payoffs. A \emph{weak improvement}
+  is a unilateral move that does not lower the mover's payoff. A \emph{weak improvement
+  cycle} is a closed path of weak improvements with at least one strict improvement.
+  \begin{enumerate}
+    \item $G$ has an ordinal potential with values in some linear order if and only if
+          it has no weak improvement cycle.
+    \item If $G$ has countably many profiles, the potential can take values in any
+          nontrivial dense linear order, such as $\mathbb{Q}$ or
+          $\R$~\cite{VoorneveldNorde1997}.
+    \item If $G$ has finitely many profiles and no weak improvement cycle, the number of
+          profiles from which a path of weak improvements arrives at $\sigma$ is an
+          ordinal potential.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games}
+  An ordinal potential does not decrease along weak improvements and increases along
+  strict ones, so no cycle contains a strict improvement. Conversely, weak improvement
+  paths define a preorder on profiles. Extend the partial order on its classes to a
+  linear order, and let $\Phi$ map a profile to its class. If a move is a strict
+  improvement, there is no path back, so $\Phi$ increases. Otherwise the reverse move is
+  a weak improvement, so $\Phi$ does not increase. A countable linear order embeds in
+  every nontrivial dense one, which gives part~(2). In part~(3), a weak improvement can
+  only enlarge the set that is counted. A strict improvement adds its end point.
+\end{proof}
+
+\begin{proposition}[Three different classes of potential games]
+  \label{prop:potential-classes}
+  \lean{GameTheoryLib.Examples.PotentialClasses.dilemma_isOrdinalPotential, GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame, GameTheoryLib.Examples.PotentialClasses.indifference_isGeneralizedOrdinalPotential, GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test, thm:ordinal-potential-test}
+  There is a two-by-two game with an ordinal potential and no exact potential, and one
+  with a generalized ordinal potential and no ordinal potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test, thm:ordinal-potential-test}
+  In the first game defecting is strictly better for both players, so the number of
+  defectors is an ordinal potential, but the four payoff changes around the cycle do not
+  add up to zero. In the second, three strict improvements and one move between equal
+  payoffs form a weak improvement cycle.
 \end{proof}
 
 \section{Stackelberg games and the value of commitment}

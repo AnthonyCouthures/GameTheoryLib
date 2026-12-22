@@ -1,5 +1,5 @@
 {
-  "digest": "9fd7aa905220acebd4ea6a41d9c80cf107841b41dcba47b7b0a2883d833b63c1",
+  "digest": "9eee983f2cae9bdd65cddc40e9a8d59f6189aae400c9ab2e6e414f06c3a9367a",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -2723,6 +2723,69 @@
           "line": 136,
           "doc": "If both learners use Hedge against the opponent mixtures up to `T`,\nthe two sharp regret bounds give the stated inverse square-root gap.",
           "uses": ["GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.hedge","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.mixedSaddleGap","GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.PotentialClasses",
+      "doc": "# Exact, ordinal, and generalized ordinal potentials differ\n\nTwo two-by-two games separate the three classes. A variant of the prisoner's dilemma\nhas an ordinal potential and no exact one. In the second game one player is indifferent\nat one point. This closes a weak improvement cycle, so there is no ordinal potential,\nalthough a generalized ordinal potential exists.",
+      "imports": ["GameTheoryLib.NormalForm.OrdinalPotential","Mathlib.Algebra.Group.Int.Defs","Mathlib.Order.Defs.LinearOrder","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.Order.Ring.Int"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.tableGame",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "A two-by-two game from the payoff tables of the player `false`, who picks the\nfirst argument, and the player `true`, who picks the second.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.dilemma",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "Defecting (`true`) is always strictly better, by amounts that do not match.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.tableGame","GameTheoryLib.StrategicGame"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.dilemma_isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 37,
+          "doc": "Counting the players who defect gives an ordinal potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.3.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.dilemma","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "The four-cycle test fails, so no potential matches the payoff changes exactly.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.dilemma","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.indifference",
+          "kind": "Definition",
+          "line": 53,
+          "doc": "The player `true` is indifferent when the player `false` picks `false`.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.tableGame","GameTheoryLib.StrategicGame"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.indifference_isGeneralizedOrdinalPotential",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "A function that increases along every strict improvement.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.4.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.indifference","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "The indifferent move closes a weak improvement cycle, so no linear order carries an\nordinal potential.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.indifference","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5285,8 +5348,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games, the\nfour-cycle test, weak improvement cycles, congestion games, Stackelberg\ncommitment, concave variational inequalities, concave potentials, harmonic games\nand Hodge decomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.OrdinalPotential","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -6798,6 +6861,69 @@
           "line": 175,
           "doc": "Against uniform opponent strategies `StdSimplex.barycenter`, player `i`'s\nexpected payoff from pure action `a_i` equals the average of `G.payoff` over all\nprofiles with coordinate `i` fixed to `a_i`.",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_eq_sum","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.OrdinalPotential",
+      "doc": "# Recognizing ordinal potential games\n\nA weak improvement is a unilateral move that does not hurt the player who makes it.\nAn ordinal potential exists precisely when no path of weak improvements leads back\nacross a strict improvement. For countably many profiles the potential can take\nrational or real values. For finitely many it can count the profiles from which a\npath of weak improvements arrives.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Basic.Countable.Defs","Mathlib.Data.Set.Card","Mathlib.Logic.Relation","Mathlib.Order.Basic","Mathlib.Data.Set.Countable","Mathlib.Order.Antisymmetrization","Mathlib.Order.CountableDenseLinearOrder","Mathlib.Order.Extension.Linear"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.WeaklyImproves",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "A single player can switch from `σ` to `τ` without losing payoff.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "No path of weak improvements returns from the end of a strict improvement to its\nstart. Equivalently, no cycle of weak improvements contains a strict one.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Definition 2.11.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsOrdinalPotential.le_of_reflTransGen",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "An ordinal potential never decreases along a path of weak improvements.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "An ordinal potential rules out weak improvement cycles.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.le_of_reflTransGen","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "For arbitrary player and action sets, a game has an ordinal potential with values\nin some linear order if and only if it has no weak improvement cycle.\n\nReference: Voorneveld & Norde, *A Characterization of Ordinal Potential Games* (1997),\nwhere the potential is real-valued.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "With countably many profiles, a game has an ordinal potential with values in a\ngiven nontrivial dense linear order, such as `ℚ` or `ℝ`, if and only if it has no weak\nimprovement cycle.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.5, after\nVoorneveld & Norde (1997).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard",
+          "kind": "Theorem",
+          "line": 133,
+          "doc": "With finitely many profiles and no weak improvement cycle, the number of profiles\nfrom which a path of weak improvements arrives is an ordinal potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.11.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
