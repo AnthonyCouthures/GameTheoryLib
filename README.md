@@ -59,7 +59,7 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C, and 6A–6B),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, and 6A–6B),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
 `GameTheoryLib.Dynamic`, `GameTheoryLib.Information`, `GameTheoryLib.Repeated`, and
@@ -131,6 +131,10 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   whose agents choose rules based on private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
   shows when checking one agent at a time certifies a global minimum.
   The result allows binding constraints on rules and signals of probability zero.
+  For [statistical experiments](GameTheoryLib/Information/Experiments/Defs.lean),
+  [Blackwell comparison](GameTheoryLib/Information/Experiments/Blackwell.lean)
+  shows that garbling a signal cannot reduce optimal Bayes or minimax risk.
+  The proof works for arbitrary alphabets with finitely supported laws.
 - **[Repeated](GameTheoryLib/Repeated.lean)** covers discounted zero-sum
   [stochastic games](GameTheoryLib/Repeated/Shapley.lean) (Shapley contraction
   and [stationary mixed saddles](GameTheoryLib/Repeated/Optimality.lean)) and
@@ -167,6 +171,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [scalar feedback Nash with unequal effort penalties](GameTheoryLib/Examples/ScalarLQNash.lean),
   [estimation from private bits](GameTheoryLib/Examples/TeamEstimation.lean),
   [a nonconvex team](GameTheoryLib/Examples/NonconvexTeam.lean),
+  [optimal error after degrading a binary sensor](GameTheoryLib/Examples/BinarySensor.lean),
   [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
   [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean), and
   [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).

@@ -171,6 +171,12 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le
 #print axioms GameTheoryLib.ZeroSumGame.empirical_cost_errors_le
 
+-- Phase 5D · Blackwell comparison of experiments
+#print axioms GameTheoryLib.Experiment.risk_postprocess
+#print axioms GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset
+#print axioms GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le
+#print axioms GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -253,6 +259,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate
 #print axioms GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal
 #print axioms GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal
+#print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess
+#print axioms GameTheoryLib.Examples.BinarySensor.bayesRisk_eq
+#print axioms GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq
+#print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall

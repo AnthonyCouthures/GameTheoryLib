@@ -14,7 +14,7 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C, and
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D, and
 6A–6B are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
@@ -37,10 +37,11 @@ The [research plan](PHASES.md) covers six phases plus the completed
 * Phase 4D proves [Radner optimality for decentralized teams](PHASES.md#4d-decentralized-teams).
 * [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
+* [Phase 5D](PHASES.md#5d-information-theoretic-games) proves the garbling direction of Blackwell comparison.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 
-The remaining subphases are 5B, 5D–5E and 6C.
+The remaining subphases are 5B, 5E and 6C.
 
 ## Design Principles
 
@@ -82,7 +83,7 @@ GameTheoryLib/
                   potential, congestion, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
-  Information/    Static teams and Radner optimality, with experiments and communication planned
+  Information/    Static teams, Radner optimality and Blackwell experiments, with communication planned
   Repeated/       Discounted stochastic games, stationary mixed saddles and no-regret learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
                   behavioral strategies, perfect recall and Kuhn's theorem
@@ -115,12 +116,12 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), and recognizing, building and maximizing potentials | **Proved** · 2A–2G |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C · **Planned** · 5B, 5D–5E |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C, 5D · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, Kuhn's theorem under perfect recall, followed by backward induction and subgame perfection | **Proved** · 6A, 6B · **Planned** · 6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–4, 5A, 5C, and 6A–6B)
+### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, and 6A–6B)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -361,6 +362,15 @@ $\max(\varepsilon_1,\varepsilon_2)$. In the [matching-pennies cycle](GameTheoryL
 every last pair has gap one while complete periods give the exact fair saddle.
 The [5C notes](plans/5C.md) cover one-step bounds for 5B and independent resampling.
 
+In 5D, a [statistical experiment](GameTheoryLib/Information/Experiments/Defs.lean)
+assigns a finitely supported signal law to each state. A decision maker can
+simulate a garbling before applying any randomized rule, recovering its
+entire action law. [Blackwell comparison](GameTheoryLib/Information/Experiments/Blackwell.lean)
+therefore orders the attainable risk sets, optimal Bayes risks and minimax
+risks. For a [binary symmetric sensor](GameTheoryLib/Examples/BinarySensor.lean)
+with equal priors and zero-one loss, both optimal errors equal the crossover
+probability up to one half. Two successive one-quarter flips give error $3/8$.
+
 In 6A, [finite trees](GameTheoryLib/ExtensiveForm/Basic.lean) distinguish
 terminal histories even when their payoffs agree. Drawing a complete plan
 once per player gives the mixed terminal distribution. The
@@ -383,9 +393,9 @@ can correlate two actions with a mixed strategy but with no behavioral one.
 
 ### How the Upcoming Tracks Connect
 
-* **Information structures.** The [4D notes](plans/4D.md) describe how
-  5D can use the same simplex averages for randomized channels and decision
-  rules, with risk evaluated separately at each state.
+* **Information structures.** The [5D notes](plans/5D.md) explain how 5E can
+  mix the rows of an experiment under the common prior and condition on
+  positive-mass signals before computing receiver best responses.
 * **Phase 5 (Repeated, stochastic & communication)** reuses finite minimax
   ([1C](PHASES.md#1c-minimax-theorems)) and metric projection
   ([2C](PHASES.md#2c-continuous-games-and-variational-inequalities)), while
