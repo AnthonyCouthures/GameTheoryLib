@@ -1,10 +1,11 @@
 module
 
+public import GameTheoryLib.Examples.HodgeDecomposition
 public import GameTheoryLib.NormalForm.ExactPotential
-public import Mathlib.Algebra.Order.Group.Int
 
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.NormNum
 
 /-!
 # The four-cycle test on two-by-two games
@@ -49,7 +50,8 @@ theorem isExactPotentialGame [AddCommGroup U] (t r p s : U) :
     cases a <;> cases b <;> cases h₀ : σ false <;> cases h₁ : σ true <;>
     simp [game, pairPayoff, h₀, h₁] <;> abel
 
-/-- An explicit exact potential for every symmetric two-by-two game.
+/-- An explicit exact potential for every symmetric two-by-two game. The reference
+treats a prisoner's dilemma, where its potential differs from this one by a constant.
 
 Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.11. -/
 theorem isExactPotential [AddCommGroup U] (t r p s : U) :
@@ -76,18 +78,15 @@ theorem isNashEquilibrium_iff [LinearOrder U] {t r p s : U} (hr : r < t) (hs : s
     change Bool at a
     cases i <;> cases a <;> simp [game, pairPayoff, hs.le]
 
-/-- Matching pennies: player `false` wants equal signs and player `true` wants
-opposite signs. -/
-def pennies : StrategicGame Bool ℤ where
-  strategy _ := Bool
-  payoff σ i := if (σ false ^^ σ true) = i then 1 else 0
-
-/-- Payoff changes add up to `-4` or `4` around the cycle in matching pennies, so
-the four-cycle test rules out an exact potential. -/
-theorem pennies_not_isExactPotentialGame : ¬ pennies.IsExactPotentialGame := by
+/-- In matching pennies, each mover loses at every step of the cycle that starts
+at equal signs, so the four-cycle test rules out an exact potential. -/
+theorem not_isExactPotentialGame_matchingPennies :
+    ¬ (StrategicGame.ofPayoff HodgeDecomposition.Actions
+      HodgeDecomposition.matchingPennies).IsExactPotentialGame := by
   rw [StrategicGame.isExactPotentialGame_iff_four_cycle]
   intro h
-  exact absurd (h (fun _ => false) false true (by decide) true true) (by decide)
+  have hcycle := h (fun _ => false) false true (by decide) true true
+  norm_num [HodgeDecomposition.matchingPennies, StrategicGame.deviate] at hcycle
 
 end
 

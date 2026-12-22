@@ -1,4 +1,5 @@
 import GameTheoryLib.NormalForm
+import Mathlib.Tactic.Abel
 
 open GameTheoryLib
 
@@ -50,10 +51,10 @@ end Potential
 
 section ExactPotential
 
-variable {N U : Type*} [DecidableEq N] [Finite N] [AddCommGroup U] {G : StrategicGame N U}
+variable {N U : Type*} [DecidableEq N] [AddCommGroup U] {G : StrategicGame N U}
 
 -- Fixing the value at one profile determines the potential, even with infinite action sets.
-example {Φ Ψ : G.Profile → U} (hΦ : G.IsExactPotential Φ) (hΨ : G.IsExactPotential Ψ)
+example [Finite N] {Φ Ψ : G.Profile → U} (hΦ : G.IsExactPotential Φ) (hΨ : G.IsExactPotential Ψ)
     (σ : G.Profile) (h : Φ σ = Ψ σ) : Φ = Ψ := by
   obtain ⟨c, hc⟩ := hΦ.exists_eq_add_const hΨ
   have h0 : c = 0 := by simpa [h] using hc σ
@@ -64,11 +65,46 @@ example {Φ Ψ : G.Profile → U} (hΦ : G.IsExactPotential Φ) (hΨ : G.IsExact
 example (G : StrategicGame Unit U) : G.IsExactPotentialGame :=
   StrategicGame.isExactPotentialGame_iff_four_cycle.mpr fun _ _ _ h => absurd rfl h
 
-example (h : ∀ (p : ℕ → G.Profile) (d : ℕ → N) (n : ℕ),
-      (∀ k < n, p (k + 1) = StrategicGame.deviate (p k) (d k) (p (k + 1) (d k))) → p n = p 0 →
-      ∑ k ∈ Finset.range n, (G.payoff (p (k + 1)) (d k) - G.payoff (p k) (d k)) = 0) :
-    G.IsExactPotentialGame :=
-  StrategicGame.isExactPotentialGame_iff_closed_path.mpr h
+-- With infinitely many players, each paid their own action, the sum of all payoffs
+-- need not exist, but an exact potential still does.
+example : StrategicGame.IsExactPotentialGame
+    { strategy := fun _ : ℕ => ℤ, payoff := fun σ i => σ i } := by
+  rw [StrategicGame.isExactPotentialGame_iff_four_cycle]
+  intro σ i j hij a b
+  simp only [StrategicGame.deviate, Function.update_self, ne_eq, hij, hij.symm,
+    not_false_eq_true, Function.update_of_ne]
+  abel
+
+-- Two paths with the same endpoints give the same total payoff change.
+example {Φ : G.Profile → U} (hΦ : G.IsExactPotential Φ) (p q : ℕ → G.Profile)
+    (d e : ℕ → N) {m n : ℕ}
+    (hp : ∀ k < m, p (k + 1) = StrategicGame.deviate (p k) (d k) (p (k + 1) (d k)))
+    (hq : ∀ k < n, q (k + 1) = StrategicGame.deviate (q k) (e k) (q (k + 1) (e k)))
+    (h0 : p 0 = q 0) (h1 : p m = q n) :
+    ∑ k ∈ Finset.range m, (G.payoff (p (k + 1)) (d k) - G.payoff (p k) (d k)) =
+      ∑ k ∈ Finset.range n, (G.payoff (q (k + 1)) (e k) - G.payoff (q k) (e k)) := by
+  rw [hΦ.sum_payoff_sub p d hp, hΦ.sum_payoff_sub q e hq, h0, h1]
+
+/-- Player `false` is paid for equal actions and player `true` for different actions. -/
+def pursuit : StrategicGame Bool ℤ where
+  strategy _ := Bool
+  payoff σ i := if (σ false ^^ σ true) = i then 1 else 0
+
+-- Every mover loses along this closed path of four moves, so no exact potential exists.
+example : ¬ pursuit.IsExactPotentialGame := by
+  rw [StrategicGame.isExactPotentialGame_iff_closed_path]
+  intro h
+  let p : ℕ → Bool → Bool := fun k i => if i then k % 4 = 2 ∨ k % 4 = 3 else k % 4 = 1 ∨ k % 4 = 2
+  have hpath : ∀ k < 4, p (k + 1) =
+      StrategicGame.deviate (G := pursuit) (p k) (k % 2 = 1) (p (k + 1) (k % 2 = 1)) := by
+    intro k hk
+    funext i
+    match k, hk with
+    | 0, _ | 1, _ | 2, _ | 3, _ => cases i <;> rfl
+  have hclosed : p 4 = p 0 := by
+    funext i
+    cases i <;> rfl
+  exact absurd (h p (fun k => k % 2 = 1) 4 hpath hclosed) (by decide)
 
 end ExactPotential
 

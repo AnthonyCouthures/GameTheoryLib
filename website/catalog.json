@@ -1,5 +1,5 @@
 {
-  "digest": "7d8a3a31d01540e7450f1c23b2b93e1f4bdd6687f3a11a5d9d74881ded3a524e",
+  "digest": "edb6c166dd00f28af80ba41384160d3df0fbd314684da50dc7f0e29ded7221cd",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -2620,12 +2620,12 @@
     {
       "name": "GameTheoryLib.Examples.PotentialPrisonersDilemma",
       "doc": "# The four-cycle test on two-by-two games\n\nTwo players each cooperate (`false`) or defect (`true`). Every symmetric game of\nthis form passes the four-cycle test, whatever its payoffs. When defecting pays\nagainst either action, mutual defection is the only equilibrium. Matching\npennies fails the same test, so it has no exact potential.",
-      "imports": ["GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.Order.Group.Int","Mathlib.Data.Fintype.EquivFin","Mathlib.Tactic.Abel"],
+      "imports": ["GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Data.Fintype.EquivFin","Mathlib.Tactic.Abel","Mathlib.Tactic.NormNum"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.pairPayoff",
           "kind": "Definition",
-          "line": 27,
+          "line": 28,
           "doc": "A player's payoff from their own action `x` and the opponent's action `y`:\n`r` for mutual cooperation, `p` for mutual defection, `t` for defecting alone and\n`s` for cooperating alone.",
           "uses": [],
           "axioms": []
@@ -2633,7 +2633,7 @@
         {
           "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.game",
           "kind": "Definition",
-          "line": 31,
+          "line": 32,
           "doc": "Both players read their payoffs from the same table.",
           "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.pairPayoff","GameTheoryLib.StrategicGame"],
           "axioms": []
@@ -2641,7 +2641,7 @@
         {
           "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.potential",
           "kind": "Definition",
-          "line": 37,
+          "line": 38,
           "doc": "The gain from defecting accumulates from zero at mutual cooperation.",
           "uses": [],
           "axioms": ["propext"]
@@ -2649,7 +2649,7 @@
         {
           "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame",
           "kind": "Theorem",
-          "line": 42,
+          "line": 43,
           "doc": "The four-cycle test holds without any relation between the payoffs.",
           "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2657,33 +2657,25 @@
         {
           "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential",
           "kind": "Theorem",
-          "line": 55,
-          "doc": "An explicit exact potential for every symmetric two-by-two game.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.11.",
+          "line": 57,
+          "doc": "An explicit exact potential for every symmetric two-by-two game. The reference\ntreats a prisoner's dilemma, where its potential differs from this one by a constant.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.11.",
           "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.Examples.PotentialPrisonersDilemma.potential","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["propext"]
         },
         {
           "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.isNashEquilibrium_iff",
           "kind": "Theorem",
-          "line": 65,
+          "line": 67,
           "doc": "When defecting pays against either action, mutual defection is the only\npure Nash equilibrium.",
           "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
-          "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.pennies",
-          "kind": "Definition",
-          "line": 81,
-          "doc": "Matching pennies: player `false` wants equal signs and player `true` wants\nopposite signs.",
-          "uses": ["GameTheoryLib.StrategicGame"],
-          "axioms": []
-        },
-        {
-          "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.pennies_not_isExactPotentialGame",
+          "id": "GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies",
           "kind": "Theorem",
-          "line": 87,
-          "doc": "Payoff changes add up to `-4` or `4` around the cycle in matching pennies, so\nthe four-cycle test rules out an exact potential.",
-          "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.pennies","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "line": 83,
+          "doc": "In matching pennies, each mover loses at every step of the cycle that starts\nat equal signs, so the four-cycle test rules out an exact potential.",
+          "uses": ["GameTheoryLib.Examples.HodgeDecomposition.Actions","GameTheoryLib.Examples.HodgeDecomposition.matchingPennies","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ofFun","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6474,13 +6466,13 @@
     },
     {
       "name": "GameTheoryLib.NormalForm.ExactPotential",
-      "doc": "# Recognizing exact potential games\n\nWith finitely many players, an exact potential is unique up to a constant, and\nit exists precisely when payoff changes cancel around every closed path of\nunilateral moves. It suffices to test the four-move cycles in which two players\nalternate. Action sets can be infinite, and payoffs need no order.",
-      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.BigOperators.Group.Finset.Defs","Mathlib.Algebra.Group.Defs","Mathlib.Basic.Finite.Defs","Mathlib.Algebra.BigOperators.Group.Finset.Basic","Mathlib.Data.Finset.Piecewise","Mathlib.Data.Fintype.Defs","Mathlib.Tactic.Abel"],
+      "doc": "# Recognizing exact potential games\n\nAn exact potential exists precisely when payoff changes cancel around every\nclosed path of unilateral moves. It suffices to test the four-move cycles in\nwhich two players alternate. The player and action types can be infinite, and\npayoffs need no order. With finitely many players, the potential is unique up to\na constant.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.BigOperators.Group.Finset.Defs","Mathlib.Algebra.Group.Defs","Mathlib.Basic.Finite.Defs","Mathlib.Algebra.BigOperators.Group.Finset.Basic","Mathlib.Data.Finset.Piecewise","Mathlib.Data.Fintype.Defs","Mathlib.Data.Set.Finite.Lattice","Mathlib.Tactic.Abel","Mathlib.Tactic.LinearCombination"],
       "items": [
         {
           "id": "GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const",
           "kind": "Theorem",
-          "line": 31,
+          "line": 55,
           "doc": "Two exact potentials of a game with finitely many players differ by a constant.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.7.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6488,7 +6480,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub",
           "kind": "Theorem",
-          "line": 53,
+          "line": 69,
           "doc": "Along any path of unilateral moves, the movers' payoff changes add up to the\nchange in an exact potential. Player `d k` makes the move at step `k`.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6496,16 +6488,16 @@
         {
           "id": "GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle",
           "kind": "Theorem",
-          "line": 69,
-          "doc": "A game with finitely many players has an exact potential if and only if the\nmovers' payoff changes cancel around every four-move cycle: `i` switches to `a`,\n`j` switches to `b`, `i` switches back, and `j` switches back.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Corollary 2.9.",
-          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "line": 85,
+          "doc": "A game has an exact potential if and only if the movers' payoff changes cancel\naround every four-move cycle: `i` switches to `a`, `j` switches to `b`, `i` switches\nback, and `j` switches back.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Corollary 2.9.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_of_ne","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path",
           "kind": "Theorem",
-          "line": 121,
-          "doc": "A game with finitely many players has an exact potential if and only if the\nmovers' payoff changes cancel along every closed path of unilateral moves.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8.",
+          "line": 164,
+          "doc": "A game has an exact potential if and only if the movers' payoff changes cancel\nalong every closed path of unilateral moves.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }

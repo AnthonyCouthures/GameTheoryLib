@@ -85,7 +85,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Stackelberg](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean)):
   strategic, two-player, cost-form zero-sum, mixed, constrained, and Stackelberg
   games; iterated strict dominance, unilateral improvement paths, exact / ordinal /
-  generalized ordinal potential convergence, Rosenthal's congestion potential,
+  generalized ordinal potential convergence, the four-cycle test for exact
+  potentials, Rosenthal's congestion potential,
   variational-inequality existence/uniqueness on Hilbert spaces, saddle-point
   interchangeability, mixed best-response support criteria, and Sion / von Neumann
   minimax theorems.
@@ -135,7 +136,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   block matrix, Hilbert metric projection, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   worked games and counterexamples covering pure/mixed matching pennies,
-  quadratic minimax thresholds, two-route congestion, Stackelberg commitment
+  quadratic minimax thresholds, two-route congestion,
+  [exact potentials of symmetric two-by-two games](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean),
+  Stackelberg commitment
   and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
   [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),

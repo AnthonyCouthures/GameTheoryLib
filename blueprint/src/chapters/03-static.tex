@@ -131,11 +131,11 @@ This chapter develops Phase~2 of GameTheoryLib:
   \lean{GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const, GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path}
   \leanok
   \uses{def:potential-games}
-  Let $G$ be a strategic game with finitely many players and payoffs in an
-  additive commutative group $U$. Action sets can be infinite.
+  Let $G$ be a strategic game with payoffs in an additive commutative group $U$.
+  The player set and the action sets can be infinite.
   \begin{enumerate}
-    \item Two exact potentials of $G$ differ by a
-          constant~\cite[Lemma~2.7]{MondererShapley1996}.
+    \item If $G$ has finitely many players, two exact potentials of $G$ differ by
+          a constant~\cite[Lemma~2.7]{MondererShapley1996}.
     \item $G$ has an exact potential if and only if, for all players $i \ne j$
           and every cycle $A \to B \to C \to D \to A$ in which $i$ and $j$
           alternately switch actions and switch back,
@@ -153,7 +153,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \leanok
   \uses{def:potential-games}
   The difference of two exact potentials is unchanged by unilateral moves, and
-  finitely many such moves connect any two profiles. Along a path the changes
+  with finitely many players such moves connect any two profiles. Along a path the changes
   in an exact potential telescope, which gives the forward implications. For
   the converse, fix a profile $z$ and suppose $\Phi$ reproduces the payoff
   changes of the players in a finite set $S$. For $j \notin S$ define
@@ -162,7 +162,14 @@ This chapter develops Phase~2 of GameTheoryLib:
   \]
   A move by $j$ leaves the last two terms fixed. For a move by $i \in S$, the
   cycle identity for $i$, $j$ and $z_j$ shows that $\Phi'$ changes by the change in
-  $u_i$. Induction on $S$ reaches the full player set.
+  $u_i$. By induction, every finite set of players has such a function.
+
+  Moves only connect profiles that differ for finitely many players. Fix a base
+  profile in each class of such profiles. For $\sigma$ in the class of $z$, take the
+  function obtained for any finite set containing the players where $\sigma$ and $z$
+  differ, and subtract its value at $z$. The result does not depend on the set, and
+  comparing a profile with its deviation inside one large enough set gives an exact
+  potential.
 \end{proof}
 
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
@@ -262,9 +269,9 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{proposition}[Symmetric two-by-two games and matching pennies]
   \label{prop:four-cycle-examples}
-  \lean{GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame, GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential, GameTheoryLib.Examples.PotentialPrisonersDilemma.isNashEquilibrium_iff, GameTheoryLib.Examples.PotentialPrisonersDilemma.pennies_not_isExactPotentialGame}
+  \lean{GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame, GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential, GameTheoryLib.Examples.PotentialPrisonersDilemma.isNashEquilibrium_iff, GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies}
   \leanok
-  \uses{def:nash-eq, thm:exact-potential-test}
+  \uses{def:nash-eq, thm:exact-potential-test, def:payoff-space}
   Every symmetric two-by-two game has an exact potential. If defecting is
   strictly better against either action, mutual defection is the only pure Nash
   equilibrium. Matching pennies has no exact potential.

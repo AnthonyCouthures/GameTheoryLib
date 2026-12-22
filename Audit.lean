@@ -180,7 +180,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential
 #print axioms GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame
-#print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.pennies_not_isExactPotentialGame
+#print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff
