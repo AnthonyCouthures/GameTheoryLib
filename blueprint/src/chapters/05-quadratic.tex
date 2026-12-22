@@ -25,15 +25,15 @@ This chapter develops the linear-quadratic (LQ) milestones of Phase~4
         verification after every history (\leanmod{GameTheoryLib.Dynamic.LQ.NashVerification}),
         and asymmetric scalar effort penalties (\leanmod{GameTheoryLib.Examples.ScalarLQNash}).
 \end{itemize}
-Planned Phase~4D (decentralized teams) belongs to the planned
-\texttt{Information/} pillar and appears in Chapter~\ref{chap:information}.
+Phase~4D uses the quadratic minimum criterion for decentralized estimation
+in Chapter~\ref{chap:information}, Proposition~\ref{prop:team-quadratic-and-counterexample}.
 All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
 
 \section{Static quadratic optimization and saddles}
 
 \begin{lemma}[Quadratic minimization by completing the square]
   \label{lem:quad-complete-square}
-  \lean{GameTheoryLib.complete_square, GameTheoryLib.complete_square_of_mulVec_add_eq_zero, GameTheoryLib.quadratic_eval_neg_inv_mulVec, GameTheoryLib.min_le_quadratic_of_posDef, GameTheoryLib.min_lt_quadratic_of_posDef, GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec, GameTheoryLib.existsUnique_isGlobalMin_quadratic}
+  \lean{GameTheoryLib.complete_square, GameTheoryLib.complete_square_of_mulVec_add_eq_zero, GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero, GameTheoryLib.quadratic_eval_neg_inv_mulVec, GameTheoryLib.min_le_quadratic_of_posDef, GameTheoryLib.min_lt_quadratic_of_posDef, GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec, GameTheoryLib.existsUnique_isGlobalMin_quadratic}
   \leanok
   Let $H \in \R^{m \times m}$ be symmetric positive definite
   ($H^\top = H \succ 0$), $b \in \R^m$, and $c \in \R$. Then for every
@@ -46,6 +46,9 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
   \]
   Consequently, $u^\star$ is the unique global minimizer on $\R^m$ with minimum
   value $c - b^\top H^{-1} b$~\cite[Ch.~2]{BasarBernhard1995}.
+  More generally, for symmetric $H \succeq 0$, a vector $u^\star$ minimizes
+  the quadratic if and only if $H u^\star + b = 0$. This criterion applies
+  even when some signal cells in Chapter~\ref{chap:information} have zero mass.
 \end{lemma}
 
 \begin{proof}
@@ -54,6 +57,10 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
   $u^\top H u + 2 b^\top u + b^\top H^{-1} b$, giving the identity immediately.
   Since $H \succ 0$, $(u - u^\star)^\top H (u - u^\star) \ge 0$ with equality
   if and only if $u = u^\star$.
+  For $H \succeq 0$, the cost change along $u^\star + t v$ is
+  $2t v^\top(Hu^\star+b) + t^2 v^\top H v$. At a minimum this is nonnegative
+  for both signs of $t$, forcing the linear coefficient to vanish for every
+  $v$. Conversely, if $Hu^\star+b=0$, the change is always nonnegative.
 \end{proof}
 
 \begin{theorem}[Saddle point of a convex--concave quadratic game]

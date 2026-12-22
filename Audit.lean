@@ -145,6 +145,12 @@ run_cmd do
 #print axioms GameTheoryLib.NashLQGame.WellPosed.le_costToGo
 #print axioms GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash
 
+-- Phase 4D · Decentralized teams and Radner optimality
+#print axioms GameTheoryLib.isMinOn_of_coordinatewise
+#print axioms GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal
+#print axioms GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal
+#print axioms GameTheoryLib.StaticTeam.strictConvexOn_expectedCost
+
 -- Phase 5 · Discounted stochastic games (5A)
 #print axioms GameTheoryLib.Trajectory.integral_step
 #print axioms GameTheoryLib.Trajectory.law_unique
@@ -242,6 +248,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQNash.row_deviation
 #print axioms GameTheoryLib.Examples.ScalarLQNash.col_deviation
+#print axioms GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff
+#print axioms GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff
+#print axioms GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate
+#print axioms GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal
+#print axioms GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall

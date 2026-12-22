@@ -11,12 +11,14 @@ players share an objective.
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
 [4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
 [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
+[4D (decentralized teams)](#4d-decentralized-teams),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
 [6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
 
-**Next up** is [4D (decentralized teams)](#4d-decentralized-teams). The [roadmap](ROADMAP.md) lists
-the existing Lean results. Each checkbox below marks one milestone or subphase.
+Open subphases include [5B](#5b-approachability), [5D](#5d-information-theoretic-games),
+[5E](#5e-strategic-communication-games) and [6C](#6c-backward-induction-and-subgame-perfect-equilibria).
+The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
 |---|---|---|---|
@@ -628,8 +630,8 @@ a safe visit to the other sign (`reachSet_singleton`).
 
 Construct feedback laws for linear-quadratic (LQ) games under `Dynamic/LQ/`
 (with static quadratic saddles in `NormalForm/ZeroSum/Quadratic.lean`) and use
-Phase 3 to verify them. The static team theorem in 4D (`Information/Teams/`)
-can proceed independently.
+Phase 3 to verify them. The independent static team theorem in 4D
+(`Information/Teams/`) uses convex optimization on a product of decision rules.
 
 ### 4A Quadratic games
 
@@ -769,17 +771,27 @@ individual minimizations in the estimation example.
 
 ### 4D Decentralized teams
 
-- [ ] **Prove a finite-signal version of Radner's team optimality result.**
-  Under `Information/Teams/`, give each agent a private signal and a local
-  decision rule. For a common differentiable, jointly convex expected cost on a
-  product of convex policy sets, show that person-by-person optimality implies
-  global team optimality by summing the individual first-order inequalities.
+- [x] **Prove finite-signal Radner optimality.**
+  [`StaticTeam`](GameTheoryLib/Information/Teams/Defs.lean) gives each agent a
+  private observation and a set of admissible rules. Person-by-person
+  optimality is Nash equilibrium of the constrained game paying $-J$.
+  [`isPersonByPersonOptimal_iff_isTeamOptimal`](GameTheoryLib/Information/Teams/Radner.lean)
+  proves equivalence with global optimality for a jointly convex expected cost
+  differentiable within the feasible product at the candidate. The
+  [product minimum lemma](GameTheoryLib/MathlibExtras/FirstOrder.lean) adds
+  the directional inequalities along feasible unilateral segments.
 
-**Example.** Solve a two-agent quadratic estimation problem. Show why joint
-convexity matters using $(ab-1)^2$ at $(a,b)=(0,0)$, where only a joint
-change can lower the cost.
+**Examples.** [Quadratic estimation](GameTheoryLib/Examples/TeamEstimation.lean)
+reduces to a diagonal quadratic for each agent and gives the conditional
+equations on positive-mass signals. For two fair bits, unit effort prices
+and $\theta=4y_1+4y_2-1$, the unique rules $2y_i$ attain cost $7$.
+For [$(ab-1)^2$](GameTheoryLib/Examples/NonconvexTeam.lean), the smooth,
+separately convex cost stays at $1$ under any unilateral move from zero,
+but $(1,1)$ achieves $0$.
 
-**Read.** `[YB13]` (static teams and information structures; historical: `[Rad62]`).
+**Plan and reading.** [Plan and notes for 5D](plans/4D.md) ·
+[Consumer tests](tests/InformationConsumer.lean) · [Blueprint §7.1](blueprint/src/chapters/07-information.tex) ·
+`[YB13]` §§2.2, 2.6.1, Lemma 2.6.1 and Theorem 2.6.3, following `[Rad62]`.
 
 ---
 

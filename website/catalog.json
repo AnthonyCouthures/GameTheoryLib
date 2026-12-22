@@ -1,10 +1,10 @@
 {
-  "digest": "39ce9d8d8382d3fd7548215b297f1743a4dbd62b2ee2016fd94d96ead15ac71e",
+  "digest": "0fa54830ef3ed1eea30800126b0711f18c11c0c6b2e18c1129302ebae3fdcb42",
   "files": [
     {
       "name": "GameTheoryLib",
       "doc": "# GameTheoryLib\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
-      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm","GameTheoryLib.Repeated"],
+      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.Information","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm","GameTheoryLib.Repeated"],
       "items": []
     },
     {
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -2719,6 +2719,77 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.NonconvexTeam",
+      "doc": "# A smooth team with a profitable joint move\n\nFor the cost `(ab - 1)²`, either agent acting alone against zero pays one.\nMoving together to one eliminates the loss despite separate convexity.",
+      "imports": ["GameTheoryLib.Information.Teams.Radner","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Analysis.Calculus.FDeriv.Prod","Mathlib.Analysis.Convex.Mul","Mathlib.Tactic.LinearCombination"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.team",
+          "kind": "Definition",
+          "line": 24,
+          "doc": "Two agents without information choose real actions in one deterministic state.",
+          "uses": ["GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.expectedCost",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.StaticTeam.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.convexOn_unilateral",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "With the other rule fixed, either agent faces a convex quadratic.",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.expectedCost","GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.StaticTeam.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.differentiable_expectedCost",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "Smoothness holds everywhere, including at the bad profile.",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.differentiableAt_expectedCost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.prior"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal",
+          "kind": "Theorem",
+          "line": 60,
+          "doc": "A unilateral deviation from zero leaves the cost equal to one.",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.expectedCost","GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.StaticTeam.IsPersonByPersonOptimal","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.joint_improvement",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "Both agents switching to one lowers the cost from one to zero.",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.expectedCost","GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.StaticTeam.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal",
+          "kind": "Theorem",
+          "line": 69,
+          "doc": "The origin fails global optimality.",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.joint_improvement","GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost",
+          "kind": "Theorem",
+          "line": 73,
+          "doc": "Radner's criterion would rule out this joint improvement under joint convexity.",
+          "uses": ["GameTheoryLib.Examples.NonconvexTeam.differentiable_expectedCost","GameTheoryLib.Examples.NonconvexTeam.team","GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal","GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal","GameTheoryLib.StaticTeam.IsPersonByPersonOptimal","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible","GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.NoRegret",
       "doc": "# Cycling and Hedge in matching pennies\n\nThe minimizer wants different signs. Every pure pair has gap one, yet\nthe empirical strategies after complete cycles are an exact saddle.\nSeparately, applying the two Hedge guarantees gives a finite-time bound\nfor simultaneous exponential weights.",
       "imports": ["GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.ZeroSum","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
@@ -3743,6 +3814,133 @@
           "line": 99,
           "doc": "The follower tie changes the optimal commitment payoff strictly.",
           "uses": ["GameTheoryLib.Examples.Stackelberg.tiedInvestment","GameTheoryLib.Examples.Stackelberg.tied_values","GameTheoryLib.TwoPlayerGame.stackelbergValue"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.TeamEstimation",
+      "doc": "# Estimation from two private signals\n\nTwo agents add their estimates of a target and pay for both squared error\nand individual effort. Grouping by an agent's signal makes the unilateral\nquadratic diagonal. Its normal equations constrain only signals of positive\nprobability. Radner optimality then certifies the joint solution.",
+      "imports": ["GameTheoryLib.Information.Teams.Radner","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.QuadraticOptimization","Mathlib.Algebra.Order.Star.Real","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Analysis.Calculus.FDeriv.Prod","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.loss",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "Squared error of the sum of the two actions, plus individual effort costs.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.team",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "Both agents may use arbitrary real-valued rules on their own signal spaces.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.loss","GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.convexOn_expectedCost",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Even zero effort prices give a convex expected cost.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.loss","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam.convexOn_expectedCost","GameTheoryLib.StaticTeam.convex_feasible","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible","GameTheoryLib.StaticTeam.prior"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.strictConvexOn_expectedCost",
+          "kind": "Theorem",
+          "line": 67,
+          "doc": "With positive prices and every signal reached, distinct rule pairs\ngive a strict convexity inequality.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.loss","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.prior","GameTheoryLib.StaticTeam.strictConvexOn_expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.differentiable_expectedCost",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "The expected quadratic is differentiable at every pair of policies.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.loss","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.differentiableAt_expectedCost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.prior"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.conditionalMean",
+          "kind": "Definition",
+          "line": 98,
+          "doc": "Mean under the prior conditioned on the signal. As with `condOn`, a\nnull signal leaves the prior unchanged and imposes no optimality test.",
+          "uses": ["GameTheoryLib.condOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.best_rule_iff",
+          "kind": "Theorem",
+          "line": 115,
+          "doc": "For a fixed contribution from the other agent, the quadratic in the local\nrule has one diagonal entry per signal. The optimality condition is vacuous\non cells of mass zero, even when the signal alphabet contains unused letters.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.conditionalMean","GameTheoryLib.eventWeight","GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff",
+          "kind": "Theorem",
+          "line": 165,
+          "doc": "The two conditional normal equations characterize global optimality.\nEach agent uses the conditional target less the predicted contribution of\nthe other agent. Unobserved signals impose no restrictions.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013),\n§2.6.1, (2.24)–(2.26) and Theorem 2.6.3.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.best_rule_iff","GameTheoryLib.Examples.TeamEstimation.conditionalMean","GameTheoryLib.Examples.TeamEstimation.convexOn_expectedCost","GameTheoryLib.Examples.TeamEstimation.differentiable_expectedCost","GameTheoryLib.Examples.TeamEstimation.loss","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.IsPersonByPersonOptimal","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible","GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal","GameTheoryLib.StaticTeam.prior","GameTheoryLib.StaticTeam.signal","GameTheoryLib.eventWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.bitSignal",
+          "kind": "Definition",
+          "line": 204,
+          "doc": "Two independent fair bits. Each agent sees just one bit.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.target",
+          "kind": "Definition",
+          "line": 207,
+          "doc": "The target takes values `-1, 3, 3, 7` on the four equally likely states.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.binary",
+          "kind": "Definition",
+          "line": 211,
+          "doc": "The two-bit estimation team has unit effort prices.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.bitSignal","GameTheoryLib.Examples.TeamEstimation.target","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.estimate",
+          "kind": "Definition",
+          "line": 215,
+          "doc": "Contribute two on seeing a high bit, and zero otherwise.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.estimate_isTeamOptimal",
+          "kind": "Theorem",
+          "line": 223,
+          "doc": "The conditional equations certify the proposed decentralized rule pair.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.binary","GameTheoryLib.Examples.TeamEstimation.bitSignal","GameTheoryLib.Examples.TeamEstimation.conditionalMean","GameTheoryLib.Examples.TeamEstimation.estimate","GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff","GameTheoryLib.Examples.TeamEstimation.target","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.eventWeight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate",
+          "kind": "Theorem",
+          "line": 235,
+          "doc": "The optimal cost is seven, including both effort charges.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.binary","GameTheoryLib.Examples.TeamEstimation.bitSignal","GameTheoryLib.Examples.TeamEstimation.estimate","GameTheoryLib.Examples.TeamEstimation.loss","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.signal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff",
+          "kind": "Theorem",
+          "line": 241,
+          "doc": "Both bits have full support, so the optimal pair is unique even as a pair of functions.",
+          "uses": ["GameTheoryLib.Examples.TeamEstimation.binary","GameTheoryLib.Examples.TeamEstimation.bitSignal","GameTheoryLib.Examples.TeamEstimation.estimate","GameTheoryLib.Examples.TeamEstimation.estimate_isTeamOptimal","GameTheoryLib.Examples.TeamEstimation.strictConvexOn_expectedCost","GameTheoryLib.Examples.TeamEstimation.target","GameTheoryLib.Examples.TeamEstimation.team","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -4841,6 +5039,176 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Information",
+      "doc": "# Information structures\n\nStatic teams minimize a common expected cost using private signals.",
+      "imports": ["GameTheoryLib.Information.Teams"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Information.Teams",
+      "doc": "# Decentralized teams\n\nRadner optimality relates unilateral changes of private decision rules to global cost minimization.",
+      "imports": ["GameTheoryLib.Information.Teams.Defs","GameTheoryLib.Information.Teams.Radner"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Information.Teams.Defs",
+      "doc": "# Static teams with private signals\n\nEach agent commits to a rule depending only on their own observation.\nThe agents minimize one expected cost. Independent constraints apply to\nwhole rules, so an agent's choices at different signals can be coupled.",
+      "imports": ["GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.MixedStrategy","Mathlib.Order.Filter.Extr"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StaticTeam",
+          "kind": "Type",
+          "line": 23,
+          "doc": "A static team with agents `N`, states `Ω`, private signals `Y` and actions\n`E`. Only the support of the prior needs to be finite.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), §2.2.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.prior",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "All agents use the same distribution of the state.",
+          "uses": ["GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.signal",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "Agent `i` observes only this function of the state.",
+          "uses": ["GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.admissible",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "The admissible decision rules of each agent.",
+          "uses": ["GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.cost",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "Common cost at the realized state and joint action.",
+          "uses": ["GameTheoryLib.StaticTeam"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.feasible",
+          "kind": "Definition",
+          "line": 38,
+          "doc": "The product of the agents' admissible sets of rules.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.admissible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.actionsAt",
+          "kind": "Definition",
+          "line": 41,
+          "doc": "Joint action realized when each agent evaluates their own rule.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.signal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.expectedCost",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "Expected common cost, defined even off the feasible set.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), (2.2)–(2.3).",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.prior"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.IsTeamOptimal",
+          "kind": "Definition",
+          "line": 53,
+          "doc": "A feasible policy profile minimizing expected cost over all feasible profiles.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), Definition 2.2.1.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.policyGame",
+          "kind": "Definition",
+          "line": 57,
+          "doc": "The constrained game in which every agent maximizes negative expected cost.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.IsPersonByPersonOptimal",
+          "kind": "Definition",
+          "line": 66,
+          "doc": "A feasible profile at which no agent can reduce cost by replacing their rule.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), (2.24).",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal",
+          "kind": "Theorem",
+          "line": 72,
+          "doc": "Person-by-person optimality is precisely pure Nash equilibrium of the\ncommon-payoff game restricted to admissible rules.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.IsPersonByPersonOptimal","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible","GameTheoryLib.StaticTeam.policyGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.IsTeamOptimal.isPersonByPersonOptimal",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "Global optimality rules out every unilateral improvement, without any\nconvexity or differentiability assumption.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), Fact 2.6.3.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.IsPersonByPersonOptimal","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Information.Teams.Radner",
+      "doc": "# Radner optimality for decentralized teams\n\nPrivate observations evaluate each rule linearly. Convex state costs therefore\ngive a jointly convex expected cost. With a derivative at the candidate,\nunilateral tests suffice even on the boundary of the policy constraints.",
+      "imports": ["GameTheoryLib.Information.Teams.Defs","Mathlib.Analysis.Calculus.FDeriv.Basic","Mathlib.Analysis.Convex.Function","GameTheoryLib.MathlibExtras.FirstOrder","Mathlib.Analysis.Calculus.FDeriv.Add","Mathlib.Analysis.Calculus.FDeriv.Mul","Mathlib.Analysis.Calculus.FDeriv.Prod"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StaticTeam.convex_feasible",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "Convex constraints on whole rules give a convex feasible product.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.feasible"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.convexOn_expectedCost",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "Only states in the support of the prior need jointly convex costs.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.prior"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.strictConvexOn_expectedCost",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "Strict convexity lifts to all policies if every signal is observed in\nsome state of positive mass. Otherwise distinct rules can agree almost surely.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), Theorem 2.6.2.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.prior","GameTheoryLib.StaticTeam.signal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.differentiableAt_expectedCost",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "Differentiability at the realized actions suffices to differentiate\nthe finite expectation at the proposed profile.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.actionsAt","GameTheoryLib.StaticTeam.cost","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.prior","GameTheoryLib.StaticTeam.signal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "Finite-signal Radner optimality. A jointly convex expected cost with\na Fréchet derivative within the feasible product at the candidate has the\nsame person-by-person and global minimizers there. This constrained version\nuses feasible directional inequalities, including at boundary points.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013),\n§2.6.1, Lemma 2.6.1 and Theorem 2.6.3.",
+          "uses": ["GameTheoryLib.StaticTeam","GameTheoryLib.StaticTeam.IsPersonByPersonOptimal","GameTheoryLib.StaticTeam.IsTeamOptimal","GameTheoryLib.StaticTeam.IsTeamOptimal.isPersonByPersonOptimal","GameTheoryLib.StaticTeam.admissible","GameTheoryLib.StaticTeam.expectedCost","GameTheoryLib.StaticTeam.feasible","GameTheoryLib.isMinOn_of_coordinatewise"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
       "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
@@ -4865,6 +5233,14 @@
           "line": 48,
           "doc": "A feasible point maximizes a concave function exactly when its derivative\nis nonpositive in every feasible direction. Differentiability within the\ndomain at the candidate alone suffices.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, §1.3.",
           "uses": ["GameTheoryLib.sub_le_fderiv_of_concaveOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isMinOn_of_coordinatewise",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "On a finite product, a convex function differentiable within the domain\nat a point attains its minimum there if no single coordinate can improve it.\nThe feasible sets may have empty interior.",
+          "uses": ["GameTheoryLib.isMaxOn_iff_fderiv_nonpos"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

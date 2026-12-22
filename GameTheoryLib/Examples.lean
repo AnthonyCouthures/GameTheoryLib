@@ -14,6 +14,7 @@ public import GameTheoryLib.Examples.MaxCut
 public import GameTheoryLib.Examples.Minimax
 public import GameTheoryLib.Examples.MixedMatchingPennies
 public import GameTheoryLib.Examples.NoRegret
+public import GameTheoryLib.Examples.NonconvexTeam
 public import GameTheoryLib.Examples.PotentialClasses
 public import GameTheoryLib.Examples.PotentialPrisonersDilemma
 public import GameTheoryLib.Examples.PseudoPotentialCycle
@@ -24,6 +25,7 @@ public import GameTheoryLib.Examples.ScalarLQNash
 public import GameTheoryLib.Examples.SignCancellation
 public import GameTheoryLib.Examples.SignInvariance
 public import GameTheoryLib.Examples.Stackelberg
+public import GameTheoryLib.Examples.TeamEstimation
 public import GameTheoryLib.Examples.TwoRoute
 public import GameTheoryLib.Examples.TwoState
 public import GameTheoryLib.Examples.UnboundedPotential
