@@ -5,6 +5,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 \begin{itemize}
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential},
+        \leanmod{GameTheoryLib.NormalForm.ExactPotential},
         \leanmod{GameTheoryLib.NormalForm.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
@@ -125,6 +126,52 @@ This chapter develops Phase~2 of GameTheoryLib:
   equilibrium.
 \end{proof}
 
+\begin{theorem}[Recognizing exact potential games]
+  \label{thm:exact-potential-test}
+  \lean{GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const, GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path}
+  \leanok
+  \uses{def:potential-games}
+  Let $G$ be a strategic game with payoffs in an additive commutative group $U$.
+  The player set and the action sets can be infinite.
+  \begin{enumerate}
+    \item If $G$ has finitely many players, two exact potentials of $G$ differ by
+          a constant~\cite[Lemma~2.7]{MondererShapley1996}.
+    \item $G$ has an exact potential if and only if, for all players $i \ne j$
+          and every cycle $A \to B \to C \to D \to A$ in which $i$ and $j$
+          alternately switch actions and switch back,
+          \[
+            [u_i(B) - u_i(A)] + [u_j(C) - u_j(B)]
+            + [u_i(D) - u_i(C)] + [u_j(A) - u_j(D)] = 0
+          \]
+          \cite[Corollary~2.9]{MondererShapley1996}.
+    \item Equivalently, the movers' payoff changes add up to zero along every
+          closed path of unilateral moves~\cite[Theorem~2.8]{MondererShapley1996}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games}
+  The difference of two exact potentials is unchanged by unilateral moves, and
+  with finitely many players such moves connect any two profiles. Along a path the changes
+  in an exact potential telescope, which gives the forward implications. For
+  the converse, fix a profile $z$ and suppose $\Phi$ reproduces the payoff
+  changes of the players in a finite set $S$. For $j \notin S$ define
+  \[
+    \Phi'(\sigma) = u_j(\sigma) - u_j\dev{\sigma}{j}{z_j} + \Phi\dev{\sigma}{j}{z_j}.
+  \]
+  A move by $j$ leaves the last two terms fixed. For a move by $i \in S$, the
+  cycle identity for $i$, $j$ and $z_j$ shows that $\Phi'$ changes by the change in
+  $u_i$. By induction, every finite set of players has such a function.
+
+  Moves only connect profiles that differ for finitely many players. Fix a base
+  profile in each class of such profiles. For $\sigma$ in the class of $z$, take the
+  function obtained for any finite set containing the players where $\sigma$ and $z$
+  differ, and subtract its value at $z$. The result does not depend on the set, and
+  comparing a profile with its deviation inside one large enough set gives an exact
+  potential.
+\end{proof}
+
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
   \label{def:congestion-game}
   \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.rosenthalPotential}
@@ -218,6 +265,23 @@ This chapter develops Phase~2 of GameTheoryLib:
   would satisfy $\Phi(\sigma_0) < \Phi(\sigma_1) < \Phi(\sigma_2) < \Phi(\sigma_3) < \Phi(\sigma_0)$
   along the four-move improvement cycle of Proposition~\ref{prop:matching-pennies-exit},
   contradicting irreflexivity of $<$ in a preorder.
+\end{proof}
+
+\begin{proposition}[Symmetric two-by-two games and matching pennies]
+  \label{prop:four-cycle-examples}
+  \lean{GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame, GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential, GameTheoryLib.Examples.PotentialPrisonersDilemma.isNashEquilibrium_iff, GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies}
+  \leanok
+  \uses{def:nash-eq, thm:exact-potential-test, def:payoff-space}
+  Every symmetric two-by-two game has an exact potential. If defecting is
+  strictly better against either action, mutual defection is the only pure Nash
+  equilibrium. Matching pennies has no exact potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test}
+  In a symmetric game the four changes cancel in pairs. In matching pennies all
+  four changes around the cycle have the same sign, so their sum is nonzero.
 \end{proof}
 
 \section{Stackelberg games and the value of commitment}

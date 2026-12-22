@@ -22,7 +22,7 @@ the existing Lean results. Each checkbox below marks one milestone or subphase.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2D | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2E | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -171,8 +171,8 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
 ## 2 Static non-zero-sum games
 
-These four topics can proceed independently on top of `NormalForm/Basic` and
-`NormalForm/TwoPlayer`.
+Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
+`NormalForm/TwoPlayer`. Topic 2E builds on 2A and is in progress.
 
 ### 2A Potential and congestion games
 
@@ -337,6 +337,35 @@ $2 u^{\mathrm{coord}} + u^{\mathrm{mp}} + \mathbf{1}$ with all three components
 nonzero.
 
 **Plan & Read.** [Implementation plan](plans/2D.md). `[CMOP11]` §§2–5 (especially Theorem 4.1).
+
+### 2E Recognizing and building exact potentials
+
+- [x] **Test for an exact potential without guessing one.** For arbitrary player
+  and action sets, a game has an exact potential
+  [if and only if payoff changes cancel around every four-move cycle](GameTheoryLib/NormalForm/ExactPotential.lean)
+  (`isExactPotentialGame_iff_four_cycle`), equivalently around every closed path
+  of unilateral moves (`isExactPotentialGame_iff_closed_path`). With finitely
+  many players, the potential is unique up to a constant
+  (`IsExactPotential.exists_eq_add_const`).
+- [ ] **Build potential games from their payoffs.** Coordination plus dummy
+  payoffs, separable payoffs, symmetric pairwise interactions, linear
+  combinations, and weighted potentials.
+
+For players $i\ne j$, let $i$ switch to $a$, $j$ switch to $b$, then $i$ and $j$
+switch back, visiting $A\to B\to C\to D\to A$. The test asks that
+
+$$
+[u_i(B)-u_i(A)]+[u_j(C)-u_j(B)]+[u_i(D)-u_i(C)]+[u_j(A)-u_j(D)]=0.
+$$
+
+Payoffs take values in any additive commutative group, and no order is used.
+
+**Example.** Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
+passes the test (`isExactPotentialGame`), including the prisoner's dilemma,
+where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
+Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
+
+**Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
 
 ---
 
