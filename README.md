@@ -76,7 +76,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Potential](GameTheoryLib/NormalForm/Potential.lean),
   [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
-  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus
+  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
+  [ConcavePotential](GameTheoryLib/NormalForm/ConcavePotential.lean), plus
   [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
   [SaddlePoint](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean),
   [MixedStrategy](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
@@ -85,7 +86,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   strategic, two-player, cost-form zero-sum, mixed, constrained, and Stackelberg
   games; iterated strict dominance, unilateral improvement paths, exact / ordinal /
   generalized ordinal potential convergence, Rosenthal's congestion potential,
-  variational-inequality existence/uniqueness on Hilbert spaces, saddle-point
+  variational-inequality existence/uniqueness on Hilbert spaces, equilibria as
+  maximizers of concave potentials, saddle-point
   interchangeability, mixed best-response support criteria, and Sion / von Neumann
   minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
@@ -135,7 +137,10 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion, Stackelberg commitment
-  and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
+  and tie-breaking, coupled quadratic VIs,
+  [Cournot competition](GameTheoryLib/Examples/Cournot.lean),
+  [a strictly concave potential with many equilibria](GameTheoryLib/Examples/ConcavePotentialTies.lean),
+  sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
   [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),
   [scalar feedback Nash with unequal effort penalties](GameTheoryLib/Examples/ScalarLQNash.lean),

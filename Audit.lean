@@ -46,9 +46,12 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2D)
+-- Phase 2 · Static non-zero-sum games (2A–2D, 2G)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
+#print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential
+#print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium
@@ -179,6 +182,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.Cournot.isExactPotential
+#print axioms GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent

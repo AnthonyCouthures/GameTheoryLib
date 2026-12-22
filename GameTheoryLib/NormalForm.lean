@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.NormalForm.Basic
+public import GameTheoryLib.NormalForm.ConcavePotential
 public import GameTheoryLib.NormalForm.ConcaveVI
 public import GameTheoryLib.NormalForm.Congestion
 public import GameTheoryLib.NormalForm.Constrained
@@ -18,6 +19,6 @@ public import GameTheoryLib.NormalForm.ZeroSum
 
 Strategic, two-player, zero-sum, mixed, and constrained normal-form games,
 including dominance elimination, improvement dynamics, potential and congestion
-games, Stackelberg commitment, concave variational inequalities, harmonic games
-and Hodge decomposition, and minimax.
+games, Stackelberg commitment, concave variational inequalities, concave
+potentials, harmonic games and Hodge decomposition, and minimax.
 -/

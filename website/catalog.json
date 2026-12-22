@@ -1,5 +1,5 @@
 {
-  "digest": "afac8eddfa6a32535c4c2ab1a9b78842a26a8a39bf4a44ee5c9766adab988d00",
+  "digest": "22d252a53326445fe6823922b11d439abe3f103d57d9e808098292d698191729",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -1675,6 +1675,69 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.ConcavePotentialTies",
+      "doc": "# A strictly concave potential with many equilibria\n\nTwo players choose from `[-1, 1]`. The function `-|x - y| - (x² + y²) / 4` is a\ncontinuous and strictly concave ordinal potential, and the payoffs are\ndifferentiable. Still, every profile with equal actions is an equilibrium. The\nkink of the potential on the diagonal blocks each player alone, although moving\ntogether towards zero raises it. Uniqueness therefore needs a differentiable\npotential, not only differentiable payoffs.",
+      "imports": ["GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Potential","Mathlib.Analysis.Calculus.FDeriv.Defs","Mathlib.Analysis.Convex.Function","Mathlib.Analysis.Calculus.Deriv.Abs","Mathlib.Analysis.Calculus.Deriv.Slope","Mathlib.Analysis.Calculus.FDeriv.Pi","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.potential",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "The potential, with a kink where the two actions agree.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.game",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "Players choose from `[-1, 1]`. A player with action `a` against `b` receives\n`-(|a - b| + (a² - b²) / 4)²`. The base is the drop of the potential from its\nvalue at `(b, b)`, and squaring it removes the kink.",
+          "uses": ["GameTheoryLib.ConstrainedGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "A move raises the mover's payoff exactly when it raises the potential.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.ConcavePotentialTies.game","GameTheoryLib.Examples.ConcavePotentialTies.potential","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.differentiable_payoff",
+          "kind": "Theorem",
+          "line": 69,
+          "doc": "Every payoff is differentiable in both actions jointly, on the whole plane.",
+          "uses": ["GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.Examples.ConcavePotentialTies.game"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.strictConcaveOn_potential",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "The potential is strictly concave on the whole plane.",
+          "uses": ["GameTheoryLib.Examples.ConcavePotentialTies.potential"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.isNashEquilibrium_diagonal",
+          "kind": "Theorem",
+          "line": 112,
+          "doc": "Every profile in which both players choose the same action is an equilibrium,\nbecause it gives both players the largest possible payoff, zero.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.ConcavePotentialTies.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne",
+          "kind": "Theorem",
+          "line": 125,
+          "doc": "A continuous, strictly concave ordinal potential does not make the equilibrium\nunique: both `(0, 0)` and `(1, 1)` are equilibria.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, whose\nuniqueness claim does not ask the potential to be differentiable.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.ConcavePotentialTies.game","GameTheoryLib.Examples.ConcavePotentialTies.isNashEquilibrium_diagonal","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.CoupledQuadratic",
       "doc": "# Coupled quadratic costs on the unit square\n\nThe first player benefits from a larger second action. The second player\nprefers a smaller first action. These cross terms cancel in the monotonicity\ntest. At equilibrium the first player's upper constraint binds, while the\nsecond player chooses an interior action.",
       "imports": ["GameTheoryLib.NormalForm.ConcaveVI","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.Deriv.Pow","Mathlib.Analysis.Convex.Mul","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
@@ -1749,6 +1812,53 @@
           "line": 113,
           "doc": "The constrained equilibrium is exactly `(1, 1/2)`.",
           "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.CoupledQuadratic.game","GameTheoryLib.Examples.CoupledQuadratic.solution","GameTheoryLib.Examples.CoupledQuadratic.solution_solvesVI","GameTheoryLib.Examples.CoupledQuadratic.unique_nash","GameTheoryLib.SolvesVI","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Cournot",
+      "doc": "# Cournot competition with linear demand\n\nFirms choose quantities up to a capacity, and the price falls linearly in total\noutput. The game has an exact potential for arbitrary production costs. With\nconvex differentiable costs the potential is strictly concave, so there is\nexactly one equilibrium. With equal constant marginal costs it is explicit.",
+      "imports": ["GameTheoryLib.NormalForm.ConcavePotential","Mathlib.Analysis.Calculus.FDeriv.Add","Mathlib.Analysis.Calculus.FDeriv.Mul","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.LinearCombination","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.Cournot.game",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "Firm `i` produces `q i` up to `capacity i` at production cost `C i (q i)`.\nThe price is `a - b * ∑ j, q j`, which can be negative.",
+          "uses": ["GameTheoryLib.ConstrainedGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Cournot.potential",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "The potential: `∑ i, (a * q i - C i (q i))` minus half of `b` times the sum of\nsquared outputs plus the squared total output.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Cournot.isExactPotential",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "Linear demand gives an exact potential, whatever the production costs are.\n\nReference: Monderer & Shapley, *Potential Games* (1996), equation (1.2).",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 79,
+          "doc": "Convex differentiable costs and a strictly decreasing price give exactly one\nequilibrium for any capacities.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.isExactPotential","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 127,
+          "doc": "With a common constant marginal cost `c` and enough capacity, the only\nequilibrium has each of the `n` firms produce `(a - c) / (b * (n + 1))`.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -4438,15 +4548,23 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras.PiL2",
-      "doc": "# Feasible displacements in a finite Hilbert product\n\nThe inner product on `PiLp 2` sums the coordinate inner products. On a\nCartesian product one can test the sign of the sum one coordinate at a time.",
-      "imports": ["Mathlib.Analysis.InnerProductSpace.PiL2"],
+      "doc": "# Feasible displacements in a finite Hilbert product\n\nThe inner product on `PiLp 2` sums the coordinate inner products. On a\nCartesian product one can test the sign of the sum one coordinate at a time.\nFor a concave function that is differentiable at a point, the same idea shows that\na maximum in each coordinate is a global maximum.",
+      "imports": ["Mathlib.Analysis.Calculus.FDeriv.Defs","Mathlib.Analysis.Convex.Function","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Order.Filter.Extr","GameTheoryLib.MathlibExtras.FirstOrder"],
       "items": [
         {
           "id": "GameTheoryLib.inner_sub_nonneg_on_pi_iff",
           "kind": "Theorem",
-          "line": 24,
+          "line": 31,
           "doc": "A linear inequality on displacements from a point of a product set is\nequivalent to one inequality per coordinate. The sets need no convexity.",
           "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.isMaxOn_pi_iff_forall_update",
+          "kind": "Theorem",
+          "line": 54,
+          "doc": "On a product set, a concave function that is differentiable at `x` is maximized\nat `x` once no change of a single coordinate increases it. Differentiability is\nneeded: a concave function can have a kink that blocks every coordinate move.",
+          "uses": ["GameTheoryLib.isMaxOn_iff_fderiv_nonpos"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5104,8 +5222,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential and congestion\ngames, Stackelberg commitment, concave variational inequalities, harmonic games\nand Hodge decomposition, and minimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential and congestion\ngames, Stackelberg commitment, concave variational inequalities, concave\npotentials, harmonic games and Hodge decomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -5215,6 +5333,53 @@
           "line": 84,
           "doc": "Every strict pure Nash equilibrium is a pure Nash equilibrium.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsStrictNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.ConcavePotential",
+      "doc": "# Maximizers of a potential\n\nA global maximizer of a potential is a pure Nash equilibrium, so compact action\nsets and an upper semicontinuous potential give existence. The converse fails in\ngeneral. It holds when the potential is concave and differentiable: every\nequilibrium then maximizes it, and strict concavity leaves at most one.",
+      "imports": ["GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Potential","Mathlib.Topology.Semicontinuity.Defs","GameTheoryLib.MathlibExtras.PiL2","Mathlib.Topology.Semicontinuity.Basic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "A global maximizer of a generalized ordinal potential is a pure Nash equilibrium.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "Compact action spaces and an upper semicontinuous potential guarantee a pure\nNash equilibrium. The player type can be infinite.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.3.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential",
+          "kind": "Theorem",
+          "line": 61,
+          "doc": "With a concave ordinal potential, a profile at which the potential is\ndifferentiable is a pure Nash equilibrium if and only if it maximizes the potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with\ndifferentiability of the potential added.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.isMaxOn_pi_iff_forall_update"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "A strictly concave differentiable ordinal potential allows at most one pure\nNash equilibrium. The action sets need not be closed or bounded.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with\ndifferentiability of the potential added.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "On nonempty compact action sets, a strictly concave differentiable ordinal\npotential gives exactly one pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with\ndifferentiability of the potential added.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
