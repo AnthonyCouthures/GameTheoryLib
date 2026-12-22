@@ -3,6 +3,7 @@ module
 public import GameTheoryLib.Examples.BackupPower
 public import GameTheoryLib.Examples.BilinearGame
 public import GameTheoryLib.Examples.BinarySensor
+public import GameTheoryLib.Examples.Centipede
 public import GameTheoryLib.Examples.ConcavePotentialTies
 public import GameTheoryLib.Examples.CoupledQuadratic
 public import GameTheoryLib.Examples.Cournot

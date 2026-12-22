@@ -15,7 +15,7 @@ layout and canonical conventions.
 
 The [research plan](PHASES.md) covers six phases plus the completed
 [Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D, and
-6A–6B are **Proved** / **Done** with zero `sorry`:
+6A–6C are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
@@ -40,8 +40,9 @@ The [research plan](PHASES.md) covers six phases plus the completed
 * [Phase 5D](PHASES.md#5d-information-theoretic-games) proves the garbling direction of Blackwell comparison.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
+* Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
 
-The remaining subphases are 5B, 5E and 6C.
+The remaining subphases are 5B and 5E.
 
 ## Design Principles
 
@@ -49,9 +50,9 @@ The remaining subphases are 5B, 5E and 6C.
   mathematical game representations or orthogonal structural layers
   (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/` and
   `Information/`). Each representation owns its own
-  zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax`, later
-  `ExtensiveForm/ZeroSum/`), and bridges flow one way from richer
-  representations down into `NormalForm/`. See [ARCHITECTURE.md](ARCHITECTURE.md).
+  zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax` and
+  `ExtensiveForm/ZeroSum/`). The tree pillar imports the state-space and
+  strategic pillars. All bridges follow the [acyclic graph](ARCHITECTURE.md).
 - **Anchor-theorem driven:** New abstractions and subdirectories are created
   only when landing proved code for concrete landmark theorems, never as empty
   speculative stubs.
@@ -86,7 +87,8 @@ GameTheoryLib/
   Information/    Static teams, Radner optimality and Blackwell experiments, with communication planned
   Repeated/       Discounted stochastic games, stationary mixed saddles and no-regret learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
-                  behavioral strategies, perfect recall and Kuhn's theorem
+                  behavioral strategies, perfect recall, Kuhn's theorem, backward induction,
+                  subgame perfection, pure saddle values and the feedback Nash bridge
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
 
@@ -117,11 +119,11 @@ and references.
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C, 5D · **Planned** · 5B, 5E |
-| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Finite trees, information sets and `toNormalForm`, Kuhn's theorem under perfect recall, followed by backward induction and subgame perfection | **Proved** · 6A, 6B · **Planned** · 6C |
+| [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 
 ---
 
-### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, and 6A–6B)
+### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, and 6A–6C)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -391,6 +393,18 @@ lotteries gives the converse whenever no history meets an information set
 twice. A [player who forgets an earlier choice](GameTheoryLib/Examples/ImperfectRecall.lean)
 can correlate two actions with a mixed strategy but with no behavioral one.
 
+In 6C, [backward induction](GameTheoryLib/ExtensiveForm/BackwardInduction.lean)
+selects a pure profile in a finite perfect-information tree with chance.
+It is Nash after every history and attains the recursively computed payoffs
+even off path. In [zero-sum trees](GameTheoryLib/ExtensiveForm/ZeroSum/SaddlePoint.lean)
+it attains both security values. [Entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean)
+and a [short centipede](GameTheoryLib/Examples/Centipede.lean) each have a
+unique SPE and a pure Nash equilibrium that fails a continuation test.
+The [feedback bridge](GameTheoryLib/ExtensiveForm/FeedbackNash.lean) unfolds
+each history into a tree with simultaneous rounds. Its SPE condition tests
+reachable continuations. Taking all starting histories gives exactly
+Phase 3C's feedback Nash criterion.
+
 ### How the Upcoming Tracks Connect
 
 * **Information structures.** The [5D notes](plans/5D.md) explain how 5E can
@@ -402,9 +416,6 @@ can correlate two actions with a mixed strategy but with no behavioral one.
   [5E (strategic communication)](PHASES.md#5e-strategic-communication-games)
   links [5D (Blackwell experiments)](PHASES.md#5d-information-theoretic-games)
   directly with [2B (Stackelberg commitment)](PHASES.md#2b-stackelberg-games).
-* **Phase 6 (Extensive-form games)** continues with subgames and backward
-  induction (6C), built on the [terminal histories and subtree evaluation from 6A](GameTheoryLib/ExtensiveForm/Basic.lean)
-  and the [behavioral strategies from 6B](GameTheoryLib/ExtensiveForm/Behavioral.lean).
 
 ### Further Directions
 

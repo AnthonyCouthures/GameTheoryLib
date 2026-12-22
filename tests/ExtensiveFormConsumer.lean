@@ -208,4 +208,147 @@ example (p : MixedStrategy Bool) : (game p).PerfectRecall () := by
   intro h e₁ e₂ h₁ h₂
   rw [key e₁ h₁, key e₂ h₂]
 
+-- A decision shared across chance branches is not itself a subgame.
+-- Even a zero-probability sibling prevents the split.
+example (p : MixedStrategy Bool) :
+    ¬(GameTree.Path.chance (p := p) (next := guess) true .root).IsSubgame := by
+  intro hs
+  have hi : GameTree.Isolated guess true (guess true) := hs.2
+  have he : false = true := hi (k := ⟨(), ()⟩) (Or.inl rfl) (b := false) (Or.inl rfl)
+  contradiction
+
+example (p : MixedStrategy Bool) : ¬(game p).PerfectInformation := by
+  intro hp
+  have hi : GameTree.Isolated guess true (guess true) := hp.1 true
+  have he : false = true := hi (k := ⟨(), ()⟩) (Or.inl rfl) (b := false) (Or.inl rfl)
+  contradiction
+
+example :
+    ¬(GameTree.Path.decision (I := info) (i := ()) (h := ()) (next := guess) true .root).IsSubgame :=
+  fun hs => hs.2.1 (Or.inl rfl)
+
 end HiddenCoin
+
+section BackwardInduction
+
+open GameTree
+
+variable {N : Type*} [DecidableEq N] (G : ExtensiveGame N) (hi : G.PerfectInformation)
+  {r : GameTree G.info} (p : Path G.tree r)
+
+include hi
+
+example (i : N) : G.PerfectRecall i := hi.perfectRecall i
+
+example : ∃ s, G.IsSubgamePerfect s := G.exists_isSubgamePerfect hi
+
+example : G.toNormalForm.IsNashEquilibrium G.tree.backwardInduction :=
+  G.isNashEquilibrium_of_isSubgamePerfect hi.isSubgamePerfect
+
+include p
+
+example : r.PerfectInformation := hi.subtree p
+
+example (i : N) : r.expectedPayoff G.tree.backwardInduction i = r.backwardValue i :=
+  G.backwardInduction_payoff hi p i
+
+example (i : N) (d : G.Strategy i) :
+    r.expectedPayoff (Function.update G.tree.backwardInduction i d) i ≤ r.backwardValue i := by
+  rw [← G.backwardInduction_payoff hi p i]
+  exact hi.isSubgamePerfect p (hi.isSubgame p) i d
+
+end BackwardInduction
+
+section ZeroSumTree
+
+open GameTree TwoPlayer
+
+variable {I : InformationSets TwoPlayer} {t r : GameTree I}
+  (hz : t.IsZeroSum) (ht : t.PerfectInformation) (p : Path t r)
+
+include hz ht p
+
+example : r.toZeroSum.IsSaddlePoint (t.backwardInduction row) (t.backwardInduction col) :=
+  hz.backwardInduction_saddle ht p
+
+example : r.toZeroSum.lowerValue = -r.backwardValue row ∧
+    r.toZeroSum.upperValue = r.backwardValue col := by
+  rw [← (hz.subtree p).backwardValue_col (ht.subtree p)]
+  exact hz.backwardInduction_values ht p
+
+end ZeroSumTree
+
+section Feedback
+
+open DynamicGame
+
+variable {N X : Type*} {A : N → Type*} {T : ℕ} [Finite N] [Finite X] [DecidableEq N]
+  [∀ i, Finite (A i)] [∀ i, Nonempty (A i)]
+  (G : DynamicGame T X (∀ i, A i) (N → ℝ)) (p : Fin T → X → ∀ i, A i)
+
+example : G.IsFeedbackNash p ↔
+    ∀ s h, (G.historyTree s h 0).IsSubgamePerfect (feedbackPlan p) :=
+  G.isFeedbackNash_iff_isSubgamePerfect p
+
+example (x : X) (i : N) :
+    (G.historyTree 0 ⟨Fin.elim0, x⟩ 0).expectedPayoff (feedbackPlan p) i =
+      -G.totalCost x (fun t h => p t h.state) i := by
+  rw [feedbackPlan, historyTree_expectedPayoff, costToGo_zero, Pi.zero_apply, zero_add]
+  rfl
+
+example (x : X) (h : G.IsFeedbackNash p) :
+    (G.historyTree 0 ⟨Fin.elim0, x⟩ 0).IsSubgamePerfect (feedbackPlan p) :=
+  (G.isFeedbackNash_iff_isSubgamePerfect p).mp h _ _
+
+example (s : Fin (T + 1)) (h : History X (∀ i, A i) s)
+    (hs : (G.historyTree s h 0).IsSubgamePerfect (feedbackPlan p))
+    (t : Fin (T + 1)) (k : History X (∀ i, A i) t) (hk : G.Reaches s h t k) :
+    (G.subgame fullHistory t k).IsNashEquilibrium (fun i j l => p j l.state i) :=
+  (G.historyTree_isSubgamePerfect_iff s h 0 (fun i j l => p j l.state i)).mp hs t k hk
+
+end Feedback
+
+namespace UnreachableState
+
+open DynamicGame
+
+-- The only stage costs one for inaction in state true and zero otherwise.
+noncomputable def game : DynamicGame 1 Bool (Unit → Bool) (Unit → ℝ) where
+  transition _ x _ := x
+  stageCost _ x a _ := if x && !(a ()) then 1 else 0
+  terminalCost _ _ := 0
+
+def idle : Fin 1 → Bool → Unit → Bool := fun _ _ _ => false
+
+def start (x : Bool) : History Bool (Unit → Bool) 0 := ⟨Fin.elim0, x⟩
+
+-- The fixed tree from false sees no profitable move.
+example : (game.historyTree 0 (start false) 0).IsSubgamePerfect (feedbackPlan idle) := by
+  change (game.historyTree (0 : Fin 1).castSucc (start false) 0).IsSubgamePerfect
+    (historyPlan (fun i t h => idle t h.state i))
+  rw [historyTree_isSubgamePerfect_castSucc, historyTree_isNashEquilibrium_iff]
+  constructor
+  · intro i d
+    change game.costToGo _ (0 : Fin 1).castSucc (start false) i ≤
+      game.costToGo _ (0 : Fin 1).castSucc (start false) i
+    rw [costToGo_castSucc, costToGo_castSucc]
+    erw [costToGo_last]
+    exact le_rfl
+  · intro a
+    erw [historyTree_last]
+    intro r q hq
+    cases q
+    exact fun _ _ => le_rfl
+
+-- Phase 3C also tests the other starting state.
+example : ¬game.IsFeedbackNash idle := by
+  intro hn
+  have h := hn 0 (start true) () (fun _ _ => true)
+  change game.costToGo _ (0 : Fin 1).castSucc (start true) () ≤
+    game.costToGo _ (0 : Fin 1).castSucc (start true) () at h
+  rw [costToGo_castSucc, costToGo_castSucc] at h
+  erw [costToGo_last] at h
+  change (1 : ℝ) + 0 ≤ 0 + 0 at h
+  norm_num at h
+
+end UnreachableState

@@ -59,11 +59,11 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, and 6A–6B),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, and 6A–6C),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
-`GameTheoryLib.Dynamic`, `GameTheoryLib.Information`, `GameTheoryLib.Repeated`, and
-`GameTheoryLib.ExtensiveForm`). Worked games and
+`GameTheoryLib.Dynamic`, `GameTheoryLib.Information`, `GameTheoryLib.Repeated`,
+`GameTheoryLib.ExtensiveForm` and `GameTheoryLib.ExtensiveForm.ZeroSum`). Worked games and
 counterexamples live separately behind `import GameTheoryLib.Examples`.
 
 - **NormalForm** ([GameTheoryLib.NormalForm](GameTheoryLib/NormalForm.lean):
@@ -127,6 +127,13 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Kuhn's theorem](GameTheoryLib/ExtensiveForm/Kuhn.lean) identifies mixed and
   [behavioral strategies](GameTheoryLib/ExtensiveForm/Behavioral.lean) under
   [perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean).
+  With perfect information, [backward induction](GameTheoryLib/ExtensiveForm/BackwardInduction.lean)
+  yields a pure [subgame-perfect equilibrium](GameTheoryLib/ExtensiveForm/Subgame.lean)
+  and, in zero-sum games, [pure saddle values](GameTheoryLib/ExtensiveForm/ZeroSum/SaddlePoint.lean)
+  after every history. [History trees](GameTheoryLib/ExtensiveForm/FeedbackNash.lean)
+  connect subgame perfection to feedback Nash. The [entry](GameTheoryLib/Examples/EntryDeterrence.lean)
+  and [centipede](GameTheoryLib/Examples/Centipede.lean) games show how
+  off-path choices distinguish Nash equilibria from subgame-perfect ones.
 - **[Information](GameTheoryLib/Information.lean)** models [static teams](GameTheoryLib/Information/Teams/Defs.lean)
   whose agents choose rules based on private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
   shows when checking one agent at a time certifies a global minimum.

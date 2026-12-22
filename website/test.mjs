@@ -45,9 +45,42 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
   const html = read('index.html')
   assert.ok(html.includes(`<h3>${pillar.title}</h3>`))
   assert.ok(html.includes(pillar.summary))
-  for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn']) {
+  const arch = gData.arch.pillars.find(p => p.id === 'ExtensiveForm')
+  const proofs = gData.proofs.pillars.find(p => p.id === 'ExtensiveForm')
+  assert.match(pillar.summary, /backward induction.*subgame perfection/)
+  assert.equal(arch.summary, pillar.summary)
+  assert.equal(proofs.summary, pillar.summary)
+  const labels = new Set()
+  for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn',
+    'Subgame', 'BackwardInduction', 'ZeroSum.SaddlePoint', 'Simultaneous', 'FeedbackNash']) {
     const leaf = data.chapters.find(m => m.name === `${pillar.name}.${name}`)
     assert.ok(html.includes(`href="${modulePage(leaf)}"`))
+    const id = 'module-' + leaf.name
+    assert.ok(arch.modules.includes(id))
+    const { shortLabel } = gData.arch.meta[id]
+    assert.ok(!labels.has(shortLabel), 'Duplicate tree module label ' + shortLabel)
+    labels.add(shortLabel)
+    assert.ok(proofs.modules.some(m => m.id === id && m.label === shortLabel))
+  }
+  assert.deepEqual(arch.subgroups, ['ZeroSum'])
+  assert.ok(gData.arch.crossEdges.some(e => e.from === 'Dynamic' && e.to === 'ExtensiveForm'))
+  for (const edge of gData.arch.crossEdges) {
+    const layer = id => gData.arch.pillars.find(p => p.id === id).layer
+    assert.ok(layer(edge.from) < layer(edge.to), `Cycle on ${edge.from} -> ${edge.to}`)
+  }
+  assert.ok(gData.proofs.landmarks.slice(0, 6).includes('GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect'))
+  const subtreeTitles = ['PerfectInformation', 'FollowsBackwardInduction', 'IsZeroSum']
+    .map(owner => gData.proofs.meta[`GameTheoryLib.GameTree.${owner}.subtree`].title)
+  assert.equal(new Set(subtreeTitles).size, subtreeTitles.length)
+  for (const [id, title] of [
+    ['ExtensiveGame.exists_isSubgamePerfect', /SPE.*backward induction/],
+    ['GameTree.IsZeroSum.backwardInduction_values', /security values/],
+    ['DynamicGame.isFeedbackNash_iff_isSubgamePerfect', /Feedback Nash/],
+    ['Examples.EntryDeterrence.isSubgamePerfect_iff', /accommodation/],
+    ['Examples.Centipede.isSubgamePerfect_iff', /centipede/],
+  ]) {
+    assert.match(gData.proofs.meta['GameTheoryLib.' + id].title, title)
+    assert.ok(sIndex.some(([label, name]) => name === 'GameTheoryLib.' + id && title.test(label)))
   }
 })
 
@@ -440,6 +473,11 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.StochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
     ['GameTheoryLib.StochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
     ['GameTheoryLib.ExtensiveGame.kuhn', 'GameTheoryLib.GameTree.PerfectRecall.reaching_eq'],
+    ['GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect', 'GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium'],
+    ['GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values', 'GameTheoryLib.ZeroSumGame.IsSaddlePoint.values_eq'],
+    ['GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect', 'GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff'],
+    ['GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff', 'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect'],
+    ['GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff', 'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect'],
     ['GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome', 'GameTheoryLib.GameTree.behavioralOutcome_weights'],
     ['GameTheoryLib.Examples.MatchingPennies.hedge_gap_le', 'GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq'],
     ['GameTheoryLib.ZeroSumGame.empirical_cost_errors_le', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],

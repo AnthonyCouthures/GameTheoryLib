@@ -573,20 +573,39 @@ example : afterEntry.expectedPayoff (EntryDeterrence.profile .out .fight) .col <
     afterEntry.expectedPayoff (EntryDeterrence.profile .out .accommodate) .col :=
   accommodate_strictly_better
 
--- The entrant moves once, at the root, with nothing to remember.
-example : EntryDeterrence.game.PerfectRecall .row := by
-  have key : ∀ e, EntryDeterrence.game.tree.Experience .row () [] e → e = [] := by
-    rintro e (⟨-, rfl⟩ | ⟨a, ha⟩)
-    · rfl
-    · cases a
-      · exact ha.elim
-      · obtain ⟨h, -⟩ | ⟨r, hr⟩ := ha
-        · cases h
-        · cases r <;> exact hr.elim
-  intro h e₁ e₂ h₁ h₂
-  rw [key e₁ h₁, key e₂ h₂]
+example : EntryDeterrence.entryPath.IsProperSubgame :=
+  EntryDeterrence.perfectInformation.isSubgame EntryDeterrence.entryPath
+
+example : ¬EntryDeterrence.game.IsSubgamePerfect (EntryDeterrence.profile .out .fight) :=
+  EntryDeterrence.not_isSubgamePerfect_out_fight
+
+example : EntryDeterrence.game.IsSubgamePerfect (EntryDeterrence.profile .enter .accommodate) :=
+  (EntryDeterrence.isSubgamePerfect_iff _).mpr rfl
+
+example (i : TwoPlayer) : EntryDeterrence.game.PerfectRecall i :=
+  EntryDeterrence.perfectInformation.perfectRecall i
 
 end Entry
+
+section Centipede
+
+open GameTheoryLib.Examples
+
+example : Centipede.game.toNormalForm.IsNashEquilibrium (Centipede.profile .stop .stop .pass) :=
+  Centipede.stop_stop_pass_nash
+
+example : ¬Centipede.game.IsSubgamePerfect (Centipede.profile .stop .stop .pass) :=
+  Centipede.stop_stop_pass_not_isSubgamePerfect
+
+example : Centipede.game.tree.backwardInduction = Centipede.profile .stop .stop .stop :=
+  (Centipede.isSubgamePerfect_iff _).mp Centipede.perfectInformation.isSubgamePerfect
+
+example (i : TwoPlayer) :
+    Centipede.game.toNormalForm.payoff (Centipede.profile .stop .stop .stop) i <
+    Centipede.game.toNormalForm.payoff (Centipede.profile .pass .pass .pass) i :=
+  Centipede.all_pass_strictly_better i
+
+end Centipede
 
 section TwoState
 

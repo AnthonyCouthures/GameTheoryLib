@@ -16,15 +16,13 @@ and Osborne and Rubinstein~\cite[Chs.~6, 11]{OsborneRubinstein1994}:
         \leanmod{GameTheoryLib.ExtensiveForm.Kuhn} proves the equivalence of
         mixed and behavioral strategies, paired with an imperfect-recall
         counterexample.
-  \item \textbf{Backward induction and subgame-perfect equilibria (Phase~6C):}
-        subgames, Zermelo--Kuhn existence of subgame-perfect equilibria (and
-        pure saddle values under \texttt{ExtensiveForm/ZeroSum/}), and the
-        connection to finite-horizon feedback Nash equilibria in
-        \leanmod{GameTheoryLib.Dynamic.FeedbackNash} (planned).
+  \item \textbf{Subgame perfection (Phase~6C).}
+        Under perfect information, backward induction constructs a pure
+        equilibrium in every subgame, with a saddle value for zero-sum games.
+        The final section also connects Chapter~4 to trees with simultaneous moves.
 \end{itemize}
-Players maximize expected terminal utility. The planned zero-sum specialization
-will relate these payoffs to the costs of Chapters~\ref{chap:foundations}
-and~\ref{chap:zerosum}.
+Players maximize expected terminal utility. In a zero-sum game, the second
+player's payoff is the cost minimized by the first player.
 
 \section{Game trees, information sets, and normal-form reduction}
 
@@ -389,35 +387,49 @@ and~\ref{chap:zerosum}.
 
 \section{Backward induction and subgame-perfect equilibria}
 
+The path description of a subgame in \leanmod{GameTheoryLib.ExtensiveForm.Subgame}
+allows a single plan to govern all continuations.
+\leanmod{GameTheoryLib.ExtensiveForm.BackwardInduction} constructs such a
+plan. Its cost interpretation appears in
+\leanmod{GameTheoryLib.ExtensiveForm.ZeroSum.SaddlePoint}.
+For state-space games we use shared information sets within a round
+(\leanmod{GameTheoryLib.ExtensiveForm.Simultaneous}) to recover the
+feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
+
 \begin{definition}[Perfect information, proper subgames, and subgame perfection]
   \label{def:subgame-spe}
-  \uses{def:nash-eq, def:extensive-to-normal}
-  \notready
-  Let $\Gamma$ be a finite extensive-form game~\cite[Ch.~7]{MaschlerSolanZamir2020}.
+  \lean{GameTheoryLib.GameTree.Path, GameTheoryLib.GameTree.Path.IsSubgame, GameTheoryLib.GameTree.Path.IsProperSubgame, GameTheoryLib.GameTree.PerfectInformation, GameTheoryLib.GameTree.PerfectInformation.perfectRecall, GameTheoryLib.GameTree.PerfectInformation.isSubgame, GameTheoryLib.GameTree.expectedPayoff_congr, GameTheoryLib.GameTree.IsNashEquilibrium, GameTheoryLib.GameTree.IsSubgamePerfect, GameTheoryLib.ExtensiveGame.IsSubgamePerfect, GameTheoryLib.ExtensiveGame.isNashEquilibrium_of_isSubgamePerfect}
+  \leanok
+  \uses{def:nash-eq, def:extensive-to-normal, def:behavioral-perfect-recall}
+  Consider a finite game $\Gamma$~\cite[\S7.1]{MaschlerSolanZamir2020}.
   \begin{enumerate}
     \item $\Gamma$ has \emph{perfect information} if every information set
           $I \in \mathcal{I}_i$ is a singleton $\{v\}$ (which implies perfect
           recall).
-    \item A vertex $v \in V$ roots a \emph{proper subgame} $\Gamma_v$ if the
-          subtree $T_v$ rooted at $v$ does not split any information set: for
-          every $i \in N$ and $I \in \mathcal{I}_i$, either $I \subseteq T_v$
-          or $I \cap T_v = \emptyset$. In a perfect-information game, every
-          node $v \in V$ roots a subgame $\Gamma_v$.
+    \item A vertex $v \in V$, identified by its path from the root, starts
+          a \emph{subgame} $\Gamma_v$ if each information set meeting $T_v$
+          lies entirely in $T_v$. Equivalently, no label of $T_v$ occurs at
+          an ancestor or in a sibling branch along the path. A subgame is
+          \emph{proper} when the path is nonempty. With perfect information
+          every vertex starts a subgame. Terminal vertices impose no constraints.
     \item A pure strategy profile $s$ is a \emph{subgame-perfect equilibrium
           (SPE)} of $\Gamma$ if for every subgame root $v$, the restriction
           $s|_{T_v}$ is a pure Nash equilibrium of the normal-form reduction
-          $G(\Gamma_v)$.
+          $G(\Gamma_v)$, including at the initial root. Lean evaluates the
+          original plans in $T_v$. Only coordinates used there affect payoffs,
+          and every local plan extends by arbitrary legal moves elsewhere.
   \end{enumerate}
 \end{definition}
 
 \begin{theorem}[Backward induction and Zermelo--Kuhn existence of SPE]
   \label{thm:backward-induction-spe}
+  \lean{GameTheoryLib.GameTree.bestAction, GameTheoryLib.GameTree.backwardValue, GameTheoryLib.GameTree.backwardInduction, GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction, GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium, GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect, GameTheoryLib.ExtensiveGame.backwardInduction_payoff, GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect}
+  \leanok
   \uses{def:subgame-spe}
-  \notready
   Let $\Gamma$ be a finite extensive-form game with perfect information
   (allowing chance moves). Define backward-induction value vectors
   $V(v) \in \R^N$ and actions $s^\star(v) \in A(v)$ recursively from the leaves
-  by~\cite[Theorem~7.12]{MaschlerSolanZamir2020}:
+  following~\cite[Theorem~7.9 and Remark~7.12]{MaschlerSolanZamir2020}.
   \begin{enumerate}
     \item at a leaf $z \in Z$, $V_i(z) = u_i(z)$;
     \item at a chance node $v \in V_0$,
@@ -431,35 +443,45 @@ and~\ref{chap:zerosum}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:subgame-spe}
-  We proceed by structural induction on the height of the subtree $T_v$. The
+  Each nonempty finite menu admits a maximizing action. Fix one in case of
+  ties. Perfect information makes the assignment unambiguous across the
+  whole tree. Induction shows that the resulting plan realizes $V$ even in
+  unreached branches. For deviations, induct on the subtree $T_v$. The
   leaf case is immediate. At a chance node $v \in V_0$, any unilateral
   deviation by player~$i$ in $\Gamma_v$ restricts to a unilateral deviation in
   each child subgame $\Gamma_w$, bounded by $V_i(w)$ via the induction
-  hypothesis, so the chance average is bounded by $V_i(v)$. At a decision node
-  $v \in V_j$: if $i \ne j$, player~$i$ cannot alter $s^\star(v)$ and the
-  induction hypothesis on the chosen child yields payoff at most $V_i(v)$; if
-  $i = j$, deviating to any action $a \in A(v)$ and any continuation strategy
-  gives payoff at most $V_j(\mathrm{next}(v, a)) \le V_j(\mathrm{next}(v, s^\star(v))) = V_j(v)$
-  by choice of $s^\star(v)$ and the induction hypothesis on child
-  $\mathrm{next}(v, a)$.
+  hypothesis, so the chance average is bounded by $V_i(v)$. At a decision
+  of player~$j$, a deviator $i \ne j$ cannot alter $s^\star(v)$. The
+  induction hypothesis on the chosen child bounds the payoff by $V_i(v)$.
+  For $i=j$, let $d_j$ be any alternative plan and put $a=d_j(v)$.
+  Applying the induction hypothesis in the child reached by $a$ and then
+  the maximizing property at $v$ gives
+  \[
+    u_j(d_j,s^\star_{-j}\mid v)
+      \le V_j(\mathrm{next}(v,a))
+      \le V_j(\mathrm{next}(v,s^\star(v))) = V_j(v).
+  \]
 \end{proof}
 
 \begin{corollary}[Pure saddle value of perfect-information zero-sum trees]
   \label{cor:extensive-zerosum-saddle}
+  \lean{GameTheoryLib.GameTree.IsZeroSum, GameTheoryLib.GameTree.toZeroSum, GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col, GameTheoryLib.GameTree.IsZeroSum.isSaddlePoint_iff, GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle, GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values, GameTheoryLib.GameTree.IsZeroSum.backwardValue_col}
+  \leanok
   \uses{prop:saddle-iff-nash, thm:pure-saddle-iff, thm:backward-induction-spe}
-  \notready
   In a finite two-player zero-sum extensive-form game $\Gamma$ with perfect
-  information ($u_1(z) + u_2(z) = 0$ for all $z \in Z$, targeting
-  \texttt{ExtensiveForm/ZeroSum/}), the backward-induction profile
+  information ($u_1(z) + u_2(z) = 0$ for all $z \in Z$), the backward-induction profile
   $s^\star$ of Theorem~\ref{thm:backward-induction-spe} is a pure saddle point
   of the cost-form reduction $G(\Gamma_v)$ in every subgame $\Gamma_v$, and
   the pure lower and upper security values of $G(\Gamma_v)$ coincide and equal
-  $-V_1(v) = V_2(v)$~\cite[\S7.3]{MaschlerSolanZamir2020}.
+  $-V_1(v) = V_2(v)$~\cite[Theorem~2.2]{BasarOlsder1999}.
 \end{corollary}
 
 \begin{proof}
+  \leanok
   \uses{prop:saddle-iff-nash, thm:pure-saddle-iff, thm:backward-induction-spe}
+  Taking expectations preserves the identity $u_2=-u_1$.
   In every subgame $\Gamma_v$, $s^\star|_{T_v}$ is a pure Nash equilibrium of
   $G(\Gamma_v)$ by Theorem~\ref{thm:backward-induction-spe}, hence a pure
   saddle point by Proposition~\ref{prop:saddle-iff-nash}. Applying
@@ -469,42 +491,54 @@ and~\ref{chap:zerosum}.
 
 \begin{proposition}[Finite-horizon feedback Nash equilibria as subgame-perfect equilibria]
   \label{prop:dynamic-feedback-nash-as-spe}
+  \lean{GameTheoryLib.GameTree.simultaneous, GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff, GameTheoryLib.DynamicGame.historyInfo, GameTheoryLib.DynamicGame.historyPlan, GameTheoryLib.DynamicGame.feedbackPlan, GameTheoryLib.DynamicGame.historyTree, GameTheoryLib.DynamicGame.Reaches, GameTheoryLib.DynamicGame.historyTree_expectedPayoff, GameTheoryLib.DynamicGame.historyTree_isNashEquilibrium_iff, GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff, GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect}
+  \leanok
   \uses{def:dynamic-game, def:feedback-nash, thm:feedback-nash-verification, def:subgame-spe}
-  \notready
-  Let $G$ be a deterministic $T$-stage multi-player dynamic game
-  (Definition~\ref{def:dynamic-game}) with finite state and action types, fixed
-  initial state $x_0$, and real costs. Expanding the history tree
-  $\bigcup_{s=0}^{T} \mathcal{H}_s$ (encoding simultaneous moves at each
-  history via stage information sets) yields a finite extensive-form game
-  $\Gamma(G)$ with terminal payoffs $-J_i$ whose proper subgames correspond
-  bijectively to reachable histories $h \in \mathcal{H}_s$ ($s \le T$). Under
-  this correspondence, a state-feedback profile $p$ is a feedback Nash
-  equilibrium of $G$ (Definition~\ref{def:feedback-nash}, verified by
-  Theorem~\ref{thm:feedback-nash-verification}) if and only if its induced
-  contingency plan is a subgame-perfect equilibrium of $\Gamma(G)$~\cite[Ch.~5]{BasarOlsder1999}.
+  Let $G$ be deterministic with finite horizon, players, states and nonempty
+  finite action sets, and additive real costs~\cite[\S\S5.2, 5.6]{BasarOlsder1999}.
+  Unfold the tree from a public history $h$ at time $s$ with prefix costs $c$.
+  The plan induced by any full-history policy profile $\sigma$ has payoff
+  $-(c_i+J_{s,i}(\sigma,h))$ to player $i$. It is subgame perfect exactly
+  when $\sigma$ is Nash at every history reachable from $h$ by arbitrary
+  joint actions, including $h$ itself.
+
+  Consequently a state-feedback profile is feedback Nash in the sense of
+  Definition~\ref{def:feedback-nash} if and only if its induced plan is
+  subgame perfect in the tree from \emph{each} starting time and history
+  with $c=0$. A single initial state only tests its reachable histories.
+  Theorem~\ref{thm:feedback-nash-verification} supplies a sufficient
+  stage-game test for the full family.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{def:feedback-nash, def:subgame-spe}
-  For each history $h \in \mathcal{H}_s$, restricting contingency plans to the
-  subtree rooted at $h$ matches full-history policies from stage $s$ onward in
-  the dynamic subgame $G_{\mathrm{fullHistory}, s, h}$, and additive
-  separability of costs equates minimizing cost-to-go $J_{s, i}$ with
-  maximizing $-J_i$ given the fixed prefix cost up to stage~$s$. Hence Nash
-  optimality in every subgame of $\Gamma(G)$ coincides with the feedback Nash
-  condition of Definition~\ref{def:feedback-nash}.
+  Order the players within each round. Player $i$ has one information set
+  at $(s,h)$ across all earlier moves in that round. Each plan therefore
+  chooses precisely a full-history policy. Reading off the joint action and
+  adding its stage costs to $c$ proves the payoff identity by induction.
+  Prefix costs cancel in unilateral comparisons.
+
+  The next history records the joint action, so different continuations
+  share no future labels. A subgame starting inside a round would split a
+  remaining player's label unless all skipped actions were forced. In the
+  forced case its Nash test equals that of the whole round. Thus we test
+  Nash at the current history and recurse after every joint action.
+  Quantifying over starting histories recovers the feedback condition by
+  applying the test at each root.
 \end{proof}
 
 \begin{proposition}[Entry deterrence and the finite centipede game]
   \label{prop:extensive-examples}
+  \lean{GameTheoryLib.Examples.EntryDeterrence.not_isSubgamePerfect_out_fight, GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff, GameTheoryLib.Examples.Centipede.game, GameTheoryLib.Examples.Centipede.stop_last, GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff, GameTheoryLib.Examples.Centipede.stop_stop_pass_nash, GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect, GameTheoryLib.Examples.Centipede.all_pass_strictly_better}
+  \leanok
   \uses{prop:entry-deterrence, thm:backward-induction-spe}
-  \notready
   \begin{enumerate}
     \item In the entry game of Proposition~\ref{prop:entry-deterrence},
           $(\mathrm{Out},\mathrm{Fight})$ fails subgame perfection after
           $\mathrm{In}$, and $(\mathrm{In},\mathrm{Accommodate})$ is the unique SPE.
-    \item \emph{Short centipede game:} Over three alternating decision nodes
-          (Player~1, Player~2, Player~1), stopping yields $(1, 0)$, $(0, 2)$,
+    \item In the short centipede adapted from~\cite[Example~7.16]{MaschlerSolanZamir2020},
+          the players move in the order $1,2,1$. Stopping yields $(1, 0)$, $(0, 2)$,
           and $(3, 1)$ respectively, while continuing at node~$3$ yields
           $(2, 4)$. Backward induction (Theorem~\ref{thm:backward-induction-spe})
           gives the unique SPE in which every node stops, yielding $(1, 0)$
@@ -516,9 +550,12 @@ and~\ref{chap:zerosum}.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{prop:extensive-outcome-correspondence, thm:backward-induction-spe}
-  Both claims follow by direct backward induction from the terminal leaves via
-  Theorem~\ref{thm:backward-induction-spe} and inspection of the induced
-  normal-form payoff tables via
-  Proposition~\ref{prop:extensive-outcome-correspondence}.
+  Accommodation beats fighting after entry, eliminating the deterrent
+  profile. In the centipede, Player~1 prefers $3$ to $2$ at the last
+  decision. Player~2 then prefers $2$ to $1$, and Player~1 prefers $1$
+  to $0$ at the root. Existence gives the unique SPE in each game.
+  Changing the last move alone leaves the root profile Nash since Player~2
+  cannot affect immediate stopping and would stop after a pass by Player~1.
 \end{proof}
