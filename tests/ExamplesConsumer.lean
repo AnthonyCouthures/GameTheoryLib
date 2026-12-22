@@ -670,6 +670,18 @@ example : PayoffSpace.potentialComponent HodgeDecomposition.Actions
 
 end PotentialPrisonersDilemma
 
+section PseudoPotentialCycle
+
+open Examples.PseudoPotentialCycle
+
+-- An equilibrium exists, but best-response play need not find it.
+example : (∃ σ, game.IsNashEquilibrium σ) ∧
+    ∃ p : ℕ → game.Profile, ∀ n, game.BestResponds (p n) (p (n + 1)) :=
+  have : Nonempty game.Profile := ⟨pair 0 0⟩
+  ⟨isPseudoPotential.exists_isNashEquilibrium, exists_infinite_best_response_path⟩
+
+end PseudoPotentialCycle
+
 section ConcavePotentials
 
 -- Two firms, price `10 - Q`, marginal cost one: each produces three.

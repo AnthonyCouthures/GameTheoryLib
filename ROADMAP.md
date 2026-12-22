@@ -160,6 +160,11 @@ unique up to a constant.
 Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
 passes this test and matching pennies fails it.
 
+In 2F (in progress), finite games with a [pseudo-potential](GameTheoryLib/NormalForm/BestResponsePotential.lean)
+have a pure equilibrium. Best-response play stops when there is a best-response
+potential. In a [two-by-three game](GameTheoryLib/Examples/PseudoPotentialCycle.lean)
+with a pseudo-potential it can cycle.
+
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
 optimistic and pessimistic tie-breaking.

@@ -1,5 +1,5 @@
 {
-  "digest": "9fd7aa905220acebd4ea6a41d9c80cf107841b41dcba47b7b0a2883d833b63c1",
+  "digest": "8a3e3e8abdbee774d5a80eab3261f1260253f7669e04238277c6523d188684e1",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -2786,6 +2786,101 @@
           "line": 83,
           "doc": "In matching pennies, each mover loses at every step of the cycle that starts\nat equal signs, so the four-cycle test rules out an exact potential.",
           "uses": ["GameTheoryLib.Examples.HodgeDecomposition.Actions","GameTheoryLib.Examples.HodgeDecomposition.matchingPennies","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ofFun","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.PseudoPotentialCycle",
+      "doc": "# A pseudo-potential does not stop best-response play\n\nA row player with two actions meets a column player with three. The game has a\npseudo-potential, yet one player has two best responses in some situations, and\nbest-response play can go around a cycle of four profiles forever. On that cycle,\ncounting the profiles that lead to a given one does not give a pseudo-potential.",
+      "imports": ["GameTheoryLib.NormalForm.BestResponsePotential","Mathlib.Data.Fin.VecNotation","Mathlib.Basic.Finite.Prod"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff",
+          "kind": "Definition",
+          "line": 22,
+          "doc": "The row player's payoff table.",
+          "uses": [],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "The column player's payoff table.",
+          "uses": [],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.potential",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The table of the pseudo-potential.",
+          "uses": [],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.game",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The player `false` picks a row and the player `true` picks a column.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff","GameTheoryLib.StrategicGame"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.pair",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "The profile with row `x` and column `y`.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.instFiniteProfileBoolNatGame",
+          "kind": "Instance",
+          "line": 44,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.isPseudoPotential",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Every maximizer of the potential against the other player's action is a best\nresponse.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.potential","GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle",
+          "kind": "Theorem",
+          "line": 76,
+          "doc": "Four strict best responses in a row lead back to the start.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.8, which claims\nthat best-response play stops in every finite game with a pseudo-potential.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.pair","GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff","GameTheoryLib.StrategicGame.BestResponds"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "Best-response play can go on forever.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.pair","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.not_isBestResponsePotential",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "The game has no best-response potential, because best-response play would stop.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.instFiniteProfileBoolNatGame","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.not_isPseudoPotential_ncard",
+          "kind": "Theorem",
+          "line": 108,
+          "doc": "Counting the profiles from which best-response play arrives does not give a\npseudo-potential here. Column `2` maximizes the count in row `0`, and is not a best\nresponse.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.13, which claims\nthe opposite for every finite game with a pseudo-potential.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle","GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.instFiniteProfileBoolNatGame","GameTheoryLib.Examples.PseudoPotentialCycle.pair","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5285,8 +5380,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, best-response and pseudo-potentials, congestion games,\nStackelberg commitment, concave variational inequalities, concave potentials,\nharmonic games and Hodge decomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.BestResponsePotential","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -5396,6 +5491,117 @@
           "line": 84,
           "doc": "Every strict pure Nash equilibrium is a pure Nash equilibrium.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsStrictNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.BestResponsePotential",
+      "doc": "# Best-response and pseudo-potentials\n\nA best-response potential has the same maximizers as each player's payoff when that\nplayer alone moves. A pseudo-potential only needs each of its own maximizers to be a\nbest response. Both locate pure equilibria. Best-response play stops in a finite game\nwith a best-response potential. With a pseudo-potential it can cycle, and it stops when\nplayers move to maximizers of the pseudo-potential.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Data.Set.Card","Mathlib.Logic.Relation","Mathlib.Data.Fintype.Lattice","Mathlib.Order.Monotone.Basic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "An action is a best response exactly when it maximizes `Φ` against the same\nactions of the other players.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "An action that maximizes `Φ` against the other players' actions is a best response.\nThere can be other best responses.\n\nReference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and\nPotential Games* (2006).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.BestResponds",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "A single player whose action is not a best response switches to one.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsOrdinalPotential.isBestResponsePotential",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "Every ordinal potential is a best-response potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Lemma 2.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential",
+          "kind": "Theorem",
+          "line": 73,
+          "doc": "Every best-response potential is a pseudo-potential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isPseudoPotential",
+          "kind": "Theorem",
+          "line": 80,
+          "doc": "Every generalized ordinal potential is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 89,
+          "doc": "Pure Nash equilibria are precisely the unilateral maxima of a best-response\npotential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 99,
+          "doc": "A unilateral maximum of a pseudo-potential is a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.4.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.exists_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "A finite game with a pseudo-potential has a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.IsPseudoPotential.isNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.isBestResponsePotential",
+          "kind": "Theorem",
+          "line": 118,
+          "doc": "With finitely many actions and at most one best response in every situation, a\npseudo-potential is a best-response potential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path",
+          "kind": "Theorem",
+          "line": 134,
+          "doc": "In a finite game with a pseudo-potential, play stops if every mover leaves an action\nthat is not a best response for a maximizer of the pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.8, restricted to\nthese best responses.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path",
+          "kind": "Theorem",
+          "line": 152,
+          "doc": "In a finite game with a best-response potential, best-response play stops.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential","GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isPseudoPotential_ncard",
+          "kind": "Theorem",
+          "line": 165,
+          "doc": "In a finite game without a best-response cycle, the number of profiles from which\nbest-response play arrives is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.13, with the\nassumption that best-response play has no cycle.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

@@ -6,6 +6,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential},
         \leanmod{GameTheoryLib.NormalForm.ExactPotential},
+        \leanmod{GameTheoryLib.NormalForm.BestResponsePotential},
         \leanmod{GameTheoryLib.NormalForm.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
@@ -283,6 +284,73 @@ This chapter develops Phase~2 of GameTheoryLib:
   \uses{thm:exact-potential-test}
   In a symmetric game the four changes cancel in pairs. In matching pennies all
   four changes around the cycle have the same sign, so their sum is nonzero.
+\end{proof}
+
+\begin{definition}[Best-response potentials and pseudo-potentials]
+  \label{def:best-response-potential}
+  \lean{GameTheoryLib.StrategicGame.IsBestResponsePotential, GameTheoryLib.StrategicGame.IsPseudoPotential, GameTheoryLib.StrategicGame.BestResponds}
+  \leanok
+  \uses{def:nash-eq}
+  Let $\Phi$ map the profiles of a strategic game to an ordered set.
+  \begin{enumerate}
+    \item $\Phi$ is a \emph{best-response potential}~\cite{Voorneveld2000} if, for every
+          profile $\sigma$ and player $i$, the best responses of $i$ are exactly the
+          maximizers of $a \mapsto \Phi\dev{\sigma}{i}{a}$.
+    \item $\Phi$ is a \emph{pseudo-potential}~\cite{DubeyHaimankoZapechelnyuk2006} if these
+          maximizers are best responses.
+    \item A \emph{best-response move} takes one player from an action that is not a best
+          response to one that is.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Equilibria and best-response play]
+  \label{thm:best-response-potential}
+  \lean{GameTheoryLib.StrategicGame.IsOrdinalPotential.isBestResponsePotential, GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isPseudoPotential, GameTheoryLib.StrategicGame.IsPseudoPotential.exists_isNashEquilibrium, GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path, GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path, GameTheoryLib.StrategicGame.isPseudoPotential_ncard}
+  \leanok
+  \uses{def:potential-games, def:best-response-potential}
+  Payoffs and potentials take values in linear orders.
+  \begin{enumerate}
+    \item Ordinal potentials are best-response potentials. Best-response potentials and
+          generalized ordinal potentials are pseudo-potentials.
+    \item A nonempty finite game with a pseudo-potential $\Phi$ has a pure Nash equilibrium.
+          Play stops if every mover leaves an action that is not a best response for a
+          maximizer of $\Phi$.
+    \item In a finite game with a best-response potential, every sequence of best-response
+          moves is finite.
+    \item In a finite game without a cycle of best-response moves, the number of profiles
+          from which best-response moves lead to $\sigma$ is a pseudo-potential.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games, def:best-response-potential}
+  Part~(1) compares deviations of one player. A global maximizer of $\Phi$ is an
+  equilibrium. If a move to a maximizer of $\Phi$ does not raise $\Phi$, the old action
+  is a maximizer as well, hence a best response, so $\Phi$ rises strictly along the
+  play in part~(2). Part~(3) is a special case. For part~(4), suppose that $a$ maximizes
+  the count against $\sigma_{-i}$ and is not a best response. A move from $a$ to a best
+  response $b$ gives a profile reached from everything that reaches
+  $\dev{\sigma}{i}{a}$, and also from itself. Without a cycle, its count is larger.
+\end{proof}
+
+\begin{proposition}[A pseudo-potential game with a best-response cycle]
+  \label{prop:pseudo-potential-cycle}
+  \lean{GameTheoryLib.Examples.PseudoPotentialCycle.isPseudoPotential, GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle, GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path, GameTheoryLib.Examples.PseudoPotentialCycle.not_isBestResponsePotential, GameTheoryLib.Examples.PseudoPotentialCycle.not_isPseudoPotential_ncard}
+  \leanok
+  \uses{def:best-response-potential, thm:best-response-potential}
+  There is a two-by-three game with a pseudo-potential in which four best-response moves
+  lead back to the start. It has no best-response potential, and the count of
+  Theorem~\ref{thm:best-response-potential}(4) is not a pseudo-potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:best-response-potential}
+  In the second row the column player has two best responses, and only one of them
+  maximizes the pseudo-potential. The cycle uses the other one. All profiles of the
+  first row lead to its third column, which therefore maximizes the count, but the
+  column player's only best response there is the first column.
 \end{proof}
 
 \section{Stackelberg games and the value of commitment}

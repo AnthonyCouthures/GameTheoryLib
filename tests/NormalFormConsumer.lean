@@ -117,6 +117,24 @@ example : ¬ pursuit.IsExactPotentialGame := by
 
 end ExactPotential
 
+section BestResponsePotential
+
+variable {N U V : Type*} [DecidableEq N] [LinearOrder U] [LinearOrder V]
+  {G : StrategicGame N U} {Φ : G.Profile → V} [Finite G.Profile]
+
+example [Nonempty G.Profile] (h : G.IsGeneralizedOrdinalPotential Φ) :
+    ∃ σ, ¬ ∃ τ, G.Improves σ τ := by
+  simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
+    h.isPseudoPotential.exists_isNashEquilibrium
+
+-- Best-response play in an ordinal potential game stops after finitely many moves.
+example (h : G.IsOrdinalPotential Φ) (p : ℕ → G.Profile) :
+    ∃ n, ¬ G.BestResponds (p n) (p (n + 1)) := by
+  by_contra! hp
+  exact h.isBestResponsePotential.no_infinite_best_response_path ⟨p, hp⟩
+
+end BestResponsePotential
+
 section Congestion
 
 variable {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]
