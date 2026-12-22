@@ -470,8 +470,16 @@ body.canvas-page { height: 100dvh; overflow: hidden; background: var(--paper) }
   z-index: 4;
 }
 .graph-bar-left, .graph-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.graph-bar-left { flex: 1 1 320px; min-width: 0 }
 .graph-bar .brand { font-size: .98rem; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--line) }
-.graph-bar select { min-height: 34px; padding: 5px 22px 5px 9px; font-size: .85rem }
+.graph-bar select {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: min(100%, 36rem);
+  min-height: 34px;
+  padding: 5px 22px 5px 9px;
+  font-size: .85rem;
+}
 #search.graph-search {
   display: inline-flex;
   align-items: center;
@@ -746,6 +754,12 @@ button.arch-edge-badge.edge-active:hover {
   justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
+}
+/* The edge router needs a single row of cards per layer. Let the existing
+   overview fit scale the canvas on smaller desktops. Mobile uses import links. */
+@media (min-width: 821px) {
+  .arch-canvas { min-width: 1180px }
+  .arch-layer-cards { flex-wrap: nowrap }
 }
 .pillar-card {
   flex: 1 1 250px;
@@ -1349,7 +1363,7 @@ input.ps-search {
 .atlas-thm-list a:hover { background: #f4effa; color: var(--plum) }
 .atlas-glyph { color: var(--pillar-accent, var(--accent)); font-size: .76rem; flex-shrink: 0 }
 .atlas-thm-name { font-weight: 600; flex: 1; min-width: 0 }
-.atlas-thm-list small { font-size: .7rem; color: var(--muted); flex-shrink: 0 }
+.atlas-thm-list small { font-size: .7rem; color: var(--muted); max-width: 40%; text-align: right }
 .atlas-card-foot {
   margin-top: auto;
   padding-top: 8px;
@@ -1556,6 +1570,9 @@ input.ps-search {
   .atlas-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 580px) {
+  .graph-bar { gap: 8px }
+  .graph-bar-left { display: contents }
+  .graph-bar select { flex-basis: 50% }
   .wrap { width: 91% }
   .hero-banner { padding-block: 1.9rem 1.8rem }
   .hero-actions .btn { font-size: .86rem; padding: .5rem .88rem }

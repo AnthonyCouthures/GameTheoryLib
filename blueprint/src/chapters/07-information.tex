@@ -1,16 +1,14 @@
 \chapter{Decentralized Teams, Experiments, and Strategic Communication}
 \label{chap:information}
 
-This chapter specifies the planned milestones for the \texttt{Information/}
-pillar (\texttt{ARCHITECTURE.md}), bringing together three subphases from
-\texttt{PHASES.md} that analyze how private signals, statistical channels, and
-information design govern optimality and equilibrium:
+The \leanmod{GameTheoryLib.Information} pillar studies how private signals,
+statistical channels and information design govern optimality and equilibrium.
+The first section is formalized. The last two describe planned extensions.
 \begin{itemize}
-  \item \textbf{Decentralized teams (Phase~4D):} finite-signal Radner team
-        optimality, targeting \texttt{Information/Teams/} on top
-        of the convex first-order machinery in
-        \leanmod{GameTheoryLib.MathlibExtras.FirstOrder} and
-        \leanmod{GameTheoryLib.NormalForm.ConcaveVI}.
+  \item \textbf{Decentralized teams (Phase~4D).} Each agent observes a
+        private signal. The proof of Radner optimality in
+        \leanmod{GameTheoryLib.Information.Teams.Radner} uses the product
+        minimum criterion from \leanmod{GameTheoryLib.MathlibExtras.FirstOrder}.
   \item \textbf{Blackwell comparison of experiments (Phase~5D):} garbling and
         Bayes/minimax risk monotonicity, targeting
         \texttt{Information/Experiments/}.
@@ -28,23 +26,24 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{definition}[Finite-signal static team problem and person-by-person optimality]
   \label{def:static-team}
+  \lean{GameTheoryLib.StaticTeam, GameTheoryLib.StaticTeam.feasible, GameTheoryLib.StaticTeam.actionsAt, GameTheoryLib.StaticTeam.expectedCost, GameTheoryLib.StaticTeam.IsPersonByPersonOptimal, GameTheoryLib.StaticTeam.IsTeamOptimal, GameTheoryLib.StaticTeam.policyGame, GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal}
+  \leanok
   \uses{def:nash-eq, def:mixed-extension}
-  \notready
-  A \emph{finite-signal static team problem}~\cite[Ch.~2]{YukselBasar2013},~\cite{Radner1962}
-  consists of:
+  A \emph{finite-signal static team problem}~\cite[\S2.2]{YukselBasar2013},~\cite{Radner1962}
+  has three components.
   \begin{enumerate}
-    \item a finite agent set $N$, a finite state-of-nature space $\Omega$ with
+    \item A finite agent set $N$, a state space $\Omega$ with finitely supported
           prior $\mu \in \DeltaSimp(\Omega)$, and finite private signal spaces
-          $(Y_i)_{i \in N}$ with observation maps $h_i : \Omega \to Y_i$;
-    \item for each agent $i \in N$, a real Hilbert action space $E_i$ and a
+          $(Y_i)_{i \in N}$ with observation maps $h_i : \Omega \to Y_i$.
+    \item For each agent $i \in N$, a real normed action space $E_i$ and a
           convex admissible policy set $\Gamma_i \subseteq (Y_i \to E_i)$
-          (assigning local decisions $\gamma_i(y_i) \in E_i$);
-    \item a common cost $c : \Omega \times \bigl(\prod_{i \in N} E_i\bigr) \to \R$,
+          (assigning local decisions $\gamma_i(y_i) \in E_i$).
+    \item A common cost $c : \Omega \times \bigl(\prod_{i \in N} E_i\bigr) \to \R$,
           inducing the expected team cost
           \[
             J(\gamma)
             \;=\;
-            \sum_{\omega \in \Omega} \mu(\omega)\,
+            \sum_{\omega \in \supp(\mu)} \mu(\omega)\,
             c\bigl(\omega,\, (\gamma_i(h_i(\omega)))_{i \in N}\bigr)
           \]
           on the product policy space $\Gamma = \prod_{i \in N} \Gamma_i$.
@@ -58,27 +57,30 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{theorem}[Finite-signal Radner team optimality]
   \label{thm:radner-team-optimality}
-  \uses{thm:constrained-game-vi, def:static-team}
-  \notready
+  \lean{GameTheoryLib.isMinOn_of_coordinatewise, GameTheoryLib.StaticTeam.convex_feasible, GameTheoryLib.StaticTeam.convexOn_expectedCost, GameTheoryLib.StaticTeam.differentiableAt_expectedCost, GameTheoryLib.StaticTeam.IsTeamOptimal.isPersonByPersonOptimal, GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal}
+  \leanok
+  \uses{def:static-team}
   In a finite-signal static team problem (Definition~\ref{def:static-team}),
   suppose the expected cost $J$ is jointly convex on the convex product
-  $\Gamma = \prod_{i \in N} \Gamma_i$ and Fr\'echet differentiable at
-  $\gamma^\star \in \Gamma$ (in particular, this holds whenever
+  $\Gamma = \prod_{i \in N} \Gamma_i$ and Fr\'echet differentiable within
+  $\Gamma$ at $\gamma^\star \in \Gamma$ (in particular, this holds whenever
   $a \mapsto c(\omega, a)$ is jointly convex and differentiable on
-  $\prod_{i \in N} E_i$ for every $\omega \in \Omega$). Then $\gamma^\star$ is
+  $\prod_{i \in N} E_i$ for every $\omega \in \supp(\mu)$). Then $\gamma^\star$ is
   person-by-person optimal if and only if $\gamma^\star$ is globally
-  team-optimal~\cite[Ch.~2]{YukselBasar2013},~\cite[Theorem~1]{Radner1962}.
+  team-optimal. This is the constrained policy-space version of the argument
+  in~\cite[\S2.6.1, Lemma~2.6.1 and Theorem~2.6.3]{YukselBasar2013}
+  following~\cite{Radner1962}.
 \end{theorem}
 
 \begin{proof}
-  \uses{thm:constrained-game-vi, def:static-team}
-  Global team optimality immediately implies PBPO. Conversely, suppose
-  $\gamma^\star \in \Gamma$ is PBPO. Because $J$ is jointly convex on $\Gamma$,
-  each coordinate slice $\gamma_i \mapsto -J\dev{\gamma^\star}{i}{\gamma_i}$ is
-  concave on $\Gamma_i$ and differentiable at $\gamma^\star_i$. Viewing the
-  team as a common-payoff constrained game with $u_i = -J$, first-order
-  optimality (Theorem~\ref{thm:constrained-game-vi}(1) and
-  \leanmod{GameTheoryLib.MathlibExtras.FirstOrder}) gives
+  \leanok
+  \uses{def:static-team}
+  Evaluation at fixed private signals is linear and continuous, so a finite
+  nonnegative weighted sum preserves convexity and differentiability.
+  Every unilateral deviation is feasible, proving necessity. Conversely,
+  suppose $\gamma^\star$ is PBPO. The segment to a unilateral deviation
+  stays feasible and changes only agent $i$'s rule. The derivative along it
+  is nonnegative, even if a constraint binds. Thus
   $D_i J(\gamma^\star)(\gamma_i - \gamma^\star_i) \ge 0$ for every $i \in N$
   and $\gamma_i \in \Gamma_i$. Summing over the finite agent set $N$ yields
   \[
@@ -93,30 +95,39 @@ cheap talk) uses payoff-maximizing form.
   proving global team optimality.
 \end{proof}
 
-\begin{proposition}[Quadratic team estimation and necessity of joint convexity]
+\begin{proposition}[Quadratic team estimation and a nonconvex counterexample]
   \label{prop:team-quadratic-and-counterexample}
-  \uses{thm:radner-team-optimality}
-  \notready
+  \lean{GameTheoryLib.StaticTeam.strictConvexOn_expectedCost, GameTheoryLib.Examples.TeamEstimation.team, GameTheoryLib.Examples.TeamEstimation.strictConvexOn_expectedCost, GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff, GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff, GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate, GameTheoryLib.Examples.NonconvexTeam.convexOn_unilateral, GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost, GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal, GameTheoryLib.Examples.NonconvexTeam.joint_improvement, GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal}
+  \leanok
+  \uses{thm:radner-team-optimality, lem:quad-complete-square}
   \begin{enumerate}
-    \item \emph{Two-agent quadratic estimation:} For a finitely supported random
-          triple $(\theta, y_1, y_2)$ with $\theta \in \R$ and effort weights
-          $\rho_1, \rho_2 > 0$, the expected cost
+    \item \emph{Two-agent quadratic estimation.} For a finitely supported random
+          triple $(\theta, y_1, y_2)$ with finite signal alphabets, $\theta \in \R$
+          and effort weights
+          $\rho_1, \rho_2 \ge 0$, the expected cost
           \[
             J(\gamma_1, \gamma_2)
             \;=\;
             \E\!\left[(\gamma_1(y_1) + \gamma_2(y_2) - \theta)^2
                        + \rho_1 \gamma_1(y_1)^2 + \rho_2 \gamma_2(y_2)^2\right]
           \]
-          is strictly jointly convex and differentiable on
-          $(Y_1 \to \R) \times (Y_2 \to \R)$. By
+          is jointly convex and differentiable on
+          $(Y_1 \to \R) \times (Y_2 \to \R)$. It is strictly convex if
+          both prices are positive and every signal has positive marginal
+          probability. Changing a rule on a null signal leaves $J$ unchanged. By
           Theorem~\ref{thm:radner-team-optimality}, a policy pair is globally
-          team-optimal if and only if it satisfies the coupled conditional
-          expectation equations
-          $(1 + \rho_1)\gamma_1(y_1) + \E[\gamma_2(y_2) \mid y_1] = \E[\theta \mid y_1]$
-          and
-          $(1 + \rho_2)\gamma_2(y_2) + \E[\gamma_1(y_1) \mid y_2] = \E[\theta \mid y_2]$
-          on every positively probable signal.
-    \item \emph{Failure without joint convexity:} For the deterministic
+          team-optimal if and only if the following equations hold for
+          every signal of positive probability.
+          \[
+            \begin{aligned}
+              (1 + \rho_1)\gamma_1(y_1) + \E[\gamma_2(y_2) \mid y_1] &= \E[\theta \mid y_1],\\
+              (1 + \rho_2)\gamma_2(y_2) + \E[\gamma_1(y_1) \mid y_2] &= \E[\theta \mid y_2].
+            \end{aligned}
+          \]
+          For independent fair bits $y_i \in \{0,1\}$, unit prices and
+          $\theta=4y_1+4y_2-1$, the unique optimal rules are
+          $\gamma_i(y_i)=2y_i$ and the minimum cost is $7$.
+    \item \emph{Failure without joint convexity.} For the deterministic
           two-agent cost $c(a, b) = (ab - 1)^2$ on $\R \times \R$ (convex in
           each coordinate separately, but not jointly convex), $(a, b) = (0, 0)$
           is person-by-person optimal with cost~$1$, yet fails global optimality
@@ -125,10 +136,19 @@ cheap talk) uses payoff-maximizing form.
 \end{proposition}
 
 \begin{proof}
-  \uses{thm:radner-team-optimality}
-  In~(1), each coordinate objective is a strictly convex quadratic in
-  $\gamma_i(y_i)$, so the stated linear system characterizes PBPO, and
+  \leanok
+  \uses{thm:radner-team-optimality, lem:quad-complete-square}
+  In~(1), the cost is a sum of squares with nonnegative weights. Positive
+  prices make the state cost strictly convex, and distinct policies differ
+  in some positive-mass state under full marginal support. Group the terms
+  for agent $i$ by signal $y$. The quadratic coefficient on $\gamma_i(y)$ is
+  $(1+\rho_i)\Pr(y_i=y)$, and the linear coefficient is twice the sum of
+  $\mu(\omega)(\gamma_j(y_j)-\theta)$ over that cell. Applying
+  Lemma~\ref{lem:quad-complete-square} to this diagonal quadratic and
+  dividing only on positive-mass cells gives exactly the equations for PBPO.
   Theorem~\ref{thm:radner-team-optimality} upgrades PBPO to global optimality.
+  With the two fair bits the conditional target is $4y_i+1$ and the other
+  estimate averages to $1$. The four costs are $1,5,5,17$, averaging to $7$.
   In~(2), $c(a, 0) = 1 = c(0, b)$ for all $a, b \in \R$, certifying PBPO at
   $(0, 0)$, whereas the joint move $(1, 1)$ lowers cost to~$0$.
 \end{proof}

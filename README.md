@@ -59,10 +59,10 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A–4C, 5A, 5C, and 6A–6B),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C, and 6A–6B),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
-`GameTheoryLib.Dynamic`, `GameTheoryLib.Repeated`, and
+`GameTheoryLib.Dynamic`, `GameTheoryLib.Information`, `GameTheoryLib.Repeated`, and
 `GameTheoryLib.ExtensiveForm`). Worked games and
 counterexamples live separately behind `import GameTheoryLib.Examples`.
 
@@ -119,6 +119,10 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Kuhn's theorem](GameTheoryLib/ExtensiveForm/Kuhn.lean) identifies mixed and
   [behavioral strategies](GameTheoryLib/ExtensiveForm/Behavioral.lean) under
   [perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean).
+- **[Information](GameTheoryLib/Information.lean)** models [static teams](GameTheoryLib/Information/Teams/Defs.lean)
+  whose agents choose rules based on private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
+  shows when checking one agent at a time certifies a global minimum.
+  The result allows binding constraints on rules and signals of probability zero.
 - **[Repeated](GameTheoryLib/Repeated.lean)** covers discounted zero-sum
   [stochastic games](GameTheoryLib/Repeated/Shapley.lean) (Shapley contraction
   and [stationary mixed saddles](GameTheoryLib/Repeated/Optimality.lean)) and
@@ -147,6 +151,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   backup-power feedback Nash, controlled invariance covers,
   [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),
   [scalar feedback Nash with unequal effort penalties](GameTheoryLib/Examples/ScalarLQNash.lean),
+  [estimation from private bits](GameTheoryLib/Examples/TeamEstimation.lean),
+  [a nonconvex team](GameTheoryLib/Examples/NonconvexTeam.lean),
   [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
   [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean), and
   [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).

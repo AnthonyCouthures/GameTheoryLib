@@ -152,6 +152,14 @@ example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K) (hL : 0 < 
 
 end VariationalInequalities
 
+-- Even at the corner of the nonnegative orthant, coordinate tests suffice.
+example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
+    (hc : ConvexOn ℝ {x | ∀ i, 0 ≤ x i} f) (hd : DifferentiableAt ℝ f 0)
+    (hm : ∀ i, ∀ t : ℝ, 0 ≤ t → f 0 ≤ f (Function.update 0 i t))
+    (y : ι → ℝ) (hy : ∀ i, 0 ≤ y i) : f 0 ≤ f y :=
+  isMinOn_iff.mp (isMinOn_of_coordinatewise (S := fun _ => Set.Ici (0 : ℝ))
+    hc (fun _ => show (0 : ℝ) ≤ 0 from le_rfl) hd.differentiableWithinAt hm) y hy
+
 section PiL2
 
 open scoped RealInnerProductSpace
