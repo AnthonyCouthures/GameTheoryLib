@@ -1,5 +1,6 @@
 import GameTheoryLib.NormalForm
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Linarith
 
 open GameTheoryLib
 
@@ -271,6 +272,20 @@ example (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv �
     ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential hP hconc hd hne hc
 
 end ConcavePotential
+
+section ApproximateImprovement
+
+variable {N : Type*} [Finite N] [DecidableEq N] {G : StrategicGame N ℝ} {Φ : G.Profile → ℝ}
+
+-- Bounded payoffs give approximate equilibria, without compact action sets.
+example [Nonempty G.Profile] (h : G.IsExactPotential Φ) {C ε : ℝ}
+    (hC : ∀ σ i, |G.payoff σ i| ≤ C) (hε : 0 < ε) : ∃ σ, G.IsApproxNashEquilibrium ε σ := by
+  refine h.exists_isApproxNashEquilibrium (h.bddAbove_range (C := 2 * C) fun σ i a => ?_) hε
+  have h₁ := (abs_le.mp (hC (StrategicGame.deviate σ i a) i)).2
+  have h₂ := (abs_le.mp (hC σ i)).1
+  linarith
+
+end ApproximateImprovement
 
 section MixedExtension
 

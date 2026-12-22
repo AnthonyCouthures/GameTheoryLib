@@ -1,5 +1,5 @@
 {
-  "digest": "9fd7aa905220acebd4ea6a41d9c80cf107841b41dcba47b7b0a2883d833b63c1",
+  "digest": "f1595e8e74c559686ef687c5c952b408178104e16d1ad42d8f16a34d05c5decd",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential"],
       "items": []
     },
     {
@@ -3670,6 +3670,61 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.UnboundedPotential",
+      "doc": "# Bounded payoffs with an unbounded ordinal potential\n\nEach of two players picks a real number and receives the arctangent of their lead over\nthe other. Payoffs are differentiable and stay between `-π/2` and `π/2`, and the sum of\nthe two numbers is an ordinal potential. The players can still overtake each other\nforever, gaining `π/4` with every move, and no profile is an `ε`-equilibrium for\n`ε < π/2`. An exact potential would rule this out.",
+      "imports": ["GameTheoryLib.NormalForm.ApproximateImprovement","Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan","Mathlib.Analysis.Calculus.FDeriv.Defs","Mathlib.Analysis.Calculus.FDeriv.Pi","Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.game",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "Each player receives the arctangent of their lead over the other player.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "The sum of the two numbers is an ordinal potential.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.differentiable_payoff",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "Payoffs are differentiable in both actions jointly.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.abs_payoff_lt",
+          "kind": "Theorem",
+          "line": 50,
+          "doc": "All payoffs are smaller than `π/2` in absolute value.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "For every `ε < π/4`, the players can improve by more than `ε` forever.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.7, which claims\nthat such paths are finite for ordinal potentials and bounded payoffs.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "No profile is an `ε`-equilibrium for `ε < π/2`. The player who is not ahead can gain\nalmost `π/2`.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.ExtensiveForm",
       "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction, and Kuhn's equivalence of\nmixed and behavioral strategies under perfect recall.",
       "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.Behavioral","GameTheoryLib.ExtensiveForm.Kuhn","GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.ExtensiveForm.PerfectRecall"],
@@ -5285,9 +5340,80 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, approximate equilibria, congestion games, Stackelberg\ncommitment, concave variational inequalities, concave potentials, harmonic games\nand Hodge decomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.ApproximateImprovement","GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.ApproximateImprovement",
+      "doc": "# Approximate equilibria and improvement paths\n\nIn an `ε`-equilibrium no player gains more than `ε` by moving alone. When an exact\npotential is bounded above, moves that each gain more than `ε > 0` must stop, and they\nstop at an `ε`-equilibrium. Bounded gains with finitely many players bound the\npotential. An ordinal potential does not suffice.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.Order.Archimedean.Defs","Mathlib.Algebra.Order.Group.Defs","Mathlib.Order.Bounds.Defs","Mathlib.Data.Set.Operations","Mathlib.Algebra.Order.Archimedean.Basic","Mathlib.Algebra.Order.Group.Basic","Mathlib.Data.Finset.Piecewise","Mathlib.Data.Fintype.Defs","Mathlib.Tactic.Abel"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxNashEquilibrium",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "No player can gain more than `ε` by a unilateral deviation.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §4.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.ImprovesBy",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "A single player can switch from `σ` to `τ` and gain more than `ε`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §4.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxNashEquilibrium_iff_no_improvement",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "The `ε`-equilibria are precisely the profiles at which no move gains more than `ε`.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxNashEquilibrium_zero_iff",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "A pure Nash equilibrium is a `0`-equilibrium.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.nsmul_le_sub",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "After `n` moves that each gain more than `ε`, an exact potential has risen by at\nleast `n • ε`.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "If an exact potential is bounded above, moves that each gain more than a fixed\npositive amount must stop.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.nsmul_le_sub","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "If an exact potential is bounded above, there is an `ε`-equilibrium for every\npositive `ε`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.bddAbove_range",
+          "kind": "Theorem",
+          "line": 117,
+          "doc": "With finitely many players and unilateral gains of at most `C`, every exact\npotential is bounded above. Bounded payoffs give such a `C`.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.NormalForm.Basic",

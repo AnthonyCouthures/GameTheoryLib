@@ -15,7 +15,8 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
         \leanmod{GameTheoryLib.NormalForm.ConcaveVI},
-        \leanmod{GameTheoryLib.NormalForm.ConcavePotential}.
+        \leanmod{GameTheoryLib.NormalForm.ConcavePotential},
+        \leanmod{GameTheoryLib.NormalForm.ApproximateImprovement}.
   \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
@@ -692,6 +693,51 @@ This chapter develops Phase~2 of GameTheoryLib:
   equals the potential at $(b, b)$ minus the potential at $(a, b)$. Squaring keeps the
   order of own actions and gives a differentiable function, since $t|t|$ is
   differentiable. Payoffs are at most zero, and they are zero when $a = b$.
+\end{proof}
+
+\begin{theorem}[Approximate equilibria]
+  \label{thm:approximate-improvement}
+  \lean{GameTheoryLib.StrategicGame.IsApproxNashEquilibrium, GameTheoryLib.StrategicGame.ImprovesBy, GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path, GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.bddAbove_range}
+  \leanok
+  \uses{def:potential-games}
+  A profile is an \emph{$\varepsilon$-equilibrium} if no player gains more than
+  $\varepsilon$ by a unilateral move. Let $\Phi$ be an exact potential with values in an
+  Archimedean ordered group, and let $\varepsilon > 0$.
+  \begin{enumerate}
+    \item If $\Phi$ is bounded above, there is no infinite sequence of unilateral moves
+          that each gain more than $\varepsilon$~\cite[Lemma~4.2]{MondererShapley1996}. If
+          there is a profile, an $\varepsilon$-equilibrium
+          exists~\cite[Lemma~4.1]{MondererShapley1996}.
+    \item If there are finitely many players and no unilateral move gains more than a
+          constant $C$, then $\Phi$ is bounded above.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games}
+  After $n$ such moves $\Phi$ has risen by at least $n\varepsilon$, which exceeds every
+  bound. A profile that is not an $\varepsilon$-equilibrium allows a further move. For
+  part~(2), change the actions of one player at a time. Each change raises $\Phi$ by at
+  most $C$, so $\Phi$ exceeds its value at a fixed profile by at most $|N| C$.
+\end{proof}
+
+\begin{proposition}[Bounded payoffs with an unbounded ordinal potential]
+  \label{prop:unbounded-potential}
+  \lean{GameTheoryLib.Examples.UnboundedPotential.isOrdinalPotential, GameTheoryLib.Examples.UnboundedPotential.differentiable_payoff, GameTheoryLib.Examples.UnboundedPotential.abs_payoff_lt, GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path, GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium}
+  \leanok
+  \uses{def:potential-games, thm:approximate-improvement}
+  Let two players choose $x, y \in \R$ and receive $\arctan(x - y)$ and $\arctan(y - x)$.
+  The payoffs are bounded and differentiable, and $x + y$ is an ordinal potential. For
+  every $\varepsilon < \pi/4$ there is an infinite sequence of moves that each gain more
+  than $\varepsilon$, and no $\varepsilon$-equilibrium exists for $\varepsilon < \pi/2$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Start with $x = y$. The first player moves one ahead and gains $\pi/4$. The second
+  player catches up and gains $\pi/4$, and so on. At any profile the player who is not
+  ahead has a payoff of at most zero and can reach any payoff below $\pi/2$.
 \end{proof}
 
 \section{Harmonic games and Hodge decomposition}

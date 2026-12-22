@@ -378,8 +378,11 @@ Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
   (`isNashEquilibrium_iff_isMaxOn_potential`). Strict concavity then allows at
   most one equilibrium, and compact action sets give exactly one
   (`existsUnique_isNashEquilibrium_of_strictConcaveOn_potential`).
-- [ ] **Approximate improvement.** Finite $\varepsilon$-improvement paths for
-  exact potentials that are bounded above.
+- [x] **Approximate improvement.** If an exact potential is bounded above,
+  [moves that each gain more than a fixed $\varepsilon>0$ must stop](GameTheoryLib/NormalForm/ApproximateImprovement.lean)
+  (`IsExactPotential.no_infinite_path`), so an $\varepsilon$-equilibrium exists
+  (`IsExactPotential.exists_isApproxNashEquilibrium`). Bounded payoff gains with
+  finitely many players bound the potential (`IsExactPotential.bddAbove_range`).
 - [ ] **Cross-derivative test.** Equal cross-partial derivatives give an exact
   potential on intervals.
 
@@ -396,6 +399,11 @@ The potential itself must be differentiable. In a
 [two-player game on $[-1,1]^2$](GameTheoryLib/Examples/ConcavePotentialTies.lean)
 with differentiable payoffs, $-|x-y|-(x^2+y^2)/4$ is a strictly concave ordinal
 potential, yet every profile with $x=y$ is an equilibrium.
+Approximate improvement needs an exact potential. In a
+[game with payoffs $\arctan(x-y)$ and $\arctan(y-x)$](GameTheoryLib/Examples/UnboundedPotential.lean),
+$x+y$ is an ordinal potential, but the players can gain $\pi/4$ with every move
+forever and no $\varepsilon$-equilibrium exists for $\varepsilon<\pi/2$. So Theorem 2.7 of
+`[LCS16]` does not hold for ordinal potentials.
 
 **Plan & Read.** [Implementation plan](plans/2G.md). `[MS96]` §4 and `[LCS16]` §2.2.1.
 

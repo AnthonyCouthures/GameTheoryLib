@@ -74,6 +74,7 @@ GameTheoryLib/
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
 │   ├── ConcavePotential.lean             compact existence, Nash = maximizer for concave potentials
+│   ├── ApproximateImprovement.lean       ε-equilibria & finite ε-improvement paths
 │   ├── ZeroSum.lean                    (umbrella)
 │   ├── ZeroSum/                          zero-sum normal-form theory
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability

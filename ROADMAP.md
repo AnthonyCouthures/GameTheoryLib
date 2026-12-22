@@ -190,7 +190,10 @@ potential is upper semicontinuous. For a
 equilibria are exactly its maximizers, so strict concavity leaves at most one.
 [Cournot competition](GameTheoryLib/Examples/Cournot.lean) with linear demand is
 the worked example. A [potential with a kink](GameTheoryLib/Examples/ConcavePotentialTies.lean)
-is strictly concave and still has many equilibria.
+is strictly concave and still has many equilibria. If an exact potential is bounded
+above, [$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/ApproximateImprovement.lean).
+Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/UnboundedPotential.lean)
+do not suffice.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip

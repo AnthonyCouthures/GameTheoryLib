@@ -74,6 +74,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
   [Potential](GameTheoryLib/NormalForm/Potential.lean),
+  [ApproximateImprovement](GameTheoryLib/NormalForm/ApproximateImprovement.lean),
   [ExactPotential](GameTheoryLib/NormalForm/ExactPotential.lean),
   [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
@@ -89,7 +90,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   generalized ordinal potential convergence, the four-cycle test for exact
   potentials, Rosenthal's congestion potential,
   variational-inequality existence/uniqueness on Hilbert spaces, equilibria as
-  maximizers of concave potentials, saddle-point
+  maximizers of concave potentials, approximate equilibria, saddle-point
   interchangeability, mixed best-response support criteria, and Sion / von Neumann
   minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
@@ -143,6 +144,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   Stackelberg commitment and tie-breaking, coupled quadratic VIs,
   [Cournot competition](GameTheoryLib/Examples/Cournot.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/ConcavePotentialTies.lean),
+  [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/UnboundedPotential.lean),
   sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
   [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),

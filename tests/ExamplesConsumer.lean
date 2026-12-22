@@ -696,3 +696,14 @@ example : ¬ ∃! σ, ConcavePotentialTies.game.toStrategicGame.IsNashEquilibriu
   hne (h.unique hσ hτ)
 
 end ConcavePotentials
+
+section UnboundedPotential
+
+open Examples.UnboundedPotential
+
+-- Bounded payoffs and an ordinal potential do not give an approximate equilibrium.
+example : game.IsOrdinalPotentialGame ℝ ∧ ¬ ∃ σ, game.IsApproxNashEquilibrium (1 / 2) σ :=
+  ⟨⟨_, isOrdinalPotential⟩, fun ⟨σ, hσ⟩ =>
+    not_isApproxNashEquilibrium (by linarith [Real.two_le_pi]) σ hσ⟩
+
+end UnboundedPotential
