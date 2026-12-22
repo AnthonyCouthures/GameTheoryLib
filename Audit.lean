@@ -194,6 +194,17 @@ run_cmd do
 #print axioms GameTheoryLib.ExtensiveGame.kuhn
 #print axioms GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome
 #print axioms GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral
+#print axioms GameTheoryLib.GameTree.PerfectInformation.perfectRecall
+#print axioms GameTheoryLib.GameTree.PerfectInformation.isSubgame
+#print axioms GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect
+#print axioms GameTheoryLib.ExtensiveGame.backwardInduction_payoff
+#print axioms GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect
+#print axioms GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle
+#print axioms GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values
+#print axioms GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff
+#print axioms GameTheoryLib.DynamicGame.historyTree_expectedPayoff
+#print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
+#print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
 -- Headline worked examples
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
@@ -265,5 +276,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
+#print axioms GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff
+#print axioms GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff
+#print axioms GameTheoryLib.Examples.Centipede.stop_stop_pass_nash
+#print axioms GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall
 #print axioms GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome

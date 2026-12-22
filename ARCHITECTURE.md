@@ -26,7 +26,7 @@ creates collisions. `GameTheoryLib` therefore follows two strict structural rule
    payoff properties.**
    Zero-sum is a *payoff property*, not a representation, so each representation
    owns its own zero-sum theory: `NormalForm/ZeroSum/`, `Dynamic/Minimax`, and
-   later `ExtensiveForm/ZeroSum/`.
+   `ExtensiveForm/ZeroSum/`.
 2. **One-way bridge rule.**
    Imports flow strictly upward from simpler to richer representations. Whenever
    a richer representation induces a normal-form game (such as `policyGame` in
@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, and 6A–6B) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, and 6A–6C) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -137,12 +137,19 @@ GameTheoryLib/
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
-├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and planned subgames
+├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
 │   ├── NormalForm.lean                   toNormalForm, mixed outcomes & Nash correspondence
 │   ├── Behavioral.lean                   behavioral strategies, terminal laws & realization weights
 │   ├── PerfectRecall.lean                own-move records, perfect recall & plans reaching an information set
-│   └── Kuhn.lean                         realization equivalence & Kuhn's theorem
+│   ├── Kuhn.lean                         realization equivalence & Kuhn's theorem
+│   ├── Subgame.lean                      paths, whole information sets, perfect information & pure SPE
+│   ├── BackwardInduction.lean            maximizing plans, continuation payoffs & pure SPE existence
+│   ├── Simultaneous.lean                 shared labels within rounds & subgames after joint actions
+│   ├── FeedbackNash.lean                 history trees and the feedback Nash correspondence
+│   ├── ZeroSum.lean                    (umbrella)
+│   └── ZeroSum/
+│       └── SaddlePoint.lean              pure continuation saddles & security values
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -153,10 +160,13 @@ GameTheoryLib/
 
 ```text
 Active pillars (strictly acyclic):
-  MathlibExtras ──► NormalForm (incl. ZeroSum/) ──► Dynamic
-                         ├──────────────────────► ExtensiveForm
-                         ├──────────────────────► Information
-                         └──────────────────────► Repeated
+  MathlibExtras ──► NormalForm ──► Dynamic
+                         │            │
+                         │            ▼
+                         ├─────► ExtensiveForm
+                         ├──► Information
+                         └──► Repeated
+  Each game pillar also uses MathlibExtras directly.
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
@@ -168,6 +178,10 @@ Active module flow:
   NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
+  ExtensiveForm/{NormalForm, PerfectRecall} ──► ExtensiveForm/Subgame
+  ExtensiveForm/Subgame ──► ExtensiveForm/{BackwardInduction, Simultaneous}
+  NormalForm/ZeroSum/SaddlePoint + ExtensiveForm/BackwardInduction ──► ExtensiveForm/ZeroSum/SaddlePoint
+  Dynamic/FeedbackNash + ExtensiveForm/Simultaneous ──► ExtensiveForm/FeedbackNash
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Defs ──► Repeated/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Shapley ──► Repeated/Optimality
   MathlibExtras/TrajectoryMeasure ──► Repeated/Discounted ──► Repeated/Optimality
@@ -185,7 +199,7 @@ Active module flow:
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
 ```
 
-Two choices keep the pillar and module graphs acyclic as the library grows.
+Three choices keep the pillar and module graphs acyclic as the library grows.
 
 1. **`Dynamic/` owns causal observations and invariance covers.** These operate
    on `DynamicGame.History` or stationary control systems. Static teams observe
@@ -200,6 +214,13 @@ Two choices keep the pillar and module graphs acyclic as the library grows.
    stationary transition `f : X → U → W → X` (Mathlib only, with no
    `DynamicGame` or `NormalForm` import), so they stay decoupled from
    `DynamicGame` and carry their own `Invariance` sub-namespace.
+3. **`ExtensiveForm/` owns the history-tree expansion.** Its
+   [feedback bridge](GameTheoryLib/ExtensiveForm/FeedbackNash.lean) imports
+   [Phase 3C](GameTheoryLib/Dynamic/FeedbackNash.lean). The state-space
+   definitions remain independent of trees. Full-history policies curry
+   the time and history arguments of a plan. The tree from one history
+   tests its reachable continuations. The family of all starting histories
+   matches the quantifiers in `DynamicGame.IsFeedbackNash`.
 
 ---
 
@@ -257,6 +278,11 @@ Two choices keep the pillar and module graphs acyclic as the library grows.
   `GameTree` and a proof that every label occurs. The same label may occur in
   multiple branches or repeatedly along a path. A subtree accepts the original
   plans, and its dependent leaf type records every edge on the terminal history.
+  `GameTree.Path` distinguishes occurrences of equal subtrees. A subgame
+  keeps every label it meets wholly inside. `expectedPayoff_congr` lets us
+  ignore unused plan coordinates without rebuilding label types. Under
+  perfect information, backward induction gives one unambiguous prescription
+  per label. Simultaneous rounds instead pool nodes at each public history.
 
 ### Payoff vs. Cost Sign Convention
 * **Field names carry the convention:** Every game structure's objective field
@@ -268,6 +294,8 @@ Two choices keep the pillar and module graphs acyclic as the library grows.
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and planned
   `Information/Communication/`.
+  The tree reduction `GameTree.toZeroSum` uses Column's expected payoff
+  as Row's cost. `DynamicGame.historyTree` negates accumulated costs.
 * **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `StochasticGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
   — controller minimizes cost in `Minimax`; each player minimizes cost in

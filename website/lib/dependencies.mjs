@@ -226,6 +226,7 @@ const flagshipTitles = {
 }
 
 const landmarkOrder = [
+  'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect',
   'GameTheoryLib.ExtensiveGame.kuhn',
   'GameTheoryLib.ZeroSumGame.mixed_minimax',
   'GameTheoryLib.StochasticGame.exists_stationary_saddle',

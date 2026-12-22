@@ -14,11 +14,12 @@ players share an objective.
 [4D (decentralized teams)](#4d-decentralized-teams),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
-[6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
-[6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
+[6A](#6a-game-trees-information-sets-and-normal-form-reduction),
+[6B](#6b-perfect-recall-and-kuhns-theorem) and
+[6C](#6c-backward-induction-and-subgame-perfect-equilibria) are complete.**
 
-Open subphases include [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games) and [6C](#6c-backward-induction-and-subgame-perfect-equilibria).
+The open subphases are [5B](#5b-approachability) and
+[5E](#5e-strategic-communication-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -914,8 +915,9 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 
 ## 6 Extensive-form games
 
-The [extensive-form pillar](GameTheoryLib/ExtensiveForm.lean) reduces game
-trees to strategic games through a one-way bridge into `NormalForm/`.
+The [extensive-form pillar](GameTheoryLib/ExtensiveForm.lean) reduces trees
+to strategic games and unfolds state-space games into trees. It imports
+both `NormalForm/` and `Dynamic/` without reverse imports.
 
 ### 6A Game trees, information sets and normal-form reduction
 
@@ -935,12 +937,11 @@ has exactly two pure Nash equilibria, entry with accommodation and staying
 out against a threat to fight. The incumbent strictly prefers accommodation
 in the continuation after entry.
 
-**For 6B–6C.** Only independent mixing needs a finite enumeration of players.
-For 6B, a sampled plan fixes one action per label even on repeated visits.
-The recorded edges let us compare a player's earlier information sets and
-choices along two paths. For 6C, a subtree accepts the original plans even
-off the path of play. When turning a subtree into a separate game, restrict
-its labels to those occurring there and check that no information set is split.
+**From 6A to 6B and 6C.** In 6B a sampled plan fixes one action per label
+even on repeated visits. The recorded edges let us compare a player's
+earlier information sets and choices along two paths. In 6C each subtree
+accepts the original plans, even off path. `GameTree.expectedPayoff_congr`
+shows that labels outside that subtree cannot affect its payoff.
 
 **Read.** `[MSZ20]` §§3.3, 3.5–3.6, 4.2, 5.1 and `[OR94]` chs. 6, 11.
 
@@ -969,30 +970,39 @@ meets each information set once but lacks perfect recall. Mixing evenly over
 the two constant plans never mismatches the choices. Every behavioral strategy
 either mismatches with positive probability or misses a matching history.
 
-**For 6C.** `Basic.lean` and `NormalForm.lean` are unchanged. Behavioral laws
-and realization weights are defined on every subtree with the original plans.
-`GameTree.Experience` takes the record on entering a subtree, so a subgame
-inherits perfect recall from the whole tree once that record is fixed. Perfect
-information is not yet a definition. When each label occurs at one node,
-perfect recall is immediate. `exists_behavioral_payoff_eq` moves payoffs from
-the mixed extension to behavioral profiles. Stating equilibria in behavioral
-strategies still needs the payoff of a behavioral profile as a definition.
+**From 6B to 6C.** `GameTree.Experience` records a player's earlier moves
+on the way to a decision. A singleton label fixes that record, giving
+`GameTree.PerfectInformation.perfectRecall`. The subgame-perfect equilibria
+in 6C use pure plans.
 
 **Read.** `[MSZ20]` ch. 6 and `[OR94]` §11.4.
 
 ### 6C Backward induction and subgame-perfect equilibria
 
-- [ ] **Prove Zermelo / backward-induction existence and subgame perfection.**
-  For finite perfect-information trees, formalize subgames, subgame-perfect
-  equilibrium (SPE), and backward induction; prove that backward induction
-  produces an SPE (and, under `ExtensiveForm/ZeroSum/`, a saddle value).
-  Connect finite-horizon `DynamicGame` feedback Nash (3C) as a structured
-  state-space instance.
+- [x] **Backward induction and subgame perfection.**
+  [Subgames](GameTheoryLib/ExtensiveForm/Subgame.lean) retain whole information
+  sets, even across zero-probability branches. Perfect information implies
+  perfect recall and makes every node a subgame root.
+  [Backward induction](GameTheoryLib/ExtensiveForm/BackwardInduction.lean)
+  yields a pure SPE (`ExtensiveGame.exists_isSubgamePerfect`) realizing its
+  value vector at every node. The argument allows chance and arbitrary
+  player types. In [two-player zero-sum trees](GameTheoryLib/ExtensiveForm/ZeroSum/SaddlePoint.lean),
+  the same plans give a pure saddle in each continuation, with both security
+  values equal to Column's payoff.
+  [Simultaneous rounds](GameTheoryLib/ExtensiveForm/Simultaneous.lean)
+  hide current actions. The [feedback bridge](GameTheoryLib/ExtensiveForm/FeedbackNash.lean)
+  identifies SPE in a history tree with full-history Nash after every
+  reachable continuation. Phase 3C's `IsFeedbackNash` is equivalent to SPE
+  for the family of trees from all histories.
+  [Implementation plan](plans/6C.md) · [Consumer tests](tests/ExtensiveFormConsumer.lean).
 
-**Example.** Entry deterrence and a short centipede game distinguishing pure
-Nash equilibria from subgame-perfect equilibria.
+**Examples.** [Entry with accommodation](GameTheoryLib/Examples/EntryDeterrence.lean)
+is the unique SPE. The [three-move centipede](GameTheoryLib/Examples/Centipede.lean)
+has a unique SPE that stops everywhere. Prescribing a final pass preserves
+root Nash but fails subgame perfection.
 
-**Read.** `[MSZ20]` ch. 7 and `[BO99]` ch. 5.
+**Read.** `[MSZ20]` §7.1, Definition 7.2, Theorem 7.9 and Example 7.16,
+and `[BO99]` §§5.2, 5.6 and 6.2.2.
 
 ---
 

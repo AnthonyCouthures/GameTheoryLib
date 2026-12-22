@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.ExtensiveForm.NormalForm
+public import GameTheoryLib.ExtensiveForm.BackwardInduction
 public import GameTheoryLib.NormalForm.TwoPlayer
 
 import Mathlib.Tactic.NormNum
@@ -11,7 +11,7 @@ import Mathlib.Tactic.NormNum
 Row is the entrant and Column the incumbent. Staying out gives (0, 2). After
 entry, accommodation gives (1, 1) and fighting gives (-1, -1). Both players
 maximize payoff. The incumbent's plan matters to the entrant even when the
-incumbent never moves.
+incumbent never moves. Only entry with accommodation is subgame perfect.
 -/
 
 namespace GameTheoryLib.Examples.EntryDeterrence
@@ -141,6 +141,53 @@ theorem accommodate_strictly_better :
       afterEntry.expectedPayoff (profile .out .accommodate) col := by
   change (-1 : ℝ) < 1
   norm_num
+
+/-- Neither player's single decision shares a label with another vertex. -/
+theorem perfectInformation : game.PerfectInformation := by
+  refine ⟨?_, ?_⟩
+  · intro a k ha b hb
+    cases a <;> cases b
+    · rfl
+    · exact ha.elim
+    · exact hb.elim
+    · rfl
+  · intro e
+    cases e with
+    | out => exact ⟨id, trivial⟩
+    | enter =>
+      refine ⟨?_, ?_, ?_⟩
+      · rintro (he | ⟨r, hr⟩)
+        · cases he
+        · cases r <;> exact hr
+      · intro a k ha
+        cases a <;> exact ha.elim
+      · intro r
+        cases r <;> exact ⟨id, trivial⟩
+
+/-- The path to the incumbent's decision after entry. -/
+noncomputable def entryPath : GameTree.Path game.tree afterEntry := .decision Entry.enter .root
+
+/-- The incumbent can profitably abandon the threat in the proper subgame. -/
+theorem not_isSubgamePerfect_out_fight : ¬game.IsSubgamePerfect (profile .out .fight) := by
+  intro hs
+  have hn := hs entryPath (perfectInformation.isSubgame entryPath) col
+    (fun _ => Reply.accommodate)
+  exact (not_le_of_gt accommodate_strictly_better) hn
+
+private theorem unique_spe (s : game.Profile) (hs : game.IsSubgamePerfect s) :
+    s = profile .enter .accommodate := by
+  have hn := game.isNashEquilibrium_of_isSubgamePerfect hs
+  obtain ⟨e, r, rfl⟩ : ∃ e r, profile e r = s := ⟨_, _, profile_eta s⟩
+  rcases (isNashEquilibrium_iff e r).mp hn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rfl
+  · exact (not_isSubgamePerfect_out_fight hs).elim
+
+/-- Entry and accommodation form the unique pure subgame-perfect equilibrium. -/
+theorem isSubgamePerfect_iff (s : game.Profile) :
+    game.IsSubgamePerfect s ↔ s = profile .enter .accommodate := by
+  refine ⟨unique_spe s, fun he => ?_⟩
+  obtain ⟨q, hq⟩ := game.exists_isSubgamePerfect perfectInformation
+  rwa [he, ← unique_spe q hq]
 
 end
 

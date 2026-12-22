@@ -59,6 +59,16 @@ export const modules = {
   'GameTheoryLib.Dynamic.Minimax': { order: 206 },
   'GameTheoryLib.Dynamic.FeedbackNash': { order: 207 },
   'GameTheoryLib.Dynamic.Reachability': { order: 208 },
+  'GameTheoryLib.ExtensiveForm.Basic': { order: 271, title: 'Game trees' },
+  'GameTheoryLib.ExtensiveForm.NormalForm': { order: 272, title: 'Strategic reduction' },
+  'GameTheoryLib.ExtensiveForm.Behavioral': { order: 273, title: 'Behavioral strategies' },
+  'GameTheoryLib.ExtensiveForm.PerfectRecall': { order: 274 },
+  'GameTheoryLib.ExtensiveForm.Kuhn': { order: 275, title: 'Kuhn’s theorem' },
+  'GameTheoryLib.ExtensiveForm.Subgame': { order: 276, title: 'Subgames and SPE' },
+  'GameTheoryLib.ExtensiveForm.BackwardInduction': { order: 277 },
+  'GameTheoryLib.ExtensiveForm.ZeroSum.SaddlePoint': { order: 278, title: 'Tree saddle values' },
+  'GameTheoryLib.ExtensiveForm.Simultaneous': { order: 279, title: 'Simultaneous moves' },
+  'GameTheoryLib.ExtensiveForm.FeedbackNash': { order: 280, title: 'Feedback and SPE' },
   'GameTheoryLib.Information.Teams.Defs': { title: 'Static teams' },
   'GameTheoryLib.Information.Experiments.Defs': { title: 'Channels and risk' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
@@ -75,6 +85,96 @@ export const modules = {
 
 // Optional short display titles and summaries for flagship declarations.
 const curated = {
+  'GameTheoryLib.GameTree.Path.occurs': ['Subtree labels occur in the full tree'],
+  'GameTheoryLib.GameTree.Experience.occurs': ['An experience witnesses a label'],
+  'GameTheoryLib.GameTree.expectedPayoff_congr': ['Unused choices preserve payoff'],
+  'GameTheoryLib.GameTree.PerfectInformation.subtree': ['Perfect information in each subtree'],
+  'GameTheoryLib.ExtensiveGame.isNashEquilibrium_of_isSubgamePerfect': [
+    'SPE implies Nash in the strategic reduction',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.unique_decision': ['One decision per label'],
+  'GameTheoryLib.GameTree.PerfectInformation.backwardInduction_eq': ['The action at each label'],
+  'GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction': [
+    'A single plan implements all selected moves',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.subtree': [
+    'Backward induction in each subtree',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff': [
+    'The plan realizes the backward value',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.isSubgamePerfect': [
+    'Following the selected moves suffices for SPE',
+  ],
+  'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect': [
+    'Pure SPE existence by backward induction',
+  ],
+  'GameTheoryLib.ExtensiveGame.backwardInduction_payoff': [
+    'Continuation payoffs under backward induction',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.isSubgame': [
+    'Every node starts a subgame',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.perfectRecall': [
+    'Perfect information implies perfect recall',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect': [
+    'Backward induction produces an SPE',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium': [
+    'Optimality against whole-plan deviations',
+  ],
+  'GameTheoryLib.GameTree.IsSubgamePerfect.isNashEquilibrium': [
+    'Subgame perfection implies Nash',
+  ],
+  'GameTheoryLib.GameTree.IsZeroSum.subtree': ['Zero-sum payoffs in each subtree'],
+  'GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col': ['Opposite expected payoffs'],
+  'GameTheoryLib.GameTree.toZeroSum_cost': ['Column’s payoff is Row’s cost'],
+  'GameTheoryLib.GameTree.IsZeroSum.isSaddlePoint_iff': ['Pure saddle iff tree Nash'],
+  'GameTheoryLib.GameTree.IsZeroSum.backwardValue_col': ['Opposite backward values'],
+  'GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle': [
+    'Pure saddles after every history',
+  ],
+  'GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values': [
+    'Pure security values in zero-sum trees',
+  ],
+  'GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff': [
+    'Subgames of a simultaneous round',
+  ],
+  'GameTheoryLib.GameTree.simultaneous_occurs': ['Current and future labels'],
+  'GameTheoryLib.GameTree.simultaneous_expectedPayoff': ['Payoff after a joint move'],
+  'GameTheoryLib.DynamicGame.historyTree_last': ['Terminal payoff after prefix costs'],
+  'GameTheoryLib.DynamicGame.historyTree_castSucc': ['Unfolding one simultaneous round'],
+  'GameTheoryLib.DynamicGame.historyTree_isNashEquilibrium_iff': [
+    'Tree Nash iff full-history Nash',
+  ],
+  'GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_castSucc': [
+    'SPE before and after a joint move',
+  ],
+  'GameTheoryLib.DynamicGame.historyTree_expectedPayoff': [
+    'Tree payoffs and remaining costs',
+  ],
+  'GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff': [
+    'SPE tests every reachable history',
+  ],
+  'GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect': [
+    'Feedback Nash and subgame perfection',
+  ],
+  'GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff': [
+    'Entry and accommodation are the unique SPE',
+  ],
+  'GameTheoryLib.Examples.EntryDeterrence.not_isSubgamePerfect_out_fight': [
+    'The threat to fight is not credible',
+  ],
+  'GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff': [
+    'The unique centipede SPE stops everywhere',
+  ],
+  'GameTheoryLib.Examples.Centipede.stop_stop_pass_nash': [
+    'Centipede Nash allows a final pass',
+  ],
+  'GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect': [
+    'A final pass fails subgame perfection',
+  ],
   'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal': [
     'Radner team optimality',
   ],

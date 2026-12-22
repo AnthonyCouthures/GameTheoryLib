@@ -1,5 +1,5 @@
 {
-  "digest": "0ac9a053a4238ff0c9fafc051b8729c666648f4dfaca4947bf7295f889f096d8",
+  "digest": "2833ca8a013735f95928155c2c2105d4b1b3f82c8e9ac80ec53a8b2c95177621",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -1793,6 +1793,149 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.Centipede",
+      "doc": "# The three-move centipede\n\nRow, Column and Row may stop in turn. Continuing throughout would benefit\nboth players relative to immediate stopping. Every subgame-perfect plan\nstops at all three decisions, whereas root Nash allows a different last move.",
+      "imports": ["GameTheoryLib.ExtensiveForm.BackwardInduction","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Tactic.NormNum"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.Centipede.Move",
+          "kind": "Type",
+          "line": 23,
+          "doc": "At each decision the mover can end the game or pass the move on.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.instDecidableEqMove",
+          "kind": "Instance",
+          "line": 25,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.instInhabitedMove",
+          "kind": "Instance",
+          "line": 25,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.instFintypeMove",
+          "kind": "Instance",
+          "line": 27,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move","GameTheoryLib.Examples.Centipede.instDecidableEqMove"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.info",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "Row's two labels distinguish the first and last moves. Column moves once.",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move","GameTheoryLib.Examples.Centipede.instFintypeMove","GameTheoryLib.Examples.Centipede.instInhabitedMove","GameTheoryLib.InformationSets","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.third",
+          "kind": "Definition",
+          "line": 42,
+          "doc": "The last decision gives Row three for stopping or two for passing.",
+          "uses": ["GameTheoryLib.Examples.Centipede.info","GameTheoryLib.GameTree","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.second",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "Column can secure two by stopping.",
+          "uses": ["GameTheoryLib.Examples.Centipede.info","GameTheoryLib.Examples.Centipede.third","GameTheoryLib.GameTree","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.game",
+          "kind": "Definition",
+          "line": 56,
+          "doc": "The short centipede, with four different terminal payoff pairs.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Example 7.16 (adapted).",
+          "uses": ["GameTheoryLib.Examples.Centipede.info","GameTheoryLib.Examples.Centipede.second","GameTheoryLib.ExtensiveGame","GameTheoryLib.GameTree","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.profile",
+          "kind": "Definition",
+          "line": 71,
+          "doc": "Specify moves in chronological order, including off-path choices.",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move","GameTheoryLib.Examples.Centipede.game","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.profile_eta",
+          "kind": "Theorem",
+          "line": 76,
+          "doc": "These three choices exhaust all pure profiles.",
+          "uses": ["GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.profile","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.perfectInformation",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "Every decision has its own label.",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move","GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.info","GameTheoryLib.Examples.Centipede.second","GameTheoryLib.Examples.Centipede.third","GameTheoryLib.ExtensiveGame.PerfectInformation","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.Separate","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.lastPath",
+          "kind": "Definition",
+          "line": 129,
+          "doc": "After two passes Row faces the last decision.",
+          "uses": ["GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.info","GameTheoryLib.Examples.Centipede.second","GameTheoryLib.Examples.Centipede.third","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.stop_last",
+          "kind": "Theorem",
+          "line": 133,
+          "doc": "In an SPE Row stops even at the last, unreached decision.",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move","GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.lastPath","GameTheoryLib.Examples.Centipede.perfectInformation","GameTheoryLib.Examples.Centipede.profile","GameTheoryLib.Examples.Centipede.third","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectInformation.isSubgame","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff",
+          "kind": "Theorem",
+          "line": 164,
+          "doc": "Stopping at every decision is the unique pure subgame-perfect equilibrium.",
+          "uses": ["GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.perfectInformation","GameTheoryLib.Examples.Centipede.profile","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.stop_stop_pass_nash",
+          "kind": "Theorem",
+          "line": 172,
+          "doc": "Passing at the last move does not upset root Nash when both earlier\nmoves prescribe stopping.",
+          "uses": ["GameTheoryLib.Examples.Centipede.Move","GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.profile","GameTheoryLib.Examples.Centipede.profile_eta","GameTheoryLib.ExtensiveGame.IsNashEquilibrium","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.Strategy","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect",
+          "kind": "Theorem",
+          "line": 186,
+          "doc": "Row's profitable last-move deviation eliminates this Nash profile.",
+          "uses": ["GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.profile","GameTheoryLib.Examples.Centipede.stop_last","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Centipede.all_pass_strictly_better",
+          "kind": "Theorem",
+          "line": 191,
+          "doc": "Both players prefer passing throughout to the unique SPE outcome.",
+          "uses": ["GameTheoryLib.Examples.Centipede.game","GameTheoryLib.Examples.Centipede.profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.toNormalForm_payoff","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.ConcavePotentialTies",
       "doc": "# A strictly concave potential with many equilibria\n\nTwo players choose from `[-1, 1]`. The function `-|x - y| - (x² + y²) / 4` is a\ncontinuous and strictly concave ordinal potential, and the payoffs are\ndifferentiable. Still, every profile with equal actions is an equilibrium. The\nkink of the potential on the diagonal blocks each player alone, although moving\ntogether towards zero raises it. Uniqueness therefore needs a differentiable\npotential, not only differentiable payoffs.",
       "imports": ["GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Potential","Mathlib.Analysis.Calculus.FDeriv.Defs","Mathlib.Analysis.Convex.Function","Mathlib.Analysis.Calculus.Deriv.Abs","Mathlib.Analysis.Calculus.Deriv.Slope","Mathlib.Analysis.Calculus.FDeriv.Pi","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
@@ -1983,8 +2126,8 @@
     },
     {
       "name": "GameTheoryLib.Examples.EntryDeterrence",
-      "doc": "# Entry deterrence and a non-credible threat\n\nRow is the entrant and Column the incumbent. Staying out gives (0, 2). After\nentry, accommodation gives (1, 1) and fighting gives (-1, -1). Both players\nmaximize payoff. The incumbent's plan matters to the entrant even when the\nincumbent never moves.",
-      "imports": ["GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Tactic.NormNum"],
+      "doc": "# Entry deterrence and a non-credible threat\n\nRow is the entrant and Column the incumbent. Staying out gives (0, 2). After\nentry, accommodation gives (1, 1) and fighting gives (-1, -1). Both players\nmaximize payoff. The incumbent's plan matters to the entrant even when the\nincumbent never moves. Only entry with accommodation is subgame perfect.",
+      "imports": ["GameTheoryLib.ExtensiveForm.BackwardInduction","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Tactic.NormNum"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.EntryDeterrence.Entry",
@@ -2128,6 +2271,38 @@
           "line": 139,
           "doc": "At the unreached decision under deterrence, the incumbent strictly gains\nby replacing the threat with accommodation.",
           "uses": ["GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.perfectInformation",
+          "kind": "Theorem",
+          "line": 146,
+          "doc": "Neither player's single decision shares a label with another vertex.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.Entry","GameTheoryLib.Examples.EntryDeterrence.Reply","GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.info","GameTheoryLib.ExtensiveGame.PerfectInformation","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.Separate","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.entryPath",
+          "kind": "Definition",
+          "line": 168,
+          "doc": "The path to the incumbent's decision after entry.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.info","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.InformationSets.action","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.not_isSubgamePerfect_out_fight",
+          "kind": "Theorem",
+          "line": 171,
+          "doc": "The incumbent can profitably abandon the threat in the proper subgame.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better","GameTheoryLib.Examples.EntryDeterrence.afterEntry","GameTheoryLib.Examples.EntryDeterrence.entryPath","GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.perfectInformation","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectInformation.isSubgame","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.label","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff",
+          "kind": "Theorem",
+          "line": 186,
+          "doc": "Entry and accommodation form the unique pure subgame-perfect equilibrium.",
+          "uses": ["GameTheoryLib.Examples.EntryDeterrence.game","GameTheoryLib.Examples.EntryDeterrence.perfectInformation","GameTheoryLib.Examples.EntryDeterrence.profile","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -4278,9 +4453,128 @@
     },
     {
       "name": "GameTheoryLib.ExtensiveForm",
-      "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction, and Kuhn's equivalence of\nmixed and behavioral strategies under perfect recall.",
-      "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.Behavioral","GameTheoryLib.ExtensiveForm.Kuhn","GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.ExtensiveForm.PerfectRecall"],
+      "doc": "# Extensive-form games\n\nFinite trees with chance and information sets support the normal-form\nreduction, Kuhn's theorem, backward induction, subgame perfection, pure\nsaddle values and the connection to feedback Nash.",
+      "imports": ["GameTheoryLib.ExtensiveForm.BackwardInduction","GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.Behavioral","GameTheoryLib.ExtensiveForm.FeedbackNash","GameTheoryLib.ExtensiveForm.Kuhn","GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.ExtensiveForm.PerfectRecall","GameTheoryLib.ExtensiveForm.Simultaneous","GameTheoryLib.ExtensiveForm.Subgame","GameTheoryLib.ExtensiveForm.ZeroSum"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.BackwardInduction",
+      "doc": "# Backward induction\n\nFold the tree by selecting a maximizing action at each decision and averaging\nat chance nodes. Perfect information makes the resulting prescriptions\nconsistent as one profile. Optimality holds against changes of entire plans.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Subgame","Mathlib.Data.Fintype.Lattice"],
+      "items": [
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.unique_decision",
+          "kind": "Theorem",
+          "line": 28,
+          "doc": "In a perfect-information tree a label determines the continuation menu.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.occurs","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.Separate","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.bestAction",
+          "kind": "Definition",
+          "line": 56,
+          "doc": "Select one maximizing action, resolving ties by choice.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.backwardValue",
+          "kind": "Definition",
+          "line": 62,
+          "doc": "A decision takes the whole payoff vector of a branch best for its mover.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §7.1, Remark 7.12.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.backwardInduction",
+          "kind": "Definition",
+          "line": 71,
+          "doc": "Read the backward-induction prescription at the decision with this label.\nUnused labels receive an arbitrary legal action.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.bestAction","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteAction","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.backwardInduction_eq",
+          "kind": "Theorem",
+          "line": 79,
+          "doc": "The selected action is implemented at every occurrence, even off path.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectInformation.unique_decision","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.bestAction","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteAction","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.FollowsBackwardInduction",
+          "kind": "Definition",
+          "line": 86,
+          "doc": "Every decision follows the selected maximizing branch of the folded tree.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.bestAction","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteAction","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction",
+          "kind": "Theorem",
+          "line": 91,
+          "doc": "Singleton labels implement all the selected moves in a common profile.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectInformation.backwardInduction_eq","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.FollowsBackwardInduction.subtree",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "A continuation of the selected plan still follows backward induction.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction","GameTheoryLib.GameTree.Path","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "The selected plan realizes the recursively computed payoff vector.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction","GameTheoryLib.GameTree.FollowsBackwardInduction.subtree","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.bestAction","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteAction","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "A deviator can change the first action only when moving there. In\neither case the remaining deviation is bounded by the chosen child's value.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction","GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff","GameTheoryLib.GameTree.FollowsBackwardInduction.subtree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.bestAction","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteAction","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_le_add"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.FollowsBackwardInduction.isSubgamePerfect",
+          "kind": "Theorem",
+          "line": 144,
+          "doc": "The selected plan is Nash in every continuation, including all subgames.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction","GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium","GameTheoryLib.GameTree.FollowsBackwardInduction.subtree","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.IsSubgame","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect",
+          "kind": "Theorem",
+          "line": 152,
+          "doc": "Backward induction gives a pure subgame-perfect equilibrium even when\nnature has moves.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 7.9.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction.isSubgamePerfect","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.backwardInduction_payoff",
+          "kind": "Theorem",
+          "line": 163,
+          "doc": "The initial profile realizes the folded payoff in every continuation.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.PerfectInformation","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff","GameTheoryLib.GameTree.FollowsBackwardInduction.subtree","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect",
+          "kind": "Theorem",
+          "line": 171,
+          "doc": "Zermelo–Kuhn existence of a pure subgame-perfect equilibrium.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 7.9.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.ExtensiveGame.PerfectInformation","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect","GameTheoryLib.GameTree.backwardInduction"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.ExtensiveForm.Basic",
@@ -4660,6 +4954,109 @@
           "line": 247,
           "doc": "Point masses at the actions of pure plans give the pure terminal law.",
           "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Leaf","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.behavioralOutcome","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.outcome","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.behavioralOutcome_toBehavioral","GameTheoryLib.InformationSets.toBehavioral","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.FeedbackNash",
+      "doc": "# Feedback Nash and subgame perfection\n\nAn extensive tree unfolds a deterministic game from a public history.\nA round hides the current actions until the next history. Terminal payoffs\nnegate accumulated costs. The family of all continuation trees tests exactly\nthe histories quantified over by feedback Nash, including histories that no\nplay from a fixed initial state can reach.",
+      "imports": ["GameTheoryLib.Dynamic.FeedbackNash","GameTheoryLib.ExtensiveForm.Simultaneous"],
+      "items": [
+        {
+          "id": "GameTheoryLib.DynamicGame.historyInfo",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "One information set per player and public history, independent of the\nother actions in the current round. Plans include unused histories.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyPlan",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "Turn the curried full-history policies into complete contingency plans.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.feedbackPlan",
+          "kind": "Definition",
+          "line": 38,
+          "doc": "A feedback policy reads just the time and the state of the public history.",
+          "uses": ["GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyPlan","GameTheoryLib.InformationSets.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "Unfold a continuation, carrying the cost already incurred to the leaves.\nAt a round all players observe exactly the same history.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§5.2, Definitions 5.1 and 5.3.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.GameTree","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.InformationSets.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree_last",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.GameTree","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.InformationSets.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree_castSucc",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "One simultaneous round and one transition extend the history.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.GameTree","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.InformationSets.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree_expectedPayoff",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "Extensive payoff is minus prefix cost minus cost to go for arbitrary\nfull-history policies, including deviations.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.costToGo_castSucc","GameTheoryLib.DynamicGame.costToGo_last","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyPlan","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.historyTree_castSucc","GameTheoryLib.DynamicGame.historyTree_last","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.profileRule","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.GameTree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.GameTree.simultaneous_expectedPayoff","GameTheoryLib.InformationSets.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree_isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "Changing a whole plan is exactly a full-history policy deviation. The\nfixed prefix cost cancels from the comparison.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.Policy","GameTheoryLib.DynamicGame.costToGo","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyPlan","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.historyTree_expectedPayoff","GameTheoryLib.DynamicGame.profileRule","GameTheoryLib.DynamicGame.subgame","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.label","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_castSucc",
+          "kind": "Theorem",
+          "line": 147,
+          "doc": "In a nonterminal continuation, test the current subgame and all\ncontinuations after a complete simultaneous round.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.historyTree_castSucc","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.Reaches",
+          "kind": "Type",
+          "line": 162,
+          "doc": "All public continuations of a starting history, allowing arbitrary\njoint actions at each subsequent stage.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff",
+          "kind": "Theorem",
+          "line": 175,
+          "doc": "From a fixed initial history, subgame perfection is precisely full-history\nNash at all reachable histories, including off-path ones.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§§5.2, 5.6.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.Reaches","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyPlan","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.historyTree_isNashEquilibrium_iff","GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_castSucc","GameTheoryLib.DynamicGame.historyTree_last","GameTheoryLib.DynamicGame.nextHistory","GameTheoryLib.DynamicGame.stageCost","GameTheoryLib.DynamicGame.subgame","GameTheoryLib.DynamicGame.terminalCost","GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.GameTree.IsSubgamePerfect.isNashEquilibrium","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.IsSubgame","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect",
+          "kind": "Theorem",
+          "line": 210,
+          "doc": "Phase 3C tests all histories, even those inconsistent with the dynamics.\nEquivalently the induced plan is subgame perfect in every continuation tree.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),\n§6.2.2, Definition 6.2.",
+          "uses": ["GameTheoryLib.DynamicGame","GameTheoryLib.DynamicGame.History","GameTheoryLib.DynamicGame.History.state","GameTheoryLib.DynamicGame.IsFeedbackNash","GameTheoryLib.DynamicGame.Reaches","GameTheoryLib.DynamicGame.feedbackPlan","GameTheoryLib.DynamicGame.fullHistory","GameTheoryLib.DynamicGame.historyInfo","GameTheoryLib.DynamicGame.historyPlan","GameTheoryLib.DynamicGame.historyTree","GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff","GameTheoryLib.DynamicGame.subgame","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.StrategicGame.IsNashEquilibrium"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5129,6 +5526,305 @@
           "line": 186,
           "doc": "No terminal history meets an information set of player `i` twice.",
           "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.NoAbsentMindedness"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.Simultaneous",
+      "doc": "# Simultaneous moves in a tree\n\nSerialize a finite set of players. Each uses the same information label\nacross all earlier choices in the round. When continuations have fresh,\npairwise disjoint labels, subgame perfection tests the whole simultaneous\nround and every joint-action continuation.",
+      "imports": ["GameTheoryLib.ExtensiveForm.Subgame","Mathlib.Data.Fintype.EquivFin"],
+      "items": [
+        {
+          "id": "GameTheoryLib.GameTree.moves",
+          "kind": "Definition",
+          "line": 24,
+          "doc": "Complete a simultaneous action by filling the remaining player coordinates.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.players",
+          "kind": "Definition",
+          "line": 115,
+          "doc": "An arbitrary order for serializing a finite set of players.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.simultaneous",
+          "kind": "Definition",
+          "line": 126,
+          "doc": "All players move at one public history. The information label for a\nplayer does not reveal the actions already taken in this round.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.moves","GameTheoryLib.GameTree.players","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.simultaneous_expectedPayoff",
+          "kind": "Theorem",
+          "line": 130,
+          "doc": "The serialized decisions select precisely the joint action of the profile.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.players","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.simultaneous_occurs",
+          "kind": "Theorem",
+          "line": 135,
+          "doc": "Labels in a simultaneous round are current or belong to a continuation.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.players","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff",
+          "kind": "Theorem",
+          "line": 142,
+          "doc": "With fresh and separated continuation labels, subgame perfection checks\nNash at the round and subgame perfection after each joint action. An interior\nnode either splits a current label or skips only forced actions.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.GameTree.IsSubgamePerfect.isNashEquilibrium","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.IsSubgame","GameTheoryLib.GameTree.Path.occurs","GameTheoryLib.GameTree.Separate","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.moves","GameTheoryLib.GameTree.players","GameTheoryLib.GameTree.simultaneous","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.Subgame",
+      "doc": "# Subgames and pure subgame perfection\n\nAn edge path distinguishes occurrences even when two continuations are\nidentical. A subgame keeps whole information sets. Players maximize expected\npayoffs using their original plans, whose unused coordinates do not affect\ncontinuation payoffs.",
+      "imports": ["GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.ExtensiveForm.PerfectRecall"],
+      "items": [
+        {
+          "id": "GameTheoryLib.GameTree.Path",
+          "kind": "Type",
+          "line": 26,
+          "doc": "A path from a tree to a particular occurrence of a subtree.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Path.occurs",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "An information set met below a path also occurs in the original tree.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.Path","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Isolated",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "An information set of the selected subtree cannot occur in any sibling.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.label"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Path.IsSubgame",
+          "kind": "Definition",
+          "line": 54,
+          "doc": "A subgame retains whole information sets. At each step the labels of\nthe final subtree must be absent from the skipped siblings and the parent.\nThe whole game and terminal continuations are included.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §7.1.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Path.IsProperSubgame",
+          "kind": "Definition",
+          "line": 61,
+          "doc": "A proper subgame has a nonempty path from the initial root.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.IsSubgame","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Separate",
+          "kind": "Definition",
+          "line": 67,
+          "doc": "Each label occurs in at most one child.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Isolated","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation",
+          "kind": "Definition",
+          "line": 74,
+          "doc": "Each decision label occurs at most once in the entire tree. This\nexcludes both recurrence along a path and pooling across branches.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §3.6.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.InformationSets"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.subtree",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "Perfect information passes to every subtree.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.Separate","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.isSubgame",
+          "kind": "Theorem",
+          "line": 89,
+          "doc": "With singleton information sets every path determines a subgame.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Isolated","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.IsSubgame","GameTheoryLib.GameTree.Path.occurs","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.Separate","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.expectedPayoff_congr",
+          "kind": "Theorem",
+          "line": 100,
+          "doc": "Only coordinates in the subtree matter when restricting complete plans.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.Experience.occurs",
+          "kind": "Theorem",
+          "line": 115,
+          "doc": "Every experience is witnessed by an occurrence of the specified label.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.GameTree.Occurs","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.PerfectInformation.perfectRecall",
+          "kind": "Theorem",
+          "line": 128,
+          "doc": "A singleton information set determines the record of earlier own moves.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Experience","GameTheoryLib.GameTree.Experience.occurs","GameTheoryLib.GameTree.Occurs","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectRecall","GameTheoryLib.GameTree.Separate","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Move","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.record","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsNashEquilibrium",
+          "kind": "Definition",
+          "line": 150,
+          "doc": "Pure Nash optimality starting at the current node, against changes of\nthe player's entire plan.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.Strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsSubgamePerfect",
+          "kind": "Definition",
+          "line": 157,
+          "doc": "Pure Nash optimality at every subgame, including the root and all\noff-path subgames.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 7.2.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.Path.IsSubgame","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsSubgamePerfect.isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 161,
+          "doc": "Subgame perfection implies Nash optimality at the root.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.IsSubgamePerfect","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.PerfectInformation",
+          "kind": "Definition",
+          "line": 172,
+          "doc": "Every information set of the game is a singleton.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.PerfectInformation"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.IsSubgamePerfect",
+          "kind": "Definition",
+          "line": 175,
+          "doc": "Subgame perfection for a profile of complete plans.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.IsSubgamePerfect"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ExtensiveGame.isNashEquilibrium_of_isSubgamePerfect",
+          "kind": "Theorem",
+          "line": 178,
+          "doc": "A subgame-perfect profile is Nash in the strategic reduction.",
+          "uses": ["GameTheoryLib.ExtensiveGame","GameTheoryLib.ExtensiveGame.IsNashEquilibrium","GameTheoryLib.ExtensiveGame.IsSubgamePerfect","GameTheoryLib.ExtensiveGame.Profile","GameTheoryLib.ExtensiveGame.info","GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff","GameTheoryLib.ExtensiveGame.toNormalForm","GameTheoryLib.ExtensiveGame.tree","GameTheoryLib.GameTree.IsSubgamePerfect.isNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.ZeroSum",
+      "doc": "# Zero-sum trees\n\nPure saddle points and security values in every continuation of a perfect-information game.",
+      "imports": ["GameTheoryLib.ExtensiveForm.ZeroSum.SaddlePoint"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.ExtensiveForm.ZeroSum.SaddlePoint",
+      "doc": "# Saddle values in game trees\n\nColumn's expected payoff is the cost minimized by Row. In a zero-sum tree\nbackward induction realizes both pure security bounds at every node.",
+      "imports": ["GameTheoryLib.ExtensiveForm.BackwardInduction","GameTheoryLib.NormalForm.ZeroSum.SaddlePoint"],
+      "items": [
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum",
+          "kind": "Definition",
+          "line": 22,
+          "doc": "The two players have opposite payoffs at each terminal history.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.payoff","GameTheoryLib.InformationSets","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum.subtree",
+          "kind": "Theorem",
+          "line": 26,
+          "doc": "Opposite payoffs persist after every history.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsZeroSum","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.Path","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.label","GameTheoryLib.MixedStrategy","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "Chance averaging preserves the zero-sum identity.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsZeroSum","GameTheoryLib.GameTree.Leaf","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.expectedPayoff_eq","GameTheoryLib.GameTree.outcome","GameTheoryLib.GameTree.payoff","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.TwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.plans",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "Assemble the two contingency plans on the original information sets.",
+          "uses": ["GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.TwoPlayer"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.GameTree.toZeroSum",
+          "kind": "Definition",
+          "line": 45,
+          "doc": "Cost-form reduction of a subtree, with Column's payoff as Row's cost.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.plans","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.ZeroSumGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.toZeroSum_cost",
+          "kind": "Theorem",
+          "line": 49,
+          "doc": "",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.plans","GameTheoryLib.GameTree.toZeroSum","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.ZeroSumGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum.isSaddlePoint_iff",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "Nash in a zero-sum continuation is precisely a pure saddle in cost form.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.IsZeroSum","GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.toZeroSum","GameTheoryLib.GameTree.toZeroSum_cost","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Profile","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.isSaddlePoint_iff","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "A single backward-induction profile supplies a pure saddle after every\nhistory in a perfect-information zero-sum game.\n\nReference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 7.9.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.IsNashEquilibrium","GameTheoryLib.GameTree.IsZeroSum","GameTheoryLib.GameTree.IsZeroSum.isSaddlePoint_iff","GameTheoryLib.GameTree.IsZeroSum.subtree","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectInformation.isSubgame","GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.GameTree.toZeroSum","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values",
+          "kind": "Theorem",
+          "line": 90,
+          "doc": "The lower and upper pure security values both equal the folded payoff\nto Column in this continuation.\n\nReference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Theorem 2.2.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff","GameTheoryLib.GameTree.FollowsBackwardInduction.subtree","GameTheoryLib.GameTree.IsZeroSum","GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle","GameTheoryLib.GameTree.Path","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.GameTree.toZeroSum","GameTheoryLib.GameTree.toZeroSum_cost","GameTheoryLib.InformationSets","GameTheoryLib.InformationSets.Strategy","GameTheoryLib.InformationSets.action","GameTheoryLib.InformationSets.finiteAction","GameTheoryLib.InformationSets.finiteLabel","GameTheoryLib.InformationSets.label","GameTheoryLib.InformationSets.nonemptyAction","GameTheoryLib.TwoPlayer","GameTheoryLib.ZeroSumGame.IsSaddlePoint.values_eq","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.lowerValue","GameTheoryLib.ZeroSumGame.upperValue"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.GameTree.IsZeroSum.backwardValue_col",
+          "kind": "Theorem",
+          "line": 100,
+          "doc": "The same cost is the negative of Row's backward-induction payoff.",
+          "uses": ["GameTheoryLib.GameTree","GameTheoryLib.GameTree.FollowsBackwardInduction","GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff","GameTheoryLib.GameTree.IsZeroSum","GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col","GameTheoryLib.GameTree.PerfectInformation","GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction","GameTheoryLib.GameTree.backwardInduction","GameTheoryLib.GameTree.backwardValue","GameTheoryLib.GameTree.expectedPayoff","GameTheoryLib.InformationSets","GameTheoryLib.TwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
