@@ -46,15 +46,31 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2E, 2G)
+-- Phase 2 · Static non-zero-sum games (2A–2G)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path
+#print axioms GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_symmetric_observations
+#print axioms GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions
+#print axioms GameTheoryLib.StrategicGame.isWeightedPotential_iff_isExactPotential
+#print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential
+#print axioms GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff
+#print axioms GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable
+#print axioms GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard
+#print axioms GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path
+#print axioms GameTheoryLib.StrategicGame.IsPseudoPotential.exists_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path
+#print axioms GameTheoryLib.StrategicGame.isPseudoPotential_ncard
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential
+#print axioms GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt
+#print axioms GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives
+#print axioms GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path
+#print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium
@@ -190,12 +206,23 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies
+#print axioms GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium
+#print axioms GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential
+#print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame
+#print axioms GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame
+#print axioms GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame
+#print axioms GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path
+#print axioms GameTheoryLib.Examples.PseudoPotentialCycle.not_isPseudoPotential_ncard
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.Cournot.isExactPotential
 #print axioms GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne
+#print axioms GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff
+#print axioms GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path
+#print axioms GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent

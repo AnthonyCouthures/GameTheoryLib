@@ -1,5 +1,5 @@
 {
-  "digest": "8ed6b8a44cbee783c91583d93f662749c43008224be6c43e1d0e2e84d5e277d8",
+  "digest": "0fa54830ef3ed1eea30800126b0711f18c11c0c6b2e18c1129302ebae3fdcb42",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -1670,6 +1670,29 @@
           "line": 103,
           "doc": "The two feedback policies are Nash initially and after every first move,\neven against deviations that use the entire past.",
           "uses": ["GameTheoryLib.DynamicGame.IsFeedbackNash","GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash","GameTheoryLib.DynamicGame.stageGame","GameTheoryLib.Examples.BackupPower.feedback","GameTheoryLib.Examples.BackupPower.game","GameTheoryLib.Examples.BackupPower.value","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.BilinearGame",
+      "doc": "# Bilinear payoffs and symmetric influence\n\nEvery player picks a real number, and the payoff of player `i` is their number times a\nweighted sum of all numbers. The cross-derivative of players `i` and `j` is the weight\nbetween them. So the game has an exact potential exactly when the weights are symmetric.",
+      "imports": ["GameTheoryLib.NormalForm.CrossDerivative","Mathlib.Analysis.Calculus.ContDiff.Operations","Mathlib.Analysis.Calculus.FDeriv.Mul","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.BilinearGame.game",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "Player `i` receives `x i * ∑ j, A i j * x j`. Every real number is allowed.",
+          "uses": ["GameTheoryLib.ConstrainedGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff",
+          "kind": "Theorem",
+          "line": 68,
+          "doc": "A bilinear game has an exact potential if and only if any two players weigh each\nother equally.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.BilinearGame.game","GameTheoryLib.StrategicGame.IsExactPotentialGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -2539,6 +2562,53 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.MaxCut",
+      "doc": "# The max-cut game\n\nEvery player joins one of two sides and collects the weights of their links to the\nother side. Links are symmetric pairwise interactions, so the total weight across\nthe cut is an exact potential. A cut is an equilibrium exactly when every player has\nat least half of their total link weight across it.",
+      "imports": ["GameTheoryLib.NormalForm.PotentialConstructions","Mathlib.Algebra.Order.Ring.Defs","Mathlib.Algebra.BigOperators.Ring.Finset","Mathlib.Algebra.Order.BigOperators.Group.Finset","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.game",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "Player `i` collects `c i j` from every other player `j` on the opposite side.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.cutWeight",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The total weight of the links between the two sides.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.isExactPotential",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "With symmetric weights, the weight of the cut is an exact potential.",
+          "uses": ["GameTheoryLib.Examples.MaxCut.cutWeight","GameTheoryLib.Examples.MaxCut.game","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "Every symmetric weighting has a cut that no single player wants to change. The\nweights can be negative.",
+          "uses": ["GameTheoryLib.Examples.MaxCut.cutWeight","GameTheoryLib.Examples.MaxCut.game","GameTheoryLib.Examples.MaxCut.isExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "A cut is an equilibrium if and only if every player has at least half of their\ntotal link weight across it. Symmetry is not needed here.",
+          "uses": ["GameTheoryLib.Examples.MaxCut.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.Minimax",
       "doc": "# Who moves first in matching pennies?\n\nEach move writes the cost of matching pennies into the state. Only the\nfinal state is charged. With no moves the initial state is the bill. With\none move the second player can force a match or a mismatch.",
       "imports": ["GameTheoryLib.Dynamic.Minimax","GameTheoryLib.Examples.MatchingPennies","Mathlib.Algebra.Order.Group.Synonym"],
@@ -2799,6 +2869,69 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.PotentialClasses",
+      "doc": "# Exact, ordinal, and generalized ordinal potentials differ\n\nTwo two-by-two games separate the three classes. A variant of the prisoner's dilemma\nhas an ordinal potential and no exact one. In the second game one player is indifferent\nat one point. This closes a weak improvement cycle, so there is no ordinal potential,\nalthough a generalized ordinal potential exists.",
+      "imports": ["GameTheoryLib.NormalForm.OrdinalPotential","Mathlib.Algebra.Group.Int.Defs","Mathlib.Order.Defs.LinearOrder","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.Order.Ring.Int"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.tableGame",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "A two-by-two game from the payoff tables of the player `false`, who picks the\nfirst argument, and the player `true`, who picks the second.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.dilemma",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "Defecting (`true`) is always strictly better, by amounts that do not match.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.tableGame","GameTheoryLib.StrategicGame"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.dilemma_isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 37,
+          "doc": "Counting the players who defect gives an ordinal potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.3.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.dilemma","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "The four-cycle test fails, so no potential matches the payoff changes exactly.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.dilemma","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.indifference",
+          "kind": "Definition",
+          "line": 53,
+          "doc": "The player `true` is indifferent when the player `false` picks `false`.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.tableGame","GameTheoryLib.StrategicGame"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.indifference_isGeneralizedOrdinalPotential",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "A function that increases along every strict improvement.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.4.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.indifference","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "The indifferent move closes a weak improvement cycle, so no linear order carries an\nordinal potential.",
+          "uses": ["GameTheoryLib.Examples.PotentialClasses.indifference","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.PotentialPrisonersDilemma",
       "doc": "# The four-cycle test on two-by-two games\n\nTwo players each cooperate (`false`) or defect (`true`). Every symmetric game of\nthis form passes the four-cycle test, whatever its payoffs. When defecting pays\nagainst either action, mutual defection is the only equilibrium. Matching\npennies fails the same test, so it has no exact potential.",
       "imports": ["GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Data.Fintype.EquivFin","Mathlib.Tactic.Abel","Mathlib.Tactic.NormNum"],
@@ -2857,6 +2990,101 @@
           "line": 83,
           "doc": "In matching pennies, each mover loses at every step of the cycle that starts\nat equal signs, so the four-cycle test rules out an exact potential.",
           "uses": ["GameTheoryLib.Examples.HodgeDecomposition.Actions","GameTheoryLib.Examples.HodgeDecomposition.matchingPennies","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ofFun","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.PseudoPotentialCycle",
+      "doc": "# A pseudo-potential does not stop best-response play\n\nA row player with two actions meets a column player with three. The game has a\npseudo-potential, yet one player has two best responses in some situations, and\nbest-response play can go around a cycle of four profiles forever. On that cycle,\ncounting the profiles that lead to a given one does not give a pseudo-potential.",
+      "imports": ["GameTheoryLib.NormalForm.BestResponsePotential","Mathlib.Data.Fin.VecNotation","Mathlib.Basic.Finite.Prod"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff",
+          "kind": "Definition",
+          "line": 22,
+          "doc": "The row player's payoff table.",
+          "uses": [],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "The column player's payoff table.",
+          "uses": [],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.potential",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The table of the pseudo-potential.",
+          "uses": [],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.game",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The player `false` picks a row and the player `true` picks a column.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff","GameTheoryLib.StrategicGame"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.pair",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "The profile with row `x` and column `y`.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.instFiniteProfileBoolNatGame",
+          "kind": "Instance",
+          "line": 44,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.isPseudoPotential",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Every maximizer of the potential against the other player's action is a best\nresponse.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.potential","GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle",
+          "kind": "Theorem",
+          "line": 76,
+          "doc": "Four strict best responses in a row lead back to the start.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.8, which claims\nthat best-response play stops in every finite game with a pseudo-potential.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.pair","GameTheoryLib.Examples.PseudoPotentialCycle.rowPayoff","GameTheoryLib.StrategicGame.BestResponds"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "Best-response play can go on forever.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.pair","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.not_isBestResponsePotential",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "The game has no best-response potential, because best-response play would stop.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.instFiniteProfileBoolNatGame","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PseudoPotentialCycle.not_isPseudoPotential_ncard",
+          "kind": "Theorem",
+          "line": 108,
+          "doc": "Counting the profiles from which best-response play arrives does not give a\npseudo-potential here. Column `2` maximizes the count in row `0`, and is not a best\nresponse.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.13, which claims\nthe opposite for every finite game with a pseudo-potential.",
+          "uses": ["GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle","GameTheoryLib.Examples.PseudoPotentialCycle.columnPayoff","GameTheoryLib.Examples.PseudoPotentialCycle.game","GameTheoryLib.Examples.PseudoPotentialCycle.instFiniteProfileBoolNatGame","GameTheoryLib.Examples.PseudoPotentialCycle.pair","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -3863,6 +4091,92 @@
           "line": 172,
           "doc": "Any strategy securing the value above the threshold must exit with probability\none at the initial active state. Off-path behavior is unrestricted.",
           "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.one_lt_playCost_iff","GameTheoryLib.Examples.TwoState.playCost","GameTheoryLib.Examples.TwoState.value_eq","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedCost","GameTheoryLib.StochasticGame.estimate","GameTheoryLib.StochasticGame.estimate_le_discountedCost","GameTheoryLib.StochasticGame.estimate_one","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.minimizes_expectedCost_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.UnboundedPotential",
+      "doc": "# Bounded payoffs with an unbounded ordinal potential\n\nEach of two players picks a real number and receives the arctangent of their lead over\nthe other. Payoffs are differentiable and stay between `-π/2` and `π/2`, and the sum of\nthe two numbers is an ordinal potential. The players can still overtake each other\nforever, gaining `π/4` with every move, and no profile is an `ε`-equilibrium for\n`ε < π/2`. An exact potential would rule this out.",
+      "imports": ["GameTheoryLib.NormalForm.ApproximateImprovement","Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan","Mathlib.Analysis.Calculus.FDeriv.Defs","Mathlib.Analysis.Calculus.FDeriv.Pi","Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.game",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "Each player receives the arctangent of their lead over the other player.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "The sum of the two numbers is an ordinal potential.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.differentiable_payoff",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "Payoffs are differentiable in both actions jointly.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.abs_payoff_lt",
+          "kind": "Theorem",
+          "line": 50,
+          "doc": "All payoffs are smaller than `π/2` in absolute value.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "For every `ε < π/4`, the players can improve by more than `ε` forever.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.7, which claims\nthat such paths are finite for ordinal potentials and bounded payoffs.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "No profile is an `ε`-equilibrium for `ε < π/2`. The player who is not ahead can gain\nalmost `π/2`.",
+          "uses": ["GameTheoryLib.Examples.UnboundedPotential.game","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.WeightedPrisonersDilemma",
+      "doc": "# A prisoner's dilemma on two payoff scales\n\nMultiplying each player's payoffs by their own weight turns the exact potential of a\nsymmetric two-by-two game into a weighted potential. With different weights there may\nbe no exact potential any more.",
+      "imports": ["GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.NormalForm.WeightedPotential","Mathlib.Algebra.Module.NatInt","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.Order.Ring.Int"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.WeightedPrisonersDilemma.scaledGame",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "The symmetric two-by-two game with player `i`'s payoffs multiplied by `w i`.",
+          "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential",
+          "kind": "Theorem",
+          "line": 34,
+          "doc": "The potential of the original game is a weighted potential after scaling.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.2.",
+          "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential","GameTheoryLib.Examples.PotentialPrisonersDilemma.potential","GameTheoryLib.Examples.WeightedPrisonersDilemma.scaledGame","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame",
+          "kind": "Theorem",
+          "line": 41,
+          "doc": "With weights two and three, this prisoner's dilemma has no exact potential.",
+          "uses": ["GameTheoryLib.Examples.WeightedPrisonersDilemma.scaledGame","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5661,9 +5975,80 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, exact, weighted, ordinal,\nbest-response, and pseudo-potentials, the four-cycle and cross-derivative tests,\napproximate equilibria, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
+      "imports": ["GameTheoryLib.NormalForm.ApproximateImprovement","GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.BestResponsePotential","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.CrossDerivative","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.OrdinalPotential","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.PotentialConstructions","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.WeightedPotential","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.ApproximateImprovement",
+      "doc": "# Approximate equilibria and improvement paths\n\nIn an `ε`-equilibrium no player gains more than `ε` by moving alone. When an exact\npotential is bounded above, moves that each gain more than `ε > 0` must stop, and they\nstop at an `ε`-equilibrium. Bounded gains with finitely many players bound the\npotential. An ordinal potential does not suffice.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.Order.Archimedean.Defs","Mathlib.Algebra.Order.Group.Defs","Mathlib.Order.Bounds.Defs","Mathlib.Data.Set.Operations","Mathlib.Algebra.Order.Archimedean.Basic","Mathlib.Algebra.Order.Group.Basic","Mathlib.Data.Finset.Piecewise","Mathlib.Data.Fintype.Defs","Mathlib.Tactic.Abel"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxNashEquilibrium",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "No player can gain more than `ε` by a unilateral deviation.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §4.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.ImprovesBy",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "A single player can switch from `σ` to `τ` and gain more than `ε`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §4.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxNashEquilibrium_iff_no_improvement",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "The `ε`-equilibria are precisely the profiles at which no move gains more than `ε`.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxNashEquilibrium_zero_iff",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "A pure Nash equilibrium is a `0`-equilibrium.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.nsmul_le_sub",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "After `n` moves that each gain more than `ε`, an exact potential has risen by at\nleast `n • ε`.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "If an exact potential is bounded above, moves that each gain more than a fixed\npositive amount must stop.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.nsmul_le_sub","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "If an exact potential is bounded above, there is an `ε`-equilibrium for every\npositive `ε`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.bddAbove_range",
+          "kind": "Theorem",
+          "line": 117,
+          "doc": "With finitely many players and unilateral gains of at most `C`, every exact\npotential is bounded above. Bounded payoffs give such a `C`.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.NormalForm.Basic",
@@ -5772,6 +6157,117 @@
           "line": 84,
           "doc": "Every strict pure Nash equilibrium is a pure Nash equilibrium.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsStrictNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.BestResponsePotential",
+      "doc": "# Best-response and pseudo-potentials\n\nA best-response potential has the same maximizers as each player's payoff when that\nplayer alone moves. A pseudo-potential only needs each of its own maximizers to be a\nbest response. Both locate pure equilibria. Best-response play stops in a finite game\nwith a best-response potential. With a pseudo-potential it can cycle, and it stops when\nplayers move to maximizers of the pseudo-potential.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Data.Set.Card","Mathlib.Logic.Relation","Mathlib.Data.Fintype.Lattice","Mathlib.Order.Monotone.Basic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "An action is a best response exactly when it maximizes `Φ` against the same\nactions of the other players.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "An action that maximizes `Φ` against the other players' actions is a best response.\nThere can be other best responses.\n\nReference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and\nPotential Games* (2006).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.BestResponds",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "A single player whose action is not a best response switches to one.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsOrdinalPotential.isBestResponsePotential",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "Every ordinal potential is a best-response potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Lemma 2.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential",
+          "kind": "Theorem",
+          "line": 73,
+          "doc": "Every best-response potential is a pseudo-potential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isPseudoPotential",
+          "kind": "Theorem",
+          "line": 80,
+          "doc": "Every generalized ordinal potential is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 89,
+          "doc": "Pure Nash equilibria are precisely the unilateral maxima of a best-response\npotential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 99,
+          "doc": "A unilateral maximum of a pseudo-potential is a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.4.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.exists_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "A finite game with a pseudo-potential has a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.IsPseudoPotential.isNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.isBestResponsePotential",
+          "kind": "Theorem",
+          "line": 118,
+          "doc": "With finitely many actions and at most one best response in every situation, a\npseudo-potential is a best-response potential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path",
+          "kind": "Theorem",
+          "line": 134,
+          "doc": "In a finite game with a pseudo-potential, play stops if every mover leaves an action\nthat is not a best response for a maximizer of the pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.8, restricted to\nthese best responses.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path",
+          "kind": "Theorem",
+          "line": 152,
+          "doc": "In a finite game with a best-response potential, best-response play stops.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential","GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isPseudoPotential_ncard",
+          "kind": "Theorem",
+          "line": 165,
+          "doc": "In a finite game without a best-response cycle, the number of profiles from which\nbest-response play arrives is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.13, with the\nassumption that best-response play has no cycle.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6025,6 +6521,29 @@
           "doc": "Player `i`'s payoff as a function of their action with all opponents fixed.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.payoff"],
           "axioms": []
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.CrossDerivative",
+      "doc": "# The cross-derivative test for exact potentials\n\nLet finitely many players choose from convex sets in real normed spaces. If the\nplayers' marginal payoffs are differentiable, equal cross-derivatives make the marginal\npayoffs a closed one-form. The Poincaré lemma then gives an exact potential, also when\nconstraints bind. On open convex action sets and for twice continuously differentiable\npayoffs, the condition is necessary as well.",
+      "imports": ["GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Potential","Mathlib.Analysis.Calculus.ContDiff.Defs","Mathlib.Analysis.Calculus.FDeriv.Pi","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Analysis.Calculus.ContDiff.Comp","Mathlib.Analysis.Calculus.FDeriv.Symmetric","Mathlib.Analysis.Calculus.MeanValue","Mathlib.MeasureTheory.Integral.CurveIntegral.Poincare","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Equal cross-derivatives of the marginal payoffs give an exact potential. `D i x` is\nthe derivative of player `i`'s payoff in their own action, and `D' i x` is its derivative\nin the whole profile. Derivatives are taken within the convex feasible sets.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats\nintervals of real numbers.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives",
+          "kind": "Theorem",
+          "line": 122,
+          "doc": "On open convex action sets, a game with twice continuously differentiable payoffs has\nan exact potential if and only if the cross-derivatives of any two players' payoffs agree.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats\nintervals of real numbers.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },
@@ -7179,6 +7698,69 @@
       ]
     },
     {
+      "name": "GameTheoryLib.NormalForm.OrdinalPotential",
+      "doc": "# Recognizing ordinal potential games\n\nA weak improvement is a unilateral move that does not hurt the player who makes it.\nAn ordinal potential exists precisely when no path of weak improvements leads back\nacross a strict improvement. For countably many profiles the potential can take\nrational or real values. For finitely many it can count the profiles from which a\npath of weak improvements arrives.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Basic.Countable.Defs","Mathlib.Data.Set.Card","Mathlib.Logic.Relation","Mathlib.Order.Basic","Mathlib.Data.Set.Countable","Mathlib.Order.Antisymmetrization","Mathlib.Order.CountableDenseLinearOrder","Mathlib.Order.Extension.Linear"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.WeaklyImproves",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "A single player can switch from `σ` to `τ` without losing payoff.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "No path of weak improvements returns from the end of a strict improvement to its\nstart. Equivalently, no cycle of weak improvements contains a strict one.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Definition 2.11.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsOrdinalPotential.le_of_reflTransGen",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "An ordinal potential never decreases along a path of weak improvements.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "An ordinal potential rules out weak improvement cycles.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.le_of_reflTransGen","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "For arbitrary player and action sets, a game has an ordinal potential with values\nin some linear order if and only if it has no weak improvement cycle.\n\nReference: Voorneveld & Norde, *A Characterization of Ordinal Potential Games* (1997),\nwhere the potential is real-valued.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "With countably many profiles, a game has an ordinal potential with values in a\ngiven nontrivial dense linear order, such as `ℚ` or `ℝ`, if and only if it has no weak\nimprovement cycle.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.5, after\nVoorneveld & Norde (1997).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard",
+          "kind": "Theorem",
+          "line": 133,
+          "doc": "With finitely many profiles and no weak improvement cycle, the number of profiles\nfrom which a path of weak improvements arrives is an ordinal potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.11.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.NormalForm.Potential",
       "doc": "# Potential games and improvement convergence\n\nA potential assigns a single value to each profile: exactness matches unilateral\npayoff differences, ordinality matches strict gains, and convergence needs only\nstrict increase along improvement edges. On a finite profile space this bounds\nthe number of moves even when players choose improvements in an arbitrary order.",
       "imports": ["GameTheoryLib.NormalForm.Improvement","Mathlib.Algebra.Group.Defs","Mathlib.Algebra.Order.Group.Unbundled.Basic","Mathlib.Order.Defs.LinearOrder","Mathlib.SetTheory.Cardinal.Finite","Mathlib.Order.Fin.Basic"],
@@ -7285,6 +7867,69 @@
           "line": 139,
           "doc": "A nonempty finite profile space and a generalized ordinal potential\nguarantee a pure Nash equilibrium.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Corollary 2.2 and Lemma 2.5.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges","GameTheoryLib.StrategicGame.IsMaximalImprovementPath","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.exists_maximalImprovementPath"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.PotentialConstructions",
+      "doc": "# Building exact potential games\n\nAn exact potential game is a common payoff plus, for each player, a dummy term\nthat the player's own action does not affect. This covers payoffs that split into\nown-action and dummy terms, and symmetric pairwise interactions. Exact potentials\nalso survive sums, scaling, and a restriction or relabelling of the actions.\nPayoffs take values in an additive commutative group, and no order is used.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.BigOperators.Group.Finset.Defs","Mathlib.Algebra.Group.Defs","Mathlib.Algebra.GroupWithZero.Action.Defs","Mathlib.Data.Finset.Filter","Mathlib.Data.Fintype.Defs","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.BigOperators.Group.Finset.Basic","Mathlib.Algebra.BigOperators.Group.Finset.Piecewise","Mathlib.Tactic.Abel"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "`Φ` is an exact potential if and only if each player's payoff is `Φ` plus a\ndummy term, which does not depend on the player's own action.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.20.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_sum_of_separable",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "If each payoff is a function of the player's own action plus a dummy term, the\nsum of the own-action terms is an exact potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.19.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_of_ne","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotentialGame_iff_symmetric_observations",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "A game has an exact potential if and only if any two players `i ≠ j` share an\nobservation `g i j = g j i` such that `i`'s payoff is `g i j` plus a term that `j`'s\naction does not affect. The reference proves that such games have an exact potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.22.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.add",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "Adding the payoffs of two games on the same actions adds their exact potentials.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.18.",
+          "uses": ["GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.smul",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "Scaling all payoffs by the same factor scales an exact potential. The factor can\nbe zero or negative.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.18.",
+          "uses": ["GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.comap",
+          "kind": "Theorem",
+          "line": 123,
+          "doc": "Reading each player's action through a map `f i` preserves exact potentials.\nRestricting players to subsets of their actions is the case of inclusion maps.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions",
+          "kind": "Theorem",
+          "line": 168,
+          "doc": "Suppose each payoff adds up symmetric interactions with every other player and an\nown-action term. Counting each pair once gives an exact potential. The order on the\nplayers only selects one representative of each pair.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.21 and\nRemark 2.6.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_of_ne","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -7620,6 +8265,45 @@
           "doc": "Saddle points of a zero-sum game coincide with pure Nash equilibria of\nthe induced two-player payoff game.",
           "uses": ["GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.isNashEquilibrium_iff","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.profile","GameTheoryLib.TwoPlayerGame.toStrategicGame","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.toStrategicGame","GameTheoryLib.ZeroSumGame.toTwoPlayerGame","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.WeightedPotential",
+      "doc": "# Weighted potentials\n\nA weighted potential reproduces each player's payoff changes up to a factor that\ndepends on the player. Dividing each player's payoff by their weight turns it into an\nexact potential. With positive weights it is an ordinal potential.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.GroupWithZero.Action.Defs","Mathlib.Algebra.Order.Module.Defs","Mathlib.Algebra.GroupWithZero.Action.Units","Mathlib.Algebra.Order.Group.Defs"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsWeightedPotential",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "Every unilateral payoff change of player `i` equals `w i` times the change in the\npotential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isWeightedPotential_one_iff",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "Weighted potentials with unit weights are exact potentials.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isWeightedPotential_iff_isExactPotential",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "For nonzero weights, a weighted potential is the same as an exact potential of the\ngame in which each player's payoff is divided by their weight.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Lemma 2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "With positive weights, a weighted potential is an ordinal potential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },

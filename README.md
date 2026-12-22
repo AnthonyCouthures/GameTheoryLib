@@ -75,10 +75,16 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
   [Potential](GameTheoryLib/NormalForm/Potential.lean),
   [ExactPotential](GameTheoryLib/NormalForm/ExactPotential.lean),
+  [PotentialConstructions](GameTheoryLib/NormalForm/PotentialConstructions.lean),
+  [WeightedPotential](GameTheoryLib/NormalForm/WeightedPotential.lean),
+  [OrdinalPotential](GameTheoryLib/NormalForm/OrdinalPotential.lean),
+  [BestResponsePotential](GameTheoryLib/NormalForm/BestResponsePotential.lean),
   [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
   [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
-  [ConcavePotential](GameTheoryLib/NormalForm/ConcavePotential.lean), plus
+  [ConcavePotential](GameTheoryLib/NormalForm/ConcavePotential.lean),
+  [CrossDerivative](GameTheoryLib/NormalForm/CrossDerivative.lean),
+  [ApproximateImprovement](GameTheoryLib/NormalForm/ApproximateImprovement.lean), plus
   [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
   [SaddlePoint](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean),
   [MixedStrategy](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
@@ -87,9 +93,11 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   strategic, two-player, cost-form zero-sum, mixed, constrained, and Stackelberg
   games; iterated strict dominance, unilateral improvement paths, exact / ordinal /
   generalized ordinal potential convergence, the four-cycle test for exact
-  potentials, Rosenthal's congestion potential,
-  variational-inequality existence/uniqueness on Hilbert spaces, equilibria as
-  maximizers of concave potentials, saddle-point
+  potentials and ways to build them, weighted potentials, the weak-cycle test for
+  ordinal potentials, best-response and pseudo-potentials, Rosenthal's congestion
+  potential, variational-inequality existence/uniqueness on Hilbert spaces, equilibria
+  as maximizers of concave potentials, the cross-derivative test, approximate
+  equilibria, saddle-point
   interchangeability, mixed best-response support criteria, and Sion / von Neumann
   minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
@@ -144,9 +152,15 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion,
   [exact potentials of symmetric two-by-two games](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean),
+  [the max-cut game](GameTheoryLib/Examples/MaxCut.lean),
+  [a weighted potential without an exact one](GameTheoryLib/Examples/WeightedPrisonersDilemma.lean),
+  [games separating the three kinds of potential](GameTheoryLib/Examples/PotentialClasses.lean),
+  [a pseudo-potential game with a best-response cycle](GameTheoryLib/Examples/PseudoPotentialCycle.lean),
   Stackelberg commitment and tie-breaking, coupled quadratic VIs,
   [Cournot competition](GameTheoryLib/Examples/Cournot.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/ConcavePotentialTies.lean),
+  [bilinear games with symmetric influence](GameTheoryLib/Examples/BilinearGame.lean),
+  [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/UnboundedPotential.lean),
   sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
   [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),

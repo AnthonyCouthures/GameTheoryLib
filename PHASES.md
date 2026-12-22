@@ -7,7 +7,7 @@ representation, who moves first, what each player observes, and whether the
 players share an objective.
 
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
-[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2D)](#2-static-non-zero-sum-games),
+[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2G)](#2-static-non-zero-sum-games),
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
 [4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
 [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
@@ -24,7 +24,7 @@ The [roadmap](ROADMAP.md) lists the existing Lean results.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2E, 2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -174,7 +174,7 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 ## 2 Static non-zero-sum games
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
-`NormalForm/TwoPlayer`. Topics 2E and 2G build on 2A and are in progress.
+`NormalForm/TwoPlayer`. Topics 2E–2G build on 2A.
 
 ### 2A Potential and congestion games
 
@@ -349,9 +349,18 @@ nonzero.
   of unilateral moves (`isExactPotentialGame_iff_closed_path`). With finitely
   many players, the potential is unique up to a constant
   (`IsExactPotential.exists_eq_add_const`).
-- [ ] **Build potential games from their payoffs.** Coordination plus dummy
-  payoffs, separable payoffs, symmetric pairwise interactions, linear
-  combinations, and weighted potentials.
+- [x] **Build potential games from their payoffs.** A function is an exact
+  potential [if and only if each payoff is that function plus a dummy term](GameTheoryLib/NormalForm/PotentialConstructions.lean),
+  which the player's own action does not affect (`isExactPotential_iff_exists_dummy`).
+  Separable payoffs (`isExactPotential_sum_of_separable`) and symmetric pairwise
+  interactions (`isExactPotential_of_symmetric_interactions`) have explicit
+  potentials. Sums, scaling, and restricted or relabelled actions preserve exact
+  potentials (`IsExactPotential.add`, `.smul`, `.comap`).
+- [x] **Weighted potentials.** Payoff changes of player $i$ equal $w_i$ times the
+  change in a [weighted potential](GameTheoryLib/NormalForm/WeightedPotential.lean).
+  For nonzero weights this is an exact potential of the game with player $i$'s payoff
+  divided by $w_i$ (`isWeightedPotential_iff_isExactPotential`). With positive weights
+  it is an ordinal potential (`IsWeightedPotential.isOrdinalPotential`).
 
 For players $i\ne j$, let $i$ switch to $a$, $j$ switch to $b$, then $i$ and $j$
 switch back, visiting $A\to B\to C\to D\to A$. The test asks that
@@ -362,12 +371,62 @@ $$
 
 Payoffs take values in any additive commutative group, and no order is used.
 
-**Example.** Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
+A second characterization compares two players at a time. An exact potential exists
+if and only if any players $i\ne j$ share an observation $g_{ij}=g_{ji}$ such that
+$u_i-g_{ij}$ does not depend on $j$'s action
+(`isExactPotentialGame_iff_symmetric_observations`).
+
+**Examples.** Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
 passes the test (`isExactPotentialGame`), including the prisoner's dilemma,
 where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
 Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
+In the [max-cut game](GameTheoryLib/Examples/MaxCut.lean), players pick a side and
+collect the weights of their links to the other side. The weight of the cut is an
+exact potential, and a cut is an equilibrium exactly when every player has at least
+half of their link weight across it (`isNashEquilibrium_iff`).
+Multiplying the two players' payoffs in a
+[prisoner's dilemma](GameTheoryLib/Examples/WeightedPrisonersDilemma.lean) by two and
+three leaves a weighted potential and no exact one.
 
 **Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
+
+### 2F Ordinal and best-response potentials
+
+- [x] **Recognize ordinal potential games.** For arbitrary player and action sets,
+  a game has an ordinal potential with values in some linear order
+  [if and only if it has no weak improvement cycle](GameTheoryLib/NormalForm/OrdinalPotential.lean)
+  (`exists_isOrdinalPotentialGame_iff`). With countably many profiles, the
+  potential can be rational or real (`isOrdinalPotentialGame_iff_of_countable`).
+  With finitely many, it can count the profiles from which weak improvements arrive
+  (`HasNoWeakImprovementCycle.isOrdinalPotential_ncard`).
+- [x] **Best-response and pseudo-potentials.** A [best-response potential](GameTheoryLib/NormalForm/BestResponsePotential.lean)
+  has each player's best responses as its unilateral maximizers. For a
+  pseudo-potential, unilateral maximizers are best responses, but there can be other
+  best responses. A finite game with a pseudo-potential has a pure equilibrium
+  (`IsPseudoPotential.exists_isNashEquilibrium`). Best-response play stops with a
+  best-response potential (`IsBestResponsePotential.no_infinite_best_response_path`).
+  With a pseudo-potential it stops when movers pick its maximizers
+  (`IsPseudoPotential.no_infinite_path`).
+
+A weak improvement is a unilateral move that does not lower the mover's payoff. In a
+weak improvement cycle at least one move raises it strictly
+(`HasNoWeakImprovementCycle` rules this out).
+
+Ordinal potentials are best-response potentials, and best-response and generalized
+ordinal potentials are pseudo-potentials. If a finite game has no best-response
+cycle, counting the profiles from which best-response play arrives gives a
+pseudo-potential (`isPseudoPotential_ncard`).
+
+**Examples.** [Two small games](GameTheoryLib/Examples/PotentialClasses.lean) separate
+the three classes. A prisoner's dilemma whose gains do not match has an ordinal
+potential and no exact one. In the second game a single indifference closes a weak
+improvement cycle, so only a generalized ordinal potential exists.
+A [two-by-three game](GameTheoryLib/Examples/PseudoPotentialCycle.lean)
+has a pseudo-potential and a cycle of four strict best responses. So Theorem 2.8 of
+`[LCS16]` needs the restriction above. Counting profiles does not give a
+pseudo-potential in this game, so Theorem 2.13 needs the assumption on cycles.
+
+**Plan & Read.** [Implementation plan](plans/2F.md). `[VN97]`, `[Voo00]`, `[DHZ06]` and `[LCS16]` §§2.1.5, 2.1.6, 2.3.1.
 
 ### 2G Potential games with continuous actions
 
@@ -380,10 +439,17 @@ Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
   (`isNashEquilibrium_iff_isMaxOn_potential`). Strict concavity then allows at
   most one equilibrium, and compact action sets give exactly one
   (`existsUnique_isNashEquilibrium_of_strictConcaveOn_potential`).
-- [ ] **Approximate improvement.** Finite $\varepsilon$-improvement paths for
-  exact potentials that are bounded above.
-- [ ] **Cross-derivative test.** Equal cross-partial derivatives give an exact
-  potential on intervals.
+- [x] **Cross-derivative test.** On convex action sets in real normed spaces, equal
+  cross-derivatives of the marginal payoffs
+  [give an exact potential](GameTheoryLib/NormalForm/CrossDerivative.lean), also when
+  constraints bind (`isExactPotentialGame_of_hasFDerivWithinAt`). On open convex sets and
+  for twice continuously differentiable payoffs the condition is also necessary
+  (`isExactPotentialGame_iff_cross_derivatives`).
+- [x] **Approximate improvement.** If an exact potential is bounded above,
+  [moves that each gain more than a fixed $\varepsilon>0$ must stop](GameTheoryLib/NormalForm/ApproximateImprovement.lean)
+  (`IsExactPotential.no_infinite_path`), so an $\varepsilon$-equilibrium exists
+  (`IsExactPotential.exists_isApproxNashEquilibrium`). Bounded payoff gains with
+  finitely many players bound the potential (`IsExactPotential.bddAbove_range`).
 
 The first-order step is a [coordinate test](GameTheoryLib/MathlibExtras/PiL2.lean):
 a concave function that is differentiable at a point is maximized there once no
@@ -398,6 +464,14 @@ The potential itself must be differentiable. In a
 [two-player game on $[-1,1]^2$](GameTheoryLib/Examples/ConcavePotentialTies.lean)
 with differentiable payoffs, $-|x-y|-(x^2+y^2)/4$ is a strictly concave ordinal
 potential, yet every profile with $x=y$ is an equilibrium.
+If player $i$ receives $x_i\sum_j A_{ij}x_j$, an exact potential exists
+[if and only if $A$ is symmetric](GameTheoryLib/Examples/BilinearGame.lean)
+(`BilinearGame.isExactPotentialGame_iff`).
+Approximate improvement needs an exact potential. In a
+[game with payoffs $\arctan(x-y)$ and $\arctan(y-x)$](GameTheoryLib/Examples/UnboundedPotential.lean),
+$x+y$ is an ordinal potential, but the players can gain $\pi/4$ with every move
+forever and no $\varepsilon$-equilibrium exists for $\varepsilon<\pi/2$. So Theorem 2.7 of
+`[LCS16]` does not hold for ordinal potentials.
 
 **Plan & Read.** [Implementation plan](plans/2G.md). `[MS96]` §4 and `[LCS16]` §2.2.1.
 
