@@ -297,3 +297,38 @@ example (μ : ∀ j, MixedStrategy (G.strategy j)) :
   G.isNashEquilibrium_mixedExtension_iff μ
 
 end MixedExtension
+
+section PotentialConstructions
+
+open StrategicGame
+
+variable {N U : Type*} [DecidableEq N] [AddCommGroup U]
+
+-- A common payoff is its own exact potential.
+example {S : N → Type*} (F : (∀ i, S i) → U) :
+    (StrategicGame.mk S fun σ _ => F σ).IsExactPotential F :=
+  isExactPotential_iff_exists_dummy.mpr
+    ⟨fun _ _ => 0, fun _ _ _ => rfl, fun _ _ => (add_zero _).symm⟩
+
+-- Imposing action constraints keeps the potential.
+example {E : N → Type*} (G : ConstrainedGame N E U) {P : (∀ i, E i) → U}
+    (hP : (StrategicGame.mk E G.payoff).IsExactPotential P) :
+    G.toStrategicGame.IsExactPotential fun σ => P fun i => (σ i).val :=
+  hP.comap fun _ => Subtype.val
+
+-- Real linear combinations of exact potential games.
+example {S : N → Type*} {u v : (∀ i, S i) → N → ℝ} {Φ Ψ : (∀ i, S i) → ℝ} (a b : ℝ)
+    (hu : (StrategicGame.mk S u).IsExactPotential Φ)
+    (hv : (StrategicGame.mk S v).IsExactPotential Ψ) :
+    (StrategicGame.mk S (a • u + b • v)).IsExactPotential (a • Φ + b • Ψ) :=
+  (hu.smul a).add (hv.smul b)
+
+-- Three players on a line of integers, with pairwise products as interactions.
+example : (StrategicGame.mk (fun _ : Fin 3 => ℤ) fun σ i =>
+    ∑ j ∈ Finset.univ.erase i, σ i * σ j + σ i ^ 2).IsExactPotential fun σ =>
+      ∑ i, ∑ j with j < i, σ i * σ j + ∑ i, σ i ^ 2 :=
+  isExactPotential_of_symmetric_interactions (G := .mk (fun _ => ℤ) _)
+    (fun _ _ (x y : ℤ) => x * y) (fun _ (x : ℤ) => x ^ 2)
+    (fun _ _ _ (x y : ℤ) => mul_comm x y) fun _ _ => rfl
+
+end PotentialConstructions

@@ -158,7 +158,10 @@ In 2E (in progress), a game has an exact potential
 even with infinitely many players. With finitely many players, that potential is
 unique up to a constant.
 Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
-passes this test and matching pennies fails it.
+passes this test and matching pennies fails it. An exact potential is also the same as
+[a common payoff plus dummy terms](GameTheoryLib/NormalForm/PotentialConstructions.lean),
+and symmetric pairwise interactions give one, as in the
+[max-cut game](GameTheoryLib/Examples/MaxCut.lean).
 
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both

@@ -52,6 +52,9 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path
+#print axioms GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_symmetric_observations
+#print axioms GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential
@@ -184,6 +187,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies
+#print axioms GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium
+#print axioms GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff

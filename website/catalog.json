@@ -1,5 +1,5 @@
 {
-  "digest": "9fd7aa905220acebd4ea6a41d9c80cf107841b41dcba47b7b0a2883d833b63c1",
+  "digest": "f817d78abc6c7f5000b2bcc5cc42ca0e9f1ab543164192bce099b91aa11de0a7",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
       "items": []
     },
     {
@@ -2535,6 +2535,53 @@
           "doc": "There is no strictly profitable unilateral deviation from `(Exit, Left)`.",
           "uses": ["GameTheoryLib.Examples.MatchingPenniesExit.exit_left_nash","GameTheoryLib.Examples.MatchingPenniesExit.game","GameTheoryLib.Examples.MatchingPenniesExit.profile","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement","GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.MaxCut",
+      "doc": "# The max-cut game\n\nEvery player joins one of two sides and collects the weights of their links to the\nother side. Links are symmetric pairwise interactions, so the total weight across\nthe cut is an exact potential. A cut is an equilibrium exactly when every player has\nat least half of their total link weight across it.",
+      "imports": ["GameTheoryLib.NormalForm.PotentialConstructions","Mathlib.Algebra.Order.Ring.Defs","Mathlib.Algebra.BigOperators.Ring.Finset","Mathlib.Algebra.Order.BigOperators.Group.Finset","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.game",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "Player `i` collects `c i j` from every other player `j` on the opposite side.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.cutWeight",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The total weight of the links between the two sides.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.isExactPotential",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "With symmetric weights, the weight of the cut is an exact potential.",
+          "uses": ["GameTheoryLib.Examples.MaxCut.cutWeight","GameTheoryLib.Examples.MaxCut.game","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "Every symmetric weighting has a cut that no single player wants to change. The\nweights can be negative.",
+          "uses": ["GameTheoryLib.Examples.MaxCut.cutWeight","GameTheoryLib.Examples.MaxCut.game","GameTheoryLib.Examples.MaxCut.isExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "A cut is an equilibrium if and only if every player has at least half of their\ntotal link weight across it. Symmetry is not needed here.",
+          "uses": ["GameTheoryLib.Examples.MaxCut.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },
@@ -5285,8 +5332,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games with the\nfour-cycle test and constructions, congestion games, Stackelberg commitment, concave\nvariational inequalities, concave potentials, harmonic games and Hodge decomposition,\nand minimax.",
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.PotentialConstructions","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -6909,6 +6956,69 @@
           "line": 139,
           "doc": "A nonempty finite profile space and a generalized ordinal potential\nguarantee a pure Nash equilibrium.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Corollary 2.2 and Lemma 2.5.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges","GameTheoryLib.StrategicGame.IsMaximalImprovementPath","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.exists_maximalImprovementPath"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.PotentialConstructions",
+      "doc": "# Building exact potential games\n\nAn exact potential game is a common payoff plus, for each player, a dummy term\nthat the player's own action does not affect. This covers payoffs that split into\nown-action and dummy terms, and symmetric pairwise interactions. Exact potentials\nalso survive sums, scaling, and a restriction or relabelling of the actions.\nPayoffs take values in an additive commutative group, and no order is used.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.BigOperators.Group.Finset.Defs","Mathlib.Algebra.Group.Defs","Mathlib.Algebra.GroupWithZero.Action.Defs","Mathlib.Data.Finset.Filter","Mathlib.Data.Fintype.Defs","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.BigOperators.Group.Finset.Basic","Mathlib.Algebra.BigOperators.Group.Finset.Piecewise","Mathlib.Tactic.Abel"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "`Φ` is an exact potential if and only if each player's payoff is `Φ` plus a\ndummy term, which does not depend on the player's own action.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.20.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_sum_of_separable",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "If each payoff is a function of the player's own action plus a dummy term, the\nsum of the own-action terms is an exact potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.19.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_of_ne","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotentialGame_iff_symmetric_observations",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "A game has an exact potential if and only if any two players `i ≠ j` share an\nobservation `g i j = g j i` such that `i`'s payoff is `g i j` plus a term that `j`'s\naction does not affect. The reference proves that such games have an exact potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.22.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.add",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "Adding the payoffs of two games on the same actions adds their exact potentials.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.18.",
+          "uses": ["GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.smul",
+          "kind": "Theorem",
+          "line": 114,
+          "doc": "Scaling all payoffs by the same factor scales an exact potential. The factor can\nbe zero or negative.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.18.",
+          "uses": ["GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.comap",
+          "kind": "Theorem",
+          "line": 123,
+          "doc": "Reading each player's action through a map `f i` preserves exact potentials.\nRestricting players to subsets of their actions is the case of inclusion maps.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions",
+          "kind": "Theorem",
+          "line": 168,
+          "doc": "Suppose each payoff adds up symmetric interactions with every other player and an\nown-action term. Counting each pair once gives an exact potential. The order on the\nplayers only selects one representative of each pair.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.21 and\nRemark 2.6.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_of_ne","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

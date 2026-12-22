@@ -347,9 +347,15 @@ nonzero.
   of unilateral moves (`isExactPotentialGame_iff_closed_path`). With finitely
   many players, the potential is unique up to a constant
   (`IsExactPotential.exists_eq_add_const`).
-- [ ] **Build potential games from their payoffs.** Coordination plus dummy
-  payoffs, separable payoffs, symmetric pairwise interactions, linear
-  combinations, and weighted potentials.
+- [x] **Build potential games from their payoffs.** A function is an exact
+  potential [if and only if each payoff is that function plus a dummy term](GameTheoryLib/NormalForm/PotentialConstructions.lean),
+  which the player's own action does not affect (`isExactPotential_iff_exists_dummy`).
+  Separable payoffs (`isExactPotential_sum_of_separable`) and symmetric pairwise
+  interactions (`isExactPotential_of_symmetric_interactions`) have explicit
+  potentials. Sums, scaling, and restricted or relabelled actions preserve exact
+  potentials (`IsExactPotential.add`, `.smul`, `.comap`).
+- [ ] **Weighted potentials.** Payoff changes proportional to the potential, with
+  one positive weight per player.
 
 For players $i\ne j$, let $i$ switch to $a$, $j$ switch to $b$, then $i$ and $j$
 switch back, visiting $A\to B\to C\to D\to A$. The test asks that
@@ -360,10 +366,19 @@ $$
 
 Payoffs take values in any additive commutative group, and no order is used.
 
-**Example.** Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
+A second characterization compares two players at a time. An exact potential exists
+if and only if any players $i\ne j$ share an observation $g_{ij}=g_{ji}$ such that
+$u_i-g_{ij}$ does not depend on $j$'s action
+(`isExactPotentialGame_iff_symmetric_observations`).
+
+**Examples.** Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
 passes the test (`isExactPotentialGame`), including the prisoner's dilemma,
 where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
 Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
+In the [max-cut game](GameTheoryLib/Examples/MaxCut.lean), players pick a side and
+collect the weights of their links to the other side. The weight of the cut is an
+exact potential, and a cut is an equilibrium exactly when every player has at least
+half of their link weight across it (`isNashEquilibrium_iff`).
 
 **Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
 

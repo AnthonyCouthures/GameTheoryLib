@@ -696,3 +696,22 @@ example : ¬ ∃! σ, ConcavePotentialTies.game.toStrategicGame.IsNashEquilibriu
   hne (h.unique hσ hτ)
 
 end ConcavePotentials
+
+section MaxCut
+
+-- In a triangle with unit weights, putting one player alone is an equilibrium.
+example : (MaxCut.game fun _ _ : Fin 3 => (1 : ℤ)).IsNashEquilibrium
+    (fun i => decide (i = 0)) := by
+  rw [MaxCut.isNashEquilibrium_iff]
+  decide
+
+-- Putting everyone on the same side is not.
+example : ¬ (MaxCut.game fun _ _ : Fin 3 => (1 : ℤ)).IsNashEquilibrium (fun _ => true) := by
+  rw [MaxCut.isNashEquilibrium_iff]
+  decide
+
+example (c : Fin 5 → Fin 5 → ℤ) (hc : ∀ i j, c i j = c j i) :
+    ∃ σ, (MaxCut.game c).IsNashEquilibrium σ :=
+  MaxCut.exists_isNashEquilibrium hc
+
+end MaxCut

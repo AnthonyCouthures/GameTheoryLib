@@ -11,6 +11,7 @@ public import GameTheoryLib.NormalForm.ExactPotential
 public import GameTheoryLib.NormalForm.Improvement
 public import GameTheoryLib.NormalForm.MixedStrategy
 public import GameTheoryLib.NormalForm.Potential
+public import GameTheoryLib.NormalForm.PotentialConstructions
 public import GameTheoryLib.NormalForm.Stackelberg
 public import GameTheoryLib.NormalForm.TwoPlayer
 public import GameTheoryLib.NormalForm.ZeroSum
@@ -19,8 +20,8 @@ public import GameTheoryLib.NormalForm.ZeroSum
 # Normal-form games
 
 Strategic, two-player, zero-sum, mixed, and constrained normal-form games,
-including dominance elimination, improvement dynamics, potential games and the
-four-cycle test, congestion games, Stackelberg commitment, concave variational
-inequalities, concave potentials, harmonic games and Hodge decomposition, and
-minimax.
+including dominance elimination, improvement dynamics, potential games with the
+four-cycle test and constructions, congestion games, Stackelberg commitment, concave
+variational inequalities, concave potentials, harmonic games and Hodge decomposition,
+and minimax.
 -/

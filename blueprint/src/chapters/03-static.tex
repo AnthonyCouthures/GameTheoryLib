@@ -6,6 +6,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential},
         \leanmod{GameTheoryLib.NormalForm.ExactPotential},
+        \leanmod{GameTheoryLib.NormalForm.PotentialConstructions},
         \leanmod{GameTheoryLib.NormalForm.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
@@ -173,6 +174,44 @@ This chapter develops Phase~2 of GameTheoryLib:
   potential.
 \end{proof}
 
+\begin{theorem}[Building exact potential games]
+  \label{thm:potential-constructions}
+  \lean{GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy, GameTheoryLib.StrategicGame.isExactPotential_sum_of_separable, GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_symmetric_observations, GameTheoryLib.StrategicGame.IsExactPotential.add, GameTheoryLib.StrategicGame.IsExactPotential.smul, GameTheoryLib.StrategicGame.IsExactPotential.comap}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  Let payoffs take values in an additive commutative group.
+  \begin{enumerate}
+    \item $\Phi$ is an exact potential if and only if $u_i = \Phi + D_i$ for each player
+          $i$, where $D_i$ does not depend on $i$'s own action.
+    \item Suppose there are finitely many players and
+          $u_i(\sigma) = P_i(\sigma_i) + D_i(\sigma)$ with $D_i$ as above. Then
+          $\sum_i P_i(\sigma_i)$ is an exact potential.
+    \item Suppose there are finitely many players and
+          $u_i(\sigma) = \sum_{j \ne i} w_{ij}(\sigma_i, \sigma_j) + P_i(\sigma_i)$ with
+          $w_{ij}(x, y) = w_{ji}(y, x)$. Then
+          $\sum_i \sum_{j < i} w_{ij}(\sigma_i, \sigma_j) + \sum_i P_i(\sigma_i)$ is an
+          exact potential.
+    \item An exact potential exists if and only if, for all players $i \ne j$, there is
+          $g_{ij} = g_{ji}$ such that $u_i - g_{ij}$ does not depend on $j$'s action.
+    \item Sums and multiples of games on the same actions have the corresponding sums and
+          multiples as exact potentials. Restricting or relabelling actions preserves
+          exact potentials.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  For part~(1), the definition says that $u_i - \Phi$ is unchanged when $i$ moves.
+  Part~(2) is the case where only the mover's own term changes. In part~(3), pairs
+  without the mover are unchanged, and by symmetry the pairs with the mover $k$ add up to
+  $\sum_{j \ne k} w_{kj}(\sigma_k, \sigma_j)$. For part~(4), given $u_i = \Phi + D_i$, take
+  $g_{ij} = \Phi + D_i + D_j$, so that $u_i - g_{ij} = -D_j$. Conversely, on a four-move
+  cycle of $i$ and $j$ the changes in $g_{ij}$ add up to zero, and so do the changes in
+  $u_i - g_{ij}$ and $u_j - g_{ij}$. Then use Theorem~\ref{thm:exact-potential-test}.
+  Part~(5) follows from the definition.
+\end{proof}
+
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
   \label{def:congestion-game}
   \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.rosenthalPotential}
@@ -283,6 +322,26 @@ This chapter develops Phase~2 of GameTheoryLib:
   \uses{thm:exact-potential-test}
   In a symmetric game the four changes cancel in pairs. In matching pennies all
   four changes around the cycle have the same sign, so their sum is nonzero.
+\end{proof}
+
+\begin{proposition}[The max-cut game]
+  \label{prop:max-cut}
+  \lean{GameTheoryLib.Examples.MaxCut.isExactPotential, GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium, GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff}
+  \leanok
+  \uses{def:nash-eq, thm:potential-constructions, thm:potential-convergence}
+  Finitely many players with symmetric link weights $c_{ij}$ each join one of two sides
+  and collect the weights of their links to the other side. The total weight across the
+  cut is an exact potential, so a pure Nash equilibrium exists. A cut is an equilibrium if
+  and only if every player has at least half of their total link weight across it.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:potential-constructions, thm:potential-convergence}
+  Links are symmetric pairwise interactions, so
+  Theorem~\ref{thm:potential-constructions}(3) gives the potential. A player who changes
+  sides collects their total link weight minus their current payoff. This is not an
+  improvement exactly when the current payoff is at least half of the total.
 \end{proof}
 
 \section{Stackelberg games and the value of commitment}
