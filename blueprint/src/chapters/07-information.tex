@@ -3,15 +3,15 @@
 
 The \leanmod{GameTheoryLib.Information} pillar studies how private signals,
 statistical channels and information design govern optimality and equilibrium.
-The first section is formalized. The last two describe planned extensions.
+The first two sections are formalized. The third describes planned work.
 \begin{itemize}
   \item \textbf{Decentralized teams (Phase~4D).} Each agent observes a
         private signal. The proof of Radner optimality in
         \leanmod{GameTheoryLib.Information.Teams.Radner} uses the product
         minimum criterion from \leanmod{GameTheoryLib.MathlibExtras.FirstOrder}.
-  \item \textbf{Blackwell comparison of experiments (Phase~5D):} garbling and
-        Bayes/minimax risk monotonicity, targeting
-        \texttt{Information/Experiments/}.
+  \item \textbf{Blackwell comparison of experiments (Phase~5D).}
+        \leanmod{GameTheoryLib.Information.Experiments.Blackwell} shows
+        how to simulate a garbled signal and compares optimal risks.
   \item \textbf{Strategic communication (Phase~5E):} Bayesian persuasion
         (concavification) and finite cheap talk, targeting
         \texttt{Information/Communication/} and bridging
@@ -155,16 +155,20 @@ cheap talk) uses payoff-maximizing form.
 
 \section{Blackwell comparison of experiments}
 
-\begin{definition}[Finite statistical experiments, risk, and Blackwell garbling]
+\begin{definition}[Statistical experiments, risk, and Blackwell garbling]
   \label{def:experiment-garbling}
+  \lean{GameTheoryLib.Experiment, GameTheoryLib.Experiment.postprocess, GameTheoryLib.Experiment.weights_postprocess, GameTheoryLib.Experiment.IsGarblingOf, GameTheoryLib.Experiment.IsGarblingOf.refl, GameTheoryLib.Experiment.IsGarblingOf.trans, GameTheoryLib.Experiment.risk, GameTheoryLib.Experiment.risk_eq, GameTheoryLib.Experiment.riskSet, GameTheoryLib.Experiment.avgRisk, GameTheoryLib.Experiment.bayesRisk, GameTheoryLib.Experiment.minimaxRisk}
+  \leanok
   \uses{def:mixed-extension}
-  \notready
-  Fix a finite state space $\Theta$~\cite{PolyanskiyWu2025,Blackwell1953}.
+  Write $\DeltaSimp(X)$ for finitely supported probability laws on $X$.
+  The state, signal and action spaces can be arbitrary. All sums below
+  run over the supports of the corresponding laws. We use the decision
+  problem and degradation order of~\cite[\S\S28.1, 28.3, 33.7]{PolyanskiyWu2025}.
   \begin{enumerate}
-    \item A \emph{finite experiment (channel)} $P : \Theta \to \DeltaSimp(Y)$
+    \item An \emph{experiment} $P : \Theta \to \DeltaSimp(Y)$
           maps each state $\theta \in \Theta$ to a distribution $P(\cdot \mid \theta)$
-          on a finite observation alphabet $Y$.
-    \item Given a finite action set $A$ and loss function
+          on the observation alphabet $Y$.
+    \item Given an action set $A$ and loss function
           $\ell : \Theta \times A \to \R$, a \emph{randomized decision rule} for
           $P$ is a Markov kernel $\delta : Y \to \DeltaSimp(A)$. Its
           \emph{risk} at $\theta \in \Theta$ is
@@ -174,40 +178,48 @@ cheap talk) uses payoff-maximizing form.
             \sum_{y \in Y} \sum_{a \in A}
               P(y \mid \theta)\, \delta(a \mid y)\, \ell(\theta, a).
           \]
-          For a prior $\pi \in \DeltaSimp(\Theta)$, the \emph{optimal Bayes risk}
+          The \emph{risk set} consists of the functions $R(\cdot;P,\delta)$
+          as $\delta$ varies. For a prior $\pi \in \DeltaSimp(\Theta)$, the \emph{optimal Bayes risk}
           and \emph{minimax risk} are
           \[
-            r^\star(\pi; P) \;=\; \inf_{\delta} \sum_{\theta \in \Theta} \pi(\theta)\, R(\theta; P, \delta),
-            \qquad
-            R_{\mathrm{mm}}^\star(P) \;=\; \inf_{\delta} \max_{\theta \in \Theta} R(\theta; P, \delta).
+            \begin{aligned}
+              r^\star(\pi; P) &= \inf_{\delta} \sum_{\theta \in \Theta} \pi(\theta)\, R(\theta; P, \delta),\\
+              R_{\mathrm{mm}}^\star(P) &= \inf_{\delta} \sup_{\theta \in \Theta} R(\theta; P, \delta).
+            \end{aligned}
           \]
+          Only the extrema use the extended real line. For finite nonempty
+          state and action spaces both values are real and the supremum is a maximum.
     \item An experiment $Q : \Theta \to \DeltaSimp(Z)$ is a \emph{garbling}
           (degradation) of $P : \Theta \to \DeltaSimp(Y)$ if there exists a
           Markov kernel $K : Y \to \DeltaSimp(Z)$ such that
           $Q(z \mid \theta) = \sum_{y \in Y} P(y \mid \theta)\, K(z \mid y)$
-          for all $\theta \in \Theta$ and $z \in Z$.
+          for all $\theta \in \Theta$ and $z \in Z$. The relation is reflexive
+          because one can copy the signal, and transitive because successive
+          channels compose. In Lean, \texttt{P.postprocess K} denotes $K\circ P$.
   \end{enumerate}
 \end{definition}
 
 \begin{theorem}[Blackwell garbling monotonicity of risk]
   \label{thm:blackwell-garbling}
+  \lean{GameTheoryLib.Experiment.postprocess_assoc, GameTheoryLib.Experiment.risk_postprocess, GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset, GameTheoryLib.Experiment.IsGarblingOf.iInf_le, GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le, GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le, GameTheoryLib.Experiment.bayesRisk_le_minimaxRisk}
+  \leanok
   \uses{def:experiment-garbling}
-  \notready
-  Let $P : \Theta \to \DeltaSimp(Y)$ and $Q : \Theta \to \DeltaSimp(Z)$ be
-  finite experiments such that $Q = K \circ P$ is a garbling of $P$
-  (Definition~\ref{def:experiment-garbling})~\cite{PolyanskiyWu2025,Blackwell1953}.
+  Suppose $Q = K \circ P$ is a garbling of $P$ as in
+  Definition~\ref{def:experiment-garbling}. We prove the forward direction
+  of Blackwell's comparison~\cite{Blackwell1953} by simulation, as
+  in~\cite[\S4.3]{YukselBasar2013}.
   \begin{enumerate}
-    \item \emph{Risk-set inclusion:} For every finite action set $A$, loss
+    \item \emph{Risk-set inclusion.} For every action set $A$, loss
           function $\ell : \Theta \times A \to \R$, and randomized decision rule
           $\delta_Q : Z \to \DeltaSimp(A)$ for $Q$, the composite rule
           $\delta_P = \delta_Q \circ K : Y \to \DeltaSimp(A)$ defined by
           $\delta_P(a \mid y) = \sum_{z \in Z} K(z \mid y)\, \delta_Q(a \mid z)$
-          reproduces the risk of $\delta_Q$ in every state:
+          reproduces the risk of $\delta_Q$ in every state.
           \[
             R(\theta; P, \delta_P) \;=\; R(\theta; Q, \delta_Q)
             \qquad \text{for all } \theta \in \Theta.
           \]
-    \item \emph{Bayes and minimax monotonicity:} For every prior
+    \item \emph{Bayes and minimax monotonicity.} For every prior
           $\pi \in \DeltaSimp(\Theta)$ and every loss function $\ell$,
           \[
             r^\star(\pi; P) \;\le\; r^\star(\pi; Q)
@@ -215,31 +227,48 @@ cheap talk) uses payoff-maximizing form.
             R_{\mathrm{mm}}^\star(P) \;\le\; R_{\mathrm{mm}}^\star(Q).
           \]
   \end{enumerate}
-  This is the randomized-channel counterpart to deterministic observation
-  refinement in Theorem~\ref{thm:refinement-guarantees}.
+  In addition, $r^\star(\pi;P)\le R_{\mathrm{mm}}^\star(P)$ for every prior.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:experiment-garbling}
-  For every $\theta \in \Theta$, finite-sum Fubini rearrangement gives
-  \begin{align*}
-    R(\theta; P, \delta_P)
-    &= \sum_{y \in Y} \sum_{a \in A} P(y \mid \theta)
-       \left(\sum_{z \in Z} K(z \mid y)\, \delta_Q(a \mid z)\right) \ell(\theta, a) \\
-    &= \sum_{z \in Z} \sum_{a \in A}
-       \left(\sum_{y \in Y} P(y \mid \theta)\, K(z \mid y)\right)
-       \delta_Q(a \mid z)\, \ell(\theta, a)
-     = R(\theta; Q, \delta_Q).
-  \end{align*}
-  Thus every risk vector achievable under $Q$ is also achievable under $P$;
-  taking expectations over $\pi$ or maxima over $\theta$ and then infima over
-  decision rules yields~(2).
+  Given $y$, simulate $z$ with $K(\cdot\mid y)$ and apply $\delta_Q$.
+  Associativity of finitely supported mixtures gives equality of action laws
+  before a loss or prior is chosen,
+  \[
+    \delta_P\circ P=(\delta_Q\circ K)\circ P
+      =\delta_Q\circ(K\circ P)=\delta_Q\circ Q.
+  \]
+  Averaging the loss in each state proves~(1). Restricting the attainable
+  risk set can only raise the infimum of any criterion on risk vectors.
+  The prior average and the supremum give~(2). For any fixed rule the
+  average is at most the largest risk on the prior's support, hence at most
+  the worst-case risk. Taking infima gives the last inequality.
+\end{proof}
+
+\begin{corollary}[Deterministic observation refinement]
+  \label{cor:deterministic-garbling}
+  \lean{GameTheoryLib.Experiment.deterministic, GameTheoryLib.Experiment.deterministic_postprocess, GameTheoryLib.Experiment.isGarblingOf_of_decode}
+  \leanok
+  \uses{def:observation-refinement, thm:blackwell-garbling}
+  If $g=d\circ f$, the point-mass experiment for $g$ is a garbling of the
+  one for $f$. The lifted rule is $y\mapsto\delta_Q(d(y))$, the same
+  precomposition as in Theorem~\ref{thm:refinement-guarantees} at a fixed time.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{def:experiment-garbling}
+  Use the point mass at $d(y)$ as the row $K(\cdot\mid y)$.
+  Each mixture then evaluates its integrand at that single point.
 \end{proof}
 
 \begin{proposition}[Degrading a binary symmetric sensor]
   \label{prop:binary-sensor-garbling}
+  \lean{GameTheoryLib.Examples.BinarySensor.sensor, GameTheoryLib.Examples.BinarySensor.loss, GameTheoryLib.Examples.BinarySensor.risk_copy, GameTheoryLib.Examples.BinarySensor.avgRisk_eq, GameTheoryLib.Examples.BinarySensor.bayesRisk_eq, GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq, GameTheoryLib.Examples.BinarySensor.crossover, GameTheoryLib.Examples.BinarySensor.sensor_postprocess, GameTheoryLib.Examples.BinarySensor.le_crossover, GameTheoryLib.Examples.BinarySensor.lt_crossover}
+  \leanok
   \uses{thm:blackwell-garbling}
-  \notready
   Consider binary hypothesis testing with $\Theta = A = \{0, 1\}$, uniform prior
   $\pi = (1/2, 1/2)$, and $0$--$1$ loss $\ell(\theta, a) = \mathbf{1}_{\theta \ne a}$.
   Let $P_\varepsilon$ be a binary symmetric channel with crossover probability
@@ -257,12 +286,22 @@ cheap talk) uses payoff-maximizing form.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{thm:blackwell-garbling}
-  Composing the two $2 \times 2$ symmetric stochastic matrices yields
-  $Q = P_{\varepsilon'}$ with $\varepsilon' = \varepsilon(1 - \eta) + (1 - \varepsilon)\eta$.
-  For any $P_\alpha$ with $\alpha \in [0, 1/2]$, the identity decoder attains
-  risk $\alpha$ in both states and no randomized rule achieves average error
-  below $\alpha$; Theorem~\ref{thm:blackwell-garbling} confirms monotonicity.
+  Copying the signal of $P_\alpha$ incurs risk $\alpha$ in each state.
+  For any randomized rule put $p=\delta(1\mid0)$ and $q=\delta(0\mid1)$.
+  Its average error under the fair prior is
+  \[
+    \tfrac12\big[(1-\alpha)p+\alpha(1-q)+(1-\alpha)q+\alpha(1-p)\big]
+    =\alpha+(\tfrac12-\alpha)(p+q)\ge\alpha.
+  \]
+  This lower bound also holds for worst-case error, so copying is optimal
+  for both criteria. The cascade flips precisely when one channel flips,
+  giving $\varepsilon'=\varepsilon(1-\eta)+(1-\varepsilon)\eta$.
+  Since $\tfrac12-\varepsilon'=(\tfrac12-\varepsilon)(1-2\eta)\ge0$,
+  the same calculation applies to $Q$. Theorem~\ref{thm:blackwell-garbling}
+  gives the weak inequality. The increase $\eta(1-2\varepsilon)$ is
+  positive under the stated strict hypotheses.
 \end{proof}
 
 \section{Strategic communication: Bayesian persuasion and cheap talk}

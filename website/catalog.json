@@ -1,5 +1,5 @@
 {
-  "digest": "0fa54830ef3ed1eea30800126b0711f18c11c0c6b2e18c1129302ebae3fdcb42",
+  "digest": "0ac9a053a4238ff0c9fafc051b8729c666648f4dfaca4947bf7295f889f096d8",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -1693,6 +1693,101 @@
           "line": 68,
           "doc": "A bilinear game has an exact potential if and only if any two players weigh each\nother equally.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.BilinearGame.game","GameTheoryLib.StrategicGame.IsExactPotentialGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.BinarySensor",
+      "doc": "# Degrading a binary symmetric sensor\n\nFor a fair bit with zero-one loss, copying the signal achieves both optimal\nerrors when the crossover probability is at most one half. A second noisy\nchannel increases both errors strictly unless the first signal was already\nuninformative or the second channel never flips.",
+      "imports": ["GameTheoryLib.Information.Experiments.Blackwell","Mathlib.Geometry.Convex.ConvexSpace.Barycenter","Mathlib.Data.Fintype.BigOperators","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.sensor",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The observed bit differs from the state with probability `ε`.",
+          "uses": ["GameTheoryLib.Experiment"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.weights_sensor",
+          "kind": "Theorem",
+          "line": 41,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.sensor"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.loss",
+          "kind": "Definition",
+          "line": 45,
+          "doc": "Zero-one loss charges one for a wrong guess.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.risk_copy",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Copying the signal makes an error exactly when the sensor flips.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.loss","GameTheoryLib.Examples.BinarySensor.sensor","GameTheoryLib.Experiment","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.postprocess","GameTheoryLib.Experiment.postprocess_id","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.avgRisk_eq",
+          "kind": "Theorem",
+          "line": 60,
+          "doc": "The excess mean error is proportional to the sum of the probabilities\nof reversing each observed bit.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.loss","GameTheoryLib.Examples.BinarySensor.sensor","GameTheoryLib.Experiment","GameTheoryLib.Experiment.avgRisk","GameTheoryLib.Experiment.risk","GameTheoryLib.Experiment.risk_eq"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.bayesRisk_eq",
+          "kind": "Theorem",
+          "line": 72,
+          "doc": "Among all randomized decisions the fair-prior Bayes error is the crossover.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.avgRisk_eq","GameTheoryLib.Examples.BinarySensor.loss","GameTheoryLib.Examples.BinarySensor.risk_copy","GameTheoryLib.Examples.BinarySensor.sensor","GameTheoryLib.Experiment","GameTheoryLib.Experiment.avgRisk","GameTheoryLib.Experiment.bayesRisk","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "The fair-prior lower bound matches the worst-case error of copying the bit.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.bayesRisk_eq","GameTheoryLib.Examples.BinarySensor.loss","GameTheoryLib.Examples.BinarySensor.risk_copy","GameTheoryLib.Examples.BinarySensor.sensor","GameTheoryLib.Experiment","GameTheoryLib.Experiment.bayesRisk","GameTheoryLib.Experiment.bayesRisk_le_minimaxRisk","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.minimaxRisk","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.crossover",
+          "kind": "Definition",
+          "line": 89,
+          "doc": "The probability that exactly one of two successive channels flips.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.sensor_postprocess",
+          "kind": "Theorem",
+          "line": 96,
+          "doc": "Cascading two binary symmetric channels gives another such channel.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.crossover","GameTheoryLib.Examples.BinarySensor.sensor","GameTheoryLib.Experiment","GameTheoryLib.Experiment.postprocess","GameTheoryLib.Experiment.weights_postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.le_crossover",
+          "kind": "Theorem",
+          "line": 103,
+          "doc": "Blackwell comparison applied to the two sensors gives the weak error inequality.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.bayesRisk_eq","GameTheoryLib.Examples.BinarySensor.crossover","GameTheoryLib.Examples.BinarySensor.loss","GameTheoryLib.Examples.BinarySensor.sensor","GameTheoryLib.Examples.BinarySensor.sensor_postprocess","GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le","GameTheoryLib.Experiment.bayesRisk","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BinarySensor.lt_crossover",
+          "kind": "Theorem",
+          "line": 110,
+          "doc": "Both optimal errors increase strictly when an informative sensor is\nfollowed by a channel with positive crossover probability.",
+          "uses": ["GameTheoryLib.Examples.BinarySensor.crossover"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -5040,9 +5135,213 @@
     },
     {
       "name": "GameTheoryLib.Information",
-      "doc": "# Information structures\n\nStatic teams minimize a common expected cost using private signals.",
-      "imports": ["GameTheoryLib.Information.Teams"],
+      "doc": "# Information structures\n\nRadner team optimality and Blackwell comparison of experiments.",
+      "imports": ["GameTheoryLib.Information.Experiments","GameTheoryLib.Information.Teams"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.Information.Experiments",
+      "doc": "# Statistical experiments\n\nBlackwell garbling restricts the attainable risks of randomized decision rules.",
+      "imports": ["GameTheoryLib.Information.Experiments.Defs","GameTheoryLib.Information.Experiments.Blackwell"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Information.Experiments.Blackwell",
+      "doc": "# Blackwell comparison of experiments\n\nA decision maker with the finer signal can simulate the coarser one before\nacting. The resulting rule has the same action law in every state, so the\nattainable risk set can only shrink under garbling. This proves the forward\ndirection of Blackwell's *Equivalent Comparisons of Experiments* (1953)\nfor randomized rules.",
+      "imports": ["GameTheoryLib.Information.Experiments.Defs","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Data.Finset.Max"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Experiment.postprocess_assoc",
+          "kind": "Theorem",
+          "line": 27,
+          "doc": "Sampling the intermediate signal inside the rule preserves the entire output law.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.postprocess_id",
+          "kind": "Theorem",
+          "line": 32,
+          "doc": "",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.deterministic_postprocess",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "A deterministic decoder lifts a rule by precomposition, as in\n`DynamicGame.Refinement.lift` at a fixed time.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.isGarblingOf_of_decode",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "Recovering a coarse observation from a fine one gives a point-mass garbling.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.deterministic_postprocess","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.risk_eq",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "Iterating the signal and action averages computes the risk of a rule.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.risk_postprocess",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "Lifting a rule through a garbling preserves its risk simultaneously at all states.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), §4.3.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.postprocess","GameTheoryLib.Experiment.postprocess_assoc","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.bayesRisk_le_minimaxRisk",
+          "kind": "Theorem",
+          "line": 69,
+          "doc": "Any prior gives a lower bound on minimax risk. It suffices to compare the\naverage with the largest risk on the finite support of the prior.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §28.3.2.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.avgRisk","GameTheoryLib.Experiment.bayesRisk","GameTheoryLib.Experiment.minimaxRisk","GameTheoryLib.Experiment.risk","GameTheoryLib.iConvexComb_le_add"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf.refl",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "Retaining the signal is a garbling.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.deterministic","GameTheoryLib.Experiment.postprocess","GameTheoryLib.Experiment.postprocess_id"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf.trans",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "Successive garblings can be implemented with one channel.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.postprocess","GameTheoryLib.Experiment.postprocess_assoc"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset",
+          "kind": "Theorem",
+          "line": 96,
+          "doc": "Every risk vector attainable after garbling was attainable before it.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), §4.3.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.postprocess","GameTheoryLib.Experiment.risk","GameTheoryLib.Experiment.riskSet","GameTheoryLib.Experiment.risk_postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf.iInf_le",
+          "kind": "Theorem",
+          "line": 103,
+          "doc": "Risk-set inclusion compares the optimum of any criterion on risk vectors.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le",
+          "kind": "Theorem",
+          "line": 113,
+          "doc": "Garbling cannot lower optimal Bayes risk under any finitely supported prior.\n\nReference: Yüksel & Başar, *Stochastic Networked Control Systems* (2013), Theorem 4.3.2.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.IsGarblingOf.iInf_le","GameTheoryLib.Experiment.bayesRisk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "Garbling cannot lower minimax risk, even without a least favorable prior.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §§28.3.2, 33.7.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.IsGarblingOf","GameTheoryLib.Experiment.IsGarblingOf.iInf_le","GameTheoryLib.Experiment.minimaxRisk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Information.Experiments.Defs",
+      "doc": "# Statistical experiments and decision rules\n\nAn experiment assigns a finitely supported signal law to each state.\nThe same type represents a randomized decision rule from signals to actions.\nStatewise risks and their prior averages are real. Only the extrema use\nextended reals, allowing arbitrary alphabets and unbounded losses.",
+      "imports": ["Mathlib.Data.EReal.Basic","Mathlib.Geometry.Convex.ConvexSpace.Module","GameTheoryLib.MathlibExtras.StdSimplex"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Experiment",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "A channel from states to signals. Each row has finite support.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §28.1.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.deterministic",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "Observe the output of a function without additional noise.",
+          "uses": ["GameTheoryLib.Experiment"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.postprocess",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "Run `P` first, then sample the output of `K` given only the signal of `P`.",
+          "uses": ["GameTheoryLib.Experiment"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.weights_postprocess",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "The probability of an output is the average of its conditional probabilities.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.postprocess","GameTheoryLib.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.IsGarblingOf",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "A garbling of `P` can be simulated from its signal by a single channel\nindependent of the state.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §33.7.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.risk",
+          "kind": "Definition",
+          "line": 56,
+          "doc": "Expected loss at each state under a randomized decision rule `δ`.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §28.1.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.postprocess"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.riskSet",
+          "kind": "Definition",
+          "line": 60,
+          "doc": "The risk vectors attainable by varying the randomized decision rule.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.avgRisk",
+          "kind": "Definition",
+          "line": 63,
+          "doc": "Average the risk of a fixed rule with respect to the prior.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.bayesRisk",
+          "kind": "Definition",
+          "line": 69,
+          "doc": "Infimum of the prior average over all randomized decision rules.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §28.3.1.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.avgRisk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Experiment.minimaxRisk",
+          "kind": "Definition",
+          "line": 75,
+          "doc": "Infimum of the worst statewise risk over all randomized decision rules.\n\nReference: Polyanskiy & Wu, *Information Theory: From Coding to Learning* (2025), §28.3.2.",
+          "uses": ["GameTheoryLib.Experiment","GameTheoryLib.Experiment.risk"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.Information.Teams",

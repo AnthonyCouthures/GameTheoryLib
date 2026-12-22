@@ -812,3 +812,47 @@ example : ¬ ConvexOn ℝ NonconvexTeam.team.feasible NonconvexTeam.team.expecte
   NonconvexTeam.not_convexOn_expectedCost
 
 end Teams
+
+section BinarySensor
+
+open GameTheoryLib.Examples.BinarySensor Experiment
+
+variable (ε η : Set.Icc (0 : ℝ) (1 / 2))
+
+example (θ : Bool) : (sensor ε θ).weights (!θ) = ε.val := by
+  cases θ <;> simp
+
+example (θ : Bool) : (sensor ε).risk loss (deterministic id) θ = ε.val :=
+  risk_copy ε θ
+
+-- This lower bound covers every randomized rule, including a biased coin.
+example (δ : Experiment Bool Bool) : ε.val ≤ (sensor ε).avgRisk loss .barycenter δ := by
+  rw [avgRisk_eq]
+  exact le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr ε.property.2)
+    (add_nonneg ((δ false).weights_nonneg _) ((δ true).weights_nonneg _)))
+
+example : (sensor ε).bayesRisk loss .barycenter ≤
+    ((sensor ε).postprocess (sensor η)).bayesRisk loss .barycenter := by
+  rw [sensor_postprocess, bayesRisk_eq, bayesRisk_eq, EReal.coe_le_coe_iff]
+  exact le_crossover ε η
+
+example (hε : ε.val < 1 / 2) (hη : 0 < η.val) :
+    (sensor ε).minimaxRisk loss < ((sensor ε).postprocess (sensor η)).minimaxRisk loss := by
+  rw [sensor_postprocess, minimaxRisk_eq, minimaxRisk_eq, EReal.coe_lt_coe_iff]
+  exact lt_crossover ε η hε hη
+
+-- Two independent one-quarter flips give error three eighths.
+example :
+    let P := sensor ⟨1 / 4, by norm_num⟩
+    (P.postprocess P).bayesRisk loss .barycenter = ((3 / 8 : ℝ) : EReal) := by
+  dsimp only
+  rw [sensor_postprocess, bayesRisk_eq, EReal.coe_eq_coe_iff]
+  norm_num [crossover]
+
+-- Even a perfect sensor becomes uninformative after a fair flip.
+example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_num⟩)).minimaxRisk loss =
+    ((1 / 2 : ℝ) : EReal) := by
+  rw [sensor_postprocess, minimaxRisk_eq, EReal.coe_eq_coe_iff]
+  norm_num [crossover]
+
+end BinarySensor

@@ -13,10 +13,11 @@ players share an objective.
 [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
 [4D (decentralized teams)](#4d-decentralized-teams),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
+[5D (Blackwell experiments)](#5d-information-theoretic-games),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction), and
 [6B](#6b-perfect-recall-and-kuhns-theorem) are complete.**
 
-Open subphases include [5B](#5b-approachability), [5D](#5d-information-theoretic-games),
+Open subphases include [5B](#5b-approachability),
 [5E](#5e-strategic-communication-games) and [6C](#6c-backward-induction-and-subgame-perfect-equilibria).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
@@ -797,8 +798,9 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C belong to `Repeated/`. Plan 5D under `Information/Experiments/`
-and 5E under `Information/Communication/`.
+Subphases 5A–5C belong to `Repeated/`. Phase 5D lives in
+[`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
+Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. Its one-step
 integral rule supports vector observations for 5B.
@@ -864,16 +866,26 @@ Two tuned Hedge learners have empirical gap at most $\sqrt{2\log 2/T}$.
 
 ### 5D Information-theoretic games
 
-- [ ] **Prove the garbling direction of Blackwell's comparison of experiments.**
-  Under `Information/Experiments/`, for finite channels and randomized decision
-  rules, compose a rule with the garbling channel to reproduce its risk in
-  every state. Deduce that garbling cannot decrease optimal Bayes or minimax
-  risk. Compare this with the deterministic observation argument in 3A.
+- [x] **Prove the garbling direction of Blackwell's comparison of experiments.**
+  [Experiments and randomized rules](GameTheoryLib/Information/Experiments/Defs.lean)
+  have finitely supported rows on arbitrary alphabets.
+  [Simulating the garbling before acting](GameTheoryLib/Information/Experiments/Blackwell.lean)
+  preserves the action law in every state. Hence the garbled experiment's
+  attainable risk set is a subset of the original one, and neither optimal
+  Bayes nor minimax risk decreases. Point-mass channels recover
+  [3A's decoder lift](GameTheoryLib/Dynamic/Observation.lean) at a fixed time.
 
-**Example.** Compute the optimal error for distinguishing two equally likely
-states before and after a binary sensor is degraded.
+**Example.** For a fair bit with zero-one loss, copying a
+[binary symmetric sensor](GameTheoryLib/Examples/BinarySensor.lean)
+minimizes both average and worst-case error. A second channel changes both
+optima from $\varepsilon$ to $\varepsilon+\eta(1-2\varepsilon)$ for
+$\varepsilon,\eta\in[0,1/2]$. The increase is strict if
+$\varepsilon<1/2$ and $\eta>0$.
 
-**Read.** `[PW25]` (comparison of experiments and capacity saddle points; historical: `[Bla53]`).
+**Plan and reading.** [Implementation and reuse in 5E](plans/5D.md) ·
+[Consumer tests](tests/InformationConsumer.lean) · [Blueprint §7.2](blueprint/src/chapters/07-information.tex) ·
+`[PW25]` §§28.1, 28.3, 33.7 and `[YB13]` §4.3, following `[Bla53]`.
+Capacity saddle points (`[PW25]` §5.2) remain a [further direction](ROADMAP.md#further-directions).
 
 ### 5E Strategic communication games
 

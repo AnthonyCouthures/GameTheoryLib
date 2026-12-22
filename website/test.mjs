@@ -62,7 +62,7 @@ test('the module and proof views identify coupled LQ games and their scalar exam
   assert.match(gData.proofs.meta['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash'].title, /Scalar.*Nash/)
 })
 
-test('Information appears in both graph views with the Radner proof and its applications', () => {
+test('both graph views distinguish static teams from Blackwell experiments', () => {
   const umbrella = data.files.find(m => m.name === 'GameTheoryLib.Information')
   const html = read('index.html')
   assert.ok(html.includes(`<h3>${umbrella.title}</h3>`))
@@ -74,21 +74,37 @@ test('Information appears in both graph views with the Radner proof and its appl
     assert.equal(pillar.summary, umbrella.summary)
     assert.equal(pillar.color, gData.arch.accents.Information)
   }
-  assert.deepEqual(arch.subgroups, ['Teams'])
-  for (const leaf of ['Defs', 'Radner']) {
-    const name = `${umbrella.name}.Teams.${leaf}`
-    assert.ok(html.includes(`href="${modulePage(data.chapters.find(m => m.name === name))}"`))
-    assert.ok(arch.modules.includes('module-' + name))
-    assert.ok(proofs.modules.some(m => m.id === 'module-' + name && m.subgroup === 'Teams'))
+  assert.match(umbrella.summary, /Radner.*Blackwell/)
+  const groups = { Experiments: ['Defs', 'Blackwell'], Teams: ['Defs', 'Radner'] }
+  assert.deepEqual(arch.subgroups, Object.keys(groups))
+  const labels = new Set()
+  for (const [group, leaves] of Object.entries(groups)) {
+    for (const leaf of leaves) {
+      const name = `${umbrella.name}.${group}.${leaf}`
+      const id = 'module-' + name
+      assert.ok(html.includes(`href="${modulePage(data.chapters.find(m => m.name === name))}"`))
+      assert.ok(arch.modules.includes(id))
+      const { shortLabel, subgroup } = gData.arch.meta[id]
+      assert.equal(subgroup, group)
+      assert.ok(!labels.has(shortLabel), `Ambiguous Information chip: ${shortLabel}`)
+      labels.add(shortLabel)
+      assert.ok(proofs.modules.some(m => m.id === id && m.subgroup === group && m.label === shortLabel))
+    }
   }
   for (const from of ['MathlibExtras', 'NormalForm']) {
     assert.ok(gData.arch.crossEdges.some(e => e.from === from && e.to === 'Information'))
   }
-  const radner = 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'
-  assert.ok(proofs.featured.includes(radner))
-  assert.ok(gData.proofs.landmarks.slice(0, 6).includes(radner))
-  assert.match(gData.proofs.meta[radner].title, /Radner/)
-  assert.ok(sIndex.some(([title, id]) => id === radner && /Radner/.test(title)))
+  for (const [id, author] of [
+    ['GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', /Radner/],
+    ['GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset', /Blackwell/],
+  ]) {
+    assert.ok(proofs.featured.includes(id))
+    assert.ok(gData.proofs.landmarks.slice(0, 6).includes(id))
+    assert.match(gData.proofs.meta[id].title, author)
+    assert.ok(sIndex.some(([title, name]) => name === id && author.test(title)))
+  }
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Examples.BinarySensor'].role, 'example')
+  assert.match(gData.proofs.meta['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq'].title, /Minimax.*binary sensor/)
   assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
 })
 
@@ -413,6 +429,11 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff', 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'],
     ['GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff', 'GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero'],
     ['GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost', 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'],
+    ['GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le', 'GameTheoryLib.Experiment.risk_postprocess'],
+    ['GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le', 'GameTheoryLib.Experiment.postprocess_assoc'],
+    ['GameTheoryLib.Examples.BinarySensor.le_crossover', 'GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset'],
+    ['GameTheoryLib.Examples.BinarySensor.sensor_postprocess', 'GameTheoryLib.weights_iConvexComb_apply'],
+    ['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq', 'GameTheoryLib.Experiment.bayesRisk_le_minimaxRisk'],
     ['GameTheoryLib.Examples.ScalarLQNash.col_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
     ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],

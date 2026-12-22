@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C, and 6A–6B) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, and 6A–6B) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -119,7 +119,10 @@ GameTheoryLib/
 │   ├── Teams/                            decentralized teams (Phase 4D)
 │   │   ├── Defs.lean                       StaticTeam, expected cost, policy game and optimality
 │   │   └── Radner.lean                     convexity, differentiability and Radner optimality
-│   ├── [planned] Experiments/             Blackwell comparison of experiments & garbling (Phase 5D)
+│   ├── Experiments.lean                (umbrella)
+│   ├── Experiments/                      comparison of experiments (Phase 5D)
+│   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
+│   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
 │   └── [planned] Communication/           Bayesian persuasion & cheap talk (Phase 5E)
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
@@ -161,6 +164,7 @@ Active module flow:
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/{Constrained, MixedStrategy} ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
+  MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
   NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
@@ -184,10 +188,11 @@ Active module flow:
 Two choices keep the pillar and module graphs acyclic as the library grows.
 
 1. **`Dynamic/` owns causal observations and invariance covers.** These operate
-   on `DynamicGame.History` or stationary control systems. Static teams in
-   `Information/` observe functions of a state of nature. They have no
-   dependency on histories, which leaves the direction `Information ──► Dynamic`
-   open for future imperfect-state games.
+   on `DynamicGame.History` or stationary control systems. Static teams observe
+   functions of a state of nature. Experiments allow a random signal given
+   the state. Neither imports histories. The [Information consumer](tests/InformationConsumer.lean)
+   instantiates a deterministic garbling with a 3A decoder at one time,
+   leaving `Information ──► Dynamic` open for future imperfect-state games.
 2. **`Dynamic/Invariance.lean` is separated from `Dynamic/Defs.lean` under
    `namespace GameTheoryLib.Invariance`:** `controlledPre`,
    `IsControlledInvariant`, `safetySet`, and `reachSet` (and `safeRegion` /
@@ -236,6 +241,14 @@ Two choices keep the pillar and module graphs acyclic as the library grows.
   theorem assumes joint convexity of expected cost on the feasible product
   and differentiability within it at the candidate. The state space may
   be infinite because the prior has finite support.
+* **[`Experiment Θ Y`](GameTheoryLib/Information/Experiments/Defs.lean)** abbreviates
+  `Θ → Convexity.StdSimplex ℝ Y`. A randomized rule is an `Experiment Y A`.
+  `P.postprocess K` runs `P` first and mixes the rows of `K` using the
+  resulting signal law. A single such `K` witnesses `Q.IsGarblingOf P`.
+  Finite support suffices for real statewise risk and prior averages.
+  `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
+  losses and empty rule spaces. No measurable structure or enumeration
+  of states, signals or actions is required.
 * **`StochasticGame S U W`** uses the same simplex for actions and transition
   probabilities. A history contains the initial state and a finite sequence of
   observed triples `(row, col, next)`. The generic `Trajectory.law` samples
@@ -258,7 +271,7 @@ Two choices keep the pillar and module graphs acyclic as the library grows.
 * **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `StochasticGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
   — controller minimizes cost in `Minimax`; each player minimizes cost in
-  `FeedbackNash`), `Repeated/NoRegret`, `Information/Teams/` and planned
+  `FeedbackNash`), `Repeated/NoRegret`, `Information/Teams/` and
   `Information/Experiments/`. Online learners minimize losses. For strategic
   games use negative payoff. For zero-sum games use row cost and its
   complement for the column, preserving unit-interval bounds.

@@ -59,6 +59,8 @@ export const modules = {
   'GameTheoryLib.Dynamic.Minimax': { order: 206 },
   'GameTheoryLib.Dynamic.FeedbackNash': { order: 207 },
   'GameTheoryLib.Dynamic.Reachability': { order: 208 },
+  'GameTheoryLib.Information.Teams.Defs': { title: 'Static teams' },
+  'GameTheoryLib.Information.Experiments.Defs': { title: 'Channels and risk' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },
   'GameTheoryLib.MathlibExtras.MetricProjection': { order: 303 },
@@ -75,6 +77,24 @@ export const modules = {
 const curated = {
   'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal': [
     'Radner team optimality',
+  ],
+  'GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset': [
+    'Blackwell comparison of experiments',
+  ],
+  'GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le': [
+    'Garbling cannot lower Bayes risk',
+  ],
+  'GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le': [
+    'Garbling cannot lower minimax risk',
+  ],
+  'GameTheoryLib.Examples.BinarySensor.sensor_postprocess': [
+    'Two noisy sensors in series',
+  ],
+  'GameTheoryLib.Examples.BinarySensor.bayesRisk_eq': [
+    'Bayes error of a binary sensor',
+  ],
+  'GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq': [
+    'Minimax error of a binary sensor',
   ],
   'GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff': [
     'Conditional equations for optimal estimates',
