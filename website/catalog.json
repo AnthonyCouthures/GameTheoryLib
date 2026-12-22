@@ -1,5 +1,5 @@
 {
-  "digest": "9fd7aa905220acebd4ea6a41d9c80cf107841b41dcba47b7b0a2883d833b63c1",
+  "digest": "89773f83aff67a7add828ed58443bedc3ceff6b8439a77ee929319a3977fc68f",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -3670,6 +3670,37 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.WeightedPrisonersDilemma",
+      "doc": "# A prisoner's dilemma on two payoff scales\n\nMultiplying each player's payoffs by their own weight turns the exact potential of a\nsymmetric two-by-two game into a weighted potential. With different weights there may\nbe no exact potential any more.",
+      "imports": ["GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.NormalForm.WeightedPotential","Mathlib.Algebra.Module.NatInt","GameTheoryLib.NormalForm.ExactPotential","Mathlib.Algebra.Order.Ring.Int"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.WeightedPrisonersDilemma.scaledGame",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "The symmetric two-by-two game with player `i`'s payoffs multiplied by `w i`.",
+          "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential",
+          "kind": "Theorem",
+          "line": 34,
+          "doc": "The potential of the original game is a weighted potential after scaling.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Example 2.2.",
+          "uses": ["GameTheoryLib.Examples.PotentialPrisonersDilemma.game","GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential","GameTheoryLib.Examples.PotentialPrisonersDilemma.potential","GameTheoryLib.Examples.WeightedPrisonersDilemma.scaledGame","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame",
+          "kind": "Theorem",
+          "line": 41,
+          "doc": "With weights two and three, this prisoner's dilemma has no exact potential.",
+          "uses": ["GameTheoryLib.Examples.WeightedPrisonersDilemma.scaledGame","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.ExtensiveForm",
       "doc": "# Extensive-form games\n\nFinite game trees with information sets, chance moves and pure and mixed Nash\ncorrespondence under the normal-form reduction, and Kuhn's equivalence of\nmixed and behavioral strategies under perfect recall.",
       "imports": ["GameTheoryLib.ExtensiveForm.Basic","GameTheoryLib.ExtensiveForm.Behavioral","GameTheoryLib.ExtensiveForm.Kuhn","GameTheoryLib.ExtensiveForm.NormalForm","GameTheoryLib.ExtensiveForm.PerfectRecall"],
@@ -5285,8 +5316,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, potential games and the\nfour-cycle test, weighted potentials, congestion games, Stackelberg commitment,\nconcave variational inequalities, concave potentials, harmonic games and Hodge\ndecomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.WeightedPotential","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -7244,6 +7275,45 @@
           "doc": "Saddle points of a zero-sum game coincide with pure Nash equilibria of\nthe induced two-player payoff game.",
           "uses": ["GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.isNashEquilibrium_iff","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.profile","GameTheoryLib.TwoPlayerGame.toStrategicGame","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.toStrategicGame","GameTheoryLib.ZeroSumGame.toTwoPlayerGame","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.WeightedPotential",
+      "doc": "# Weighted potentials\n\nA weighted potential reproduces each player's payoff changes up to a factor that\ndepends on the player. Dividing each player's payoff by their weight turns it into an\nexact potential. With positive weights it is an ordinal potential.",
+      "imports": ["GameTheoryLib.NormalForm.Potential","Mathlib.Algebra.GroupWithZero.Action.Defs","Mathlib.Algebra.Order.Module.Defs","Mathlib.Algebra.GroupWithZero.Action.Units","Mathlib.Algebra.Order.Group.Defs"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsWeightedPotential",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "Every unilateral payoff change of player `i` equals `w i` times the change in the\npotential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isWeightedPotential_one_iff",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "Weighted potentials with unit weights are exact potentials.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isWeightedPotential_iff_isExactPotential",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "For nonzero weights, a weighted potential is the same as an exact potential of the\ngame in which each player's payoff is divided by their weight.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Lemma 2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "With positive weights, a weighted potential is an ordinal potential.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },

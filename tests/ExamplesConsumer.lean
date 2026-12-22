@@ -670,6 +670,19 @@ example : PayoffSpace.potentialComponent HodgeDecomposition.Actions
 
 end PotentialPrisonersDilemma
 
+section WeightedPrisonersDilemma
+
+open Examples.PotentialPrisonersDilemma Examples.WeightedPrisonersDilemma
+
+-- Payoffs scaled by two and three keep an ordinal potential but lose every exact one.
+example : (scaledGame (fun i => if i then 3 else 2) (0 : ℤ) (-1) (-4) (-6)).IsOrdinalPotential
+      (potential 0 (-1) (-4) (-6)) ∧
+    ¬ (scaledGame (fun i => if i then 3 else 2) (0 : ℤ) (-1) (-4) (-6)).IsExactPotentialGame :=
+  ⟨(isWeightedPotential _ _ _ _ _).isOrdinalPotential fun i => by cases i <;> decide,
+    not_isExactPotentialGame⟩
+
+end WeightedPrisonersDilemma
+
 section ConcavePotentials
 
 -- Two firms, price `10 - Q`, marginal cost one: each produces three.

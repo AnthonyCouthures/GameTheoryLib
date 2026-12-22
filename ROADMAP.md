@@ -159,6 +159,8 @@ even with infinitely many players. With finitely many players, that potential is
 unique up to a constant.
 Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
 passes this test and matching pennies fails it.
+A [weighted potential](GameTheoryLib/NormalForm/WeightedPotential.lean) allows each
+player their own payoff scale.
 
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both

@@ -348,8 +348,13 @@ nonzero.
   many players, the potential is unique up to a constant
   (`IsExactPotential.exists_eq_add_const`).
 - [ ] **Build potential games from their payoffs.** Coordination plus dummy
-  payoffs, separable payoffs, symmetric pairwise interactions, linear
-  combinations, and weighted potentials.
+  payoffs, separable payoffs, symmetric pairwise interactions, and linear
+  combinations.
+- [x] **Weighted potentials.** Payoff changes of player $i$ equal $w_i$ times the
+  change in a [weighted potential](GameTheoryLib/NormalForm/WeightedPotential.lean).
+  For nonzero weights this is an exact potential of the game with player $i$'s payoff
+  divided by $w_i$ (`isWeightedPotential_iff_isExactPotential`). With positive weights
+  it is an ordinal potential (`IsWeightedPotential.isOrdinalPotential`).
 
 For players $i\ne j$, let $i$ switch to $a$, $j$ switch to $b$, then $i$ and $j$
 switch back, visiting $A\to B\to C\to D\to A$. The test asks that
@@ -364,6 +369,9 @@ Payoffs take values in any additive commutative group, and no order is used.
 passes the test (`isExactPotentialGame`), including the prisoner's dilemma,
 where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
 Matching pennies fails it (`not_isExactPotentialGame_matchingPennies`).
+Multiplying the two players' payoffs in a
+[prisoner's dilemma](GameTheoryLib/Examples/WeightedPrisonersDilemma.lean) by two and
+three leaves a weighted potential and no exact one.
 
 **Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
 

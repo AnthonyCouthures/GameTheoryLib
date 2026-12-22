@@ -6,6 +6,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential},
         \leanmod{GameTheoryLib.NormalForm.ExactPotential},
+        \leanmod{GameTheoryLib.NormalForm.WeightedPotential},
         \leanmod{GameTheoryLib.NormalForm.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
@@ -283,6 +284,31 @@ This chapter develops Phase~2 of GameTheoryLib:
   \uses{thm:exact-potential-test}
   In a symmetric game the four changes cancel in pairs. In matching pennies all
   four changes around the cycle have the same sign, so their sum is nonzero.
+\end{proof}
+
+\begin{proposition}[Weighted potentials]
+  \label{prop:weighted-potential}
+  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential, GameTheoryLib.StrategicGame.isWeightedPotential_iff_isExactPotential, GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential, GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential, GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test, prop:four-cycle-examples}
+  Given weights $(w_i)_{i \in N}$, a function $\Phi$ is a \emph{weighted
+  potential}~\cite[\S2]{MondererShapley1996} if every unilateral move of player $i$ from
+  $\sigma$ to $\tau$ satisfies $u_i(\tau) - u_i(\sigma) = w_i (\Phi(\tau) - \Phi(\sigma))$.
+  \begin{enumerate}
+    \item If all weights are nonzero, $\Phi$ is a weighted potential if and only if it is
+          an exact potential of the game with payoffs $w_i^{-1} u_i$.
+    \item If all weights are positive, a weighted potential is an ordinal potential.
+    \item There is a prisoner's dilemma with a weighted potential for the weights $2$ and
+          $3$ and without an exact potential.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test}
+  Parts~(1) and~(2) follow by dividing by $w_i$ and comparing signs. For part~(3),
+  multiply the payoffs in a symmetric game by the weights. The exact potential of the
+  symmetric game becomes a weighted potential, and the four-cycle test fails.
 \end{proof}
 
 \section{Stackelberg games and the value of commitment}

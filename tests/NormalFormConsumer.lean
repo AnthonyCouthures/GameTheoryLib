@@ -117,6 +117,16 @@ example : ¬ pursuit.IsExactPotentialGame := by
 
 end ExactPotential
 
+section WeightedPotential
+
+variable {N : Type*} [DecidableEq N] {G : StrategicGame N ℝ} {w : N → ℝ} {Φ : G.Profile → ℝ}
+
+example [Finite G.Profile] [Nonempty G.Profile] (h : G.IsWeightedPotential w Φ)
+    (hw : ∀ i, 0 < w i) : ∃ σ, G.IsNashEquilibrium σ :=
+  (h.isOrdinalPotential hw).isGeneralizedOrdinalPotential.exists_isNashEquilibrium
+
+end WeightedPotential
+
 section Congestion
 
 variable {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]
