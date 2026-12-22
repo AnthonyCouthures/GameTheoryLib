@@ -48,6 +48,30 @@ example [Nonempty G.Profile] (h : G.IsOrdinalPotentialGame V) :
 
 end Potential
 
+section ExactPotential
+
+variable {N U : Type*} [DecidableEq N] [Finite N] [AddCommGroup U] {G : StrategicGame N U}
+
+-- Fixing the value at one profile determines the potential, even with infinite action sets.
+example {Φ Ψ : G.Profile → U} (hΦ : G.IsExactPotential Φ) (hΨ : G.IsExactPotential Ψ)
+    (σ : G.Profile) (h : Φ σ = Ψ σ) : Φ = Ψ := by
+  obtain ⟨c, hc⟩ := hΦ.exists_eq_add_const hΨ
+  have h0 : c = 0 := by simpa [h] using hc σ
+  funext τ
+  rw [hc τ, h0, add_zero]
+
+-- A single player has no four-cycle to check.
+example (G : StrategicGame Unit U) : G.IsExactPotentialGame :=
+  StrategicGame.isExactPotentialGame_iff_four_cycle.mpr fun _ _ _ h => absurd rfl h
+
+example (h : ∀ (p : ℕ → G.Profile) (d : ℕ → N) (n : ℕ),
+      (∀ k < n, p (k + 1) = StrategicGame.deviate (p k) (d k) (p (k + 1) (d k))) → p n = p 0 →
+      ∑ k ∈ Finset.range n, (G.payoff (p (k + 1)) (d k) - G.payoff (p k) (d k)) = 0) :
+    G.IsExactPotentialGame :=
+  StrategicGame.isExactPotentialGame_iff_closed_path.mpr h
+
+end ExactPotential
+
 section Congestion
 
 variable {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]

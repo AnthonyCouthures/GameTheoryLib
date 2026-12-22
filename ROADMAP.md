@@ -153,6 +153,12 @@ profile spaces (without requiring a finite resource type). On
 split the drivers. In [matching pennies with an exit](GameTheoryLib/Examples/MatchingPenniesExit.lean),
 a unique equilibrium coexists with a cycle that rules out every such potential.
 
+In 2E (in progress), a game with finitely many players has an exact potential
+[exactly when payoff changes cancel around every four-move cycle](GameTheoryLib/NormalForm/ExactPotential.lean),
+and that potential is unique up to a constant.
+Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
+passes this test and matching pennies fails it.
+
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
 for finite nonempty actions and linearly ordered payoffs under both
 optimistic and pessimistic tie-breaking.

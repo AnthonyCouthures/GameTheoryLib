@@ -338,6 +338,34 @@ nonzero.
 
 **Plan & Read.** [Implementation plan](plans/2D.md). `[CMOP11]` §§2–5 (especially Theorem 4.1).
 
+### 2E Recognizing and building exact potentials
+
+- [x] **Test for an exact potential without guessing one.** With finitely many
+  players and arbitrary action sets, a game has an exact potential
+  [if and only if payoff changes cancel around every four-move cycle](GameTheoryLib/NormalForm/ExactPotential.lean)
+  (`isExactPotentialGame_iff_four_cycle`), equivalently around every closed path
+  of unilateral moves (`isExactPotentialGame_iff_closed_path`). The potential is
+  unique up to a constant (`IsExactPotential.exists_eq_add_const`).
+- [ ] **Build potential games from their payoffs.** Coordination plus dummy
+  payoffs, separable payoffs, symmetric pairwise interactions, linear
+  combinations, and weighted potentials.
+
+For players $i\ne j$, let $i$ switch to $a$, $j$ switch to $b$, then $i$ and $j$
+switch back, visiting $A\to B\to C\to D\to A$. The test asks that
+
+$$
+[u_i(B)-u_i(A)]+[u_j(C)-u_j(B)]+[u_i(D)-u_i(C)]+[u_j(A)-u_j(D)]=0.
+$$
+
+Payoffs take values in any additive commutative group, and no order is used.
+
+**Example.** Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
+passes the test (`isExactPotentialGame`), including the prisoner's dilemma,
+where mutual defection is the only equilibrium (`isNashEquilibrium_iff`).
+Matching pennies fails it (`pennies_not_isExactPotentialGame`).
+
+**Plan & Read.** [Implementation plan](plans/2E.md). `[MS96]` §2 and `[LCS16]` §§2.3.2, 2.4.
+
 ---
 
 ## 3 Dynamic games

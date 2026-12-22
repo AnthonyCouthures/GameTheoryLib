@@ -10,6 +10,7 @@ public import GameTheoryLib.Examples.MatchingPenniesExit
 public import GameTheoryLib.Examples.Minimax
 public import GameTheoryLib.Examples.MixedMatchingPennies
 public import GameTheoryLib.Examples.NoRegret
+public import GameTheoryLib.Examples.PotentialPrisonersDilemma
 public import GameTheoryLib.Examples.QuadraticMinimax
 public import GameTheoryLib.Examples.QuadraticSaddle
 public import GameTheoryLib.Examples.ScalarLQ

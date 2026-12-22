@@ -646,3 +646,20 @@ example : ¬ ∃ β, ImperfectRecall.game.RealizationEquivalent () matching β :
   not_exists_realizationEquivalent
 
 end Forgetful
+
+section PotentialPrisonersDilemma
+
+open Examples.PotentialPrisonersDilemma
+
+-- The payoffs of the usual prisoner's dilemma, with a potential that peaks at defection.
+example : (game (0 : ℤ) (-1) (-4) (-6)).IsExactPotential (potential 0 (-1) (-4) (-6)) ∧
+    potential (0 : ℤ) (-1) (-4) (-6) (fun _ => true) = 3 :=
+  ⟨isExactPotential _ _ _ _, by decide⟩
+
+example (σ : Bool → Bool) :
+    (game (0 : ℤ) (-1) (-4) (-6)).IsNashEquilibrium σ ↔ σ = fun _ => true :=
+  isNashEquilibrium_iff (by decide) (by decide) σ
+
+example : ¬ pennies.IsExactPotentialGame := pennies_not_isExactPotentialGame
+
+end PotentialPrisonersDilemma

@@ -74,6 +74,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
   [Potential](GameTheoryLib/NormalForm/Potential.lean),
+  [ExactPotential](GameTheoryLib/NormalForm/ExactPotential.lean),
   [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
   [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus

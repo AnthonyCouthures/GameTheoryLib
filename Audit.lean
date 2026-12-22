@@ -46,9 +46,12 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2D)
+-- Phase 2 · Static non-zero-sum games (2A–2E)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium
@@ -176,6 +179,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.unique_nash
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential
 #print axioms GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame
+#print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.pennies_not_isExactPotentialGame
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
 #print axioms GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff
