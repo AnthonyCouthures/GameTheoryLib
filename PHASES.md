@@ -18,8 +18,9 @@ players share an objective.
 [6B](#6b-perfect-recall-and-kuhns-theorem) and
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria) are complete.**
 
-The open subphases are [5B](#5b-approachability) and
-[5E](#5e-strategic-communication-games).
+The open subphases are [5B](#5b-approachability),
+[5E](#5e-strategic-communication-games) and
+[5F](#5f-regularized-learning-in-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -29,7 +30,7 @@ The [roadmap](ROADMAP.md) lists the existing Lean results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5F | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 
 ## Working one subphase at a time
@@ -799,7 +800,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C and 5F belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -912,6 +913,22 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 **Read.** `[KG11]`, `[CS82]`, and `[ALB17]`.
 
 ---
+
+### 5F Regularized learning in games
+
+- [ ] **Show when learning leads to an equilibrium.** Each player adds scaled payoff
+  gradients to a score and plays the [mirror map](GameTheoryLib/MathlibExtras/MirrorMap.lean)
+  of a strongly convex regularizer. This
+  [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded regret for
+  arbitrary payoff vectors (`sum_inner_le_fenchelCoupling`).
+  Next: relate the regret bound to Hedge.
+
+**Examples.** With [alternating payoffs](GameTheoryLib/Examples/OnlineLinear.lean) the bound
+exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
+
+**Plan and reading.** [Implementation notes](plans/5F.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
+`[MZ19]` §§2–4 and 6.
 
 ## 6 Extensive-form games
 

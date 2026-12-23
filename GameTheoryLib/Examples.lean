@@ -17,6 +17,7 @@ public import GameTheoryLib.Examples.Minimax
 public import GameTheoryLib.Examples.MixedMatchingPennies
 public import GameTheoryLib.Examples.NoRegret
 public import GameTheoryLib.Examples.NonconvexTeam
+public import GameTheoryLib.Examples.OnlineLinear
 public import GameTheoryLib.Examples.PotentialClasses
 public import GameTheoryLib.Examples.PotentialPrisonersDilemma
 public import GameTheoryLib.Examples.PseudoPotentialCycle

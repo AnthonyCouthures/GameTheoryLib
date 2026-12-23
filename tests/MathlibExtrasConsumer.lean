@@ -218,3 +218,27 @@ example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
   not_bddAbove_neg_quadratic_of_exists_neg hv s c
 
 end QuadraticAndSchur
+
+section MirrorMaps
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
+
+-- The minimizer can lie on the boundary of a set with empty interior.
+example {f : E → ℝ} {x y : E} (hf : StrongConvexOn K 2 f) (hx : x ∈ K) (hmin : IsMinOn f K x)
+    (hy : y ∈ K) (h : f y = f x) : y = x := by
+  have := add_sq_norm_sub_le_of_isMinOn hf hx hmin hy
+  exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (y - x)]))
+
+-- Euclidean projection is a mirror map, so the general Lipschitz bound applies.
+example (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) (y z : E) :
+    ‖(metricProjection hne hc hv z : E) - metricProjection hne hc hv y‖ ≤ ‖z - y‖ := by
+  simpa using (isMirrorMap_metricProjection hne hc hv).norm_sub_le
+    (strongConvexOn_half_sq_norm hv) one_pos y z
+
+-- Continuous regularizers on compact sets have mirror maps without further structure.
+example (hne : K.Nonempty) (hK : IsCompact K) (a : E) :
+    ∃ Q, IsMirrorMap K (fun x => ‖x - a‖) Q :=
+  exists_isMirrorMap hne hK
+    ((show Continuous fun x : E => ‖x - a‖ by fun_prop).lowerSemicontinuous.lowerSemicontinuousOn K)
+
+end MirrorMaps

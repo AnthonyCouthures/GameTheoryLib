@@ -178,3 +178,29 @@ example : G.averageCost p q T - ε₁ ≤ ⨅ x, ⨆ y, G.expectedCost x y :=
   (sub_le_sub_left hp _).trans (G.minimax_mem_averageCost_Icc p q hT).1
 
 end EmpiricalSaddles
+
+section DualAveraging
+
+open NoRegret
+open scoped RealInnerProductSpace
+
+-- Projected dual averaging with a constant step has the usual regret for unit payoffs.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
+    (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) {v : ℕ → E} (hv₁ : ∀ k, ‖v k‖ ≤ 1)
+    {η : ℝ} (hη : 0 < η) {p : E} (hp : p ∈ K) (n : ℕ) :
+    ∑ k ∈ Finset.range n, ⟪v k, p - metricProjection hne hc hv (score (fun _ => η) v 0 k)⟫ ≤
+      ‖p‖ ^ 2 / (2 * η) + η * n / 2 := by
+  have h := sum_inner_le_fenchelCoupling (isMirrorMap_metricProjection hne hc hv)
+    (strongConvexOn_half_sq_norm hv) one_pos (fun _ => η) v 0 hp n
+  simp only [fenchelCoupling, inner_zero_left, sub_zero, ← Finset.mul_sum] at h
+  have hsum : ∑ k ∈ Finset.range n, ‖v k‖ ^ 2 ≤ n := by
+    simpa using Finset.sum_le_sum fun k (_ : k ∈ Finset.range n) =>
+      pow_le_one₀ (norm_nonneg (v k)) (hv₁ k)
+  have hη₂ := mul_le_mul_of_nonneg_left hsum (sq_nonneg η)
+  rw [← mul_le_mul_iff_right₀ hη]
+  have : η * (‖p‖ ^ 2 / (2 * η) + η * n / 2) = ‖p‖ ^ 2 / 2 + η ^ 2 * n / 2 := by
+    field_simp
+  rw [this]
+  linarith [sq_nonneg ‖(metricProjection hne hc hv 0 : E)‖]
+
+end DualAveraging

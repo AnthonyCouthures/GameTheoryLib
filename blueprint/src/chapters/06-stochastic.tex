@@ -1,8 +1,8 @@
 \chapter{Stochastic and Repeated Games}
 \label{chap:stochastic}
 
-This chapter develops discounted stochastic games and no-regret learning
-in the \texttt{Repeated/} pillar and outlines the approachability problem.
+This chapter develops discounted stochastic games, no-regret learning and
+regularized learning in the \texttt{Repeated/} pillar and outlines the approachability problem.
 \begin{itemize}
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
@@ -17,6 +17,9 @@ in the \texttt{Repeated/} pillar and outlines the approachability problem.
         \leanmod{GameTheoryLib.Repeated.NoRegret} proves finite-time Hedge
         bounds and relates external regret to coarse correlated equilibria
         and empirical zero-sum saddles.
+  \item \textbf{Regularized learning in games (Phase~5F).}
+        \leanmod{GameTheoryLib.Repeated.NoRegret.DualAveraging} bounds the regret of
+        dual averaging for any strongly convex regularizer.
 \end{itemize}
 Subphases~5D and~5E (Blackwell comparison of experiments and strategic
 communication) are planned extensions of \leanmod{GameTheoryLib.Information} in
@@ -522,4 +525,44 @@ Chapter~\ref{chap:information}.
   $\max_{w'} c(u, w') - \min_{u'} c(u', w) = 1$. Part~(2) combines
   Theorem~\ref{thm:hedge-regret-bound} (with $|A| = 2$) and
   Theorem~\ref{thm:noregret-zerosum-saddle}.
+\end{proof}
+
+\section{Regularized learning in games}
+
+Let $K$ be a convex subset of a real inner product space, in most cases the
+feasible set of a game with continuous actions. All feedback is exact.
+
+\begin{definition}[Mirror maps and dual averaging]
+  \label{def:dual-averaging}
+  \lean{GameTheoryLib.IsMirrorMap, GameTheoryLib.fenchelCoupling, GameTheoryLib.NoRegret.score}
+  \leanok
+  A map $Q$ is a \emph{mirror map} of the regularizer $h$ on $K$ if $Q(y)$ maximizes
+  $\langle y,x\rangle-h(x)$ over $x\in K$, for every score $y$. The \emph{Fenchel coupling} is
+  $F_h(p,y)=h(p)-h(Q(y))-\langle y,p-Q(y)\rangle$~\cite[\S\S3--4]{MertikopoulosZhou2019}.
+  With step sizes $\gamma_n$ and payoff vectors $v_n$, \emph{dual averaging} plays
+  $x_n=Q(y_n)$ and updates $y_{n+1}=y_n+\gamma_nv_n$.
+\end{definition}
+
+\begin{theorem}[Regret of dual averaging]
+  \label{thm:dual-averaging-regret}
+  \lean{GameTheoryLib.add_sq_norm_sub_le_of_isMinOn, GameTheoryLib.IsMirrorMap.sq_norm_sub_le_fenchelCoupling, GameTheoryLib.IsMirrorMap.fenchelCoupling_le, GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling, GameTheoryLib.Examples.OnlineLinear.regret_eq}
+  \leanok
+  \uses{def:dual-averaging}
+  Let $h$ be $m$-strongly convex on $K$ with $m>0$. For arbitrary vectors $v_k$, every
+  $p\in K$ and every horizon $n$,
+  \[
+    \sum_{k<n}\gamma_k\langle v_k,p-x_k\rangle\;\le\;
+    F_h(p,y_0)+\frac{1}{2m}\sum_{k<n}\gamma_k^2\|v_k\|^2 .
+  \]
+  For payoffs that alternate between $1$ and $-1$ on $[-1,1]$, Euclidean steps
+  $\eta\le1$ have regret exactly $T\eta$ after $2T$ rounds. The bound adds at most $1/(2\eta)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:dual-averaging}
+  A strongly convex function grows quadratically from its minimizer, so
+  $F_h(p,y)\ge\frac m2\|p-Q(y)\|^2\ge0$. With Young's inequality this gives
+  $F_h(p,y')\le F_h(p,y)+\langle y'-y,Q(y)-p\rangle+\|y'-y\|^2/(2m)$.
+  Apply it to each update and add up the inequalities.
 \end{proof}

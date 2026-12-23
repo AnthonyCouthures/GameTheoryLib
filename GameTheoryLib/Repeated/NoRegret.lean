@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.Repeated.NoRegret.CoarseCorrelated
 public import GameTheoryLib.Repeated.NoRegret.Defs
+public import GameTheoryLib.Repeated.NoRegret.DualAveraging
 public import GameTheoryLib.Repeated.NoRegret.Hedge
 public import GameTheoryLib.Repeated.NoRegret.ZeroSum
 

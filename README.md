@@ -153,12 +153,14 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
+  [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [QuadraticOptimization](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
+  [StrongConvexity](GameTheoryLib/MathlibExtras/StrongConvexity.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean)):
   reusable convex-simplex, concave first-order optimality, quadratic minimization,
-  block matrix, Hilbert metric projection, and contracting projected-step lemmas.
+  block matrix, mirror map, Hilbert metric projection, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion,

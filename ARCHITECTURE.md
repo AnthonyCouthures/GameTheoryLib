@@ -58,6 +58,8 @@ GameTheoryLib/
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
+│   ├── StrongConvexity.lean              quadratic growth at minimizers
+│   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -134,6 +136,7 @@ GameTheoryLib/
 │   └── NoRegret/                         learning from repeated play
 │       ├── Defs.lean                       external regret and empirical distributions
 │       ├── Hedge.lean                      exponential weights and finite-time bounds
+│       ├── DualAveraging.lean              scores, mirror steps and linear regret
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
@@ -188,6 +191,7 @@ Active module flow:
   MathlibExtras/TrajectoryMeasure ──► MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
@@ -303,6 +307,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   `Information/Experiments/`. Online learners minimize losses. For strategic
   games use negative payoff. For zero-sum games use row cost and its
   complement for the column, preserving unit-interval bounds.
+  The regret bound of dual averaging is the exception. Its payoff vectors are maximized.
 * **`CongestionGame` exception inside `NormalForm/`:** Although
   `CongestionGame` lives under `NormalForm/`, resource latencies are naturally
   costs (`cost`). Keep `CongestionGame` cost-native with `toStrategicGame` as
