@@ -327,6 +327,13 @@ end Mixture
 
 section StepSizes
 
+open Filter Topology
+
+example {γ d : ℕ → ℝ} (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : Tendsto γ atTop (𝓝 0)) (hdiv : ¬ Summable γ)
+    (hd₀ : ∀ n, 0 ≤ d n) (hd : ∀ n, d (n + 1) ≤ d n + 3 * γ n)
+    (hs : Summable fun n => γ n * d n) : Tendsto d atTop (𝓝 0) :=
+  tendsto_zero_of_summable_mul hγ hγ₀ hdiv hd₀ hd hs
+
 example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
     Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=
   ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩

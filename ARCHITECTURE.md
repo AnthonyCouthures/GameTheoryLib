@@ -65,6 +65,7 @@ GameTheoryLib/
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── StepSizes.lean                    limits along steps with infinite sum
+│   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -166,7 +167,8 @@ GameTheoryLib/
 │   └── Learning/                         convergence of play to equilibria (Phase 5F)
 │       ├── Convergence.lean                dual averaging & variationally stable sets
 │       ├── Decentralized.lean              own gradients, unknown player weights
-│       └── Potential.lean                  equilibria of concave potential games
+│       ├── Potential.lean                  equilibria of concave potential games
+│       └── FictitiousPlay.lean             beliefs in finite potential games
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -251,6 +253,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
+  NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion

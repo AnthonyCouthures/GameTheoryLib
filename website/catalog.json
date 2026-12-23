@@ -1,5 +1,5 @@
 {
-  "digest": "7ce934371e5ff772b5a988465c7689b306a047ca321b173b0ba0b40c3fb45ee5",
+  "digest": "c31f242e99cc24c58759ce994b61ecbe66c5a9c6de58d731e252079883c73efd",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -4787,8 +4787,8 @@
     },
     {
       "name": "GameTheoryLib.Examples.Repeated",
-      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, Hedge with two actions, and dual averaging in quadratic\ngames, in a bilinear game, with two payoff scales, and in Cournot competition.",
-      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.CournotLearning","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
+      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, Hedge with two actions, and dual averaging in quadratic\ngames, in a bilinear game, with two payoff scales, and in Cournot competition.\nA fictitious play of a coordination game that never coordinates.",
+      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.CournotLearning","GameTheoryLib.Examples.Repeated.FictitiousPlay","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
       "items": []
     },
     {
@@ -4872,6 +4872,53 @@
           "line": 49,
           "doc": "Dual averaging on the marginal profits converges to the equilibrium quantities.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.Cournot.differentiableOn_potential","GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.hasDerivAt_ownPayoff","GameTheoryLib.Examples.Cournot.isExactPotential","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.Examples.Cournot.strictConcaveOn_potential","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isWeightedPotential_one_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.FictitiousPlay",
+      "doc": "# Fictitious play that never coordinates\n\nTwo players each gain one if they choose the same action. They start with different\nactions and both switch in every round. This is a fictitious play, because after an even\nnumber of rounds the beliefs are uniform and every action is a best response. The beliefs\nconverge to the uniform equilibrium, but the players never coordinate. Breaking the first\ntie toward a common action would instead lead to coordination forever.\n\nReference: Monderer & Shapley, *Fictitious Play Property for Games with Identical\nInterests* (1996), §2, Remark 2. The remark says that this play converges to the uniform\nequilibrium, but that depends on how the ties are broken.",
+      "imports": ["GameTheoryLib.Examples.NormalForm.Coordination","GameTheoryLib.Repeated.Learning.FictitiousPlay","Mathlib.Topology.Instances.Real.Lemmas","Mathlib.Analysis.SpecificLimits.Basic","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.FictitiousPlay.play",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "Player `i` chooses `i` in even rounds and the other action in odd rounds.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FictitiousPlay.payoff_play",
+          "kind": "Theorem",
+          "line": 37,
+          "doc": "The players never choose the same action, so every round pays zero.",
+          "uses": ["GameTheoryLib.Examples.Coordination.game","GameTheoryLib.Examples.FictitiousPlay.play","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FictitiousPlay.weights_beliefs",
+          "kind": "Theorem",
+          "line": 58,
+          "doc": "After an odd number of rounds each player has chosen their first action once more than\nthe other one. After an even number the beliefs are uniform.",
+          "uses": ["GameTheoryLib.Examples.Coordination.game","GameTheoryLib.Examples.FictitiousPlay.play","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "Switching every round is a fictitious play.",
+          "uses": ["GameTheoryLib.Examples.Coordination.expectedPayoff_update","GameTheoryLib.Examples.Coordination.game","GameTheoryLib.Examples.FictitiousPlay.play","GameTheoryLib.Examples.FictitiousPlay.weights_beliefs","GameTheoryLib.MathlibExtras.iConvexComb_le_add","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsFictitiousPlay","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs",
+          "kind": "Theorem",
+          "line": 121,
+          "doc": "The beliefs converge to the uniform mixed strategies, although no round coordinates.",
+          "uses": ["GameTheoryLib.Examples.Coordination.game","GameTheoryLib.Examples.FictitiousPlay.play","GameTheoryLib.Examples.FictitiousPlay.weights_beliefs","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6930,7 +6977,7 @@
     {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.MultiAffine","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -7227,6 +7274,29 @@
           "line": 121,
           "doc": "A continuous monotone field on a nonempty compact convex set has a solution of\nits variational inequality. The field needs no Lipschitz bound. In finite dimension\ncontinuity alone is enough: see Facchinei & Pang, *Finite-Dimensional Variational\nInequalities and Complementarity Problems* (2003), vol. I, Corollary 2.2.5.\n\nReference: Minty, *On the generalization of a direct method of the calculus of\nvariations* (1967), Theorem 3 with Lemma 1.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.MultiAffine",
+      "doc": "# Small simultaneous moves of a multi-affine function\n\nA bounded function of finitely many coordinates is given, and each coordinate moves\nfrom `μ i` a fraction `δ` of the way to `ν i`. If the function is affine along each single\nmove, the joint move changes it by at most a multiple of `δ`. Up to a multiple of `δ ^ 2`,\nthe change is `δ` times the sum of the changes from complete single moves.",
+      "imports": ["Mathlib.Algebra.Order.BigOperators.Group.Finset","Mathlib.Basic.Real.Basic","Mathlib.Data.Finset.Piecewise","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.abs_piecewise_sub_le",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "Moving the coordinates in `s` by a fraction `δ` changes a bounded multi-affine\nfunction by at most `2 * B * δ` per coordinate.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "To first order in `δ`, moving the coordinates in `s` together adds up the effects of\nmoving each of them alone. The error is at most `4 * B * δ ^ 2 * #s ^ 2`.",
+          "uses": ["GameTheoryLib.MathlibExtras.abs_piecewise_sub_le"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -7799,9 +7869,17 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul",
+          "kind": "Theorem",
+          "line": 78,
+          "doc": "A nonnegative sequence that moves by at most `L * γ n` per round and is summable\nagainst non-summable vanishing step sizes tends to zero.",
+          "uses": ["GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.MathlibExtras.not_summable_one_div_add_one_rpow",
           "kind": "Theorem",
-          "line": 77,
+          "line": 91,
           "doc": "The steps `1 / (n + 1) ^ p` have infinite sum for `p ≤ 1`.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7809,7 +7887,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.summable_one_div_add_one_rpow_sq",
           "kind": "Theorem",
-          "line": 84,
+          "line": 98,
           "doc": "The squares of the steps `1 / (n + 1) ^ p` have finite sum for `p > 1 / 2`.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -12419,8 +12497,8 @@
     },
     {
       "name": "GameTheoryLib.Repeated.Learning",
-      "doc": "# Convergence of learning in games\n\nDual averaging on the payoff gradients approaches variationally stable sets and the\nequilibria of concave potential games.",
-      "imports": ["GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.Repeated.Learning.Decentralized","GameTheoryLib.Repeated.Learning.Potential"],
+      "doc": "# Convergence of learning in games\n\nDual averaging approaches variationally stable sets and the equilibria of concave\npotential games. Fictitious play has approximate equilibrium beliefs in finite potential games.",
+      "imports": ["GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.Repeated.Learning.Decentralized","GameTheoryLib.Repeated.Learning.FictitiousPlay","GameTheoryLib.Repeated.Learning.Potential"],
       "items": []
     },
     {
@@ -12537,6 +12615,61 @@
           "line": 88,
           "doc": "If the payoff gradients are strictly monotone for some positive player weights,\nunweighted dual averaging converges to the Nash equilibrium.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isVariationallyStable_of_strictlyMonotoneOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
+      "doc": "# Fictitious play\n\nEach player best-responds to the empirical frequencies of the opponents' past actions,\ntaken as independent mixed strategies. First moves are arbitrary and ties can be broken in\nany way. In a finite game with a weighted or exact potential, these beliefs approach the\nmixed Nash equilibria. The actions themselves need not settle down.",
+      "imports": ["GameTheoryLib.NormalForm.Potential.Approximate","GameTheoryLib.NormalForm.Potential.Mixed","GameTheoryLib.Repeated.NoRegret.Defs","Mathlib.Order.Filter.AtTopBot.Basic","GameTheoryLib.MathlibExtras.MultiAffine","GameTheoryLib.MathlibExtras.StepSizes","Mathlib.Analysis.PSeries","Mathlib.Analysis.SpecificLimits.Basic","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.beliefs",
+          "kind": "Definition",
+          "line": 38,
+          "doc": "Beliefs after round `t`: each player's empirical distribution over rounds `0, …, t`.\n\nReference: Monderer & Shapley, *Fictitious Play Property for Games with Identical\nInterests* (1996), §1.",
+          "uses": ["GameTheoryLib.NoRegret.empirical","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsFictitiousPlay",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "In a fictitious play, every action after the first round is a best response to the\nbeliefs formed from all earlier rounds.\n\nReference: Monderer & Shapley, *Fictitious Play Property for Games with Identical\nInterests* (1996), §1, equation (1.3).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.iConvexComb_beliefs_succ",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "One more round moves the beliefs a fraction `1 / (t + 2)` toward the new actions.",
+          "uses": ["GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.abs_expectedValue_le",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "A bound on a function of pure profiles also bounds its expected value.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_le_add","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "In a finite game with a positively weighted potential, the beliefs of every fictitious\nplay are eventually an `ε`-equilibrium of the mixed extension, for each `ε > 0`. In a finite\ngame this means that every limit point of the beliefs is an equilibrium.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.4. Its source is\n*Fictitious Play Property for Games with Identical Interests* (1996), Theorem A, for\nidentical payoffs. A weighted potential game has identical interests in the sense defined\nat the end of §1.",
+          "uses": ["GameTheoryLib.MathlibExtras.abs_piecewise_sub_le","GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le","GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsFictitiousPlay","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.abs_expectedValue_le","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.expectedValue_update","GameTheoryLib.StrategicGame.iConvexComb_beliefs_succ","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 190,
+          "doc": "In a finite game with an exact potential, the beliefs of every fictitious play are\neventually an `ε`-equilibrium of the mixed extension, for each `ε > 0`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.4, and *Fictitious Play\nProperty for Games with Identical Interests* (1996), Theorem A for identical payoffs.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsFictitiousPlay","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.beliefs","GameTheoryLib.StrategicGame.isWeightedPotential_one_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

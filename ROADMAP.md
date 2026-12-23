@@ -39,7 +39,7 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
 * [Phase 5D](PHASES.md#5d-information-theoretic-games) proves the garbling direction of Blackwell comparison.
-* [Phase 5F](PHASES.md#5f-regularized-learning-in-games) proves convergence of dual averaging to Nash equilibria in stable games.
+* [Phase 5F](PHASES.md#5f-regularized-learning-in-games) proves convergence of dual averaging to Nash equilibria in stable games, and of fictitious play in finite potential games.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 * Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
@@ -403,7 +403,10 @@ This covers strictly monotone games and
 [concave potentials](GameTheoryLib/Repeated/Learning/Potential.lean), including
 [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean).
 [A bilinear game](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean) shows that monotonicity
-alone is not enough. The [5F notes](plans/5F.md) explain the step size argument.
+alone is not enough. In finite games with a potential, the beliefs of
+[fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean) are eventually
+approximate mixed equilibria for every positive tolerance.
+The [5F notes](plans/5F.md) explain the step size argument shared by both proofs.
 
 In 6A, [finite trees](GameTheoryLib/ExtensiveForm/Basic.lean) distinguish
 terminal histories even when their payoffs agree. Drawing a complete plan

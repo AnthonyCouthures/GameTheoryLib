@@ -989,6 +989,9 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 - [x] **Extend potentials to mixed strategies.** The expected value of a weighted potential is a
   [potential of the mixed extension](GameTheoryLib/NormalForm/Potential/Mixed.lean) with the
   same weights.
+- [x] **Learn in finite potential games.** The beliefs of every
+  [fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean)
+  are eventually an $\varepsilon$-equilibrium for each $\varepsilon>0$.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
@@ -1003,11 +1006,13 @@ the equilibrium is stable only after weighting, and play still converges.
 Firms in [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean)
 learn the equilibrium quantities from their marginal profits.
 In a [coordination game](GameTheoryLib/Examples/NormalForm/Coordination.lean) the uniform
-equilibrium does not maximize the expected potential.
+equilibrium does not maximize the expected potential. The beliefs of
+[a fictitious play](GameTheoryLib/Examples/Repeated/FictitiousPlay.lean) of this game
+converge to it although the players never coordinate.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
-`[MZ19]` §§2–4 and 6, `[MS96]` Lemma 2.10.
+`[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` Theorem A.
 
 ## 6 Extensive-form games
 
