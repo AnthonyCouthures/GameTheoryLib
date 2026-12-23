@@ -566,3 +566,24 @@ feasible set of a game with continuous actions. All feedback is exact.
   $F_h(p,y')\le F_h(p,y)+\langle y'-y,Q(y)-p\rangle+\|y'-y\|^2/(2m)$.
   Apply it to each update and add up the inequalities.
 \end{proof}
+
+\begin{proposition}[Projection and Hedge]
+  \label{prop:mirror-map-examples}
+  \lean{GameTheoryLib.isMirrorMap_metricProjection, GameTheoryLib.NoRegret.strongConvexOn_negEntropy, GameTheoryLib.NoRegret.isMirrorMap_softmax, GameTheoryLib.NoRegret.toLp_hedge_weights}
+  \leanok
+  \uses{def:dual-averaging, lem:metric-projection, def:external-regret-hedge}
+  The metric projection onto a nonempty complete convex set is the mirror map of
+  $h(x)=\|x\|^2/2$. On the probability simplex, negative entropy
+  $h(x)=\sum_ax_a\ln x_a$ is $1$-strongly convex and its mirror map is
+  $Q(y)_a=e^{y_a}/\sum_be^{y_b}$. Hedge is therefore dual averaging with
+  $y_0=0$, $\gamma_n=\eta$ and $v_n=-\ell_n$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:dual-averaging, lem:metric-projection}
+  The variational characterization of the projection gives the first claim. For the
+  second, $t\ln t-t^2/2$ is convex on $[0,1]$. Substituting $\ln Q(y)_a$ shows that
+  $\langle y,x\rangle-h(x)$ differs from its value at $Q(y)$ by
+  $\sum_ax_a\ln(Q(y)_a/x_a)\le\sum_a(Q(y)_a-x_a)=0$.
+\end{proof}

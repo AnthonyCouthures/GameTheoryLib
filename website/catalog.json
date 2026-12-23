@@ -1,5 +1,5 @@
 {
-  "digest": "ecaa3bf42f25edb272d8fe39cd71aea6d4e9ae102893fc4b531d5bdd83aea4f6",
+  "digest": "f14d9fb327f92e7f54d3723408719c55425740a6cdc13aba4af6474c4122fafc",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.OnlineLinear","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.LogisticHedge","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.OnlineLinear","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -2621,6 +2621,29 @@
           "line": 120,
           "doc": "The conclusion of Kuhn's theorem fails for the forgetful player.",
           "uses": ["GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome","GameTheoryLib.Examples.ImperfectRecall.game","GameTheoryLib.Examples.ImperfectRecall.matching","GameTheoryLib.ExtensiveGame.BehavioralStrategy","GameTheoryLib.ExtensiveGame.RealizationEquivalent","GameTheoryLib.ExtensiveGame.behavioralOutcome_eq_mixedOutcome"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.LogisticHedge",
+      "doc": "# Hedge with two actions\n\nWith two actions, the softmax is the logistic function of the score difference. Hedge\ntherefore plays the first action with a probability that depends only on the difference\nbetween the two cumulative losses.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.EntropicHedge","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.LogisticHedge.softmax_true",
+          "kind": "Theorem",
+          "line": 23,
+          "doc": "With two actions, the softmax is the logistic function of the score difference.",
+          "uses": ["GameTheoryLib.NoRegret.softmax"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.LogisticHedge.hedge_weights_true",
+          "kind": "Theorem",
+          "line": 29,
+          "doc": "Hedge plays an action with the logistic probability of its advantage in past losses.",
+          "uses": ["GameTheoryLib.Examples.LogisticHedge.softmax_true","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.softmax","GameTheoryLib.NoRegret.toLp_hedge_weights"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -10707,7 +10730,7 @@
     {
       "name": "GameTheoryLib.Repeated.NoRegret",
       "doc": "# No-regret learning\n\nHedge controls external regret, which bounds coarse deviations of the\nempirical joint law and the saddle gap of zero-sum empirical marginals.",
-      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
+      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.EntropicHedge","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
       "items": []
     },
     {
@@ -10839,6 +10862,69 @@
           "line": 65,
           "doc": "Weighted linear regret of dual averaging against any feasible point.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (4.29).",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.IsMirrorMap.fenchelCoupling_nonneg","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.sum_inner_add_fenchelCoupling_le","GameTheoryLib.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.EntropicHedge",
+      "doc": "# Hedge as dual averaging with entropy\n\nThe mirror map of negative entropy on the probability simplex is the softmax function.\nHedge is therefore dual averaging from the zero score with a constant step size, where the\npayoff of an action is its negative loss. Negative entropy is `1`-strongly convex for the\nEuclidean norm, so the general results on dual averaging apply to it.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.Hedge","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Analysis.Convex.Deriv","Mathlib.Analysis.SpecialFunctions.Log.NegMulLog","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NoRegret.probabilitySimplex",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "Probability vectors as points of Euclidean space.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.negEntropy",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "The sum of `x a * log (x a)`, which is minus the Shannon entropy.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.softmax",
+          "kind": "Definition",
+          "line": 41,
+          "doc": "Exponential weights of a score vector, normalized to sum to one.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.convex_probabilitySimplex",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "The probability simplex is convex.",
+          "uses": ["GameTheoryLib.NoRegret.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.strongConvexOn_negEntropy",
+          "kind": "Theorem",
+          "line": 80,
+          "doc": "Negative entropy is `1`-strongly convex on the probability simplex for the Euclidean norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2, which uses the larger `ℓ¹` norm.",
+          "uses": ["GameTheoryLib.NoRegret.convex_probabilitySimplex","GameTheoryLib.NoRegret.negEntropy","GameTheoryLib.NoRegret.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.isMirrorMap_softmax",
+          "kind": "Theorem",
+          "line": 100,
+          "doc": "The softmax function is the mirror map of negative entropy on the probability simplex.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2.",
+          "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.NoRegret.negEntropy","GameTheoryLib.NoRegret.probabilitySimplex","GameTheoryLib.NoRegret.softmax"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.toLp_hedge_weights",
+          "kind": "Theorem",
+          "line": 136,
+          "doc": "Hedge plays the softmax of the score of dual averaging from zero with constant step\nsize `η`, where each action's payoff is its negative loss.",
+          "uses": ["GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.softmax"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

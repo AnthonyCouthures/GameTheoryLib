@@ -886,4 +886,9 @@ example {Q : ℝ → ℝ} (hQ : IsMirrorMap (Icc (-1) 1) (fun x : ℝ => ‖x‖
       (p - Q (score (fun _ => 1) Examples.OnlineLinear.payoff 0 k)) = 10 := by
   simpa using Examples.OnlineLinear.regret_eq hQ zero_le_one le_rfl p 10
 
+-- Equal cumulative losses give equal probabilities.
+example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weights true = 1 / 2 := by
+  rw [Examples.LogisticHedge.hedge_weights_true]
+  norm_num
+
 end OnlineLearning

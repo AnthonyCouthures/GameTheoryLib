@@ -203,4 +203,10 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
   rw [this]
   linarith [sq_nonneg ‖(metricProjection hne hc hv 0 : E)‖]
 
+-- Hedge always plays inside the simplex on which entropy regularizes.
+example {A : Type*} [Fintype A] [Nonempty A] (η : ℝ) (loss : ℕ → A → ℝ) (t : ℕ) :
+    WithLp.toLp 2 (fun a => (hedge η loss t).weights a) ∈ probabilitySimplex A := by
+  rw [toLp_hedge_weights]
+  exact (isMirrorMap_softmax _).1
+
 end DualAveraging

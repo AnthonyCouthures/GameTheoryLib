@@ -137,6 +137,7 @@ GameTheoryLib/
 │       ├── Defs.lean                       external regret and empirical distributions
 │       ├── Hedge.lean                      exponential weights and finite-time bounds
 │       ├── DualAveraging.lean              scores, mirror steps and linear regret
+│       ├── EntropicHedge.lean              softmax as the mirror map of negative entropy
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
@@ -191,7 +192,7 @@ Active module flow:
   MathlibExtras/TrajectoryMeasure ──► MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
-  MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging
+  MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}

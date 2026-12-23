@@ -10,6 +10,7 @@ public import GameTheoryLib.Examples.Cournot
 public import GameTheoryLib.Examples.EntryDeterrence
 public import GameTheoryLib.Examples.HodgeDecomposition
 public import GameTheoryLib.Examples.ImperfectRecall
+public import GameTheoryLib.Examples.LogisticHedge
 public import GameTheoryLib.Examples.MatchingPennies
 public import GameTheoryLib.Examples.MatchingPenniesExit
 public import GameTheoryLib.Examples.MaxCut

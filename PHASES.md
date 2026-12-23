@@ -921,10 +921,13 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   of a strongly convex regularizer. This
   [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded regret for
   arbitrary payoff vectors (`sum_inner_le_fenchelCoupling`).
-  Next: relate the regret bound to Hedge.
+  [Hedge](GameTheoryLib/Repeated/NoRegret/EntropicHedge.lean) is the case of negative
+  entropy (`toLp_hedge_weights`).
+  Next: define variational stability.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/OnlineLinear.lean) the bound
 exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
+With [two actions](GameTheoryLib/Examples/LogisticHedge.lean) Hedge is a logistic function.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
