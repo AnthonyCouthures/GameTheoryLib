@@ -1,0 +1,51 @@
+\chapter{Mean Field Games}
+\label{chap:meanfield}
+
+The \texttt{MeanField/} pillar studies a large population of identical players. One player
+does not change the law of the population. The finite-horizon model
+\leanmod{GameTheoryLib.MeanField.Defs} follows the preprint of Guo and
+Lauri\`ere~\cite[Ch.~2]{GuoLauriere2026}. Saldi, Ba\c{s}ar and Raginsky give a published
+discounted version~\cite{SaldiBasarRaginsky2018}.
+
+\section{Flows and equilibria}
+
+\begin{definition}[Mean field game and equilibrium]
+  \label{def:mean-field-game}
+  \lean{GameTheoryLib.MeanFieldGame, GameTheoryLib.MeanFieldGame.occupation, GameTheoryLib.MeanFieldGame.flow, GameTheoryLib.MeanFieldGame.value, GameTheoryLib.MeanFieldGame.IsEquilibrium, GameTheoryLib.MeanFieldGame.IsApproxEquilibrium, GameTheoryLib.MeanFieldGame.IsDecoupled}
+  \leanok
+  Fix decision times $t = 0, \dots, T$, a law $\mu_0$ on states, payoffs $r_t(x, a, \nu)$ and
+  transitions $P_t(\cdot \mid x, a, \nu)$, where $\nu$ is a law on $X \times A$. A
+  \emph{policy} $\pi$ chooses a mixed action from the time and the state. A \emph{flow} is a
+  sequence $m = (m_0, \dots, m_T)$ of laws on $X \times A$.
+  \begin{enumerate}
+    \item The flow of a player who uses $\pi$ in the environment $\nu = (\nu_t)$ starts from
+          $\mu_0$ and moves with $P_t(\cdot \mid x, a, \nu_t)$. The flow $m^\pi$ of the
+          population is the one that is its own environment.
+    \item The value of $m$ in the environment $\nu$ is
+          $\sum_t \sum_{x, a} m_t(x, a)\, r_t(x, a, \nu_t)$.
+    \item A policy $\pi$ is an \emph{equilibrium} if no policy has a larger value than $\pi$
+          in the environment $m^\pi$~\cite[Definition~2.1]{GuoLauriere2026}, and an
+          \emph{$\varepsilon$-equilibrium} if none has a value larger by more than
+          $\varepsilon$.
+    \item The game is \emph{decoupled} if $P_t$ does not depend on $\nu$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proposition}[Two sites]
+  \label{prop:two-sites}
+  \lean{GameTheoryLib.Examples.TwoSites.game, GameTheoryLib.Examples.TwoSites.isEquilibrium_iff, GameTheoryLib.Examples.TwoSites.exists_isEquilibrium}
+  \leanok
+  \uses{def:mean-field-game}
+  Everyone starts at the first of two sites and can move at cost $c$. The last payoff is
+  $-\kappa$ times the share of people at the player's site. If $0 \le c \le \kappa$ and
+  $\kappa > 0$, a policy is an equilibrium if and only if a share $(1 - c/\kappa)/2$ moves.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:mean-field-game}
+  If a share $q$ of the population moves, a player who moves with probability $q'$ gains
+  $(q' - q)(\kappa(1 - 2q) - c)$ over the common policy. If the second factor is negative,
+  staying is a better reply unless $q = 0$, which would need $c > \kappa$. If it is positive,
+  moving is better unless $q = 1$, which would need $\kappa + c < 0$. So it is zero.
+\end{proof}

@@ -29,6 +29,7 @@ public import GameTheoryLib.Examples.SignInvariance
 public import GameTheoryLib.Examples.Stackelberg
 public import GameTheoryLib.Examples.TeamEstimation
 public import GameTheoryLib.Examples.TwoRoute
+public import GameTheoryLib.Examples.TwoSites
 public import GameTheoryLib.Examples.TwoState
 public import GameTheoryLib.Examples.UnboundedPotential
 public import GameTheoryLib.Examples.WeightedPrisonersDilemma

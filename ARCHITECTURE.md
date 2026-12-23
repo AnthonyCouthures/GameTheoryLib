@@ -150,6 +150,9 @@ GameTheoryLib/
 │   ├── ZeroSum.lean                    (umbrella)
 │   └── ZeroSum/
 │       └── SaddlePoint.lean              pure continuation saddles & security values
+├── MeanField.lean                      (umbrella)
+├── MeanField/                          large populations of identical players
+│   └── Defs.lean                         MeanFieldGame, flows, exact and approximate equilibria
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -165,6 +168,7 @@ Active pillars (strictly acyclic):
                          │            ▼
                          ├─────► ExtensiveForm
                          ├──► Information
+                         ├──► MeanField
                          └──► Repeated
   Each game pillar also uses MathlibExtras directly.
 

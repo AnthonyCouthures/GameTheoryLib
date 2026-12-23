@@ -84,4 +84,11 @@ statements, and notation in `GameTheoryLib`.
 | `[Sha53]` | Historical | Lloyd S. Shapley, *"Stochastic Games"*, *PNAS* 39(10), 1095–1100 (1953) | Original discounted stochastic games theorem (working treatment in `[Sol22]` ch. 5). |
 | `[Bla56]` | Historical | David Blackwell, *"An Analog of the Minimax Theorem for Vector Payoffs"*, *Pacific J. Math.* 6(1), 1–8 (1956) | Original approachability theorem (working treatment in `[MSZ20]` ch. 14). |
 
+### `MeanField/` (Large Populations of Identical Players)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[GL26]` | Working preprint | Xin Guo & Mathieu Laurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*, arXiv:2611.01754 (2026) | Finite-horizon model & equilibrium (`MeanField/Defs`, Phase 7A). Not peer reviewed when added. |
+| `[SBR18]` | Working paper | Naci Saldi, Tamer Başar & Maxim Raginsky, *"Markov–Nash Equilibria in Mean-Field Games with Discounted Cost"*, *SIAM J. Control Optim.* 56(6), 4256–4287 (2018) | Published discounted model & equilibrium (`MeanField/Defs`, Phase 7A). |
+
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

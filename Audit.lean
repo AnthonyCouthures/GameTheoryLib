@@ -270,6 +270,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate
 #print axioms GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal
 #print axioms GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal
+#print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
+#print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
 #print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess
 #print axioms GameTheoryLib.Examples.BinarySensor.bayesRisk_eq
 #print axioms GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq

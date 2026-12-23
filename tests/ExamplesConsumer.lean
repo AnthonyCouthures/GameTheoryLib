@@ -875,3 +875,19 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
   norm_num [crossover]
 
 end BinarySensor
+
+section TwoSites
+
+open GameTheoryLib.Examples.TwoSites MeanFieldGame Convexity
+
+-- With moving cost one half and crowding cost one, a quarter of the population moves.
+example (π : Policy 1 Bool Bool) : (game (1 / 2) 1).IsEquilibrium π ↔ share π = 1 / 4 := by
+  rw [isEquilibrium_iff (by norm_num) (by norm_num) one_pos]
+  norm_num
+
+-- If moving costs as much as full crowding, staying is the equilibrium.
+example : (game 1 1).IsEquilibrium fun _ _ => .single false := by
+  rw [isEquilibrium_iff zero_le_one le_rfl one_pos]
+  simp [share]
+
+end TwoSites

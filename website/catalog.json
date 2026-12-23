@@ -1,10 +1,10 @@
 {
-  "digest": "2833ca8a013735f95928155c2c2105d4b1b3f82c8e9ac80ec53a8b2c95177621",
+  "digest": "d44920bc754f520db79fabe29fc7599810f20c855329ac3c43d19680ebf5e725",
   "files": [
     {
       "name": "GameTheoryLib",
       "doc": "# GameTheoryLib\n\nFormal foundations of game theory in Lean 4 on top of Mathlib, oriented toward\ndynamic games, control systems, optimization, and information theory.",
-      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.Information","GameTheoryLib.MathlibExtras","GameTheoryLib.NormalForm","GameTheoryLib.Repeated"],
+      "imports": ["GameTheoryLib.Dynamic","GameTheoryLib.ExtensiveForm","GameTheoryLib.Information","GameTheoryLib.MathlibExtras","GameTheoryLib.MeanField","GameTheoryLib.NormalForm","GameTheoryLib.Repeated"],
       "items": []
     },
     {
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoSites","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -4271,6 +4271,93 @@
       ]
     },
     {
+      "name": "GameTheoryLib.Examples.TwoSites",
+      "doc": "# Two sites\n\nEveryone starts at the first site. At time `0` a player stays, or moves to the\nother site at cost `c`. At time `1` a player pays `κ` times the share of the\npopulation at the same site. For `0 ≤ c ≤ κ` the equilibria are the policies\nthat move a share `(1 - c / κ) / 2`. The rest of the policy is arbitrary,\nbecause it concerns an empty site or the last action.",
+      "imports": ["GameTheoryLib.MeanField.Defs","Mathlib.Algebra.BigOperators.Fin","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.game",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The sites are `false` and `true`, and the action `true` changes the site.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.isDecoupled",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "The transitions do not depend on the population.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.share",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "The share of the population that moves at time `0`.",
+          "uses": ["GameTheoryLib.MeanFieldGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.share_nonneg",
+          "kind": "Theorem",
+          "line": 42,
+          "doc": "The share is nonnegative.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.share_le_one",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "The share is at most one.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.nextState_flow",
+          "kind": "Theorem",
+          "line": 61,
+          "doc": "After the move, the law of the sites is the first mixed action.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.value_occupation",
+          "kind": "Theorem",
+          "line": 68,
+          "doc": "The payoff of a player who moves with probability `share π'` while the\npopulation uses `π`.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isDecoupled","GameTheoryLib.Examples.TwoSites.nextState_flow","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled.occupation_eq","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MeanFieldGame.stateLaw_joint","GameTheoryLib.MeanFieldGame.value","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.value_sub_value",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "The gain of a player who moves with probability `share π'` over the common policy.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.value_occupation","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.isEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "A policy is an equilibrium exactly when a share `(1 - c / κ) / 2` moves. The\nother entries of the policy do not matter.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.share_le_one","GameTheoryLib.Examples.TwoSites.share_nonneg","GameTheoryLib.Examples.TwoSites.value_sub_value","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.exists_isEquilibrium",
+          "kind": "Theorem",
+          "line": 132,
+          "doc": "The equilibrium share is a probability, so an equilibrium exists.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isEquilibrium_iff","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.TwoState",
       "doc": "# Greedy play versus exit in a two-state stochastic game\n\nAt the active state `false`, the minimizer can play a sign in matching\npennies or exit for cost one. The state `true` is absorbing and free.\nAbove discount one half, even a history-dependent optimal strategy must\nexit with probability one on its very first move.",
       "imports": ["GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Repeated.Optimality","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
@@ -6964,6 +7051,227 @@
           "line": 127,
           "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
           "uses": ["GameTheoryLib.SolvesVI","GameTheoryLib.StronglyMonotoneOn","GameTheoryLib.contractingWith_projectedStep","GameTheoryLib.projectedStep","GameTheoryLib.solvesVI_iff_isFixedPt"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MeanField",
+      "doc": "# Mean field games\n\nDiscrete-time games of a large population of identical players, with the flow\ngenerated by a policy, exact and approximate equilibria, and transitions that\ndo not depend on the population.",
+      "imports": ["GameTheoryLib.MeanField.Defs"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.MeanField.Defs",
+      "doc": "# Mean field games in discrete time\n\nA large population of identical players moves through states at the decision\ntimes `0, …, T`. Payoffs and transitions of one player depend on that player's\nstate and action and on the joint law of states and actions in the population.\nA single player does not change this law. In equilibrium, no policy does better\nthan the common policy against the flow which that policy generates.\n\nPlayers also act at the last time `T`. A `DynamicGame` with horizon `T` instead\nhas decisions at the times `0, …, T - 1` and then a terminal cost. Here a terminal\npayoff is a payoff at time `T` that ignores the action. For `T = 0` there are no\ntransitions, and the model is a one-shot game with a large population.\n\nThe state and action types can be infinite, because every law here has finite\nsupport.",
+      "imports": ["GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Algebra.Order.BigOperators.Group.Finset"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MeanFieldGame",
+          "kind": "Type",
+          "line": 33,
+          "doc": "A mean field game with decision times `0, …, T`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.initial",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "The law of the initial state.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.transition",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "The law of the next state, given the state, the action and the population law.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.payoff",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "The payoff of a decision time, given the state, the action and the population law.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.Policy",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "A policy chooses a mixed action from the time and the player's own state.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.Flow",
+          "kind": "Definition",
+          "line": 49,
+          "doc": "A flow is one joint law of states and actions for each decision time.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.joint",
+          "kind": "Definition",
+          "line": 52,
+          "doc": "The joint law of a state drawn from `μ` and an action drawn from `κ` at that state.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.stateLaw",
+          "kind": "Definition",
+          "line": 56,
+          "doc": "The law of the state under a joint law of states and actions.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.iConvexComb_joint",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "Average over the joint law by averaging over the action first, then over the state.",
+          "uses": ["GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.stateLaw_joint",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.joint_weights",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MixedStrategy","GameTheoryLib.iConvexComb_weights_single"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.nextState",
+          "kind": "Definition",
+          "line": 86,
+          "doc": "The law of the next state of a player whose current law is `m`, while the\npopulation law is `ν`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.occupation",
+          "kind": "Definition",
+          "line": 90,
+          "doc": "The flow of a single player who uses `π` while the population follows `ν`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.flow",
+          "kind": "Definition",
+          "line": 95,
+          "doc": "The flow of a population in which everyone uses `π`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.value",
+          "kind": "Definition",
+          "line": 99,
+          "doc": "The total expected payoff of a player with flow `m` while the population follows `ν`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsApproxEquilibrium",
+          "kind": "Definition",
+          "line": 103,
+          "doc": "Against the flow generated by `π`, no policy earns more than `ε` above `π`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsEquilibrium",
+          "kind": "Definition",
+          "line": 113,
+          "doc": "A policy is an equilibrium if it is a best reply to the flow it generates.\n\nThe published Definition 3.1 of Saldi, Başar & Raginsky, *Markov–Nash Equilibria in\nMean-Field Games with Discounted Cost* (2018), is the discounted version.\n\nReference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for\nDiscrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Definition 2.1.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled",
+          "kind": "Definition",
+          "line": 117,
+          "doc": "The transitions do not depend on the population. Payoffs still can.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.occupation_zero",
+          "kind": "Theorem",
+          "line": 122,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.occupation_succ",
+          "kind": "Theorem",
+          "line": 124,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.flow_zero",
+          "kind": "Theorem",
+          "line": 128,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.flow_succ",
+          "kind": "Theorem",
+          "line": 130,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.occupation_flow",
+          "kind": "Theorem",
+          "line": 135,
+          "doc": "A player who uses the common policy has the same flow as the population.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_succ","GameTheoryLib.MeanFieldGame.occupation_zero","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.isApproxEquilibrium_zero_iff",
+          "kind": "Theorem",
+          "line": 142,
+          "doc": "With no tolerance, an approximate equilibrium is an equilibrium.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsApproxEquilibrium","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsApproxEquilibrium.nonneg",
+          "kind": "Theorem",
+          "line": 146,
+          "doc": "The tolerance cannot be negative, because the common policy is itself a deviation.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsApproxEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.occupation_eq",
+          "kind": "Theorem",
+          "line": 151,
+          "doc": "Without population-dependent transitions, the environment does not change a player's flow.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_succ","GameTheoryLib.MeanFieldGame.occupation_zero","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MixedStrategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
