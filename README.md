@@ -80,6 +80,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [OrdinalPotential](GameTheoryLib/NormalForm/OrdinalPotential.lean),
   [BestResponsePotential](GameTheoryLib/NormalForm/BestResponsePotential.lean),
   [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
+  [Smoothness](GameTheoryLib/NormalForm/Smoothness.lean),
+  [AffineCongestion](GameTheoryLib/NormalForm/AffineCongestion.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
   [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
   [ConcavePotential](GameTheoryLib/NormalForm/ConcavePotential.lean),
@@ -95,11 +97,11 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   generalized ordinal potential convergence, the four-cycle test for exact
   potentials and ways to build them, weighted potentials, the weak-cycle test for
   ordinal potentials, best-response and pseudo-potentials, Rosenthal's congestion
-  potential, variational-inequality existence/uniqueness on Hilbert spaces, equilibria
-  as maximizers of concave potentials, the cross-derivative test, approximate
-  equilibria, saddle-point
-  interchangeability, mixed best-response support criteria, and Sion / von Neumann
-  minimax theorems.
+  potential, price of anarchy bounds for smooth and affine congestion games,
+  variational-inequality existence/uniqueness on Hilbert spaces, equilibria as
+  maximizers of concave potentials, the cross-derivative test, approximate
+  equilibria, saddle-point interchangeability, mixed best-response support
+  criteria, and Sion / von Neumann minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
   [Defs](GameTheoryLib/Dynamic/Defs.lean),
   [Observation](GameTheoryLib/Dynamic/Observation.lean),
@@ -148,7 +150,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
   [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
-  and [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean)).
+  [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), and
+  [price of anarchy bounds](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
@@ -162,6 +165,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion,
+  [a congestion game with price of anarchy 5/2](GameTheoryLib/Examples/CyclicCongestion.lean),
   [exact potentials of symmetric two-by-two games](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean),
   [the max-cut game](GameTheoryLib/Examples/MaxCut.lean),
   [a weighted potential without an exact one](GameTheoryLib/Examples/WeightedPrisonersDilemma.lean),

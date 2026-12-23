@@ -1,5 +1,5 @@
 {
-  "digest": "2833ca8a013735f95928155c2c2105d4b1b3f82c8e9ac80ec53a8b2c95177621",
+  "digest": "f6f2883ff76b972a93327fceafe333ada1ba492bd615ec45b30882e6033637ed",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -1568,7 +1568,7 @@
     {
       "name": "GameTheoryLib.Examples",
       "doc": "# Worked examples\n\nCanonical games, control benchmarks, and counterexamples paired with\n`GameTheoryLib` theorems and kept outside the root theory import.",
-      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.BackupPower","GameTheoryLib.Examples.BilinearGame","GameTheoryLib.Examples.BinarySensor","GameTheoryLib.Examples.Centipede","GameTheoryLib.Examples.ConcavePotentialTies","GameTheoryLib.Examples.CoupledQuadratic","GameTheoryLib.Examples.Cournot","GameTheoryLib.Examples.CyclicCongestion","GameTheoryLib.Examples.EntryDeterrence","GameTheoryLib.Examples.HodgeDecomposition","GameTheoryLib.Examples.ImperfectRecall","GameTheoryLib.Examples.MatchingPennies","GameTheoryLib.Examples.MatchingPenniesExit","GameTheoryLib.Examples.MaxCut","GameTheoryLib.Examples.Minimax","GameTheoryLib.Examples.MixedMatchingPennies","GameTheoryLib.Examples.NoRegret","GameTheoryLib.Examples.NonconvexTeam","GameTheoryLib.Examples.PotentialClasses","GameTheoryLib.Examples.PotentialPrisonersDilemma","GameTheoryLib.Examples.PseudoPotentialCycle","GameTheoryLib.Examples.QuadraticMinimax","GameTheoryLib.Examples.QuadraticSaddle","GameTheoryLib.Examples.ScalarLQ","GameTheoryLib.Examples.ScalarLQNash","GameTheoryLib.Examples.SignCancellation","GameTheoryLib.Examples.SignInvariance","GameTheoryLib.Examples.Stackelberg","GameTheoryLib.Examples.TeamEstimation","GameTheoryLib.Examples.TwoRoute","GameTheoryLib.Examples.TwoState","GameTheoryLib.Examples.UnboundedPotential","GameTheoryLib.Examples.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -2120,6 +2120,77 @@
           "line": 127,
           "doc": "With a common constant marginal cost `c` and enough capacity, the only\nequilibrium has each of the `n` firms produce `(a - c) / (b * (n + 1))`.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.CyclicCongestion",
+      "doc": "# A congestion game with price of anarchy 5/2\n\nThree players and six resources are arranged in a cycle, and every resource costs its\nload. Each player chooses between two resources of their own and three resources of\ntheir neighbours. Both unanimous choices are equilibria, and the second one costs\n`5/2` times as much as the first, which is optimal.",
+      "imports": ["GameTheoryLib.NormalForm.AffineCongestion","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.network",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "The resources are `h i = inl i` and `g i = inr i`. Player `i` uses `h i` and `g i`, or\nelse `g (i + 1)`, `h (i - 1)` and `h (i + 1)`.\n\nReference: Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion Games*\n(2005), Theorem 2.",
+          "uses": ["GameTheoryLib.CongestionGame"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.hasAffineCosts",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "Each cost equals the load.",
+          "uses": ["GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.cost","GameTheoryLib.Examples.CyclicCongestion.network"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.socialCost_own",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "When every player uses their own resources, all loads are one.",
+          "uses": ["GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.Examples.CyclicCongestion.network"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "When every player uses their neighbours' resources, each pays `1 + 2 + 2`.",
+          "uses": ["GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.Examples.CyclicCongestion.network"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_own",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "Leaving one's own resources raises the cost from two to `2 + 2 + 2`.",
+          "uses": ["GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.Examples.CyclicCongestion.network","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Returning to one's own resources also costs `3 + 2`, so nobody gains from it.\n\nReference: Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion Games*\n(2005), Theorem 2.",
+          "uses": ["GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.Examples.CyclicCongestion.network","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le",
+          "kind": "Theorem",
+          "line": 61,
+          "doc": "Using one's own resources is optimal. This follows from the `5/2` bound itself.",
+          "uses": ["GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_isNashEquilibrium","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.Examples.CyclicCongestion.hasAffineCosts","GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours","GameTheoryLib.Examples.CyclicCongestion.network","GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours","GameTheoryLib.Examples.CyclicCongestion.socialCost_own"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq",
+          "kind": "Theorem",
+          "line": 70,
+          "doc": "The equilibrium costs exactly `5/2` times the optimum, so the bound for affine\ncongestion games cannot be improved.",
+          "uses": ["GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.Examples.CyclicCongestion.network","GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours","GameTheoryLib.Examples.CyclicCongestion.socialCost_own"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6970,9 +7041,104 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, exact, weighted, ordinal,\nbest-response, and pseudo-potentials, the four-cycle and cross-derivative tests,\napproximate equilibria, congestion games, Stackelberg commitment, concave variational\ninequalities, concave potentials, harmonic games and Hodge decomposition, and\nminimax.",
-      "imports": ["GameTheoryLib.NormalForm.ApproximateImprovement","GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.BestResponsePotential","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.CrossDerivative","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.OrdinalPotential","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.PotentialConstructions","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.WeightedPotential","GameTheoryLib.NormalForm.ZeroSum"],
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, exact, weighted, ordinal,\nbest-response, and pseudo-potentials, the four-cycle and cross-derivative tests,\napproximate equilibria, congestion games, smooth games and the price of anarchy,\nStackelberg commitment, concave variational inequalities, concave potentials,\nharmonic games and Hodge decomposition, and minimax.",
+      "imports": ["GameTheoryLib.NormalForm.AffineCongestion","GameTheoryLib.NormalForm.ApproximateImprovement","GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.BestResponsePotential","GameTheoryLib.NormalForm.ConcavePotential","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.CrossDerivative","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.ExactPotential","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.OrdinalPotential","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.PotentialConstructions","GameTheoryLib.NormalForm.Smoothness","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.WeightedPotential","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.AffineCongestion",
+      "doc": "# The price of anarchy in affine congestion games\n\nThe social cost of a congestion game is a sum over resources, and one player's move\nraises a load by at most one. So smoothness reduces to an inequality for each cost\nfunction. Costs `a * n + b` with `a, b ≥ 0` give the constants `5/3` and `1/3`, and\nevery pure Nash equilibrium costs at most `5/2` times the optimum. The best one costs at\nmost `8/5` times the optimum. As in `Congestion.lean`, players minimize costs, and\n`toStrategicGame` changes the sign.",
+      "imports": ["GameTheoryLib.NormalForm.Congestion","GameTheoryLib.NormalForm.Smoothness","GameTheoryLib.NormalForm.ConcavePotential","Mathlib.Data.Fintype.EquivFin","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.CongestionGame.socialCost",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "The sum of the players' costs.\n\nReference: Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion Games*\n(2005), §2.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.playerCost","GameTheoryLib.CongestionGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.socialCost_toStrategicGame",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "The change of sign in `toStrategicGame` does not affect the social cost.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.playerCost","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.socialCost_eq_sum",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "Each used resource contributes its load times its cost at that load.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Example 2.5.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.cost","GameTheoryLib.CongestionGame.load","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.usedResources"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.sum_playerCost_update_le",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "Let each player in turn move alone from `σ` to their action in `τ`. When the mover\narrives, a resource has at most one more user than under `σ`.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),\ninequality (38).",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.cost","GameTheoryLib.CongestionGame.load","GameTheoryLib.CongestionGame.playerCost","GameTheoryLib.CongestionGame.resources","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.usedResources"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.isSmooth_of_forall_load",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "A congestion game with nondecreasing costs is smooth if each cost function satisfies\nthe corresponding inequality for all loads `x` and `y`.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),\nProposition 5.2.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.cost","GameTheoryLib.CongestionGame.load","GameTheoryLib.CongestionGame.playerCost","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.socialCost_eq_sum","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.sum_playerCost_update_le","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.CongestionGame.usedResources","GameTheoryLib.StrategicGame.IsSmooth","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts",
+          "kind": "Definition",
+          "line": 134,
+          "doc": "Every resource costs `a * n + b` at load `n`, with `a, b ≥ 0`.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.cost"],
+          "axioms": ["Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts.monotone",
+          "kind": "Theorem",
+          "line": 139,
+          "doc": "Affine costs with nonnegative coefficients are nondecreasing.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.cost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts.isSmooth",
+          "kind": "Theorem",
+          "line": 150,
+          "doc": "Congestion games with nonnegative affine costs are `(5/3, 1/3)`-smooth.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Example 2.5,\nusing Lemma 1 of Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion\nGames* (2005).",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.HasAffineCosts.monotone","GameTheoryLib.CongestionGame.cost","GameTheoryLib.CongestionGame.isSmooth_of_forall_load","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.StrategicGame.IsSmooth"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 178,
+          "doc": "With nonnegative affine costs, a pure Nash equilibrium costs at most `5/2` times any\nother profile. `Examples/CyclicCongestion.lean` attains this ratio.\n\nReference: Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion Games*\n(2005), Theorem 1; Awerbuch, Azar & Epstein, *The Price of Routing Unsplittable Flow*\n(2005), Theorem 3.2.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.HasAffineCosts.isSmooth","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.socialCost_toStrategicGame","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_rosenthalPotential_le",
+          "kind": "Theorem",
+          "line": 189,
+          "doc": "With nonnegative affine costs, a pure Nash equilibrium costs at most `8/5` times any\nprofile where Rosenthal's potential is not larger.\n\nReference: Christodoulou & Koutsoupias, *On the Price of Anarchy and Stability of Correlated\nEquilibria of Linear Congestion Games* (2005), Theorem 1.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.HasAffineCosts.monotone","GameTheoryLib.CongestionGame.cost","GameTheoryLib.CongestionGame.load","GameTheoryLib.CongestionGame.playerCost","GameTheoryLib.CongestionGame.rosenthalPotential","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.socialCost_eq_sum","GameTheoryLib.CongestionGame.socialCost_toStrategicGame","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.sum_playerCost_update_le","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.CongestionGame.usedResources","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts.exists_isNashEquilibrium_socialCost_le",
+          "kind": "Theorem",
+          "line": 248,
+          "doc": "A finite congestion game with nonnegative affine costs has a pure Nash equilibrium that\ncosts at most `8/5` times any other profile.\n\nReference: Christodoulou & Koutsoupias, *On the Price of Anarchy and Stability of Correlated\nEquilibria of Linear Congestion Games* (2005), Theorem 1.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_rosenthalPotential_le","GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential","GameTheoryLib.CongestionGame.rosenthalPotential","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.NormalForm.ApproximateImprovement",
@@ -8930,6 +9096,69 @@
       ]
     },
     {
+      "name": "GameTheoryLib.NormalForm.Smoothness",
+      "doc": "# Smooth games and the price of anarchy\n\nA strategic game maximizes payoffs, so the cost of a player is minus their payoff. In a\nsmooth game, the total cost of moving each player alone towards a profile `τ` is\nbounded by the objective at `τ` and at the current profile. An equilibrium is then not\nmuch worse than `τ`. The argument uses only one fixed deviation per player, so the same\nbound holds on average for any law under which these deviations do not pay.",
+      "imports": ["GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.socialCost",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "The sum of the players' costs, where a cost is a negative payoff.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "Let each player in turn move alone from `σ` to their action in `τ`. The movers' costs\nadd up to at most `lam * C τ + mu * C σ`, for every `σ`.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),\nDefinition 2.1 and Remark 2.3.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmooth",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "A game is `(lam, mu)`-smooth for the objective `C` if it is so at every profile.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),\nDefinition 2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "At a pure Nash equilibrium, the social cost is at most the total cost of any choice of\nunilateral deviations.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 61,
+          "doc": "The price of anarchy bound without division. No sign conditions are needed.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §2.1,\ninequalities (3)–(5).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt.le_of_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 72,
+          "doc": "In a `(lam, mu)`-smooth game with `mu < 1`, a pure Nash equilibrium costs at most\n`lam / (1 - mu)` times any other profile.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §2.1.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le",
+          "kind": "Theorem",
+          "line": 85,
+          "doc": "If player `i` gains at most `ε i` on average by always playing `τ i`, the expected\nobjective satisfies the price of anarchy bound up to the sum of these errors. The\nplayers' actions can be correlated.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),\nproof of Theorem 3.2, with an error term for each player.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.socialCost","GameTheoryLib.iConvexComb_const_mul","GameTheoryLib.iConvexComb_le_add"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.NormalForm.Stackelberg",
       "doc": "# Stackelberg equilibria and the value of commitment\n\nThe row player commits first. The column player observes the row and maximizes\nthe column payoff. The tie rule compares row payoffs only among column best\nresponses. The leader can commit to the row of a pure Nash equilibrium; if the\nfollower has a unique best response there, this reproduces the Nash payoff.\nFinite nonempty action types ensure that both tie rules attain an optimum.",
       "imports": ["GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Basic.ExistsUnique","Mathlib.Basic.Finite.Defs","Mathlib.Order.Defs.LinearOrder","Mathlib.Data.Fintype.Lattice","Mathlib.Data.Set.Finite.Lemmas"],
@@ -10525,19 +10754,19 @@
     },
     {
       "name": "GameTheoryLib.Repeated.NoRegret",
-      "doc": "# No-regret learning\n\nHedge controls external regret, which bounds coarse deviations of the\nempirical joint law and the saddle gap of zero-sum empirical marginals.",
-      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
+      "doc": "# No-regret learning\n\nHedge controls external regret, which bounds coarse deviations of the\nempirical joint law, the saddle gap of zero-sum empirical marginals, and the\nsocial cost of play in smooth games.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
       "items": []
     },
     {
       "name": "GameTheoryLib.Repeated.NoRegret.CoarseCorrelated",
       "doc": "# External regret and coarse correlated equilibrium\n\nA strategic game maximizes payoff, so the learner incurs the negative\npayoff. Players randomize independently within a round. Averaging the\nresulting joint laws retains correlations across players due to time.",
-      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.Repeated.NoRegret.Defs","Mathlib.Tactic.Linarith"],
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.NormalForm.ApproximateImprovement","GameTheoryLib.Repeated.NoRegret.Defs","Mathlib.Tactic.Linarith"],
       "items": [
         {
           "id": "GameTheoryLib.StrategicGame.IsApproxCCE",
           "kind": "Definition",
-          "line": 28,
+          "line": 29,
           "doc": "No player gains more than `ε` in expectation by committing to a single\naction before seeing the profile. At zero this is the Hannan set condition.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10545,7 +10774,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.deviationLoss",
           "kind": "Definition",
-          "line": 37,
+          "line": 38,
           "doc": "The full-information loss vector for player `i` against the opponent\nmixtures in `p`. The player's own draw is overwritten by the candidate action.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10553,15 +10782,31 @@
         {
           "id": "GameTheoryLib.StrategicGame.iConvexComb_deviationLoss",
           "kind": "Theorem",
-          "line": 42,
+          "line": 43,
           "doc": "Averaging deviation losses against the current strategy recovers the\nnegative mixed-extension payoff. The independence assumption enters here.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.iConvexComb_independentProduct_resample","GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.StrategicGame.deviationLoss_eq",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "The loss of an action is the negative expected payoff of switching to it while the\nother players keep their mixed strategies.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff",
+          "kind": "Theorem",
+          "line": 107,
+          "doc": "Independent mixed strategies form an `ε`-coarse correlated equilibrium if and only if\nthey form an `ε`-equilibrium of the mixed extension.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss_eq","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_update","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.iConvexComb_le_add","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff",
           "kind": "Theorem",
-          "line": 56,
+          "line": 128,
           "doc": "The empirical joint law satisfies exactly the fixed-deviation inequalities\nencoded by the players' average external regrets.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
           "uses": ["GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.externalRegret_le_iff","GameTheoryLib.NoRegret.iConvexComb_empirical","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.iConvexComb_deviationLoss","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10569,7 +10814,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le",
           "kind": "Theorem",
-          "line": 73,
+          "line": 145,
           "doc": "With player-specific bounds the largest average regret bound suffices\nfor the whole joint distribution.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
           "uses": ["GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10674,6 +10919,45 @@
           "line": 101,
           "doc": "At the horizon-dependent rate the cumulative regret is at most\n`√(T log |A| / 2)`. Two or more actions ensure a positive rate.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2.",
           "uses": ["GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.externalRegret_hedge_le","GameTheoryLib.NoRegret.hedge"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy",
+      "doc": "# The price of anarchy beyond pure equilibria\n\nThe bound for pure Nash equilibria of a smooth game extends to mixed equilibria, to\napproximate coarse correlated equilibria, and to repeated play. In repeated play the\nerror is the sum of the players' external regrets. Costs are negative payoffs.",
+      "imports": ["GameTheoryLib.NormalForm.AffineCongestion","GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE",
+          "kind": "Theorem",
+          "line": 32,
+          "doc": "The price of anarchy bound for an `ε`-coarse correlated equilibrium. The error is `ε`\nfor each player.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Theorem 3.2,\nwith an additive error.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.socialCost"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 42,
+          "doc": "The price of anarchy bound for the expected objective in a mixed Nash equilibrium.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1 and\nTheorem 3.2.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff","GameTheoryLib.StrategicGame.isApproxNashEquilibrium_zero_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.socialCost","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le",
+          "kind": "Theorem",
+          "line": 54,
+          "doc": "In repeated play with independent draws in each round, the total expected objective\nsatisfies the price of anarchy bound up to the sum of the players' external regrets.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Theorem 3.3\nand Remark 3.4, with an explicit error.",
+          "uses": ["GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.externalRegret_le_iff","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsSmoothAt","GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviationLoss","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.iConvexComb_deviationLoss","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.socialCost","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.iConvexComb_independentProduct","GameTheoryLib.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "With nonnegative affine costs, the expected social cost of an `ε`-coarse correlated\nequilibrium is at most `5/2` times the cost of any profile, plus `3/2 * ε` for each player.\n\nReference: Christodoulou & Koutsoupias, *On the Price of Anarchy and Stability of Correlated\nEquilibria of Linear Congestion Games* (2005), Theorem 4; Roughgarden, *Intrinsic Robustness\nof the Price of Anarchy* (2015), Example 2.5 and Theorem 3.2.",
+          "uses": ["GameTheoryLib.CongestionGame","GameTheoryLib.CongestionGame.HasAffineCosts","GameTheoryLib.CongestionGame.HasAffineCosts.isSmooth","GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.CongestionGame.socialCost_toStrategicGame","GameTheoryLib.CongestionGame.strategy","GameTheoryLib.CongestionGame.toStrategicGame","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.socialCost"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

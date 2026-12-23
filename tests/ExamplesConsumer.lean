@@ -774,6 +774,24 @@ example (c : Fin 5 → Fin 5 → ℤ) (hc : ∀ i j, c i j = c j i) :
 
 end MaxCut
 
+section CyclicCongestion
+
+open Examples.CyclicCongestion
+
+-- No constant below 5/2 bounds the cost of all equilibria.
+example (c : ℚ) (h : ∀ σ τ, network.toStrategicGame.IsNashEquilibrium σ →
+    network.socialCost σ ≤ c * network.socialCost τ) : 5 / 2 ≤ c := by
+  have h := h _ (fun _ => true) isNashEquilibrium_neighbours
+  rw [socialCost_neighbours, socialCost_own] at h
+  linarith
+
+-- The best equilibrium is optimal here.
+example : ∃ σ, network.toStrategicGame.IsNashEquilibrium σ ∧
+    ∀ τ, network.socialCost σ ≤ network.socialCost τ :=
+  ⟨_, isNashEquilibrium_own, socialCost_own_le⟩
+
+end CyclicCongestion
+
 section BilinearGame
 
 -- One player reacts to the other, who does not react back.

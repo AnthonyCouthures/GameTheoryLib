@@ -28,6 +28,9 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.
+  \item \textbf{Price of anarchy:}
+        \leanmod{GameTheoryLib.NormalForm.Smoothness},
+        \leanmod{GameTheoryLib.NormalForm.AffineCongestion}.
 \end{itemize}
 
 \section{Potential and congestion games}
@@ -1237,4 +1240,134 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   $\mathcal{H}_{\mathrm{norm}}$, and $\mathcal{N}$, respectively; uniqueness in
   Theorem~\ref{thm:hodge-decomposition} identifies them as the exact orthogonal
   components.
+\end{proof}
+
+\section{The price of anarchy}
+
+\begin{definition}[Social cost and smooth games]
+  \label{def:smooth-game}
+  \lean{GameTheoryLib.StrategicGame.socialCost, GameTheoryLib.StrategicGame.IsSmoothAt, GameTheoryLib.StrategicGame.IsSmooth}
+  \leanok
+  \uses{def:strategic-game}
+  Let $N$ be finite and let payoffs lie in an ordered ring. The cost of player $i$ is
+  $-u_i$, and the \emph{social cost} of $\sigma$ is $\sum_i -u_i(\sigma)$. For an objective
+  $C$ on profiles, the game is \emph{$(\lambda, \mu)$-smooth} at a profile $\tau$ if every
+  profile $\sigma$ satisfies
+  \[
+    \sum_{i \in N} -u_i\dev{\sigma}{i}{\tau_i}
+    \;\le\;
+    \lambda\, C(\tau) + \mu\, C(\sigma).
+  \]
+  It is $(\lambda, \mu)$-smooth if this holds at every
+  $\tau$~\cite[Definition~2.1 and Remark~2.3]{Roughgarden2015}.
+\end{definition}
+
+\begin{theorem}[Price of anarchy of smooth games]
+  \label{thm:smooth-poa}
+  \lean{GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le, GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le}
+  \leanok
+  \uses{def:nash-eq, def:mixed-extension, def:smooth-game}
+  Let the game be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that is at most the
+  social cost.
+  \begin{enumerate}
+    \item Every pure Nash equilibrium $\sigma$ satisfies
+          $(1 - \mu)\, C(\sigma) \le \lambda\, C(\tau)$. In an ordered field with $\mu < 1$
+          this gives $C(\sigma) \le \frac{\lambda}{1 - \mu}\, C(\tau)$~\cite[\S2.1]{Roughgarden2015}.
+    \item Let payoffs be real and let $\nu$ be a law on profiles under which each player $i$
+          gains at most $\varepsilon_i$ on average by always playing $\tau_i$. Then
+          \[
+            (1 - \mu)\, \E_{\sigma \sim \nu}[C(\sigma)]
+            \;\le\;
+            \lambda\, C(\tau) + \sum_{i \in N} \varepsilon_i.
+          \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:smooth-game}
+  At an equilibrium, $C(\sigma) \le \sum_i -u_i(\sigma) \le \sum_i -u_i\dev{\sigma}{i}{\tau_i}$.
+  Apply smoothness and move $\mu\, C(\sigma)$ to the left. For part~(2), use
+  $C(\sigma) \le \sum_i -u_i(\sigma)$ and smoothness for each $\sigma$, then average the gains
+  $u_i\dev{\sigma}{i}{\tau_i} - u_i(\sigma)$ under $\nu$~\cite[Theorem~3.2]{Roughgarden2015}.
+\end{proof}
+
+\begin{theorem}[Smoothness of congestion games]
+  \label{thm:affine-congestion-smooth}
+  \lean{GameTheoryLib.CongestionGame.socialCost, GameTheoryLib.CongestionGame.socialCost_toStrategicGame, GameTheoryLib.CongestionGame.socialCost_eq_sum, GameTheoryLib.CongestionGame.sum_playerCost_update_le, GameTheoryLib.CongestionGame.isSmooth_of_forall_load, GameTheoryLib.CongestionGame.HasAffineCosts, GameTheoryLib.CongestionGame.HasAffineCosts.monotone, GameTheoryLib.CongestionGame.HasAffineCosts.isSmooth}
+  \leanok
+  \uses{def:congestion-game, def:smooth-game}
+  Let $C(\sigma) = \sum_i c_i(\sigma) = \sum_{r \in U(\sigma)} \ell_r(\sigma)\, c_r(\ell_r(\sigma))$
+  be the social cost of a congestion game with nondecreasing resource costs.
+  \begin{enumerate}
+    \item If $y\, c_r(x + 1) \le \lambda\, y\, c_r(y) + \mu\, x\, c_r(x)$ for all $r \in R$ and
+          $x, y \in \N$, the game is $(\lambda, \mu)$-smooth for
+          $C$~\cite[Proposition~5.2]{Roughgarden2015}.
+    \item If $c_r(n) = a_r n + b_r$ with $a_r, b_r \ge 0$ for every $r$, the game is
+          $(5/3, 1/3)$-smooth for $C$~\cite[Example~2.5]{Roughgarden2015}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:congestion-game, def:smooth-game}
+  When player $i$ moves alone from $\sigma$ to $\tau_i$, the load of a resource is at most
+  $\ell_r(\sigma) + 1$. Exchanging sums over players and resources gives
+  \[
+    \sum_{i \in N} c_i\dev{\sigma}{i}{\tau_i}
+    \;\le\;
+    \sum_{r \in U(\tau)} \ell_r(\tau)\, c_r(\ell_r(\sigma) + 1),
+  \]
+  and part~(1) follows by summing the inequalities over $U(\sigma) \cup U(\tau)$. For
+  part~(2), use $3y(x + 1) \le 5y^2 + x^2$ on natural
+  numbers~\cite[Lemma~1]{ChristodoulouKoutsoupias2005}.
+\end{proof}
+
+\begin{theorem}[Equilibria of affine congestion games]
+  \label{thm:affine-congestion-poa}
+  \lean{GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_isNashEquilibrium, GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_rosenthalPotential_le, GameTheoryLib.CongestionGame.HasAffineCosts.exists_isNashEquilibrium_socialCost_le}
+  \leanok
+  \uses{thm:rosenthal-potential, thm:smooth-poa, thm:affine-congestion-smooth}
+  In a congestion game with nonnegative affine costs, let $\sigma$ be a pure Nash
+  equilibrium and $\tau$ any profile.
+  \begin{enumerate}
+    \item $C(\sigma) \le \frac52\, C(\tau)$~\cite[Theorem~1]{ChristodoulouKoutsoupias2005}
+          \cite[Theorem~3.2]{AwerbuchAzarEpstein2005}.
+    \item If Rosenthal's potential satisfies $\Phi(\tau) \le \Phi(\sigma)$, then
+          $C(\sigma) \le \frac85\, C(\tau)$~\cite[Theorem~1]{ChristodoulouKoutsoupias2005Correlated}.
+    \item If there are finitely many profiles and at least one, some pure Nash equilibrium
+          costs at most $\frac85$ times any profile.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:rosenthal-potential, thm:smooth-poa, thm:affine-congestion-smooth}
+  Part~(1) combines Theorems~\ref{thm:smooth-poa} and~\ref{thm:affine-congestion-smooth}. For
+  part~(2), write $x$ and $y$ for the loads under $\sigma$ and $\tau$. The potential
+  inequality compares the sums of $a_r x(x + 1)/2 + b_r x$ and $a_r y(y + 1)/2 + b_r y$. Add
+  twice this inequality to $C(\sigma) \le \sum_r y\, c_r(x + 1)$ and use
+  $8(xy + 2y - x) \le x^2 + 16y^2$ on natural numbers. This gives
+  $\frac{15}{8}\, C(\sigma) \le 3\, C(\tau)$. Part~(3) takes a maximizer of $\Phi$, which is
+  an equilibrium by Theorem~\ref{thm:rosenthal-potential}.
+\end{proof}
+
+\begin{proposition}[A cyclic congestion game attains $5/2$]
+  \label{prop:cyclic-congestion}
+  \lean{GameTheoryLib.Examples.CyclicCongestion.network, GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_own, GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours, GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le, GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq}
+  \leanok
+  \uses{def:congestion-game, thm:affine-congestion-poa}
+  Let three players and the resources $h_i, g_i$ be indexed by $\Z/3$, with $c_r(n) = n$.
+  Player $i$ uses $\{h_i, g_i\}$ or $\{g_{i+1}, h_{i-1}, h_{i+1}\}$. Both profiles where all
+  players make the same choice are equilibria. The first costs $6$ and is optimal, and the
+  second costs $15 = \frac52 \cdot 6$~\cite[Theorem~2]{ChristodoulouKoutsoupias2005}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:affine-congestion-poa}
+  In the second profile each player pays $1 + 2 + 2$, and returning to $\{h_i, g_i\}$ costs
+  $3 + 2$. In the first profile each player pays $2$, and leaving it costs $2 + 2 + 2$. By
+  Theorem~\ref{thm:affine-congestion-poa}, every profile costs at least
+  $\frac25 \cdot 15 = 6$.
 \end{proof}

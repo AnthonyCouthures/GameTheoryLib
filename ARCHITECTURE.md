@@ -75,6 +75,8 @@ GameTheoryLib/
 │   ├── OrdinalPotential.lean             weak improvement cycles & existence of ordinal potentials
 │   ├── BestResponsePotential.lean        best-response & pseudo-potentials, best-response play
 │   ├── Congestion.lean                   unweighted congestion games & Rosenthal's potential
+│   ├── Smoothness.lean                   smooth games & price of anarchy bounds
+│   ├── AffineCongestion.lean             social cost & equilibrium bounds for affine congestion games
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
 │   ├── ConcavePotential.lean             compact existence, Nash = maximizer for concave potentials
@@ -135,6 +137,7 @@ GameTheoryLib/
 │       ├── Defs.lean                       external regret and empirical distributions
 │       ├── Hedge.lean                      exponential weights and finite-time bounds
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
+│       ├── PriceOfAnarchy.lean             price of anarchy beyond pure equilibria
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
@@ -188,6 +191,8 @@ Active module flow:
   MathlibExtras/TrajectoryMeasure ──► MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  NormalForm/{Congestion, Smoothness} ──► NormalForm/AffineCongestion
+  NormalForm/AffineCongestion + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
@@ -307,7 +312,8 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   `CongestionGame` lives under `NormalForm/`, resource latencies are naturally
   costs (`cost`). Keep `CongestionGame` cost-native with `toStrategicGame` as
   its bridge to `StrategicGame`, and state this explicitly in its module
-  docstring.
+  docstring. `StrategicGame.socialCost` sums the negative payoffs, so it agrees
+  with `CongestionGame.socialCost` along this bridge.
 * **Explicit bridges, not forced uniformity:** Do **not** force a single sign
   across the whole library or add a `minimize | maximize` flag to
   `StrategicGame`. Keep bridges localized (`OrderDual` `Cᵒᵈ` or negation) and
