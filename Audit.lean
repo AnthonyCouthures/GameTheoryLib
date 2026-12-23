@@ -270,6 +270,11 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate
 #print axioms GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal
 #print axioms GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal
+#print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
 #print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
 #print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess

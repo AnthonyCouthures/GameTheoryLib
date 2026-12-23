@@ -152,7 +152,9 @@ GameTheoryLib/
 │       └── SaddlePoint.lean              pure continuation saddles & security values
 ├── MeanField.lean                      (umbrella)
 ├── MeanField/                          large populations of identical players
-│   └── Defs.lean                         MeanFieldGame, flows, exact and approximate equilibria
+│   ├── Defs.lean                         MeanFieldGame, flows, exact and approximate equilibria
+│   ├── Flow.lean                         feasible flows & the policies that generate them
+│   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -176,6 +178,7 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
+  MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   NormalForm/{Constrained, MixedStrategy} ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell

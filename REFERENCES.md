@@ -88,7 +88,8 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
-| `[GL26]` | Working preprint | Xin Guo & Mathieu Laurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*, arXiv:2611.01754 (2026) | Finite-horizon model & equilibrium (`MeanField/Defs`, Phase 7A). Not peer reviewed when added. |
+| `[GL26]` | Working preprint | Xin Guo & Mathieu Laurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*, arXiv:2611.01754 (2026) | Finite-horizon model, equilibrium & flow constraints (`MeanField/Defs`, `MeanField/Flow`, `MeanField/Variational`, Phase 7A). Not peer reviewed when added. |
 | `[SBR18]` | Working paper | Naci Saldi, Tamer Başar & Maxim Raginsky, *"Markov–Nash Equilibria in Mean-Field Games with Discounted Cost"*, *SIAM J. Control Optim.* 56(6), 4256–4287 (2018) | Published discounted model & equilibrium (`MeanField/Defs`, Phase 7A). |
+| `[GPL+22]` | Working paper | Matthieu Geist et al., *"Concave Utility Reinforcement Learning: the Mean-Field Game Viewpoint"*, *AAMAS* (2022), arXiv:2106.03787 | Discounted flow constraints & optimality condition (`MeanField/Flow`, `MeanField/Variational`, Phase 7A). |
 
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

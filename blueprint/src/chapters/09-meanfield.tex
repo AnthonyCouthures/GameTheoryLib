@@ -31,6 +31,51 @@ discounted version~\cite{SaldiBasarRaginsky2018}.
   \end{enumerate}
 \end{definition}
 
+\begin{theorem}[Flows and policies]
+  \label{thm:mean-field-flows}
+  \lean{GameTheoryLib.MeanFieldGame.feasibleFlows, GameTheoryLib.MeanFieldGame.occupation_condAction, GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff, GameTheoryLib.MeanFieldGame.isEquilibrium_iff_flow}
+  \leanok
+  \uses{def:mean-field-game}
+  Call $m$ \emph{feasible} in the environment $\nu$ if $m_0$ has state law $\mu_0$ and
+  $\sum_a m_{t+1}(y, a) = \sum_{x, a} m_t(x, a) P_t(y \mid x, a, \nu_t)$ for $t < T$
+  \cite[eq.~(3.4)]{GuoLauriere2026}. The feasible flows are exactly the flows of policies.
+  Hence $\pi$ is an equilibrium if and only if $m^\pi$ has the largest value among the flows
+  that are feasible in the environment $m^\pi$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:mean-field-game}
+  The flow of a policy is feasible by construction. Conversely, let $\pi_t(\cdot \mid x)$ be the
+  law of the action under $m_t$ given the state $x$, and any law if $x$ has no mass. The state
+  law of $m_t$ and $\pi_t$ determine $m_t$, so induction on $t$ shows that $\pi$ generates $m$.
+\end{proof}
+
+\begin{theorem}[Mean field equilibria as a variational inequality]
+  \label{thm:mean-field-vi}
+  \lean{GameTheoryLib.MeanFieldGame.flowSet, GameTheoryLib.MeanFieldGame.costField, GameTheoryLib.MeanFieldGame.flowSet_nonempty, GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff, GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet, GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet, GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxEquilibrium_iff_inner, GameTheoryLib.MeanFieldGame.IsDecoupled.isEquilibrium_iff_solvesVI}
+  \leanok
+  \uses{def:mean-field-game, def:vi-monotone, thm:mean-field-flows}
+  Let states and actions be finite and let the game be decoupled. Let $K$ be the set of
+  population flows, seen as vectors indexed by $(t, x, a)$.
+  \begin{enumerate}
+    \item $K$ is convex and compact, and nonempty if there is an action.
+    \item Let $F(m)_{t, x, a} = -r_t(x, a, m_t)$. A policy $\pi$ is an equilibrium if and only
+          if $m^\pi$ solves $\operatorname{VI}(K, F)$. It is an $\varepsilon$-equilibrium if and
+          only if $\langle F(m^\pi), v - m^\pi \rangle \ge -\varepsilon$ for all $v \in K$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-flows}
+  By Theorem~\ref{thm:mean-field-flows}, $K$ is the set of nonnegative vectors that solve the
+  linear equations for the state laws. These equations also give each $m_t$ total mass one, so
+  $K$ is closed and bounded. The value of $m$ in the environment $\nu$ is
+  $-\langle F(\nu), m \rangle$, which turns the equilibrium condition into the inequality. In a
+  decoupled game, the feasible flows are the same in every environment.
+\end{proof}
+
 \begin{proposition}[Two sites]
   \label{prop:two-sites}
   \lean{GameTheoryLib.Examples.TwoSites.game, GameTheoryLib.Examples.TwoSites.isEquilibrium_iff, GameTheoryLib.Examples.TwoSites.exists_isEquilibrium}

@@ -890,4 +890,12 @@ example : (game 1 1).IsEquilibrium fun _ _ => .single false := by
   rw [isEquilibrium_iff zero_le_one le_rfl one_pos]
   simp [share]
 
+-- The same share solves the variational inequality over the flows.
+example (π : Policy 1 Bool Bool) :
+    SolvesVI (game 1 2).flowSet (game 1 2).costField ((game 1 2).flowPoint π) ↔
+      share π = 1 / 4 := by
+  rw [← isDecoupled.isEquilibrium_iff_solvesVI, isEquilibrium_iff (by norm_num) (by norm_num)
+    two_pos]
+  norm_num
+
 end TwoSites

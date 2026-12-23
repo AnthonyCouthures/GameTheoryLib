@@ -26,3 +26,30 @@ example (G : MeanFieldGame T X A) (π : Policy T X A) (t : Fin T) :
 example (G : MeanFieldGame T X A) {π : Policy T X A} (h : G.IsEquilibrium π) {ε : ℝ}
     (hε : 0 ≤ ε) : G.IsApproxEquilibrium ε π :=
   fun π' => (h π').trans (le_add_of_nonneg_right hε)
+
+-- The state laws determine whether a flow comes from a policy, even with coupled transitions.
+example (G : MeanFieldGame T X A) (m : Flow T X A) (h0 : stateLaw (m 0) = G.initial)
+    (h : ∀ t : Fin T, stateLaw (m t.succ) = G.nextState t (m t.castSucc) (m t.castSucc)) :
+    ∃ π, G.flow π = m :=
+  self_mem_feasibleFlows_iff.mp ⟨h0, h⟩
+
+-- Changing a policy at a state without mass does not change the joint law.
+example [DecidableEq X] (μ : MixedStrategy X) (κ : X → MixedStrategy A) (x : X)
+    (hx : μ.weights x = 0) (p : MixedStrategy A) : joint μ (Function.update κ x p) = joint μ κ := by
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun ⟨y, a⟩ => ?_)
+  rw [joint_weights, joint_weights]
+  by_cases h : y = x
+  · rw [h, hx, zero_mul, zero_mul]
+  · rw [Function.update_of_ne h]
+
+-- Two policies with the same flow are equilibria together.
+example (G : MeanFieldGame T X A) {π π' : Policy T X A} (h : G.flow π = G.flow π') :
+    G.IsEquilibrium π ↔ G.IsEquilibrium π' := by
+  rw [isEquilibrium_iff_flow, isEquilibrium_iff_flow, h]
+
+-- Strict monotonicity of the costs gives a unique population flow in equilibrium.
+example [Fintype X] [Fintype A] (G : MeanFieldGame T X A) (hG : G.IsDecoupled)
+    (h : StrictlyMonotoneOn G.flowSet G.costField) {π π' : Policy T X A}
+    (hπ : G.IsEquilibrium π) (hπ' : G.IsEquilibrium π') : G.flow π = G.flow π' :=
+  toVec_injective (congrArg Subtype.val
+    ((hG.isEquilibrium_iff_solvesVI.mp hπ).unique (hG.isEquilibrium_iff_solvesVI.mp hπ') h))

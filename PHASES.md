@@ -15,12 +15,13 @@ players share an objective.
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
-[6B](#6b-perfect-recall-and-kuhns-theorem) and
-[6C](#6c-backward-induction-and-subgame-perfect-equilibria) are complete.**
+[6B](#6b-perfect-recall-and-kuhns-theorem),
+[6C](#6c-backward-induction-and-subgame-perfect-equilibria) and
+[7A](#7a-flows-and-equilibria) are complete.**
 
 The open subphases are [5B](#5b-approachability),
 [5E](#5e-strategic-communication-games) and
-[7A–7E](#7-mean-field-games).
+[7B–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -1015,18 +1016,27 @@ players. One player does not change the law of the population.
 
 ### 7A Flows and equilibria
 
-- [ ] **Define equilibria and write them as a variational inequality.**
+- [x] **Define equilibria and write them as a variational inequality.**
   [The model](GameTheoryLib/MeanField/Defs.lean) has decision times $0,\dots,T$. Payoffs and
   transitions of one player depend on the joint law of states and actions in the population.
   A policy generates a flow of such laws. It is an equilibrium if no policy earns more against
-  that flow (`MeanFieldGame.IsEquilibrium`). The variational inequality is still open.
+  that flow (`MeanFieldGame.IsEquilibrium`).
+
+The [feasible flows](GameTheoryLib/MeanField/Flow.lean) of a player are exactly the flows of
+policies (`mem_feasibleFlows_iff`), because conditioning on the state recovers a policy. It is
+arbitrary at states without mass, so equilibrium is a condition on flows.
+
+If transitions do not depend on the population and states and actions are finite, the flows form
+a [convex compact set](GameTheoryLib/MeanField/Variational.lean) $K$. With
+$F(m)_{t,x,a}=-r_t(x,a,m_t)$, a policy with flow $m$ is an equilibrium exactly when
+$\langle F(m),v-m\rangle\ge0$ for all $v\in K$ (`IsDecoupled.isEquilibrium_iff_solvesVI`).
 
 **Example.** Everyone starts at one of [two sites](GameTheoryLib/Examples/TwoSites.lean).
 Moving costs $c$, and the last payoff is $-\kappa$ times the share of people at the same site.
 For $0\le c\le\kappa$ and $\kappa>0$, a policy is an equilibrium exactly when a share
 $(1-c/\kappa)/2$ moves.
 
-**Plan & Read.** [Implementation plan](plans/7.md). `[GL26]` ch. 2 (published: `[SBR18]`).
+**Plan & Read.** [Implementation plan](plans/7.md). `[GL26]` ch. 2 and (3.4) (published: `[SBR18]`, `[GPL+22]`).
 
 ### 7B Monotone games
 
