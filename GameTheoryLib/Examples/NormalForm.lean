@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.Examples.NormalForm.BilinearGame
 public import GameTheoryLib.Examples.NormalForm.ConcavePotentialTies
+public import GameTheoryLib.Examples.NormalForm.Coordination
 public import GameTheoryLib.Examples.NormalForm.CoupledQuadratic
 public import GameTheoryLib.Examples.NormalForm.Cournot
 public import GameTheoryLib.Examples.NormalForm.CyclicCongestion

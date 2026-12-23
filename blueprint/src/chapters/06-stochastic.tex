@@ -764,3 +764,23 @@ feasible set of a game with continuous actions. All feedback is exact.
   by $P(y)-P(x)$, and first-order optimality settles the case of equality.
   Theorem~\ref{thm:concave-potential} identifies maximizers and equilibria.
 \end{proof}
+
+\begin{proposition}[Potentials of mixed extensions]
+  \label{prop:mixed-potential}
+  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension, GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension, GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension, GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
+  \leanok
+  \uses{def:mixed-extension, def:potential-games}
+  The expected value of a weighted potential under independent mixed strategies is a
+  potential of the mixed extension with the same weights. Conversely, a weighted potential
+  of the mixed extension restricts to one of the
+  game~\cite[Lemma~2.10]{MondererShapley1996}. In the two-player coordination game, the
+  uniform profile is a mixed equilibrium that does not maximize the expected potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension, def:potential-games}
+  The payoff minus the weighted potential does not depend on the player's own action, so its
+  expected value does not depend on the player's own mixed strategy. For the converse, evaluate
+  the potential at pure actions.
+\end{proof}

@@ -1,5 +1,5 @@
 {
-  "digest": "1f20a3723126c242a69e9c3e879d24031d8ee9dae032f4c169fa8404f58a65b6",
+  "digest": "7ce934371e5ff772b5a988465c7689b306a047ca321b173b0ba0b40c3fb45ee5",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3148,7 +3148,7 @@
     {
       "name": "GameTheoryLib.Examples.NormalForm",
       "doc": "# Normal-form game examples\n\nWorked normal-form games and counterexamples covering pure and mixed matching\npennies, quadratic minimax and saddle thresholds, dominance and improvement\ncycles, potential and congestion classes, the price of anarchy, Stackelberg\ncommitment, concave variational inequalities, variational stability without\nmonotonicity, and Hodge decompositions.",
-      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.Coordination","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -3233,6 +3233,69 @@
           "line": 125,
           "doc": "A continuous, strictly concave ordinal potential does not make the equilibrium\nunique: both `(0, 0)` and `(1, 1)` are equilibria.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, whose\nuniqueness claim does not ask the potential to be differentiable.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.ConcavePotentialTies.game","GameTheoryLib.Examples.ConcavePotentialTies.isNashEquilibrium_diagonal","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.NormalForm.Coordination",
+      "doc": "# A coordination game in mixed strategies\n\nTwo players each gain one if they choose the same action. The common payoff is an exact\npotential, and its expected value is a potential of the mixed extension. The uniform\nprofile is a mixed equilibrium with potential `1 / 2`, below the maximum `1` reached by\ncoordinating. Equilibria of a potential game therefore need not maximize the potential.",
+      "imports": ["GameTheoryLib.NormalForm.Potential.Mixed","Mathlib.Tactic.NormNum"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.Coordination.game",
+          "kind": "Definition",
+          "line": 23,
+          "doc": "Both players receive one if their actions agree and zero otherwise.",
+          "uses": ["GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Coordination.potential",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The common payoff.",
+          "uses": ["GameTheoryLib.Examples.Coordination.game","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Coordination.isExactPotential",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "The common payoff is an exact potential.",
+          "uses": ["GameTheoryLib.Examples.Coordination.game","GameTheoryLib.Examples.Coordination.potential","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Coordination.expectedPayoff_update",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "An action pays the probability that the opponent chooses it too.",
+          "uses": ["GameTheoryLib.Examples.Coordination.game","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_update","GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Coordination.expectedPayoff_update_of_uniform",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "Against a uniform opponent every mixed strategy pays one half.",
+          "uses": ["GameTheoryLib.Examples.Coordination.expectedPayoff_update","GameTheoryLib.Examples.Coordination.game","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "The uniform profile is a mixed Nash equilibrium.",
+          "uses": ["GameTheoryLib.Examples.Coordination.expectedPayoff_update_of_uniform","GameTheoryLib.Examples.Coordination.game","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "The uniform equilibrium does not maximize the expected potential.",
+          "uses": ["GameTheoryLib.Examples.Coordination.expectedPayoff_update","GameTheoryLib.Examples.Coordination.expectedPayoff_update_of_uniform","GameTheoryLib.Examples.Coordination.game","GameTheoryLib.Examples.Coordination.potential","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_eq_expectedValue","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -10128,8 +10191,8 @@
     },
     {
       "name": "GameTheoryLib.NormalForm.Potential",
-      "doc": "# Potential and congestion games\n\nExact, weighted, ordinal, generalized ordinal, best-response, and pseudo-potential\ngames, four-cycle, closed-path, and cross-derivative characterizations, constructions,\nRosenthal's unweighted congestion potential, the price of anarchy of affine\ncongestion games, concave continuous potentials, and approximate improvement paths.",
-      "imports": ["GameTheoryLib.NormalForm.Potential.AffineCongestion","GameTheoryLib.NormalForm.Potential.Approximate","GameTheoryLib.NormalForm.Potential.Basic","GameTheoryLib.NormalForm.Potential.BestResponse","GameTheoryLib.NormalForm.Potential.Concave","GameTheoryLib.NormalForm.Potential.Congestion","GameTheoryLib.NormalForm.Potential.Constructions","GameTheoryLib.NormalForm.Potential.CrossDerivative","GameTheoryLib.NormalForm.Potential.Exact","GameTheoryLib.NormalForm.Potential.Ordinal","GameTheoryLib.NormalForm.Potential.Weighted"],
+      "doc": "# Potential and congestion games\n\nExact, weighted, ordinal, generalized ordinal, best-response, and pseudo-potential\ngames, four-cycle, closed-path, and cross-derivative characterizations, constructions,\nRosenthal's unweighted congestion potential, the price of anarchy of affine\ncongestion games, concave continuous potentials, potentials of mixed extensions, and\napproximate improvement paths.",
+      "imports": ["GameTheoryLib.NormalForm.Potential.AffineCongestion","GameTheoryLib.NormalForm.Potential.Approximate","GameTheoryLib.NormalForm.Potential.Basic","GameTheoryLib.NormalForm.Potential.BestResponse","GameTheoryLib.NormalForm.Potential.Concave","GameTheoryLib.NormalForm.Potential.Congestion","GameTheoryLib.NormalForm.Potential.Constructions","GameTheoryLib.NormalForm.Potential.CrossDerivative","GameTheoryLib.NormalForm.Potential.Exact","GameTheoryLib.NormalForm.Potential.Mixed","GameTheoryLib.NormalForm.Potential.Ordinal","GameTheoryLib.NormalForm.Potential.Weighted"],
       "items": []
     },
     {
@@ -10791,6 +10854,69 @@
           "line": 164,
           "doc": "A game has an exact potential if and only if the movers' payoff changes cancel\nalong every closed path of unilateral moves.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8, equivalence of (1)\nand (2).",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.Potential.Mixed",
+      "doc": "# Potentials of mixed extensions\n\nThe expected value of a weighted or exact potential under independent mixed strategies\nis a potential of the mixed extension, with the same weights. Conversely, a potential of the\nmixed extension restricts to a potential of the game. Action sets can be infinite because\nmixed strategies have finite support. Ordinal potentials do not extend this way.",
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential.Weighted","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StrategicGame.expectedValue",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The expected value of a function of the pure profile under independent mixed strategies.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.expectedPayoff_eq_expectedValue",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "Expected payoffs are expected values of the payoff function.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.expectedValue_update",
+          "kind": "Theorem",
+          "line": 38,
+          "doc": "The expected value is an average over any single player's mixed strategy.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_eq_expectedValue","GameTheoryLib.StrategicGame.expectedPayoff_update","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "The expected value of a weighted potential is a potential of the mixed extension with\nthe same weights. The converse is `isWeightedPotential_of_mixedExtension`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.10.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_sub","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_eq_expectedValue","GameTheoryLib.StrategicGame.expectedPayoff_update","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension",
+          "kind": "Theorem",
+          "line": 79,
+          "doc": "A weighted potential of the mixed extension, restricted to pure actions, is a weighted\npotential of the game with the same weights.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.10.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_single","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "The expected value of an exact potential is an exact potential of the mixed extension.\nThe converse is `isExactPotential_of_mixedExtension`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.10.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.expectedValue","GameTheoryLib.StrategicGame.isWeightedPotential_one_iff","GameTheoryLib.StrategicGame.mixedExtension"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension",
+          "kind": "Theorem",
+          "line": 102,
+          "doc": "An exact potential of the mixed extension, restricted to pure actions, is an exact\npotential of the game.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.10.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension","GameTheoryLib.StrategicGame.isWeightedPotential_one_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

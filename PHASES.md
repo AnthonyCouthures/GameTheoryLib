@@ -986,6 +986,9 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   [need not know the weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
   The maximizers of a concave differentiable potential are stable, so players
   [learn the pure Nash equilibria](GameTheoryLib/Repeated/Learning/Potential.lean).
+- [x] **Extend potentials to mixed strategies.** The expected value of a weighted potential is a
+  [potential of the mixed extension](GameTheoryLib/NormalForm/Potential/Mixed.lean) with the
+  same weights.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
@@ -999,10 +1002,12 @@ field is monotone but not strictly. In
 the equilibrium is stable only after weighting, and play still converges.
 Firms in [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean)
 learn the equilibrium quantities from their marginal profits.
+In a [coordination game](GameTheoryLib/Examples/NormalForm/Coordination.lean) the uniform
+equilibrium does not maximize the expected potential.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
-`[MZ19]` §§2–4 and 6.
+`[MZ19]` §§2–4 and 6, `[MS96]` Lemma 2.10.
 
 ## 6 Extensive-form games
 

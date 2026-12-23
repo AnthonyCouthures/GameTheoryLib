@@ -124,3 +124,20 @@ example {G : CongestionGame N R ℝ} (hG : G.HasAffineCosts)
   simpa using hG.iConvexComb_socialCost_le hν τ
 
 end PriceOfAnarchy
+
+section MixedPotential
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ} {Φ : G.Profile → ℝ}
+
+-- Exact potentials pass to mixed strategies, also for infinite action sets.
+example (hΦ : G.IsExactPotential Φ) {μ : G.mixedExtension.Profile}
+    (hmax : ∀ ν, G.expectedValue Φ ν ≤ G.expectedValue Φ μ) :
+    G.mixedExtension.IsNashEquilibrium μ :=
+  (hΦ.mixedExtension.isOrdinalPotential.isNashEquilibrium_iff μ).mpr fun _ _ => hmax _
+
+-- A game has an exact potential if and only if its mixed extension does.
+example : G.mixedExtension.IsExactPotentialGame ↔ G.IsExactPotentialGame :=
+  ⟨fun ⟨_, hU⟩ => ⟨_, StrategicGame.isExactPotential_of_mixedExtension hU⟩,
+    fun ⟨_, hΦ⟩ => ⟨_, hΦ.mixedExtension⟩⟩
+
+end MixedPotential

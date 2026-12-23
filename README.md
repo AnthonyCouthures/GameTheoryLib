@@ -90,6 +90,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Congestion](GameTheoryLib/NormalForm/Potential/Congestion.lean),
   [AffineCongestion](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean),
   [Concave](GameTheoryLib/NormalForm/Potential/Concave.lean),
+  [Mixed](GameTheoryLib/NormalForm/Potential/Mixed.lean),
   [CrossDerivative](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean),
   [Approximate](GameTheoryLib/NormalForm/Potential/Approximate.lean),
   [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
@@ -234,6 +235,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [learning with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),
   [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),
+  [a coordination game in mixed strategies](GameTheoryLib/Examples/NormalForm/Coordination.lean),
   [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
   [Hodge decompositions of 2×2 games](GameTheoryLib/Examples/NormalForm/HodgeDecomposition.lean),
   [sign cancellation](GameTheoryLib/Examples/Dynamic/SignCancellation.lean),

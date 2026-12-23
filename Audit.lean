@@ -189,6 +189,7 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
+#print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq

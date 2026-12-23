@@ -92,6 +92,7 @@ GameTheoryLib/
 │   │   ├── Congestion.lean                 unweighted congestion games & Rosenthal's potential
 │   │   ├── AffineCongestion.lean           social cost & equilibrium bounds for affine congestion games
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
+│   │   ├── Mixed.lean                      potentials of mixed extensions
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
 │   │   └── Approximate.lean                ε-equilibria & finite ε-improvement paths
 │   ├── ZeroSum.lean                    (umbrella)
