@@ -208,6 +208,9 @@ work on nonempty complete convex sets in real inner product spaces and are avail
 for [5B](PHASES.md#5b-approachability). In the
 [coupled quadratic game](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
+On compact sets, a continuous [monotone field](GameTheoryLib/MathlibExtras/MonotoneVI.lean)
+is enough for existence. The [cyclic crowding example](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean)
+is monotone but not strictly, and has no potential.
 
 In 2G, a pure equilibrium exists on compact action spaces when a
 potential is upper semicontinuous. For a

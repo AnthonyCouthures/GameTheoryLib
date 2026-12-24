@@ -56,6 +56,7 @@ GameTheoryLib/
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
+│   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes

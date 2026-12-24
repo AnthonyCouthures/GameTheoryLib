@@ -89,6 +89,9 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.existsUnique_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
+#print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner
+#print axioms GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone
+#print axioms GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_monotone
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff
 #print axioms GameTheoryLib.PayoffSpace.adjoint_coboundary
@@ -250,6 +253,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.Cournot.isExactPotential
 #print axioms GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff
+#print axioms GameTheoryLib.Examples.CyclicCrowding.not_exists_potential
 #print axioms GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne
 #print axioms GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff
 #print axioms GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path
