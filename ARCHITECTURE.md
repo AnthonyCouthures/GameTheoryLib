@@ -225,7 +225,10 @@ GameTheoryLib/
 │   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
 │   ├── Potential.lean                    potentials on laws: maximizers are equilibria
 │   └── Variational.lean                  convex compact flow set & the variational inequality
-├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
+├── Coalitional.lean                    (umbrella)
+├── Coalitional/                        games with transferable utility
+│   ├── Defs.lean                         CoalitionalGame & the module of games
+│   └── Core.lean                         imputations, the core & its convexity
 │
 ├── Papers.lean                         (opt-in umbrella) results in publication order
 ├── Papers/
@@ -242,6 +245,8 @@ GameTheoryLib/
     ├── Information/                      team & statistical-experiment benchmarks
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
+    ├── Coalitional.lean                (umbrella)
+    ├── Coalitional/                      coalitional benchmarks & an empty core
     ├── Repeated.lean                   (umbrella)
     └── Repeated/                         stochastic & no-regret benchmarks
 ```
@@ -257,7 +262,8 @@ Active pillars (strictly acyclic):
                          ├──► Information
                          ├──► MeanField
                          └──► Repeated
-  Each game pillar also uses MathlibExtras directly.
+  Coalitional uses only Mathlib so far.
+  Each other game pillar also uses MathlibExtras directly.
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
@@ -327,6 +333,7 @@ Active module flow:
   MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
       ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
+  Coalitional/Defs ──► Coalitional/Core
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
@@ -357,6 +364,10 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
 ## 3. Canonical Mathematical & Lean Conventions
 
 ### Core Game Structures
+* **[`CoalitionalGame N U`](GameTheoryLib/Coalitional/Defs.lean)** assigns a
+  worth to every `Finset N`, and nothing to the empty coalition. Players can form
+  an infinite type. The core assumes `[Fintype N]`, because it uses the coalition
+  of all players.
 * **`StrategicGame (N : Type*) (U : Type*)`** keeps `strategy : N → Type*` as a
   field (bundled style). This keeps signatures concise across general game
   theory.
@@ -460,6 +471,9 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   its bridge to `StrategicGame`, and state this explicitly in its module
   docstring. `StrategicGame.socialCost` sums the negative payoffs, so it agrees
   with `CongestionGame.socialCost` along this bridge.
+* **`CoalitionalGame` exception:** the objective field is `worth` (higher is
+  better), the usual word for the value of a coalition. A cost game is the
+  negative of a game.
 * **Explicit bridges, not forced uniformity:** Do **not** force a single sign
   across the whole library or add a `minimize | maximize` flag to
   `StrategicGame`. Keep bridges localized (`OrderDual` `Cᵒᵈ` or negation) and

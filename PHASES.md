@@ -20,6 +20,7 @@ proved results.
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5G | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
+| [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 
 ## Working one subphase at a time
 
@@ -1353,6 +1354,47 @@ deviation with $N$ players gains exactly $1/18+1/(9N)$.
 
 **Plan & Read.** [Implementation plan](plans/7.md#7e-computing-equilibria). `[GPL+22]` Section 4.1 and
 Theorem 3, `[Jag13]`, `[MER+22]` Theorem 23.
+
+---
+
+## 8 Coalitional games
+
+A [coalitional game](GameTheoryLib/Coalitional.lean) assigns a worth to every set of players,
+who can share it in any way.
+
+### 8A Imputations and the core
+
+- [x] **Define the core and relate it to the imputations.**
+  [The model](GameTheoryLib/Coalitional/Defs.lean) is a function $v$ on finite sets of players
+  with $v(\emptyset)=0$. Games on the same players form a module.
+  An [imputation](GameTheoryLib/Coalitional/Core.lean) shares $v(N)$ and gives each player $i$
+  at least $v(\{i\})$. One exists exactly when $\sum_i v(\{i\})\le v(N)$
+  (`imputations_nonempty_iff`). The core also gives every coalition $S$ at least $v(S)$.
+  It is a convex set of imputations (`core_subset_imputations`, `convex_core`).
+
+**Examples.** Three players share one unit that any two of them can obtain. This
+[majority game](GameTheoryLib/Examples/Coalitional/Majority.lean) has imputations but an empty
+core. In the [glove game](GameTheoryLib/Examples/Coalitional/Glove.lean) one player owns a left
+glove and two own a right glove. The core is the single vector $(1,0,0)$.
+
+**Plan & Read.** [Implementation plan](plans/8.md). `[Bon63]` §1 and Lemma 1.2,
+`[MSZ20]` ch. 17 (coalitional games) and the section "Definition of the core" in ch. 18.
+
+### 8B Shapley value
+
+- [ ] **Characterize the Shapley value** by its axioms and by the potential of Hart and Mas-Colell.
+
+### 8C Shapley values and potential games
+
+- [ ] **Characterize exact potential games** by payoffs that are Shapley values.
+
+### 8D Convex games
+
+- [ ] **Show that the core of a convex game contains the marginal vectors and the Shapley value.**
+
+### 8E Balanced games
+
+- [ ] **Prove the Bondareva–Shapley theorem** on games with a nonempty core.
 
 ---
 

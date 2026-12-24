@@ -30,7 +30,7 @@ statements, and notation in `GameTheoryLib`.
 | Key | Source | Role | Primary Coverage in `GameTheoryLib` |
 |---|---|---|---|
 | `[BO99]` | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | Primary spine (textbook) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), future continuous-time games. |
-| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), future `Coalitional/`. |
+| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`. |
 
 *(Optional free online companion for concise definitions: `[OR94]` Martin J. Osborne & Ariel Rubinstein, *A Course in Game Theory*, MIT Press, 1994.)*
 
@@ -110,5 +110,11 @@ statements, and notation in `GameTheoryLib`.
 | `[GPL+22]` | Working paper | Matthieu Geist et al., *"Concave Utility Reinforcement Learning: the Mean-Field Game Viewpoint"*, *AAMAS* (2022), arXiv:2106.03787 | Discounted flow constraints & optimality condition (`MeanField/Flow`, `MeanField/Variational`, Phase 7A); monotone payoffs (`MeanField/Monotone`, Phase 7B); potentials & concavity (`MeanField/Potential`, Phase 7C); gap of the last Frank–Wolfe iterate (`MathlibExtras/FrankWolfe`, `MeanField/BestReplyAveraging`, Phase 7E). Numbering of arXiv v4. |
 | `[MER+22]` | Working preprint | Paul Muller et al., *Learning Correlated Equilibria in Mean-Field Games*, arXiv:2208.10138 (2022) | $N$ players with a rate, for (coarse) correlated equilibria, Theorem 23 (`MeanField/FinitePopulation`, Phase 7D; `MeanField/BestReplyAveraging`, Phase 7E). |
 | `[SBR18]` | Working paper | Naci Saldi, Tamer Başar & Maxim Raginsky, *"Markov–Nash Equilibria in Mean-Field Games with Discounted Cost"*, *SIAM J. Control Optim.* 56(6), 4256–4287 (2018), arXiv:1612.07878 | Published discounted model & equilibrium, with interaction through states only (`MeanField/Basic`, Phase 7A); $N$ players without a rate (`MeanField/FinitePopulation`, Phase 7D). Numbering of arXiv v2. |
+
+### `Coalitional/` (Games with Transferable Utility)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[Bon63]` | Working paper | Olga N. Bondareva, *"Several Applications of Linear Programming Methods to the Theory of Cooperative Games"*, *Problemy Kibernetiki* 10, 119–139 (1963, in Russian) | Model, imputations & the inequalities of the core (`Coalitional/Defs`, `Coalitional/Core`, Phase 8A). Title and numbering of the English translation in the Princeton archive of economic papers. |
 
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

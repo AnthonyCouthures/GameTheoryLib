@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Examples.Coalitional
 public import GameTheoryLib.Examples.Dynamic
 public import GameTheoryLib.Examples.ExtensiveForm
 public import GameTheoryLib.Examples.Information

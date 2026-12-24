@@ -389,6 +389,11 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
 
+-- Phase 8 · Coalitional games (8A)
+#print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
+#print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
+#print axioms GameTheoryLib.CoalitionalGame.convex_core
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -524,6 +529,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_two_rounds_iff
 #print axioms GameTheoryLib.Examples.PushingCost.sum_potential_le
 #print axioms GameTheoryLib.Examples.PushingCost.isEquilibrium_iff
+
+-- Headline worked examples · Coalitional
+#print axioms GameTheoryLib.Examples.Majority.core_eq_empty
+#print axioms GameTheoryLib.Examples.Glove.core_eq_singleton
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

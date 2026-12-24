@@ -88,9 +88,9 @@ open GameTheoryLib
 umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
 `GameTheoryLib.NormalForm.ZeroSum`, `GameTheoryLib.Dynamic`,
 `GameTheoryLib.Information`, `GameTheoryLib.Repeated`,
-`GameTheoryLib.ExtensiveForm`, `GameTheoryLib.ExtensiveForm.ZeroSum`, and
-`GameTheoryLib.MeanField`). Worked games and counterexamples live separately
-behind `import GameTheoryLib.Examples`. See
+`GameTheoryLib.ExtensiveForm`, `GameTheoryLib.ExtensiveForm.ZeroSum`,
+`GameTheoryLib.MeanField`, and `GameTheoryLib.Coalitional`). Worked games and
+counterexamples live separately behind `import GameTheoryLib.Examples`. See
 [ARCHITECTURE.md](ARCHITECTURE.md) and the
 [API docs](https://gametheorylib.org/docs/) for the full module tree.
 
@@ -134,6 +134,9 @@ behind `import GameTheoryLib.Examples`. See
   equilibria, variational-inequality and potential characterizations, monotone
   existence and uniqueness, finite-population $\varepsilon$-Nash bounds, and
   best-reply averaging rates.
+- **[Coalitional](GameTheoryLib/Coalitional.lean)**:
+  games with transferable utility and the module they form, imputations, and the
+  core.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
   reusable convex-simplex, Bochner-integral, Hoeffding, trajectory-measure,
   first-order, Frank–Wolfe, metric-projection, pseudoinverse, graph-flow /
@@ -144,8 +147,9 @@ behind `import GameTheoryLib.Examples`. See
   [Dynamic](GameTheoryLib/Examples/Dynamic.lean),
   [ExtensiveForm](GameTheoryLib/Examples/ExtensiveForm.lean),
   [Information](GameTheoryLib/Examples/Information.lean),
-  [Repeated](GameTheoryLib/Examples/Repeated.lean), and
-  [MeanField](GameTheoryLib/Examples/MeanField.lean)):
+  [Repeated](GameTheoryLib/Examples/Repeated.lean),
+  [MeanField](GameTheoryLib/Examples/MeanField.lean), and
+  [Coalitional](GameTheoryLib/Examples/Coalitional.lean)):
   worked benchmarks and counterexamples paired with each research subphase;
   browse them on the [examples page](https://gametheorylib.org/examples.html).
 
