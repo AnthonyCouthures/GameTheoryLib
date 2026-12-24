@@ -24,7 +24,8 @@ variable {N U R : Type*} [DecidableEq N]
 /-- Every unilateral payoff change of player `i` equals `w i` times the change in the
 potential.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), §2. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.2), where the weights
+are positive. -/
 def IsWeightedPotential [AddGroup U] [SMul R U] (G : StrategicGame N U) (w : N → R)
     (Φ : G.Profile → U) : Prop :=
   ∀ (σ : G.Profile) (i : N) (a : G.strategy i),

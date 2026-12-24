@@ -30,16 +30,16 @@ variable (G : StrategicGame N U)
 /-- An action is a best response exactly when it maximizes `Φ` against the same
 actions of the other players.
 
-Reference: Voorneveld, *Best-Response Potential Games* (2000). -/
+Reference: Voorneveld, *Best-Response Potential Games* (2000), Definition 2.1. -/
 def IsBestResponsePotential [LE U] [LE V] (Φ : G.Profile → V) : Prop :=
   ∀ (σ : G.Profile) (i : N) (a : G.strategy i),
     G.IsBestResponse σ i a ↔ ∀ b, Φ (deviate σ i b) ≤ Φ (deviate σ i a)
 
 /-- An action that maximizes `Φ` against the other players' actions is a best response.
-There can be other best responses.
+There can be other best responses. Where `Φ` has no maximum, this says nothing.
 
 Reference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and
-Potential Games* (2006). -/
+Potential Games* (2006), §3, equation (2), which also requires `Φ` to be continuous. -/
 def IsPseudoPotential [LE U] [LE V] (Φ : G.Profile → V) : Prop :=
   ∀ (σ : G.Profile) (i : N) (a : G.strategy i),
     (∀ b, Φ (deviate σ i b) ≤ Φ (deviate σ i a)) → G.IsBestResponse σ i a
@@ -76,7 +76,8 @@ theorem IsBestResponsePotential.isPseudoPotential [LE U] [LE V]
 
 /-- Every generalized ordinal potential is a pseudo-potential.
 
-Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.1. -/
+Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.1, one of the
+inclusions. -/
 theorem IsGeneralizedOrdinalPotential.isPseudoPotential [LinearOrder U] [Preorder V]
     (hΦ : G.IsGeneralizedOrdinalPotential Φ) : G.IsPseudoPotential Φ := by
   intro σ i a ha b
@@ -85,7 +86,9 @@ theorem IsGeneralizedOrdinalPotential.isPseudoPotential [LinearOrder U] [Preorde
   rw [deviate, deviate, deviate, Function.update_idem]
 
 /-- Pure Nash equilibria are precisely the unilateral maxima of a best-response
-potential. -/
+potential.
+
+Reference: Voorneveld, *Best-Response Potential Games* (2000), Proposition 2.2. -/
 theorem IsBestResponsePotential.isNashEquilibrium_iff [LE U] [LE V]
     (hΦ : G.IsBestResponsePotential Φ) (σ : G.Profile) :
     G.IsNashEquilibrium σ ↔ ∀ i (a : G.strategy i), Φ (deviate σ i a) ≤ Φ σ := by
@@ -107,14 +110,17 @@ theorem IsPseudoPotential.isNashEquilibrium [LE U] [LE V] (hΦ : G.IsPseudoPoten
 
 /-- A finite game with a pseudo-potential has a pure Nash equilibrium.
 
-Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.2. -/
+Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.2, finite case. -/
 theorem IsPseudoPotential.exists_isNashEquilibrium [LE U] [LinearOrder V] [Finite G.Profile]
     [Nonempty G.Profile] (hΦ : G.IsPseudoPotential Φ) : ∃ σ, G.IsNashEquilibrium σ := by
   obtain ⟨σ, hσ⟩ := Finite.exists_max Φ
   exact ⟨σ, hΦ.isNashEquilibrium fun _ _ => hσ _⟩
 
 /-- With finitely many actions and at most one best response in every situation, a
-pseudo-potential is a best-response potential. -/
+pseudo-potential is a best-response potential.
+
+Reference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and
+Potential Games* (2006), Remark 1. -/
 theorem IsPseudoPotential.isBestResponsePotential [LE U] [LinearOrder V]
     [∀ i, Finite (G.strategy i)] (hΦ : G.IsPseudoPotential Φ)
     (huniq : ∀ σ i (a b : G.strategy i),
@@ -148,7 +154,8 @@ theorem IsPseudoPotential.no_infinite_path [LE U] [LinearOrder V] [Finite G.Prof
 
 /-- In a finite game with a best-response potential, best-response play stops.
 
-Reference: Voorneveld, *Best-Response Potential Games* (2000). -/
+Reference: Voorneveld, *Best-Response Potential Games* (2000), a consequence of
+Theorem 3.1, which excludes best-response cycles. -/
 theorem IsBestResponsePotential.no_infinite_best_response_path [LE U] [LinearOrder V]
     [Finite G.Profile] (hΦ : G.IsBestResponsePotential Φ) :
     ¬ ∃ p : ℕ → G.Profile, ∀ n, G.BestResponds (p n) (p (n + 1)) := by

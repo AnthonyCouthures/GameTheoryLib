@@ -41,7 +41,8 @@ theorem IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le [Preorder V
 /-- Compact action spaces and an upper semicontinuous potential guarantee a pure
 Nash equilibrium. The player type can be infinite.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.3. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.3, which assumes continuous
+payoffs and an exact potential instead. -/
 theorem IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous
     [LinearOrder V] [∀ i, TopologicalSpace (G.strategy i)] [∀ i, CompactSpace (G.strategy i)]
     [Nonempty G.Profile] (hΦ : G.IsGeneralizedOrdinalPotential Φ)
@@ -61,8 +62,8 @@ variable {N U : Type*} {E : N → Type*} [DecidableEq N] [Finite N] [LinearOrder
 /-- With a concave ordinal potential, a profile at which the potential is
 differentiable is a pure Nash equilibrium if and only if it maximizes the potential.
 
-Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with
-differentiability of the potential added. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), footnote 4, which reports a result of
+Neyman (1991) for exact potentials and mixed equilibria. -/
 theorem isNashEquilibrium_iff_isMaxOn_potential
     (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv σ))
     (hconc : ConcaveOn ℝ G.feasible P) (σ : G.toStrategicGame.Profile)
