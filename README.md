@@ -72,25 +72,36 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [TwoPlayer](GameTheoryLib/NormalForm/TwoPlayer.lean),
   [MixedStrategy](GameTheoryLib/NormalForm/MixedStrategy.lean),
   [Constrained](GameTheoryLib/NormalForm/Constrained.lean),
+  [ConstrainedPiLp](GameTheoryLib/NormalForm/ConstrainedPiLp.lean),
+  [Correlated](GameTheoryLib/NormalForm/Correlated.lean),
   [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
-  [Potential](GameTheoryLib/NormalForm/Potential.lean),
-  [ExactPotential](GameTheoryLib/NormalForm/ExactPotential.lean),
-  [PotentialConstructions](GameTheoryLib/NormalForm/PotentialConstructions.lean),
-  [WeightedPotential](GameTheoryLib/NormalForm/WeightedPotential.lean),
-  [OrdinalPotential](GameTheoryLib/NormalForm/OrdinalPotential.lean),
-  [BestResponsePotential](GameTheoryLib/NormalForm/BestResponsePotential.lean),
-  [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
-  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
-  [ConcavePotential](GameTheoryLib/NormalForm/ConcavePotential.lean),
-  [CrossDerivative](GameTheoryLib/NormalForm/CrossDerivative.lean),
-  [ApproximateImprovement](GameTheoryLib/NormalForm/ApproximateImprovement.lean), plus
+  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus
+  [NormalForm.Potential](GameTheoryLib/NormalForm/Potential.lean):
+  [Basic](GameTheoryLib/NormalForm/Potential/Basic.lean),
+  [Exact](GameTheoryLib/NormalForm/Potential/Exact.lean),
+  [Constructions](GameTheoryLib/NormalForm/Potential/Constructions.lean),
+  [Weighted](GameTheoryLib/NormalForm/Potential/Weighted.lean),
+  [Ordinal](GameTheoryLib/NormalForm/Potential/Ordinal.lean),
+  [BestResponse](GameTheoryLib/NormalForm/Potential/BestResponse.lean),
+  [Congestion](GameTheoryLib/NormalForm/Potential/Congestion.lean),
+  [Concave](GameTheoryLib/NormalForm/Potential/Concave.lean),
+  [CrossDerivative](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean),
+  [Approximate](GameTheoryLib/NormalForm/Potential/Approximate.lean),
   [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
   [SaddlePoint](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean),
   [MixedStrategy](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
   [Minimax](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean),
-  [Stackelberg](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean)):
+  [Stackelberg](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean),
+  [Quadratic](GameTheoryLib/NormalForm/ZeroSum/Quadratic.lean),
+  [StateQuadratic](GameTheoryLib/NormalForm/ZeroSum/StateQuadratic.lean), and
+  [NormalForm.Decomposition](GameTheoryLib/NormalForm/Decomposition.lean):
+  [PayoffSpace](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean),
+  [FlowGraph](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean),
+  [Subspaces](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean),
+  [Harmonic](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
+  [Hodge](GameTheoryLib/NormalForm/Decomposition/Hodge.lean)):
   strategic, two-player, cost-form zero-sum, mixed, constrained, and Stackelberg
   games; iterated strict dominance, unilateral improvement paths, exact / ordinal /
   generalized ordinal potential convergence, the four-cycle test for exact
@@ -116,8 +127,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   programming and feedback saddles, feedback Nash verification, zero-sum
   Riccati feedback and disturbance attenuation, controlled invariance,
   safety, reachability, and noiseless invariance covers. For two controllers
-  with separate quadratic costs, the [coupled Riccati equations](GameTheoryLib/Dynamic/LQ/CoupledRiccati.lean)
-  give a [feedback Nash equilibrium](GameTheoryLib/Dynamic/LQ/NashVerification.lean)
+  with separate quadratic costs, the [coupled Riccati equations](GameTheoryLib/Dynamic/LQ/Nash/CoupledRiccati.lean)
+  give a [feedback Nash equilibrium](GameTheoryLib/Dynamic/LQ/Nash/Verification.lean)
   under symmetric weights, strict convexity in each player's action and
   invertibility of the joint response matrix at each step. Neither player
   can improve by deviating after any history.
@@ -132,8 +143,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   yields a pure [subgame-perfect equilibrium](GameTheoryLib/ExtensiveForm/Subgame.lean)
   and, in zero-sum games, [pure saddle values](GameTheoryLib/ExtensiveForm/ZeroSum/SaddlePoint.lean)
   after every history. [History trees](GameTheoryLib/ExtensiveForm/FeedbackNash.lean)
-  connect subgame perfection to feedback Nash. The [entry](GameTheoryLib/Examples/EntryDeterrence.lean)
-  and [centipede](GameTheoryLib/Examples/Centipede.lean) games show how
+  connect subgame perfection to feedback Nash. The [entry](GameTheoryLib/Examples/ExtensiveForm/EntryDeterrence.lean)
+  and [centipede](GameTheoryLib/Examples/ExtensiveForm/Centipede.lean) games show how
   off-path choices distinguish Nash equilibria from subgame-perfect ones.
 - **[Information](GameTheoryLib/Information.lean)** models [static teams](GameTheoryLib/Information/Teams/Defs.lean)
   whose agents choose rules based on private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
@@ -144,8 +155,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   shows that garbling a signal cannot reduce optimal Bayes or minimax risk.
   The proof works for arbitrary alphabets with finitely supported laws.
 - **[Repeated](GameTheoryLib/Repeated.lean)** covers discounted zero-sum
-  [stochastic games](GameTheoryLib/Repeated/Shapley.lean) (Shapley contraction
-  and [stationary mixed saddles](GameTheoryLib/Repeated/Optimality.lean)) and
+  [stochastic games](GameTheoryLib/Repeated/Stochastic/Shapley.lean) (Shapley contraction
+  and [stationary mixed saddles](GameTheoryLib/Repeated/Stochastic/Optimality.lean)) and
   [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
   [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
@@ -169,27 +180,27 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
   worked games and counterexamples covering pure/mixed matching pennies,
   quadratic minimax thresholds, two-route congestion,
-  [exact potentials of symmetric two-by-two games](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean),
-  [the max-cut game](GameTheoryLib/Examples/MaxCut.lean),
-  [a weighted potential without an exact one](GameTheoryLib/Examples/WeightedPrisonersDilemma.lean),
-  [games separating the three kinds of potential](GameTheoryLib/Examples/PotentialClasses.lean),
-  [a pseudo-potential game with a best-response cycle](GameTheoryLib/Examples/PseudoPotentialCycle.lean),
+  [exact potentials of symmetric two-by-two games](GameTheoryLib/Examples/NormalForm/PotentialPrisonersDilemma.lean),
+  [the max-cut game](GameTheoryLib/Examples/NormalForm/MaxCut.lean),
+  [a weighted potential without an exact one](GameTheoryLib/Examples/NormalForm/WeightedPrisonersDilemma.lean),
+  [games separating the three kinds of potential](GameTheoryLib/Examples/NormalForm/PotentialClasses.lean),
+  [a pseudo-potential game with a best-response cycle](GameTheoryLib/Examples/NormalForm/PseudoPotentialCycle.lean),
   Stackelberg commitment and tie-breaking, coupled quadratic VIs,
-  [Cournot competition](GameTheoryLib/Examples/Cournot.lean),
-  [a strictly concave potential with many equilibria](GameTheoryLib/Examples/ConcavePotentialTies.lean),
-  [bilinear games with symmetric influence](GameTheoryLib/Examples/BilinearGame.lean),
-  [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/UnboundedPotential.lean),
+  [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean),
+  [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),
+  [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),
+  [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
   sign cancellation, move-order gaps,
   backup-power feedback Nash, controlled invariance covers,
-  [sharp two-stage attenuation](GameTheoryLib/Examples/ScalarLQ.lean),
-  [scalar feedback Nash with unequal effort penalties](GameTheoryLib/Examples/ScalarLQNash.lean),
-  [estimation from private bits](GameTheoryLib/Examples/TeamEstimation.lean),
-  [a nonconvex team](GameTheoryLib/Examples/NonconvexTeam.lean),
-  [optimal error after degrading a binary sensor](GameTheoryLib/Examples/BinarySensor.lean),
-  [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
-  [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean),
-  [a population that spreads over two sites](GameTheoryLib/Examples/TwoSites.lean), and
-  [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).
+  [sharp two-stage attenuation](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean),
+  [scalar feedback Nash with unequal effort penalties](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean),
+  [estimation from private bits](GameTheoryLib/Examples/Information/TeamEstimation.lean),
+  [a nonconvex team](GameTheoryLib/Examples/Information/NonconvexTeam.lean),
+  [optimal error after degrading a binary sensor](GameTheoryLib/Examples/Information/BinarySensor.lean),
+  [sequential entry deterrence](GameTheoryLib/Examples/ExtensiveForm/EntryDeterrence.lean),
+  [imperfect recall](GameTheoryLib/Examples/ExtensiveForm/ImperfectRecall.lean),
+  [a population that spreads over two sites](GameTheoryLib/Examples/MeanField/TwoSites.lean), and
+  [MatchingPenniesExit](GameTheoryLib/Examples/NormalForm/MatchingPenniesExit.lean).
 
 ### Worked example: matching pennies with an exit
 

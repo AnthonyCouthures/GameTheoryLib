@@ -10,20 +10,21 @@ This chapter develops the linear-quadratic (LQ) milestones of Phase~4
         quadratic minimization by completing the square
         (\leanmod{GameTheoryLib.MathlibExtras.QuadraticOptimization}),
         convex--concave quadratic games and state-parameterized value forms
-        (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Quadratic}), and the
+        (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Quadratic},
+        \leanmod{GameTheoryLib.NormalForm.ZeroSum.StateQuadratic}), and the
         unconstrained scalar cross-term threshold benchmark
-        (\leanmod{GameTheoryLib.Examples.QuadraticSaddle}).
+        (\leanmod{GameTheoryLib.Examples.NormalForm.QuadraticSaddle}).
   \item \textbf{Zero-sum LQ games and disturbance attenuation (Phase~4B, proved):}
-        finite-horizon dynamics (\leanmod{GameTheoryLib.Dynamic.LQ.Defs}),
+        finite-horizon dynamics (\leanmod{GameTheoryLib.Dynamic.LQ.ZeroSum.Defs}),
         the generalized difference Riccati equation
-        (\leanmod{GameTheoryLib.Dynamic.LQ.Riccati}), feedback verification
-        and $H^{\infty}$ bounds (\leanmod{GameTheoryLib.Dynamic.LQ.Verification}),
-        and a sharp scalar threshold (\leanmod{GameTheoryLib.Examples.ScalarLQ}).
+        (\leanmod{GameTheoryLib.Dynamic.LQ.ZeroSum.Riccati}), feedback verification
+        and $H^{\infty}$ bounds (\leanmod{GameTheoryLib.Dynamic.LQ.ZeroSum.Verification}),
+        and a sharp scalar threshold (\leanmod{GameTheoryLib.Examples.Dynamic.ScalarLQ}).
   \item \textbf{Non-zero-sum LQ feedback Nash games (Phase~4C, proved):}
-        two controllers with separate costs (\leanmod{GameTheoryLib.Dynamic.LQ.NashDefs}),
-        coupled Riccati equations (\leanmod{GameTheoryLib.Dynamic.LQ.CoupledRiccati}),
-        verification after every history (\leanmod{GameTheoryLib.Dynamic.LQ.NashVerification}),
-        and asymmetric scalar effort penalties (\leanmod{GameTheoryLib.Examples.ScalarLQNash}).
+        two controllers with separate costs (\leanmod{GameTheoryLib.Dynamic.LQ.Nash.Defs}),
+        coupled Riccati equations (\leanmod{GameTheoryLib.Dynamic.LQ.Nash.CoupledRiccati}),
+        verification after every history (\leanmod{GameTheoryLib.Dynamic.LQ.Nash.Verification}),
+        and asymmetric scalar effort penalties (\leanmod{GameTheoryLib.Examples.Dynamic.ScalarLQNash}).
 \end{itemize}
 Phase~4D uses the quadratic minimum criterion for decentralized estimation
 in Chapter~\ref{chap:information}, Proposition~\ref{prop:team-quadratic-and-counterexample}.

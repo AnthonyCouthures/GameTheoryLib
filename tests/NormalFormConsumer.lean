@@ -373,6 +373,25 @@ example (μ : ∀ j, MixedStrategy (G.strategy j)) :
 
 end MixedExtension
 
+section Correlated
+
+open Convexity
+
+variable {N : Type*} [DecidableEq N] (G : StrategicGame N ℝ)
+
+-- A pure Nash equilibrium placed as a point mass is a zero-tolerance CCE.
+example {σ : G.Profile} (h : G.IsNashEquilibrium σ) :
+    G.IsApproxCCE (.single σ) 0 := by
+  intro i a
+  simpa only [iConvexComb_single, add_zero] using h i a
+
+-- Larger tolerances relax the coarse correlated equilibrium inequalities.
+example {μ : StdSimplex ℝ G.Profile} {ε δ : ℝ} (h : G.IsApproxCCE μ ε) (hεδ : ε ≤ δ) :
+    G.IsApproxCCE μ δ :=
+  fun i a => (h i a).trans (add_le_add le_rfl hεδ)
+
+end Correlated
+
 section PotentialConstructions
 
 open StrategicGame
