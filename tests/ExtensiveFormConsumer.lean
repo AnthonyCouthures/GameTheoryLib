@@ -1,6 +1,6 @@
 import GameTheoryLib.ExtensiveForm
 
-open GameTheoryLib Convexity
+open GameTheoryLib GameTheoryLib.MathlibExtras Convexity
 
 section Reduction
 

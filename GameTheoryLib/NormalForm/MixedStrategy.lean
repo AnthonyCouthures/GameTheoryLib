@@ -23,7 +23,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 /-- A mixed strategy is a finitely supported probability distribution on actions.
 The pure action `a` is represented by `StdSimplex.single a`. -/
@@ -73,10 +73,10 @@ theorem expectedPayoff_eq_sum [∀ j, Fintype (G.strategy j)]
 
 /-- Replacing player `i`'s mixed strategy evaluates expected payoff as the convex
 combination of player `i`'s pure-deviation expected payoffs. -/
-theorem expectedPayoff_update (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N)
+theorem expectedPayoff_update (μ : G.mixedExtension.Profile) (i : N)
     (p : MixedStrategy (G.strategy i)) :
-    G.expectedPayoff (Function.update μ i p) i =
-      p.iConvexComb fun a_i => G.expectedPayoff (Function.update μ i (.single a_i)) i := by
+    G.expectedPayoff (deviate μ i p) i =
+      p.iConvexComb fun a_i => G.expectedPayoff (deviate μ i (.single a_i)) i := by
   classical
   simp only [expectedPayoff, iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
   let S : Finset G.Profile :=
@@ -132,40 +132,40 @@ theorem expectedPayoff_update (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N)
 
 /-- A mixed strategy is a best response for player `i` against `μ` if and only if
 every pure action in its support achieves the maximum pure-deviation expected payoff. -/
-theorem isBestResponse_mixedExtension_iff (μ : ∀ j, MixedStrategy (G.strategy j)) (i : N)
+theorem isBestResponse_mixedExtension_iff (μ : G.mixedExtension.Profile) (i : N)
     (p : MixedStrategy (G.strategy i)) :
     G.mixedExtension.IsBestResponse μ i p ↔
       ∀ a ∈ p.weights.support, ∀ b : G.strategy i,
-        G.expectedPayoff (Function.update μ i (.single b)) i ≤
-          G.expectedPayoff (Function.update μ i (.single a)) i := by
+        G.expectedPayoff (deviate μ i (.single b)) i ≤
+          G.expectedPayoff (deviate μ i (.single a)) i := by
   have h : G.mixedExtension.IsBestResponse μ i p ↔
       ∀ q : MixedStrategy (G.strategy i),
-        q.iConvexComb (fun a_i => G.expectedPayoff (Function.update μ i (.single a_i)) i) ≤
-          p.iConvexComb (fun a_i => G.expectedPayoff (Function.update μ i (.single a_i)) i) :=
+        q.iConvexComb (fun a_i => G.expectedPayoff (deviate μ i (.single a_i)) i) ≤
+          p.iConvexComb (fun a_i => G.expectedPayoff (deviate μ i (.single a_i)) i) :=
     forall_congr' fun q => by
-      change G.expectedPayoff (Function.update μ i q) i ≤
-        G.expectedPayoff (Function.update μ i p) i ↔ _
+      change G.expectedPayoff (deviate μ i q) i ≤
+        G.expectedPayoff (deviate μ i p) i ↔ _
       rw [G.expectedPayoff_update μ i q, G.expectedPayoff_update μ i p]
   exact h.trans (iConvexComb_max_iff p _)
 
 /-- A mixed profile is a Nash equilibrium of the mixed extension if and only if
 every pure action in every player's support is a best response to the opponents'
 mixed strategies. -/
-theorem isNashEquilibrium_mixedExtension_iff (μ : ∀ j, MixedStrategy (G.strategy j)) :
+theorem isNashEquilibrium_mixedExtension_iff (μ : G.mixedExtension.Profile) :
     G.mixedExtension.IsNashEquilibrium μ ↔
       ∀ i, ∀ a ∈ (μ i).weights.support, ∀ b : G.strategy i,
-        G.expectedPayoff (Function.update μ i (.single b)) i ≤
-          G.expectedPayoff (Function.update μ i (.single a)) i :=
+        G.expectedPayoff (deviate μ i (.single b)) i ≤
+          G.expectedPayoff (deviate μ i (.single a)) i :=
   (isNashEquilibrium_iff_isBestResponse (G := G.mixedExtension) (σ := μ)).trans
     (forall_congr' fun i => G.isBestResponse_mixedExtension_iff μ i (μ i))
 
 /-- If every pure action of every player earns the same expected payoff against the
 remaining players' mixed strategies in `μ`, then `μ` is a mixed Nash equilibrium. -/
 theorem isNashEquilibrium_mixedExtension_of_const_pure {G : StrategicGame N ℝ}
-    {μ : ∀ j, MixedStrategy (G.strategy j)}
+    {μ : G.mixedExtension.Profile}
     (h : ∀ i (a b : G.strategy i),
-      G.expectedPayoff (Function.update μ i (.single a)) i =
-        G.expectedPayoff (Function.update μ i (.single b)) i) :
+      G.expectedPayoff (deviate μ i (.single a)) i =
+        G.expectedPayoff (deviate μ i (.single b)) i) :
     G.mixedExtension.IsNashEquilibrium μ :=
   (G.isNashEquilibrium_mixedExtension_iff μ).mpr fun i a _ b => (h i b a).le
 
@@ -175,10 +175,10 @@ profiles with coordinate `i` fixed to `a_i`. -/
 theorem expectedPayoff_uniform_update_single
     [∀ j, Fintype (G.strategy j)] [∀ j, Nonempty (G.strategy j)]
     (i : N) (a_i : G.strategy i) :
-    let unif : ∀ j, MixedStrategy (G.strategy j) := fun _ => .barycenter
-    G.expectedPayoff (Function.update unif i (.single a_i)) i =
+    let unif : G.mixedExtension.Profile := fun _ => .barycenter
+    G.expectedPayoff (deviate unif i (.single a_i)) i =
       (∏ j, (Fintype.card (G.strategy j) : ℝ)⁻¹) *
-        ∑ a : G.Profile, G.payoff (Function.update a i a_i) i := by
+        ∑ a : G.Profile, G.payoff (deviate a i a_i) i := by
   classical
   intro unif
   rw [expectedPayoff_eq_sum]

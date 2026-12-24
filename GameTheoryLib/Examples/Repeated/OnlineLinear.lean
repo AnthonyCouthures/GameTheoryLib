@@ -23,7 +23,7 @@ namespace GameTheoryLib.Examples.OnlineLinear
 
 @[expose] public section
 
-open Finset NoRegret Set
+open Finset MathlibExtras NoRegret Set
 open scoped RealInnerProductSpace
 
 /-- The payoff per unit is `1` in even rounds and `-1` in odd rounds. -/

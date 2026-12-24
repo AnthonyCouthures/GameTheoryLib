@@ -1,6 +1,6 @@
 import GameTheoryLib.Repeated
 
-open GameTheoryLib ZeroSumStochasticGame MeasureTheory
+open GameTheoryLib GameTheoryLib.MathlibExtras ZeroSumStochasticGame MeasureTheory
 
 section ArbitraryGame
 
@@ -11,6 +11,10 @@ example (p : MixedStrategy U) (q : MixedStrategy W) :
     (G.stepDist s p q).iConvexComb (fun z => G.cost s z.row z.col + G.discount * v z.next) =
       (G.auxiliary v s).expectedCost p q :=
   G.stepDist_auxiliary v s p q
+
+example {z₁ z₂ : Step S U W} (hr : z₁.row = z₂.row) (hc : z₁.col = z₂.col)
+    (hn : z₁.next = z₂.next) : z₁ = z₂ := by
+  ext <;> assumption
 
 variable [Finite U] [Finite W] [Finite S]
 

@@ -13,9 +13,9 @@ A strongly convex function grows at least quadratically away from a minimizer on
 its domain. The minimizer can lie on the boundary, and no derivative is needed.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E} {f : E → ℝ} {m : ℝ}
   {x y : E}
@@ -43,4 +43,4 @@ theorem add_sq_norm_sub_le_of_isMinOn (hf : StrongConvexOn K m f) (hx : x ∈ K)
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

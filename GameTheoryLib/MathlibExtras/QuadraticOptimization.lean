@@ -30,9 +30,9 @@ of concave quadratics `w ↦ -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c` and ce
 unboundedness when curvature has the wrong sign in some direction.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -309,4 +309,4 @@ end RealOptimization
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

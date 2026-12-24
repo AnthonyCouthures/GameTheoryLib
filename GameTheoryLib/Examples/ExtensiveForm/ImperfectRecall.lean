@@ -1,7 +1,6 @@
 module
 
 public import GameTheoryLib.ExtensiveForm.Kuhn
-public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 
 import Mathlib.Tactic.NormNum
 

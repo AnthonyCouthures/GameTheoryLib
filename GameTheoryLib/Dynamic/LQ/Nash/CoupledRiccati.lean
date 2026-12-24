@@ -15,9 +15,9 @@ selects a unique joint action at every state.
 
 namespace GameTheoryLib.NashLQGame
 
-@[expose] public section
+public section
 
-open Matrix TwoPlayer
+open MathlibExtras Matrix TwoPlayer
 
 universe u
 

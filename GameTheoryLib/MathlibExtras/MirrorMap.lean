@@ -24,9 +24,9 @@ in the dual norm. Here the norm comes from an inner product and also measures th
 in any dimension.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 
@@ -36,14 +36,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
 unknown payoff functions* (2019), Definition 3.1. -/
-def IsMirrorMap (K : Set E) (h : E → ℝ) (Q : E → E) : Prop :=
+@[expose] def IsMirrorMap (K : Set E) (h : E → ℝ) (Q : E → E) : Prop :=
   ∀ y, Q y ∈ K ∧ IsMaxOn (fun x => ⟪y, x⟫ - h x) K (Q y)
 
 /-- How far the regularized score at `p` falls below its maximum, attained at `Q y`.
 
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
 unknown payoff functions* (2019), Definition 4.2. -/
-def fenchelCoupling (h : E → ℝ) (Q : E → E) (p y : E) : ℝ :=
+@[expose] def fenchelCoupling (h : E → ℝ) (Q : E → E) (p y : E) : ℝ :=
   h p - h (Q y) - ⟪y, p - Q y⟫
 
 namespace IsMirrorMap
@@ -204,4 +204,4 @@ theorem isMirrorMap_metricProjection {K : Set E} (hne : K.Nonempty) (hc : IsComp
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

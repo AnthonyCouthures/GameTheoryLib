@@ -29,7 +29,7 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[History-dependent mixed strategies and trajectory measure]
   \label{def:trajectory-measure}
-  \lean{GameTheoryLib.ZeroSumStochasticGame.History, GameTheoryLib.ZeroSumStochasticGame.Strategy, GameTheoryLib.ZeroSumStochasticGame.stationary, GameTheoryLib.ZeroSumStochasticGame.stepDist, GameTheoryLib.ZeroSumStochasticGame.pathMeasure, GameTheoryLib.Trajectory.law, GameTheoryLib.Trajectory.integral_step, GameTheoryLib.Trajectory.cylinder_step, GameTheoryLib.Trajectory.law_unique}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.History, GameTheoryLib.ZeroSumStochasticGame.Strategy, GameTheoryLib.ZeroSumStochasticGame.stationary, GameTheoryLib.ZeroSumStochasticGame.stepDist, GameTheoryLib.ZeroSumStochasticGame.pathMeasure, GameTheoryLib.MathlibExtras.Trajectory.law, GameTheoryLib.MathlibExtras.Trajectory.integral_step, GameTheoryLib.MathlibExtras.Trajectory.cylinder_step, GameTheoryLib.MathlibExtras.Trajectory.law_unique}
   \leanok
   \uses{def:mixed-extension}
   Fix finite nonempty state and action types $S, U, W$ and a transition kernel
@@ -371,7 +371,7 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Finite-time regret bound for Hedge]
   \label{thm:hedge-regret-bound}
-  \lean{GameTheoryLib.iConvexComb_exp_le, GameTheoryLib.NoRegret.externalRegret_hedge_le, GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_exp_le, GameTheoryLib.NoRegret.externalRegret_hedge_le, GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le}
   \leanok
   \uses{def:external-regret-hedge}
   For every loss sequence $\ell_t : A \to [0, 1]$ ($t < T$) and every
@@ -534,7 +534,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{definition}[Mirror maps and dual averaging]
   \label{def:dual-averaging}
-  \lean{GameTheoryLib.IsMirrorMap, GameTheoryLib.fenchelCoupling, GameTheoryLib.NoRegret.score}
+  \lean{GameTheoryLib.MathlibExtras.IsMirrorMap, GameTheoryLib.MathlibExtras.fenchelCoupling, GameTheoryLib.NoRegret.score}
   \leanok
   A map $Q$ is a \emph{mirror map} of the regularizer $h$ on $K$ if $Q(y)$ maximizes
   $\langle y,x\rangle-h(x)$ over $x\in K$, for every score $y$. The \emph{Fenchel coupling} is
@@ -545,7 +545,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{theorem}[Regret of dual averaging]
   \label{thm:dual-averaging-regret}
-  \lean{GameTheoryLib.add_sq_norm_sub_le_of_isMinOn, GameTheoryLib.IsMirrorMap.sq_norm_sub_le_fenchelCoupling, GameTheoryLib.IsMirrorMap.fenchelCoupling_le, GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling, GameTheoryLib.Examples.OnlineLinear.regret_eq}
+  \lean{GameTheoryLib.MathlibExtras.add_sq_norm_sub_le_of_isMinOn, GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling, GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_le, GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling, GameTheoryLib.Examples.OnlineLinear.regret_eq}
   \leanok
   \uses{def:dual-averaging}
   Let $h$ be $m$-strongly convex on $K$ with $m>0$. For arbitrary vectors $v_k$, every
@@ -569,7 +569,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{proposition}[Projection and Hedge]
   \label{prop:mirror-map-examples}
-  \lean{GameTheoryLib.isMirrorMap_metricProjection, GameTheoryLib.NoRegret.strongConvexOn_negEntropy, GameTheoryLib.NoRegret.isMirrorMap_softmax, GameTheoryLib.NoRegret.toLp_hedge_weights}
+  \lean{GameTheoryLib.MathlibExtras.isMirrorMap_metricProjection, GameTheoryLib.NoRegret.strongConvexOn_negEntropy, GameTheoryLib.NoRegret.isMirrorMap_softmax, GameTheoryLib.NoRegret.toLp_hedge_weights}
   \leanok
   \uses{def:dual-averaging, lem:metric-projection, def:external-regret-hedge}
   The metric projection onto a nonempty complete convex set is the mirror map of

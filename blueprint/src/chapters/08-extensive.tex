@@ -93,7 +93,7 @@ player's payoff is the cost minimized by the first player.
 
 \begin{definition}[Independent mixing of complete plans]
   \label{def:extensive-mixed-outcome}
-  \lean{GameTheoryLib.independentProduct, GameTheoryLib.ExtensiveGame.MixedProfile, GameTheoryLib.ExtensiveGame.mixedOutcome, GameTheoryLib.ExtensiveGame.IsNashEquilibrium, GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium}
+  \lean{GameTheoryLib.MathlibExtras.independentProduct, GameTheoryLib.ExtensiveGame.MixedProfile, GameTheoryLib.ExtensiveGame.mixedOutcome, GameTheoryLib.ExtensiveGame.IsNashEquilibrium, GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium}
   \leanok
   \uses{def:mixed-extension, def:extensive-game}
   Let $S=\prod_{i\in N} S_i$. Given $\mu\in\prod_i\DeltaSimp(S_i)$, draw
@@ -290,7 +290,7 @@ player's payoff is the cost minimized by the first player.
 
 \begin{lemma}[Embedding behavioral strategies into mixed strategies]
   \label{lem:behavioral-to-mixed}
-  \lean{GameTheoryLib.InformationSets.mixedOfBehavioral, GameTheoryLib.InformationSets.mixedOfBehavioral_weights, GameTheoryLib.iConvexComb_independentProduct_mul, GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral, GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral}
+  \lean{GameTheoryLib.InformationSets.mixedOfBehavioral, GameTheoryLib.InformationSets.mixedOfBehavioral_weights, GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul, GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral, GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral}
   \leanok
   \uses{def:extensive-to-normal, def:realization-equivalent, prop:realization-outcome}
   Let player~$i$ be not absent-minded. For every behavioral strategy $b_i$,
@@ -315,7 +315,7 @@ player's payoff is the cost minimized by the first player.
 
 \begin{theorem}[Kuhn's theorem]
   \label{thm:kuhn-theorem}
-  \lean{GameTheoryLib.eventWeight, GameTheoryLib.condOn, GameTheoryLib.eventWeight_mul_iConvexComb_condOn, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent, GameTheoryLib.GameTree.conditionalBehavioral, GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral, GameTheoryLib.GameTree.conditionalBehavioral_weights, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral, GameTheoryLib.ExtensiveGame.kuhn, GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome, GameTheoryLib.ExtensiveGame.exists_behavioral_payoff_eq}
+  \lean{GameTheoryLib.MathlibExtras.eventWeight, GameTheoryLib.MathlibExtras.condOn, GameTheoryLib.MathlibExtras.eventWeight_mul_iConvexComb_condOn, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent, GameTheoryLib.GameTree.conditionalBehavioral, GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral, GameTheoryLib.GameTree.conditionalBehavioral_weights, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral, GameTheoryLib.ExtensiveGame.kuhn, GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome, GameTheoryLib.ExtensiveGame.exists_behavioral_payoff_eq}
   \leanok
   \uses{def:behavioral-perfect-recall, lem:perfect-recall-consequences, def:realization-equivalent, prop:realization-outcome, lem:behavioral-to-mixed}
   Let player~$i$ have perfect recall and let

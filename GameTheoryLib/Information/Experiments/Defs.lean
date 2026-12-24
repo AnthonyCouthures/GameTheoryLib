@@ -18,7 +18,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 /-- A channel from states to signals. Each row has finite support.
 

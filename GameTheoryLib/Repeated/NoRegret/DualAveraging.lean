@@ -18,9 +18,9 @@ the dual norm. Here one inner-product norm measures both.
 
 namespace GameTheoryLib.NoRegret
 
-@[expose] public section
+public section
 
-open Finset
+open Finset MathlibExtras
 open scoped RealInnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -29,7 +29,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
 unknown payoff functions* (2019), §3, equation (DA). -/
-def score (γ : ℕ → ℝ) (v : ℕ → E) (y₀ : E) (n : ℕ) : E :=
+@[expose] def score (γ : ℕ → ℝ) (v : ℕ → E) (y₀ : E) (n : ℕ) : E :=
   y₀ + ∑ k ∈ range n, γ k • v k
 
 @[simp]

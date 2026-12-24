@@ -17,9 +17,9 @@ that the state weight or the transition matrix is invertible.
 
 namespace GameTheoryLib.ZeroSumLQGame
 
-@[expose] public section
+public section
 
-open Matrix ZeroSumGame
+open MathlibExtras Matrix ZeroSumGame
 
 variable {T : ℕ} {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
   [DecidableEq p] (G : ZeroSumLQGame T n m p) (γ : ℝ) (t : Fin T) {P : Matrix n n ℝ}

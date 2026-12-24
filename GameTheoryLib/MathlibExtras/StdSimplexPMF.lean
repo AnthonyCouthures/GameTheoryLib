@@ -11,9 +11,9 @@ integral against any function on a finite measurable space agrees with the
 simplex convex combination.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open Convexity MeasureTheory
 open scoped ENNReal
@@ -29,7 +29,9 @@ noncomputable def toPMF (p : StdSimplex ℝ X) : PMF X :=
 
 @[simp]
 theorem toPMF_apply (p : StdSimplex ℝ X) (x : X) :
-    toPMF p x = ENNReal.ofReal (p.weights x) := rfl
+    toPMF p x = ENNReal.ofReal (p.weights x) := by
+  unfold toPMF
+  rfl
 
 attribute [local instance] ConvexSpace.ofModule in
 /-- Integration against the discrete measure agrees with the weighted average. -/
@@ -43,4 +45,4 @@ theorem integral_toPMF [MeasurableSpace X] [Finite X] [MeasurableSingletonClass 
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

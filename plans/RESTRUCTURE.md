@@ -335,19 +335,19 @@ best practices.
 
 ### 3.1 Relax `check.mjs` Visibility Check (Selective `@[expose]`)
 
-- [ ] Update `check.mjs` line 230 to accept either `public section` or
+- [x] Update `check.mjs` line 230 to accept either `public section` or
   `@[expose] public section` on leaf modules.
-- [ ] Convert theorem-only modules and modules with heavy `noncomputable def`s
+- [x] Convert theorem-only modules and modules with heavy `noncomputable def`s
   whose bodies shouldn't unfold downstream (e.g., `TrajectoryMeasure`,
   `Dynamic/LQ/*/Defs`, `NormalForm/ConcaveVI`, `NormalForm/Decomposition/Hodge`,
   `Repeated/Stochastic/Discounted`) to plain `public section` with explicit
   `@[expose]` only on `abbrev`s, structures, and defs meant to unfold.
-- [ ] Document the selective `@[expose]` guideline and the `Defs.lean` vs.
+- [x] Document the selective `@[expose]` guideline and the `Defs.lean` vs.
   `Basic.lean` convention in `ARCHITECTURE.md` and `AGENTS.md`.
 
 ### 3.2 Namespace Hygiene for `MathlibExtras/`
 
-- [ ] Move the 9 root-level `MathlibExtras/` modules (`StdSimplex`,
+- [x] Move the 9 root-level `MathlibExtras/` modules (`StdSimplex`,
   `StdSimplexPMF`, `FirstOrder`, `MetricProjection`, `PiL2`,
   `VariationalInequality`, `SchurComplement`, `QuadraticOptimization`,
   `Hoeffding`) from bare `namespace GameTheoryLib` into
@@ -355,37 +355,37 @@ best practices.
   prefix so `website/Inspect.lean` retains all proof-graph edges into
   `MathlibExtras`; keep `TrajectoryMeasure.lean` in
   `GameTheoryLib.MathlibExtras.Trajectory` or `GameTheoryLib.Trajectory`).
-- [ ] Update callers (`open MathlibExtras` inside library proofs, plus
+- [x] Update callers (`open MathlibExtras` inside library proofs, plus
   `tests/MathlibExtrasConsumer.lean`, `Audit.lean`,
   `website/lib/dependencies.mjs`, `website/test.mjs`, and
   `blueprint/src/chapters/{03-static,05-quadratic,06-stochastic,07-information}.tex`).
 
 ### 3.3 API Ergonomics & Import Minimality
 
-- [ ] Add `@[ext]` lemmas to core record structures:
+- [x] Add `@[ext]` lemmas to core record structures:
   `DynamicGame.History`, `ZeroSumStochasticGame.Step`, `TwoPlayerGame`,
   `ZeroSumGame`, `QuadraticGame`, `StateQuadraticGame`.
-- [ ] Audit `StrategicGame.deviate` vs. `Function.update` in public signatures
+- [x] Audit `StrategicGame.deviate` vs. `Function.update` in public signatures
   of `NormalForm/MixedStrategy.lean` and `NormalForm/Constrained.lean` so
   normal-form APIs use a consistent style.
-- [ ] Remove transitively redundant direct `public import`s caught by
+- [x] Remove transitively redundant direct `public import`s caught by
   `#min_imports` (starting with `ExtensiveForm/Kuhn.lean`'s redundant
   `public import GameTheoryLib.MathlibExtras.StdSimplex`).
-- [ ] Review `TwoPlayerGame.toStrategicGame` and `ZeroSumGame.toStrategicGame`
+- [x] Review `TwoPlayerGame.toStrategicGame` and `ZeroSumGame.toStrategicGame`
   same-universe `{A B : Type u}` constraint (document explicitly in docstrings
   if keeping without `ULift` boilerplate).
 
 ### 3.4 Documentation & Metadata Sync
 
-- [ ] Update `docbuild/build.mjs` line 154 pillar list from
+- [x] Update `docbuild/build.mjs` line 154 pillar list from
   `(NormalForm, Dynamic, MathlibExtras)` to all 6 active theory pillars
   (`NormalForm, Dynamic, ExtensiveForm, Information, Repeated, MathlibExtras`).
-- [ ] Update `README.md` library structure bullets so all active submodules
+- [x] Update `README.md` library structure bullets so all active submodules
   (`NormalForm.Potential`, `NormalForm.Decomposition`,
   `NormalForm.ZeroSum.{Quadratic,StateQuadratic}`, `NormalForm.Correlated`,
   `MathlibExtras.{StdSimplexPMF,TrajectoryMeasure,Hoeffding}`, and all examples)
   are listed accurately.
-- [ ] Sync `website/lib/notes.mjs` `pillarMeta` (either add entries for
+- [x] Sync `website/lib/notes.mjs` `pillarMeta` (either add entries for
   `ExtensiveForm`, `Information`, `Repeated`, or remove dead fallback entries
   now superseded by umbrella docstrings).
 

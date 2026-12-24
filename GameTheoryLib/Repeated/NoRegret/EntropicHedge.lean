@@ -22,23 +22,23 @@ Euclidean norm, so the general results on dual averaging apply to it.
 
 namespace GameTheoryLib.NoRegret
 
-@[expose] public section
+public section
 
-open Finset Real
+open Finset MathlibExtras Real
 open scoped RealInnerProductSpace
 
 variable {A : Type*} [Fintype A]
 
 /-- Probability vectors as points of Euclidean space. -/
-def probabilitySimplex (A : Type*) [Fintype A] : Set (EuclideanSpace ℝ A) :=
+@[expose] def probabilitySimplex (A : Type*) [Fintype A] : Set (EuclideanSpace ℝ A) :=
   {x | (∀ a, 0 ≤ x a) ∧ ∑ a, x a = 1}
 
 /-- The sum of `x a * log (x a)`, which is minus the Shannon entropy. -/
-noncomputable def negEntropy (x : EuclideanSpace ℝ A) : ℝ :=
+@[expose] noncomputable def negEntropy (x : EuclideanSpace ℝ A) : ℝ :=
   ∑ a, x a * log (x a)
 
 /-- Exponential weights of a score vector, normalized to sum to one. -/
-noncomputable def softmax (y : EuclideanSpace ℝ A) : EuclideanSpace ℝ A :=
+@[expose] noncomputable def softmax (y : EuclideanSpace ℝ A) : EuclideanSpace ℝ A :=
   WithLp.toLp 2 fun a => exp (y a) / ∑ b, exp (y b)
 
 /-- The probability simplex is convex. -/

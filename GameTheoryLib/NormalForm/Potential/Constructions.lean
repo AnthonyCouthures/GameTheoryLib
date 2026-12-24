@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.NormalForm.Potential.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Group.Defs
 public import Mathlib.Algebra.GroupWithZero.Action.Defs
 public import Mathlib.Data.Finset.Filter
 public import Mathlib.Data.Fintype.Defs
@@ -24,7 +23,7 @@ Payoffs take values in an additive commutative group, and no order is used.
 
 namespace GameTheoryLib.StrategicGame
 
-@[expose] public section
+public section
 
 variable {N U : Type*}
 

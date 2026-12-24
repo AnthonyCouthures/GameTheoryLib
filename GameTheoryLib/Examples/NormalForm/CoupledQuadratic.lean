@@ -23,7 +23,7 @@ namespace GameTheoryLib.Examples.CoupledQuadratic
 @[expose] public section
 
 open scoped RealInnerProductSpace
-open Set
+open MathlibExtras Set
 
 /-- With `a = x false` and `b = x true`, the players maximize the negatives
 of the costs `a² - (2+b)a` and `b² - (2-a)b` on the unit interval. -/
