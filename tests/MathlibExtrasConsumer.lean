@@ -36,7 +36,14 @@ end PrefixLaws
 
 section StdSimplex
 
-open Convexity
+open Convexity MeasureTheory
+
+attribute [local instance] ConvexSpace.ofModule in
+example {X E : Type*} [MeasurableSpace X] [Finite X] [MeasurableSingletonClass X]
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    (p : StdSimplex ℝ X) (f : X → E) :
+    ∫ x, f x ∂(toPMF p).toMeasure = p.iConvexComb f :=
+  integral_toPMF p f
 
 example {A : Type*} [Finite A] (p : StdSimplex ℝ A) {f : A → ℝ}
     (h : ∀ a, f a ∈ Set.Icc (0 : ℝ) 1) (t : ℝ) :

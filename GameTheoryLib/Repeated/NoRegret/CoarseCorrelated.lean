@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.MathlibExtras.StdSimplex
+public import GameTheoryLib.NormalForm.Correlated
 public import GameTheoryLib.Repeated.NoRegret.Defs
 
 import Mathlib.Tactic.Linarith
@@ -19,18 +20,7 @@ namespace GameTheoryLib.StrategicGame
 
 open Convexity Finset NoRegret
 
-variable {N : Type*} [DecidableEq N] (G : StrategicGame N ℝ)
-
-/-- No player gains more than `ε` in expectation by committing to a single
-action before seeing the profile. At zero this is the Hannan set condition.
-
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4. -/
-def IsApproxCCE (μ : MixedStrategy G.Profile) (ε : ℝ) : Prop :=
-  ∀ i (a : G.strategy i),
-    (μ.iConvexComb fun s => G.payoff (deviate s i a) i) ≤
-      (μ.iConvexComb fun s => G.payoff s i) + ε
-
-variable [Fintype N]
+variable {N : Type*} [DecidableEq N] [Fintype N] (G : StrategicGame N ℝ)
 
 /-- The full-information loss vector for player `i` against the opponent
 mixtures in `p`. The player's own draw is overwritten by the candidate action. -/

@@ -28,7 +28,7 @@ export function examples(data) {
   const title = 'Worked examples'
   const intro = 'Concrete games, control benchmarks, and counterexamples.'
   const exampleMods = data.chapters.filter(m => m.pillar === 'Examples')
-  const ex = data.files.find(f => f.name === 'GameTheoryLib.Examples.MatchingPenniesExit')
+  const ex = data.files.find(f => f.name === 'GameTheoryLib.Examples.NormalForm.MatchingPenniesExit')
   const rows = ['Top', 'Bottom', 'Exit']
   const result = name => data.byId.get('GameTheoryLib.Examples.MatchingPenniesExit.' + name)
   const steps = [

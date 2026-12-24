@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.ExtensiveForm.Basic
 public import GameTheoryLib.MathlibExtras.StdSimplex
+public import GameTheoryLib.NormalForm.MixedStrategy
 
 /-!
 # Reduction to strategic form
@@ -30,7 +31,7 @@ abbrev Profile := G.info.Profile
 abbrev Leaf := G.tree.Leaf
 
 /-- The probability distribution on terminal histories under pure plans. -/
-noncomputable abbrev outcome (s : G.Profile) : MixedStrategy G.Leaf := G.tree.outcome s
+noncomputable abbrev outcome (s : G.Profile) : StdSimplex ℝ G.Leaf := G.tree.outcome s
 
 /-- The strategic form retains every contingency plan and pays its expected
 terminal utility, including chance moves.
@@ -77,7 +78,7 @@ variable [Fintype N] [DecidableEq N]
 /-- First draw the profile of plans independently, then play the chance moves.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §§4.2, 5.1. -/
-noncomputable def mixedOutcome (μ : G.MixedProfile) : MixedStrategy G.Leaf :=
+noncomputable def mixedOutcome (μ : G.MixedProfile) : StdSimplex ℝ G.Leaf :=
   (independentProduct μ).iConvexComb G.outcome
 
 /-- Probability of a terminal history as a sum over all pure plans.

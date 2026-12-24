@@ -27,7 +27,7 @@ inductive Path : GameTree I → GameTree I → Type (max u v (w + 1)) where
   /-- Stay at the current root. -/
   | root {t} : Path t t
   /-- Follow a draw, including a draw of probability zero. -/
-  | chance {B : Type w} [finite : Finite B] {p : MixedStrategy B} {next : B → GameTree I}
+  | chance {B : Type w} [finite : Finite B] {p : Convexity.StdSimplex ℝ B} {next : B → GameTree I}
       {r} (b : B) (tail : Path (next b) r) : Path (.chance p next) r
   /-- Follow the indicated action, whether played or not. -/
   | decision {i : N} {h : I.label i} {next : I.action i h → GameTree I}

@@ -1,7 +1,8 @@
 module
 
 public import GameTheoryLib.NormalForm.Constrained
-public import GameTheoryLib.NormalForm.MixedStrategy
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 public import Mathlib.Order.Filter.Extr
 
 /-!

@@ -90,7 +90,10 @@ test('the module and proof views identify coupled LQ games and their scalar exam
   for (const view of [gData.arch, gData.proofs]) {
     assert.equal(view.pillars.find(p => p.id === 'Dynamic').summary, dynamic.summary)
   }
-  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.NashDefs'].shortLabel, 'Nash definitions')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.ZeroSum.Defs'].shortLabel, 'Zero-sum LQ definitions')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.ZeroSum.Verification'].shortLabel, 'Zero-sum LQ verification')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.Nash.Defs'].shortLabel, 'Nash LQ definitions')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.Nash.Verification'].shortLabel, 'Nash LQ verification')
   assert.match(gData.proofs.meta['GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash'].title, /Coupled Riccati.*Nash/)
   assert.match(gData.proofs.meta['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash'].title, /Scalar.*Nash/)
 })
@@ -136,7 +139,7 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
     assert.match(gData.proofs.meta[id].title, author)
     assert.ok(sIndex.some(([title, name]) => name === id && author.test(title)))
   }
-  assert.equal(gData.arch.meta['module-GameTheoryLib.Examples.BinarySensor'].role, 'example')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Examples.Information.BinarySensor'].role, 'example')
   assert.match(gData.proofs.meta['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq'].title, /Minimax.*binary sensor/)
   assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
 })
@@ -470,8 +473,8 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.Examples.ScalarLQNash.col_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
     ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],
-    ['GameTheoryLib.StochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
-    ['GameTheoryLib.StochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
+    ['GameTheoryLib.ZeroSumStochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
+    ['GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
     ['GameTheoryLib.ExtensiveGame.kuhn', 'GameTheoryLib.GameTree.PerfectRecall.reaching_eq'],
     ['GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect', 'GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium'],
     ['GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values', 'GameTheoryLib.ZeroSumGame.IsSaddlePoint.values_eq'],

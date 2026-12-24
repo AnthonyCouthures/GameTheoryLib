@@ -1,10 +1,10 @@
 import GameTheoryLib.Repeated
 
-open GameTheoryLib StochasticGame MeasureTheory
+open GameTheoryLib ZeroSumStochasticGame MeasureTheory
 
 section ArbitraryGame
 
-variable {S U W : Type*} (G : StochasticGame S U W) (s : S)
+variable {S U W : Type*} (G : ZeroSumStochasticGame S U W) (s : S)
   (σ : Strategy S U W U) (τ : Strategy S U W W) (v : S → ℝ)
 
 example (p : MixedStrategy U) (q : MixedStrategy W) :
@@ -49,7 +49,7 @@ end ArbitraryGame
 section Bounds
 
 variable {S U W : Type*} [Fintype S] [Fintype U] [Fintype W]
-  (G : StochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
+  (G : ZeroSumStochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
 
 example (n : ℕ) (v : S → ℝ) :
     ‖G.estimate s σ τ v n - G.discountedCost s σ τ‖ ≤
