@@ -4,7 +4,6 @@ public import GameTheoryLib.MathlibExtras.VariationalInequality
 public import GameTheoryLib.MeanField.Flow
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -22,9 +21,9 @@ other vectors. The variational inequality never evaluates it there.
 
 namespace GameTheoryLib.MeanFieldGame
 
-@[expose] public section
+public section
 
-open Convexity Set
+open Convexity MathlibExtras Set
 open scoped RealInnerProductSpace
 
 variable {T : ℕ} {X A : Type*}
@@ -33,7 +32,7 @@ variable {T : ℕ} {X A : Type*}
 abbrev FlowSpace (T : ℕ) (X A : Type*) := EuclideanSpace ℝ (Fin (T + 1) × X × A)
 
 /-- The weights of a flow, listed as one vector. -/
-noncomputable def toVec (m : Flow T X A) : FlowSpace T X A :=
+@[expose] noncomputable def toVec (m : Flow T X A) : FlowSpace T X A :=
   WithLp.toLp 2 fun i => (m i.1).weights i.2
 
 @[simp] theorem toVec_apply (m : Flow T X A) (i : Fin (T + 1) × X × A) :
@@ -47,7 +46,7 @@ theorem toVec_injective : Function.Injective (toVec (T := T) (X := X) (A := A)) 
 variable (G : MeanFieldGame T X A)
 
 /-- The vectors of the population flows. -/
-noncomputable def flowSet : Set (FlowSpace T X A) := range fun π => toVec (G.flow π)
+@[expose] noncomputable def flowSet : Set (FlowSpace T X A) := range fun π => toVec (G.flow π)
 
 /-- The negative payoff of each time, state and action, as a function of the
 population flow. It is zero at vectors that are not flows. -/
@@ -58,7 +57,7 @@ noncomputable def costField : FlowSpace T X A → FlowSpace T X A :=
 variable {G}
 
 /-- The vector of a population flow, as a point of the feasible set. -/
-noncomputable def flowPoint (G : MeanFieldGame T X A) (π : Policy T X A) : G.flowSet :=
+@[expose] noncomputable def flowPoint (G : MeanFieldGame T X A) (π : Policy T X A) : G.flowSet :=
   ⟨toVec (G.flow π), π, rfl⟩
 
 @[simp] theorem costField_toVec (ν : Flow T X A) (i : Fin (T + 1) × X × A) :

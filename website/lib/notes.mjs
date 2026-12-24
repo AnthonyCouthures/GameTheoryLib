@@ -1,24 +1,7 @@
-// Optional editorial metadata for pillar summaries, module ordering, and
-// short display titles in the dependency graph and quick search.
+// Optional editorial metadata for module ordering and short display titles
+// in the dependency graph and quick search. Pillar titles and summaries come
+// directly from the sibling umbrella module docstrings in GameTheoryLib/.
 // Contributors do NOT need to add entries here for new Lean declarations.
-export const pillarMeta = {
-  NormalForm: {
-    title: 'Normal-form games',
-    summary: 'Strategic, two-player, zero-sum, mixed, and constrained games; dominance, improvement, potential/congestion, Stackelberg, concave VIs, and minimax.',
-  },
-  Dynamic: {
-    title: 'Dynamic games',
-    summary: 'Finite-horizon games with causal observations, worst-case guarantees, minimax DP, feedback Nash equilibria, zero-sum and coupled LQ Riccati equations, controlled invariance, reachability, and invariance covers.',
-  },
-  MathlibExtras: {
-    title: 'Mathlib extras',
-    summary: 'Reusable convex analysis, Hilbert projection, variational inequality, and simplex lemmas.',
-  },
-  Examples: {
-    title: 'Worked examples',
-    summary: 'Canonical games, control benchmarks, and counterexamples paired with library theorems.',
-  },
-}
 
 export const modules = {
   'GameTheoryLib.NormalForm.Basic': {
@@ -90,7 +73,7 @@ export const modules = {
   'GameTheoryLib.Information.Experiments.Defs': { title: 'Channels and risk' },
   'GameTheoryLib.Repeated.Stochastic.Defs': { title: 'Stochastic games' },
   'GameTheoryLib.Repeated.NoRegret.Defs': { title: 'Regret and empirical play' },
-  'GameTheoryLib.MeanField.Defs': { title: 'Mean field model' },
+  'GameTheoryLib.MeanField.Basic': { title: 'Mean field model' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
   'GameTheoryLib.MathlibExtras.StdSimplexPMF': { title: 'Standard simplex PMF' },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },

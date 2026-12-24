@@ -1,5 +1,5 @@
 import { esc, icon, layout, modulePage, page, refs, source } from './html.mjs'
-import { descriptions, modules as moduleNotes, pillarMeta } from './notes.mjs'
+import { descriptions, modules as moduleNotes } from './notes.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -150,19 +150,19 @@ const flagshipTitles = {
   'GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le': 'Tuned Hedge regret bound',
   'GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff': 'No-regret empirical CCE characterization',
   'GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq': 'Empirical zero-sum saddle gap identity',
-  'GameTheoryLib.iConvexComb_exp_le': 'Hoeffding’s lemma for simplex averages',
+  'GameTheoryLib.MathlibExtras.iConvexComb_exp_le': 'Hoeffding’s lemma for simplex averages',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential': 'Rosenthal potential theorem',
   'GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue': 'First-mover value of commitment',
   'GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium': 'Stackelberg equilibrium existence',
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI': 'Constrained Nash iff VI solution',
-  'GameTheoryLib.existsUnique_solvesVI': 'Unique variational inequality solution',
+  'GameTheoryLib.MathlibExtras.existsUnique_solvesVI': 'Unique variational inequality solution',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le': 'Minimax DP characterization',
   'GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati': 'Positive semidefiniteness of Riccati matrices',
   'GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix': 'Riccati update equals stage value matrix',
   'GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle': 'Zero-sum LQ Riccati feedback saddle',
   'GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound': 'Finite-horizon H∞ disturbance attenuation',
   'GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff': 'Sharp scalar H∞ attenuation threshold',
-  'GameTheoryLib.isGlobalMin_affine_quadratic_iff': 'Stationarity for affine quadratic minimization',
+  'GameTheoryLib.MathlibExtras.isGlobalMin_affine_quadratic_iff': 'Stationarity for affine quadratic minimization',
   'GameTheoryLib.NashLQGame.riccati_last': 'Terminal Riccati matrices',
   'GameTheoryLib.NashLQGame.riccati_castSucc': 'Coupled Riccati recursion',
   'GameTheoryLib.NashLQGame.WellPosed.state': 'Symmetric state weights',
@@ -193,7 +193,7 @@ const flagshipTitles = {
   'GameTheoryLib.Examples.ScalarLQNash.col_deviation': 'Column player’s deviation bound',
   'GameTheoryLib.Examples.ScalarLQNash.asymmetric_gains': 'Gains for unequal effort prices',
   'GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs': 'Costs for unequal effort prices',
-  'GameTheoryLib.isMinOn_of_coordinatewise': 'From coordinate minima to a joint minimum',
+  'GameTheoryLib.MathlibExtras.isMinOn_of_coordinatewise': 'From coordinate minima to a joint minimum',
   'GameTheoryLib.StaticTeam.IsTeamOptimal.isPersonByPersonOptimal': 'Team optimality rules out unilateral gains',
   'GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal': 'Nash equilibrium of the policy game',
   'GameTheoryLib.StaticTeam.convex_feasible': 'Convex sets of admissible rules',
@@ -332,7 +332,7 @@ function buildArchitecture(data, modules) {
 
   const pillars = [...theoryByPillar.entries()].map(([id, mods]) => {
     const umbrella = data.files.find(f => f.label === id)
-    const info = umbrella ?? pillarMeta[id] ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
+    const info = umbrella ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
     const sorted = [...mods].sort(rankOrder)
     const subgroups = [...new Set(sorted.map(m => meta[m.id].subgroup).filter(Boolean))]
     return {
@@ -387,7 +387,7 @@ function buildProofModel(data, proofs, arch) {
   const pillars = pillarOrder.map(pid => {
     const items = [...byPillar.get(pid)].sort(rankOrder)
     const umbrella = data.files.find(f => f.label === pid)
-    const info = umbrella ?? pillarMeta[pid] ?? { title: pid, summary: `Theorems in ${pid}.` }
+    const info = umbrella ?? { title: pid, summary: `Theorems in ${pid}.` }
     const headlines = items.filter(d => meta[d.id].headline)
     const featured = [...(headlines.length ? headlines : items)]
       .sort((a, b) => (Boolean(flagshipTitles[b.id] || descriptions[b.id]) - Boolean(flagshipTitles[a.id] || descriptions[a.id]))

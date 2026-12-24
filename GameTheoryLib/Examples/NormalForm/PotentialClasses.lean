@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.NormalForm.Potential.Ordinal
 public import Mathlib.Algebra.Group.Int.Defs
-public import Mathlib.Order.Defs.LinearOrder
 
 import GameTheoryLib.NormalForm.Potential.Exact
 import Mathlib.Algebra.Order.Ring.Int

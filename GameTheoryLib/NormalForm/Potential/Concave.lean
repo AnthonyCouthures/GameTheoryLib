@@ -21,7 +21,9 @@ equilibrium then maximizes it, and strict concavity leaves at most one.
 
 namespace GameTheoryLib
 
-@[expose] public section
+public section
+
+open MathlibExtras
 
 namespace StrategicGame
 

@@ -14,7 +14,7 @@ monotone Lipschitz field the projected step contracts, so Banach's theorem
 also supplies a solution on a nonempty complete convex set.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 @[expose] public section
 
@@ -141,4 +141,4 @@ theorem existsUnique_solvesVI (hmono : StronglyMonotoneOn K F m)
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

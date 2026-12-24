@@ -12,7 +12,7 @@ history-dependent unilateral deviations after every history.
 
 namespace GameTheoryLib.NashLQGame
 
-@[expose] public section
+public section
 
 open DynamicGame Matrix TwoPlayer
 

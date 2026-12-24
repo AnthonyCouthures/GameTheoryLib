@@ -34,7 +34,7 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
 
 \begin{lemma}[Quadratic minimization by completing the square]
   \label{lem:quad-complete-square}
-  \lean{GameTheoryLib.complete_square, GameTheoryLib.complete_square_of_mulVec_add_eq_zero, GameTheoryLib.isGlobalMin_quadratic_iff_mulVec_add_eq_zero, GameTheoryLib.quadratic_eval_neg_inv_mulVec, GameTheoryLib.min_le_quadratic_of_posDef, GameTheoryLib.min_lt_quadratic_of_posDef, GameTheoryLib.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec, GameTheoryLib.existsUnique_isGlobalMin_quadratic}
+  \lean{GameTheoryLib.MathlibExtras.complete_square, GameTheoryLib.MathlibExtras.complete_square_of_mulVec_add_eq_zero, GameTheoryLib.MathlibExtras.isGlobalMin_quadratic_iff_mulVec_add_eq_zero, GameTheoryLib.MathlibExtras.quadratic_eval_neg_inv_mulVec, GameTheoryLib.MathlibExtras.min_le_quadratic_of_posDef, GameTheoryLib.MathlibExtras.min_lt_quadratic_of_posDef, GameTheoryLib.MathlibExtras.isGlobalMin_quadratic_iff_eq_neg_inv_mulVec, GameTheoryLib.MathlibExtras.existsUnique_isGlobalMin_quadratic}
   \leanok
   Let $H \in \R^{m \times m}$ be symmetric positive definite
   ($H^\top = H \succ 0$), $b \in \R^m$, and $c \in \R$. Then for every
@@ -375,7 +375,7 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
 
 \begin{theorem}[Construction of linear feedback Nash equilibria]
   \label{thm:lq-feedback-nash}
-  \lean{GameTheoryLib.isGlobalMin_affine_quadratic_iff, GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity, GameTheoryLib.NashLQGame.isSymm_riccati, GameTheoryLib.NashLQGame.responseMatrix_mul_gain, GameTheoryLib.NashLQGame.feedback, GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff, GameTheoryLib.NashLQGame.WellPosed.stageNash, GameTheoryLib.NashLQGame.costToGo, GameTheoryLib.NashLQGame.costToGo_last, GameTheoryLib.NashLQGame.transition_feedback, GameTheoryLib.NashLQGame.stageCost_eq, GameTheoryLib.NashLQGame.costToGo_eq, GameTheoryLib.NashLQGame.WellPosed.le_costToGo, GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash}
+  \lean{GameTheoryLib.MathlibExtras.isGlobalMin_affine_quadratic_iff, GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity, GameTheoryLib.NashLQGame.isSymm_riccati, GameTheoryLib.NashLQGame.responseMatrix_mul_gain, GameTheoryLib.NashLQGame.feedback, GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff, GameTheoryLib.NashLQGame.WellPosed.stageNash, GameTheoryLib.NashLQGame.costToGo, GameTheoryLib.NashLQGame.costToGo_last, GameTheoryLib.NashLQGame.transition_feedback, GameTheoryLib.NashLQGame.stageCost_eq, GameTheoryLib.NashLQGame.costToGo_eq, GameTheoryLib.NashLQGame.WellPosed.le_costToGo, GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash}
   \leanok
   \uses{lem:quad-complete-square, thm:feedback-nash-verification, def:lq-coupled-riccati}
   If the coupled difference Riccati recursion of

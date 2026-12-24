@@ -165,7 +165,7 @@ GameTheoryLib/
 │       └── SaddlePoint.lean              pure continuation saddles & security values
 ├── MeanField.lean                      (umbrella)
 ├── MeanField/                          large populations of identical players
-│   ├── Defs.lean                         MeanFieldGame, flows, exact and approximate equilibria
+│   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
 │   ├── Flow.lean                         feasible flows & the policies that generate them
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
@@ -314,8 +314,8 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
 * **`ZeroSumStochasticGame S U W`** uses `Convexity.StdSimplex ℝ` for
   transition probabilities and `MixedStrategy` for player actions. A history
   contains the initial state and a finite sequence of observed triples
-  `(row, col, next)`. The generic `Trajectory.law` samples these triples from
-  the distributions assigned to successive prefixes.
+  `(row, col, next)`. The generic `MathlibExtras.Trajectory.law` samples these
+  triples from the distributions assigned to successive prefixes.
 * **`ExtensiveGame N`** bundles finite information sets and menus with a rooted
   `GameTree` and a proof that every label occurs. The same label may occur in
   multiple branches or repeatedly along a path. A subtree accepts the original
@@ -358,10 +358,20 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   docstrings.
 
 ### Module & File Hygiene
-* **Lean 4 module system:** Every file under `GameTheoryLib/` starts with `module`,
-  uses `public import` only for dependencies needed in public signatures,
-  carries a `/-! # Title ... -/` module docstring, and places declarations in
-  `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
+* **Lean 4 module system & selective `@[expose]`:** Every file under
+  `GameTheoryLib/` starts with `module`, uses `public import` only for
+  dependencies needed in public signatures, carries a `/-! # Title ... -/`
+  module docstring, and places declarations in either `public section` or
+  `@[expose] public section` inside `namespace GameTheoryLib` (or
+  sub-namespaces). Prefer plain `public section` on theorem-only modules and on
+  modules with heavy `noncomputable def`s whose bodies should stay opaque
+  downstream (adding explicit `@[expose]` only on `abbrev`s, structures, and
+  defs meant to unfold), reserving `@[expose] public section` for lightweight
+  definition and example modules.
+* **`Defs.lean` vs. `Basic.lean` convention:** For multi-file subfolders, follow
+  Mathlib's convention: name the entry module `Defs.lean` when it holds minimal
+  core structures/definitions and trivial `rfl` lemmas, and `Basic.lean` when it
+  pairs core definitions with initial API theorems.
 * **Umbrella modules are import-only (with heading + summary docstring):**
   `GameTheoryLib.lean`, `Examples.lean`, and every directory umbrella (`D.lean`
   paired with subdirectory `D/`) contain only
@@ -371,9 +381,13 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   and the website module graph render meaningful summaries. Leaf modules under
   `GameTheoryLib/` never import umbrella barrels (publicly or privately) — they
   import only the specific leaf modules they need.
-* **`MathlibExtras/` boundary:** Must contain zero game-theoretic definitions or
-  terminology; every lemma there should be a self-contained candidate for
-  upstreaming to Mathlib.
+* **`MathlibExtras/` boundary & namespace:** Must contain zero game-theoretic
+  definitions or terminology; every lemma there should be a self-contained
+  candidate for upstreaming to Mathlib. Declarations in `MathlibExtras/` live
+  under `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean`
+  under `namespace GameTheoryLib.MathlibExtras.Trajectory`), keeping the
+  `GameTheoryLib` prefix required by `website/Inspect.lean` while keeping the
+  top-level `GameTheoryLib` namespace dedicated to game-theoretic concepts.
 * **`Examples/` boundary:** Worked games and counterexamples live under
   `GameTheoryLib/Examples/` and are exported only through `GameTheoryLib/Examples.lean`,
   never through `GameTheoryLib.lean`.

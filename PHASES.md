@@ -1019,7 +1019,7 @@ players. One player does not change the law of the population.
 ### 7A Flows and equilibria
 
 - [x] **Define equilibria and write them as a variational inequality.**
-  [The model](GameTheoryLib/MeanField/Defs.lean) has decision times $0,\dots,T$. Payoffs and
+  [The model](GameTheoryLib/MeanField/Basic.lean) has decision times $0,\dots,T$. Payoffs and
   transitions of one player depend on the joint law of states and actions in the population.
   A policy generates a flow of such laws. It is an equilibrium if no policy earns more against
   that flow (`MeanFieldGame.IsEquilibrium`).

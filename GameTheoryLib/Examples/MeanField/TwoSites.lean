@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.MeanField.Defs
+public import GameTheoryLib.MeanField.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp

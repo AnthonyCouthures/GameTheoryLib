@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.MeanField.Defs
+public import GameTheoryLib.MeanField.Basic
 public import GameTheoryLib.MeanField.Flow
 public import GameTheoryLib.MeanField.Variational
 

@@ -1,6 +1,6 @@
 import GameTheoryLib.MeanField
 
-open GameTheoryLib MeanFieldGame Convexity
+open GameTheoryLib GameTheoryLib.MathlibExtras MeanFieldGame Convexity
 
 variable {T : ℕ} {X A : Type*}
 

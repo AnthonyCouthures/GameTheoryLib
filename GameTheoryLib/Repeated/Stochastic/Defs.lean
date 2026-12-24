@@ -46,6 +46,13 @@ structure Step (S U W : Type*) where
   /-- State reached after the two actions. -/
   next : S
 
+/-- Two recorded steps are equal if both actions and the realized next state agree. -/
+@[ext (iff := false)]
+theorem Step.ext {z₁ z₂ : Step S U W}
+    (hrow : z₁.row = z₂.row) (hcol : z₁.col = z₂.col) (hnext : z₁.next = z₂.next) :
+    z₁ = z₂ := by
+  cases z₁; cases z₂; cases hrow; cases hcol; cases hnext; rfl
+
 instance [Finite S] [Finite U] [Finite W] : Finite (Step S U W) :=
   Finite.of_injective (fun z => (z.row, z.col, z.next))
     (by rintro ⟨_, _, _⟩ ⟨_, _, _⟩ h; simpa using h)

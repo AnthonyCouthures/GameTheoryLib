@@ -27,7 +27,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 /-- A mean field game with decision times `0, …, T`. -/
 structure MeanFieldGame (T : ℕ) (X A : Type*) where
