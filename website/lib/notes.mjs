@@ -90,6 +90,7 @@ export const modules = {
   'GameTheoryLib.Information.Experiments.Defs': { title: 'Channels and risk' },
   'GameTheoryLib.Repeated.Stochastic.Defs': { title: 'Stochastic games' },
   'GameTheoryLib.Repeated.NoRegret.Defs': { title: 'Regret and empirical play' },
+  'GameTheoryLib.MeanField.Defs': { title: 'Mean field model' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
   'GameTheoryLib.MathlibExtras.StdSimplexPMF': { title: 'Standard simplex PMF' },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },

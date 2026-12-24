@@ -1038,7 +1038,7 @@ Moving costs $c$, and the last payoff is $-\kappa$ times the share of people at 
 For $0\le c\le\kappa$ and $\kappa>0$, a policy is an equilibrium exactly when a share
 $(1-c/\kappa)/2$ moves.
 
-**Plan & Read.** [Implementation plan](plans/7.md). `[GL26]` ch. 2 and (3.4) (published: `[SBR18]`, `[GPL+22]`).
+**Plan & Read.** [Implementation plan](plans/7.md). `[GL26]` ch. 2 and (3.3)–(3.4) (published, discounted: `[SBR18]`, `[GPL+22]`).
 
 ### 7B Monotone games
 

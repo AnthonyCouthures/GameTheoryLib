@@ -4,8 +4,9 @@
 The \texttt{MeanField/} pillar studies a large population of identical players. One player
 does not change the law of the population. The finite-horizon model
 \leanmod{GameTheoryLib.MeanField.Defs} follows the preprint of Guo and
-Lauri\`ere~\cite[Ch.~2]{GuoLauriere2026}. Saldi, Ba\c{s}ar and Raginsky give a published
-discounted version~\cite{SaldiBasarRaginsky2018}.
+Lauri\`ere~\cite[Ch.~2]{GuoLauriere2026}. Saldi, Ba\c{s}ar and Raginsky published a related
+discounted model, where players interact only through the law of the
+states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
 
 \section{Flows and equilibria}
 
@@ -38,7 +39,7 @@ discounted version~\cite{SaldiBasarRaginsky2018}.
   \uses{def:mean-field-game}
   Call $m$ \emph{feasible} in the environment $\nu$ if $m_0$ has state law $\mu_0$ and
   $\sum_a m_{t+1}(y, a) = \sum_{x, a} m_t(x, a) P_t(y \mid x, a, \nu_t)$ for $t < T$
-  \cite[eq.~(3.4)]{GuoLauriere2026}. The feasible flows are exactly the flows of policies.
+  \cite[eqs.~(3.3)--(3.4)]{GuoLauriere2026}. The feasible flows are exactly the flows of policies.
   Hence $\pi$ is an equilibrium if and only if $m^\pi$ has the largest value among the flows
   that are feasible in the environment $m^\pi$.
 \end{theorem}

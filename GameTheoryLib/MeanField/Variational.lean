@@ -124,7 +124,8 @@ theorem IsDecoupled.exists_isEquilibrium_iff (h : G.IsDecoupled) :
 equations with nonnegative entries.
 
 Reference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for
-Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), equation (3.4). -/
+Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), constraints of the
+linear program (3.3)–(3.4). -/
 theorem IsDecoupled.mem_flowSet_iff (h : G.IsDecoupled) (ν : StdSimplex ℝ (X × A))
     {v : FlowSpace T X A} : v ∈ G.flowSet ↔ (∀ i, 0 ≤ v i) ∧
       (∀ x, ∑ a, v (0, x, a) = G.initial.weights x) ∧

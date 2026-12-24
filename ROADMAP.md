@@ -41,7 +41,6 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 * Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
-
 * Phase 7A writes [mean field equilibria as a variational inequality](PHASES.md#7a-flows-and-equilibria).
 
 The remaining subphases are 5B, 5E and [7B–7E](PHASES.md#7-mean-field-games).

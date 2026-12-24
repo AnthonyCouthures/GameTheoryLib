@@ -60,7 +60,8 @@ version is equation (2) of Geist et al., *Concave Utility Reinforcement Learning
 Mean-Field Game Viewpoint* (2022).
 
 Reference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for
-Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), equation (3.4). -/
+Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), constraints of the
+linear program (3.3)–(3.4). -/
 def feasibleFlows (ν : Flow T X A) : Set (Flow T X A) :=
   {m | stateLaw (m 0) = G.initial ∧
     ∀ t : Fin T, stateLaw (m t.succ) = G.nextState t (ν t.castSucc) (m t.castSucc)}
