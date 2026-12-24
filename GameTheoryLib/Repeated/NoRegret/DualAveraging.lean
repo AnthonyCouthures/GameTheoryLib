@@ -11,6 +11,9 @@ import Mathlib.Tactic.Linarith
 Dual averaging adds each payoff vector, scaled by a step size, to a score and plays
 the mirrored score. The payoff vectors are arbitrary, so the bound holds against any
 opponent and for any horizon. The learner maximizes payoff.
+
+Mertikopoulos & Zhou (2019) allow any norm on the actions and measure payoff vectors in
+the dual norm. Here one inner-product norm measures both.
 -/
 
 namespace GameTheoryLib.NoRegret

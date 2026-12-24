@@ -18,6 +18,10 @@ score minus a regularizer. For a strongly convex regularizer, the Fenchel coupli
 compares a feasible point with a score vector. It dominates the squared distance to
 the mirrored point, and one score update changes it by a linear term plus a square.
 No convex conjugate or derivative of the regularizer is used.
+
+Mertikopoulos & Zhou (2019) allow any norm on a finite-dimensional space and measure scores
+in the dual norm. Here the norm comes from an inner product and also measures the scores,
+in any dimension.
 -/
 
 namespace GameTheoryLib
@@ -82,7 +86,7 @@ theorem sq_norm_sub_le_fenchelCoupling (hQ : IsMirrorMap K h Q) (hh : StrongConv
 /-- Mirror maps of an `m`-strongly convex regularizer are Lipschitz with constant `1 / m`.
 
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
-unknown payoff functions* (2019), Proposition 3.2. -/
+unknown payoff functions* (2019), Proposition 3.2, part 3. -/
 theorem norm_sub_le (hQ : IsMirrorMap K h Q) (hh : StrongConvexOn K m h) (hm : 0 < m) (y z : E) :
     ‖Q z - Q y‖ ≤ ‖z - y‖ / m := by
   have h₁ := hQ.sq_norm_sub_le_fenchelCoupling hh (hQ z).1 y

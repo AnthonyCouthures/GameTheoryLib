@@ -1,5 +1,5 @@
 {
-  "digest": "6842e5238d95d316ae7e8a99e9040e055c04bc9be02a4d48ef186f60c22ffc14",
+  "digest": "aece719f7c6dd1f16af1ba115f80b7f187632c999ec8ea1a001f4a9013de9ec9",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -6408,13 +6408,13 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras.MirrorMap",
-      "doc": "# Mirror maps and the Fenchel coupling\n\nA mirror map sends a score vector to a feasible point that maximizes the linear\nscore minus a regularizer. For a strongly convex regularizer, the Fenchel coupling\ncompares a feasible point with a score vector. It dominates the squared distance to\nthe mirrored point, and one score update changes it by a linear term plus a square.\nNo convex conjugate or derivative of the regularizer is used.",
+      "doc": "# Mirror maps and the Fenchel coupling\n\nA mirror map sends a score vector to a feasible point that maximizes the linear\nscore minus a regularizer. For a strongly convex regularizer, the Fenchel coupling\ncompares a feasible point with a score vector. It dominates the squared distance to\nthe mirrored point, and one score update changes it by a linear term plus a square.\nNo convex conjugate or derivative of the regularizer is used.\n\nMertikopoulos & Zhou (2019) allow any norm on a finite-dimensional space and measure scores\nin the dual norm. Here the norm comes from an inner product and also measures the scores,\nin any dimension.",
       "imports": ["GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.StrongConvexity","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Topology.Semicontinuity.Defs","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring","Mathlib.Topology.Semicontinuity.Basic"],
       "items": [
         {
           "id": "GameTheoryLib.IsMirrorMap",
           "kind": "Definition",
-          "line": 35,
+          "line": 39,
           "doc": "For every score `y`, the point `Q y` lies in `K` and maximizes `⟪y, x⟫ - h x` there.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 3.1.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6422,7 +6422,7 @@
         {
           "id": "GameTheoryLib.fenchelCoupling",
           "kind": "Definition",
-          "line": 42,
+          "line": 46,
           "doc": "How far the regularized score at `p` falls below its maximum, attained at `Q y`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 4.2.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6430,7 +6430,7 @@
         {
           "id": "GameTheoryLib.IsMirrorMap.fenchelCoupling_nonneg",
           "kind": "Theorem",
-          "line": 50,
+          "line": 54,
           "doc": "The Fenchel coupling with a feasible point is nonnegative for any regularizer.",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6438,7 +6438,7 @@
         {
           "id": "GameTheoryLib.IsMirrorMap.add_inner_le_fenchelCoupling",
           "kind": "Theorem",
-          "line": 58,
+          "line": 62,
           "doc": "Moving the score from `y` to `z` increases the Fenchel coupling by at least a linear\nterm at the old mirrored point, for any regularizer.",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6446,7 +6446,7 @@
         {
           "id": "GameTheoryLib.IsMirrorMap.sq_norm_sub_le_fenchelCoupling",
           "kind": "Theorem",
-          "line": 68,
+          "line": 72,
           "doc": "The Fenchel coupling dominates the squared distance to the mirrored score.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 4.3(b).",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.add_sq_norm_sub_le_of_isMinOn","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6454,15 +6454,15 @@
         {
           "id": "GameTheoryLib.IsMirrorMap.norm_sub_le",
           "kind": "Theorem",
-          "line": 86,
-          "doc": "Mirror maps of an `m`-strongly convex regularizer are Lipschitz with constant `1 / m`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 3.2.",
+          "line": 90,
+          "doc": "Mirror maps of an `m`-strongly convex regularizer are Lipschitz with constant `1 / m`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 3.2, part 3.",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.IsMirrorMap.sq_norm_sub_le_fenchelCoupling","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.IsMirrorMap.fenchelCoupling_le",
           "kind": "Theorem",
-          "line": 105,
+          "line": 109,
           "doc": "Moving the score from `y` to `z` changes the Fenchel coupling by at most a linear\nterm at the old mirrored point plus a multiple of the squared step.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 4.3(c).",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.IsMirrorMap.sq_norm_sub_le_fenchelCoupling","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6470,7 +6470,7 @@
         {
           "id": "GameTheoryLib.IsMirrorMap.const_mul",
           "kind": "Theorem",
-          "line": 122,
+          "line": 126,
           "doc": "Scaling a regularizer by `r > 0` scales the scores of its mirror map by `r`.",
           "uses": ["GameTheoryLib.IsMirrorMap"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6478,7 +6478,7 @@
         {
           "id": "GameTheoryLib.exists_isMirrorMap",
           "kind": "Theorem",
-          "line": 131,
+          "line": 135,
           "doc": "Every lower semicontinuous regularizer on a nonempty compact set has a mirror map.",
           "uses": ["GameTheoryLib.IsMirrorMap"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6486,7 +6486,7 @@
         {
           "id": "GameTheoryLib.strongConvexOn_const_mul",
           "kind": "Theorem",
-          "line": 143,
+          "line": 147,
           "doc": "Scaling by `r ≥ 0` multiplies the modulus of strong convexity by `r`.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6494,7 +6494,7 @@
         {
           "id": "GameTheoryLib.IsMirrorMap.pi",
           "kind": "Theorem",
-          "line": 157,
+          "line": 161,
           "doc": "Applying a mirror map in each coordinate gives the mirror map of the summed\nregularizers on the product set. Each player can therefore update on their own.",
           "uses": ["GameTheoryLib.IsMirrorMap"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6502,7 +6502,7 @@
         {
           "id": "GameTheoryLib.strongConvexOn_pi_sum",
           "kind": "Theorem",
-          "line": 166,
+          "line": 170,
           "doc": "A sum of `m`-strongly convex functions of the coordinates is `m`-strongly convex for the\n`L²` norm on the product.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6510,7 +6510,7 @@
         {
           "id": "GameTheoryLib.strongConvexOn_half_sq_norm",
           "kind": "Theorem",
-          "line": 180,
+          "line": 184,
           "doc": "Half the squared norm is `1`-strongly convex on any convex set.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6518,7 +6518,7 @@
         {
           "id": "GameTheoryLib.isMirrorMap_metricProjection",
           "kind": "Theorem",
-          "line": 190,
+          "line": 194,
           "doc": "The metric projection is the mirror map of half the squared norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Example 3.1.",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.metricProjection","GameTheoryLib.metricProjection_inner_le_zero"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10562,13 +10562,13 @@
     },
     {
       "name": "GameTheoryLib.Repeated.NoRegret.DualAveraging",
-      "doc": "# Regret of dual averaging\n\nDual averaging adds each payoff vector, scaled by a step size, to a score and plays\nthe mirrored score. The payoff vectors are arbitrary, so the bound holds against any\nopponent and for any horizon. The learner maximizes payoff.",
+      "doc": "# Regret of dual averaging\n\nDual averaging adds each payoff vector, scaled by a step size, to a score and plays\nthe mirrored score. The payoff vectors are arbitrary, so the bound holds against any\nopponent and for any horizon. The learner maximizes payoff.\n\nMertikopoulos & Zhou (2019) allow any norm on the actions and measure payoff vectors in\nthe dual norm. Here one inner-product norm measures both.",
       "imports": ["GameTheoryLib.MathlibExtras.MirrorMap","Mathlib.Algebra.BigOperators.Intervals","Mathlib.Tactic.Linarith"],
       "items": [
         {
           "id": "GameTheoryLib.NoRegret.score",
           "kind": "Definition",
-          "line": 29,
+          "line": 32,
           "doc": "The score after `n` rounds: the initial score plus the weighted payoff vectors so far.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), §3, equation (DA).",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10576,7 +10576,7 @@
         {
           "id": "GameTheoryLib.NoRegret.score_zero",
           "kind": "Theorem",
-          "line": 33,
+          "line": 36,
           "doc": "",
           "uses": ["GameTheoryLib.NoRegret.score"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10584,7 +10584,7 @@
         {
           "id": "GameTheoryLib.NoRegret.score_succ",
           "kind": "Theorem",
-          "line": 37,
+          "line": 40,
           "doc": "Each round adds one weighted payoff vector to the score.",
           "uses": ["GameTheoryLib.NoRegret.score"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10592,7 +10592,7 @@
         {
           "id": "GameTheoryLib.NoRegret.sum_inner_add_fenchelCoupling_le",
           "kind": "Theorem",
-          "line": 48,
+          "line": 51,
           "doc": "The energy inequality of dual averaging: weighted linear regret against `p` plus the\nfinal Fenchel coupling is at most the initial coupling plus the accumulated squares.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (4.29).",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.IsMirrorMap.fenchelCoupling_le","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.score_succ","GameTheoryLib.NoRegret.score_zero","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10600,7 +10600,7 @@
         {
           "id": "GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling",
           "kind": "Theorem",
-          "line": 65,
+          "line": 68,
           "doc": "Weighted linear regret of dual averaging against any feasible point.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (4.29).",
           "uses": ["GameTheoryLib.IsMirrorMap","GameTheoryLib.IsMirrorMap.fenchelCoupling_nonneg","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.sum_inner_add_fenchelCoupling_le","GameTheoryLib.fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
