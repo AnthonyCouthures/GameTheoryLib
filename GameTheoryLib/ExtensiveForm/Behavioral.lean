@@ -68,7 +68,7 @@ information set, independently at each visit.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.1. -/
 noncomputable def behavioralOutcome (b : I.BehavioralProfile) :
-    (t : GameTree I) → MixedStrategy t.Leaf
+    (t : GameTree I) → StdSimplex ℝ t.Leaf
   | .terminal _ => .single PUnit.unit
   | .chance (finite := _) p next => p.iConvexComb fun c =>
       ((next c).behavioralOutcome b).map fun z => (⟨c, z⟩ : Σ j, (next j).Leaf)
@@ -90,7 +90,7 @@ theorem behavioralOutcome_terminal (u : N → ℝ) :
     (terminal (I := I) u).behavioralOutcome b = .single PUnit.unit := rfl
 
 /-- Chance multiplies the continuation probability by the probability of the edge. -/
-theorem behavioralOutcome_chance_weights {B : Type w} [Finite B] (p : MixedStrategy B)
+theorem behavioralOutcome_chance_weights {B : Type w} [Finite B] (p : StdSimplex ℝ B)
     (next : B → GameTree I) (c : B) (z : (next c).Leaf) :
     ((chance p next).behavioralOutcome b).weights ⟨c, z⟩ =
       p.weights c * ((next c).behavioralOutcome b).weights z :=
@@ -139,7 +139,7 @@ theorem realization_terminal (u : N → ℝ) (z : (terminal (I := I) u).Leaf) :
     (terminal u).realization i β z = 1 := rfl
 
 @[simp]
-theorem realization_chance {B : Type w} [Finite B] (p : MixedStrategy B)
+theorem realization_chance {B : Type w} [Finite B] (p : StdSimplex ℝ B)
     (next : B → GameTree I) (c : B) (z : (next c).Leaf) :
     (chance p next).realization i β ⟨c, z⟩ = (next c).realization i β z := rfl
 
@@ -240,7 +240,7 @@ abbrev BehavioralProfile := G.info.BehavioralProfile
 /-- The probability distribution on terminal histories under local randomization.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §6.1. -/
-noncomputable abbrev behavioralOutcome (b : G.BehavioralProfile) : MixedStrategy G.Leaf :=
+noncomputable abbrev behavioralOutcome (b : G.BehavioralProfile) : StdSimplex ℝ G.Leaf :=
   G.tree.behavioralOutcome b
 
 /-- Point masses at the actions of pure plans give the pure terminal law. -/

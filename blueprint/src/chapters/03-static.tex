@@ -4,13 +4,13 @@
 This chapter develops Phase~2 of GameTheoryLib:
 \begin{itemize}
   \item \textbf{Potential and congestion games:}
-        \leanmod{GameTheoryLib.NormalForm.Potential},
-        \leanmod{GameTheoryLib.NormalForm.ExactPotential},
-        \leanmod{GameTheoryLib.NormalForm.PotentialConstructions},
-        \leanmod{GameTheoryLib.NormalForm.WeightedPotential},
-        \leanmod{GameTheoryLib.NormalForm.OrdinalPotential},
-        \leanmod{GameTheoryLib.NormalForm.BestResponsePotential},
-        \leanmod{GameTheoryLib.NormalForm.Congestion}.
+        \leanmod{GameTheoryLib.NormalForm.Potential.Basic},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Exact},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Constructions},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Weighted},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Ordinal},
+        \leanmod{GameTheoryLib.NormalForm.Potential.BestResponse},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
         \leanmod{GameTheoryLib.NormalForm.ZeroSum.Stackelberg}.
@@ -19,18 +19,19 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
         \leanmod{GameTheoryLib.NormalForm.ConcaveVI},
-        \leanmod{GameTheoryLib.NormalForm.ConcavePotential},
-        \leanmod{GameTheoryLib.NormalForm.CrossDerivative},
-        \leanmod{GameTheoryLib.NormalForm.ApproximateImprovement}.
+        \leanmod{GameTheoryLib.NormalForm.Potential.Concave},
+        \leanmod{GameTheoryLib.NormalForm.Potential.CrossDerivative},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Approximate}.
   \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Subspaces},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.
   \item \textbf{Price of anarchy:}
         \leanmod{GameTheoryLib.NormalForm.Smoothness},
-        \leanmod{GameTheoryLib.NormalForm.AffineCongestion}.
+        \leanmod{GameTheoryLib.NormalForm.Potential.AffineCongestion}.
 \end{itemize}
 
 \section{Potential and congestion games}
@@ -319,7 +320,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{prop:four-cycle-examples}
   \lean{GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame, GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential, GameTheoryLib.Examples.PotentialPrisonersDilemma.isNashEquilibrium_iff, GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies}
   \leanok
-  \uses{def:nash-eq, thm:exact-potential-test, def:payoff-space}
+  \uses{def:nash-eq, thm:exact-potential-test, prop:matching-pennies-no-pure}
   Every symmetric two-by-two game has an exact potential. If defecting is
   strictly better against either action, mutual defection is the only pure Nash
   equilibrium. Matching pennies has no exact potential.
@@ -1004,6 +1005,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 This section develops Phase~2D (\leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
 \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
+\leanmod{GameTheoryLib.NormalForm.Decomposition.Subspaces},
 \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
 \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}),
 formalizing the combinatorial Hodge decomposition of Candogan, Menache, Ozdaglar,

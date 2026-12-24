@@ -182,31 +182,13 @@ end Congestion
 
 section PriceOfAnarchy
 
-variable {N R K : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [Field K] [LinearOrder K]
+variable {N K : Type*} [Fintype N] [DecidableEq N] [Field K] [LinearOrder K]
     [IsStrictOrderedRing K]
 
 example {G : StrategicGame N K} {lam mu : K} (h : G.IsSmooth G.socialCost lam mu) (hmu : mu < 1)
     {σ : G.Profile} (hσ : G.IsNashEquilibrium σ) (τ : G.Profile) :
     G.socialCost σ ≤ lam / (1 - mu) * G.socialCost τ :=
   (h τ).le_of_isNashEquilibrium hmu le_rfl hσ
-
--- When costs ignore the load, every equilibrium is optimal.
-example (G : CongestionGame N R K) (c : R → K) (hc : ∀ r n, G.cost r n = c r)
-    {σ τ : ∀ i, G.strategy i} (hσ : G.toStrategicGame.IsNashEquilibrium σ) :
-    G.socialCost σ ≤ G.socialCost τ := by
-  have h : G.toStrategicGame.IsSmooth G.socialCost 1 0 :=
-    G.isSmooth_of_forall_load (fun r m n _ => by rw [hc, hc]) fun r x y => by simp [hc]
-  simpa using (h τ).mul_le_of_isNashEquilibrium (G.socialCost_toStrategicGame σ).ge hσ
-
--- Every cost equals the load, as in the original papers.
-example (G : CongestionGame N R K) (hc : ∀ r n, G.cost r n = n)
-    [Finite G.toStrategicGame.Profile] [Nonempty G.toStrategicGame.Profile]
-    (τ : ∀ i, G.strategy i) :
-    (∀ σ, G.toStrategicGame.IsNashEquilibrium σ → G.socialCost σ ≤ 5 / 2 * G.socialCost τ) ∧
-      ∃ σ, G.toStrategicGame.IsNashEquilibrium σ ∧ G.socialCost σ ≤ 8 / 5 * G.socialCost τ := by
-  have hG : G.HasAffineCosts := fun r => ⟨1, 0, zero_le_one, le_rfl, fun n => by simp [hc]⟩
-  obtain ⟨σ, hσ, h⟩ := hG.exists_isNashEquilibrium_socialCost_le
-  exact ⟨fun _ hσ => hG.socialCost_le_of_isNashEquilibrium hσ τ, σ, hσ, h τ⟩
 
 end PriceOfAnarchy
 
@@ -402,6 +384,25 @@ example (μ : ∀ j, MixedStrategy (G.strategy j)) :
   G.isNashEquilibrium_mixedExtension_iff μ
 
 end MixedExtension
+
+section Correlated
+
+open Convexity
+
+variable {N : Type*} [DecidableEq N] (G : StrategicGame N ℝ)
+
+-- A pure Nash equilibrium placed as a point mass is a zero-tolerance CCE.
+example {σ : G.Profile} (h : G.IsNashEquilibrium σ) :
+    G.IsApproxCCE (.single σ) 0 := by
+  intro i a
+  simpa only [iConvexComb_single, add_zero] using h i a
+
+-- Larger tolerances relax the coarse correlated equilibrium inequalities.
+example {μ : StdSimplex ℝ G.Profile} {ε δ : ℝ} (h : G.IsApproxCCE μ ε) (hεδ : ε ≤ δ) :
+    G.IsApproxCCE μ δ :=
+  fun i a => (h i a).trans (add_le_add le_rfl hεδ)
+
+end Correlated
 
 section PotentialConstructions
 

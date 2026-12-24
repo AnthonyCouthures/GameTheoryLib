@@ -609,7 +609,7 @@ end Centipede
 
 section TwoState
 
-open GameTheoryLib.Examples GameTheoryLib.StochasticGame
+open GameTheoryLib.Examples GameTheoryLib.ZeroSumStochasticGame
 
 variable (τ : Strategy Bool (Option Bool) Bool Bool)
 
@@ -679,13 +679,9 @@ example (σ : Bool → Bool) :
     (game (0 : ℤ) (-1) (-4) (-6)).IsNashEquilibrium σ ↔ σ = fun _ => true :=
   isNashEquilibrium_iff (by decide) (by decide) σ
 
--- The same game has zero potential component and fails the four-cycle test.
-example : PayoffSpace.potentialComponent HodgeDecomposition.Actions
-      HodgeDecomposition.matchingPennies = 0 ∧
-    ¬ (StrategicGame.ofPayoff HodgeDecomposition.Actions
-      HodgeDecomposition.matchingPennies).IsExactPotentialGame :=
-  ⟨HodgeDecomposition.matchingPennies_potentialComponent,
-    not_isExactPotentialGame_matchingPennies⟩
+-- Matching pennies fails the four-cycle test directly in strategic form.
+example : ¬ (MatchingPennies.game ℝ).toStrategicGame.IsExactPotentialGame :=
+  not_isExactPotentialGame_matchingPennies
 
 end PotentialPrisonersDilemma
 

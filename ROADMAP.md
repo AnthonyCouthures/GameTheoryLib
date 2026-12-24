@@ -105,7 +105,7 @@ Status legend: **Proved** / **Done** (in `GameTheoryLib/` with zero `sorry`), **
 | [`GameTheoryLib.NormalForm.TwoPlayer`](GameTheoryLib/NormalForm/TwoPlayer.lean) | `TwoPlayer`, `TwoPlayerGame`, `ZeroSumGame`, saddle points & Nash equivalence | Proved |
 | [`GameTheoryLib.NormalForm.Dominance`](GameTheoryLib/NormalForm/Dominance.lean) | Strict dominance, simultaneous elimination (`Survives`), uniqueness & existence of pure Nash | Proved |
 | [`GameTheoryLib.NormalForm.Improvement`](GameTheoryLib/NormalForm/Improvement.lean) | Strict unilateral improvement (`Improves`), maximal paths & equilibrium = no outgoing improvement | Proved |
-| [`GameTheoryLib.Examples.MatchingPenniesExit`](GameTheoryLib/Examples/MatchingPenniesExit.lean) | Six-outcome dominance-solvable game with an improvement cycle | Proved |
+| [`GameTheoryLib.Examples.NormalForm.MatchingPenniesExit`](GameTheoryLib/Examples/NormalForm/MatchingPenniesExit.lean) | Six-outcome dominance-solvable game with an improvement cycle | Proved |
 
 ### Research phases & refactor milestone
 
@@ -130,14 +130,14 @@ In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm
 proves interchangeability under a preorder. For finite nonempty actions and
 linearly ordered costs, the [two security values coincide exactly when a pure
 saddle exists](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean). In
-[`GameTheoryLib.Examples.MatchingPennies`](GameTheoryLib/Examples/MatchingPennies.lean),
+[`GameTheoryLib.Examples.NormalForm.MatchingPennies`](GameTheoryLib/Examples/NormalForm/MatchingPennies.lean),
 the lower value is 0 and the upper value is 1, so no pure saddle exists.
 
 In 1B, [`MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean) models finitely
 supported probability distributions and [`G.mixedExtension`](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean)
 uses the expected cost of independent draws. For [both players](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
 a mixture is a best response exactly when all actions in its support are
-best responses. In [mixed matching pennies](GameTheoryLib/Examples/MixedMatchingPennies.lean),
+best responses. In [mixed matching pennies](GameTheoryLib/Examples/NormalForm/MixedMatchingPennies.lean),
 either uniform strategy forces cost $1/2$, so the uniform pair is a saddle.
 
 In 1C, [Sion's theorem gives a saddle](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean)
@@ -145,41 +145,41 @@ for separately continuous convex–concave costs on nonempty compact convex
 action sets. For finite nonempty games with real costs, [von Neumann's
 theorem gives a mixed saddle](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean) and
 equal security values.
-[Matching pennies](GameTheoryLib/Examples/MixedMatchingPennies.lean)
-has mixed value $1/2$. In the [quadratic game](GameTheoryLib/Examples/QuadraticMinimax.lean)
+[Matching pennies](GameTheoryLib/Examples/NormalForm/MixedMatchingPennies.lean)
+has mixed value $1/2$. In the [quadratic game](GameTheoryLib/Examples/NormalForm/QuadraticMinimax.lean)
 on $[-1,1]^2$ with $\gamma\ge0$, a saddle exists exactly when $\gamma\ge1$,
 including the boundary where the maximizing player's cost is affine in $w$.
 
-In 2A, [every maximal strict improvement path](GameTheoryLib/NormalForm/Potential.lean)
+In 2A, [every maximal strict improvement path](GameTheoryLib/NormalForm/Potential/Basic.lean)
 in a finite potential game with linearly ordered payoffs reaches a pure Nash
 equilibrium in fewer moves than there are profiles. The proof only needs
-[strict increase along improvement edges](GameTheoryLib/NormalForm/Potential.lean).
-[Rosenthal's exact potential](GameTheoryLib/NormalForm/Congestion.lean) gives
+[strict increase along improvement edges](GameTheoryLib/NormalForm/Potential/Basic.lean).
+[Rosenthal's exact potential](GameTheoryLib/NormalForm/Potential/Congestion.lean) gives
 pure equilibrium existence for unweighted congestion games with finite nonempty
 profile spaces (without requiring a finite resource type). On
-[two parallel roads](GameTheoryLib/Examples/TwoRoute.lean) the equilibria
-split the drivers. In [matching pennies with an exit](GameTheoryLib/Examples/MatchingPenniesExit.lean),
+[two parallel roads](GameTheoryLib/Examples/NormalForm/TwoRoute.lean) the equilibria
+split the drivers. In [matching pennies with an exit](GameTheoryLib/Examples/NormalForm/MatchingPenniesExit.lean),
 a unique equilibrium coexists with a cycle that rules out every such potential.
 
 In 2E, a game has an exact potential
-[exactly when payoff changes cancel around every four-move cycle](GameTheoryLib/NormalForm/ExactPotential.lean),
+[exactly when payoff changes cancel around every four-move cycle](GameTheoryLib/NormalForm/Potential/Exact.lean),
 even with infinitely many players. With finitely many players, that potential is
 unique up to a constant.
-Every [symmetric two-by-two game](GameTheoryLib/Examples/PotentialPrisonersDilemma.lean)
+Every [symmetric two-by-two game](GameTheoryLib/Examples/NormalForm/PotentialPrisonersDilemma.lean)
 passes this test and matching pennies fails it. An exact potential is also the same as
-[a common payoff plus dummy terms](GameTheoryLib/NormalForm/PotentialConstructions.lean),
+[a common payoff plus dummy terms](GameTheoryLib/NormalForm/Potential/Constructions.lean),
 and symmetric pairwise interactions give one, as in the
-[max-cut game](GameTheoryLib/Examples/MaxCut.lean).
-A [weighted potential](GameTheoryLib/NormalForm/WeightedPotential.lean) allows each
+[max-cut game](GameTheoryLib/Examples/NormalForm/MaxCut.lean).
+A [weighted potential](GameTheoryLib/NormalForm/Potential/Weighted.lean) allows each
 player their own payoff scale.
 
 In 2F, a game has an ordinal potential with values in some linear order
-[exactly when it has no weak improvement cycle](GameTheoryLib/NormalForm/OrdinalPotential.lean).
-For countably many profiles the potential can be real-valued. [Two small games](GameTheoryLib/Examples/PotentialClasses.lean)
+[exactly when it has no weak improvement cycle](GameTheoryLib/NormalForm/Potential/Ordinal.lean).
+For countably many profiles the potential can be real-valued. [Two small games](GameTheoryLib/Examples/NormalForm/PotentialClasses.lean)
 separate exact, ordinal, and generalized ordinal potentials.
-Finite games with a [pseudo-potential](GameTheoryLib/NormalForm/BestResponsePotential.lean)
+Finite games with a [pseudo-potential](GameTheoryLib/NormalForm/Potential/BestResponse.lean)
 have a pure equilibrium. Best-response play stops when there is a best-response
-potential. In a [two-by-three game](GameTheoryLib/Examples/PseudoPotentialCycle.lean)
+potential. In a [two-by-three game](GameTheoryLib/Examples/NormalForm/PseudoPotentialCycle.lean)
 with a pseudo-potential it can cycle.
 
 In 2B, [pure Stackelberg equilibria exist](GameTheoryLib/NormalForm/Stackelberg.lean)
@@ -188,7 +188,7 @@ optimistic and pessimistic tie-breaking.
 The leader earns at least the pure Nash payoff
 when the follower's best reply to the Nash row is unique. In a zero-sum
 game the [minimizing leader pays the upper security value](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean).
-The [investment games](GameTheoryLib/Examples/Stackelberg.lean) show a strict gain
+The [investment games](GameTheoryLib/Examples/NormalForm/Stackelberg.lean) show a strict gain
 from commitment and distinct values under the two tie rules.
 
 In 2C, finitely many players choose actions from convex sets in a
@@ -203,40 +203,41 @@ via a [contracting projected step](GameTheoryLib/MathlibExtras/VariationalInequa
 The [projection characterization and nonexpansiveness](GameTheoryLib/MathlibExtras/MetricProjection.lean)
 work on nonempty complete convex sets in real inner product spaces and are available
 for [5B](PHASES.md#5b-approachability). In the
-[coupled quadratic game](GameTheoryLib/Examples/CoupledQuadratic.lean),
+[coupled quadratic game](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 
 In 2G, a pure equilibrium exists on compact action spaces when a
 potential is upper semicontinuous. For a
-[concave differentiable potential](GameTheoryLib/NormalForm/ConcavePotential.lean),
+[concave differentiable potential](GameTheoryLib/NormalForm/Potential/Concave.lean),
 equilibria are exactly its maximizers, so strict concavity leaves at most one.
-[Cournot competition](GameTheoryLib/Examples/Cournot.lean) with linear demand is
-the worked example. A [potential with a kink](GameTheoryLib/Examples/ConcavePotentialTies.lean)
+[Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean) with linear demand is
+the worked example. A [potential with a kink](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean)
 is strictly concave and still has many equilibria. Games with smooth payoffs on open
 convex sets have an exact potential
-[exactly when their cross-derivatives agree](GameTheoryLib/NormalForm/CrossDerivative.lean).
+[exactly when their cross-derivatives agree](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean).
 If an exact potential is bounded above,
-[$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/ApproximateImprovement.lean).
-Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/UnboundedPotential.lean)
+[$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/Potential/Approximate.lean).
+Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean)
 do not suffice.
 
 In 2H, a [smooth game](GameTheoryLib/NormalForm/Smoothness.lean) bounds the cost of
 every pure equilibrium by a constant times the optimum. The [same constant](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)
 covers mixed and coarse correlated equilibria, and repeated play up to the regrets of
-5C. For [congestion games with nonnegative affine costs](GameTheoryLib/NormalForm/AffineCongestion.lean)
+5C. For [congestion games with nonnegative affine costs](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
 the constant is $5/2$, and the best equilibrium costs at most $8/5$ times the optimum. A
-[game with three players](GameTheoryLib/Examples/CyclicCongestion.lean) attains $5/2$.
+[game with three players](GameTheoryLib/Examples/NormalForm/CyclicCongestion.lean) attains $5/2$.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
 fixed-action finite games and skew-symmetric unilateral-deviation flows with
 Hilbert-space inner products, proving adjointness between coboundary $\delta_0$
 and divergence $\delta_0^*$. In
-[`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean), own-action
+[`Subspaces`](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean), own-action
 averaging realizes the orthogonal projection onto non-strategic games
 $\mathcal{N} = \ker D$, $D$ is an inner-product isometry on $\mathcal{N}^\perp$,
 and normalized harmonic games are characterized by $\sum_i u_i(a) = 0$.
-Extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
+In [`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
+extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
 to general $N$-player mixed extensions, every finite harmonic game admits the
 uniform profile as a mixed Nash equilibrium. In
 [`Hodge`](GameTheoryLib/NormalForm/Decomposition/Hodge.lean), every finite game
@@ -244,7 +245,7 @@ decomposes uniquely and orthogonally as
 $u = u_{\mathrm{pot}} + u_{\mathrm{harm}} + u_{\mathrm{nonstrat}}$
 (`existsUnique_hodgeDecomposition`, `isInternal_hodgeSubspace`), preserving both
 pure and mixed Nash equilibria under its strategic projection.
-[`Examples/HodgeDecomposition`](GameTheoryLib/Examples/HodgeDecomposition.lean)
+[`Examples/NormalForm/HodgeDecomposition`](GameTheoryLib/Examples/NormalForm/HodgeDecomposition.lean)
 decomposes payoff-form matching pennies ($u_{\mathrm{pot}}=0$), two-route
 congestion ($u_{\mathrm{harm}}=0$), and a composite $2\times 2$ benchmark with
 all three components nonzero.
@@ -254,7 +255,7 @@ records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)
 preserves [every trajectory and every worst-case cost bound](GameTheoryLib/Dynamic/Guarantees.lean).
 For finite nonempty policy spaces, the upper value cannot increase.
-In [sign cancellation](GameTheoryLib/Examples/SignCancellation.lean)
+In [sign cancellation](GameTheoryLib/Examples/Dynamic/SignCancellation.lean)
 it drops from 1 for open-loop plans to 0 for state feedback.
 The [adversary observation](GameTheoryLib/Dynamic/Guarantees.lean)
 distinguishes simultaneous moves from controller-first play.
@@ -266,7 +267,7 @@ secures the value after every history, and a disturbance observing the control
 forces the matching lower bound, characterizing achievable bounds
 even for infinitely many states. With simultaneous moves, stage saddles
 give a feedback saddle (`IsFeedbackSaddle`) against history-dependent deviations
-from every history on arbitrary action spaces. In [one-stage matching pennies](GameTheoryLib/Examples/Minimax.lean),
+from every history on arbitrary action spaces. In [one-stage matching pennies](GameTheoryLib/Examples/Dynamic/Minimax.lean),
 the value is 1 when the controller moves first and 0 when it moves second.
 
 In 3C, the [cost to go from any history](GameTheoryLib/Dynamic/Defs.lean)
@@ -276,7 +277,7 @@ and realizes the proposed costs with the correct terminal condition, it
 is Nash after every history (`IsFeedbackNash`).
 The deviation bound allows a player to use the entire past and applies to
 unbounded action spaces, including those in [4C](PHASES.md#4c-non-zero-sum-lq-games).
-In [backup power](GameTheoryLib/Examples/BackupPower.lean), the
+In [backup power](GameTheoryLib/Examples/Dynamic/BackupPower.lean), the
 initial open-loop equilibrium fails after an outage, while the feedback
 equilibrium prescribes the same maintenance and adds a repair if both users skip it.
 
@@ -289,7 +290,7 @@ For finite $S$, at most $|S|$ rounds give its greatest controlled invariant subs
 A memoryless encoder with $k\ge1$ messages suffices exactly when
 [the safe regions of $k$ actions cover $S$](GameTheoryLib/Dynamic/InvariantCover.lean),
 and reusing the code [keeps every trajectory in $S$](GameTheoryLib/Dynamic/Reachability.lean).
-In the [integer sign example](GameTheoryLib/Examples/SignInvariance.lean),
+In the [integer sign example](GameTheoryLib/Examples/Dynamic/SignInvariance.lean),
 one message fails and two suffice.
 
 In 4A, [`MathlibExtras/SchurComplement`](GameTheoryLib/MathlibExtras/SchurComplement.lean)
@@ -302,40 +303,41 @@ and completing-the-square global minimization/maximization characterizations on
 semidefinite curvatures (`isSaddlePoint_iff_stationarity`) and proves block
 invertibility, unique saddle existence (`existsUnique_isSaddlePoint`),
 Schur-complement elimination formulas, and closed-form saddle values when
-$R, S \succ 0$; `StateQuadraticGame` packages linear state-feedback gains
+$R, S \succ 0$; in [`NormalForm/ZeroSum/StateQuadratic`](GameTheoryLib/NormalForm/ZeroSum/StateQuadratic.lean),
+`StateQuadraticGame` packages linear state-feedback gains
 (`isSaddlePoint_gains`), the symmetric quadratic value form
 (`cost_gains_eq_toQuadraticForm'`, `isSymm_valueMatrix`), and positive
 semidefiniteness preservation (`posSemidef_valueMatrix_of_nonneg_zero`) for
 4B's Riccati recursion. In
-[`Examples/QuadraticSaddle`](GameTheoryLib/Examples/QuadraticSaddle.lean),
+[`Examples/NormalForm/QuadraticSaddle`](GameTheoryLib/Examples/NormalForm/QuadraticSaddle.lean),
 the unconstrained scalar game $(x+u+w)^2 + \rho u^2 - \gamma^2 w^2$ ($\rho > 0$)
 admits a saddle iff $1 \le \gamma^2$, with a unique closed-form saddle for
 $\gamma^2 > 1$, the unique affine-boundary saddle $(-x, \rho x)$ at
 $\gamma^2 = 1$, and unbounded rows for $\gamma^2 < 1$.
 
-In 4B, [`ZeroSumLQGame`](GameTheoryLib/Dynamic/LQ/Defs.lean) specializes
+In 4B, [`ZeroSumLQGame`](GameTheoryLib/Dynamic/LQ/ZeroSum/Defs.lean) specializes
 3B to linear dynamics with time-varying quadratic weights. The
-[Riccati proof](GameTheoryLib/Dynamic/LQ/Riccati.lean) assumes nonnegative
+[Riccati proof](GameTheoryLib/Dynamic/LQ/ZeroSum/Riccati.lean) assumes nonnegative
 state weights, positive definite control weights and strict disturbance
 concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
-[Verification](GameTheoryLib/Dynamic/LQ/Verification.lean) proves a saddle
+[Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
 $\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0$. The
-[two-stage scalar example](GameTheoryLib/Examples/ScalarLQ.lean) has
+[two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold
 the total cost is unbounded against every history-dependent controller.
 
-In 4C, [`NashLQGame`](GameTheoryLib/Dynamic/LQ/NashDefs.lean) allows
+In 4C, [`NashLQGame`](GameTheoryLib/Dynamic/LQ/Nash/Defs.lean) allows
 different control dimensions and separate costs on the state and both
-efforts. The [coupled Riccati equations](GameTheoryLib/Dynamic/LQ/CoupledRiccati.lean)
+efforts. The [coupled Riccati equations](GameTheoryLib/Dynamic/LQ/Nash/CoupledRiccati.lean)
 preserve symmetry of the cost matrices. With symmetric weights, strict
 own-action convexity and joint invertibility at each step, the gains
 give the unique Nash action pair in each continuation game.
-[Feedback verification](GameTheoryLib/Dynamic/LQ/NashVerification.lean)
+[Feedback verification](GameTheoryLib/Dynamic/LQ/Nash/Verification.lean)
 gives both quadratic costs and rules out profitable history-dependent
-unilateral deviations after every history. In the [scalar example](GameTheoryLib/Examples/ScalarLQNash.lean),
+unilateral deviations after every history. In the [scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean),
 effort prices $(1,2)$ give controls $(-2x/5,-x/5)$ and costs
 $(8x^2/25,6x^2/25)$. The [4C plan](plans/4C.md) records the conventions.
 
@@ -343,18 +345,18 @@ In 4D, [static teams](GameTheoryLib/Information/Teams/Defs.lean) minimize
 a common cost under private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)
 turns unilateral optimality into a global minimum under joint convexity and
 differentiability within the feasible product at the candidate. In
-[two-agent estimation](GameTheoryLib/Examples/TeamEstimation.lean) this gives
+[two-agent estimation](GameTheoryLib/Examples/Information/TeamEstimation.lean) this gives
 coupled conditional equations and a unique two-bit solution of cost $7$.
-The [nonconvex example](GameTheoryLib/Examples/NonconvexTeam.lean) separates
+The [nonconvex example](GameTheoryLib/Examples/Information/NonconvexTeam.lean) separates
 the two optimality notions even with smooth, convex unilateral objectives.
 
-In 5A, the [Shapley operator](GameTheoryLib/Repeated/Shapley.lean) contracts
+In 5A, the [Shapley operator](GameTheoryLib/Repeated/Stochastic/Shapley.lean) contracts
 in the sup norm with factor $\beta$. Its unique fixed point is the value
 of the unnormalized discounted game. The [trajectory measure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
-and [explicit tail estimates](GameTheoryLib/Repeated/Discounted.lean)
-show that [stationary mixed strategies](GameTheoryLib/Repeated/Optimality.lean)
+and [explicit tail estimates](GameTheoryLib/Repeated/Stochastic/Discounted.lean)
+show that [stationary mixed strategies](GameTheoryLib/Repeated/Stochastic/Optimality.lean)
 secure that value against every behavioral deviation. In the
-[two-state example](GameTheoryLib/Examples/TwoState.lean), the greedy
+[two-state example](GameTheoryLib/Examples/Repeated/TwoState.lean), the greedy
 policy costs $1/(2(1-\beta))$ while the value is $\min(1/(2(1-\beta)),1)$.
 The [5A plan](plans/5A.md) explains how 5B can reuse the same path law.
 
@@ -362,13 +364,13 @@ In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)
 gives the regret bound $\log |A|/\eta+\eta T/8$.
 In finite strategic games the average of the round-by-round product laws
-is an [approximate coarse correlated equilibrium](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean)
-exactly when each player's average regret meets the same tolerance.
+is an [approximate coarse correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
+[exactly when](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean) each player's average regret meets the same tolerance.
 In [zero-sum play](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), the empirical
 saddle gap equals the sum of the two average regrets. Given bounds
 $\varepsilon_1,\varepsilon_2$, the cost at the empirical marginals is within
 $\varepsilon_1+\varepsilon_2$ of minimax and the mean stage cost is within
-$\max(\varepsilon_1,\varepsilon_2)$. In the [matching-pennies cycle](GameTheoryLib/Examples/NoRegret.lean)
+$\max(\varepsilon_1,\varepsilon_2)$. In the [matching-pennies cycle](GameTheoryLib/Examples/Repeated/NoRegret.lean)
 every last pair has gap one while complete periods give the exact fair saddle.
 The [5C notes](plans/5C.md) cover one-step bounds for 5B and independent resampling.
 
@@ -377,7 +379,7 @@ assigns a finitely supported signal law to each state. A decision maker can
 simulate a garbling before applying any randomized rule, recovering its
 entire action law. [Blackwell comparison](GameTheoryLib/Information/Experiments/Blackwell.lean)
 therefore orders the attainable risk sets, optimal Bayes risks and minimax
-risks. For a [binary symmetric sensor](GameTheoryLib/Examples/BinarySensor.lean)
+risks. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
 with equal priors and zero-one loss, both optimal errors equal the crossover
 probability up to one half. Two successive one-quarter flips give error $3/8$.
 
@@ -386,7 +388,7 @@ terminal histories even when their payoffs agree. Drawing a complete plan
 once per player gives the mixed terminal distribution. The
 [normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean) preserves
 expected payoffs under every unilateral deviation, hence pure and mixed Nash
-equilibria. In [entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean)
+equilibria. In [entry deterrence](GameTheoryLib/Examples/ExtensiveForm/EntryDeterrence.lean)
 the threat to fight supports a Nash equilibrium even though the incumbent
 strictly prefers accommodation after entry.
 
@@ -398,15 +400,15 @@ strategy by a behavioral strategy with the same realization weights, hence
 the same terminal law against all opponents. Information sets that the mixed
 strategy excludes may carry any local lottery. The product of the local
 lotteries gives the converse whenever no history meets an information set
-twice. A [player who forgets an earlier choice](GameTheoryLib/Examples/ImperfectRecall.lean)
+twice. A [player who forgets an earlier choice](GameTheoryLib/Examples/ExtensiveForm/ImperfectRecall.lean)
 can correlate two actions with a mixed strategy but with no behavioral one.
 
 In 6C, [backward induction](GameTheoryLib/ExtensiveForm/BackwardInduction.lean)
 selects a pure profile in a finite perfect-information tree with chance.
 It is Nash after every history and attains the recursively computed payoffs
 even off path. In [zero-sum trees](GameTheoryLib/ExtensiveForm/ZeroSum/SaddlePoint.lean)
-it attains both security values. [Entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean)
-and a [short centipede](GameTheoryLib/Examples/Centipede.lean) each have a
+it attains both security values. [Entry deterrence](GameTheoryLib/Examples/ExtensiveForm/EntryDeterrence.lean)
+and a [short centipede](GameTheoryLib/Examples/ExtensiveForm/Centipede.lean) each have a
 unique SPE and a pure Nash equilibrium that fails a continuation test.
 The [feedback bridge](GameTheoryLib/ExtensiveForm/FeedbackNash.lean) unfolds
 each history into a tree with simultaneous rounds. Its SPE condition tests

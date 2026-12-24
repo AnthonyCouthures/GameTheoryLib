@@ -1,7 +1,7 @@
 module
 
 public import GameTheoryLib.MathlibExtras.StdSimplex
-public import GameTheoryLib.NormalForm.ApproximateImprovement
+public import GameTheoryLib.NormalForm.Correlated
 public import GameTheoryLib.Repeated.NoRegret.Defs
 
 import Mathlib.Tactic.Linarith
@@ -20,18 +20,7 @@ namespace GameTheoryLib.StrategicGame
 
 open Convexity Finset NoRegret
 
-variable {N : Type*} [DecidableEq N] (G : StrategicGame N ℝ)
-
-/-- No player gains more than `ε` in expectation by committing to a single
-action before seeing the profile. At zero this is the Hannan set condition.
-
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4. -/
-def IsApproxCCE (μ : MixedStrategy G.Profile) (ε : ℝ) : Prop :=
-  ∀ i (a : G.strategy i),
-    (μ.iConvexComb fun s => G.payoff (deviate s i a) i) ≤
-      (μ.iConvexComb fun s => G.payoff s i) + ε
-
-variable [Fintype N]
+variable {N : Type*} [DecidableEq N] [Fintype N] (G : StrategicGame N ℝ)
 
 /-- The full-information loss vector for player `i` against the opponent
 mixtures in `p`. The player's own draw is overwritten by the candidate action. -/
@@ -99,25 +88,6 @@ theorem deviationLoss_eq (p : G.mixedExtension.Profile) (i : N) (a : G.strategy 
         rw [Function.update_of_ne (ne_of_mem_erase hj), Function.update_of_ne (ne_of_mem_erase hj)]
     dsimp only
     rw [hrest, ← mul_prod_erase _ _ (mem_univ i), mul_assoc]
-
-/-- Independent mixed strategies form an `ε`-coarse correlated equilibrium if and only if
-they form an `ε`-equilibrium of the mixed extension.
-
-Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1. -/
-theorem isApproxCCE_independentProduct_iff (p : G.mixedExtension.Profile) (ε : ℝ) :
-    G.IsApproxCCE (independentProduct p) ε ↔ G.mixedExtension.IsApproxNashEquilibrium ε p := by
-  refine forall_congr' fun i => ?_
-  have hdev (a : G.strategy i) :
-      ((independentProduct p).iConvexComb fun s => G.payoff (deviate s i a) i) =
-        G.expectedPayoff (Function.update p i (.single a)) i :=
-    neg_inj.mp (G.deviationLoss_eq p i a)
-  simp only [hdev, iConvexComb_independentProduct]
-  constructor
-  · intro h q
-    change G.expectedPayoff (Function.update p i q) i ≤ G.expectedPayoff p i + ε
-    rw [expectedPayoff_update, ← iConvexComb_const q (G.expectedPayoff p i)]
-    exact iConvexComb_le_add q fun a _ => h a
-  · exact fun h a => h (.single a)
 
 variable [∀ i, Finite (G.strategy i)] {T : ℕ}
 

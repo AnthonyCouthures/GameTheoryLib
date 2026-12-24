@@ -1,6 +1,8 @@
 module
 
-public import GameTheoryLib.NormalForm.MixedStrategy
+public import GameTheoryLib.NormalForm.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Tactic.Linarith
@@ -84,7 +86,7 @@ Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),
 proof of Theorem 3.2, with an error term for each player. -/
 theorem IsSmoothAt.mul_iConvexComb_le {G : StrategicGame N ℝ} {C : G.Profile → ℝ} {lam mu : ℝ}
     {τ : G.Profile} (h : G.IsSmoothAt C lam mu τ) (hC : ∀ σ, C σ ≤ G.socialCost σ)
-    (ν : MixedStrategy G.Profile) {ε : N → ℝ}
+    (ν : StdSimplex ℝ G.Profile) {ε : N → ℝ}
     (hν : ∀ i, (ν.iConvexComb fun σ => G.payoff (deviate σ i (τ i)) i) ≤
       (ν.iConvexComb fun σ => G.payoff σ i) + ε i) :
     (1 - mu) * ν.iConvexComb C ≤ lam * C τ + ∑ i, ε i := by

@@ -162,12 +162,12 @@ run_cmd do
 -- Phase 5 · Discounted stochastic games (5A)
 #print axioms GameTheoryLib.Trajectory.integral_step
 #print axioms GameTheoryLib.Trajectory.law_unique
-#print axioms GameTheoryLib.StochasticGame.contracting_shapley
-#print axioms GameTheoryLib.StochasticGame.existsUnique_fixedPoint
-#print axioms GameTheoryLib.StochasticGame.truncated_error
-#print axioms GameTheoryLib.StochasticGame.estimate_error
-#print axioms GameTheoryLib.StochasticGame.stationary_guarantees
-#print axioms GameTheoryLib.StochasticGame.exists_stationary_saddle
+#print axioms GameTheoryLib.ZeroSumStochasticGame.contracting_shapley
+#print axioms GameTheoryLib.ZeroSumStochasticGame.existsUnique_fixedPoint
+#print axioms GameTheoryLib.ZeroSumStochasticGame.truncated_error
+#print axioms GameTheoryLib.ZeroSumStochasticGame.estimate_error
+#print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
+#print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
 -- Phase 5C · No-regret learning
 #print axioms GameTheoryLib.iConvexComb_exp_le
