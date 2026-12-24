@@ -23,11 +23,11 @@ variable {T : ℕ} {X A : Type*}
 
 /-- The law of the action given the state, under a joint law. At a state without
 mass, this is the law of the action without conditioning. -/
-noncomputable def condAction (m : MixedStrategy (X × A)) (x : X) : MixedStrategy A :=
+noncomputable def condAction (m : StdSimplex ℝ (X × A)) (x : X) : MixedStrategy A :=
   (condOn m (Prod.fst ⁻¹' {x})).map Prod.snd
 
 /-- The weight of a state, as the weight of an event. -/
-theorem stateLaw_weights (m : MixedStrategy (X × A)) (x : X) :
+theorem stateLaw_weights (m : StdSimplex ℝ (X × A)) (x : X) :
     (stateLaw m).weights x = eventWeight m (Prod.fst ⁻¹' {x}) := by
   classical
   rw [← iConvexComb_weights_single, stateLaw, iConvexComb_map, eventWeight]
@@ -35,7 +35,7 @@ theorem stateLaw_weights (m : MixedStrategy (X × A)) (x : X) :
   simp [Finsupp.single_apply, Set.indicator_apply]
 
 /-- A joint law is recovered from its state law and the actions given the state. -/
-@[simp] theorem joint_condAction (m : MixedStrategy (X × A)) :
+@[simp] theorem joint_condAction (m : StdSimplex ℝ (X × A)) :
     joint (stateLaw m) (condAction m) = m := by
   classical
   refine StdSimplex.weights_inj.mp (Finsupp.ext fun ⟨x, a⟩ => ?_)
@@ -46,7 +46,7 @@ theorem stateLaw_weights (m : MixedStrategy (X × A)) (x : X) :
   by_cases h : y = x <;> simp [Finsupp.single_apply, h]
 
 /-- At a state with mass, the policy is determined by the joint law. -/
-theorem condAction_joint {μ : MixedStrategy X} (κ : X → MixedStrategy A) {x : X}
+theorem condAction_joint {μ : StdSimplex ℝ X} (κ : X → MixedStrategy A) {x : X}
     (hx : μ.weights x ≠ 0) : condAction (joint μ κ) x = κ x := by
   refine StdSimplex.weights_inj.mp (Finsupp.ext fun a => ?_)
   have h := joint_weights (stateLaw (joint μ κ)) (condAction (joint μ κ)) x a

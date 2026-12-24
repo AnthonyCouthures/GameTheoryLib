@@ -125,12 +125,12 @@ equations with nonnegative entries.
 
 Reference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for
 Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), equation (3.4). -/
-theorem IsDecoupled.mem_flowSet_iff (h : G.IsDecoupled) (ν : MixedStrategy (X × A))
+theorem IsDecoupled.mem_flowSet_iff (h : G.IsDecoupled) (ν : StdSimplex ℝ (X × A))
     {v : FlowSpace T X A} : v ∈ G.flowSet ↔ (∀ i, 0 ≤ v i) ∧
       (∀ x, ∑ a, v (0, x, a) = G.initial.weights x) ∧
       ∀ (t : Fin T) (y : X), ∑ a, v (t.succ, y, a) =
         ∑ z : X × A, v (t.castSucc, z) * (G.transition t z.1 z.2 ν).weights y := by
-  have hstate (m : MixedStrategy (X × A)) (x : X) :
+  have hstate (m : StdSimplex ℝ (X × A)) (x : X) :
       (stateLaw m).weights x = ∑ a, m.weights (x, a) := by
     classical
     rw [stateLaw_weights, eventWeight, iConvexComb_eq_sum, Finsupp.sum_fintype _ _ (by simp),
@@ -139,7 +139,7 @@ theorem IsDecoupled.mem_flowSet_iff (h : G.IsDecoupled) (ν : MixedStrategy (X �
       intro y _ hy
       exact Finset.sum_eq_zero fun a _ => by simp [hy]) (by simp)]
     simp
-  have hnext (t : Fin T) (m : MixedStrategy (X × A)) (y : X) : (G.nextState t ν m).weights y =
+  have hnext (t : Fin T) (m : StdSimplex ℝ (X × A)) (y : X) : (G.nextState t ν m).weights y =
       ∑ z : X × A, m.weights z * (G.transition t z.1 z.2 ν).weights y := by
     rw [nextState, weights_iConvexComb_apply, iConvexComb_eq_sum,
       Finsupp.sum_fintype _ _ (by simp)]

@@ -32,11 +32,11 @@ open Convexity
 /-- A mean field game with decision times `0, …, T`. -/
 structure MeanFieldGame (T : ℕ) (X A : Type*) where
   /-- The law of the initial state. -/
-  initial : MixedStrategy X
+  initial : StdSimplex ℝ X
   /-- The law of the next state, given the state, the action and the population law. -/
-  transition : Fin T → X → A → MixedStrategy (X × A) → MixedStrategy X
+  transition : Fin T → X → A → StdSimplex ℝ (X × A) → StdSimplex ℝ X
   /-- The payoff of a decision time, given the state, the action and the population law. -/
-  payoff : Fin (T + 1) → X → A → MixedStrategy (X × A) → ℝ
+  payoff : Fin (T + 1) → X → A → StdSimplex ℝ (X × A) → ℝ
 
 namespace MeanFieldGame
 
@@ -46,29 +46,29 @@ variable {T : ℕ} {X A : Type*}
 abbrev Policy (T : ℕ) (X A : Type*) := Fin (T + 1) → X → MixedStrategy A
 
 /-- A flow is one joint law of states and actions for each decision time. -/
-abbrev Flow (T : ℕ) (X A : Type*) := Fin (T + 1) → MixedStrategy (X × A)
+abbrev Flow (T : ℕ) (X A : Type*) := Fin (T + 1) → StdSimplex ℝ (X × A)
 
 /-- The joint law of a state drawn from `μ` and an action drawn from `κ` at that state. -/
-noncomputable def joint (μ : MixedStrategy X) (κ : X → MixedStrategy A) : MixedStrategy (X × A) :=
+noncomputable def joint (μ : StdSimplex ℝ X) (κ : X → MixedStrategy A) : StdSimplex ℝ (X × A) :=
   μ.iConvexComb fun x => (κ x).map (Prod.mk x)
 
 /-- The law of the state under a joint law of states and actions. -/
-noncomputable def stateLaw (ν : MixedStrategy (X × A)) : MixedStrategy X := ν.map Prod.fst
+noncomputable def stateLaw (ν : StdSimplex ℝ (X × A)) : StdSimplex ℝ X := ν.map Prod.fst
 
 /-- Average over the joint law by averaging over the action first, then over the state. -/
-theorem iConvexComb_joint {Y : Type*} [ConvexSpace ℝ Y] (μ : MixedStrategy X)
+theorem iConvexComb_joint {Y : Type*} [ConvexSpace ℝ Y] (μ : StdSimplex ℝ X)
     (κ : X → MixedStrategy A) (f : X × A → Y) :
     (joint μ κ).iConvexComb f = μ.iConvexComb fun x => (κ x).iConvexComb fun a => f (x, a) := by
   rw [joint, ← iConvexComb_assoc]
   simp only [iConvexComb_map]
 
-@[simp] theorem stateLaw_joint (μ : MixedStrategy X) (κ : X → MixedStrategy A) :
+@[simp] theorem stateLaw_joint (μ : StdSimplex ℝ X) (κ : X → MixedStrategy A) :
     stateLaw (joint μ κ) = μ := by
   rw [stateLaw, joint, map_iConvexComb]
   simp only [StdSimplex.map_map, Function.comp_def, StdSimplex.map_const,
     StdSimplex.iConvexComb_single]
 
-@[simp] theorem joint_weights (μ : MixedStrategy X) (κ : X → MixedStrategy A) (x : X) (a : A) :
+@[simp] theorem joint_weights (μ : StdSimplex ℝ X) (κ : X → MixedStrategy A) (x : X) (a : A) :
     (joint μ κ).weights (x, a) = μ.weights x * (κ x).weights a := by
   classical
   rw [← iConvexComb_weights_single (joint μ κ), iConvexComb_joint, iConvexComb_eq_sum,
@@ -83,7 +83,7 @@ variable (G : MeanFieldGame T X A)
 
 /-- The law of the next state of a player whose current law is `m`, while the
 population law is `ν`. -/
-noncomputable def nextState (t : Fin T) (ν m : MixedStrategy (X × A)) : MixedStrategy X :=
+noncomputable def nextState (t : Fin T) (ν m : StdSimplex ℝ (X × A)) : StdSimplex ℝ X :=
   m.iConvexComb fun z => G.transition t z.1 z.2 ν
 
 /-- The flow of a single player who uses `π` while the population follows `ν`. -/

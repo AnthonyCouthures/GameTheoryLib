@@ -289,8 +289,9 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
 * **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
   in `NormalForm/MixedStrategy.lean`, reserved strictly for players' randomized
   strategies. Non-strategy finite probability distributions (priors, Nature's
-  chance lotteries, terminal leaf laws, correlated joint distributions, and
-  Markov state transitions) use Mathlib's `Convexity.StdSimplex ℝ` directly.
+  chance lotteries, terminal leaf laws, correlated joint distributions,
+  population laws, and Markov state transitions) use Mathlib's
+  `Convexity.StdSimplex ℝ` directly.
   Its $N$-player `StrategicGame.mixedExtension` also evaluates independent draws
   of complete plans in extensive games.
 * **[`StaticTeam N Ω Y E`](GameTheoryLib/Information/Teams/Defs.lean)** uses

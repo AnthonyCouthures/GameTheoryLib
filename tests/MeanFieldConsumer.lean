@@ -5,7 +5,7 @@ open GameTheoryLib MeanFieldGame Convexity
 variable {T : ℕ} {X A : Type*}
 
 -- With constant payoffs every policy is an equilibrium, even on infinite types.
-example (μ : MixedStrategy ℕ) (P : Fin T → ℕ → ℕ → MixedStrategy (ℕ × ℕ) → MixedStrategy ℕ)
+example (μ : StdSimplex ℝ ℕ) (P : Fin T → ℕ → ℕ → StdSimplex ℝ (ℕ × ℕ) → StdSimplex ℝ ℕ)
     (c : ℝ) (π : Policy T ℕ ℕ) : (MeanFieldGame.mk μ P fun _ _ _ _ => c).IsEquilibrium π := by
   intro π'
   simp only [value, iConvexComb_const, le_refl]
@@ -34,7 +34,7 @@ example (G : MeanFieldGame T X A) (m : Flow T X A) (h0 : stateLaw (m 0) = G.init
   self_mem_feasibleFlows_iff.mp ⟨h0, h⟩
 
 -- Changing a policy at a state without mass does not change the joint law.
-example [DecidableEq X] (μ : MixedStrategy X) (κ : X → MixedStrategy A) (x : X)
+example [DecidableEq X] (μ : StdSimplex ℝ X) (κ : X → MixedStrategy A) (x : X)
     (hx : μ.weights x = 0) (p : MixedStrategy A) : joint μ (Function.update κ x p) = joint μ κ := by
   refine StdSimplex.weights_inj.mp (Finsupp.ext fun ⟨y, a⟩ => ?_)
   rw [joint_weights, joint_weights]

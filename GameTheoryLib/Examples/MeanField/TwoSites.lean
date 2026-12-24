@@ -41,12 +41,12 @@ noncomputable def share (π : Policy 1 Bool Bool) : ℝ := (π 0 false).weights 
 /-- The share is nonnegative. -/
 theorem share_nonneg (π : Policy 1 Bool Bool) : 0 ≤ share π := (π 0 false).weights_nonneg _
 
-private theorem weights_false (p : MixedStrategy Bool) : p.weights false = 1 - p.weights true := by
+private theorem weights_false (p : StdSimplex ℝ Bool) : p.weights false = 1 - p.weights true := by
   have h := p.total_of_fintype
   rw [Fintype.sum_bool] at h
   linarith
 
-private theorem average (p : MixedStrategy Bool) (f : Bool → ℝ) :
+private theorem average (p : StdSimplex ℝ Bool) (f : Bool → ℝ) :
     p.iConvexComb f = (1 - p.weights true) * f false + p.weights true * f true := by
   rw [← weights_false]
   simp [iConvexComb_eq_sum, Finsupp.sum_fintype, add_comm]
