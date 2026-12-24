@@ -143,8 +143,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   shows that garbling a signal cannot reduce optimal Bayes or minimax risk.
   The proof works for arbitrary alphabets with finitely supported laws.
 - **[Repeated](GameTheoryLib/Repeated.lean)** covers discounted zero-sum
-  [stochastic games](GameTheoryLib/Repeated/Shapley.lean) (Shapley contraction
-  and [stationary mixed saddles](GameTheoryLib/Repeated/Optimality.lean)) and
+  [stochastic games](GameTheoryLib/Repeated/Stochastic/Shapley.lean) (Shapley contraction
+  and [stationary mixed saddles](GameTheoryLib/Repeated/Stochastic/Optimality.lean)) and
   [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
   [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),

@@ -1,7 +1,7 @@
 module
 
-public import GameTheoryLib.Repeated.Discounted
-public import GameTheoryLib.Repeated.Shapley
+public import GameTheoryLib.Repeated.Stochastic.Discounted
+public import GameTheoryLib.Repeated.Stochastic.Shapley
 
 import Mathlib.Tactic.Ring
 
@@ -13,14 +13,14 @@ is the discounted average of the one-step Bellman residual. Its sign
 gives both verification inequalities after the terminal term vanishes.
 -/
 
-namespace GameTheoryLib.StochasticGame
+namespace GameTheoryLib.ZeroSumStochasticGame
 
 @[expose] public section
 
 open Convexity MeasureTheory
 
 variable {S U W : Type*} [Finite S] [Finite U] [Finite W]
-  (G : StochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
+  (G : ZeroSumStochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
   (v : S → ℝ)
 
 /-- The expected increment of a truncated cost is the discounted mean
@@ -139,4 +139,4 @@ theorem exists_stationary_saddle :
 
 end
 
-end GameTheoryLib.StochasticGame
+end GameTheoryLib.ZeroSumStochasticGame

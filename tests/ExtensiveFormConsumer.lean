@@ -145,12 +145,12 @@ abbrev info : InformationSets Unit where
 noncomputable def guess (bit : Bool) : GameTree info :=
   .decision () () fun a => .terminal fun _ => if a = bit then 1 else 0
 
-noncomputable def game (p : MixedStrategy Bool) : ExtensiveGame Unit where
+noncomputable def game (p : StdSimplex ℝ Bool) : ExtensiveGame Unit where
   info := info
   tree := .chance p guess
   occurs _ _ := ⟨true, Or.inl rfl⟩
 
-example (p : MixedStrategy Bool) (bit a : Bool) :
+example (p : StdSimplex ℝ Bool) (bit a : Bool) :
     ((game p).outcome (fun _ _ => true)).weights ⟨bit, a, PUnit.unit⟩ =
       if a then p.weights bit else 0 := by
   change ((GameTree.chance p guess).outcome (fun _ _ => true)).weights
@@ -195,12 +195,12 @@ example : (repeated.behavioralOutcome fun _ _ => .barycenter).weights switch = 1
   norm_num
 
 -- Nature's hidden bit is the only chance edge on a history.
-example (p : MixedStrategy Bool) (bit a : Bool) :
+example (p : StdSimplex ℝ Bool) (bit a : Bool) :
     (game p).tree.chanceWeight ⟨bit, a, PUnit.unit⟩ = p.weights bit :=
   mul_one _
 
 -- The player never moves twice on a history and has nothing to remember.
-example (p : MixedStrategy Bool) : (game p).PerfectRecall () := by
+example (p : StdSimplex ℝ Bool) : (game p).PerfectRecall () := by
   have key : ∀ e, (game p).tree.Experience () () [] e → e = [] := by
     rintro e ⟨bit, ⟨-, rfl⟩ | ⟨a, ha⟩⟩
     · rfl
@@ -210,14 +210,14 @@ example (p : MixedStrategy Bool) : (game p).PerfectRecall () := by
 
 -- A decision shared across chance branches is not itself a subgame.
 -- Even a zero-probability sibling prevents the split.
-example (p : MixedStrategy Bool) :
+example (p : StdSimplex ℝ Bool) :
     ¬(GameTree.Path.chance (p := p) (next := guess) true .root).IsSubgame := by
   intro hs
   have hi : GameTree.Isolated guess true (guess true) := hs.2
   have he : false = true := hi (k := ⟨(), ()⟩) (Or.inl rfl) (b := false) (Or.inl rfl)
   contradiction
 
-example (p : MixedStrategy Bool) : ¬(game p).PerfectInformation := by
+example (p : StdSimplex ℝ Bool) : ¬(game p).PerfectInformation := by
   intro hp
   have hi : GameTree.Isolated guess true (guess true) := hp.1 true
   have he : false = true := hi (k := ⟨(), ()⟩) (Or.inl rfl) (b := false) (Or.inl rfl)

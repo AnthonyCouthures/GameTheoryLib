@@ -21,11 +21,11 @@ open Convexity
 factor in `[0, 1)`. Finiteness is imposed by the results that need it.
 
 Reference: Solan, *A Course in Stochastic Game Theory* (2022), ch. 5. -/
-structure StochasticGame (S U W : Type*) where
+structure ZeroSumStochasticGame (S U W : Type*) where
   /-- Immediate cost to the minimizing player. -/
   cost : S → U → W → ℝ
   /-- State distribution given the current state and both actions. -/
-  transition : S → U → W → MixedStrategy S
+  transition : S → U → W → StdSimplex ℝ S
   /-- Weight applied to each successive continuation. -/
   discount : ℝ
   /-- The discount preserves the direction of cost comparisons. -/
@@ -33,7 +33,7 @@ structure StochasticGame (S U W : Type*) where
   /-- The discount is strictly less than one. -/
   discount_lt_one : discount < 1
 
-namespace StochasticGame
+namespace ZeroSumStochasticGame
 
 variable {S U W A : Type*}
 
@@ -65,11 +65,11 @@ abbrev Strategy (S U W A : Type*) := (n : ℕ) → History S U W n → MixedStra
 def stationary (p : S → MixedStrategy A) : Strategy S U W A :=
   fun _ h => p (current h)
 
-variable (G : StochasticGame S U W)
+variable (G : ZeroSumStochasticGame S U W)
 
 /-- Draw the two actions independently and then draw the next state conditionally. -/
 noncomputable def stepDist (s : S) (p : MixedStrategy U) (q : MixedStrategy W) :
-    MixedStrategy (Step S U W) :=
+    StdSimplex ℝ (Step S U W) :=
   p.iConvexComb fun u => q.iConvexComb fun w => (G.transition s u w).map (Step.mk u w)
 
 /-- Test functions of one step can be averaged in sampling order. -/
@@ -98,7 +98,7 @@ theorem stepDist_auxiliary (v : S → ℝ) (s : S) (p : MixedStrategy U) (q : Mi
   rw [h]
   exact congrArg _ (Finset.sum_congr rfl fun _ _ => mul_left_comm ..)
 
-end StochasticGame
+end ZeroSumStochasticGame
 
 end
 

@@ -809,13 +809,13 @@ integral rule supports vector observations for 5B.
 ### 5A Stochastic games
 
 - [x] **Prove Shapley's theorem for finite discounted zero-sum games.**
-  In the [observed-state model](GameTheoryLib/Repeated/Defs.lean), actions
+  In the [observed-state model](GameTheoryLib/Repeated/Stochastic/Defs.lean), actions
   are simultaneous and $0\le\beta<1$. Applying 1C to each matrix
   $c(s,u,w)+\beta\sum_{s'}P(s'\mid s,u,w)V(s')$ gives a
-  [sup-norm contraction with a unique fixed point](GameTheoryLib/Repeated/Shapley.lean).
-  The [discounted tail bound](GameTheoryLib/Repeated/Discounted.lean)
+  [sup-norm contraction with a unique fixed point](GameTheoryLib/Repeated/Stochastic/Shapley.lean).
+  The [discounted tail bound](GameTheoryLib/Repeated/Stochastic/Discounted.lean)
   holds pathwise and in expectation. At the fixed point, any statewise
-  mixed saddle selection [secures the value](GameTheoryLib/Repeated/Optimality.lean)
+  mixed saddle selection [secures the value](GameTheoryLib/Repeated/Stochastic/Optimality.lean)
   from every state against arbitrary history-dependent opponents
   (`stationary_guarantees`, `exists_stationary_saddle`).
 
@@ -850,8 +850,8 @@ direction for a second, unattainable target.
   Tuning gives $\sqrt{T\log |A|/2}$ when $T>0$ and $|A|>1$.
   In a finite game with independent draws within each round, the
   [empirical joint law](GameTheoryLib/Repeated/NoRegret/Defs.lean) is an
-  [$\varepsilon$-coarse correlated equilibrium](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean)
-  exactly when every player's average external regret is at most $\varepsilon$
+  [$\varepsilon$-coarse correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
+  [exactly when](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean) every player's average external regret is at most $\varepsilon$
   (`isApproxCCE_empirical_iff`). In zero-sum games the
   [empirical saddle gap](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean)
   equals the sum of both average regrets (`mixedSaddleGap_empirical_eq`).

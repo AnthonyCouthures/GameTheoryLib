@@ -7,6 +7,8 @@ public import GameTheoryLib.NormalForm.ConcavePotential
 public import GameTheoryLib.NormalForm.ConcaveVI
 public import GameTheoryLib.NormalForm.Congestion
 public import GameTheoryLib.NormalForm.Constrained
+public import GameTheoryLib.NormalForm.ConstrainedPiLp
+public import GameTheoryLib.NormalForm.Correlated
 public import GameTheoryLib.NormalForm.CrossDerivative
 public import GameTheoryLib.NormalForm.Decomposition
 public import GameTheoryLib.NormalForm.Dominance

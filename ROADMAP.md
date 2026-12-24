@@ -340,11 +340,11 @@ coupled conditional equations and a unique two-bit solution of cost $7$.
 The [nonconvex example](GameTheoryLib/Examples/NonconvexTeam.lean) separates
 the two optimality notions even with smooth, convex unilateral objectives.
 
-In 5A, the [Shapley operator](GameTheoryLib/Repeated/Shapley.lean) contracts
+In 5A, the [Shapley operator](GameTheoryLib/Repeated/Stochastic/Shapley.lean) contracts
 in the sup norm with factor $\beta$. Its unique fixed point is the value
 of the unnormalized discounted game. The [trajectory measure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
-and [explicit tail estimates](GameTheoryLib/Repeated/Discounted.lean)
-show that [stationary mixed strategies](GameTheoryLib/Repeated/Optimality.lean)
+and [explicit tail estimates](GameTheoryLib/Repeated/Stochastic/Discounted.lean)
+show that [stationary mixed strategies](GameTheoryLib/Repeated/Stochastic/Optimality.lean)
 secure that value against every behavioral deviation. In the
 [two-state example](GameTheoryLib/Examples/TwoState.lean), the greedy
 policy costs $1/(2(1-\beta))$ while the value is $\min(1/(2(1-\beta)),1)$.
@@ -354,8 +354,8 @@ In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)
 gives the regret bound $\log |A|/\eta+\eta T/8$.
 In finite strategic games the average of the round-by-round product laws
-is an [approximate coarse correlated equilibrium](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean)
-exactly when each player's average regret meets the same tolerance.
+is an [approximate coarse correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
+[exactly when](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean) each player's average regret meets the same tolerance.
 In [zero-sum play](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), the empirical
 saddle gap equals the sum of the two average regrets. Given bounds
 $\varepsilon_1,\varepsilon_2$, the cost at the empirical marginals is within

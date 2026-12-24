@@ -1,8 +1,7 @@
 module
 
-public import Mathlib.Geometry.Convex.ConvexSpace.Module
+public import GameTheoryLib.MathlibExtras.StdSimplexPMF
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
@@ -21,20 +20,8 @@ namespace GameTheoryLib.Trajectory
 @[expose] public section
 
 open Convexity MeasureTheory ProbabilityTheory Preorder
-open scoped ENNReal
 
 variable {X E : Type*}
-
-/-- The probability mass function of a finitely supported real simplex. -/
-noncomputable def toPMF (p : StdSimplex ℝ X) : PMF X :=
-  PMF.ofFinset (fun x => ENNReal.ofReal (p.weights x)) p.weights.support
-    (by rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => p.weights_nonneg i),
-      show ∑ i ∈ p.weights.support, p.weights i = 1 from p.total, ENNReal.ofReal_one])
-    (fun x hx => by simp [Finsupp.notMem_support_iff.mp hx])
-
-@[simp]
-theorem toPMF_apply (p : StdSimplex ℝ X) (x : X) :
-    toPMF p x = ENNReal.ofReal (p.weights x) := rfl
 
 /-- The first `n` coordinates in chronological order. -/
 def past (n : ℕ) (x : ℕ → X) : Fin n → X := fun i => x i
@@ -89,13 +76,6 @@ section Integral
 variable [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 attribute [local instance] ConvexSpace.ofModule
-
-/-- Integration against the discrete measure agrees with the weighted average. -/
-theorem integral_toPMF (q : StdSimplex ℝ X) (f : X → E) :
-    ∫ x, f x ∂(toPMF q).toMeasure = q.iConvexComb f := by
-  let := Fintype.ofFinite X
-  rw [PMF.integral_eq_sum, iConvexComb_eq_sum, Finsupp.sum_fintype _ _ (by simp)]
-  simp only [toPMF_apply, ENNReal.toReal_ofReal (q.weights_nonneg _)]
 
 /-- Integrate the next coordinate first, retaining the observed prefix as a parameter. -/
 theorem integral_step (n : ℕ) (f : (Fin n → X) → X → E) :

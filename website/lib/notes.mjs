@@ -33,6 +33,7 @@ export const modules = {
   },
   'GameTheoryLib.NormalForm.MixedStrategy': { order: 103 },
   'GameTheoryLib.NormalForm.Constrained': { order: 104 },
+  'GameTheoryLib.NormalForm.ConstrainedPiLp': { title: 'Constrained PiLp' },
   'GameTheoryLib.NormalForm.Dominance': {
     order: 105,
     title: 'Dominance',
@@ -71,7 +72,10 @@ export const modules = {
   'GameTheoryLib.ExtensiveForm.FeedbackNash': { order: 280, title: 'Feedback and SPE' },
   'GameTheoryLib.Information.Teams.Defs': { title: 'Static teams' },
   'GameTheoryLib.Information.Experiments.Defs': { title: 'Channels and risk' },
+  'GameTheoryLib.Repeated.Stochastic.Defs': { title: 'Stochastic games' },
+  'GameTheoryLib.Repeated.NoRegret.Defs': { title: 'Regret and empirical play' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
+  'GameTheoryLib.MathlibExtras.StdSimplexPMF': { title: 'Standard simplex PMF' },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },
   'GameTheoryLib.MathlibExtras.MetricProjection': { order: 303 },
   'GameTheoryLib.MathlibExtras.PiL2': { order: 304 },

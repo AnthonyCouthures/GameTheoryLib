@@ -609,7 +609,7 @@ end Centipede
 
 section TwoState
 
-open GameTheoryLib.Examples GameTheoryLib.StochasticGame
+open GameTheoryLib.Examples GameTheoryLib.ZeroSumStochasticGame
 
 variable (τ : Strategy Bool (Option Bool) Bool Bool)
 
