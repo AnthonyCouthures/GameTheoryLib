@@ -71,30 +71,34 @@ GameTheoryLib/
 │   ├── Correlated.lean                   approximate coarse correlated equilibria (IsApproxCCE)
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
-│   ├── Potential.lean                    exact / ordinal / generalized potentials & convergence
-│   ├── ExactPotential.lean               uniqueness, four-cycle & closed-path tests
-│   ├── PotentialConstructions.lean       dummy terms, symmetric interactions, sums & restrictions
-│   ├── WeightedPotential.lean            one payoff scale per player, reduction to exact potentials
-│   ├── OrdinalPotential.lean             weak improvement cycles & existence of ordinal potentials
-│   ├── BestResponsePotential.lean        best-response & pseudo-potentials, best-response play
-│   ├── Congestion.lean                   unweighted congestion games & Rosenthal's potential
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
-│   ├── ConcavePotential.lean             compact existence, Nash = maximizer for concave potentials
-│   ├── CrossDerivative.lean              equal cross-derivatives ↔ exact potential
-│   ├── ApproximateImprovement.lean       ε-equilibria & finite ε-improvement paths
+│   ├── Potential.lean                  (umbrella)
+│   ├── Potential/                        potential and congestion games (Phases 2A, 2E–2G)
+│   │   ├── Basic.lean                      exact / ordinal / generalized potentials & convergence
+│   │   ├── Exact.lean                      uniqueness, four-cycle & closed-path tests
+│   │   ├── Constructions.lean              dummy terms, symmetric interactions, sums & restrictions
+│   │   ├── Weighted.lean                   one payoff scale per player, reduction to exact potentials
+│   │   ├── Ordinal.lean                    weak improvement cycles & existence of ordinal potentials
+│   │   ├── BestResponse.lean               best-response & pseudo-potentials, best-response play
+│   │   ├── Congestion.lean                 unweighted congestion games & Rosenthal's potential
+│   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
+│   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
+│   │   └── Approximate.lean                ε-equilibria & finite ε-improvement paths
 │   ├── ZeroSum.lean                    (umbrella)
 │   ├── ZeroSum/                          zero-sum normal-form theory
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
 │   │   ├── MixedStrategy.lean              expected cost, mixedExtension & support optimality
 │   │   ├── Minimax.lean                    Sion continuous minimax & von Neumann finite minimax
 │   │   ├── Stackelberg.lean                minimizing leader & upper security value
-│   │   └── Quadratic.lean                  convex–concave quadratic saddles & state-feedback values
+│   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
+│   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
 │   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (Phase 2D)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
-│       ├── Harmonic.lean                   potential, harmonic & non-strategic subspaces
+│       ├── Subspaces.lean                  potential, harmonic & non-strategic subspaces & isometry
+│       ├── Harmonic.lean                   payoff-difference Nash invariance & uniform mixed Nash
 │       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
 │
 ├── Dynamic.lean                        (umbrella)
@@ -109,12 +113,16 @@ GameTheoryLib/
 │   ├── Reachability.lean                 CanStaySafe, CanReachSafely & invariant-code trajectories
 │   ├── LQ.lean                         (umbrella)
 │   └── LQ/                               finite-horizon linear-quadratic games
-│       ├── Defs.lean                       ZeroSumLQGame, stageGame, riccati, WellPosed & feedback gains
-│       ├── Riccati.lean                    invertibility, positive semidefiniteness & closed forms
-│       ├── Verification.lean               feedback saddles, cost to go & H∞ energy bounds
-│       ├── NashDefs.lean                   NashLQGame, joint response matrix & coupled recursion
-│       ├── CoupledRiccati.lean             symmetry, stationarity & unique stage Nash profiles
-│       └── NashVerification.lean           cost identities, unilateral bounds & feedback Nash
+│       ├── ZeroSum.lean                  (umbrella)
+│       ├── ZeroSum/                        zero-sum LQ games & disturbance attenuation (Phase 4B)
+│       │   ├── Defs.lean                     ZeroSumLQGame, stageGame, riccati, WellPosed & feedback gains
+│       │   ├── Riccati.lean                  invertibility, positive semidefiniteness & closed forms
+│       │   └── Verification.lean             feedback saddles, cost to go & H∞ energy bounds
+│       ├── Nash.lean                     (umbrella)
+│       └── Nash/                           non-zero-sum LQ feedback Nash games (Phase 4C)
+│           ├── Defs.lean                     NashLQGame, joint response matrix & coupled recursion
+│           ├── CoupledRiccati.lean           symmetry, stationarity & unique stage Nash profiles
+│           └── Verification.lean             cost identities, unilateral bounds & feedback Nash
 │
 ├── Information.lean                    (umbrella)
 ├── Information/                        information structures and decentralized decisions
@@ -159,6 +167,16 @@ GameTheoryLib/
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
 └── Examples/                           canonical games, control/info benchmarks & counterexamples
+    ├── NormalForm.lean                 (umbrella)
+    ├── NormalForm/                       normal-form benchmarks & counterexamples
+    ├── Dynamic.lean                    (umbrella)
+    ├── Dynamic/                          dynamic & LQ control benchmarks
+    ├── ExtensiveForm.lean              (umbrella)
+    ├── ExtensiveForm/                    extensive-form tree benchmarks
+    ├── Information.lean                (umbrella)
+    ├── Information/                      team & statistical-experiment benchmarks
+    ├── Repeated.lean                   (umbrella)
+    └── Repeated/                         stochastic & no-regret benchmarks
 ```
 
 ### Dependency Flow (Acyclic at Both Pillar and Module Level)
@@ -177,7 +195,7 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
-  NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, ConcavePotential}
+  NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
@@ -199,11 +217,12 @@ Active module flow:
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
-  NormalForm/ZeroSum/Quadratic + Dynamic/Minimax ──► Dynamic/LQ/Defs
-  MathlibExtras/SchurComplement + Dynamic/LQ/Defs ──► Dynamic/LQ/Riccati ──► Dynamic/LQ/Verification
-  NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/NashDefs
-  MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/NashDefs
-      ──► Dynamic/LQ/CoupledRiccati ──► Dynamic/LQ/NashVerification
+  NormalForm/ZeroSum/Quadratic ──► NormalForm/ZeroSum/StateQuadratic
+  NormalForm/ZeroSum/StateQuadratic + Dynamic/Minimax ──► Dynamic/LQ/ZeroSum/Defs
+  MathlibExtras/SchurComplement + Dynamic/LQ/ZeroSum/Defs ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
+  NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/Nash/Defs
+  MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
+      ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
 ```
 
@@ -249,7 +268,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   lives under `NormalForm/ZeroSum/`.
 * **Linear-quadratic games** share zero-based `Fin.reverseInduction` indexing.
   `ZeroSumLQGame` uses a control–disturbance pair and one saddle cost.
-  [`NashLQGame`](GameTheoryLib/Dynamic/LQ/NashDefs.lean) uses a dependent
+  [`NashLQGame`](GameTheoryLib/Dynamic/LQ/Nash/Defs.lean) uses a dependent
   `TwoPlayer` profile so 3C can update just one policy. Both players minimize
   their own costs. The index of `R₁` or `R₂` identifies the payer and the
   subscript identifies the control. Stack the two gains with row first and
