@@ -1,0 +1,85 @@
+import GameTheoryLib.NormalForm.Potential
+
+open GameTheoryLib
+
+section BasicAndExact
+
+variable {N U V : Type*} [DecidableEq N] {G : StrategicGame N U} {Φ : G.Profile → V}
+
+example [Finite G.Profile] [Nonempty G.Profile] [LinearOrder U] [Preorder V]
+    (h : G.IsGeneralizedOrdinalPotential Φ) : ∃ σ, G.IsNashEquilibrium σ :=
+  h.exists_isNashEquilibrium
+
+example [AddCommGroup U] :
+    G.IsExactPotentialGame ↔
+      ∀ (σ : G.Profile) (i j : N), i ≠ j → ∀ (a : G.strategy i) (b : G.strategy j),
+        (G.payoff (StrategicGame.deviate σ i a) i - G.payoff σ i) +
+          (G.payoff (StrategicGame.deviate (StrategicGame.deviate σ i a) j b) j -
+            G.payoff (StrategicGame.deviate σ i a) j) +
+          (G.payoff (StrategicGame.deviate σ j b) i -
+            G.payoff (StrategicGame.deviate (StrategicGame.deviate σ i a) j b) i) +
+          (G.payoff σ j - G.payoff (StrategicGame.deviate σ j b) j) = 0 :=
+  G.isExactPotentialGame_iff_four_cycle
+
+example [AddCommGroup U] (Φ : G.Profile → U) :
+    G.IsExactPotential Φ ↔ ∃ Q : N → G.Profile → U,
+      (∀ i σ (a : G.strategy i), Q i (StrategicGame.deviate σ i a) = Q i σ) ∧
+        ∀ σ i, G.payoff σ i = Φ σ + Q i σ :=
+  G.isExactPotential_iff_exists_dummy
+
+end BasicAndExact
+
+section WeightedOrdinalAndBestResponse
+
+variable {N U : Type*} [DecidableEq N]
+
+example {G : StrategicGame N ℝ} {w : N → ℝ} {Φ : G.Profile → ℝ}
+    (h : G.IsWeightedPotential w Φ) (hw : ∀ i, 0 < w i) :
+    G.IsOrdinalPotential Φ :=
+  h.isOrdinalPotential hw
+
+example [LinearOrder U] {G : StrategicGame N U} [Finite G.Profile]
+    (h : G.HasNoWeakImprovementCycle) : G.IsOrdinalPotentialGame ℕ :=
+  ⟨_, h.isOrdinalPotential_ncard⟩
+
+example [LinearOrder U] {V : Type*} [LinearOrder V] {G : StrategicGame N U}
+    {Φ : G.Profile → V} [Finite G.Profile] [Nonempty G.Profile]
+    (h : G.IsPseudoPotential Φ) : ∃ σ, G.IsNashEquilibrium σ :=
+  h.exists_isNashEquilibrium
+
+end WeightedOrdinalAndBestResponse
+
+section CongestionConcaveCrossAndApprox
+
+example {N R C : Type*} [Fintype N] [DecidableEq N] [DecidableEq R] [AddCommGroup C]
+    (G : CongestionGame N R C) :
+    G.toStrategicGame.IsExactPotential G.rosenthalPotential :=
+  G.isExactPotential_rosenthalPotential
+
+example {N : Type*} [Finite N] [DecidableEq N] {E : N → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℝ (E i)]
+    {G : ConstrainedGame N E ℝ} {P : PiLp 2 E → ℝ}
+    (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv σ))
+    (hconc : ConcaveOn ℝ G.feasible P) (σ : G.toStrategicGame.Profile)
+    (hd : DifferentiableWithinAt ℝ P G.feasible (G.profileEquiv σ).val) :
+    G.toStrategicGame.IsNashEquilibrium σ ↔
+      IsMaxOn P G.feasible (G.profileEquiv σ).val :=
+  ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential hP hconc σ hd
+
+example {N : Type*} [Fintype N] [DecidableEq N] {E : N → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℝ (E i)]
+    {G : ConstrainedGame N E ℝ} (hconv : ∀ i, Convex ℝ (G.actions i))
+    (hopen : ∀ i, IsOpen (G.actions i))
+    (hsmooth : ∀ i, ContDiffOn ℝ 2 (fun x : ∀ j, E j => G.payoff x i) (Set.univ.pi G.actions)) :
+    G.toStrategicGame.IsExactPotentialGame ↔
+      ∀ x ∈ Set.univ.pi G.actions, ∀ i j (a : E i) (b : E j),
+        fderiv ℝ (fderiv ℝ fun y => G.payoff y i) x (Pi.single j b) (Pi.single i a) =
+          fderiv ℝ (fderiv ℝ fun y => G.payoff y j) x (Pi.single i a) (Pi.single j b) :=
+  ConstrainedGame.isExactPotentialGame_iff_cross_derivatives hconv hopen hsmooth
+
+example {N : Type*} [DecidableEq N] {G : StrategicGame N ℝ} {Φ : G.Profile → ℝ}
+    [Nonempty G.Profile] (h : G.IsExactPotential Φ) (hb : BddAbove (Set.range Φ))
+    {ε : ℝ} (hε : 0 < ε) : ∃ σ, G.IsApproxNashEquilibrium ε σ :=
+  h.exists_isApproxNashEquilibrium hb hε
+
+end CongestionConcaveCrossAndApprox

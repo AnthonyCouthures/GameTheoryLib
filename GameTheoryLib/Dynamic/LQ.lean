@@ -1,11 +1,7 @@
 module
 
-public import GameTheoryLib.Dynamic.LQ.CoupledRiccati
-public import GameTheoryLib.Dynamic.LQ.Defs
-public import GameTheoryLib.Dynamic.LQ.NashDefs
-public import GameTheoryLib.Dynamic.LQ.NashVerification
-public import GameTheoryLib.Dynamic.LQ.Riccati
-public import GameTheoryLib.Dynamic.LQ.Verification
+public import GameTheoryLib.Dynamic.LQ.Nash
+public import GameTheoryLib.Dynamic.LQ.ZeroSum
 
 /-!
 # Linear-quadratic dynamic games

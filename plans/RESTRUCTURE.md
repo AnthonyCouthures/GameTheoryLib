@@ -212,26 +212,26 @@ subfolder and sibling umbrella `GameTheoryLib/NormalForm/Potential.lean`:
 | `NormalForm/CrossDerivative.lean` | `NormalForm/Potential/CrossDerivative.lean` | `GameTheoryLib.ConstrainedGame` |
 | `NormalForm/ApproximateImprovement.lean` | `NormalForm/Potential/Approximate.lean` | `GameTheoryLib.StrategicGame` |
 
-- [ ] Make `GameTheoryLib/NormalForm/Potential.lean` an import-only sibling
+- [x] Make `GameTheoryLib/NormalForm/Potential.lean` an import-only sibling
   umbrella exporting all 10 children.
-- [ ] Update `GameTheoryLib/NormalForm.lean` (drops the 9 leaf imports; keeps
+- [x] Update `GameTheoryLib/NormalForm.lean` (drops the 9 leaf imports; keeps
   `NormalForm.Potential` umbrella).
-- [ ] Update internal imports in `NormalForm/Decomposition/Harmonic.lean`,
+- [x] Update internal imports in `NormalForm/Decomposition/Harmonic.lean`,
   `NormalForm/Potential/*`, and `Examples/*`.
-- [ ] Add standalone consumer test `tests/PotentialConsumer.lean`
+- [x] Add standalone consumer test `tests/PotentialConsumer.lean`
   (`import GameTheoryLib.NormalForm.Potential`) or verify inside
   `tests/NormalFormConsumer.lean`.
 
 ### 2.2 Split Oversized Files (>600 lines)
 
-- [ ] **Split `NormalForm/ZeroSum/Quadratic.lean` (698 lines) into 2 files**
+- [x] **Split `NormalForm/ZeroSum/Quadratic.lean` (698 lines) into 2 files**
   (keeping `NormalForm/ZeroSum/` flat at 6 leaves, no extra umbrella layer):
   - `NormalForm/ZeroSum/Quadratic.lean` (~470 lines): `QuadraticGame` and its
     saddle/Schur/value theory.
   - `NormalForm/ZeroSum/StateQuadratic.lean` (~230 lines): `StateQuadraticGame`,
     linear gains, `valueMatrix`, and PSD preservation (`public import GameTheoryLib.NormalForm.ZeroSum.Quadratic`).
   - Update `NormalForm/ZeroSum.lean` and `Dynamic/LQ/ZeroSum/Defs.lean`.
-- [ ] **Split `NormalForm/Decomposition/Harmonic.lean` (655 lines) into 2 files**
+- [x] **Split `NormalForm/Decomposition/Harmonic.lean` (655 lines) into 2 files**
   along its existing section boundary:
   - `NormalForm/Decomposition/Subspaces.lean` (~435 lines): `Subspaces` +
     `Isometry` sections (`nonStrategicSubspace`, `potentialSubspace`,
@@ -255,11 +255,11 @@ subfolder and sibling umbrella `GameTheoryLib/NormalForm/Potential.lean`:
 | `Dynamic/LQ/CoupledRiccati.lean` | `Dynamic/LQ/Nash/CoupledRiccati.lean` | `GameTheoryLib.NashLQGame` |
 | `Dynamic/LQ/NashVerification.lean` | `Dynamic/LQ/Nash/Verification.lean` | `GameTheoryLib.NashLQGame` |
 
-- [ ] Add umbrellas `Dynamic/LQ/ZeroSum.lean` and `Dynamic/LQ/Nash.lean`;
+- [x] Add umbrellas `Dynamic/LQ/ZeroSum.lean` and `Dynamic/LQ/Nash.lean`;
   update `Dynamic/LQ.lean` to export both.
-- [ ] Give all 4 `Defs`/`Verification` modules distinct `title`s in
+- [x] Give all 4 `Defs`/`Verification` modules distinct `title`s in
   `website/lib/notes.mjs` so `dependencies.html` has unique short labels.
-- [ ] Update `website/test.mjs` assertion currently referencing
+- [x] Update `website/test.mjs` assertion currently referencing
   `module-GameTheoryLib.Dynamic.LQ.NashDefs`.
 
 ### 2.4 Organize `Examples/` by Pillar & Untangle Example Coupling
@@ -283,11 +283,11 @@ re-exported by `GameTheoryLib/Examples.lean`:
 - **`Examples/Repeated/` (2 files):** `TwoState`, `NoRegret`.
 
 Additional hygiene inside `Examples/`:
-- [ ] **Break the `PotentialPrisonersDilemma` → `HodgeDecomposition` coupling:**
+- [x] **Break the `PotentialPrisonersDilemma` → `HodgeDecomposition` coupling:**
   prove `not_isExactPotentialGame_matchingPennies` directly on
   `(MatchingPennies.game ℝ).toStrategicGame` (importing
   `Examples.NormalForm.MatchingPennies` instead of `HodgeDecomposition`).
-- [ ] **Keep `GameTheoryLib.Examples.<Game>` namespaces stable** across all 32
+- [x] **Keep `GameTheoryLib.Examples.<Game>` namespaces stable** across all 32
   files so `website/Inspect.lean`, `Audit.lean`, `tests/ExamplesConsumer.lean`,
   and `website/test.mjs` (`landmarkChains`) stay clean. (Optional: move
   `Examples/Repeated/NoRegret.lean` out of `Examples.MatchingPennies` into
@@ -295,18 +295,18 @@ Additional hygiene inside `Examples/`:
 
 ### Phase 2 Downstream Touchpoints
 
-- [ ] `website/lib/guides.mjs` line 30: update
+- [x] `website/lib/guides.mjs` line 30: update
   `f.name === 'GameTheoryLib.Examples.MatchingPenniesExit'` →
   `f.name === 'GameTheoryLib.Examples.NormalForm.MatchingPenniesExit'`.
-- [ ] `website/lib/notes.mjs`: update `modules` keys (`NormalForm.Potential.*`,
+- [x] `website/lib/notes.mjs`: update `modules` keys (`NormalForm.Potential.*`,
   `Dynamic.LQ.{ZeroSum,Nash}.*`, `Examples.NormalForm.MatchingPenniesExit`, etc.)
   and ensure unique `title`s for every `Defs.lean` / `Verification.lean`.
-- [ ] `website/test.mjs`: update module-path assertions
+- [x] `website/test.mjs`: update module-path assertions
   (`module-GameTheoryLib.Dynamic.LQ.Nash.Defs`,
   `module-GameTheoryLib.Examples.Information.BinarySensor`, etc.).
-- [ ] `blueprint/src/chapters/03-static.tex` and `05-quadratic.tex`: update
+- [x] `blueprint/src/chapters/03-static.tex` and `05-quadratic.tex`: update
   `\leanmod{...}` paths (automatically verified by `website/test.mjs`).
-- [ ] `ARCHITECTURE.md`, `ROADMAP.md`, `PHASES.md`, `README.md`: update file
+- [x] `ARCHITECTURE.md`, `ROADMAP.md`, `PHASES.md`, `README.md`: update file
   tree and module links.
 
 ### Phase 2 Verification

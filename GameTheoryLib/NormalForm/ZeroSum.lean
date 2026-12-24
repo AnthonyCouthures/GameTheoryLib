@@ -5,6 +5,7 @@ public import GameTheoryLib.NormalForm.ZeroSum.MixedStrategy
 public import GameTheoryLib.NormalForm.ZeroSum.Quadratic
 public import GameTheoryLib.NormalForm.ZeroSum.SaddlePoint
 public import GameTheoryLib.NormalForm.ZeroSum.Stackelberg
+public import GameTheoryLib.NormalForm.ZeroSum.StateQuadratic
 
 /-!
 # Zero-sum normal-form games

@@ -4,6 +4,7 @@ public import GameTheoryLib.NormalForm.Decomposition.FlowGraph
 public import GameTheoryLib.NormalForm.Decomposition.Harmonic
 public import GameTheoryLib.NormalForm.Decomposition.Hodge
 public import GameTheoryLib.NormalForm.Decomposition.PayoffSpace
+public import GameTheoryLib.NormalForm.Decomposition.Subspaces
 
 /-!
 # Hodge decomposition of normal-form games
