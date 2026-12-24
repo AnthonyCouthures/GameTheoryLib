@@ -1,5 +1,7 @@
 module
 
+public import GameTheoryLib.MathlibExtras.DiscountedChain
+public import GameTheoryLib.MathlibExtras.DiscountedSum
 public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.FirstOrder
 public import GameTheoryLib.MathlibExtras.FrankWolfe
@@ -27,5 +29,6 @@ public import GameTheoryLib.MathlibExtras.VariationalInequality
 
 Reusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,
 Frank–Wolfe, standard-simplex, empirical law, entropy, exponential moment, trajectory measure,
-Schur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.
+discounted Markov chain, Schur-complement, and quadratic-optimization lemmas with no game-theoretic
+semantics.
 -/

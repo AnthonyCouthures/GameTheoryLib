@@ -312,6 +312,44 @@ example {ι : Type*} [Fintype ι] {E : ι → Type*}
 
 end PiL2
 
+section DiscountedChains
+
+open Convexity MeasureTheory
+
+variable {S : Type*} [Finite S] (P : S → StdSimplex ℝ S) (f : S → ℝ) (s : S)
+
+-- With factor zero only the first date counts.
+example : discountedSum P 0 f s = f s := by
+  rw [discountedSum_eq (by simp), zero_mul, add_zero]
+
+-- A chain that never moves collects the same amount at every date.
+example {β : ℝ} (hβ : |β| < 1) :
+    discountedSum (fun s => .single s) β f = fun s => f s / (1 - β) := by
+  refine (eq_discountedSum hβ fun s => ?_).symm
+  have h : 1 - β ≠ 0 := by linarith [(abs_lt.mp hβ).2]
+  rw [iConvexComb_single]
+  field_simp
+  ring
+
+example {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1) {g : S → ℝ} (h : ∀ s, f s ≤ g s) :
+    discountedSum P β f s ≤ discountedSum P β g s :=
+  discountedSum_mono h₀ h₁ h s
+
+example [MeasurableSpace S] [MeasurableSingletonClass S] (n : ℕ) :
+    ∫ x, f (chainState s n x) ∂chainLaw P s = (nextMean P)^[n] f s :=
+  integral_chainState P s n f
+
+-- Expected discounted visits, computed along paths, count every date once.
+example [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
+    {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1) :
+    ∑ y, ∫ x, ∑' n : ℕ, β ^ n * Pi.single (M := fun _ => ℝ) y 1 (chainState s n x) ∂chainLaw P s =
+      1 / (1 - β) := by
+  have h : |β| < 1 := by rwa [abs_of_nonneg h₀]
+  simp_rw [integral_tsum_chainState P h]
+  exact sum_occupancy h s
+
+end DiscountedChains
+
 section QuadraticAndSchur
 
 open Matrix
