@@ -134,6 +134,34 @@ example [Nonempty N] (ε : N → ℝ) (h : ∀ i,
 
 end JointPlay
 
+section PriceOfAnarchy
+
+open NoRegret
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+  [∀ i, Finite (G.strategy i)] {lam mu : ℝ} {T : ℕ} (p : ℕ → G.mixedExtension.Profile)
+
+-- Bounds on the regrets of the players add up.
+example (h : G.IsSmooth G.socialCost lam mu) (r : N → ℝ) (hr : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T ≤ r i) (τ : G.Profile) :
+    (1 - mu) * ∑ t ∈ Finset.range T, (independentProduct (p t)).iConvexComb G.socialCost ≤
+      T * (lam * G.socialCost τ) + ∑ i, r i :=
+  ((h τ).mul_sum_iConvexComb_le (fun _ => le_rfl) p T).trans
+    (add_le_add_right (Finset.sum_le_sum fun i _ => hr i) _)
+
+-- The empirical law gives a bound for the average cost through the largest regret.
+example [Nonempty N] (h : G.IsSmooth G.socialCost lam mu) (hT : 0 < T) (ε : N → ℝ) (hε : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε i)
+    (τ : G.Profile) :
+    (1 - mu) * ((∑ t ∈ Finset.range T,
+      (independentProduct (p t)).iConvexComb G.socialCost) / T) ≤
+        lam * G.socialCost τ + Fintype.card N * ⨆ i, ε i := by
+  rw [← iConvexComb_empirical hT]
+  exact (h τ).mul_iConvexComb_le_of_isApproxCCE (fun _ => le_rfl)
+    (G.isApproxCCE_of_externalRegret_le hT p ε hε)
+
+end PriceOfAnarchy
+
 section EmpiricalSaddles
 
 open NoRegret

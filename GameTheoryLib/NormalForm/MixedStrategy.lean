@@ -1,12 +1,10 @@
 module
 
+public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.NormalForm.Basic
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
-public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
-import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
@@ -129,6 +127,61 @@ theorem expectedPayoff_update (μ : G.mixedExtension.Profile) (i : N)
       simp [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
   rw [hprod]
   simp [hai]
+
+open Finset in
+/-- Under independent mixed strategies, a player who switches to the pure action `a` in
+every profile earns the expected payoff of the mixed profile where they play `a`. -/
+theorem iConvexComb_independentProduct_deviate (μ : G.mixedExtension.Profile) (i : N)
+    (a : G.strategy i) :
+    ((independentProduct μ).iConvexComb fun s => G.payoff (deviate s i a) i) =
+      G.expectedPayoff (deviate μ i (.single a)) i := by
+  classical
+  have hone : ∑ b ∈ (μ i).weights.support, (μ i).weights b = 1 := (μ i).total
+  have hsupp (y : G.Profile) :
+      y ∈ Fintype.piFinset (fun j => (Function.update μ i (.single a) j).weights.support) ↔
+        y i = a ∧ ∀ j ≠ i, y j ∈ (μ j).weights.support := by
+    rw [Fintype.mem_piFinset]
+    refine ⟨fun h => ⟨?_, fun j hj => ?_⟩, fun h j => ?_⟩
+    · simpa using h i
+    · simpa [Function.update_of_ne hj] using h j
+    · by_cases hj : j = i
+      · subst hj
+        simp [h.1]
+      · simpa [Function.update_of_ne hj] using h.2 j hj
+  have hexp : G.expectedPayoff (Function.update μ i (.single a)) i =
+      ∑ z ∈ (μ i).weights.support ×ˢ
+          Fintype.piFinset (fun j => (Function.update μ i (.single a) j).weights.support),
+        (μ i).weights z.1 *
+          ((∏ j, (Function.update μ i (.single a) j).weights (z.2 j)) * G.payoff z.2 i) := by
+    simp only [sum_product, ← mul_sum, ← sum_mul, hone, one_mul, expectedPayoff]
+  rw [iConvexComb_independentProduct, hexp]
+  refine sum_nbij' (fun x => (x i, Function.update x i a)) (fun z => Function.update z.2 i z.1)
+    ?_ ?_ ?_ ?_ ?_
+  · intro x hx
+    rw [Fintype.mem_piFinset] at hx
+    refine mem_product.mpr ⟨hx i, (hsupp _).mpr ⟨by simp, fun j hj => ?_⟩⟩
+    simpa [Function.update_of_ne hj] using hx j
+  · intro x hx
+    obtain ⟨hb, hy⟩ := mem_product.mp hx
+    refine Fintype.mem_piFinset.mpr fun j => ?_
+    by_cases hj : j = i
+    · subst hj
+      simpa using hb
+    · simpa [Function.update_of_ne hj] using ((hsupp _).mp hy).2 j hj
+  · intro x _
+    simp
+  · rintro ⟨b, y⟩ hx
+    have hy := ((hsupp _).mp (mem_product.mp hx).2).1
+    simp [← hy]
+  · intro x _
+    have hrest : ∏ j, (Function.update μ i (.single a) j).weights (Function.update x i a j) =
+        ∏ j ∈ univ.erase i, (μ j).weights (x j) := by
+      rw [← mul_prod_erase _ _ (mem_univ i), Function.update_self, Function.update_self]
+      simp only [StdSimplex.weights_single, Finsupp.single_eq_same, one_mul]
+      exact prod_congr rfl fun j hj => by
+        rw [Function.update_of_ne (ne_of_mem_erase hj), Function.update_of_ne (ne_of_mem_erase hj)]
+    dsimp only
+    rw [hrest, ← mul_prod_erase _ _ (mem_univ i), mul_assoc]
 
 /-- A mixed strategy is a best response for player `i` against `μ` if and only if
 every pure action in its support achieves the maximum pure-deviation expected payoff. -/
