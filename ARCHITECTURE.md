@@ -51,6 +51,7 @@ GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
+│   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
@@ -66,6 +67,8 @@ GameTheoryLib/
 │   ├── TwoPlayer.lean                    TwoPlayer, TwoPlayerGame, ZeroSumGame (def) & bridges
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
+│   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
+│   ├── Correlated.lean                   approximate coarse correlated equilibria (IsApproxCCE)
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
 │   ├── Potential.lean                    exact / ordinal / generalized potentials & convergence
@@ -126,10 +129,12 @@ GameTheoryLib/
 │   └── [planned] Communication/           Bayesian persuasion & cheap talk (Phase 5E)
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
-│   ├── Defs.lean                         StochasticGame, behavioral strategies and auxiliary games
-│   ├── Shapley.lean                      Bellman contraction and unique fixed point
-│   ├── Discounted.lean                   path measures, discounted costs and truncation bounds
-│   ├── Optimality.lean                   verification and stationary mixed saddles
+│   ├── Stochastic.lean                 (umbrella)
+│   ├── Stochastic/                       discounted zero-sum stochastic games (Phase 5A)
+│   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
+│   │   ├── Shapley.lean                    Bellman contraction and unique fixed point
+│   │   ├── Discounted.lean                 path measures, discounted costs and truncation bounds
+│   │   └── Optimality.lean                 verification and stationary mixed saddles
 │   ├── NoRegret.lean                   (umbrella)
 │   └── NoRegret/                         learning from repeated play
 │       ├── Defs.lean                       external regret and empirical distributions
@@ -172,20 +177,23 @@ Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
-  NormalForm/{Constrained, MixedStrategy} ──► Information/Teams/Defs
+  NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, ConcavePotential}
+  NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
-  NormalForm/MixedStrategy ──► ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
+  NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
   ExtensiveForm/{NormalForm, PerfectRecall} ──► ExtensiveForm/Subgame
   ExtensiveForm/Subgame ──► ExtensiveForm/{BackwardInduction, Simultaneous}
   NormalForm/ZeroSum/SaddlePoint + ExtensiveForm/BackwardInduction ──► ExtensiveForm/ZeroSum/SaddlePoint
   Dynamic/FeedbackNash + ExtensiveForm/Simultaneous ──► ExtensiveForm/FeedbackNash
-  NormalForm/ZeroSum/MixedStrategy ──► Repeated/Defs ──► Repeated/{Shapley, Discounted}
-  NormalForm/ZeroSum/Minimax ──► Repeated/Shapley ──► Repeated/Optimality
-  MathlibExtras/TrajectoryMeasure ──► Repeated/Discounted ──► Repeated/Optimality
-  MathlibExtras/TrajectoryMeasure ──► MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
+  NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
+  NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
+  MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
+  MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
+  MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
+  NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
@@ -251,8 +259,12 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   parameter so Fréchet differentiation works cleanly even when feasible-set
   constraints bind.
 * **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
-  in `NormalForm/MixedStrategy.lean`. Its $N$-player `StrategicGame.mixedExtension`
-  also evaluates independent draws of complete plans in extensive games.
+  in `NormalForm/MixedStrategy.lean`, reserved strictly for players' randomized
+  strategies. Non-strategy finite probability distributions (priors, Nature's
+  chance lotteries, terminal leaf laws, correlated joint distributions, and
+  Markov state transitions) use Mathlib's `Convexity.StdSimplex ℝ` directly.
+  Its $N$-player `StrategicGame.mixedExtension` also evaluates independent draws
+  of complete plans in extensive games.
 * **[`StaticTeam N Ω Y E`](GameTheoryLib/Information/Teams/Defs.lean)** uses
   a common `Convexity.StdSimplex ℝ Ω` prior and private observations
   `signal i : Ω → Y i`. The policy type is `∀ i, Y i → E i`. Independent
@@ -270,10 +282,11 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   `bayesRisk` and `minimaxRisk` take extrema in `EReal` to cover unbounded
   losses and empty rule spaces. No measurable structure or enumeration
   of states, signals or actions is required.
-* **`StochasticGame S U W`** uses the same simplex for actions and transition
-  probabilities. A history contains the initial state and a finite sequence of
-  observed triples `(row, col, next)`. The generic `Trajectory.law` samples
-  these triples from the distributions assigned to successive prefixes.
+* **`ZeroSumStochasticGame S U W`** uses `Convexity.StdSimplex ℝ` for
+  transition probabilities and `MixedStrategy` for player actions. A history
+  contains the initial state and a finite sequence of observed triples
+  `(row, col, next)`. The generic `Trajectory.law` samples these triples from
+  the distributions assigned to successive prefixes.
 * **`ExtensiveGame N`** bundles finite information sets and menus with a rooted
   `GameTree` and a proof that every label occurs. The same label may occur in
   multiple branches or repeatedly along a path. A subtree accepts the original
@@ -296,7 +309,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   `Information/Communication/`.
   The tree reduction `GameTree.toZeroSum` uses Column's expected payoff
   as Row's cost. `DynamicGame.historyTree` negates accumulated costs.
-* **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `StochasticGame` (row minimizes
+* **Cost/loss/risk-minimizing (lower is better):** `ZeroSumGame` and `ZeroSumStochasticGame` (row minimizes
   `cost`, column maximizes `cost`), `DynamicGame` (`stageCost`, `terminalCost`
   — controller minimizes cost in `Minimax`; each player minimizes cost in
   `FeedbackNash`), `Repeated/NoRegret`, `Information/Teams/` and

@@ -1,10 +1,13 @@
 module
 
-public import GameTheoryLib.NormalForm.ConcaveVI
+public import GameTheoryLib.NormalForm.ConstrainedPiLp
 public import GameTheoryLib.NormalForm.Potential
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Topology.Semicontinuity.Defs
 
 import GameTheoryLib.MathlibExtras.PiL2
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Topology.Semicontinuity.Basic
 
 /-!

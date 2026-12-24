@@ -1,7 +1,7 @@
 module
 
-public import GameTheoryLib.Repeated.Defs
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure
+public import GameTheoryLib.Repeated.Stochastic.Defs
 public import Mathlib.Analysis.Normed.Group.Constructions
 
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -15,11 +15,11 @@ state is a separate parameter. Truncating with a terminal cost approximates
 the infinite discounted cost uniformly over paths and over strategies.
 -/
 
-namespace GameTheoryLib.StochasticGame
+namespace GameTheoryLib.ZeroSumStochasticGame
 
 @[expose] public section
 
-open MeasureTheory Filter
+open Convexity MeasureTheory Filter
 open scoped Topology
 
 variable {S U W : Type*}
@@ -42,11 +42,11 @@ theorem state_zero (s : S) (x : ℕ → Step S U W) : state s 0 x = s := rfl
 theorem state_succ (s : S) (n : ℕ) (x : ℕ → Step S U W) :
     state s (n + 1) x = (x n).next := rfl
 
-variable (G : StochasticGame S U W) (s : S)
+variable (G : ZeroSumStochasticGame S U W) (s : S)
   (σ : Strategy S U W U) (τ : Strategy S U W W)
 
 /-- The next observation given the initial state and the preceding observations. -/
-noncomputable def playDist (n : ℕ) (h : Fin n → Step S U W) : MixedStrategy (Step S U W) :=
+noncomputable def playDist (n : ℕ) (h : Fin n → Step S U W) : StdSimplex ℝ (Step S U W) :=
   G.stepDist (current (s, h)) (σ n (s, h)) (τ n (s, h))
 
 /-- The undiscounted stage cost along a path. -/
@@ -168,4 +168,4 @@ theorem tendsto_estimate (v : S → ℝ) :
 
 end
 
-end GameTheoryLib.StochasticGame
+end GameTheoryLib.ZeroSumStochasticGame

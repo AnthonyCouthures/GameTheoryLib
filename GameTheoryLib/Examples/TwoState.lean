@@ -1,7 +1,7 @@
 module
 
 public import GameTheoryLib.Examples.MixedMatchingPennies
-public import GameTheoryLib.Repeated.Optimality
+public import GameTheoryLib.Repeated.Stochastic.Optimality
 
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Tactic.FieldSimp
@@ -21,12 +21,12 @@ namespace GameTheoryLib.Examples.TwoState
 
 @[expose] public section
 
-open Convexity StochasticGame
+open Convexity ZeroSumStochasticGame
 
 variable (b : Set.Ico (0 : ℝ) 1)
 
 /-- Playing `some u` keeps the game active. Playing `none` exits. -/
-noncomputable def game : StochasticGame Bool (Option Bool) Bool where
+noncomputable def game : ZeroSumStochasticGame Bool (Option Bool) Bool where
   cost s a w := if s then 0 else
     match a with
     | none => 1

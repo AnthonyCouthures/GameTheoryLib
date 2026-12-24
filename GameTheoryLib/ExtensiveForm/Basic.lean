@@ -1,8 +1,9 @@
 module
 
-public import GameTheoryLib.NormalForm.MixedStrategy
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Finite.Sigma
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Geometry.Convex.ConvexSpace.Module
 
 import GameTheoryLib.MathlibExtras.StdSimplex
 
@@ -21,6 +22,8 @@ works on any subtree with the original plans, even off the path of play.
 namespace GameTheoryLib
 
 @[expose] public section
+
+open Convexity
 
 universe u v w
 
@@ -62,7 +65,7 @@ inductive GameTree (I : InformationSets.{u, v, w} N) where
   /-- The game ends with one real payoff per player. -/
   | terminal (payoff : N → ℝ)
   /-- Nature draws a branch from a finite distribution. -/
-  | chance {B : Type w} [finite : Finite B] (p : MixedStrategy B) (next : B → GameTree I)
+  | chance {B : Type w} [finite : Finite B] (p : StdSimplex ℝ B) (next : B → GameTree I)
   /-- Player `i` acts at information set `h`. -/
   | decision (i : N) (h : I.label i) (next : I.action i h → GameTree I)
 
@@ -97,7 +100,7 @@ def payoff : (t : GameTree I) → t.Leaf → N → ℝ
 
 /-- The terminal law of pure plans. Every draw retains the chosen edge in
 the history. At a decision only the prescribed action has positive mass. -/
-noncomputable def outcome (s : I.Profile) : (t : GameTree I) → MixedStrategy t.Leaf
+noncomputable def outcome (s : I.Profile) : (t : GameTree I) → StdSimplex ℝ t.Leaf
   | .terminal _ => .single PUnit.unit
   | .chance (finite := _) p next => p.iConvexComb fun b =>
       ((next b).outcome s).map fun z => (⟨b, z⟩ : Σ j, (next j).Leaf)
@@ -111,7 +114,7 @@ theorem outcome_terminal (u : N → ℝ) :
     (terminal (I := I) u).outcome s = .single PUnit.unit := rfl
 
 /-- Chance multiplies the continuation probability by the probability of the edge. -/
-theorem outcome_chance_weights {B : Type w} [Finite B] (p : MixedStrategy B)
+theorem outcome_chance_weights {B : Type w} [Finite B] (p : StdSimplex ℝ B)
     (next : B → GameTree I) (b : B) (z : (next b).Leaf) :
     ((chance p next).outcome s).weights ⟨b, z⟩ =
       p.weights b * ((next b).outcome s).weights z :=

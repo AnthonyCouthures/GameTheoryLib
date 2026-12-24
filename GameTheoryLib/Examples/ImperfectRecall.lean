@@ -103,7 +103,7 @@ Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Example 6.8. -/
 theorem behavioralOutcome_ne_mixedOutcome (β : game.BehavioralProfile) :
     game.behavioralOutcome β ≠ game.mixedOutcome fun _ => matching := by
   intro h
-  have w (a c : Bool) := congrArg (fun p : MixedStrategy game.Leaf => p.weights (leaf a c)) h
+  have w (a c : Bool) := congrArg (fun p : StdSimplex ℝ game.Leaf => p.weights (leaf a c)) h
   simp only [behavioralOutcome_weights, mixedOutcome_weights] at w
   have hft := w false true
   have hff := w false false

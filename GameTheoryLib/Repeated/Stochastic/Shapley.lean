@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Repeated.Defs
+public import GameTheoryLib.Repeated.Stochastic.Defs
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.Normed.Group.Real
 public import Mathlib.Topology.MetricSpace.Contracting
@@ -17,11 +17,11 @@ a matrix entry. Comparing the minimizing row from one saddle with the
 maximizing column from the other gives this bound directly.
 -/
 
-namespace GameTheoryLib.StochasticGame
+namespace GameTheoryLib.ZeroSumStochasticGame
 
 @[expose] public section
 
-variable {S U W : Type*} (G : StochasticGame S U W)
+variable {S U W : Type*} (G : ZeroSumStochasticGame S U W)
 
 /-- The Bellman operator takes the mixed minimax value at each state.
 
@@ -110,4 +110,4 @@ theorem value_eq_of_fixedPoint {v : S → ℝ} (h : G.shapley v = v) : G.value =
 
 end
 
-end GameTheoryLib.StochasticGame
+end GameTheoryLib.ZeroSumStochasticGame

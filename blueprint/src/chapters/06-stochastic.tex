@@ -7,8 +7,8 @@ in the \texttt{Repeated/} pillar and outlines the approachability problem.
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
   \item \textbf{Discounted stochastic games (Phase~5A).}
-        \leanmod{GameTheoryLib.Repeated.Shapley} proves the Bellman contraction.
-        \leanmod{GameTheoryLib.Repeated.Optimality} verifies stationary play
+        \leanmod{GameTheoryLib.Repeated.Stochastic.Shapley} proves the Bellman contraction.
+        \leanmod{GameTheoryLib.Repeated.Stochastic.Optimality} verifies stationary play
         against all behavioral opponents.
   \item \textbf{Blackwell approachability (Phase~5B, planned).}
         Half-space steering uses metric projection and finite minimax to
@@ -26,7 +26,7 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[History-dependent mixed strategies and trajectory measure]
   \label{def:trajectory-measure}
-  \lean{GameTheoryLib.StochasticGame.History, GameTheoryLib.StochasticGame.Strategy, GameTheoryLib.StochasticGame.stationary, GameTheoryLib.StochasticGame.stepDist, GameTheoryLib.StochasticGame.pathMeasure, GameTheoryLib.Trajectory.law, GameTheoryLib.Trajectory.integral_step, GameTheoryLib.Trajectory.cylinder_step, GameTheoryLib.Trajectory.law_unique}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.History, GameTheoryLib.ZeroSumStochasticGame.Strategy, GameTheoryLib.ZeroSumStochasticGame.stationary, GameTheoryLib.ZeroSumStochasticGame.stepDist, GameTheoryLib.ZeroSumStochasticGame.pathMeasure, GameTheoryLib.Trajectory.law, GameTheoryLib.Trajectory.integral_step, GameTheoryLib.Trajectory.cylinder_step, GameTheoryLib.Trajectory.law_unique}
   \leanok
   \uses{def:mixed-extension}
   Fix finite nonempty state and action types $S, U, W$ and a transition kernel
@@ -62,7 +62,7 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[Discounted zero-sum stochastic game and Shapley operator]
   \label{def:stochastic-game}
-  \lean{GameTheoryLib.StochasticGame, GameTheoryLib.StochasticGame.discountedCost, GameTheoryLib.StochasticGame.auxiliary, GameTheoryLib.StochasticGame.shapley}
+  \lean{GameTheoryLib.ZeroSumStochasticGame, GameTheoryLib.ZeroSumStochasticGame.discountedCost, GameTheoryLib.ZeroSumStochasticGame.auxiliary, GameTheoryLib.ZeroSumStochasticGame.shapley}
   \leanok
   \uses{def:saddle-point, def:mixed-extension, thm:von-neumann, def:trajectory-measure}
   A \emph{finite discounted zero-sum stochastic game} consists of finite
@@ -95,7 +95,7 @@ Chapter~\ref{chap:information}.
 
 \begin{lemma}[Supremum-norm contraction of the Shapley operator]
   \label{lem:shapley-contraction}
-  \lean{GameTheoryLib.StochasticGame.norm_shapley_sub_le, GameTheoryLib.StochasticGame.contracting_shapley, GameTheoryLib.StochasticGame.existsUnique_fixedPoint}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.norm_shapley_sub_le, GameTheoryLib.ZeroSumStochasticGame.contracting_shapley, GameTheoryLib.ZeroSumStochasticGame.existsUnique_fixedPoint}
   \leanok
   \uses{thm:von-neumann, def:stochastic-game}
   Equipping $\R^S$ with the supremum norm $\|v\|_{\infty} = \max_{s \in S} |v(s)|$,
@@ -129,7 +129,7 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Value and stationary saddle of discounted zero-sum stochastic games]
   \label{thm:shapley-value}
-  \lean{GameTheoryLib.StochasticGame.estimate_succ_sub, GameTheoryLib.StochasticGame.truncated_error, GameTheoryLib.StochasticGame.estimate_error, GameTheoryLib.StochasticGame.stationary_guarantees, GameTheoryLib.StochasticGame.exists_stationary_saddle}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.estimate_succ_sub, GameTheoryLib.ZeroSumStochasticGame.truncated_error, GameTheoryLib.ZeroSumStochasticGame.estimate_error, GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees, GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle}
   \leanok
   \uses{thm:von-neumann, def:stochastic-game, lem:shapley-contraction}
   Let $v^\star \in \R^S$ be the unique fixed point of the Shapley operator
