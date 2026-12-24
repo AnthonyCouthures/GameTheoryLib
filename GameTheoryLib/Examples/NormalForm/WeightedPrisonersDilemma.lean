@@ -4,7 +4,6 @@ public import GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma
 public import GameTheoryLib.NormalForm.Potential.Weighted
 public import Mathlib.Algebra.Module.NatInt
 
-import GameTheoryLib.NormalForm.Potential.Exact
 import Mathlib.Algebra.Order.Ring.Int
 
 /-!

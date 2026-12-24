@@ -21,7 +21,7 @@ namespace GameTheoryLib.Examples.TwoState
 
 @[expose] public section
 
-open Convexity ZeroSumStochasticGame
+open Convexity MathlibExtras ZeroSumStochasticGame
 
 variable (b : Set.Ico (0 : ℝ) 1)
 

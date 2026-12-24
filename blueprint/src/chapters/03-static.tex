@@ -673,7 +673,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{lemma}[Metric projection normal inequality and nonexpansiveness]
   \label{lem:metric-projection}
-  \lean{GameTheoryLib.metricProjection, GameTheoryLib.metricProjection_inner_le_zero, GameTheoryLib.metricProjection_eq_iff, GameTheoryLib.lipschitzWith_metricProjection}
+  \lean{GameTheoryLib.MathlibExtras.metricProjection, GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero, GameTheoryLib.MathlibExtras.metricProjection_eq_iff, GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection}
   \leanok
   Let $K$ be a nonempty complete convex subset of a real inner product space $E$.
   For every $x \in E$, there is a unique nearest point $P_K(x) \in K$,
@@ -702,7 +702,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{definition}[Variational inequalities, monotonicity, and projected step]
   \label{def:vi-monotone}
-  \lean{GameTheoryLib.SolvesVI, GameTheoryLib.StrictlyMonotoneOn, GameTheoryLib.StronglyMonotoneOn, GameTheoryLib.projectedStep}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI, GameTheoryLib.MathlibExtras.StrictlyMonotoneOn, GameTheoryLib.MathlibExtras.StronglyMonotoneOn, GameTheoryLib.MathlibExtras.projectedStep}
   \leanok
   \uses{lem:metric-projection}
   Let $E$ be a real inner product space, $K \subseteq E$, and $F : E \to E$.
@@ -723,7 +723,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{theorem}[Uniqueness and Banach contraction existence for monotone VIs]
   \label{thm:vi-existence-uniqueness}
-  \lean{GameTheoryLib.SolvesVI.unique, GameTheoryLib.solvesVI_iff_isFixedPt, GameTheoryLib.contractingWith_projectedStep, GameTheoryLib.existsUnique_solvesVI}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI.unique, GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt, GameTheoryLib.MathlibExtras.contractingWith_projectedStep, GameTheoryLib.MathlibExtras.existsUnique_solvesVI}
   \leanok
   \uses{lem:metric-projection, def:vi-monotone}
   Let $K$ be a subset of a real inner product space $E$ and $F : E \to E$.
@@ -841,7 +841,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{theorem}[Maximizers of a potential]
   \label{thm:concave-potential}
-  \lean{GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous, GameTheoryLib.isMaxOn_pi_iff_forall_update, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential, GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential, GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential}
+  \lean{GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous, GameTheoryLib.MathlibExtras.isMaxOn_pi_iff_forall_update, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential, GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential, GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential}
   \leanok
   \uses{def:nash-eq, def:potential-games, prop:potential-hierarchy, thm:constrained-game-vi}
   \begin{enumerate}

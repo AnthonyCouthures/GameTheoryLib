@@ -22,7 +22,7 @@ namespace GameTheoryLib.Examples.MatchingPennies
 
 @[expose] public section
 
-open Convexity Finset NoRegret Real
+open Convexity Finset MathlibExtras NoRegret Real
 
 /-- A periodic walk through all four pairs, changing one sign at each step. -/
 def cycle (t : ℕ) : Bool × Bool :=

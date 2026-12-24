@@ -19,7 +19,7 @@ namespace GameTheoryLib.NoRegret
 
 @[expose] public section
 
-open Convexity Finset Real
+open Convexity Finset MathlibExtras Real
 
 variable {A : Type*} [Fintype A] [Nonempty A] (η : ℝ) (loss : ℕ → A → ℝ)
 

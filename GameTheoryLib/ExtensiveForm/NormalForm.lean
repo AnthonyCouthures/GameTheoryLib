@@ -17,7 +17,7 @@ namespace GameTheoryLib.ExtensiveGame
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 variable {N : Type*} (G : ExtensiveGame N)
 

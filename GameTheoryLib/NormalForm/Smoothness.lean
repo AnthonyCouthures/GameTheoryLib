@@ -21,7 +21,7 @@ namespace GameTheoryLib.StrategicGame
 
 @[expose] public section
 
-open Convexity Finset
+open Convexity Finset MathlibExtras
 
 variable {N U : Type*} [Fintype N]
 

@@ -18,7 +18,7 @@ namespace GameTheoryLib.StrategicGame
 
 @[expose] public section
 
-open Convexity Finset NoRegret
+open Convexity Finset MathlibExtras NoRegret
 
 variable {N : Type*} [DecidableEq N] [Fintype N] (G : StrategicGame N ℝ)
 
@@ -40,7 +40,7 @@ theorem iConvexComb_deviationLoss (p : G.mixedExtension.Profile) (i : N) :
 /-- The loss of an action is the negative expected payoff of switching to it while the
 other players keep their mixed strategies. -/
 theorem deviationLoss_eq (p : G.mixedExtension.Profile) (i : N) (a : G.strategy i) :
-    G.deviationLoss p i a = -G.expectedPayoff (Function.update p i (.single a)) i := by
+    G.deviationLoss p i a = -G.expectedPayoff (deviate p i (.single a)) i := by
   classical
   have hone : ∑ b ∈ (p i).weights.support, (p i).weights b = 1 := (p i).total
   have hsupp (y : G.Profile) :

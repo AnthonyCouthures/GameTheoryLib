@@ -17,9 +17,9 @@ for randomized rules.
 
 namespace GameTheoryLib.Experiment
 
-@[expose] public section
+public section
 
-open Convexity
+open Convexity MathlibExtras
 
 variable {Θ Y Z W A : Type*}
 

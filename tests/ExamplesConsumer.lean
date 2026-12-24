@@ -12,7 +12,7 @@ example : (game ℕ).lowerValue < (game ℕ).upperValue := by
 example : ¬ ∃ u w, (game ℕ).IsSaddlePoint u w :=
   no_pure_saddle ℕ
 
-open GameTheoryLib
+open GameTheoryLib GameTheoryLib.MathlibExtras
 
 section RepeatedMatchingPennies
 

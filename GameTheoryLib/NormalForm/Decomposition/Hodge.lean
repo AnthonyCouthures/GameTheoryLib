@@ -19,7 +19,7 @@ pure and mixed Nash equilibria.
 
 namespace GameTheoryLib.PayoffSpace
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 

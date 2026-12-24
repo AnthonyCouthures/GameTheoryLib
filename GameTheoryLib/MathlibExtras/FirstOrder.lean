@@ -16,9 +16,9 @@ a boundary point. Applying the same argument to the hypograph gives the
 supporting inequality for a concave function.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {s : Set E} {f : E → ℝ} {D : E →L[ℝ] ℝ} {x y : E}
@@ -99,4 +99,4 @@ theorem isMinOn_of_coordinatewise {ι : Type*} [Finite ι] [DecidableEq ι]
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

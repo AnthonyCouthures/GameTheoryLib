@@ -3,7 +3,6 @@ import {
   icon, layout, link, modulePage, repo,
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
-import { pillarMeta } from './notes.mjs'
 
 function formatAuthorList(authors) {
   const names = authors.map(fullName)
@@ -48,7 +47,7 @@ function heroBanner() {
 
 function pillarRow(pillar, mods, files) {
   const umbrella = files.find(m => m.label === pillar)
-  const meta = umbrella ?? pillarMeta[pillar]
+  const meta = umbrella
     ?? { title: pillar, summary: `GameTheoryLib.${pillar} modules.` }
   const thmCount = mods.reduce((n, m) => n + m.items.filter(d => d.kind === 'Theorem').length, 0)
   const graphHref = thmCount ? `dependencies.html#pillar-${encodeURIComponent(pillar)}` : 'dependencies.html#modules'

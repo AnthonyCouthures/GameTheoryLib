@@ -1,8 +1,6 @@
 module
 
 public import GameTheoryLib.NormalForm.ZeroSum.StateQuadratic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Bounds.Defs
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

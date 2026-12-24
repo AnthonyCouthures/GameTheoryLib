@@ -11,6 +11,10 @@ variable {T : ℕ} {X A C : Type*} (G : DynamicGame T X A C) (x₀ : X)
 
 example : (G.trajectory x₀ play 0).state = x₀ := by simp
 
+example {t : ℕ} {h₁ h₂ : History X A t}
+    (hp : h₁.past = h₂.past) (hx : h₁.state = h₂.state) : h₁ = h₂ := by
+  ext1 <;> assumption
+
 example (t : Fin T) :
     let h := G.trajectory x₀ play t.castSucc
     (G.trajectory x₀ play t.succ).state = G.transition t h.state (play t h) := by

@@ -28,7 +28,7 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[History-dependent mixed strategies and trajectory measure]
   \label{def:trajectory-measure}
-  \lean{GameTheoryLib.ZeroSumStochasticGame.History, GameTheoryLib.ZeroSumStochasticGame.Strategy, GameTheoryLib.ZeroSumStochasticGame.stationary, GameTheoryLib.ZeroSumStochasticGame.stepDist, GameTheoryLib.ZeroSumStochasticGame.pathMeasure, GameTheoryLib.Trajectory.law, GameTheoryLib.Trajectory.integral_step, GameTheoryLib.Trajectory.cylinder_step, GameTheoryLib.Trajectory.law_unique}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.History, GameTheoryLib.ZeroSumStochasticGame.Strategy, GameTheoryLib.ZeroSumStochasticGame.stationary, GameTheoryLib.ZeroSumStochasticGame.stepDist, GameTheoryLib.ZeroSumStochasticGame.pathMeasure, GameTheoryLib.MathlibExtras.Trajectory.law, GameTheoryLib.MathlibExtras.Trajectory.integral_step, GameTheoryLib.MathlibExtras.Trajectory.cylinder_step, GameTheoryLib.MathlibExtras.Trajectory.law_unique}
   \leanok
   \uses{def:mixed-extension}
   Fix finite nonempty state and action types $S, U, W$ and a transition kernel
@@ -370,7 +370,7 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Finite-time regret bound for Hedge]
   \label{thm:hedge-regret-bound}
-  \lean{GameTheoryLib.iConvexComb_exp_le, GameTheoryLib.NoRegret.externalRegret_hedge_le, GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_exp_le, GameTheoryLib.NoRegret.externalRegret_hedge_le, GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le}
   \leanok
   \uses{def:external-regret-hedge}
   For every loss sequence $\ell_t : A \to [0, 1]$ ($t < T$) and every

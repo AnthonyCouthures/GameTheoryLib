@@ -20,10 +20,10 @@ Only the existence argument needs closed and nonempty action sets.
 
 namespace GameTheoryLib.ConstrainedGame
 
-@[expose] public section
+public section
 
 open scoped NNReal RealInnerProductSpace
-open WithLp
+open MathlibExtras WithLp
 
 variable {N : Type*} {E : N → Type*} [DecidableEq N]
   [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
@@ -34,7 +34,7 @@ minus sign accounts for payoff maximization.
 
 Reference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave
 N-Person Games* (1965), §3, equation (3.9). -/
-noncomputable def weightedGradient (G : ConstrainedGame N E ℝ) (r : N → ℝ)
+@[expose] noncomputable def weightedGradient (G : ConstrainedGame N E ℝ) (r : N → ℝ)
     (x : PiLp 2 E) : PiLp 2 E :=
   toLp 2 fun i => (-r i) • gradient (G.ownPayoff x i) (x i)
 

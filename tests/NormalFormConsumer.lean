@@ -2,7 +2,7 @@ import GameTheoryLib.NormalForm
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 
-open GameTheoryLib
+open GameTheoryLib GameTheoryLib.MathlibExtras
 
 example {N U : Type*} [DecidableEq N] [LinearOrder U]
     (G : StrategicGame N U) [∀ i, Fintype (G.strategy i)]
@@ -10,6 +10,18 @@ example {N U : Type*} [DecidableEq N] [LinearOrder U]
     ∃! σ : G.Profile, ¬ ∃ τ, G.Improves σ τ := by
   simpa only [StrategicGame.isNashEquilibrium_iff_no_improvement] using
     StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable h
+
+example {A B U : Type*} {G₁ G₂ : TwoPlayerGame A B U}
+    (h₁ : ∀ a b, G₁.payoff₁ a b = G₂.payoff₁ a b)
+    (h₂ : ∀ a b, G₁.payoff₂ a b = G₂.payoff₂ a b) : G₁ = G₂ := by
+  ext a b
+  · exact h₁ a b
+  · exact h₂ a b
+
+example {U W C : Type*} {G₁ G₂ : ZeroSumGame U W C}
+    (h : ∀ u w, G₁.cost u w = G₂.cost u w) : G₁ = G₂ := by
+  ext u w
+  exact h u w
 
 section Potential
 

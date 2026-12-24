@@ -24,7 +24,7 @@ namespace GameTheoryLib.Examples.ScalarLQ
 
 @[expose] public section
 
-open DynamicGame Matrix ZeroSumLQGame
+open DynamicGame MathlibExtras Matrix ZeroSumLQGame
 
 /-- Two moves with unit dynamics, effort and next-state weights.
 

@@ -18,7 +18,7 @@ different dimensions. We store the gains with the sign convention `uᵢ = -Kᵢ 
 
 namespace GameTheoryLib
 
-@[expose] public section
+public section
 
 open Matrix TwoPlayer
 
@@ -53,7 +53,7 @@ variable {T : ℕ} {n : Type*} {m p : Type u} (G : NashLQGame T n m p)
   [Fintype n] [Fintype m] [Fintype p]
 
 /-- Simultaneous controls with a separate running and terminal cost for each player. -/
-def toDynamicGame : DynamicGame T (n → ℝ) (Actions m p) (TwoPlayer → ℝ) where
+@[expose] def toDynamicGame : DynamicGame T (n → ℝ) (Actions m p) (TwoPlayer → ℝ) where
   transition t x a := G.A t *ᵥ x + G.B₁ t *ᵥ a row + G.B₂ t *ᵥ a col
   stageCost t x a i := x ⬝ᵥ G.Q t.castSucc i *ᵥ x +
     a row ⬝ᵥ G.R₁ t i *ᵥ a row + a col ⬝ᵥ G.R₂ t i *ᵥ a col
@@ -62,31 +62,31 @@ def toDynamicGame : DynamicGame T (n → ℝ) (Actions m p) (TwoPlayer → ℝ) 
 variable [DecidableEq m] [DecidableEq p] (t : Fin T) (P : TwoPlayer → Matrix n n ℝ)
 
 /-- Own-action quadratic coefficient for the row player. -/
-def rowCurvature : Matrix m m ℝ := G.R₁ t row + (G.B₁ t)ᵀ * P row * G.B₁ t
+@[expose] def rowCurvature : Matrix m m ℝ := G.R₁ t row + (G.B₁ t)ᵀ * P row * G.B₁ t
 
 /-- Own-action quadratic coefficient for the column player. -/
-def colCurvature : Matrix p p ℝ := G.R₂ t col + (G.B₂ t)ᵀ * P col * G.B₂ t
+@[expose] def colCurvature : Matrix p p ℝ := G.R₂ t col + (G.B₂ t)ᵀ * P col * G.B₂ t
 
 /-- Joint best-response matrix `Φ`. Its two off-diagonal blocks use different
 continuation weights, so it need not be symmetric.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),
 §6.2.2, Remark 6.5. -/
-def responseMatrix : Matrix (m ⊕ p) (m ⊕ p) ℝ :=
+@[expose] def responseMatrix : Matrix (m ⊕ p) (m ⊕ p) ℝ :=
   fromBlocks (G.rowCurvature t P) ((G.B₁ t)ᵀ * P row * G.B₂ t)
     ((G.B₂ t)ᵀ * P col * G.B₁ t) (G.colCurvature t P)
 
 /-- State coefficients in the two first-order equations, stacked in player order. -/
-def stateLin : Matrix (m ⊕ p) n ℝ :=
+@[expose] def stateLin : Matrix (m ⊕ p) n ℝ :=
   fromRows ((G.B₁ t)ᵀ * P row * G.A t) ((G.B₂ t)ᵀ * P col * G.A t)
 
 /-- Both gain matrices stacked vertically. The inverse is total in Lean.
 `WellPosed` requires it to be genuine along the recursion. -/
-noncomputable def gain : Matrix (m ⊕ p) n ℝ :=
+@[expose] noncomputable def gain : Matrix (m ⊕ p) n ℝ :=
   (G.responseMatrix t P)⁻¹ * G.stateLin t P
 
 /-- State transition when both players apply the negative gains. -/
-noncomputable def closedLoop : Matrix n n ℝ :=
+@[expose] noncomputable def closedLoop : Matrix n n ℝ :=
   G.A t - G.B₁ t * (G.gain t P).toRows₁ - G.B₂ t * (G.gain t P).toRows₂
 
 /-- One step of the coupled Riccati recursion. Each player accounts for
@@ -94,7 +94,7 @@ both efforts and the same closed-loop transition.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.),
 §6.2.2, (6.17b–c). -/
-noncomputable def riccatiStep (i : TwoPlayer) : Matrix n n ℝ :=
+@[expose] noncomputable def riccatiStep (i : TwoPlayer) : Matrix n n ℝ :=
   let K := G.gain t P
   let F := G.closedLoop t P
   G.Q t.castSucc i + K.toRows₁ᵀ * G.R₁ t i * K.toRows₁ +
@@ -115,12 +115,12 @@ theorem riccati_castSucc : G.riccati t.castSucc = G.riccatiStep t (G.riccati t.s
   rfl
 
 /-- Linear state-feedback profile obtained from the coupled gains. -/
-noncomputable def feedback (x : n → ℝ) : Actions m p
+@[expose] noncomputable def feedback (x : n → ℝ) : Actions m p
   | .row => -((G.gain t (G.riccati t.succ)).toRows₁ *ᵥ x)
   | .col => -((G.gain t (G.riccati t.succ)).toRows₂ *ᵥ x)
 
 /-- Proposed cost to go from a state, indexed by player. -/
-noncomputable def costToGo (s : Fin (T + 1)) (x : n → ℝ) (i : TwoPlayer) : ℝ :=
+@[expose] noncomputable def costToGo (s : Fin (T + 1)) (x : n → ℝ) (i : TwoPlayer) : ℝ :=
   x ⬝ᵥ G.riccati s i *ᵥ x
 
 /-- Symmetric weights, strict convexity in each player's own action and

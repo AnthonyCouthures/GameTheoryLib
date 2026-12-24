@@ -16,9 +16,9 @@ error is the sum of the players' external regrets. Costs are negative payoffs.
 
 namespace GameTheoryLib
 
-@[expose] public section
+public section
 
-open Convexity Finset NoRegret
+open Convexity Finset MathlibExtras NoRegret
 
 namespace StrategicGame
 
@@ -46,12 +46,11 @@ theorem isApproxCCE_independentProduct_iff (G : StrategicGame N ℝ)
   refine forall_congr' fun i => ?_
   have hdev (a : G.strategy i) :
       ((independentProduct p).iConvexComb fun s => G.payoff (deviate s i a) i) =
-        G.expectedPayoff (Function.update p i (.single a)) i :=
+        G.expectedPayoff (deviate p i (.single a)) i :=
     neg_inj.mp (G.deviationLoss_eq p i a)
   simp only [hdev, iConvexComb_independentProduct]
   constructor
   · intro h q
-    change G.expectedPayoff (Function.update p i q) i ≤ G.expectedPayoff p i + ε
     rw [expectedPayoff_update, ← iConvexComb_const q (G.expectedPayoff p i)]
     exact iConvexComb_le_add q fun a _ => h a
   · exact fun h a => h (.single a)

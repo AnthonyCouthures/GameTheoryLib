@@ -24,7 +24,7 @@ namespace GameTheoryLib.Examples.TeamEstimation
 
 @[expose] public section
 
-open Convexity Matrix
+open Convexity MathlibExtras Matrix
 
 variable {Ω : Type*} {Y : Bool → Type*}
 
