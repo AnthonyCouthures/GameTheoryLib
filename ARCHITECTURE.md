@@ -55,7 +55,7 @@ GameTheoryLib/
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
-│   ├── VariationalInequality.lean        VIs, monotonicity & contracting projected steps
+│   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
@@ -77,6 +77,7 @@ GameTheoryLib/
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
+│   ├── VariationalStability.lean         variationally stable sets & Nash equilibria
 │   ├── Potential.lean                  (umbrella)
 │   ├── Potential/                        potential and congestion games (Phases 2A, 2E–2H)
 │   │   ├── Basic.lean                      exact / ordinal / generalized potentials & convergence
@@ -212,6 +213,7 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
+  NormalForm/ConcaveVI ──► NormalForm/VariationalStability
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner

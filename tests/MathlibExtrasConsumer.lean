@@ -254,3 +254,14 @@ example {A : Type*} [Fintype A] [Nonempty A] (y z : EuclideanSpace ℝ A) :
   simpa using isMirrorMap_softmax.norm_sub_le strongConvexOn_negEntropy one_pos y z
 
 end MirrorMaps
+
+section VariationalStability
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K S : Set E} {F : E → E}
+
+-- A stable set of a strictly monotone field with a solution is a single point.
+example (hS : IsVariationallyStable K F S) (hv : Convex ℝ K) (hF : ContinuousOn F K)
+    (h : StrictlyMonotoneOn K F) {p q : K} (hp : (p : E) ∈ S) (hq : (q : E) ∈ S) : p = q :=
+  ((hS.solvesVI_iff hv hF p).mpr hp).unique ((hS.solvesVI_iff hv hF q).mpr hq) h
+
+end VariationalStability

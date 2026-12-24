@@ -612,3 +612,37 @@ feasible set of a game with continuous actions. All feedback is exact.
   $\langle y,x\rangle-h(x)$ differs from its value at $Q(y)$ by
   $\sum_ax_a\ln(Q(y)_a/x_a)\le\sum_a(Q(y)_a-x_a)=0$.
 \end{proof}
+
+\begin{definition}[Variational stability]
+  \label{def:variational-stability}
+  \lean{GameTheoryLib.MathlibExtras.IsVariationallyStable}
+  \leanok
+  A nonempty set $S\subseteq K$ is \emph{variationally stable} for $F$ if
+  $\langle F(x),x-p\rangle\ge0$ for all $x\in K$ and $p\in S$, with equality exactly when
+  $x\in S$~\cite[Definition~2.6]{MertikopoulosZhou2019}.
+\end{definition}
+
+\begin{proposition}[Stable sets and equilibria]
+  \label{prop:variational-stability}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff, GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed, GameTheoryLib.MathlibExtras.IsVariationallyStable.convex, GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.not_strictlyMonotoneOn}
+  \leanok
+  \uses{def:variational-stability, def:vi-monotone, thm:constrained-game-vi}
+  A solution of the variational inequality for a strictly monotone field is stable. If $F$
+  is continuous and $K$ closed and convex, a stable set is closed, convex and exactly the
+  solution set of the variational inequality. In a game with convex action sets and
+  differentiable payoffs, a stable set for the weighted gradients consists of the pure Nash
+  equilibria~\cite[Proposition~2.7]{MertikopoulosZhou2019}, even if payoffs are not concave.
+  For the loss $\sqrt{1+x}$ on $[0,1]$, the point $0$ is stable although the derivative is
+  decreasing.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:variational-stability, def:vi-monotone}
+  Strict monotonicity adds a positive term to the variational inequality. For the second
+  claim, test a stable point $x$ at $x+t(y-x)$, divide by $t$ and let $t\to0$.
+  Between two stable points the inner product is both nonnegative and nonpositive.
+  In a game, an equilibrium solves the variational inequality, so it lies in the stable set.
+  Conversely, moving one coordinate away from a stable point never increases that player's
+  payoff, because the derivative along the segment is nonpositive.
+\end{proof}
