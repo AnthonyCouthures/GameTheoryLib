@@ -770,6 +770,24 @@ example (c : Fin 5 → Fin 5 → ℤ) (hc : ∀ i j, c i j = c j i) :
 
 end MaxCut
 
+section CyclicCongestion
+
+open Examples.CyclicCongestion
+
+-- No constant below 5/2 bounds the cost of all equilibria.
+example (c : ℚ) (h : ∀ σ τ, network.toStrategicGame.IsNashEquilibrium σ →
+    network.socialCost σ ≤ c * network.socialCost τ) : 5 / 2 ≤ c := by
+  have h := h _ (fun _ => true) isNashEquilibrium_neighbours
+  rw [socialCost_neighbours, socialCost_own] at h
+  linarith
+
+-- The best equilibrium is optimal here.
+example : ∃ σ, network.toStrategicGame.IsNashEquilibrium σ ∧
+    ∀ τ, network.socialCost σ ≤ network.socialCost τ :=
+  ⟨_, isNashEquilibrium_own, socialCost_own_le⟩
+
+end CyclicCongestion
+
 section BilinearGame
 
 -- One player reacts to the other, who does not react back.
@@ -871,6 +889,23 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
   norm_num [crossover]
 
 end BinarySensor
+
+section OnlineLearning
+
+open NoRegret Set
+
+-- With unit steps the learner loses one payoff unit every two rounds.
+example {Q : ℝ → ℝ} (hQ : IsMirrorMap (Icc (-1) 1) (fun x : ℝ => ‖x‖ ^ 2 / 2) Q) (p : ℝ) :
+    ∑ k ∈ Finset.range (2 * 10), Examples.OnlineLinear.payoff k *
+      (p - Q (score (fun _ => 1) Examples.OnlineLinear.payoff 0 k)) = 10 := by
+  simpa using Examples.OnlineLinear.regret_eq hQ zero_le_one le_rfl p 10
+
+-- Equal cumulative losses give equal probabilities.
+example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weights true = 1 / 2 := by
+  rw [Examples.LogisticHedge.hedge_weights_true]
+  norm_num
+
+end OnlineLearning
 
 section TwoSites
 

@@ -134,6 +134,34 @@ example [Nonempty N] (ε : N → ℝ) (h : ∀ i,
 
 end JointPlay
 
+section PriceOfAnarchy
+
+open NoRegret
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+  [∀ i, Finite (G.strategy i)] {lam mu : ℝ} {T : ℕ} (p : ℕ → G.mixedExtension.Profile)
+
+-- Bounds on the regrets of the players add up.
+example (h : G.IsSmooth G.socialCost lam mu) (r : N → ℝ) (hr : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T ≤ r i) (τ : G.Profile) :
+    (1 - mu) * ∑ t ∈ Finset.range T, (independentProduct (p t)).iConvexComb G.socialCost ≤
+      T * (lam * G.socialCost τ) + ∑ i, r i :=
+  ((h τ).mul_sum_iConvexComb_le (fun _ => le_rfl) p T).trans
+    (add_le_add_right (Finset.sum_le_sum fun i _ => hr i) _)
+
+-- The empirical law gives a bound for the average cost through the largest regret.
+example [Nonempty N] (h : G.IsSmooth G.socialCost lam mu) (hT : 0 < T) (ε : N → ℝ) (hε : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε i)
+    (τ : G.Profile) :
+    (1 - mu) * ((∑ t ∈ Finset.range T,
+      (independentProduct (p t)).iConvexComb G.socialCost) / T) ≤
+        lam * G.socialCost τ + Fintype.card N * ⨆ i, ε i := by
+  rw [← iConvexComb_empirical hT]
+  exact (h τ).mul_iConvexComb_le_of_isApproxCCE (fun _ => le_rfl)
+    (G.isApproxCCE_of_externalRegret_le hT p ε hε)
+
+end PriceOfAnarchy
+
 section EmpiricalSaddles
 
 open NoRegret
@@ -182,3 +210,35 @@ example : G.averageCost p q T - ε₁ ≤ ⨅ x, ⨆ y, G.expectedCost x y :=
   (sub_le_sub_left hp _).trans (G.minimax_mem_averageCost_Icc p q hT).1
 
 end EmpiricalSaddles
+
+section DualAveraging
+
+open NoRegret
+open scoped RealInnerProductSpace
+
+-- Projected dual averaging with a constant step has the usual regret for unit payoffs.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
+    (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) {v : ℕ → E} (hv₁ : ∀ k, ‖v k‖ ≤ 1)
+    {η : ℝ} (hη : 0 < η) {p : E} (hp : p ∈ K) (n : ℕ) :
+    ∑ k ∈ Finset.range n, ⟪v k, p - metricProjection hne hc hv (score (fun _ => η) v 0 k)⟫ ≤
+      ‖p‖ ^ 2 / (2 * η) + η * n / 2 := by
+  have h := sum_inner_le_fenchelCoupling (isMirrorMap_metricProjection hne hc hv)
+    (strongConvexOn_half_sq_norm hv) one_pos (fun _ => η) v 0 hp n
+  simp only [fenchelCoupling, inner_zero_left, sub_zero, ← Finset.mul_sum] at h
+  have hsum : ∑ k ∈ Finset.range n, ‖v k‖ ^ 2 ≤ n := by
+    simpa using Finset.sum_le_sum fun k (_ : k ∈ Finset.range n) =>
+      pow_le_one₀ (norm_nonneg (v k)) (hv₁ k)
+  have hη₂ := mul_le_mul_of_nonneg_left hsum (sq_nonneg η)
+  rw [← mul_le_mul_iff_right₀ hη]
+  have : η * (‖p‖ ^ 2 / (2 * η) + η * n / 2) = ‖p‖ ^ 2 / 2 + η ^ 2 * n / 2 := by
+    field_simp
+  rw [this]
+  linarith [sq_nonneg ‖(metricProjection hne hc hv 0 : E)‖]
+
+-- Hedge always plays inside the simplex on which entropy regularizes.
+example {A : Type*} [Fintype A] [Nonempty A] (η : ℝ) (loss : ℕ → A → ℝ) (t : ℕ) :
+    WithLp.toLp 2 (fun a => (hedge η loss t).weights a) ∈ probabilitySimplex A := by
+  rw [toLp_hedge_weights]
+  exact (isMirrorMap_softmax _).1
+
+end DualAveraging

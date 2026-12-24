@@ -7,7 +7,7 @@ representation, who moves first, what each player observes, and whether the
 players share an objective.
 
 **[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
-[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2G)](#2-static-non-zero-sum-games),
+[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2H)](#2-static-non-zero-sum-games),
 [Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
 [4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
 [4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
@@ -20,7 +20,8 @@ players share an objective.
 [7A](#7a-flows-and-equilibria) are complete.**
 
 The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games) and
+[5E](#5e-strategic-communication-games),
+[5F](#5f-regularized-learning-in-games) and
 [7B–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
@@ -28,10 +29,10 @@ The [roadmap](ROADMAP.md) lists the existing Lean results.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2G | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2H | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, and how costly is it? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5E | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5F | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 
@@ -179,7 +180,8 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 ## 2 Static non-zero-sum games
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
-`NormalForm/TwoPlayer`. Topics 2E–2G build on 2A.
+`NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Only the bound for
+repeated play in 2H uses 5C.
 
 ### 2A Potential and congestion games
 
@@ -480,6 +482,40 @@ forever and no $\varepsilon$-equilibrium exists for $\varepsilon<\pi/2$. So Theo
 `[LCS16]` does not hold for ordinal potentials.
 
 **Plan & Read.** [Implementation plan](plans/2G.md). `[MS96]` §4 and `[LCS16]` §2.2.1.
+
+### 2H Price of anarchy
+
+- [x] **Bound the cost of every equilibrium.** In a [$(\lambda,\mu)$-smooth game](GameTheoryLib/NormalForm/Smoothness.lean)
+  (`IsSmooth`) with $\mu<1$, a pure Nash equilibrium costs at most $\lambda/(1-\mu)$
+  times any other profile (`IsSmoothAt.le_of_isNashEquilibrium`). The same bound holds
+  for mixed equilibria (`IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium`), and for
+  $\varepsilon$-coarse correlated equilibria with an error of $\varepsilon$ per player
+  (`IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE`). In
+  [repeated play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean) the error is the sum of
+  the players' external regrets (`IsSmoothAt.mul_sum_iConvexComb_le`).
+- [x] **Affine congestion games.** With costs $a_rn+b_r$ and $a_r,b_r\ge0$, a congestion game is
+  [$(5/3,1/3)$-smooth](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
+  (`HasAffineCosts.isSmooth`). So every pure equilibrium costs at most $5/2$ times the
+  optimum. In a finite game some pure equilibrium costs at most $8/5$ times the optimum
+  (`HasAffineCosts.exists_isNashEquilibrium_socialCost_le`).
+
+A strategic game maximizes payoffs, so the cost of player $i$ is $-u_i$. The game is
+$(\lambda,\mu)$-smooth for an objective $C$ if, for all profiles $\sigma$ and $\tau$,
+
+$$
+\sum_i -u_i(\tau_i,\sigma_{-i})\le\lambda C(\tau)+\mu C(\sigma).
+$$
+
+The bounds only need this inequality at the profile $\tau$ used for comparison
+(`IsSmoothAt`), and $C$ can be smaller than the sum of the costs.
+
+**Example.** In a [cyclic congestion game](GameTheoryLib/Examples/NormalForm/CyclicCongestion.lean) with
+three players and six resources, each player uses two resources of their own or three of
+their neighbours'. Both unanimous choices are equilibria. They cost $6$ and $15$, and
+$6$ is optimal, so $5/2$ is attained (`socialCost_neighbours_eq`).
+
+**Plan & Read.** [Implementation plan](plans/2H.md). `[Rou15]` §§2–3 and 5.1, `[CK05a]` §3.1,
+`[AAE05]` §3 and `[CK05b]` §3.
 
 ---
 
@@ -804,7 +840,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C and 5F belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -917,6 +953,25 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 **Read.** `[KG11]`, `[CS82]`, and `[ALB17]`.
 
 ---
+
+### 5F Regularized learning in games
+
+- [ ] **Show when learning leads to an equilibrium.** Each player adds scaled payoff
+  gradients to a score and plays the [mirror map](GameTheoryLib/MathlibExtras/MirrorMap.lean)
+  of a strongly convex regularizer. This
+  [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded regret for
+  arbitrary payoff vectors (`sum_inner_le_fenchelCoupling`).
+  [Hedge](GameTheoryLib/Repeated/NoRegret/EntropicHedge.lean) is the case of
+  [negative entropy](GameTheoryLib/MathlibExtras/NegEntropy.lean) (`toLp_hedge_weights`).
+  Next: define variational stability.
+
+**Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
+the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
+With [two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean) Hedge is a logistic function.
+
+**Plan and reading.** [Implementation notes](plans/5F.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
+`[MZ19]` §§2–4 and 6.
 
 ## 6 Extensive-form games
 

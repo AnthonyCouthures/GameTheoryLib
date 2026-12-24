@@ -25,8 +25,9 @@ The [research plan](PHASES.md) covers seven phases plus the completed
   [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities),
   [harmonic games and Hodge decomposition](PHASES.md#2d-harmonic-games-and-game-decomposition),
   [exact potentials](PHASES.md#2e-recognizing-and-building-exact-potentials),
-  [ordinal and best-response potentials](PHASES.md#2f-ordinal-and-best-response-potentials), and
-  [potential games with continuous actions](PHASES.md#2g-potential-games-with-continuous-actions).
+  [ordinal and best-response potentials](PHASES.md#2f-ordinal-and-best-response-potentials),
+  [potential games with continuous actions](PHASES.md#2g-potential-games-with-continuous-actions), and
+  [the price of anarchy](PHASES.md#2h-price-of-anarchy).
 * Phase 3: [dynamics and information structures](PHASES.md#3a-dynamics-and-information-structures),
   [minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
   [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
@@ -43,7 +44,7 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
 * Phase 7A writes [mean field equilibria as a variational inequality](PHASES.md#7a-flows-and-equilibria).
 
-The remaining subphases are 5B, 5E and [7B–7E](PHASES.md#7-mean-field-games).
+The remaining subphases are 5B, 5E, 5F and [7B–7E](PHASES.md#7-mean-field-games).
 
 ## Design Principles
 
@@ -82,7 +83,7 @@ Full conventions and planned files live in [ARCHITECTURE.md](ARCHITECTURE.md):
 GameTheoryLib/
   MathlibExtras/  General math lemmas with zero game semantics (staged for Mathlib)
   NormalForm/     Strategic, two-player, mixed & constrained games; dominance, improvement,
-                  potential, congestion, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
+                  potential, congestion, smooth games, Stackelberg, concave VIs; ZeroSum/ & Decomposition/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
   Information/    Static teams, Radner optimality and Blackwell experiments, with communication planned
@@ -117,10 +118,10 @@ and references.
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), and recognizing, building and maximizing potentials | **Proved** · 2A–2G |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, and the price of anarchy | **Proved** · 2A–2H |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments and strategic communication | **Proved** · 5A, 5C, 5D · **Planned** · 5B, 5E |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D · **Planned** · 5B, 5E, 5F |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), and [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean) | **Proved** · 7A · **Planned** · 7B–7E |
 
@@ -221,6 +222,13 @@ If an exact potential is bounded above,
 [$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/Potential/Approximate.lean).
 Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean)
 do not suffice.
+
+In 2H, a [smooth game](GameTheoryLib/NormalForm/Smoothness.lean) bounds the cost of
+every pure, mixed or coarse correlated equilibrium by a constant times the optimum. The
+same constant covers [repeated play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean) up to
+the regrets of 5C. For [congestion games with nonnegative affine costs](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
+the constant is $5/2$, and the best equilibrium costs at most $8/5$ times the optimum. A
+[game with three players](GameTheoryLib/Examples/NormalForm/CyclicCongestion.lean) attains $5/2$.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip

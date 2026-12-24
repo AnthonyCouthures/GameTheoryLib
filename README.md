@@ -76,6 +76,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Correlated](GameTheoryLib/NormalForm/Correlated.lean),
   [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
+  [Smoothness](GameTheoryLib/NormalForm/Smoothness.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
   [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus
   [NormalForm.Potential](GameTheoryLib/NormalForm/Potential.lean):
@@ -86,6 +87,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Ordinal](GameTheoryLib/NormalForm/Potential/Ordinal.lean),
   [BestResponse](GameTheoryLib/NormalForm/Potential/BestResponse.lean),
   [Congestion](GameTheoryLib/NormalForm/Potential/Congestion.lean),
+  [AffineCongestion](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean),
   [Concave](GameTheoryLib/NormalForm/Potential/Concave.lean),
   [CrossDerivative](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean),
   [Approximate](GameTheoryLib/NormalForm/Potential/Approximate.lean),
@@ -107,12 +109,13 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   exact / ordinal / generalized ordinal potential convergence, the four-cycle test
   for exact potentials and ways to build them, weighted potentials, the weak-cycle
   test for ordinal potentials, best-response and pseudo-potentials, Rosenthal's
-  congestion potential, variational-inequality existence/uniqueness on Hilbert
-  spaces, equilibria as maximizers of concave potentials, the cross-derivative
-  test, approximate equilibria, orthogonal Hodge decomposition into potential,
-  harmonic, and non-strategic subspaces, saddle-point interchangeability, mixed
-  best-response support criteria, convex–concave quadratic games, and Sion /
-  von Neumann minimax theorems.
+  congestion potential, price of anarchy bounds for smooth and affine congestion
+  games, variational-inequality existence/uniqueness on Hilbert spaces, equilibria
+  as maximizers of concave potentials, the cross-derivative test, approximate
+  equilibria, orthogonal Hodge decomposition into potential, harmonic, and
+  non-strategic subspaces, saddle-point interchangeability, mixed best-response
+  support criteria, convex–concave quadratic games, and Sion / von Neumann minimax
+  theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
   [Defs](GameTheoryLib/Dynamic/Defs.lean),
   [Observation](GameTheoryLib/Dynamic/Observation.lean),
@@ -159,9 +162,11 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [stochastic games](GameTheoryLib/Repeated/Stochastic/Shapley.lean) (Shapley contraction
   and [stationary mixed saddles](GameTheoryLib/Repeated/Stochastic/Optimality.lean)) and
   [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
-  [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
+  [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) and
+  [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) regret bounds,
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
-  and [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean)).
+  [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), and
+  [the price of anarchy of no-regret play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
 - **MeanField** ([GameTheoryLib.MeanField](GameTheoryLib/MeanField.lean):
   [Basic](GameTheoryLib/MeanField/Basic.lean),
   [Flow](GameTheoryLib/MeanField/Flow.lean),
@@ -173,16 +178,19 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [StdSimplexPMF](GameTheoryLib/MathlibExtras/StdSimplexPMF.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
+  [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
+  [NegEntropy](GameTheoryLib/MathlibExtras/NegEntropy.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
+  [StrongConvexity](GameTheoryLib/MathlibExtras/StrongConvexity.lean),
   [QuadraticOptimization](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
   [TrajectoryMeasure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean),
   [Hoeffding](GameTheoryLib/MathlibExtras/Hoeffding.lean)):
   reusable convex-simplex, simplex PMF/Bochner-integral, exponential-moment
   (Hoeffding), Ionescu–Tulcea trajectory-measure, concave first-order optimality,
   quadratic minimization, block-matrix Schur-complement, Hilbert metric
-  projection, and contracting projected-step lemmas.
+  projection, mirror-map, entropy and softmax, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean), organized by pillar under
   [NormalForm](GameTheoryLib/Examples/NormalForm.lean),
   [Dynamic](GameTheoryLib/Examples/Dynamic.lean),
@@ -197,6 +205,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [quadratic minimax thresholds](GameTheoryLib/Examples/NormalForm/QuadraticMinimax.lean),
   [quadratic saddle thresholds](GameTheoryLib/Examples/NormalForm/QuadraticSaddle.lean),
   [two-route congestion](GameTheoryLib/Examples/NormalForm/TwoRoute.lean),
+  [a congestion game with price of anarchy 5/2](GameTheoryLib/Examples/NormalForm/CyclicCongestion.lean),
   [exact potentials of symmetric two-by-two games](GameTheoryLib/Examples/NormalForm/PotentialPrisonersDilemma.lean),
   [the max-cut game](GameTheoryLib/Examples/NormalForm/MaxCut.lean),
   [a weighted potential without an exact one](GameTheoryLib/Examples/NormalForm/WeightedPrisonersDilemma.lean),
@@ -222,7 +231,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [the centipede game](GameTheoryLib/Examples/ExtensiveForm/Centipede.lean),
   [imperfect recall](GameTheoryLib/Examples/ExtensiveForm/ImperfectRecall.lean),
   [two-state discounted stochastic play](GameTheoryLib/Examples/Repeated/TwoState.lean),
-  [cycling and Hedge in repeated matching pennies](GameTheoryLib/Examples/Repeated/NoRegret.lean), and
+  [cycling and Hedge in repeated matching pennies](GameTheoryLib/Examples/Repeated/NoRegret.lean),
+  [the exact regret of dual averaging](GameTheoryLib/Examples/Repeated/OnlineLinear.lean),
+  [Hedge with two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean), and
   [a population that spreads over two sites](GameTheoryLib/Examples/MeanField/TwoSites.lean).
 
 ### Worked example: matching pennies with an exit

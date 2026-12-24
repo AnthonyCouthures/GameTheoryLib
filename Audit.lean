@@ -46,7 +46,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2G)
+-- Phase 2 · Static non-zero-sum games (2A–2H)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
@@ -73,6 +73,14 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le
+#print axioms GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE
+#print axioms GameTheoryLib.StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le
+#print axioms GameTheoryLib.CongestionGame.isSmooth_of_forall_load
+#print axioms GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_isNashEquilibrium
+#print axioms GameTheoryLib.CongestionGame.HasAffineCosts.exists_isNashEquilibrium_socialCost_le
+#print axioms GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le
 #print axioms GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium
 #print axioms GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue
 #print axioms GameTheoryLib.TwoPlayerGame.pessimisticValue_eq_optimisticValue
@@ -165,6 +173,9 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le
+#print axioms GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling
+#print axioms GameTheoryLib.MathlibExtras.isMirrorMap_softmax
+#print axioms GameTheoryLib.NoRegret.toLp_hedge_weights
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
@@ -225,6 +236,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies
 #print axioms GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium
 #print axioms GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours
+#print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le
+#print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame

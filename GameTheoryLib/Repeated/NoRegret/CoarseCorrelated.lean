@@ -1,6 +1,5 @@
 module
 
-public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.NormalForm.Correlated
 public import GameTheoryLib.Repeated.NoRegret.Defs
 
@@ -36,6 +35,12 @@ theorem iConvexComb_deviationLoss (p : G.mixedExtension.Profile) (i : N) :
   simp only [deviationLoss, expectedPayoff, deviate, iConvexComb_eq_sum, Finsupp.sum,
     smul_neg, Finset.sum_neg_distrib] at h ⊢
   exact congrArg Neg.neg h
+
+/-- The loss of an action is the negative expected payoff of switching to it while the
+other players keep their mixed strategies. -/
+theorem deviationLoss_eq (p : G.mixedExtension.Profile) (i : N) (a : G.strategy i) :
+    G.deviationLoss p i a = -G.expectedPayoff (deviate p i (.single a)) i :=
+  congrArg Neg.neg (G.iConvexComb_independentProduct_deviate p i a)
 
 variable [∀ i, Finite (G.strategy i)] {T : ℕ}
 
