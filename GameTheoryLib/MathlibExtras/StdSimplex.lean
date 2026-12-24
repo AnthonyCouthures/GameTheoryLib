@@ -19,7 +19,7 @@ Only the support of the weights needs to be finite. For finite index types
 we also describe the simplex as a convex set of weight vectors.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 @[expose] public section
 
@@ -336,4 +336,4 @@ end Product
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

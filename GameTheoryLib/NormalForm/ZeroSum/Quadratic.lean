@@ -37,7 +37,7 @@ namespace GameTheoryLib.ZeroSumGame
 
 @[expose] public section
 
-open Matrix
+open MathlibExtras Matrix
 
 /-- A static zero-sum game with quadratic cost
 `u ⬝ᵥ R *ᵥ u - w ⬝ᵥ S *ᵥ w + 2 * (u ⬝ᵥ M *ᵥ w) + 2 * (r ⬝ᵥ u) + 2 * (s ⬝ᵥ w) + c`
@@ -65,6 +65,17 @@ structure QuadraticGame (m : Type u) (p : Type v) where
 namespace QuadraticGame
 
 variable {m : Type u} {p : Type v}
+
+/-- Two quadratic zero-sum games are equal if all six coefficient blocks agree. -/
+@[ext (iff := false)]
+theorem ext {G₁ G₂ : QuadraticGame m p}
+    (hrowQuad : G₁.rowQuad = G₂.rowQuad) (hcolQuad : G₁.colQuad = G₂.colQuad)
+    (hcross : G₁.cross = G₂.cross) (hrowLin : G₁.rowLin = G₂.rowLin)
+    (hcolLin : G₁.colLin = G₂.colLin) (hconst : G₁.const = G₂.const) :
+    G₁ = G₂ := by
+  cases G₁; cases G₂
+  cases hrowQuad; cases hcolQuad; cases hcross; cases hrowLin; cases hcolLin; cases hconst
+  rfl
 
 /-- The block saddle matrix `[[R, M], [Mᵀ, -S]]` associated with a quadratic zero-sum game. -/
 def saddleMatrix (G : QuadraticGame m p) : Matrix (m ⊕ p) (m ⊕ p) ℝ :=

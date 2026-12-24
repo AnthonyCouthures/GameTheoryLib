@@ -3,7 +3,6 @@ module
 public import GameTheoryLib.Examples.NormalForm.MatchingPennies
 public import GameTheoryLib.NormalForm.ZeroSum.MixedStrategy
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 
 import GameTheoryLib.NormalForm.ZeroSum.Minimax
 
@@ -17,7 +16,7 @@ The uniform strategy is Mathlib's `StdSimplex.barycenter` on `Bool`.
 
 namespace GameTheoryLib.Examples.MatchingPennies
 
-@[expose] public section
+public section
 
 open Convexity
 

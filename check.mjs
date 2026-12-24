@@ -233,8 +233,8 @@ function checkConventions() {
     }
 
     // Leaf module checks (including Examples/*).
-    if (!/^@\[expose\]\s+public\s+section\b/m.test(stripped)) {
-      errors.push(`${file}: missing \`@[expose] public section\``)
+    if (!/^(?:@\[expose\]\s+)?public\s+section\b/m.test(stripped)) {
+      errors.push(`${file}: missing \`public section\` or \`@[expose] public section\``)
     }
 
     for (const { line, num } of codeLines) {

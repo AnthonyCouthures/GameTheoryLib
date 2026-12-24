@@ -17,9 +17,9 @@ the infinite discounted cost uniformly over paths and over strategies.
 
 namespace GameTheoryLib.ZeroSumStochasticGame
 
-@[expose] public section
+public section
 
-open Convexity MeasureTheory Filter
+open Convexity MathlibExtras MeasureTheory Filter
 open scoped Topology
 
 variable {S U W : Type*}
@@ -29,11 +29,11 @@ instance : MeasurableSpace (Step S U W) := ⊤
 instance : MeasurableSingletonClass (Step S U W) := ⟨fun _ => trivial⟩
 
 /-- History immediately before the actions at date `n`. -/
-def history (s : S) (n : ℕ) (x : ℕ → Step S U W) : History S U W n :=
+@[expose] def history (s : S) (n : ℕ) (x : ℕ → Step S U W) : History S U W n :=
   (s, Trajectory.past n x)
 
 /-- State just before the actions at date `n`. -/
-def state (s : S) (n : ℕ) (x : ℕ → Step S U W) : S := current (history s n x)
+@[expose] def state (s : S) (n : ℕ) (x : ℕ → Step S U W) : S := current (history s n x)
 
 @[simp]
 theorem state_zero (s : S) (x : ℕ → Step S U W) : state s 0 x = s := rfl
@@ -46,11 +46,11 @@ variable (G : ZeroSumStochasticGame S U W) (s : S)
   (σ : Strategy S U W U) (τ : Strategy S U W W)
 
 /-- The next observation given the initial state and the preceding observations. -/
-noncomputable def playDist (n : ℕ) (h : Fin n → Step S U W) : StdSimplex ℝ (Step S U W) :=
+@[expose] noncomputable def playDist (n : ℕ) (h : Fin n → Step S U W) : StdSimplex ℝ (Step S U W) :=
   G.stepDist (current (s, h)) (σ n (s, h)) (τ n (s, h))
 
 /-- The undiscounted stage cost along a path. -/
-def stage (n : ℕ) (x : ℕ → Step S U W) : ℝ :=
+@[expose] def stage (n : ℕ) (x : ℕ → Step S U W) : ℝ :=
   G.cost (state s n x) (x n).row (x n).col
 
 /-- The sum of discounted costs along an infinite path. -/
@@ -58,7 +58,7 @@ noncomputable def total (x : ℕ → Step S U W) : ℝ :=
   ∑' n : ℕ, G.discount ^ n * G.stage s n x
 
 /-- Discounted cost through date `n - 1` with continuation `v` at date `n`. -/
-noncomputable def truncated (v : S → ℝ) (n : ℕ) (x : ℕ → Step S U W) : ℝ :=
+@[expose] noncomputable def truncated (v : S → ℝ) (n : ℕ) (x : ℕ → Step S U W) : ℝ :=
   (∑ t ∈ Finset.range n, G.discount ^ t * G.stage s t x) + G.discount ^ n * v (state s n x)
 
 section Bounds
@@ -102,7 +102,7 @@ end Bounds
 variable [Finite S] [Finite U] [Finite W]
 
 /-- Probability law of the whole play for the specified behavioral strategies. -/
-noncomputable def pathMeasure : Measure (ℕ → Step S U W) :=
+@[expose] noncomputable def pathMeasure : Measure (ℕ → Step S U W) :=
   Trajectory.law (G.playDist s σ τ)
 
 instance : IsProbabilityMeasure (G.pathMeasure s σ τ) := by
@@ -138,7 +138,7 @@ theorem integrable_total : Integrable (G.total s) μ := by
   · simpa using G.tail_bound s 0 x
 
 /-- Expected cost of a finite prefix with the indicated terminal cost. -/
-noncomputable def estimate (v : S → ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def estimate (v : S → ℝ) (n : ℕ) : ℝ :=
   ∫ x, G.truncated s v n x ∂G.pathMeasure s σ τ
 
 @[simp]

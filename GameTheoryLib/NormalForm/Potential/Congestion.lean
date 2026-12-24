@@ -2,9 +2,7 @@ module
 
 public import GameTheoryLib.NormalForm.Potential.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Order.Group.Unbundled.Basic
 public import Mathlib.Data.Finset.Union
-public import Mathlib.Order.Defs.LinearOrder
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 

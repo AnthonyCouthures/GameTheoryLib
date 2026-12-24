@@ -77,8 +77,8 @@ run_cmd do
 #print axioms GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue
 #print axioms GameTheoryLib.TwoPlayerGame.pessimisticValue_eq_optimisticValue
 #print axioms GameTheoryLib.ZeroSumGame.stackelbergValue_eq_neg_upperValue
-#print axioms GameTheoryLib.lipschitzWith_metricProjection
-#print axioms GameTheoryLib.existsUnique_solvesVI
+#print axioms GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection
+#print axioms GameTheoryLib.MathlibExtras.existsUnique_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
@@ -108,12 +108,12 @@ run_cmd do
 #print axioms GameTheoryLib.Invariance.canMaintainWith_iff_cover
 
 -- Phase 4 · Quadratic games (4A)
-#print axioms GameTheoryLib.posDef_schurComplement_right
-#print axioms GameTheoryLib.isUnit_fromBlocks_neg
-#print axioms GameTheoryLib.inv_fromBlocks_neg
-#print axioms GameTheoryLib.isSymm_ext_dotProduct_mulVec
-#print axioms GameTheoryLib.complete_square
-#print axioms GameTheoryLib.existsUnique_isGlobalMin_quadratic
+#print axioms GameTheoryLib.MathlibExtras.posDef_schurComplement_right
+#print axioms GameTheoryLib.MathlibExtras.isUnit_fromBlocks_neg
+#print axioms GameTheoryLib.MathlibExtras.inv_fromBlocks_neg
+#print axioms GameTheoryLib.MathlibExtras.isSymm_ext_dotProduct_mulVec
+#print axioms GameTheoryLib.MathlibExtras.complete_square
+#print axioms GameTheoryLib.MathlibExtras.existsUnique_isGlobalMin_quadratic
 #print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.isSaddlePoint_iff_stationarity
 #print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.isUnit_saddleMatrix
 #print axioms GameTheoryLib.ZeroSumGame.QuadraticGame.existsUnique_isSaddlePoint
@@ -136,7 +136,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound
 
 -- Phase 4C · Coupled Riccati equations and feedback Nash verification
-#print axioms GameTheoryLib.isGlobalMin_affine_quadratic_iff
+#print axioms GameTheoryLib.MathlibExtras.isGlobalMin_affine_quadratic_iff
 #print axioms GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity
 #print axioms GameTheoryLib.NashLQGame.isSymm_riccati
 #print axioms GameTheoryLib.NashLQGame.responseMatrix_mul_gain
@@ -146,14 +146,14 @@ run_cmd do
 #print axioms GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash
 
 -- Phase 4D · Decentralized teams and Radner optimality
-#print axioms GameTheoryLib.isMinOn_of_coordinatewise
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_of_coordinatewise
 #print axioms GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal
 #print axioms GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal
 #print axioms GameTheoryLib.StaticTeam.strictConvexOn_expectedCost
 
 -- Phase 5 · Discounted stochastic games (5A)
-#print axioms GameTheoryLib.Trajectory.integral_step
-#print axioms GameTheoryLib.Trajectory.law_unique
+#print axioms GameTheoryLib.MathlibExtras.Trajectory.integral_step
+#print axioms GameTheoryLib.MathlibExtras.Trajectory.law_unique
 #print axioms GameTheoryLib.ZeroSumStochasticGame.contracting_shapley
 #print axioms GameTheoryLib.ZeroSumStochasticGame.existsUnique_fixedPoint
 #print axioms GameTheoryLib.ZeroSumStochasticGame.truncated_error
@@ -162,7 +162,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
 -- Phase 5C · No-regret learning
-#print axioms GameTheoryLib.iConvexComb_exp_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff

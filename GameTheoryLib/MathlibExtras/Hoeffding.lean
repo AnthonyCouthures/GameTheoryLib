@@ -13,9 +13,9 @@ The probability measure of a real simplex turns Mathlib's centered
 sub-Gaussian estimate into an exponential bound for a weighted sum.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open Convexity MeasureTheory ProbabilityTheory Real
 
@@ -41,4 +41,4 @@ theorem iConvexComb_exp_le {A : Type*} [Finite A] (p : StdSimplex ℝ A)
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

@@ -17,7 +17,7 @@ uniform mixed profile (`StdSimplex.barycenter`) as a mixed Nash equilibrium.
 
 namespace GameTheoryLib.PayoffSpace
 
-@[expose] public section
+public section
 
 open Convexity
 

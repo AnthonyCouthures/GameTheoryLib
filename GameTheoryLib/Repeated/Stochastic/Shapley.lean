@@ -19,7 +19,9 @@ maximizing column from the other gives this bound directly.
 
 namespace GameTheoryLib.ZeroSumStochasticGame
 
-@[expose] public section
+public section
+
+open MathlibExtras
 
 variable {S U W : Type*} (G : ZeroSumStochasticGame S U W)
 

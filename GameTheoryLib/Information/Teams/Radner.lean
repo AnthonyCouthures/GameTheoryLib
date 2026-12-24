@@ -19,9 +19,9 @@ unilateral tests suffice even on the boundary of the policy constraints.
 
 namespace GameTheoryLib.StaticTeam
 
-@[expose] public section
+public section
 
-open Convexity
+open Convexity MathlibExtras
 
 variable {N Ω : Type*} {Y E : N → Type*} (T : StaticTeam N Ω Y E)
 

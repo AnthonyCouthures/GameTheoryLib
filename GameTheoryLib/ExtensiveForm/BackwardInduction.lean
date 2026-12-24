@@ -16,6 +16,8 @@ namespace GameTheoryLib
 
 @[expose] public section
 
+open MathlibExtras
+
 universe u v w
 
 variable {N : Type u} {I : InformationSets.{u, v, w} N}

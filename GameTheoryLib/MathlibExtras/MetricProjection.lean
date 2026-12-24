@@ -13,9 +13,9 @@ nonempty complete convex set. Its normal inequality determines that point
 uniquely and bounds the distance between two projections.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 
@@ -77,4 +77,4 @@ theorem lipschitzWith_metricProjection : LipschitzWith 1 (metricProjection hne h
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

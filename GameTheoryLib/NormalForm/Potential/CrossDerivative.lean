@@ -24,7 +24,7 @@ payoffs, the condition is necessary as well.
 
 namespace GameTheoryLib.ConstrainedGame
 
-@[expose] public section
+public section
 
 open ContinuousLinearMap
 
