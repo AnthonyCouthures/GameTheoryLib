@@ -1,10 +1,7 @@
 module
 
-public import GameTheoryLib.NormalForm.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Geometry.Convex.ConvexSpace.Module
+public import GameTheoryLib.NormalForm.Correlated
 
-import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -14,12 +11,13 @@ A strategic game maximizes payoffs, so the cost of a player is minus their payof
 smooth game, the total cost of moving each player alone towards a profile `τ` is
 bounded by the objective at `τ` and at the current profile. An equilibrium is then not
 much worse than `τ`. The argument uses only one fixed deviation per player, so the same
-bound holds on average for any law under which these deviations do not pay.
+bound holds on average for any law under which these deviations do not pay. This covers
+mixed equilibria and coarse correlated equilibria.
 -/
 
 namespace GameTheoryLib.StrategicGame
 
-@[expose] public section
+public section
 
 open Convexity Finset MathlibExtras
 
@@ -28,6 +26,7 @@ variable {N U : Type*} [Fintype N]
 /-- The sum of the players' costs, where a cost is a negative payoff.
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §2.1. -/
+@[expose]
 def socialCost [AddCommGroup U] (G : StrategicGame N U) (σ : G.Profile) : U :=
   ∑ i, -G.payoff σ i
 
@@ -38,6 +37,7 @@ add up to at most `lam * C τ + mu * C σ`, for every `σ`.
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),
 Definition 2.1 and Remark 2.3. -/
+@[expose]
 def IsSmoothAt [Ring U] [LE U] (G : StrategicGame N U) (C : G.Profile → U) (lam mu : U)
     (τ : G.Profile) : Prop :=
   ∀ σ : G.Profile, ∑ i, -G.payoff (deviate σ i (τ i)) i ≤ lam * C τ + mu * C σ
@@ -46,6 +46,7 @@ def IsSmoothAt [Ring U] [LE U] (G : StrategicGame N U) (C : G.Profile → U) (la
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),
 Definition 2.1. -/
+@[expose]
 def IsSmooth [Ring U] [LE U] (G : StrategicGame N U) (C : G.Profile → U) (lam mu : U) : Prop :=
   ∀ τ, G.IsSmoothAt C lam mu τ
 
@@ -108,6 +109,30 @@ theorem IsSmoothAt.mul_iConvexComb_le {G : StrategicGame N ℝ} {C : G.Profile �
   simp only [socialCost, sum_neg_distrib] at hs hc
   rw [sum_sub_distrib]
   linarith
+
+variable {G : StrategicGame N ℝ} {C : G.Profile → ℝ} {lam mu : ℝ} {τ : G.Profile}
+
+/-- The price of anarchy bound for an `ε`-coarse correlated equilibrium. The error is `ε`
+for each player.
+
+Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Theorem 3.2,
+with an additive error. -/
+theorem IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE (h : G.IsSmoothAt C lam mu τ)
+    (hC : ∀ σ, C σ ≤ G.socialCost σ) {ν : StdSimplex ℝ G.Profile} {ε : ℝ}
+    (hν : G.IsApproxCCE ν ε) :
+    (1 - mu) * ν.iConvexComb C ≤ lam * C τ + Fintype.card N * ε := by
+  simpa using h.mul_iConvexComb_le hC ν fun i => hν i (τ i)
+
+/-- The price of anarchy bound for the expected objective in a mixed Nash equilibrium.
+
+Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1 and
+Theorem 3.2. -/
+theorem IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium (h : G.IsSmoothAt C lam mu τ)
+    (hC : ∀ σ, C σ ≤ G.socialCost σ) {p : G.mixedExtension.Profile}
+    (hp : G.mixedExtension.IsNashEquilibrium p) :
+    (1 - mu) * (independentProduct p).iConvexComb C ≤ lam * C τ := by
+  simpa using h.mul_iConvexComb_le_of_isApproxCCE hC
+    ((G.isApproxCCE_independentProduct_iff p 0).mpr (isApproxNashEquilibrium_zero_iff.mpr hp))
 
 end
 

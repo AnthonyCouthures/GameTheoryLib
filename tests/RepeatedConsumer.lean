@@ -160,15 +160,6 @@ example [Nonempty N] (h : G.IsSmooth G.socialCost lam mu) (hT : 0 < T) (ε : N �
   exact (h τ).mul_iConvexComb_le_of_isApproxCCE (fun _ => le_rfl)
     (G.isApproxCCE_of_externalRegret_le hT p ε hε)
 
--- The constant 5/2 also covers mixed equilibria.
-example {R : Type*} [DecidableEq R] {G : CongestionGame N R ℝ} (hG : G.HasAffineCosts)
-    {p : G.toStrategicGame.mixedExtension.Profile}
-    (hp : G.toStrategicGame.mixedExtension.IsNashEquilibrium p) (τ : ∀ i, G.strategy i) :
-    (independentProduct p).iConvexComb G.socialCost ≤ 5 / 2 * G.socialCost τ := by
-  have h := (hG.isSmooth τ).mul_iConvexComb_le_of_isNashEquilibrium
-    (fun σ => (G.socialCost_toStrategicGame σ).ge) hp
-  linarith
-
 end PriceOfAnarchy
 
 section EmpiricalSaddles

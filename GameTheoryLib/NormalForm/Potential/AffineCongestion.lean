@@ -16,15 +16,16 @@ The social cost of a congestion game is a sum over resources, and one player's m
 raises a load by at most one. So smoothness reduces to an inequality for each cost
 function. Costs `a * n + b` with `a, b ≥ 0` give the constants `5/3` and `1/3`, and
 every pure Nash equilibrium costs at most `5/2` times the optimum. The best one costs at
-most `8/5` times the optimum. As in `Congestion.lean`, players minimize costs, and
+most `8/5` times the optimum. The constant `5/2` also covers coarse correlated
+equilibria. As in `Congestion.lean`, players minimize costs, and
 `toStrategicGame` changes the sign.
 -/
 
 namespace GameTheoryLib.CongestionGame
 
-@[expose] public section
+public section
 
-open Finset StrategicGame
+open Convexity Finset StrategicGame
 
 variable {N R C : Type*} [Fintype N] [DecidableEq R]
 
@@ -32,6 +33,7 @@ variable {N R C : Type*} [Fintype N] [DecidableEq R]
 
 Reference: Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion Games*
 (2005), §2. -/
+@[expose]
 def socialCost [AddCommMonoid C] (G : CongestionGame N R C) (σ : ∀ i, G.strategy i) : C :=
   ∑ i, G.playerCost σ i
 
@@ -131,6 +133,7 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {G : Cong
 
 omit [Fintype N] [DecidableEq R] [DecidableEq N] in
 /-- Every resource costs `a * n + b` at load `n`, with `a, b ≥ 0`. -/
+@[expose]
 def HasAffineCosts (G : CongestionGame N R K) : Prop :=
   ∀ r, ∃ a b : K, 0 ≤ a ∧ 0 ≤ b ∧ ∀ n : ℕ, G.cost r n = a * n + b
 
@@ -253,6 +256,20 @@ theorem HasAffineCosts.exists_isNashEquilibrium_socialCost_le (hG : G.HasAffineC
   have hN := G.isExactPotential_rosenthalPotential.isOrdinalPotential
     |>.isGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le hσ
   exact ⟨σ, hN, fun τ => hG.socialCost_le_of_rosenthalPotential_le hN (hσ τ)⟩
+
+/-- With nonnegative affine costs, the expected social cost of an `ε`-coarse correlated
+equilibrium is at most `5/2` times the cost of any profile, plus `3/2 * ε` for each player.
+
+Reference: Christodoulou & Koutsoupias, *On the Price of Anarchy and Stability of Correlated
+Equilibria of Linear Congestion Games* (2005), Theorem 4; Roughgarden, *Intrinsic Robustness
+of the Price of Anarchy* (2015), Example 2.5 and Theorem 3.2. -/
+theorem HasAffineCosts.iConvexComb_socialCost_le {G : CongestionGame N R ℝ} (hG : G.HasAffineCosts)
+    {ν : StdSimplex ℝ G.toStrategicGame.Profile} {ε : ℝ} (hν : G.toStrategicGame.IsApproxCCE ν ε)
+    (τ : ∀ i, G.strategy i) :
+    ν.iConvexComb G.socialCost ≤ 5 / 2 * G.socialCost τ + 3 / 2 * (Fintype.card N * ε) := by
+  have h := (hG.isSmooth τ).mul_iConvexComb_le_of_isApproxCCE
+    (fun σ => (G.socialCost_toStrategicGame σ).ge) hν
+  linarith
 
 end
 

@@ -221,9 +221,9 @@ Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/NormalForm/Un
 do not suffice.
 
 In 2H, a [smooth game](GameTheoryLib/NormalForm/Smoothness.lean) bounds the cost of
-every pure equilibrium by a constant times the optimum. The [same constant](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)
-covers mixed and coarse correlated equilibria, and repeated play up to the regrets of
-5C. For [congestion games with nonnegative affine costs](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
+every pure, mixed or coarse correlated equilibrium by a constant times the optimum. The
+same constant covers [repeated play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean) up to
+the regrets of 5C. For [congestion games with nonnegative affine costs](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
 the constant is $5/2$, and the best equilibrium costs at most $8/5$ times the optimum. A
 [game with three players](GameTheoryLib/Examples/NormalForm/CyclicCongestion.lean) attains $5/2$.
 

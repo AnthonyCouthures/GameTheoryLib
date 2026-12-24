@@ -1,6 +1,7 @@
 import GameTheoryLib.NormalForm.Potential
+import Mathlib.Tactic.Linarith
 
-open GameTheoryLib
+open GameTheoryLib GameTheoryLib.MathlibExtras
 
 section BasicAndExact
 
@@ -106,5 +107,20 @@ example (G : CongestionGame N R K) (hc : ∀ r n, G.cost r n = n)
   have hG : G.HasAffineCosts := fun r => ⟨1, 0, zero_le_one, le_rfl, fun n => by simp [hc]⟩
   obtain ⟨σ, hσ, h⟩ := hG.exists_isNashEquilibrium_socialCost_le
   exact ⟨fun _ hσ => hG.socialCost_le_of_isNashEquilibrium hσ τ, σ, hσ, h τ⟩
+
+-- The constant 5/2 also covers mixed equilibria.
+example {G : CongestionGame N R ℝ} (hG : G.HasAffineCosts)
+    {p : G.toStrategicGame.mixedExtension.Profile}
+    (hp : G.toStrategicGame.mixedExtension.IsNashEquilibrium p) (τ : ∀ i, G.strategy i) :
+    (independentProduct p).iConvexComb G.socialCost ≤ 5 / 2 * G.socialCost τ := by
+  have h := (hG.isSmooth τ).mul_iConvexComb_le_of_isNashEquilibrium
+    (fun σ => (G.socialCost_toStrategicGame σ).ge) hp
+  linarith
+
+-- The constant 5/2 also covers coarse correlated equilibria.
+example {G : CongestionGame N R ℝ} (hG : G.HasAffineCosts)
+    {ν : Convexity.StdSimplex ℝ G.toStrategicGame.Profile} (hν : G.toStrategicGame.IsApproxCCE ν 0)
+    (τ : ∀ i, G.strategy i) : ν.iConvexComb G.socialCost ≤ 5 / 2 * G.socialCost τ := by
+  simpa using hG.iConvexComb_socialCost_le hν τ
 
 end PriceOfAnarchy

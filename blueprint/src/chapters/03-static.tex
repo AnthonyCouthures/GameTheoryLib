@@ -30,6 +30,7 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.
   \item \textbf{Price of anarchy:}
+        \leanmod{GameTheoryLib.NormalForm.Correlated},
         \leanmod{GameTheoryLib.NormalForm.Smoothness},
         \leanmod{GameTheoryLib.NormalForm.Potential.AffineCongestion}.
 \end{itemize}
@@ -1352,6 +1353,35 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   $8(xy + 2y - x) \le x^2 + 16y^2$ on natural numbers. This gives
   $\frac{15}{8}\, C(\sigma) \le 3\, C(\tau)$. Part~(3) takes a maximizer of $\Phi$, which is
   an equilibrium by Theorem~\ref{thm:rosenthal-potential}.
+\end{proof}
+
+\begin{theorem}[Price of anarchy beyond pure equilibria]
+  \label{thm:robust-poa}
+  \lean{GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate, GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium, GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le}
+  \leanok
+  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:approximate-improvement, thm:smooth-poa, thm:affine-congestion-smooth}
+  Let a game with real payoffs be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that
+  is at most the social cost. Coarse correlated equilibria are those of
+  Definition~\ref{def:coarse-correlated-eq}.
+  \begin{enumerate}
+    \item Every $\varepsilon$-CCE $\nu$ satisfies
+          $(1 - \mu)\, \E_{\nu}[C] \le \lambda\, C(\tau) + |N|\, \varepsilon$~\cite[Theorem~3.2]{Roughgarden2015}.
+    \item Independent mixed strategies form an $\varepsilon$-CCE if and only if they form an
+          $\varepsilon$-equilibrium of the mixed extension. So mixed Nash equilibria satisfy
+          the bound with $\varepsilon = 0$.
+    \item In a congestion game with nonnegative affine costs, every $\varepsilon$-CCE $\nu$
+          satisfies $\E_{\nu}[C] \le \frac52\, C(\tau) + \frac32\, |N|\, \varepsilon$ for the
+          social cost $C$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
+  Part~(1) is Theorem~\ref{thm:smooth-poa}(2) with equal errors. For part~(2), the average
+  payoff of always playing $a$ under a product law is the expected payoff when player $i$ plays
+  $a$ in the mixed profile, and the payoff of a mixed deviation averages those of the pure ones.
+  Part~(3) uses the constants of Theorem~\ref{thm:affine-congestion-smooth}.
 \end{proof}
 
 \begin{proposition}[A cyclic congestion game attains $5/2$]

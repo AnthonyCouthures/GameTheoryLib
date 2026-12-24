@@ -18,7 +18,7 @@ in the \texttt{Repeated/} pillar and outlines the approachability problem.
         bounds and relates external regret to coarse correlated equilibria
         and empirical zero-sum saddles.
         \leanmod{GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy} extends the price
-        of anarchy bounds of Phase~2H to these solution concepts.
+        of anarchy bounds of Phase~2H to repeated play.
 \end{itemize}
 Subphases~5D and~5E (Blackwell comparison of experiments and strategic
 communication) are planned extensions of \leanmod{GameTheoryLib.Information} in
@@ -453,40 +453,27 @@ Chapter~\ref{chap:information}.
   Maximizing over $a$ attains the regret term, giving the converse.
 \end{proof}
 
-\begin{theorem}[Price of anarchy beyond pure equilibria]
-  \label{thm:robust-poa}
-  \lean{GameTheoryLib.StrategicGame.deviationLoss_eq, GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le, GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le}
+\begin{theorem}[Price of anarchy of no-regret play]
+  \label{thm:noregret-poa}
+  \lean{GameTheoryLib.StrategicGame.deviationLoss_eq, GameTheoryLib.StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le}
   \leanok
-  \uses{def:external-regret-hedge, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
-  Let a game with real payoffs be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that
-  is at most the social cost.
-  \begin{enumerate}
-    \item Every $\varepsilon$-CCE $\nu$ satisfies
-          $(1 - \mu)\, \E_{\nu}[C] \le \lambda\, C(\tau) + |N|\, \varepsilon$~\cite[Theorem~3.2]{Roughgarden2015}.
-    \item Independent mixed strategies form an $\varepsilon$-CCE if and only if they form an
-          $\varepsilon$-equilibrium of the mixed extension. So mixed Nash equilibria satisfy
-          the bound with $\varepsilon = 0$.
-    \item Let action sets be finite and let the players draw independently from $\mu_t$ in
-          each round $t < T$. With the losses of Theorem~\ref{thm:noregret-cce},
-          \[
-            (1 - \mu) \sum_{t < T} \E_{\mu_t}[C]
-            \;\le\;
-            T \lambda\, C(\tau) + \sum_{i \in N} \mathrm{Reg}_{i, T}.
-          \]
-          This is an explicit form of~\cite[Theorem~3.3]{Roughgarden2015}.
-    \item In a congestion game with nonnegative affine costs, every $\varepsilon$-CCE $\nu$
-          satisfies $\E_{\nu}[C] \le \frac52\, C(\tau) + \frac32\, |N|\, \varepsilon$.
-  \end{enumerate}
+  \uses{def:external-regret-hedge, def:coarse-correlated-eq, thm:smooth-poa}
+  Let a game with real payoffs and finite action sets be $(\lambda, \mu)$-smooth at $\tau$ for
+  an objective $C$ that is at most the social cost. Let the players draw independently from
+  $\mu_t$ in each round $t < T$. With the losses of Theorem~\ref{thm:noregret-cce},
+  \[
+    (1 - \mu) \sum_{t < T} \E_{\mu_t}[C]
+    \;\le\;
+    T \lambda\, C(\tau) + \sum_{i \in N} \mathrm{Reg}_{i, T}.
+  \]
+  This is an explicit form of~\cite[Theorem~3.3]{Roughgarden2015}.
 \end{theorem}
 
 \begin{proof}
   \leanok
-  \uses{def:external-regret-hedge, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
-  Part~(1) is Theorem~\ref{thm:smooth-poa}(2) with equal errors. For part~(2), the expected
-  payoff of a mixed deviation averages those of the pure ones. For part~(3), apply
-  Theorem~\ref{thm:smooth-poa}(2) in each round. The errors of player $i$ add up to the regret
-  against $\tau_i$, which is at most $\mathrm{Reg}_{i, T}$. Part~(4) uses the constants of
-  Theorem~\ref{thm:affine-congestion-smooth}.
+  \uses{def:external-regret-hedge, def:coarse-correlated-eq, thm:smooth-poa}
+  Apply Theorem~\ref{thm:smooth-poa}(2) in each round. The errors of player $i$ add up to the
+  regret against $\tau_i$, which is at most $\mathrm{Reg}_{i, T}$.
 \end{proof}
 
 \begin{theorem}[Empirical marginals in zero-sum no-regret play]

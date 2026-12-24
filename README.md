@@ -164,7 +164,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
   [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), and
-  [price of anarchy bounds](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
+  [the price of anarchy of no-regret play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [StdSimplexPMF](GameTheoryLib/MathlibExtras/StdSimplexPMF.lean),

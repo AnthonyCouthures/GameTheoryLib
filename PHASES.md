@@ -176,7 +176,8 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 ## 2 Static non-zero-sum games
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
-`NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Topic 2H also uses 5C.
+`NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Only the bound for
+repeated play in 2H uses 5C.
 
 ### 2A Potential and congestion games
 
@@ -483,10 +484,11 @@ forever and no $\varepsilon$-equilibrium exists for $\varepsilon<\pi/2$. So Theo
 - [x] **Bound the cost of every equilibrium.** In a [$(\lambda,\mu)$-smooth game](GameTheoryLib/NormalForm/Smoothness.lean)
   (`IsSmooth`) with $\mu<1$, a pure Nash equilibrium costs at most $\lambda/(1-\mu)$
   times any other profile (`IsSmoothAt.le_of_isNashEquilibrium`). The same bound holds
-  [beyond pure equilibria](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean): for mixed
-  equilibria, for $\varepsilon$-coarse correlated equilibria with an error of
-  $\varepsilon$ per player (`IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE`), and for repeated
-  play with the players' external regrets as the error (`IsSmoothAt.mul_sum_iConvexComb_le`).
+  for mixed equilibria (`IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium`), and for
+  $\varepsilon$-coarse correlated equilibria with an error of $\varepsilon$ per player
+  (`IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE`). In
+  [repeated play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean) the error is the sum of
+  the players' external regrets (`IsSmoothAt.mul_sum_iConvexComb_le`).
 - [x] **Affine congestion games.** With costs $a_rn+b_r$ and $a_r,b_r\ge0$, a congestion game is
   [$(5/3,1/3)$-smooth](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
   (`HasAffineCosts.isSmooth`). So every pure equilibrium costs at most $5/2$ times the

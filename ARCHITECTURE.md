@@ -68,7 +68,7 @@ GameTheoryLib/
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
-│   ├── Correlated.lean                   approximate coarse correlated equilibria (IsApproxCCE)
+│   ├── Correlated.lean                   approximate coarse correlated equilibria (IsApproxCCE) & product laws
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
@@ -150,7 +150,7 @@ GameTheoryLib/
 │       ├── Defs.lean                       external regret and empirical distributions
 │       ├── Hedge.lean                      exponential weights and finite-time bounds
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
-│       ├── PriceOfAnarchy.lean             price of anarchy beyond pure equilibria
+│       ├── PriceOfAnarchy.lean             price of anarchy of no-regret play
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
@@ -214,12 +214,13 @@ Active module flow:
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
   MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
+  NormalForm/{MixedStrategy, Potential/Approximate} ──► NormalForm/Correlated
+  NormalForm/Correlated ──► NormalForm/Smoothness
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
-  NormalForm/Potential/{AffineCongestion, Approximate} + Repeated/NoRegret/CoarseCorrelated
-      ──► Repeated/NoRegret/PriceOfAnarchy
+  NormalForm/Smoothness + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
