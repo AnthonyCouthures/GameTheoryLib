@@ -166,7 +166,7 @@ run_cmd do
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le
 #print axioms GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling
-#print axioms GameTheoryLib.NoRegret.isMirrorMap_softmax
+#print axioms GameTheoryLib.MathlibExtras.isMirrorMap_softmax
 #print axioms GameTheoryLib.NoRegret.toLp_hedge_weights
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le

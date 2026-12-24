@@ -61,6 +61,7 @@ GameTheoryLib/
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
+│   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -150,7 +151,7 @@ GameTheoryLib/
 │       ├── Defs.lean                       external regret and empirical distributions
 │       ├── Hedge.lean                      exponential weights and finite-time bounds
 │       ├── DualAveraging.lean              scores, mirror steps and linear regret
-│       ├── EntropicHedge.lean              softmax as the mirror map of negative entropy
+│       ├── EntropicHedge.lean              Hedge as dual averaging with negative entropy
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
 ├── ExtensiveForm.lean                  (umbrella)
@@ -219,6 +220,7 @@ Active module flow:
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
+  MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}

@@ -168,6 +168,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
   [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
+  [NegEntropy](GameTheoryLib/MathlibExtras/NegEntropy.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
@@ -178,7 +179,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   reusable convex-simplex, simplex PMF/Bochner-integral, exponential-moment
   (Hoeffding), Ionescu–Tulcea trajectory-measure, concave first-order optimality,
   quadratic minimization, block-matrix Schur-complement, Hilbert metric
-  projection, mirror-map, and contracting projected-step lemmas.
+  projection, mirror-map, entropy and softmax, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean), organized by pillar under
   [NormalForm](GameTheoryLib/Examples/NormalForm.lean),
   [Dynamic](GameTheoryLib/Examples/Dynamic.lean),

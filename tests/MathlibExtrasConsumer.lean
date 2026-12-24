@@ -248,4 +248,9 @@ example (hne : K.Nonempty) (hK : IsCompact K) (a : E) :
   exists_isMirrorMap hne hK
     ((show Continuous fun x : E => ‖x - a‖ by fun_prop).lowerSemicontinuous.lowerSemicontinuousOn K)
 
+-- Strong convexity of negative entropy makes softmax nonexpansive for the Euclidean norm.
+example {A : Type*} [Fintype A] [Nonempty A] (y z : EuclideanSpace ℝ A) :
+    ‖softmax z - softmax y‖ ≤ ‖z - y‖ := by
+  simpa using isMirrorMap_softmax.norm_sub_le strongConvexOn_negEntropy one_pos y z
+
 end MirrorMaps

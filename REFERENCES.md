@@ -81,7 +81,7 @@ statements, and notation in `GameTheoryLib`.
 |---|---|---|---|
 | `[Sol22]` | Working textbook | Eilon Solan, *A Course in Stochastic Game Theory* (Cambridge University Press, 2022) | Discounted stochastic games & Shapley operator (`Repeated/Stochastic`, Phase 5A). |
 | `[CBL06]` | Working textbook | Nicolò Cesa-Bianchi & Gábor Lugosi, *Prediction, Learning, and Games* (Cambridge University Press, 2006) | Hedge regret bounds, coarse correlated equilibria & zero-sum empirical play (`Repeated/NoRegret`, Phase 5C). |
-| `[MZ19]` | Working paper | Panayotis Mertikopoulos & Zhengyuan Zhou, *"Learning in Games with Continuous Action Sets and Unknown Payoff Functions"*, *Mathematical Programming* 173, 465–507 (2019). Numbering follows arXiv:1608.07310v2. | Mirror maps, variational stability & convergence of dual averaging (`MathlibExtras/MirrorMap`, `Repeated/NoRegret/DualAveraging`, `Repeated/Learning`, Phase 5F). |
+| `[MZ19]` | Working paper | Panayotis Mertikopoulos & Zhengyuan Zhou, *"Learning in Games with Continuous Action Sets and Unknown Payoff Functions"*, *Mathematical Programming* 173, 465–507 (2019). Numbering follows arXiv:1608.07310v2. | Mirror maps, variational stability & convergence of dual averaging (`MathlibExtras/{MirrorMap, NegEntropy}`, `Repeated/NoRegret/DualAveraging`, `Repeated/Learning`, Phase 5F). |
 | `[Sha53]` | Historical | Lloyd S. Shapley, *"Stochastic Games"*, *PNAS* 39(10), 1095–1100 (1953) | Original discounted stochastic games theorem (working treatment in `[Sol22]` ch. 5). |
 | `[Bla56]` | Historical | David Blackwell, *"An Analog of the Minimax Theorem for Vector Payoffs"*, *Pacific J. Math.* 6(1), 1–8 (1956) | Original approachability theorem (working treatment in `[MSZ20]` ch. 14). |
 

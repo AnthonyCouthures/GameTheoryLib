@@ -1,5 +1,5 @@
 {
-  "digest": "7ff0ee43f6dc9ff8f22ad4d4ec92d68d08eaabaded2c64898fd05fa0a430aa9e",
+  "digest": "7c5ee2bc726c96db62b67f18457dd53363f13d822915e97c46ac9c7e4d47d170",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -4337,7 +4337,7 @@
           "kind": "Theorem",
           "line": 23,
           "doc": "With two actions, the softmax is the logistic function of the score difference.",
-          "uses": ["GameTheoryLib.NoRegret.softmax"],
+          "uses": ["GameTheoryLib.MathlibExtras.softmax"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
@@ -4345,7 +4345,7 @@
           "kind": "Theorem",
           "line": 29,
           "doc": "Hedge plays an action with the logistic probability of its advantage in past losses.",
-          "uses": ["GameTheoryLib.Examples.LogisticHedge.softmax_true","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.softmax","GameTheoryLib.NoRegret.toLp_hedge_weights"],
+          "uses": ["GameTheoryLib.Examples.LogisticHedge.softmax_true","GameTheoryLib.MathlibExtras.softmax","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.toLp_hedge_weights"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6325,8 +6325,8 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -6529,6 +6529,61 @@
           "line": 194,
           "doc": "The metric projection is the mirror map of half the squared norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Example 3.1.",
           "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.NegEntropy",
+      "doc": "# Negative entropy and softmax\n\nNegative entropy is `1`-strongly convex on the probability simplex for the Euclidean norm,\nand its mirror map there is the softmax function. The simplex is a set of points of\n`EuclideanSpace`, because a mirror map needs an inner product on the ambient space.",
+      "imports": ["GameTheoryLib.MathlibExtras.MirrorMap","Mathlib.Analysis.SpecialFunctions.Log.Basic","Mathlib.Analysis.Convex.Deriv","Mathlib.Analysis.SpecialFunctions.Log.NegMulLog","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.probabilitySimplex",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "Probability vectors as points of Euclidean space.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.negEntropy",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "The sum of `x a * log (x a)`, which is minus the Shannon entropy.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.softmax",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "Exponential weights of a score vector, normalized to sum to one.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.convex_probabilitySimplex",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "The probability simplex is convex.",
+          "uses": ["GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.strongConvexOn_negEntropy",
+          "kind": "Theorem",
+          "line": 78,
+          "doc": "Negative entropy is `1`-strongly convex on the probability simplex for the Euclidean norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2, which uses the larger `ℓ¹` norm.",
+          "uses": ["GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.negEntropy","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.isMirrorMap_softmax",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "The softmax function is the mirror map of negative entropy on the probability simplex.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.negEntropy","GameTheoryLib.MathlibExtras.probabilitySimplex","GameTheoryLib.MathlibExtras.softmax"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -10649,63 +10704,15 @@
     },
     {
       "name": "GameTheoryLib.Repeated.NoRegret.EntropicHedge",
-      "doc": "# Hedge as dual averaging with entropy\n\nThe mirror map of negative entropy on the probability simplex is the softmax function.\nHedge is therefore dual averaging from the zero score with a constant step size, where the\npayoff of an action is its negative loss. Negative entropy is `1`-strongly convex for the\nEuclidean norm, so the general results on dual averaging apply to it.",
-      "imports": ["GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.Hedge","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Analysis.Convex.Deriv","Mathlib.Analysis.SpecialFunctions.Log.NegMulLog","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "doc": "# Hedge as dual averaging with entropy\n\nThe softmax function is the mirror map of negative entropy on the probability simplex.\nHedge is therefore dual averaging from the zero score with a constant step size, where the\npayoff of an action is its negative loss. Negative entropy is `1`-strongly convex for the\nEuclidean norm, so the general results on dual averaging apply to it.",
+      "imports": ["GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.Hedge"],
       "items": [
-        {
-          "id": "GameTheoryLib.NoRegret.probabilitySimplex",
-          "kind": "Definition",
-          "line": 33,
-          "doc": "Probability vectors as points of Euclidean space.",
-          "uses": [],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
-        {
-          "id": "GameTheoryLib.NoRegret.negEntropy",
-          "kind": "Definition",
-          "line": 37,
-          "doc": "The sum of `x a * log (x a)`, which is minus the Shannon entropy.",
-          "uses": [],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
-        {
-          "id": "GameTheoryLib.NoRegret.softmax",
-          "kind": "Definition",
-          "line": 41,
-          "doc": "Exponential weights of a score vector, normalized to sum to one.",
-          "uses": [],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
-        {
-          "id": "GameTheoryLib.NoRegret.convex_probabilitySimplex",
-          "kind": "Theorem",
-          "line": 45,
-          "doc": "The probability simplex is convex.",
-          "uses": ["GameTheoryLib.NoRegret.probabilitySimplex"],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
-        {
-          "id": "GameTheoryLib.NoRegret.strongConvexOn_negEntropy",
-          "kind": "Theorem",
-          "line": 80,
-          "doc": "Negative entropy is `1`-strongly convex on the probability simplex for the Euclidean norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2, which uses the larger `ℓ¹` norm.",
-          "uses": ["GameTheoryLib.NoRegret.convex_probabilitySimplex","GameTheoryLib.NoRegret.negEntropy","GameTheoryLib.NoRegret.probabilitySimplex"],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
-        {
-          "id": "GameTheoryLib.NoRegret.isMirrorMap_softmax",
-          "kind": "Theorem",
-          "line": 100,
-          "doc": "The softmax function is the mirror map of negative entropy on the probability simplex.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2.",
-          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.NoRegret.negEntropy","GameTheoryLib.NoRegret.probabilitySimplex","GameTheoryLib.NoRegret.softmax"],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
         {
           "id": "GameTheoryLib.NoRegret.toLp_hedge_weights",
           "kind": "Theorem",
-          "line": 136,
+          "line": 26,
           "doc": "Hedge plays the softmax of the score of dual averaging from zero with constant step\nsize `η`, where each action's payoff is its negative loss.",
-          "uses": ["GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.softmax"],
+          "uses": ["GameTheoryLib.MathlibExtras.softmax","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

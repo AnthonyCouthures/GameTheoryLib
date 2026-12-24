@@ -17,7 +17,7 @@ namespace GameTheoryLib.Examples.LogisticHedge
 
 @[expose] public section
 
-open Finset NoRegret Real
+open Finset MathlibExtras NoRegret Real
 
 /-- With two actions, the softmax is the logistic function of the score difference. -/
 theorem softmax_true (y : EuclideanSpace ℝ Bool) :
