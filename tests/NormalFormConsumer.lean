@@ -192,6 +192,25 @@ example [LinearOrder C] [AddRightStrictMono C]
 
 end Congestion
 
+section PriceOfAnarchy
+
+variable {N K : Type*} [Fintype N] [DecidableEq N] [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K]
+
+example {G : StrategicGame N K} {lam mu : K} (h : G.IsSmooth G.socialCost lam mu) (hmu : mu < 1)
+    {σ : G.Profile} (hσ : G.IsNashEquilibrium σ) (τ : G.Profile) :
+    G.socialCost σ ≤ lam / (1 - mu) * G.socialCost τ :=
+  (h τ).le_of_isNashEquilibrium hmu le_rfl hσ
+
+-- The same ratio bounds the expected cost of a coarse correlated equilibrium.
+example {G : StrategicGame N ℝ} {lam mu : ℝ} (h : G.IsSmooth G.socialCost lam mu) (hmu : mu < 1)
+    {ν : Convexity.StdSimplex ℝ G.Profile} (hν : G.IsApproxCCE ν 0) (τ : G.Profile) :
+    ν.iConvexComb G.socialCost ≤ lam / (1 - mu) * G.socialCost τ := by
+  rw [div_mul_eq_mul_div, le_div_iff₀' (sub_pos.mpr hmu)]
+  simpa using (h τ).mul_iConvexComb_le_of_isApproxCCE (fun _ => le_rfl) hν
+
+end PriceOfAnarchy
+
 section Stackelberg
 
 variable {A B : Type u} {U : Type v} {G : TwoPlayerGame A B U}
@@ -383,6 +402,11 @@ example (μ : ∀ j, MixedStrategy (G.strategy j)) :
           G.expectedPayoff (Function.update μ i (.single a)) i :=
   G.isNashEquilibrium_mixedExtension_iff μ
 
+example (μ : G.mixedExtension.Profile) (i : N) (a : G.strategy i) :
+    ((independentProduct μ).iConvexComb fun s => G.payoff (StrategicGame.deviate s i a) i) =
+      G.expectedPayoff (StrategicGame.deviate μ i (.single a)) i :=
+  G.iConvexComb_independentProduct_deviate μ i a
+
 end MixedExtension
 
 section Correlated
@@ -401,6 +425,12 @@ example {σ : G.Profile} (h : G.IsNashEquilibrium σ) :
 example {μ : StdSimplex ℝ G.Profile} {ε δ : ℝ} (h : G.IsApproxCCE μ ε) (hεδ : ε ≤ δ) :
     G.IsApproxCCE μ δ :=
   fun i a => (h i a).trans (add_le_add le_rfl hεδ)
+
+-- A mixed Nash equilibrium is a coarse correlated equilibrium.
+example [Fintype N] {p : G.mixedExtension.Profile} (hp : G.mixedExtension.IsNashEquilibrium p) :
+    G.IsApproxCCE (independentProduct p) 0 :=
+  (G.isApproxCCE_independentProduct_iff p 0).mpr
+    (StrategicGame.isApproxNashEquilibrium_zero_iff.mpr hp)
 
 end Correlated
 
