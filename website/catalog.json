@@ -1,5 +1,5 @@
 {
-  "digest": "b96999bfcf63a2104549330899184ec8b4e84dcd1d4c5ec5811b8b4c4a6ae530",
+  "digest": "7cd60964e48d9ce43d2919f71233a8b769125982631e16bf8a8cee8a10d213c3",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -4394,9 +4394,32 @@
     },
     {
       "name": "GameTheoryLib.Examples.Repeated",
-      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit and cycling vs. Hedge\nno-regret dynamics in repeated matching pennies.",
-      "imports": ["GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.TwoState"],
+      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, and Hedge with two actions.",
+      "imports": ["GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.LogisticHedge",
+      "doc": "# Hedge with two actions\n\nWith two actions, the softmax is the logistic function of the score difference. Hedge\ntherefore plays the first action with a probability that depends only on the difference\nbetween the two cumulative losses.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.EntropicHedge","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.LogisticHedge.softmax_true",
+          "kind": "Theorem",
+          "line": 23,
+          "doc": "With two actions, the softmax is the logistic function of the score difference.",
+          "uses": ["GameTheoryLib.MathlibExtras.softmax"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.LogisticHedge.hedge_weights_true",
+          "kind": "Theorem",
+          "line": 29,
+          "doc": "Hedge plays an action with the logistic probability of its advantage in past losses.",
+          "uses": ["GameTheoryLib.Examples.LogisticHedge.softmax_true","GameTheoryLib.MathlibExtras.softmax","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.toLp_hedge_weights"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.Examples.Repeated.NoRegret",
@@ -4473,6 +4496,53 @@
           "line": 136,
           "doc": "If both learners use Hedge against the opponent mixtures up to `T`,\nthe two sharp regret bounds give the stated inverse square-root gap.",
           "uses": ["GameTheoryLib.Examples.MatchingPennies.game","GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical","GameTheoryLib.NoRegret.externalRegret","GameTheoryLib.NoRegret.hedge","GameTheoryLib.ZeroSumGame.columnLoss","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.mixedSaddleGap","GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le","GameTheoryLib.ZeroSumGame.rowLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.OnlineLinear",
+      "doc": "# Alternating payoffs on an interval\n\nA learner picks a point of `[-1, 1]` and the payoff per unit alternates between `1` and\n`-1`. Euclidean dual averaging with constant step `η ≤ 1` is always one round late and\nloses `η` every two rounds, while every fixed point breaks even. The general regret bound\nexceeds the exact regret by at most `1 / (2 * η)`, whatever the horizon.",
+      "imports": ["GameTheoryLib.Repeated.NoRegret.DualAveraging","Mathlib.Order.Interval.Set.Defs","Mathlib.Algebra.Order.Ring.Abs","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.OnlineLinear.payoff",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "The payoff per unit is `1` in even rounds and `-1` in odd rounds.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OnlineLinear.score_payoff",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "The score returns to zero after every second round.",
+          "uses": ["GameTheoryLib.Examples.OnlineLinear.payoff","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.score_succ","GameTheoryLib.NoRegret.score_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OnlineLinear.mirror_eq_self",
+          "kind": "Theorem",
+          "line": 48,
+          "doc": "Mirroring with half the square does not move points of the interval.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OnlineLinear.regret_eq",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "After `2 * T` rounds the learner is exactly `T * η` behind every fixed point.",
+          "uses": ["GameTheoryLib.Examples.OnlineLinear.mirror_eq_self","GameTheoryLib.Examples.OnlineLinear.payoff","GameTheoryLib.Examples.OnlineLinear.score_payoff","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.NoRegret.score"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OnlineLinear.regret_le",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "The general regret bound for this sequence, which exceeds the exact regret by at most\n`1 / (2 * η)`.",
+          "uses": ["GameTheoryLib.Examples.OnlineLinear.mirror_eq_self","GameTheoryLib.Examples.OnlineLinear.payoff","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.fenchelCoupling","GameTheoryLib.MathlibExtras.strongConvexOn_half_sq_norm","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6326,8 +6396,8 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -6411,6 +6481,180 @@
           "line": 71,
           "doc": "Metric projection is nonexpansive.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 1.5.5(d).",
           "uses": ["GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.MirrorMap",
+      "doc": "# Mirror maps and the Fenchel coupling\n\nA mirror map sends a score vector to a feasible point that maximizes the linear\nscore minus a regularizer. For a strongly convex regularizer, the Fenchel coupling\ncompares a feasible point with a score vector. It dominates the squared distance to\nthe mirrored point, and one score update changes it by a linear term plus a square.\nNo convex conjugate or derivative of the regularizer is used.\n\nMertikopoulos & Zhou (2019) allow any norm on a finite-dimensional space and measure scores\nin the dual norm. Here the norm comes from an inner product and also measures the scores,\nin any dimension.",
+      "imports": ["GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.StrongConvexity","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Topology.Semicontinuity.Defs","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring","Mathlib.Topology.Semicontinuity.Basic"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "For every score `y`, the point `Q y` lies in `K` and maximizes `⟪y, x⟫ - h x` there.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 3.1.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.fenchelCoupling",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "How far the regularized score at `p` falls below its maximum, attained at `Q y`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 4.2.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_nonneg",
+          "kind": "Theorem",
+          "line": 54,
+          "doc": "The Fenchel coupling with a feasible point is nonnegative for any regularizer.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.add_inner_le_fenchelCoupling",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "Moving the score from `y` to `z` increases the Fenchel coupling by at least a linear\nterm at the old mirrored point, for any regularizer.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling",
+          "kind": "Theorem",
+          "line": 72,
+          "doc": "The Fenchel coupling dominates the squared distance to the mirrored score.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 4.3(b).",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.add_sq_norm_sub_le_of_isMinOn","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.norm_sub_le",
+          "kind": "Theorem",
+          "line": 90,
+          "doc": "Mirror maps of an `m`-strongly convex regularizer are Lipschitz with constant `1 / m`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 3.2, part 3.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_le",
+          "kind": "Theorem",
+          "line": 109,
+          "doc": "Moving the score from `y` to `z` changes the Fenchel coupling by at most a linear\nterm at the old mirrored point plus a multiple of the squared step.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 4.3(c).",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.const_mul",
+          "kind": "Theorem",
+          "line": 126,
+          "doc": "Scaling a regularizer by `r > 0` scales the scores of its mirror map by `r`.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.exists_isMirrorMap",
+          "kind": "Theorem",
+          "line": 135,
+          "doc": "Every lower semicontinuous regularizer on a nonempty compact set has a mirror map.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.strongConvexOn_const_mul",
+          "kind": "Theorem",
+          "line": 147,
+          "doc": "Scaling by `r ≥ 0` multiplies the modulus of strong convexity by `r`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsMirrorMap.pi",
+          "kind": "Theorem",
+          "line": 161,
+          "doc": "Applying a mirror map in each coordinate gives the mirror map of the summed\nregularizers on the product set. Each player can therefore update on their own.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.strongConvexOn_pi_sum",
+          "kind": "Theorem",
+          "line": 170,
+          "doc": "A sum of `m`-strongly convex functions of the coordinates is `m`-strongly convex for the\n`L²` norm on the product.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.strongConvexOn_half_sq_norm",
+          "kind": "Theorem",
+          "line": 184,
+          "doc": "Half the squared norm is `1`-strongly convex on any convex set.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.isMirrorMap_metricProjection",
+          "kind": "Theorem",
+          "line": 194,
+          "doc": "The metric projection is the mirror map of half the squared norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Example 3.1.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.NegEntropy",
+      "doc": "# Negative entropy and softmax\n\nNegative entropy is `1`-strongly convex on the probability simplex for the Euclidean norm,\nand its mirror map there is the softmax function. The simplex is a set of points of\n`EuclideanSpace`, because a mirror map needs an inner product on the ambient space.",
+      "imports": ["GameTheoryLib.MathlibExtras.MirrorMap","Mathlib.Analysis.SpecialFunctions.Log.Basic","Mathlib.Analysis.Convex.Deriv","Mathlib.Analysis.SpecialFunctions.Log.NegMulLog","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.probabilitySimplex",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "Probability vectors as points of Euclidean space.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.negEntropy",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "The sum of `x a * log (x a)`, which is minus the Shannon entropy.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.softmax",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "Exponential weights of a score vector, normalized to sum to one.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.convex_probabilitySimplex",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "The probability simplex is convex.",
+          "uses": ["GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.strongConvexOn_negEntropy",
+          "kind": "Theorem",
+          "line": 78,
+          "doc": "Negative entropy is `1`-strongly convex on the probability simplex for the Euclidean norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2, which uses the larger `ℓ¹` norm.",
+          "uses": ["GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.negEntropy","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.isMirrorMap_softmax",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "The softmax function is the mirror map of negative entropy on the probability simplex.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and unknown\npayoff functions* (2019), Example 3.2.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.negEntropy","GameTheoryLib.MathlibExtras.probabilitySimplex","GameTheoryLib.MathlibExtras.softmax"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6902,6 +7146,21 @@
           "line": 38,
           "doc": "Integration against the discrete measure agrees with the weighted average.",
           "uses": ["GameTheoryLib.MathlibExtras.toPMF","GameTheoryLib.MathlibExtras.toPMF_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.StrongConvexity",
+      "doc": "# Growth of strongly convex functions\n\nA strongly convex function grows at least quadratically away from a minimizer on\nits domain. The minimizer can lie on the boundary, and no derivative is needed.",
+      "imports": ["Mathlib.Analysis.Convex.Strong","Mathlib.Order.Filter.Extr","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.add_sq_norm_sub_le_of_isMinOn",
+          "kind": "Theorem",
+          "line": 25,
+          "doc": "On its domain, an `m`-strongly convex function exceeds its minimum by at least\n`m / 2` times the squared distance to the minimizer.",
+          "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -10584,7 +10843,7 @@
     {
       "name": "GameTheoryLib.Repeated.NoRegret",
       "doc": "# No-regret learning\n\nHedge controls external regret, which bounds coarse deviations of the\nempirical joint law, the saddle gap of zero-sum empirical marginals, and the\nsocial cost of play in smooth games.",
-      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
+      "imports": ["GameTheoryLib.Repeated.NoRegret.CoarseCorrelated","GameTheoryLib.Repeated.NoRegret.Defs","GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.EntropicHedge","GameTheoryLib.Repeated.NoRegret.Hedge","GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy","GameTheoryLib.Repeated.NoRegret.ZeroSum"],
       "items": []
     },
     {
@@ -10669,6 +10928,68 @@
           "line": 52,
           "doc": "Integrating under the empirical law averages the round-by-round expectations.",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.NoRegret.empirical"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.DualAveraging",
+      "doc": "# Regret of dual averaging\n\nDual averaging adds each payoff vector, scaled by a step size, to a score and plays\nthe mirrored score. The payoff vectors are arbitrary, so the bound holds against any\nopponent and for any horizon. The learner maximizes payoff.\n\nMertikopoulos & Zhou (2019) allow any norm on the actions and measure payoff vectors in\nthe dual norm. Here one inner-product norm measures both.",
+      "imports": ["GameTheoryLib.MathlibExtras.MirrorMap","Mathlib.Algebra.BigOperators.Intervals","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NoRegret.score",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "The score after `n` rounds: the initial score plus the weighted payoff vectors so far.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), §3, equation (DA).",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.score_zero",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "",
+          "uses": ["GameTheoryLib.NoRegret.score"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.score_succ",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "Each round adds one weighted payoff vector to the score.",
+          "uses": ["GameTheoryLib.NoRegret.score"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.sum_inner_add_fenchelCoupling_le",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "The energy inequality of dual averaging: weighted linear regret against `p` plus the\nfinal Fenchel coupling is at most the initial coupling plus the accumulated squares.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (4.29).",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_le","GameTheoryLib.MathlibExtras.fenchelCoupling","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.score_succ","GameTheoryLib.NoRegret.score_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling",
+          "kind": "Theorem",
+          "line": 68,
+          "doc": "Weighted linear regret of dual averaging against any feasible point.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (4.29).",
+          "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_nonneg","GameTheoryLib.MathlibExtras.fenchelCoupling","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.sum_inner_add_fenchelCoupling_le"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.NoRegret.EntropicHedge",
+      "doc": "# Hedge as dual averaging with entropy\n\nThe softmax function is the mirror map of negative entropy on the probability simplex.\nHedge is therefore dual averaging from the zero score with a constant step size, where the\npayoff of an action is its negative loss. Negative entropy is `1`-strongly convex for the\nEuclidean norm, so the general results on dual averaging apply to it.",
+      "imports": ["GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.Repeated.NoRegret.DualAveraging","GameTheoryLib.Repeated.NoRegret.Hedge"],
+      "items": [
+        {
+          "id": "GameTheoryLib.NoRegret.toLp_hedge_weights",
+          "kind": "Theorem",
+          "line": 26,
+          "doc": "Hedge plays the softmax of the score of dual averaging from zero with constant step\nsize `η`, where each action's payoff is its negative loss.",
+          "uses": ["GameTheoryLib.MathlibExtras.softmax","GameTheoryLib.NoRegret.hedge","GameTheoryLib.NoRegret.score"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

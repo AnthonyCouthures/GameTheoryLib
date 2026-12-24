@@ -59,6 +59,9 @@ GameTheoryLib/
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
+│   ├── StrongConvexity.lean              quadratic growth at minimizers
+│   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
+│   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -149,6 +152,8 @@ GameTheoryLib/
 │   └── NoRegret/                         learning from repeated play
 │       ├── Defs.lean                       external regret and empirical distributions
 │       ├── Hedge.lean                      exponential weights and finite-time bounds
+│       ├── DualAveraging.lean              scores, mirror steps and linear regret
+│       ├── EntropicHedge.lean              Hedge as dual averaging with negative entropy
 │       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
 │       ├── PriceOfAnarchy.lean             price of anarchy of no-regret play
 │       └── ZeroSum.lean                    empirical marginal gap and minimax errors
@@ -219,6 +224,8 @@ Active module flow:
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
+  MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
   NormalForm/Smoothness + Repeated/NoRegret/CoarseCorrelated ──► Repeated/NoRegret/PriceOfAnarchy
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
@@ -342,6 +349,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   `Information/Experiments/`. Online learners minimize losses. For strategic
   games use negative payoff. For zero-sum games use row cost and its
   complement for the column, preserving unit-interval bounds.
+  The regret bound of dual averaging is the exception. Its payoff vectors are maximized.
 * **`CongestionGame` exception inside `NormalForm/`:** Although
   `CongestionGame` lives under `NormalForm/`, resource latencies are naturally
   costs (`cost`). Keep `CongestionGame` cost-native with `toStrategicGame` as

@@ -161,7 +161,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [stochastic games](GameTheoryLib/Repeated/Stochastic/Shapley.lean) (Shapley contraction
   and [stationary mixed saddles](GameTheoryLib/Repeated/Stochastic/Optimality.lean)) and
   [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
-  [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) regret bounds,
+  [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) and
+  [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) regret bounds,
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
   [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), and
   [the price of anarchy of no-regret play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
@@ -170,16 +171,19 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [StdSimplexPMF](GameTheoryLib/MathlibExtras/StdSimplexPMF.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
+  [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
+  [NegEntropy](GameTheoryLib/MathlibExtras/NegEntropy.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
+  [StrongConvexity](GameTheoryLib/MathlibExtras/StrongConvexity.lean),
   [QuadraticOptimization](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
   [TrajectoryMeasure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean),
   [Hoeffding](GameTheoryLib/MathlibExtras/Hoeffding.lean)):
   reusable convex-simplex, simplex PMF/Bochner-integral, exponential-moment
   (Hoeffding), Ionescu–Tulcea trajectory-measure, concave first-order optimality,
   quadratic minimization, block-matrix Schur-complement, Hilbert metric
-  projection, and contracting projected-step lemmas.
+  projection, mirror-map, entropy and softmax, and contracting projected-step lemmas.
 - **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean), organized by pillar under
   [NormalForm](GameTheoryLib/Examples/NormalForm.lean),
   [Dynamic](GameTheoryLib/Examples/Dynamic.lean),
@@ -218,8 +222,10 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [sequential entry deterrence](GameTheoryLib/Examples/ExtensiveForm/EntryDeterrence.lean),
   [the centipede game](GameTheoryLib/Examples/ExtensiveForm/Centipede.lean),
   [imperfect recall](GameTheoryLib/Examples/ExtensiveForm/ImperfectRecall.lean),
-  [two-state discounted stochastic play](GameTheoryLib/Examples/Repeated/TwoState.lean), and
-  [cycling and Hedge in repeated matching pennies](GameTheoryLib/Examples/Repeated/NoRegret.lean).
+  [two-state discounted stochastic play](GameTheoryLib/Examples/Repeated/TwoState.lean),
+  [cycling and Hedge in repeated matching pennies](GameTheoryLib/Examples/Repeated/NoRegret.lean),
+  [the exact regret of dual averaging](GameTheoryLib/Examples/Repeated/OnlineLinear.lean), and
+  [Hedge with two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean).
 
 ### Worked example: matching pennies with an exit
 

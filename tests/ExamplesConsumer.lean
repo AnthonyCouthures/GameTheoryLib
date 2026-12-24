@@ -889,3 +889,20 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
   norm_num [crossover]
 
 end BinarySensor
+
+section OnlineLearning
+
+open NoRegret Set
+
+-- With unit steps the learner loses one payoff unit every two rounds.
+example {Q : ℝ → ℝ} (hQ : IsMirrorMap (Icc (-1) 1) (fun x : ℝ => ‖x‖ ^ 2 / 2) Q) (p : ℝ) :
+    ∑ k ∈ Finset.range (2 * 10), Examples.OnlineLinear.payoff k *
+      (p - Q (score (fun _ => 1) Examples.OnlineLinear.payoff 0 k)) = 10 := by
+  simpa using Examples.OnlineLinear.regret_eq hQ zero_le_one le_rfl p 10
+
+-- Equal cumulative losses give equal probabilities.
+example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weights true = 1 / 2 := by
+  rw [Examples.LogisticHedge.hedge_weights_true]
+  norm_num
+
+end OnlineLearning
