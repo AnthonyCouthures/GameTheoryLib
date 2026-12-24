@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.NormalForm.Potential.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Group.Defs
 public import Mathlib.Basic.Finite.Defs
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -24,7 +23,7 @@ a constant.
 
 namespace GameTheoryLib.StrategicGame
 
-@[expose] public section
+public section
 
 variable {N U : Type*} [DecidableEq N] [AddCommGroup U] {G : StrategicGame N U}
 

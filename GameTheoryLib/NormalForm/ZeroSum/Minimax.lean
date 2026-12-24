@@ -22,9 +22,9 @@ the two simplex embeddings and the cost is bilinear in their coordinates.
 
 namespace GameTheoryLib.ZeroSumGame
 
-@[expose] public section
+public section
 
-open Convexity
+open Convexity MathlibExtras
 
 variable {U : Type u} {W : Type v}
 

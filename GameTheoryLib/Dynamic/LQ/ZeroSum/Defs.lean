@@ -14,7 +14,7 @@ parameter so that one system can be tested at several levels.
 
 namespace GameTheoryLib
 
-@[expose] public section
+public section
 
 open Matrix ZeroSumGame
 
@@ -41,22 +41,22 @@ variable {T : ℕ} {n m p : Type*} (G : ZeroSumLQGame T n m p) (γ : ℝ)
   [Fintype n] [Fintype m] [Fintype p]
 
 /-- Squared regulated output at one decision time. -/
-def outputSq (t : Fin T) (x : n → ℝ) (u : m → ℝ) : ℝ :=
+@[expose] def outputSq (t : Fin T) (x : n → ℝ) (u : m → ℝ) : ℝ :=
   x ⬝ᵥ G.Q t.castSucc *ᵥ x + u ⬝ᵥ G.R t *ᵥ u
 
 /-- The soft-constrained dynamic game at attenuation level `γ`. -/
-def toDynamicGame : DynamicGame T (n → ℝ) ((m → ℝ) × (p → ℝ)) ℝ where
+@[expose] def toDynamicGame : DynamicGame T (n → ℝ) ((m → ℝ) × (p → ℝ)) ℝ where
   transition t x a := G.A t *ᵥ x + G.B t *ᵥ a.1 + G.D t *ᵥ a.2
   stageCost t x a := G.outputSq t x a.1 - γ ^ 2 * (a.2 ⬝ᵥ a.2)
   terminalCost x := x ⬝ᵥ G.Q (Fin.last T) *ᵥ x
 
 /-- The negative of the disturbance quadratic coefficient after adding the
 continuation cost with weight `P`. -/
-def curvature [DecidableEq p] (t : Fin T) (P : Matrix n n ℝ) : Matrix p p ℝ :=
+@[expose] def curvature [DecidableEq p] (t : Fin T) (P : Matrix n n ℝ) : Matrix p p ℝ :=
   γ ^ 2 • (1 : Matrix p p ℝ) - (G.D t)ᵀ * P * G.D t
 
 /-- Coefficients of the state-parameterized continuation game. -/
-def stageGame [DecidableEq p] (t : Fin T) (P : Matrix n n ℝ) :
+@[expose] def stageGame [DecidableEq p] (t : Fin T) (P : Matrix n n ℝ) :
     StateQuadraticGame n m p where
   rowQuad := G.R t + (G.B t)ᵀ * P * G.B t
   colQuad := G.curvature γ t P
@@ -72,7 +72,7 @@ transition, with a general positive definite control weight.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax
 Design Problems* (2nd ed.), §3.2, (3.4b). -/
-noncomputable def lambda (t : Fin T) (P : Matrix n n ℝ) : Matrix n n ℝ :=
+@[expose] noncomputable def lambda (t : Fin T) (P : Matrix n n ℝ) : Matrix n n ℝ :=
   1 + (G.B t * (G.R t)⁻¹ * (G.B t)ᵀ - (γ ^ 2)⁻¹ • (G.D t * (G.D t)ᵀ)) * P
 
 /-- Generalized difference Riccati recursion. The inverse is total in Lean.
@@ -96,7 +96,7 @@ theorem riccati_castSucc (t : Fin T) :
   rfl
 
 /-- Proposed quadratic cost to go at every state and time. -/
-noncomputable def costToGo (s : Fin (T + 1)) (x : n → ℝ) : ℝ :=
+@[expose] noncomputable def costToGo (s : Fin (T + 1)) (x : n → ℝ) : ℝ :=
   x ⬝ᵥ G.riccati γ s *ᵥ x
 
 variable [DecidableEq p]
@@ -117,19 +117,19 @@ structure WellPosed : Prop where
   disturbance : ∀ t, (G.curvature γ t (G.riccati γ t.succ)).PosDef
 
 /-- Linear control gain from the continuation saddle. -/
-noncomputable def controlGain (t : Fin T) : Matrix m n ℝ :=
+@[expose] noncomputable def controlGain (t : Fin T) : Matrix m n ℝ :=
   (G.stageGame γ t (G.riccati γ t.succ)).rowGain
 
 /-- Linear disturbance gain from the continuation saddle. -/
-noncomputable def disturbanceGain (t : Fin T) : Matrix p n ℝ :=
+@[expose] noncomputable def disturbanceGain (t : Fin T) : Matrix p n ℝ :=
   (G.stageGame γ t (G.riccati γ t.succ)).colGain
 
 /-- The minimizing state-feedback law. -/
-noncomputable def controller (t : Fin T) (x : n → ℝ) : m → ℝ :=
+@[expose] noncomputable def controller (t : Fin T) (x : n → ℝ) : m → ℝ :=
   G.controlGain γ t *ᵥ x
 
 /-- The maximizing state-feedback law. -/
-noncomputable def disturbance (t : Fin T) (x : n → ℝ) : p → ℝ :=
+@[expose] noncomputable def disturbance (t : Fin T) (x : n → ℝ) : p → ℝ :=
   G.disturbanceGain γ t *ᵥ x
 
 end ZeroSumLQGame

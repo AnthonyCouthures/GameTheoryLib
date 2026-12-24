@@ -3,7 +3,6 @@ module
 public import GameTheoryLib.NormalForm.Improvement
 public import Mathlib.Algebra.Group.Defs
 public import Mathlib.Algebra.Order.Group.Unbundled.Basic
-public import Mathlib.Order.Defs.LinearOrder
 public import Mathlib.SetTheory.Cardinal.Finite
 
 import Mathlib.Order.Fin.Basic

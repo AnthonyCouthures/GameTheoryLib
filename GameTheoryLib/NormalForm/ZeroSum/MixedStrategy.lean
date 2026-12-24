@@ -17,7 +17,7 @@ namespace GameTheoryLib.ZeroSumGame
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 variable {U : Type u} {W : Type v} (G : ZeroSumGame U W ℝ)
 

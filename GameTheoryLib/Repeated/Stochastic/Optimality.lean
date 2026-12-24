@@ -15,9 +15,9 @@ gives both verification inequalities after the terminal term vanishes.
 
 namespace GameTheoryLib.ZeroSumStochasticGame
 
-@[expose] public section
+public section
 
-open Convexity MeasureTheory
+open Convexity MathlibExtras MeasureTheory
 
 variable {S U W : Type*} [Finite S] [Finite U] [Finite W]
   (G : ZeroSumStochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
@@ -99,7 +99,7 @@ theorem discountedCost_eq_of_auxiliary_eq
     (G.estimate_le_discountedCost s σ τ v (fun n a => (h n a).ge) 0)
 
 /-- The zero-sum game of full behavioral strategies starting at `s`. -/
-noncomputable def strategyGame : ZeroSumGame (Strategy S U W U) (Strategy S U W W) ℝ where
+@[expose] noncomputable def strategyGame : ZeroSumGame (Strategy S U W U) (Strategy S U W W) ℝ where
   cost σ τ := G.discountedCost s σ τ
 
 variable [Nonempty U] [Nonempty W]

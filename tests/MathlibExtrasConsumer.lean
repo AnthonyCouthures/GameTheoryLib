@@ -1,6 +1,6 @@
 import GameTheoryLib.MathlibExtras
 
-open GameTheoryLib
+open GameTheoryLib.MathlibExtras
 
 section PrefixLaws
 

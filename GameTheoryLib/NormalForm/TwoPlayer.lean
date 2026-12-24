@@ -31,14 +31,24 @@ structure TwoPlayerGame (A : Type u) (B : Type v) (U : Type w) where
 
 namespace TwoPlayerGame
 
+/-- Two two-player games are equal if both players' payoff functions agree. -/
+@[ext (iff := false)]
+theorem ext {A : Type u} {B : Type v} {U : Type w} {G₁ G₂ : TwoPlayerGame A B U}
+    (h₁ : G₁.payoff₁ = G₂.payoff₁) (h₂ : G₁.payoff₂ = G₂.payoff₂) : G₁ = G₂ := by
+  cases G₁; cases G₂; cases h₁; cases h₂; rfl
+
 variable {A B : Type u} {U : Type w}
 
-/-- Action type indexed by `TwoPlayer`. -/
+/-- Action type indexed by `TwoPlayer`. Requires `A` and `B` to inhabit the same
+universe `Type u` so `StrategicGame.strategy` needs no `ULift` wrapper; lift one
+action type explicitly if bridging across distinct universes. -/
 def action (A B : Type u) : TwoPlayer → Type u
   | .row => A
   | .col => B
 
-/-- View a two-player game as a general `StrategicGame`. -/
+/-- View a two-player game as a general `StrategicGame`. Requires `A` and `B` to
+inhabit the same universe `Type u` so profiles need no `ULift` boilerplate; lift
+one action type explicitly if bridging across distinct universes. -/
 def toStrategicGame (G : TwoPlayerGame A B U) : StrategicGame TwoPlayer U where
   strategy := action A B
   payoff σ i := match i with
@@ -113,6 +123,11 @@ section General
 
 variable {U : Type u} {W : Type v} {C : Type w}
 
+/-- Two zero-sum games are equal if their cost functions agree. -/
+@[ext (iff := false)]
+theorem ext {G₁ G₂ : ZeroSumGame U W C} (h : G₁.cost = G₂.cost) : G₁ = G₂ := by
+  cases G₁; cases G₂; cases h; rfl
+
 /-- A pair `(u, w)` is a saddle point when neither the minimizer can reduce
 the cost unilaterally nor the maximizer can increase it unilaterally. -/
 def IsSaddlePoint [LE C] (G : ZeroSumGame U W C) (u : U) (w : W) : Prop :=
@@ -141,7 +156,10 @@ section Strategic
 
 variable {U W : Type u} {C : Type w}
 
-/-- View a cost-form zero-sum game as a general `StrategicGame`. -/
+/-- View a cost-form zero-sum game as a general `StrategicGame`. Requires `U`
+and `W` to inhabit the same universe `Type u` so profiles need no `ULift`
+boilerplate; lift one action type explicitly if bridging across distinct
+universes. -/
 def toStrategicGame [Neg C] (G : ZeroSumGame U W C) : StrategicGame TwoPlayer C :=
   G.toTwoPlayerGame.toStrategicGame
 

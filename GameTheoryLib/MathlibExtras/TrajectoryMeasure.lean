@@ -15,16 +15,16 @@ The integral rule also applies to vector-valued functions of a prefix and
 its next symbol, without any condition on the probability of that prefix.
 -/
 
-namespace GameTheoryLib.Trajectory
+namespace GameTheoryLib.MathlibExtras.Trajectory
 
-@[expose] public section
+public section
 
 open Convexity MeasureTheory ProbabilityTheory Preorder
 
 variable {X E : Type*}
 
 /-- The first `n` coordinates in chronological order. -/
-def past (n : ℕ) (x : ℕ → X) : Fin n → X := fun i => x i
+@[expose] def past (n : ℕ) (x : ℕ → X) : Fin n → X := fun i => x i
 
 variable [MeasurableSpace X]
 
@@ -167,4 +167,4 @@ theorem law_unique {μ : Measure (ℕ → X)} [IsProbabilityMeasure μ]
 
 end
 
-end GameTheoryLib.Trajectory
+end GameTheoryLib.MathlibExtras.Trajectory

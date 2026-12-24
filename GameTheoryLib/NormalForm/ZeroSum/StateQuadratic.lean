@@ -25,7 +25,7 @@ namespace GameTheoryLib.ZeroSumGame
 
 @[expose] public section
 
-open Matrix
+open MathlibExtras Matrix
 
 /-- A state-parameterized quadratic zero-sum game on state space `n → ℝ` with
 cost `uᵀ R u - wᵀ S w + 2 uᵀ M w + 2 (L_u x)ᵀ u + 2 (L_w x)ᵀ w + xᵀ Q x`.
@@ -51,6 +51,17 @@ structure StateQuadraticGame (n : Type w) (m : Type u) (p : Type v) where
 namespace StateQuadraticGame
 
 variable {n : Type w} {m : Type u} {p : Type v} (G : StateQuadraticGame n m p)
+
+/-- Two state-parameterized quadratic games are equal if all six coefficient matrices agree. -/
+@[ext (iff := false)]
+theorem ext {G₁ G₂ : StateQuadraticGame n m p}
+    (hrowQuad : G₁.rowQuad = G₂.rowQuad) (hcolQuad : G₁.colQuad = G₂.colQuad)
+    (hcross : G₁.cross = G₂.cross) (hrowState : G₁.rowState = G₂.rowState)
+    (hcolState : G₁.colState = G₂.colState) (hstateQuad : G₁.stateQuad = G₂.stateQuad) :
+    G₁ = G₂ := by
+  cases G₁; cases G₂
+  cases hrowQuad; cases hcolQuad; cases hcross; cases hrowState; cases hcolState; cases hstateQuad
+  rfl
 
 /-- Fix a state vector `x : n → ℝ` to obtain a static `QuadraticGame`. -/
 def atState [Fintype n] (x : n → ℝ) : QuadraticGame m p where

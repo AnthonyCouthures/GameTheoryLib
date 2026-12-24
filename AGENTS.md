@@ -52,9 +52,11 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   `GameTheoryLib/` (inspect existing directories first). Create a new pillar
   directory (such as `Information/` or `Repeated/`) only when adding proved code.
 - **Separate general math and definitions.** Put reusable analysis, matrix, or
-  measure-theory lemmas in `GameTheoryLib/MathlibExtras/` rather than inside game files.
-  As a pillar grows past one or two files, keep core definitions in `Defs.lean`
-  (or `Basic.lean`).
+  measure-theory lemmas in `GameTheoryLib/MathlibExtras/` under
+  `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean` in
+  `GameTheoryLib.MathlibExtras.Trajectory`) rather than inside game files.
+  For multi-file subfolders, follow Mathlib's `Defs.lean` (minimal definitions +
+  trivial `rfl` lemmas) vs. `Basic.lean` (definitions + initial API) convention.
 - **Keep theory, umbrellas, and examples separate.** Every subdirectory `D/`
   under `GameTheoryLib/` has an import-only sibling umbrella `D.lean` (with a
   `# Title` and one-sentence summary docstring, zero declarations). Re-export
@@ -69,8 +71,10 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   per-pillar convention and the `CongestionGame` cost-native exception.
 - **Lean 4 module header.** Every file under `GameTheoryLib/` starts with `module`,
   uses `public import` only for dependencies needed in public signatures, carries a
-  `/-! # Title ... -/` module docstring, and opens `@[expose] public section` inside
-  `namespace GameTheoryLib` (or sub-namespaces).
+  `/-! # Title ... -/` module docstring, and opens `public section` (with explicit
+  `@[expose]` only on `abbrev`s, structures, and defs meant to unfold — preferred
+  on theorem-only modules and modules with heavy `noncomputable def`s) or
+  `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
 
 ## Writing statements
 

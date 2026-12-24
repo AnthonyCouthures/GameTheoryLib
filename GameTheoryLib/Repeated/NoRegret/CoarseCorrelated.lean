@@ -18,7 +18,7 @@ namespace GameTheoryLib.StrategicGame
 
 @[expose] public section
 
-open Convexity Finset NoRegret
+open Convexity Finset MathlibExtras NoRegret
 
 variable {N : Type*} [DecidableEq N] [Fintype N] (G : StrategicGame N ℝ)
 

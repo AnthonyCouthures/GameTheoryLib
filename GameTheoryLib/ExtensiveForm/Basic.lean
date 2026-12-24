@@ -23,7 +23,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 universe u v w
 

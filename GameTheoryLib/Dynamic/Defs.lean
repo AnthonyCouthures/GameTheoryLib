@@ -42,6 +42,13 @@ structure History (X A : Type*) (t : ℕ) where
   /-- State reached after the preceding actions. -/
   state : X
 
+/-- Two histories at time `t` are equal if their recorded prefixes and current
+states agree. -/
+@[ext (iff := false)]
+theorem History.ext {X A : Type*} {t : ℕ} {h₁ h₂ : History X A t}
+    (hpast : h₁.past = h₂.past) (hstate : h₁.state = h₂.state) : h₁ = h₂ := by
+  cases h₁; cases h₂; cases hpast; cases hstate; rfl
+
 /-- Finite states and actions give finitely many possible histories at each time. -/
 instance {X A : Type*} {t : ℕ} [Finite X] [Finite A] : Finite (History X A t) :=
   Finite.of_injective (fun h => (h.past, h.state)) (by

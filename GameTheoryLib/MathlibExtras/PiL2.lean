@@ -16,9 +16,9 @@ For a concave function that is differentiable at a point, the same idea shows th
 a maximum in each coordinate is a global maximum.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 open WithLp
@@ -100,4 +100,4 @@ theorem isMaxOn_pi_iff_forall_update [Finite ι] [DecidableEq ι]
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

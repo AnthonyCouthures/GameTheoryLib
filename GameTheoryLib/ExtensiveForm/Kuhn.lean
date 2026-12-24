@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.ExtensiveForm.Behavioral
 public import GameTheoryLib.ExtensiveForm.PerfectRecall
-public import GameTheoryLib.MathlibExtras.StdSimplex
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
@@ -24,7 +23,7 @@ namespace GameTheoryLib
 
 @[expose] public section
 
-open Convexity
+open Convexity MathlibExtras
 
 universe u v w
 

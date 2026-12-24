@@ -1,7 +1,6 @@
 module
 
 public import GameTheoryLib.NormalForm.Dominance
-public import GameTheoryLib.NormalForm.Improvement
 public import GameTheoryLib.NormalForm.Potential.Basic
 public import GameTheoryLib.NormalForm.TwoPlayer
 public import Mathlib.Data.Finset.Insert
