@@ -18,7 +18,8 @@ namespace GameTheoryLib.Examples.CyclicCongestion
 @[expose] public section
 
 /-- The resources are `h i = inl i` and `g i = inr i`. Player `i` uses `h i` and `g i`, or
-else `g (i + 1)`, `h (i - 1)` and `h (i + 1)`.
+else `g (i + 1)`, `h (i - 1)` and `h (i + 1)`. The source has such a game for every number
+`N ≥ 3` of players, and this is the case `N = 3`.
 
 Reference: Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion Games*
 (2005), Theorem 2. -/
