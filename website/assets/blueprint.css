@@ -17,10 +17,9 @@ h1#doc_title a, h1#doc_title a:visited { color: var(--ink) }
 .site-nav a[aria-current] { color: var(--magenta); font-weight: 600 }
 h1#doc_title a:hover, .site-nav a:hover { color: var(--magenta) }
 
-/* Sidebar. The contents page is the full list, so the sidebar starts closed there. */
+/* Sidebar */
 nav.toc { padding: 1rem .75rem; margin: 0; border-right-color: var(--edge) }
 @media (min-width: 1024px) { nav.toc { max-width: 18rem } }
-body.contents nav.toc { display: none }
 .toc ul a { padding: .42rem .7rem; font-size: .92rem; font-weight: 600; line-height: 1.35; color: var(--ink); border-left: 3px solid transparent }
 .toc ul a:hover { color: var(--magenta); background: none }
 .toc ul li.current { font-weight: 400 }
