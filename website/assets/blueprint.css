@@ -72,6 +72,7 @@ div.content > .content-wrapper { width: 100%; max-width: 720px; margin-inline: a
 .main-text p a:hover { color: var(--magenta) }
 .main-text .cite a { text-decoration: none }
 .main-text .ttfamily { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 0 .36em; border-radius: 4px; color: var(--plum); background: var(--tint); font: .87em/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace }
+pre.verbatim { background: var(--tint) }
 div.displaymath { margin: .9rem 0; overflow: auto hidden }
 
 /* Lists of pages: the contents page, and the end of a chapter page */

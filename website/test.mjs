@@ -569,7 +569,9 @@ test('blueprint reading pages get the site menu and styles, and the graph page k
     assert.equal(finished.includes('../blueprint.css'), isReadingPage(name))
     assert.equal(finishPage(name, finished), finished)
   }
-  assert.throws(() => finishPage('dep_graph_document.html', '<html><head></head><body></body></html>'), /Unexpected blueprint page header/)
+  for (const missing of ['<head>', '</header>']) {
+    assert.throws(() => finishPage('dep_graph_document.html', graph.replace(missing, '')), /Unexpected blueprint page header/)
+  }
 
   if (hasBuiltBlueprintWeb) {
     for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {

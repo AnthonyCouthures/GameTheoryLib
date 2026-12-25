@@ -31,7 +31,7 @@ export function addTheme(html) {
   const themed = html
     .replace(/<head>/, tag => `${tag}\n<script src="../theme.js"></script>`)
     .replace(/<\/nav>\s*<\/header>/, () => `</nav>\n${themeButton()}\n</header>`)
-  if (!themed.includes('id="theme"') || themed === html) throw new Error('Unexpected blueprint page header. Update website/lib/blueprint.mjs.')
+  if (!themed.includes('src="../theme.js"') || !themed.includes('id="theme"')) throw new Error('Unexpected blueprint page header. Update website/lib/blueprint.mjs.')
   return themed
 }
 
