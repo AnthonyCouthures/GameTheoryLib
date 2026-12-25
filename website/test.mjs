@@ -12,7 +12,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import vm from 'node:vm'
-import { isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -560,9 +560,24 @@ test('blueprint reading pages get the site menu and styles, and the graph page k
   assert.throws(() => styleReadingPage('<html><head></head><body></body></html>'), /Unexpected blueprint page header/)
   assert.ok(!isReadingPage('dep_graph_document.html') && !isReadingPage('symbol-defs.svg'))
 
+  // Every page, the graph included, gets the theme button and loads theme.js before its styles.
+  const graph = '<html><head>\n<link rel="stylesheet" href="a.css" /></head><body><header><nav></nav>\n</header></body></html>'
+  for (const [name, html] of [['sect0001.html', raw('', '')], ['dep_graph_document.html', graph]]) {
+    const finished = finishPage(name, html)
+    assert.equal(finished.split('id="theme"').length, 2)
+    assert.ok(finished.indexOf('src="../theme.js"') > 0 && finished.indexOf('src="../theme.js"') < finished.indexOf('rel="stylesheet"'))
+    assert.equal(finished.includes('../blueprint.css'), isReadingPage(name))
+    assert.equal(finishPage(name, finished), finished)
+  }
+  for (const missing of ['<head>', '</header>']) {
+    assert.throws(() => finishPage('dep_graph_document.html', graph.replace(missing, '')), /Unexpected blueprint page header/)
+  }
+
   if (hasBuiltBlueprintWeb) {
     for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
-      assert.equal(read('blueprint/' + name).includes('href="../blueprint.css"'), isReadingPage(name), name)
+      const html = read('blueprint/' + name)
+      assert.equal(html.includes('href="../blueprint.css"'), isReadingPage(name), name)
+      assert.equal(html.split('id="theme"').length, 2, name)
     }
   }
 })
@@ -651,4 +666,30 @@ test('every page has the theme toggle, and both palettes are complete and readab
     check('good on good-bg', colors.good, colors['good-bg'])
     check('warning on surface', colors.warning, colors.surface)
   }
+
+  // The blueprint's reading pages and its graph page have their own small palettes.
+  const graphPage = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
+  const pages = {
+    'blueprint.css': [read('blueprint.css'), ['bg', 'surface', 'tint'], ['ink', 'plum', 'magenta']],
+    'dep-graph.html': [graphPage, ['bg', 'control', 'control-hover'], ['ink', 'text', 'text-soft', 'accent']],
+  }
+  for (const [file, [source, backgrounds, texts]] of Object.entries(pages)) {
+    const light = palette(source.match(/^ *:root \{([\s\S]*?)^ *\}/m)[1])
+    const dark = palette(source.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n *\}/)[1])
+    assert.deepEqual(Object.keys(dark).sort(), Object.keys(light).sort(), file)
+    for (const [theme, colors] of Object.entries({ light, dark })) {
+      for (const background of backgrounds) for (const text of texts) {
+        assert.ok(contrast(colors[text], colors[background]) >= 4.5, `${file} ${theme}: ${text} on ${background}`)
+      }
+    }
+  }
+
+  // Graphs are drawn with light colors, so the graph page must map each of them to a dark one.
+  const [styles, script] = [graphPage.slice(0, graphPage.indexOf('</style>')), graphPage.slice(graphPage.indexOf('</style>'))]
+  const prerender = readFileSync(root + 'scripts/prerender_dep_graph.py', 'utf8')
+  const drawn = new Set([...(script + prerender).matchAll(/["=]"?(#[0-9a-f]{6}|#fff|#333)"/gi)].map(m => m[1].toLowerCase()))
+  assert.ok(drawn.size > 10)
+  const mapped = new Set([...styles.matchAll(/\[(?:fill|stroke)="(#[0-9a-f]+)"/gi)].map(m => m[1].toLowerCase()))
+  // White backdrops are removed, and orange works on both backgrounds.
+  assert.deepEqual([...drawn].filter(color => !mapped.has(color) && !['#ffffff', '#ffaa33'].includes(color)), [])
 })

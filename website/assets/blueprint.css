@@ -1,13 +1,40 @@
 /* Reading pages of the web blueprint. lib/blueprint.mjs links this after the plasTeX
    styles. The dependency graph page has its own styles in blueprint/src/dep-graph.html. */
-:root { --ink: #17111d; --plum: #4d227a; --magenta: #a3195f; --tint: #f6effb; --edge: #e6d9ef; --good: #146c43 }
+:root {
+  --bg: #fff;
+  --surface: #fff;
+  --ink: #17111d;
+  --plum: #4d227a;
+  --magenta: #a3195f;
+  --tint: #f6effb;
+  --edge: #e6d9ef;
+  --good: #146c43;
+  --flash: #ecd9f7;
+  --shadow: rgba(77, 34, 122, .1);
+}
+/* theme.js sets data-theme. Print always uses the light palette. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #131017;
+    --surface: #1e1925;
+    --ink: #ece6ef;
+    --plum: #c3a6f0;
+    --magenta: #f285bd;
+    --tint: #2a2238;
+    --edge: #3f3450;
+    --good: #74d3a3;
+    --flash: #4a3266;
+    --shadow: rgba(0, 0, 0, .45);
+  }
+}
 body, h1, h2, h3, h4 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif }
-body { color: var(--ink); -webkit-font-smoothing: antialiased }
-::selection { color: inherit; background: #ecd9f7 }
+body { color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased }
+::selection { color: inherit; background: var(--flash) }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; border-radius: 3px }
 
 /* Top bar, with the menu of the dependency graph page */
-body > header { flex-shrink: 0; flex-wrap: wrap; gap: .3rem .55rem; background: #fff; border-bottom: 1px solid var(--edge); padding: .8rem 1.25rem }
+body > header { flex-shrink: 0; flex-wrap: wrap; gap: .3rem .55rem; background: var(--bg); border-bottom: 1px solid var(--edge); padding: .8rem 1.25rem }
 svg#toc-toggle { margin: 0; color: var(--plum); cursor: pointer }
 svg#toc-toggle:hover { color: var(--magenta) }
 h1#doc_title { margin: 0 auto 0 0; font-size: 1.12rem; line-height: 1.3; font-weight: 700; letter-spacing: -.02em }
@@ -16,9 +43,13 @@ h1#doc_title a, h1#doc_title a:visited { color: var(--ink) }
 .site-nav a { color: var(--ink); text-decoration: none }
 .site-nav a[aria-current] { color: var(--magenta); font-weight: 600 }
 h1#doc_title a:hover, .site-nav a:hover { color: var(--magenta) }
+#theme { display: flex; margin-left: .8rem; padding: .2rem; border: 0; color: var(--plum); background: none; cursor: pointer }
+#theme:hover { color: var(--magenta) }
+[data-theme="dark"] #theme .theme-light, :root:not([data-theme="dark"]) #theme .theme-dark { display: none }
 
 /* Sidebar */
-nav.toc { padding: 1rem .75rem; margin: 0; border-right-color: var(--edge) }
+nav.toc { padding: 1rem .75rem; margin: 0; background: var(--bg); border-right-color: var(--edge) }
+.toc ul li, .toc ul li.current { background: none }
 @media (min-width: 1024px) { nav.toc { max-width: 18rem } }
 .toc ul a { padding: .42rem .7rem; font-size: .92rem; font-weight: 600; line-height: 1.35; color: var(--ink); border-left: 3px solid transparent }
 .toc ul a:hover { color: var(--magenta); background: none }
@@ -41,6 +72,7 @@ div.content > .content-wrapper { width: 100%; max-width: 720px; margin-inline: a
 .main-text p a:hover { color: var(--magenta) }
 .main-text .cite a { text-decoration: none }
 .main-text .ttfamily { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 0 .36em; border-radius: 4px; color: var(--plum); background: var(--tint); font: .87em/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace }
+pre.verbatim { background: var(--tint) }
 div.displaymath { margin: .9rem 0; overflow: auto hidden }
 
 /* Lists of pages: the contents page, and the end of a chapter page */
@@ -77,19 +109,19 @@ div.proof_content { border-left: 3px solid var(--edge) }
 div.proof_wrapper { margin-top: .6rem }
 div.proof_heading { line-height: 1.6; font-weight: 600; color: var(--plum) }
 div.proof_heading:hover { color: var(--magenta) }
-@keyframes a { 0% { background-color: #ecd9f7 } to { background-color: transparent } }
+@keyframes a { 0% { background-color: var(--flash) } to { background-color: transparent } }
 
 /* Lists of Lean declarations and prerequisites */
-div.modal-content { border-color: var(--edge); border-radius: 10px }
+div.modal-content { background: var(--surface); border-color: var(--edge); border-radius: 10px }
 div.modal-content header { background: var(--tint); color: var(--ink) }
 div.modal-content header h1 { padding: .45rem .2rem; font-size: 1rem; letter-spacing: 0; color: var(--ink) }
 div.modal-content li { font-size: .95rem; overflow-wrap: anywhere }
-div.modal-content a { color: var(--plum) }
+div.modal-content a, div.modal-content header button.closebtn { color: var(--plum) }
 
 /* Tables and bibliography */
 .main-text div.centered { display: block; overflow-x: auto }
 .main-text small { font-size: inherit }
-.tabular { width: 100%; margin: 1.5rem 0; color: var(--ink) }
+.tabular { width: 100%; margin: 1.5rem 0; color: var(--ink); background: none }
 .tabular td { padding: .6rem 1rem .6rem 0; border-color: var(--edge) !important; border-top: 1px solid var(--edge) }
 .tabular td p { font-size: .95rem; line-height: 1.5 }
 dl.bibliography { display: grid; grid-template-columns: 2.7rem minmax(0, 1fr) }
@@ -99,15 +131,18 @@ dl.bibliography dd { margin: 0 }
 dl.bibliography dd p { margin: 0 0 .9rem }
 
 /* Page arrows. The two proof icons only show on pages with proofs. */
-nav.prev_up_next { right: 1.1rem; bottom: 1.1rem; height: auto; align-items: center; background: #fff; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 3px 14px rgba(77, 34, 122, .1) }
+nav.prev_up_next { right: 1.1rem; bottom: 1.1rem; height: auto; align-items: center; background: var(--surface); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 3px 14px var(--shadow) }
 nav.prev_up_next a { display: flex; padding: .65rem .85rem; font-size: 1rem; color: var(--plum) }
 nav.prev_up_next svg.showmore { width: 1rem; min-width: 1rem; margin: 0 .55rem; font-size: 1rem; color: var(--plum); cursor: pointer }
 nav.prev_up_next a:hover, nav.prev_up_next svg.showmore:hover { color: var(--magenta) }
 body.no-proofs svg.showmore { display: none !important }
 
+@media (max-width: 750px) {
+  .site-nav { order: 1; width: 100% }
+}
 @media (max-width: 560px) {
   body > header { padding: .7rem 1.15rem }
-  .site-nav { width: 100%; gap: .1rem 1.1rem; font-size: .88rem }
+  .site-nav { gap: .1rem 1.1rem; font-size: .88rem }
   div.content { padding-inline: 1.15rem }
   .local_toc ul a { grid-template-columns: 2.2rem minmax(0, 1fr) }
   /* A formula wider than the screen scrolls inside its paragraph, not with the page. */

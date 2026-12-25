@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { root } from './catalog.mjs'
+import { themeButton } from './html.mjs'
 
 /** The dependency graph page has its own template, blueprint/src/dep-graph.html. */
 export const isReadingPage = name => name.endsWith('.html') && name !== 'dep_graph_document.html'
@@ -23,3 +24,16 @@ export function styleReadingPage(html) {
   if (!styled.includes('class="site-nav"')) throw new Error('Unexpected blueprint page header. Update website/lib/blueprint.mjs.')
   return styled
 }
+
+/** Adds the theme button, and theme.js before the styles, to any page made by `leanblueprint web`. */
+export function addTheme(html) {
+  if (html.includes('src="../theme.js"')) return html
+  const themed = html
+    .replace(/<head>/, tag => `${tag}\n<script src="../theme.js"></script>`)
+    .replace(/<\/nav>\s*<\/header>/, () => `</nav>\n${themeButton()}\n</header>`)
+  if (!themed.includes('src="../theme.js"') || !themed.includes('id="theme"')) throw new Error('Unexpected blueprint page header. Update website/lib/blueprint.mjs.')
+  return themed
+}
+
+/** Prepares the page `name` for the website. */
+export const finishPage = (name, html) => addTheme(isReadingPage(name) ? styleReadingPage(html) : html)
