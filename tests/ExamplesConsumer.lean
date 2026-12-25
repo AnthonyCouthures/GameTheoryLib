@@ -958,6 +958,28 @@ example {π : Policy 1 Bool Bool}
       ∑ t, potential 0 (-1) t ((game 0 (-1)).flow π t)) : (game 0 (-1)).IsEquilibrium π :=
   isPotential.isEquilibrium_of_forall_le isDecoupled h
 
+-- With 10,000 players, no own-history deviation gains more than 0.0404. The bound uses the two
+-- sites, not the four pairs of a site and an action.
+example {π : Policy 1 Bool Bool} (h : (game 0 1).IsEquilibrium π) :
+    ((game 0 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (404 / 10000)
+      fun _ => π.ignoreHistory := by
+  have hN := (isPayoffLipschitz zero_le_one).isApproxNashEquilibrium (ι := Fin 10000)
+    zero_le_one isDecoupled (isApproxEquilibrium_zero_iff.mpr h)
+  have hsqrt : √(((Fintype.card Bool : ℝ) - 1) / Fintype.card (Fin 10000)) = 1 / 100 := by
+    rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
+    norm_num
+  rw [hsqrt] at hN
+  norm_num at hN ⊢
+  exact hN
+
+-- With moving cost one half, the best deviation gains exactly one over eight times `N`.
+example {π : Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsEquilibrium π) (N : ℕ) [NeZero N]
+    {ε : ℝ} : ((game (1 / 2) 1).withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium ε
+      (fun _ => π.ignoreHistory) ↔ 1 / (8 * N) ≤ ε := by
+  rw [isApproxNashEquilibrium_iff (by norm_num) (by norm_num) one_pos h, Fintype.card_fin,
+    ← div_div]
+  norm_num
+
 end TwoSites
 
 section CyclicCrowding

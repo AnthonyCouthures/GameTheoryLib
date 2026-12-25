@@ -18,12 +18,12 @@ players share an objective.
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria),
-[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games) and
-[7C](#7c-potential-games) are complete.**
+[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games),
+[7C](#7c-potential-games) and [7D](#7d-finitely-many-players) are complete.**
 
 The open subphases are [5B](#5b-approachability),
 [5E](#5e-strategic-communication-games) and
-[7D–7E](#7-mean-field-games).
+[7E](#7e-computing-equilibria).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -1175,7 +1175,33 @@ state. The potential is largest when everyone pushes, but in equilibrium nobody 
 
 ### 7D Finitely many players
 
-- [ ] **Bound the gain from deviating in the $N$-player game.**
+- [x] **Bound the gain from deviating in the $N$-player game.**
+  In the [$N$-player game](GameTheoryLib/MeanField/FinitePopulation.lean), the empirical law of
+  all players replaces the population law. A deviating player may use their whole own history of
+  states and actions, but does not observe the others (`withHistory`, `finiteGame`). Transitions
+  do not depend on the population.
+
+Let the payoffs be $L$-Lipschitz in the law of a statistic with $d$ values, for the $\ell^1$
+distance. This is the sum of the absolute differences, not the total variation. If all players
+use an $\varepsilon_0$-equilibrium of the mean field game, no player gains more than
+$$\varepsilon_0+(T+1)L\Bigl(2\sqrt{(d-1)/N}+2/N\Bigr)$$
+by deviating (`IsPayoffLipschitz.isApproxNashEquilibrium`). If payoffs depend on the population
+through states only, $d$ is the number of states. The proof uses the
+[expected error of an empirical law](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean). For
+continuous payoffs and finite types, the additional error tends to zero
+(`IsDecoupled.exists_forall_isApproxNashEquilibrium`).
+
+If payoffs are affine in the population law, $r_t(z,\nu)=\sum_w C_t(z,w)\nu(w)$, the additional
+error is $2(T+1)D/N$, where $D$ bounds $|C_t(z,w)-C_t(z,w')|$
+(`IsDecoupled.isApproxNashEquilibrium_of_affine`). Only the player's own weight $1/N$ in the
+empirical law matters, and the expected payoff has an exact formula.
+
+**Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) $L=\kappa$ and $d=2$.
+With $\kappa=1$ and $10{,}000$ players, the first bound is $0.0404$. The payoffs are affine, and the
+best deviation gains exactly $c(1-c/\kappa)/(2N)$. So order $1/N$ is attained for $0<c<\kappa$.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7d-finitely-many-players). `[GL26]` Theorem 2.1,
+`[MER+22]` Theorem 23 (published, discounted: `[SBR18]` Theorem 4.1).
 
 ### 7E Computing equilibria
 

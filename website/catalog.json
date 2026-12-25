@@ -1,5 +1,5 @@
 {
-  "digest": "fde3435475c8347ea6c8d2d5d526db819db64588328022ce3159763f03539fc1",
+  "digest": "da07669435b4e5ba2a903046b5af3d80b48301e1ce0b18f18e3e7134dad73302",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3012,13 +3012,13 @@
     },
     {
       "name": "GameTheoryLib.Examples.MeanField.TwoSites",
-      "doc": "# Two sites\n\nEveryone starts at the first site. At time `0` a player stays, or moves to the\nother site at cost `c`. At time `1` a player pays `κ` times the share of the\npopulation at the same site. For `0 ≤ c ≤ κ` the equilibria are the policies\nthat move a share `(1 - c / κ) / 2`. The rest of the policy is arbitrary,\nbecause it concerns an empty site or the last action.\n\nThe payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in\nequilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs\nare not monotone, and both sites can attract the whole population. The game has a\npotential for all `c` and `κ`.",
-      "imports": ["GameTheoryLib.MeanField.Potential","Mathlib.Algebra.BigOperators.Fin","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.Deriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
+      "doc": "# Two sites\n\nEveryone starts at the first site. At time `0` a player stays, or moves to the\nother site at cost `c`. At time `1` a player pays `κ` times the share of the\npopulation at the same site. For `0 ≤ c ≤ κ` the equilibria are the policies\nthat move a share `(1 - c / κ) / 2`. The rest of the policy is arbitrary,\nbecause it concerns an empty site or the last action.\n\nThe payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in\nequilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs\nare not monotone, and both sites can attract the whole population. The game has a\npotential for all `c` and `κ`. With `N` players, the equilibrium policy leaves a gain of\nexactly `c (1 - c / κ) / (2 N)`.",
+      "imports": ["GameTheoryLib.MeanField.FinitePopulation","GameTheoryLib.MeanField.Potential","Mathlib.Algebra.BigOperators.Fin","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.Deriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.TwoSites.game",
           "kind": "Definition",
-          "line": 36,
+          "line": 38,
           "doc": "The sites are `false` and `true`, and the action `true` changes the site.",
           "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3026,7 +3026,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isDecoupled",
           "kind": "Theorem",
-          "line": 44,
+          "line": 46,
           "doc": "The transitions do not depend on the population.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.transition"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3034,7 +3034,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.share",
           "kind": "Definition",
-          "line": 47,
+          "line": 49,
           "doc": "The share of the population that moves at time `0`.",
           "uses": ["GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3042,7 +3042,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.share_nonneg",
           "kind": "Theorem",
-          "line": 50,
+          "line": 52,
           "doc": "The share is nonnegative.",
           "uses": ["GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3050,7 +3050,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.share_le_one",
           "kind": "Theorem",
-          "line": 63,
+          "line": 65,
           "doc": "The share is at most one.",
           "uses": ["GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3058,7 +3058,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.nextState_flow",
           "kind": "Theorem",
-          "line": 69,
+          "line": 71,
           "doc": "After the move, the law of the sites is the first mixed action.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MixedStrategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3066,7 +3066,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.value_occupation",
           "kind": "Theorem",
-          "line": 76,
+          "line": 78,
           "doc": "The payoff of a player who moves with probability `share π'` while the\npopulation uses `π`.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isDecoupled","GameTheoryLib.Examples.TwoSites.nextState_flow","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled.occupation_eq","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MeanFieldGame.stateLaw_joint","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3074,7 +3074,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.value_sub_value",
           "kind": "Theorem",
-          "line": 91,
+          "line": 93,
           "doc": "The gain of a player who moves with probability `share π'` over the common policy.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.value_occupation","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3082,7 +3082,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isEquilibrium_iff",
           "kind": "Theorem",
-          "line": 102,
+          "line": 104,
           "doc": "A policy is an equilibrium exactly when a share `(1 - c / κ) / 2` moves. The\nother entries of the policy do not matter.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.share_le_one","GameTheoryLib.Examples.TwoSites.share_nonneg","GameTheoryLib.Examples.TwoSites.value_sub_value","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3090,7 +3090,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.exists_isEquilibrium",
           "kind": "Theorem",
-          "line": 140,
+          "line": 142,
           "doc": "The equilibrium share is a probability, so an equilibrium exists.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isEquilibrium_iff","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3098,7 +3098,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.crossGain_one",
           "kind": "Theorem",
-          "line": 150,
+          "line": 152,
           "doc": "At time `1`, the cross gain is a negative square for `κ > 0`. It only depends on the\nstate laws.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3106,7 +3106,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isMonotone",
           "kind": "Theorem",
-          "line": 162,
+          "line": 164,
           "doc": "Crowding costs are monotone.",
           "uses": ["GameTheoryLib.Examples.TwoSites.crossGain_one","GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsMonotone","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3114,7 +3114,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isStrictAt_one",
           "kind": "Theorem",
-          "line": 171,
+          "line": 173,
           "doc": "At time `1`, the cross gain is strict in the state law. It is not strict in the joint\nlaw, because the payoff ignores the last action.",
           "uses": ["GameTheoryLib.Examples.TwoSites.crossGain_one","GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.IsStrictAt","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3122,7 +3122,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.potential",
           "kind": "Definition",
-          "line": 183,
+          "line": 185,
           "doc": "The potential: minus the moving costs at time `0`, and minus half the crowding cost\nof the whole population at time `1`. It is not minus the total cost, which has no factor\none half.",
           "uses": ["GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3130,7 +3130,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isPotential",
           "kind": "Theorem",
-          "line": 195,
+          "line": 197,
           "doc": "The two-site game has a potential.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.potential","GameTheoryLib.MathlibExtras.iConvexComb_mix","GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.lawGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3138,9 +3138,25 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move",
           "kind": "Theorem",
-          "line": 233,
+          "line": 235,
           "doc": "Without monotone payoffs, uniqueness fails. If players like company and moving is free,\nit is an equilibrium that everyone stays, and also that everyone moves.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.share_le_one","GameTheoryLib.Examples.TwoSites.share_nonneg","GameTheoryLib.Examples.TwoSites.value_sub_value","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.isPayoffLipschitz",
+          "kind": "Theorem",
+          "line": 247,
+          "doc": "The payoffs are Lipschitz in the law of the sites.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MathlibExtras.l1Dist","GameTheoryLib.MathlibExtras.l1Dist_nonneg","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsPayoffLipschitz","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 261,
+          "doc": "With `N` players, the equilibrium policy of the mean field game is an `ε`-Nash equilibrium\nexactly for `ε ≥ c (1 - c / κ) / (2 N)`. For `0 < c < κ` this has order `1 / N`, as in the\ngeneral bound for affine payoffs. The best deviation is to stay, because a player who moves\nadds to the crowd at the other site.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isDecoupled","GameTheoryLib.Examples.TwoSites.isEquilibrium_iff","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.share_nonneg","GameTheoryLib.Examples.TwoSites.value_sub_value","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled.map_current_mem_feasibleFlows","GameTheoryLib.MeanFieldGame.IsDecoupled.occupation_eq","GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.feasibleFlows","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_ignoreHistory","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.occupation_zero","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MeanFieldGame.value","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -8239,8 +8255,8 @@
     },
     {
       "name": "GameTheoryLib.MeanField",
-      "doc": "# Mean field games\n\nDiscrete-time games of a large population of identical players, with the flow\ngenerated by a policy, exact and approximate equilibria, and their variational\ninequality when transitions do not depend on the population. Monotone payoffs\ngive existence, and uniqueness where they are strict. In potential games,\nmaximizers of the potential are equilibria.",
-      "imports": ["GameTheoryLib.MeanField.Basic","GameTheoryLib.MeanField.Flow","GameTheoryLib.MeanField.Monotone","GameTheoryLib.MeanField.Potential","GameTheoryLib.MeanField.Variational"],
+      "doc": "# Mean field games\n\nDiscrete-time games of a large population of identical players, with the flow\ngenerated by a policy, exact and approximate equilibria, and their variational\ninequality when transitions do not depend on the population. Monotone payoffs\ngive existence, and uniqueness where they are strict. In potential games,\nmaximizers of the potential are equilibria. With finitely many players, a mean\nfield equilibrium is an approximate Nash equilibrium.",
+      "imports": ["GameTheoryLib.MeanField.Basic","GameTheoryLib.MeanField.FinitePopulation","GameTheoryLib.MeanField.Flow","GameTheoryLib.MeanField.Monotone","GameTheoryLib.MeanField.Potential","GameTheoryLib.MeanField.Variational"],
       "items": []
     },
     {
@@ -8454,6 +8470,157 @@
           "line": 157,
           "doc": "Without population-dependent transitions, the environment does not change a player's flow.",
           "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_succ","GameTheoryLib.MeanFieldGame.occupation_zero","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MeanField.FinitePopulation",
+      "doc": "# Mean field equilibria with finitely many players\n\nWith finitely many players, the population law is replaced by the empirical law of the\nstates and actions of all players, including the player whose payoff is computed.\nTransitions and payoffs may both depend on it.\n\nIf transitions do not depend on the population, the players move independently. Then an\napproximate mean field equilibrium is an approximate Nash equilibrium. A deviating\nplayer may use their whole own history of states and actions, but does not observe the\nother players. For Lipschitz payoffs the error is of order `1 / √N`. For payoffs that\nare affine in the population law it is of order `1 / N`.",
+      "imports": ["GameTheoryLib.MathlibExtras.EmpiricalLaw","GameTheoryLib.MeanField.Flow","GameTheoryLib.NormalForm.Potential.Approximate","Mathlib.Algebra.Order.BigOperators.Group.Finset","Mathlib.Analysis.SpecificLimits.Basic","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MeanFieldGame.playersLaw",
+          "kind": "Definition",
+          "line": 42,
+          "doc": "The joint law of the states and actions of all players at each time. Given the present,\nthe players' next states and actions are independent.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.finiteGame",
+          "kind": "Definition",
+          "line": 51,
+          "doc": "The game with the players `ι`, in which strategies are policies that depend on the time\nand the player's own state.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.playersLaw","GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.current",
+          "kind": "Definition",
+          "line": 57,
+          "doc": "Forget the past in a state that contains the player's own history.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.withHistory",
+          "kind": "Definition",
+          "line": 61,
+          "doc": "The same game in which a state also contains the list of the player's own earlier states\nand actions, the latest first. A policy of this game may use the player's whole own history.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.Policy.ignoreHistory",
+          "kind": "Definition",
+          "line": 67,
+          "doc": "A policy that ignores the history.",
+          "uses": ["GameTheoryLib.MeanFieldGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPayoffLipschitz",
+          "kind": "Definition",
+          "line": 74,
+          "doc": "The payoffs are Lipschitz in the law of the statistic `s` of states and actions, in the\n`ℓ¹` distance. This is the sum of the absolute differences of the weights, which is twice the\ntotal variation distance. Use the identity for the joint law, and `Prod.fst` if payoffs only\ndepend on the population through the state law.",
+          "uses": ["GameTheoryLib.MathlibExtras.l1Dist","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.withHistory_payoff",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.withHistory"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.finiteGame_payoff",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "The payoff is the sum over time of the expected payoffs against the empirical law.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.playersLaw","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "If transitions do not depend on the population, the players are independent, and each\nmoves as in the mean field game.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.playersLaw","GameTheoryLib.MeanFieldGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.withHistory",
+          "kind": "Theorem",
+          "line": 117,
+          "doc": "The next state still ignores the population if the state contains the history.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MeanFieldGame.withHistory"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.flow_ignoreHistory",
+          "kind": "Theorem",
+          "line": 137,
+          "doc": "A policy that ignores the history has the same flow as in the original game.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.map_current_mem_feasibleFlows",
+          "kind": "Theorem",
+          "line": 155,
+          "doc": "The states and actions of a player who uses their own history form a feasible flow.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.feasibleFlows","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MeanFieldGame.stateLaw_joint","GameTheoryLib.MeanFieldGame.transition","GameTheoryLib.MeanFieldGame.withHistory"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_ignoreHistory",
+          "kind": "Theorem",
+          "line": 169,
+          "doc": "A profile of policies that ignore the histories earns as much as in the game where\nstrategies only depend on the player's own state.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.map_empiricalLaw","GameTheoryLib.MathlibExtras.map_independentProduct","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq","GameTheoryLib.MeanFieldGame.IsDecoupled.withHistory","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.finiteGame_payoff","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_ignoreHistory","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.playersLaw","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.MeanFieldGame.withHistory_payoff","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 272,
+          "doc": "For Lipschitz payoffs and decoupled transitions, an approximate mean field equilibrium is\nan approximate Nash equilibrium between `N` players. The deviating player may use their\nwhole own history of states and actions, but does not observe the other players.\n\nThe error is `ε₀ + (T + 1) L (2 √((d - 1) / N) + 2 / N)`. Here `L` is the Lipschitz constant in\nthe `ℓ¹` distance between laws of a statistic with `d` values. If payoffs depend on the\npopulation through the state law only, `d` is the number of states.\n\nThe order `1 / √N` is known: Theorem 23 of Muller et al., *Learning Correlated Equilibria in\nMean-Field Games* (preprint, arXiv:2208.10138, 2022), has it for (coarse) correlated\nequilibria and payoffs that are Lipschitz in the Euclidean norm. A published result for\ndiscounted games, without a rate, is Theorem 4.1 of Saldi, Başar & Raginsky, *Markov–Nash\nEquilibria in Mean-Field Games with Discounted Cost* (2018). There, transitions can also\ndepend on the law of the states.\n\nReference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for\nDiscrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Theorem 2.1, for\ncontinuous payoffs and without a rate.",
+          "uses": ["GameTheoryLib.MathlibExtras.l1Dist","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsApproxEquilibrium","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsPayoffLipschitz","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium",
+          "kind": "Theorem",
+          "line": 288,
+          "doc": "For continuous payoffs with finitely many states and actions and decoupled transitions,\nthe additional error vanishes as the number of players grows. The source allows deviations that\nuse the player's own state only. `isApproxNashEquilibrium_of_withHistory` covers this case.\n\nReference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for\nDiscrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Theorem 2.1.",
+          "uses": ["GameTheoryLib.MathlibExtras.exists_abs_sub_le_add_mul_l1Dist","GameTheoryLib.MathlibExtras.l1Dist","GameTheoryLib.MathlibExtras.l1Dist_nonneg","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsApproxEquilibrium","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine",
+          "kind": "Theorem",
+          "line": 328,
+          "doc": "For payoffs that are affine in the population law, the `N`-player payoff against the\ncommon policy is an exact average. With weight `1 / N` players meet themselves, and otherwise\nthey face the population flow.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_empiricalLaw","GameTheoryLib.MathlibExtras.iConvexComb_finsetSum","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_apply","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_pair","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.map_empiricalLaw","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq","GameTheoryLib.MeanFieldGame.IsDecoupled.withHistory","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.current","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.finiteGame_payoff","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_ignoreHistory","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.playersLaw","GameTheoryLib.MeanFieldGame.value","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.MeanFieldGame.withHistory_payoff","GameTheoryLib.StrategicGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_affine",
+          "kind": "Theorem",
+          "line": 401,
+          "doc": "If payoffs are affine in the population law, the additional error is of order `1 / N`.\nHere `D` bounds how much the payoff changes if the whole population moves from one state and\naction to another. An additive constant can be included in the coefficients `C`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsApproxEquilibrium","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_withHistory",
+          "kind": "Theorem",
+          "line": 413,
+          "doc": "If ignoring the history is an approximate Nash equilibrium against deviations that use the\nplayer's whole own history, it is one against deviations that only use the own state.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_ignoreHistory","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.Policy.ignoreHistory","GameTheoryLib.MeanFieldGame.finiteGame","GameTheoryLib.MeanFieldGame.withHistory","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
