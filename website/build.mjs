@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, normalize, resolve } from 'node:path'
-import { isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import { finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
@@ -147,9 +147,9 @@ if (copyDocs) {
 if (hasBuiltBlueprintWeb) {
   if (!serving) {
     cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
-    for (const name of readdirSync(dist + 'blueprint').filter(isReadingPage)) {
+    for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
       const page = dist + 'blueprint/' + name
-      writeFileSync(page, styleReadingPage(readFileSync(page, 'utf8')))
+      writeFileSync(page, finishPage(name, readFileSync(page, 'utf8')))
     }
     injectAnalytics(dist + 'blueprint')
   }
@@ -218,8 +218,8 @@ if (serving) {
     }
     if (!filePath) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
-    const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && isReadingPage(basename(filePath))
-    res.end(isBlueprintPage ? styleReadingPage(readFileSync(filePath, 'utf8')) : readFileSync(filePath))
+    const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
+    res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.
   server.once('error', error => {

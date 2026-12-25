@@ -51,6 +51,16 @@
     --line: #e4dae2;
     --accent: #9c1963;
     --accent-dark: #7a114d;
+    --bg: #fff;
+    --panel: rgba(255, 255, 255, 0.96);
+    --text: #24292f;
+    --text-soft: #57606a;
+    --bar-line: #d8dee4;
+    --control: #f6f8fa;
+    --control-hover: #eaeef2;
+    --control-line: #d0d7de;
+    --on: #ddf4ff;
+    --on-line: #54aeff;
     --sans: 'Open Sans', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
   }
   html, body { margin: 0; padding: 0; height: 100%; }
@@ -58,7 +68,7 @@
 
   body > header {
     flex-shrink: 0; display: flex; align-items: center; justify-content: flex-start; gap: 0 12px;
-    height: auto; min-height: 54px; padding: 4px 20px; background: #fff; border-bottom: 1px solid var(--line);
+    height: auto; min-height: 54px; padding: 4px 20px; background: var(--bg); border-bottom: 1px solid var(--line);
   }
   body > header h1#doc_title { position: static; margin: 0 auto 0 0; font: 600 19px/1.2 var(--sans); color: var(--ink); }
   body > header a, body > header a:visited, #doc_title a, #doc_title a:visited { margin: 0; color: var(--ink); text-decoration: none; }
@@ -73,48 +83,48 @@
 
   #dep-toolbar {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 7px 16px;
-    background: #fff; border-bottom: 1px solid #d8dee4; flex-shrink: 0;
+    background: var(--bg); border-bottom: 1px solid var(--bar-line); flex-shrink: 0;
     font: 0.85rem/1.2 var(--sans);
   }
-  #dep-toolbar label { display: inline-flex; align-items: center; gap: 5px; color: #24292f; cursor: pointer; margin: 0; }
+  #dep-toolbar label { display: inline-flex; align-items: center; gap: 5px; color: var(--text); cursor: pointer; margin: 0; }
   #dep-toolbar label.dep-status-wrap { display: none; }
   #dep-toolbar label.dep-status-wrap.visible { display: inline-flex; }
   #dep-toolbar select, #dep-toolbar input[type="search"], #dep-toolbar button {
-    padding: 4px 8px; border: 1px solid #d0d7de; border-radius: 6px; font-size: 0.84rem; color: #24292f; background: #fff;
+    padding: 4px 8px; border: 1px solid var(--control-line); border-radius: 6px; font-size: 0.84rem; color: var(--text); background: var(--bg);
   }
   #dep-toolbar select { max-width: 260px; }
   #dep-toolbar input[type="search"] { width: 195px; }
-  #dep-toolbar button { padding: 4px 10px; background: #f6f8fa; cursor: pointer; }
-  #dep-toolbar button:hover { background: #eaeef2; }
-  #dep-stats { margin-left: auto; color: #57606a; font-size: 0.8rem; }
+  #dep-toolbar button { padding: 4px 10px; background: var(--control); cursor: pointer; }
+  #dep-toolbar button:hover { background: var(--control-hover); }
+  #dep-stats { margin-left: auto; color: var(--text-soft); font-size: 0.8rem; }
 
   div.wrapper { position: relative; flex: 1; min-height: 0; width: 100%; overflow: hidden; display: flex; }
   div.content { position: relative; flex: 1; min-height: 0; width: 100%; margin: 0; padding: 0; max-width: none; }
-  div#graph { width: 100%; height: 100%; resize: none; overflow: hidden; background: #fff; touch-action: none; }
+  div#graph { width: 100%; height: 100%; resize: none; overflow: hidden; background: var(--bg); touch-action: none; }
   /* Always fill the graph area, even after the toolbar wraps or the window is resized */
   div#graph > svg { display: block; width: 100%; height: 100%; }
 
   #Legend {
     position: absolute; top: 10px; left: 12px; z-index: 20; max-width: 380px; max-height: calc(100% - 24px);
-    overflow-y: auto; padding: 7px 12px; background: rgba(255, 255, 255, 0.96);
-    border: 1px solid #d0d7de; border-radius: 8px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    overflow-y: auto; padding: 7px 12px; background: var(--panel);
+    border: 1px solid var(--control-line); border-radius: 8px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
     font: 0.82rem/1.25 var(--sans);
   }
   #Legend span.title {
     font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; margin-right: 0; cursor: pointer; user-select: none; color: #1f2328;
+    gap: 8px; margin-right: 0; cursor: pointer; user-select: none; color: var(--text);
   }
-  #Legend .legend-body { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eaeef2; }
+  #Legend .legend-body { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--control-hover); }
   #Legend.open .legend-body { display: block; }
-  #Legend .legend-group { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #656d76; margin: 8px 0 4px; }
+  #Legend .legend-group { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); margin: 8px 0 4px; }
   #Legend .legend-group:first-child { margin-top: 0; }
-  #Legend .legend-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; color: #24292f; }
+  #Legend .legend-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; color: var(--text); }
   #Legend .legend-swatch { flex-shrink: 0; width: 46px; height: 22px; display: block; }
 
   #dep-loading {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; display: none;
-    padding: 10px 18px; background: rgba(255, 255, 255, 0.95); border: 1px solid #d0d7de; border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); font: 0.9rem sans-serif; color: #24292f;
+    padding: 10px 18px; background: var(--panel); border: 1px solid var(--control-line); border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); font: 0.9rem sans-serif; color: var(--text);
   }
 
   div#statements { background-color: transparent; }
@@ -128,19 +138,19 @@
   div.dep-modal-content a.dep-ref { color: var(--accent); text-decoration: underline dotted; cursor: pointer; }
   #dep-modal-focus { display: none; }
   .dep-modal-content #dep-modal-focus {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eaeef2;
-    font: 0.82rem var(--sans); color: #57606a;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--control-hover);
+    font: 0.82rem var(--sans); color: var(--text-soft);
   }
-  #dep-modal-focus button { padding: 3px 10px; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; color: #24292f; cursor: pointer; font: inherit; }
-  #dep-modal-focus button:hover { background: #eaeef2; }
+  #dep-modal-focus button { padding: 3px 10px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--control); color: var(--text); cursor: pointer; font: inherit; }
+  #dep-modal-focus button:hover { background: var(--control-hover); }
   #node-actions {
-    position: absolute; z-index: 25; display: none; flex-direction: column; gap: 3px; padding: 4px; background: #fff;
-    border: 1px solid #d0d7de; border-radius: 6px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    position: absolute; z-index: 25; display: none; flex-direction: column; gap: 3px; padding: 4px; background: var(--bg);
+    border: 1px solid var(--control-line); border-radius: 6px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     font: 0.78rem var(--sans);
   }
-  #node-actions button { text-align: left; padding: 3px 8px; border: 1px solid #d0d7de; border-radius: 4px; background: #f6f8fa; color: #24292f; cursor: pointer; font: inherit; }
-  #node-actions button:hover { background: #eaeef2; }
-  #node-actions button.on { background: #ddf4ff; border-color: #54aeff; }
+  #node-actions button { text-align: left; padding: 3px 8px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--control); color: var(--text); cursor: pointer; font: inherit; }
+  #node-actions button:hover { background: var(--control-hover); }
+  #node-actions button.on { background: var(--on); border-color: var(--on-line); }
   /* Hover highlight: colors come from CONFIG.highlight via --dep-prereq / --dep-dependent */
   #graph svg.dep-focus g.node, #graph svg.dep-focus g.edge { opacity: 0.12; }
   #graph svg.dep-focus g.dep-self, #graph svg.dep-focus g.dep-anc, #graph svg.dep-focus g.dep-desc { opacity: 1; }
@@ -154,6 +164,67 @@
   #graph svg[data-hierarchical] g.cluster[data-lod] > .dep-cluster-cover { display: inline; cursor: pointer; }
   #graph svg[data-hierarchical] g.cluster[data-lod].dep-open > .dep-cluster-detail { display: inline; }
   #graph svg[data-hierarchical] g.cluster[data-lod].dep-open > .dep-cluster-cover { display: none; }
+  /* The website build adds ../theme.js, which sets data-theme, and the #theme button. */
+  body { background: var(--bg); }
+  #theme { display: flex; padding: 4px; border: 0; color: var(--ink); background: none; cursor: pointer; }
+  #theme:hover { color: var(--accent); }
+  [data-theme="dark"] #theme .theme-light, :root:not([data-theme="dark"]) #theme .theme-dark { display: none; }
+  @media (max-width: 700px) { .site-nav { order: 1; width: 100%; } }
+  @media screen {
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #ece6ef;
+      --muted: #b3a8ba;
+      --line: #3a3142;
+      --accent: #f285bd;
+      --accent-dark: #ffa6d2;
+      --bg: #131017;
+      --panel: rgba(30, 25, 37, 0.96);
+      --text: #ece6ef;
+      --text-soft: #b3a8ba;
+      --bar-line: #3a3142;
+      --control: #2a2238;
+      --control-hover: #3a2d4d;
+      --control-line: #51455f;
+      --on: #4a2340;
+      --on-line: #f285bd;
+    }
+    [data-theme="dark"] div.dep-modal-content { color: var(--ink); background: #1e1925; border: 1px solid var(--control-line); }
+    [data-theme="dark"] div.dep-modal-content :is(a, .dep-closebtn, .icon) { color: var(--accent); }
+    [data-theme="dark"] div.dep-modal-container { background: rgba(0, 0, 0, 0.6); }
+    [data-theme="dark"] #graph { --dep-prereq: #c79bff !important; --dep-dependent: #6cb6ff !important; }
+
+    /* Graphs are drawn with the light colors of CONFIG here and in scripts/prerender_dep_graph.py.
+       This maps each of them to a dark one. Hovered edges keep their own colors. */
+    [data-theme="dark"] :is(#graph, #Legend) {
+      & [fill="#fff" i] { fill: var(--bg); }
+      & [stroke="#333" i] { stroke: #cfc4d6; }
+      & text:not([fill]), & text:is([fill="#1f2328"], [fill="#374151"]) { fill: #ece6ef; }
+      & [fill="#57606a"] { fill: #b3a8ba; }
+      & [stroke="#57606a"] { stroke: #b3a8ba; }
+      & [fill="#4b5563"] { fill: #cfc4d6; }
+      & [stroke="#4b5563"] { stroke: #cfc4d6; }
+      & [fill="#adb5bd"], & [fill="#9ca3af"] { fill: #75677f; }
+      & [stroke="#adb5bd"], & [stroke="#9ca3af"] { stroke: #75677f; }
+      /* Clusters, chapters and external prerequisites */
+      & [fill="#f4faf6"] { fill: #17211c; }
+      & [stroke="#b6d7c4"] { stroke: #3d6350; }
+      & [fill="#eaf4ee"], & [fill="#eaf7ee"] { fill: #1b3026; }
+      & [stroke="#7cb697"], & [stroke="#1a7f37"] { stroke: #56a87a; }
+      & [fill="#f6f8fa"] { fill: #2a2433; }
+      & [stroke="#8c959f"] { stroke: #94849e; }
+      /* Status colors */
+      & [fill="#1cac78" i] { fill: #17694c; }
+      & :is([fill="#9cec8b" i], [fill="#b0eca3" i]) { fill: #8ccf82; }
+      & :is([fill="#9cec8b" i], [fill="#b0eca3" i]) ~ text:not([fill]) { fill: #0d1a10; }
+      & [fill="#a3d6ff" i] { fill: #24507a; }
+      & [stroke="green"] { stroke: #4fc47f; }
+      & [stroke="darkgreen"] { stroke: #2e8b57; }
+      & [stroke="blue"] { stroke: #7aa7ff; }
+      & [stroke="#8250df"] { stroke: #c79bff; }
+      & [stroke="#0969da"] { stroke: #6cb6ff; }
+    }
+  }
 </style>
 </head>
 
