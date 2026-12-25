@@ -163,6 +163,30 @@ theorem discountedSum_mono (h₀ : 0 ≤ β) (h₁ : β < 1) : Monotone (discoun
     (fun n => mul_le_mul_of_nonneg_left ((nextMean_mono P).iterate n h s) (pow_nonneg h₀ n))
     (summable_discountedSum hβ g s)
 
+/-- For nonnegative terms, the first term is at most the whole sum. -/
+theorem le_discountedSum (h₀ : 0 ≤ β) (h₁ : β < 1) {f : S → ℝ} (hf : 0 ≤ f) :
+    f ≤ discountedSum P β f := by
+  intro s
+  have hβ : |β| < 1 := by rwa [abs_of_nonneg h₀]
+  have h := discountedSum_mono (P := P) h₀ h₁ (show (fun _ => 0) ≤ f from hf)
+  rw [discountedSum_const hβ, zero_div] at h
+  have hn := nextMean_mono P h s
+  rw [nextMean, iConvexComb_const] at hn
+  rw [discountedSum_eq hβ]
+  exact le_add_of_nonneg_right (mul_nonneg h₀ hn)
+
+/-- The gap between a discounted sum and any function `v` is the discounted sum of the
+one-step gaps. If `v` is a discounted sum for another chain, this compares two chains. -/
+theorem discountedSum_sub (hβ : |β| < 1) (f v : S → ℝ) :
+    discountedSum P β f - v =
+      discountedSum P β fun s => f s + β * (P s).iConvexComb v - v s := by
+  let := Fintype.ofFinite S
+  refine eq_discountedSum hβ fun s => ?_
+  rw [Pi.sub_apply, discountedSum_eq hβ f]
+  change f s + β * nextMean P _ s - v s = f s + β * nextMean P _ s - v s + β * nextMean P _ s
+  simp only [nextMean_eq_sum, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+  ring
+
 section Occupancy
 
 variable [DecidableEq S]

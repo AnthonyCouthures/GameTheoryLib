@@ -350,6 +350,27 @@ example [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClas
 
 end DiscountedChains
 
+section DiscountedTrajectories
+
+open MeasureTheory
+
+-- Rewards of at most one are worth at most `1 / (1 - β)`, however they depend on the past.
+example {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
+    (p : (n : ℕ) → (Fin n → X) → Convexity.StdSimplex ℝ X) {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1)
+    {r : (n : ℕ) → (Fin n → X) → X → ℝ} (hr : ∀ n u x, |r n u x| ≤ 1) :
+    ∫ x, ∑' n : ℕ, β ^ n * r n (Trajectory.past n x) (x n) ∂Trajectory.law p ≤ 1 / (1 - β) := by
+  refine Trajectory.integral_tsum_le p (W := fun _ _ => 1 / (1 - β)) h₀ h₁ hr
+    (fun _ _ => le_rfl) fun n u => ?_
+  have hβ : 1 - β ≠ 0 := (sub_pos.mpr h₁).ne'
+  have h := iConvexComb_le_add (p n u) (f := fun x => r n u x + β * (1 / (1 - β)))
+    (g := fun _ => 1 / (1 - β)) (c := 0) fun x _ => by
+      have := (abs_le.mp (hr n u x)).2
+      have he : 1 + β * (1 / (1 - β)) = 1 / (1 - β) := by field_simp; ring
+      linarith
+  rwa [Convexity.iConvexComb_const, add_zero] at h
+
+end DiscountedTrajectories
+
 section QuadraticAndSchur
 
 open Matrix

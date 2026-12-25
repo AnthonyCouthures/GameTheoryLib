@@ -108,6 +108,26 @@ example [∀ i, Finite (A i)] :
 example {R : ℝ} (hR : ∀ s a i, |G.payoff s a i| ≤ R) : |G.value π s i| ≤ R / (1 - G.discount) :=
   G.abs_value_le π hR s i
 
+-- Only the gains at visited states matter for a change of policy.
+example (q : S → MixedStrategy (A i)) (h : ∀ y, G.value π y i = (q y).iConvexComb
+    (G.actionValue π i y)) : G.value (Function.update π i q) s i = G.value π s i := by
+  rw [← sub_eq_zero, G.value_update_sub]
+  simp only [← h, sub_self]
+  rw [discountedSum_const G.abs_discount_lt_one, zero_div]
+
+-- In a Nash policy, a deviation that remembers the whole past does not pay.
+example [∀ i, Finite (A i)] (h : G.IsNashPolicy π) (τ : StochasticGame.Strategy S A i) :
+    G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+      G.value π s i :=
+  StochasticGame.isNashPolicy_iff_forall_strategy.mp h s i τ
+
+-- Every player has a deterministic policy that no strategy beats.
+example [∀ i, Finite (A i)] : ∃ d : S → A i, ∀ τ : StochasticGame.Strategy S A i,
+    G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+      G.value (Function.update π i fun s => .single (d s)) s i :=
+  let ⟨d, hd⟩ := G.exists_deterministic_bestResponse π i
+  ⟨d, hd s⟩
+
 end AnyNumberOfPlayers
 
 section Learning

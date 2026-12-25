@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.MathlibExtras.DiscountedChain
 public import GameTheoryLib.MathlibExtras.DiscountedSum
+public import GameTheoryLib.MathlibExtras.DiscountedTrajectory
 public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.FirstOrder
 public import GameTheoryLib.MathlibExtras.FrankWolfe

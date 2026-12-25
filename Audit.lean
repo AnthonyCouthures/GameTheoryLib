@@ -224,10 +224,15 @@ run_cmd do
 -- Phase 5G · Stochastic games with any number of players
 #print axioms GameTheoryLib.MathlibExtras.eq_discountedSum
 #print axioms GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy
+#print axioms GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_le
 #print axioms GameTheoryLib.MathlibExtras.integral_tsum_chainState
 #print axioms GameTheoryLib.StochasticGame.value_eq
 #print axioms GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq
 #print axioms GameTheoryLib.StochasticGame.discountedPayoff_stationary
+#print axioms GameTheoryLib.StochasticGame.value_update_sub
+#print axioms GameTheoryLib.StochasticGame.exists_deterministic_bestResponse
+#print axioms GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le
+#print axioms GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy
 
 -- Phase 5C · No-regret learning
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
