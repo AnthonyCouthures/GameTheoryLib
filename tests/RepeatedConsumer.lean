@@ -74,6 +74,42 @@ example [Nonempty U] [Nonempty W] (v w : S → ℝ) :
 
 end Bounds
 
+section AnyNumberOfPlayers
+
+open Convexity
+
+variable {N S : Type*} {A : N → Type*} [Fintype N] [DecidableEq N] [Finite S]
+  (G : StochasticGame N S A) (π : StochasticGame.Policy S A) (s : S) (i : N)
+
+example : G.value π s i = (G.stateGame s).expectedPayoff (fun j => π j s) i +
+    G.discount * (G.nextState π s).iConvexComb fun y => G.value π y i := by
+  rw [G.value_eq, G.expectedPayoff_auxiliary]
+
+-- At discount zero only the current stage counts.
+example (h : G.discount = 0) :
+    G.value π s i = (G.stateGame s).expectedPayoff (fun j => π j s) i := by
+  rw [G.value_eq, G.expectedPayoff_auxiliary, h, zero_mul, add_zero]
+
+-- Strategies that depend on the past also have a path law.
+example [∀ i, Finite (A i)] (σ : ∀ i, StochasticGame.Strategy S A i) :
+    IsProbabilityMeasure (G.pathMeasure s σ) := inferInstance
+
+-- The path expectation solves the one-step equations.
+example [∀ i, Finite (A i)] :
+    G.discountedPayoff s (fun j => StochasticGame.stationary (π j)) i =
+      (G.auxiliary (fun y k => G.discountedPayoff y (fun j => StochasticGame.stationary (π j)) k)
+        s).expectedPayoff (fun j => π j s) i := by
+  have h : (fun y k => G.discountedPayoff y (fun j => StochasticGame.stationary (π j)) k) =
+      G.value π :=
+    funext₂ fun y k => G.discountedPayoff_stationary π y k
+  rw [h, G.discountedPayoff_stationary]
+  exact G.value_eq π s i
+
+example {R : ℝ} (hR : ∀ s a i, |G.payoff s a i| ≤ R) : |G.value π s i| ≤ R / (1 - G.discount) :=
+  G.abs_value_le π hR s i
+
+end AnyNumberOfPlayers
+
 section Learning
 
 open NoRegret Real

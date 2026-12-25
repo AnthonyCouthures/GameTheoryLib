@@ -221,6 +221,14 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
+-- Phase 5G · Stochastic games with any number of players
+#print axioms GameTheoryLib.MathlibExtras.eq_discountedSum
+#print axioms GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy
+#print axioms GameTheoryLib.MathlibExtras.integral_tsum_chainState
+#print axioms GameTheoryLib.StochasticGame.value_eq
+#print axioms GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq
+#print axioms GameTheoryLib.StochasticGame.discountedPayoff_stationary
+
 -- Phase 5C · No-regret learning
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
@@ -284,6 +292,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
+#print axioms GameTheoryLib.Examples.OpposingStates.value_of_fair
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap

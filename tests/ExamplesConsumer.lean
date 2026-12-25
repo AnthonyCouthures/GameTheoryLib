@@ -667,6 +667,18 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 1 / 2 < b.val)
 
 end TwoState
 
+section OpposingStates
+
+open GameTheoryLib.Examples
+
+-- At discount one half, moving to a fair coin costs the player who likes the current state one.
+example : (OpposingStates.game ⟨1 / 2, by norm_num⟩).value OpposingStates.stay true true = 4 ∧
+    (OpposingStates.game ⟨1 / 2, by norm_num⟩).value (fun _ _ => .barycenter) true true = 3 := by
+  rw [OpposingStates.value_stay, OpposingStates.value_of_fair _ (k := true) fun _ => rfl]
+  norm_num
+
+end OpposingStates
+
 section Forgetful
 
 open GameTheoryLib.Examples.ImperfectRecall

@@ -15,6 +15,7 @@ players share an objective.
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
 [5F (regularized learning)](#5f-regularized-learning-in-games),
+[5G (stochastic games with any number of players)](#5g-stochastic-games-with-any-number-of-players),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria),
@@ -878,7 +879,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C and 5F belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C, 5F and 5G belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -1040,6 +1041,27 @@ converge to it although the players never coordinate.
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
 `[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` Theorem A.
+
+### 5G Stochastic games with any number of players
+
+- [x] **Define the value of stationary policies and prove its one-step equations.**
+  In the [payoff-maximizing model](GameTheoryLib/Repeated/Stochastic/NPlayer/Defs.lean),
+  all players see the state, act simultaneously and share one discount
+  factor $0\le\beta<1$. Each player's
+  [value](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean) is a
+  [discounted sum along a finite Markov chain](GameTheoryLib/MathlibExtras/DiscountedSum.lean).
+  The one-step equations have no other solution (`value_eq`,
+  `value_eq_of_auxiliary_eq`). The value is also the
+  [expected discounted sum over infinite paths](GameTheoryLib/Repeated/Stochastic/NPlayer/Paths.lean),
+  whose law comes from `Trajectory.law` (`discountedPayoff_stationary`).
+
+**Example.** [Two players prefer opposite states](GameTheoryLib/Examples/Repeated/OpposingStates.lean)
+and the state changes when their actions differ. If the state never changes, one
+player collects $2/(1-\beta)$ and the other nothing. One player who mixes equally
+in every state fixes all values.
+
+**Plan and reading.** [Implementation plan](plans/5G.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · `[LOPP22]` §2 and Example 1.
 
 ## 6 Extensive-form games
 

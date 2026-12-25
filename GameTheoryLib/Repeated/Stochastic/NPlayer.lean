@@ -1,0 +1,12 @@
+module
+
+public import GameTheoryLib.Repeated.Stochastic.NPlayer.Defs
+public import GameTheoryLib.Repeated.Stochastic.NPlayer.Paths
+public import GameTheoryLib.Repeated.Stochastic.NPlayer.Value
+
+/-!
+# Discounted stochastic games with any number of players
+
+General-sum games, the values of stationary policies, and their equality with
+expected discounted payoffs over infinite paths.
+-/

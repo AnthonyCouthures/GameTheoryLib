@@ -2,12 +2,14 @@ module
 
 public import GameTheoryLib.Repeated.Stochastic.Defs
 public import GameTheoryLib.Repeated.Stochastic.Discounted
+public import GameTheoryLib.Repeated.Stochastic.NPlayer
 public import GameTheoryLib.Repeated.Stochastic.Optimality
 public import GameTheoryLib.Repeated.Stochastic.Shapley
 
 /-!
-# Discounted zero-sum stochastic games
+# Discounted stochastic games
 
 Statewise auxiliary games, Shapley's Bellman contraction, discounted path
-costs, and stationary mixed saddle optimality against behavioral strategies.
+costs, and stationary mixed saddle optimality against behavioral strategies
+for zero-sum games. Values of stationary policies for any number of players.
 -/

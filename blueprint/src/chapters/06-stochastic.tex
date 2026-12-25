@@ -10,6 +10,9 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         \leanmod{GameTheoryLib.Repeated.Stochastic.Shapley} proves the Bellman contraction.
         \leanmod{GameTheoryLib.Repeated.Stochastic.Optimality} verifies stationary play
         against all behavioral opponents.
+  \item \textbf{Any number of players (Phase~5G).}
+        \leanmod{GameTheoryLib.Repeated.Stochastic.NPlayer} defines values of
+        stationary policies through one-step equations and expectations over paths.
   \item \textbf{Blackwell approachability (Phase~5B, planned).}
         Half-space steering uses metric projection and finite minimax to
         control mean-square distance and prove almost-sure convergence.
@@ -210,6 +213,115 @@ Chapter~\ref{chap:information}.
   continuation when $\beta>1/2$. This exceeds the exit cost, so any strategy
   securing the value must exit on its first move. The actions chosen at the
   absorbing state do not affect the cost.
+\end{proof}
+
+\section{Stochastic games with any number of players}
+
+\begin{definition}[Discounted sum along a finite Markov chain]
+  \label{def:discounted-sum}
+  \lean{GameTheoryLib.MathlibExtras.nextMean, GameTheoryLib.MathlibExtras.discountedSum, GameTheoryLib.MathlibExtras.occupancy}
+  \leanok
+  Let $P : S \to \DeltaSimp(S)$ be a transition law on a finite set and let
+  $|\beta| < 1$. For $f : S \to \R$ write $(Pf)(s) = \sum_{y} P(y \mid s)\, f(y)$ and
+  \[
+    D_\beta f \;=\; \sum_{n=0}^{\infty} \beta^n P^n f .
+  \]
+  The \emph{discounted occupancy} of $y$ from $s$ is $(D_\beta \mathbf{1}_{y})(s)$.
+\end{definition}
+
+\begin{lemma}[One-step equation of a discounted sum]
+  \label{lem:discounted-sum}
+  \lean{GameTheoryLib.MathlibExtras.discountedSum_eq, GameTheoryLib.MathlibExtras.eq_discountedSum, GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy, GameTheoryLib.MathlibExtras.sum_occupancy}
+  \leanok
+  \uses{def:discounted-sum}
+  $D_\beta f$ is the unique $v : S \to \R$ with $v = f + \beta P v$. It is linear in
+  $f$ and equals the sum of $f$ weighted by the occupancies, which add up to $1/(1-\beta)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:discounted-sum}
+  On a finite set $f$ is bounded, so the series converges absolutely. Splitting off
+  its first term gives the equation. The difference $w$ of two solutions satisfies
+  $w = \beta P w$, so $\max |w| \le |\beta| \max |w|$ and $w = 0$.
+\end{proof}
+
+\begin{theorem}[Discounted sums as path expectations]
+  \label{thm:discounted-chain}
+  \lean{GameTheoryLib.MathlibExtras.chainLaw, GameTheoryLib.MathlibExtras.integral_chainState, GameTheoryLib.MathlibExtras.integral_tsum_chainState}
+  \leanok
+  \uses{def:discounted-sum, def:trajectory-measure}
+  If $(s_n)$ is the Markov chain with law $P$ started at $s$, then
+  $(D_\beta f)(s) = \E_s\bigl[\sum_{n=0}^{\infty} \beta^n f(s_n)\bigr]$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:trajectory-measure}
+  By induction, $\E_s[f(s_n)] = (P^n f)(s)$. Exchange the sum and the expectation,
+  which is allowed because the terms are bounded by a geometric series.
+\end{proof}
+
+\begin{definition}[Discounted stochastic game with any number of players]
+  \label{def:n-player-stochastic-game}
+  \lean{GameTheoryLib.StochasticGame, GameTheoryLib.StochasticGame.Policy, GameTheoryLib.StochasticGame.auxiliary, GameTheoryLib.StochasticGame.value, GameTheoryLib.StochasticGame.Strategy, GameTheoryLib.StochasticGame.pathMeasure, GameTheoryLib.StochasticGame.discountedPayoff}
+  \leanok
+  \uses{def:mixed-extension, def:discounted-sum, def:trajectory-measure}
+  Finitely many players observe a state in a finite set $S$ and choose actions
+  $a_i \in A_i$ simultaneously. Player $i$ receives $r_i(s, a)$, the next state has
+  law $P(\cdot \mid s, a)$, and all players discount by
+  $\beta \in [0, 1)$~\cite[\S 2]{LeonardosOvermanPanageasPiliouras2022}.
+  A \emph{stationary policy} $\pi_i : S \to \DeltaSimp(A_i)$ depends only on the
+  current state. The players draw independently, so $\pi$ makes the state a Markov
+  chain, and the \emph{value} $V_i^{\pi}(s)$ is the discounted sum of player $i$'s
+  expected stage payoffs along this chain. More generally, a strategy may depend
+  on all past states and actions. The sequence of joint actions and next states
+  then has a law built as in Definition~\ref{def:trajectory-measure}.
+\end{definition}
+
+\begin{theorem}[Values of stationary policies]
+  \label{thm:stationary-policy-value}
+  \lean{GameTheoryLib.StochasticGame.value_eq, GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq, GameTheoryLib.StochasticGame.discountedPayoff_stationary}
+  \leanok
+  \uses{def:n-player-stochastic-game}
+  $V^{\pi}$ is the unique solution of
+  \[
+    v_i(s) \;=\; \E_{a \sim \pi(s)}\Bigl[r_i(s, a) + \beta \sum_{y \in S} P(y \mid s, a)\, v_i(y)\Bigr].
+  \]
+  When the action sets are finite, it is also the expected discounted sum of
+  payoffs over infinite paths.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum, def:trajectory-measure}
+  The first part is Lemma~\ref{lem:discounted-sum} for the chain induced by $\pi$.
+  For the second, induction shows that the expected payoff at date $n$ over paths
+  is its average after $n$ steps of this chain. Exchange the sum and the
+  expectation, which is allowed because the terms are bounded by a geometric series.
+\end{proof}
+
+\begin{proposition}[Two players who prefer opposite states]
+  \label{prop:opposing-states}
+  \lean{GameTheoryLib.Examples.OpposingStates.game, GameTheoryLib.Examples.OpposingStates.value_stay, GameTheoryLib.Examples.OpposingStates.value_of_fair}
+  \leanok
+  \uses{thm:stationary-policy-value}
+  Two players each have a favorite state among two and earn two there and zero
+  elsewhere. The state changes exactly when their binary actions
+  differ~\cite[Example~1]{LeonardosOvermanPanageasPiliouras2022}.
+  \begin{enumerate}
+    \item If both always choose the first action, the player whose favorite is the
+          first state gets $2/(1-\beta)$ and the other gets zero.
+    \item If one player mixes equally in every state, then whatever the other
+          policy is, a player's value is their current payoff plus $\beta/(1-\beta)$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stationary-policy-value}
+  Both follow by checking the one-step equations. In the second case the next
+  state is a fair coin flip.
 \end{proof}
 
 \section{Blackwell approachability}
