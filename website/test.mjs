@@ -11,6 +11,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import vm from 'node:vm'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -537,5 +538,91 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
   for (const rel of ['', 'dependencies.html', 'examples.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
+  }
+})
+
+test('theme script applies, switches, saves and follows the shared theme choice', () => {
+  const script = read('theme.js')
+  function visit({ stored = {}, systemDark = false, blocked = false } = {}) {
+    const on = {}
+    const listen = (type, fn) => { on[type] = fn }
+    const button = { addEventListener: listen, setAttribute(name, value) { this[name] = value } }
+    const dataset = {}
+    const system = { matches: systemDark, addEventListener: listen }
+    vm.runInNewContext(script, {
+      document: { documentElement: { dataset }, querySelector: () => button, addEventListener: listen },
+      matchMedia: () => system,
+      addEventListener: listen,
+      localStorage: {
+        getItem: key => { if (blocked) throw new Error('blocked'); return stored[key] ?? null },
+        setItem: (key, value) => { if (blocked) throw new Error('blocked'); stored[key] = value },
+      },
+    })
+    const early = dataset.theme
+    on.DOMContentLoaded()
+    return { on, button, dataset, system, stored, early }
+  }
+
+  assert.equal(visit().early, 'light')
+  assert.equal(visit({ systemDark: true }).early, 'dark')
+  assert.equal(visit({ stored: { theme: 'dark' } }).early, 'dark')
+  assert.equal(visit({ stored: { theme: 'light' }, systemDark: true }).early, 'light')
+  // doc-gen4 can store "system", which means the same as no choice here.
+  assert.equal(visit({ stored: { theme: 'system' }, systemDark: true }).early, 'dark')
+
+  const page = visit()
+  page.system.matches = true
+  page.on.change()
+  assert.equal(page.dataset.theme, 'dark')
+  assert.equal(page.button['aria-label'], 'Switch to light mode')
+  const seen = [1, 2, 3].map(() => { page.on.click(); return page.stored.theme })
+  assert.deepEqual(seen, ['light', 'dark', 'light'])
+  page.on.change()
+  assert.equal(page.dataset.theme, 'light', 'A saved choice wins over the device')
+  page.stored.theme = 'dark'
+  page.on.storage()
+  assert.equal(page.dataset.theme, 'dark')
+
+  const blocked = visit({ blocked: true })
+  blocked.on.click()
+  assert.equal(blocked.dataset.theme, 'dark')
+})
+
+test('every page has the theme toggle, and both palettes are complete and readable', () => {
+  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
+    const html = read(file)
+    assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
+    assert.ok(html.indexOf('theme.js"') > 0 && html.indexOf('theme.js"') < html.indexOf('rel="stylesheet"'),
+      'theme.js must load before the stylesheet in ' + file)
+  }
+
+  const css = read('styles.css')
+  const palette = block => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{3,6}|rgba?\([^)]*\));/gi)].map(m => [m[1], m[2]]))
+  const light = palette(css.match(/^:root \{([\s\S]*?)^\}/m)[1])
+  const dark = palette(css.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n {2}\}/)[1])
+  // The banner gradient and its white button look the same in both themes.
+  const fixed = ['grad-start', 'grad-mid', 'grad-end', 'plum-dark']
+  assert.deepEqual(Object.keys(light).filter(name => !(name in dark)).sort(), [...fixed].sort())
+  assert.deepEqual(Object.keys(dark).filter(name => !(name in light)), [])
+
+  const luminance = hex => {
+    const full = hex.length === 4 ? [...hex.slice(1)].map(c => c + c).join('') : hex.slice(1)
+    const [r, g, b] = full.match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + .05) / (lo + .05)
+  }
+  for (const [theme, colors] of Object.entries({ light, dark })) {
+    const check = (name, text, background) => assert.ok(contrast(text, background) >= 4.5,
+      `${theme} ${name}: contrast ${contrast(text, background).toFixed(2)}`)
+    for (const background of ['bg', 'surface', 'paper', 'paper-alt', 'wash', 'wash-plum']) {
+      for (const text of ['ink', 'muted', 'heading', 'accent', 'plum']) check(`${text} on ${background}`, colors[text], colors[background])
+    }
+    for (const fill of ['accent-fill', 'accent-fill-hover', 'plum-fill']) check(`white on ${fill}`, '#ffffff', colors[fill])
+    for (const text of ['comment', 'plum']) check(`${text} on code-bg`, colors[text], colors['code-bg'])
+    check('good on good-bg', colors.good, colors['good-bg'])
+    check('warning on surface', colors.warning, colors.surface)
   }
 })
