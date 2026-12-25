@@ -15,12 +15,14 @@ players share an objective.
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
-[6B](#6b-perfect-recall-and-kuhns-theorem) and
-[6C](#6c-backward-induction-and-subgame-perfect-equilibria) are complete.**
+[6B](#6b-perfect-recall-and-kuhns-theorem),
+[6C](#6c-backward-induction-and-subgame-perfect-equilibria) and
+[7A](#7a-flows-and-equilibria) are complete.**
 
 The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games) and
-[5F](#5f-regularized-learning-in-games).
+[5E](#5e-strategic-communication-games),
+[5F](#5f-regularized-learning-in-games) and
+[7B–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -32,6 +34,7 @@ The [roadmap](ROADMAP.md) lists the existing Lean results.
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5F | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
+| [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 
 ## Working one subphase at a time
 
@@ -1060,6 +1063,53 @@ root Nash but fails subgame perfection.
 
 **Read.** `[MSZ20]` §7.1, Definition 7.2, Theorem 7.9 and Example 7.16,
 and `[BO99]` §§5.2, 5.6 and 6.2.2.
+
+---
+
+## 7 Mean field games
+
+A [mean field game](GameTheoryLib/MeanField.lean) describes a large population of identical
+players. One player does not change the law of the population.
+
+### 7A Flows and equilibria
+
+- [x] **Define equilibria and write them as a variational inequality.**
+  [The model](GameTheoryLib/MeanField/Basic.lean) has decision times $0,\dots,T$. Payoffs and
+  transitions of one player depend on the joint law of states and actions in the population.
+  A policy generates a flow of such laws. It is an equilibrium if no policy earns more against
+  that flow (`MeanFieldGame.IsEquilibrium`).
+
+The [feasible flows](GameTheoryLib/MeanField/Flow.lean) of a player are exactly the flows of
+policies (`mem_feasibleFlows_iff`), because conditioning on the state recovers a policy. It is
+arbitrary at states without mass, so equilibrium is a condition on flows.
+
+If transitions do not depend on the population and states and actions are finite, the flows form
+a [convex compact set](GameTheoryLib/MeanField/Variational.lean) $K$. With
+$F(m)_{t,x,a}=-r_t(x,a,m_t)$, a policy with flow $m$ is an equilibrium exactly when
+$\langle F(m),v-m\rangle\ge0$ for all $v\in K$ (`IsDecoupled.isEquilibrium_iff_solvesVI`).
+
+**Example.** Everyone starts at one of [two sites](GameTheoryLib/Examples/MeanField/TwoSites.lean).
+Moving costs $c$, and the last payoff is $-\kappa$ times the share of people at the same site.
+For $0\le c\le\kappa$ and $\kappa>0$, a policy is an equilibrium exactly when a share
+$(1-c/\kappa)/2$ moves.
+
+**Plan & Read.** [Implementation plan](plans/7.md). `[GL26]` ch. 2 and (3.3)–(3.4) (published, discounted: `[SBR18]`, `[GPL+22]`).
+
+### 7B Monotone games
+
+- [ ] **Prove uniqueness of the population flow and existence for monotone payoffs.**
+
+### 7C Potential games
+
+- [ ] **Show that maximizers of a potential over flows are equilibria.**
+
+### 7D Finitely many players
+
+- [ ] **Bound the gain from deviating in the $N$-player game.**
+
+### 7E Computing equilibria
+
+- [ ] **Bound the error of Frank–Wolfe on flows, also in the $N$-player game.**
 
 ---
 

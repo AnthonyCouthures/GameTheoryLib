@@ -906,3 +906,27 @@ example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weig
   norm_num
 
 end OnlineLearning
+
+section TwoSites
+
+open GameTheoryLib.Examples.TwoSites MeanFieldGame Convexity
+
+-- With moving cost one half and crowding cost one, a quarter of the population moves.
+example (π : Policy 1 Bool Bool) : (game (1 / 2) 1).IsEquilibrium π ↔ share π = 1 / 4 := by
+  rw [isEquilibrium_iff (by norm_num) (by norm_num) one_pos]
+  norm_num
+
+-- If moving costs as much as full crowding, staying is the equilibrium.
+example : (game 1 1).IsEquilibrium fun _ _ => .single false := by
+  rw [isEquilibrium_iff zero_le_one le_rfl one_pos]
+  simp [share]
+
+-- The same share solves the variational inequality over the flows.
+example (π : Policy 1 Bool Bool) :
+    SolvesVI (game 1 2).flowSet (game 1 2).costField ((game 1 2).flowPoint π) ↔
+      share π = 1 / 4 := by
+  rw [← isDecoupled.isEquilibrium_iff_solvesVI, isEquilibrium_iff (by norm_num) (by norm_num)
+    two_pos]
+  norm_num
+
+end TwoSites

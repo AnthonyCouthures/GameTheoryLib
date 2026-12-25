@@ -194,6 +194,7 @@ const pillarOrder = {
   ExtensiveForm: 225,
   Information: 235,
   Repeated: 250,
+  MeanField: 260,
   MathlibExtras: 300,
   Examples: 400,
   Root: 500,

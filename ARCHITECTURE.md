@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, and 6A–6C) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, 6A–6C, and 7A) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -171,6 +171,11 @@ GameTheoryLib/
 │   ├── ZeroSum.lean                    (umbrella)
 │   └── ZeroSum/
 │       └── SaddlePoint.lean              pure continuation saddles & security values
+├── MeanField.lean                      (umbrella)
+├── MeanField/                          large populations of identical players
+│   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
+│   ├── Flow.lean                         feasible flows & the policies that generate them
+│   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -183,6 +188,8 @@ GameTheoryLib/
     ├── ExtensiveForm/                    extensive-form tree benchmarks
     ├── Information.lean                (umbrella)
     ├── Information/                      team & statistical-experiment benchmarks
+    ├── MeanField.lean                  (umbrella)
+    ├── MeanField/                        mean field game benchmarks
     ├── Repeated.lean                   (umbrella)
     └── Repeated/                         stochastic & no-regret benchmarks
 ```
@@ -196,6 +203,7 @@ Active pillars (strictly acyclic):
                          │            ▼
                          ├─────► ExtensiveForm
                          ├──► Information
+                         ├──► MeanField
                          └──► Repeated
   Each game pillar also uses MathlibExtras directly.
 
@@ -204,6 +212,7 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
+  MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
@@ -294,8 +303,9 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
 * **`MixedStrategy A`** is `abbrev MixedStrategy (A : Type*) := Convexity.StdSimplex ℝ A`
   in `NormalForm/MixedStrategy.lean`, reserved strictly for players' randomized
   strategies. Non-strategy finite probability distributions (priors, Nature's
-  chance lotteries, terminal leaf laws, correlated joint distributions, and
-  Markov state transitions) use Mathlib's `Convexity.StdSimplex ℝ` directly.
+  chance lotteries, terminal leaf laws, correlated joint distributions,
+  population laws, and Markov state transitions) use Mathlib's
+  `Convexity.StdSimplex ℝ` directly.
   Its $N$-player `StrategicGame.mixedExtension` also evaluates independent draws
   of complete plans in extensive games.
 * **[`StaticTeam N Ω Y E`](GameTheoryLib/Information/Teams/Defs.lean)** uses

@@ -152,7 +152,7 @@ function postProcessDocs() {
       'Identifiers from Mathlib and Lean core link directly to ',
       `<a href="${mathlibDocs}">mathlib4_docs</a>.</p>`,
       '<ul>',
-      '<li><a href="./GameTheoryLib.html">GameTheoryLib</a> — root import of all reusable game-theory modules (NormalForm, Dynamic, ExtensiveForm, Information, Repeated, MathlibExtras).</li>',
+      '<li><a href="./GameTheoryLib.html">GameTheoryLib</a> — root import of all reusable game-theory modules (NormalForm, Dynamic, ExtensiveForm, Information, Repeated, MeanField, MathlibExtras).</li>',
       '<li><a href="./GameTheoryLib/Examples.html">GameTheoryLib.Examples</a> — worked games, control benchmarks, and counterexamples.</li>',
       '<li><a href="../index.html">← Back to GameTheoryLib overview</a> · <a href="../dependencies.html">Dependency graph</a> · <a href="../progress.html">Axiom audit</a></li>',
       '</ul>',
