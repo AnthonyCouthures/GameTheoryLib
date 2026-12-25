@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { projectMeta } from './meta.mjs'
 
 export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -36,6 +37,8 @@ const paths = {
   shield: 'M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5Zm-4 10 3 3 5-6',
   file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8M8 17h6',
   terminal: 'M4 17l6-6-6-6M12 19h8',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8',
+  moon: 'M20.5 14.2A8.8 8.8 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z',
   github: 'M12 .8a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.56v-2.2c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.78 1.06.78 2.14v3.23c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .8Z',
 }
 export function icon(name, size = 18) {
@@ -54,7 +57,16 @@ const nav = [
   ['start', 'start.html', 'Get Started'],
 ]
 
-const brand = '<a class="brand" href="index.html"><img width="26" height="26" src="mark.svg" alt="">GameTheoryLib</a>'
+// Inline copy of mark.svg, so that the logo can follow the theme.
+const markSvg = readFileSync(new URL('../assets/mark.svg', import.meta.url), 'utf8').trim()
+  .replaceAll('#4a237a', 'currentColor').replace('fill="#b01e6e"', 'class="mark-dot"')
+export const brand = (size = 26) => `<a class="brand" href="index.html">${
+  markSvg.replace('<svg ', `<svg class="mark" aria-hidden="true" width="${size}" height="${size}" `)}GameTheoryLib</a>`
+
+/** Switches between light and dark; theme.js handles the click and keeps the label current. */
+export const themeButton = (size = 18) => `<button type="button" id="theme" aria-label="Switch theme" title="Switch theme">${
+  [['light', 'sun'], ['dark', 'moon']]
+    .map(([theme, glyph]) => icon(glyph, size).replace('<svg', `<svg class="theme-${theme}"`)).join('')}</button>`
 
 export function subpageBanner(title, text) {
   return `<section class="page-header subpage-header"><div class="wrap">
@@ -77,26 +89,27 @@ export function layout(data, active, title, description, body, scripts = [], opt
     ...(projectMeta.links.doi ? [`<meta name="citation_doi" content="${esc(projectMeta.links.doi)}">`] : []),
   ].join('\n') : ''
 
-  const isNewTab = id => (id === 'docs' || id === 'dependencies') && id !== active
+  const isNewTab = id => ['docs', 'blueprint', 'dependencies'].includes(id) && id !== active
   const newTab = id => isNewTab(id) ? ' target="_blank" rel="noopener"' : ''
   const tabArrow = id => isNewTab(id) ? ` ${icon('north', 12)}` : ''
 
   const chrome = isCanvas ? body : `<a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="wrap bar">
-${brand}
+${brand()}
 <nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
   `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}${tabArrow(id)}</a>`).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
+${themeButton()}
 <a class="github" href="${repo}" target="_blank" rel="noopener" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
 <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
 </div></div></header>
 <main id="main">${banner}${body}</main>
 <footer><div class="wrap foot">
-  <div class="foot-brand">${brand}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
+  <div class="foot-brand">${brand(20)}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
   <div class="foot-links">
     <a href="${docsIndex}"${newTab('docs')}>API Docs${tabArrow('docs')}</a>
-    <a href="${blueprintIndex}">Blueprint</a>
+    <a href="${blueprintIndex}"${newTab('blueprint')}>Blueprint${tabArrow('blueprint')}</a>
     <a href="${blueprintPdf}">PDF</a>
     <a href="dependencies.html"${newTab('dependencies')}>Dependencies${tabArrow('dependencies')}</a>
     <a href="progress.html">Progress</a>
@@ -123,6 +136,7 @@ ${brand}
 <meta name="twitter:description" content="${esc(description)}">
 ${scholarMeta}
 <link rel="icon" href="mark.svg" type="image/svg+xml">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 ${['search-index', 'site', ...scripts].map(s => `<script defer src="${s}.js"></script>`).join('\n')}
 </head><body${isCanvas ? ' class="canvas-page"' : ''}>
@@ -135,7 +149,7 @@ ${analyticsTag()}
 </body></html>`
 }
 
-const opensNewTab = href => /^(?:https?:\/\/|(?:\.\.\/)?(?:docs\/|dependencies\.html))/.test(href)
+const opensNewTab = href => /^(?:https?:\/\/|(?:\.\.\/)?(?:docs\/|blueprint\/|dependencies\.html))/.test(href)
 
 export const link = (href, label, glyph = 'arrow') => {
   const blank = opensNewTab(href)

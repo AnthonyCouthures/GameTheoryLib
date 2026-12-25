@@ -50,7 +50,7 @@ export function examples(data) {
     const defs = m.items.filter(d => d.kind === 'Definition').length
     const counts = [thms ? count(thms, 'theorem') : '', defs ? count(defs, 'definition') : ''].filter(Boolean)
     return `<a class="module-card" href="${modulePage(m)}" target="_blank" rel="noopener">
-      <div><code>${esc(m.label)}</code>${icon('north', 16)}</div>
+      <div><code>${esc(m.label).replaceAll('.', '.<wbr>')}</code>${icon('north', 16)}</div>
       <h3>${esc(m.title ?? m.label)}</h3>
       <p>${formatDoc(m.summary ?? m.name)}</p>
       <small>${counts.join(' <span>·</span> ') || count(m.items.length, 'declaration')}</small>
