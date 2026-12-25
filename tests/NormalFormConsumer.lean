@@ -468,3 +468,19 @@ example : (StrategicGame.mk (fun _ : Fin 3 => ℤ) fun σ i =>
     (fun _ _ _ (x y : ℤ) => mul_comm x y) fun _ _ => rfl
 
 end PotentialConstructions
+
+section VariationalStability
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {V : N → Type*} [∀ i, NormedAddCommGroup (V i)]
+  [∀ i, InnerProductSpace ℝ (V i)] [∀ i, CompleteSpace (V i)] {G : ConstrainedGame N V ℝ}
+
+-- A stable set gives a pure equilibrium, although payoffs need not be concave.
+example {r : N → ℝ} {S : Set (PiLp 2 V)} (hr : ∀ i, 0 < r i) (hv : ∀ i, Convex ℝ (G.actions i))
+    (hd : ∀ x ∈ G.feasible, ∀ i, DifferentiableAt ℝ (G.ownPayoff x i) (x i))
+    (hS : IsVariationallyStable G.feasible (G.weightedGradient r) S) :
+    ∃ σ, G.toStrategicGame.IsNashEquilibrium σ := by
+  obtain ⟨p, hp⟩ := hS.nonempty
+  exact ⟨G.profileEquiv.symm ⟨p, hS.subset hp⟩,
+    (ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable hr hv hd hS _).mpr hp⟩
+
+end VariationalStability

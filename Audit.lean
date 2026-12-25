@@ -176,6 +176,7 @@ run_cmd do
 #print axioms GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling
 #print axioms GameTheoryLib.MathlibExtras.isMirrorMap_softmax
 #print axioms GameTheoryLib.NoRegret.toLp_hedge_weights
+#print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
