@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import vm from 'node:vm'
+import { isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -538,6 +539,31 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
   for (const rel of ['', 'dependencies.html', 'examples.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
+  }
+})
+
+test('blueprint reading pages get the site menu and styles, and the graph page keeps its own', () => {
+  const toggle = '<svg  id="toc-toggle" class="icon"><use xlink:href="symbol-defs.svg#icon-list-numbered"></use></svg>'
+  const raw = (header, body) => `<html><head>\n</head>\n\n<body>\n<header>\n${toggle}${header}\n</header>\n${body}</body></html>`
+  const contents = styleReadingPage(raw('', '<div class="titlepage"></div>'))
+  const section = styleReadingPage(raw('\n<h1 id="doc_title"><a href="index.html">Old title</a></h1>', '<div class="proof_heading"></div>'))
+
+  assert.ok(contents.includes('<body class="contents no-proofs">'))
+  assert.ok(section.includes('<body>'))
+  for (const html of [contents, section]) {
+    assert.ok(html.includes(toggle) && !html.includes('Old title'))
+    assert.equal(html.split('id="doc_title"').length, 2)
+    assert.match(html, /<a href="index\.html" aria-current="page">Blueprint<\/a>/)
+    assert.equal(html.split('aria-current').length, 2)
+    assert.equal(styleReadingPage(html), html)
+  }
+  assert.throws(() => styleReadingPage('<html><head></head><body></body></html>'), /Unexpected blueprint page header/)
+  assert.ok(!isReadingPage('dep_graph_document.html') && !isReadingPage('symbol-defs.svg'))
+
+  if (hasBuiltBlueprintWeb) {
+    for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
+      assert.equal(read('blueprint/' + name).includes('href="../blueprint.css"'), isReadingPage(name), name)
+    }
   }
 })
 
