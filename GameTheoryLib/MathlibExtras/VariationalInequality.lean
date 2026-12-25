@@ -70,7 +70,8 @@ theorem SolvesVI.unique {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
   exact hpos.not_ge (hxy.trans (hy x x.property))
 
 /-- If a continuous field passes the test at every other point of a convex set, then `x`
-solves the variational inequality. The field need not be monotone. -/
+solves the variational inequality. The field need not be monotone. This is one direction
+of Minty's lemma, `solvesVI_iff_forall_inner` in `MathlibExtras/MonotoneVI.lean`. -/
 theorem solvesVI_of_forall_inner (hv : Convex ℝ K) (hF : ContinuousOn F K) (x : K)
     (h : ∀ y ∈ K, 0 ≤ ⟪F y, y - x⟫) : SolvesVI K F x := by
   intro y hy

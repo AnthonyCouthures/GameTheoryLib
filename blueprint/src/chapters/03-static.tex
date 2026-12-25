@@ -813,6 +813,57 @@ This chapter develops Phase~2 of GameTheoryLib:
   $K_i$ in a Hilbert space makes the product $K$ closed, hence complete.
 \end{proof}
 
+\begin{theorem}[Existence for monotone fields on compact sets]
+  \label{thm:monotone-vi}
+  \lean{GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner, GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone, GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_monotone}
+  \leanok
+  \uses{def:vi-monotone, thm:constrained-game-vi}
+  Let $K$ be a convex subset of a real inner product space and let $F$ be continuous on $K$
+  with $\langle F(x) - F(y), x - y \rangle \ge 0$ for all $x, y \in K$.
+  \begin{enumerate}
+    \item A point $x \in K$ solves $\operatorname{VI}(K, F)$ if and only if
+          $\langle F(y), y - x \rangle \ge 0$ for all $y \in K$~\cite[Lemma~1]{Minty1967}.
+    \item If $K$ is nonempty and compact, $\operatorname{VI}(K, F)$ has a
+          solution~\cite[Theorem~3 with Lemma~1]{Minty1967}. In finite dimension continuity
+          alone is enough~\cite[Corollary~2.2.5]{FacchineiPang2003}.
+    \item A concave game as in Theorem~\ref{thm:constrained-game-vi} with nonempty compact
+          action sets has a pure Nash equilibrium if its weighted pseudogradient is
+          continuous and monotone on the feasible set.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:constrained-game-vi}
+  For~(1), monotonicity gives one direction. For the other, test the point
+  $x + t(y - x)$, divide by $t > 0$, and let $t \to 0$. For~(2), take
+  $y_1, \dots, y_n \in K$ and let $D$ be the convex hull of the points
+  $(F(y_i), \langle F(y_i), y_i \rangle)$. Sion's theorem gives a saddle $(x, d)$ of
+  $\langle u, x \rangle - c$ for $x \in K$ and $(u, c) \in D$. If $d$ has weights $q$,
+  monotonicity shows that $\sum_j q_j y_j$ makes the function at $d$ nonpositive. Hence
+  $\langle F(y_i), y_i - x \rangle \ge 0$ for each $i$. These conditions are closed in $x$, so
+  compactness gives one $x$ for all $y \in K$, and~(1) applies. Part~(3) follows from
+  Theorem~\ref{thm:constrained-game-vi}.
+\end{proof}
+
+\begin{proposition}[Cyclic crowding on three sites]
+  \label{prop:cyclic-crowding}
+  \lean{GameTheoryLib.Examples.CyclicCrowding.monotone, GameTheoryLib.Examples.CyclicCrowding.not_strictlyMonotone, GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff, GameTheoryLib.Examples.CyclicCrowding.not_exists_potential}
+  \leanok
+  \uses{def:vi-monotone, thm:monotone-vi}
+  On the simplex of $\R^3$ let $F(x)_i = x_{i+1} - x_{i+2}$ with indices modulo $3$. Then
+  $\langle F(x) - F(y), x - y \rangle = 0$ for all $x, y$, so $F$ is monotone but not strictly
+  monotone. The uniform distribution is the only solution, and $F$ is not the derivative of
+  any function on the simplex.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  At a solution $x$, testing the three vertices gives $F(x)_i \ge 0$ for each $i$, so all
+  $x_i$ are equal. A function with derivative $F$ would change by $-1$ along each edge of the
+  triangle, hence by $-3$ around a closed loop.
+\end{proof}
+
 \begin{proposition}[Coupled quadratic game with an active boundary constraint]
   \label{prop:coupled-quadratic}
   \lean{GameTheoryLib.Examples.CoupledQuadratic.stronglyMonotone, GameTheoryLib.Examples.CoupledQuadratic.lipschitz, GameTheoryLib.Examples.CoupledQuadratic.unique_nash, GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff}

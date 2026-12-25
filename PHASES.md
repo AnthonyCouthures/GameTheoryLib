@@ -284,13 +284,23 @@ identifies solutions of the variational inequality with [fixed points](GameTheor
 of $x\mapsto P_K(x-\alpha F(x))$. Nonexpansiveness gives the squared distance bound
 with factor $1-2\alpha m+\alpha^2L^2$, which contracts for every $0<\alpha<2m/L^2$.
 
+A Lipschitz bound and strong monotonicity are not needed for existence on compact sets.
+In [`MathlibExtras/MonotoneVI.lean`](GameTheoryLib/MathlibExtras/MonotoneVI.lean), a continuous
+monotone field on a nonempty compact convex set has a solution (`exists_solvesVI_of_monotone`).
+Mathlib's Sion minimax theorem solves the inequalities at
+finitely many test points, and compactness gives a common solution. A concave game with
+such a field therefore has an equilibrium (`ConstrainedGame.exists_isNashEquilibrium_of_monotone`).
+
 **Example.** For [coupled quadratic costs](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean)
 $a^2-(2+b)a$ and $b^2-(2-a)b$ on $[0,1]^2$, the unit-weight field has
 modulus $2$ and Lipschitz constant $\sqrt{5}$.
 The unique equilibrium is $(1,1/2)$, where $F=(-1/2,0)$ and every feasible
 displacement has a nonpositive first component.
+[Cyclic crowding](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean) on three sites has a monotone
+field with $\langle F(x)-F(y),x-y\rangle=0$ for all $x,y$ and no potential. Its only solution
+is the uniform distribution.
 
-**Plan & Read.** [Implementation plan](plans/2C.md). `[FP03]` Vol. I (historical: `[Ros65]`).
+**Plan & Read.** [Implementation plan](plans/2C.md). `[FP03]` Vol. I, `[Min67]` (historical: `[Ros65]`).
 
 ### 2D Harmonic games and game decomposition
 

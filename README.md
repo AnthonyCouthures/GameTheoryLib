@@ -111,12 +111,12 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   for exact potentials and ways to build them, weighted potentials, the weak-cycle
   test for ordinal potentials, best-response and pseudo-potentials, Rosenthal's
   congestion potential, price of anarchy bounds for smooth and affine congestion
-  games, variational-inequality existence/uniqueness on Hilbert spaces, equilibria
-  as maximizers of concave potentials, the cross-derivative test, approximate
-  equilibria, orthogonal Hodge decomposition into potential, harmonic, and
-  non-strategic subspaces, saddle-point interchangeability, mixed best-response
-  support criteria, convex–concave quadratic games, and Sion / von Neumann minimax
-  theorems.
+  games, variational-inequality existence/uniqueness on Hilbert spaces, existence for
+  monotone fields on compact sets, equilibria as maximizers of concave potentials, the
+  cross-derivative test, approximate equilibria, orthogonal Hodge decomposition into
+  potential, harmonic, and non-strategic subspaces, saddle-point interchangeability,
+  mixed best-response support criteria, convex–concave quadratic games, and Sion /
+  von Neumann minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
   [Defs](GameTheoryLib/Dynamic/Defs.lean),
   [Observation](GameTheoryLib/Dynamic/Observation.lean),
@@ -180,6 +180,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
   [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
+  [MonotoneVI](GameTheoryLib/MathlibExtras/MonotoneVI.lean),
   [NegEntropy](GameTheoryLib/MathlibExtras/NegEntropy.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
@@ -214,6 +215,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [a pseudo-potential game with a best-response cycle](GameTheoryLib/Examples/NormalForm/PseudoPotentialCycle.lean),
   [Stackelberg commitment and tie-breaking](GameTheoryLib/Examples/NormalForm/Stackelberg.lean),
   [coupled quadratic VIs](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
+  [cyclic crowding without a potential](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean),
   [variational stability without monotonicity](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean),
   [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),

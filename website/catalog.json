@@ -1,5 +1,5 @@
 {
-  "digest": "e96559c05c0ef67f0c9a46a355c2cc271c0844d5bd7cf7690b436209d8666de1",
+  "digest": "6c739c61efd2d75da3f56c7f40f9cb18da421a3a52e45ba2d7b95672d3547604",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3029,7 +3029,7 @@
     {
       "name": "GameTheoryLib.Examples.NormalForm",
       "doc": "# Normal-form game examples\n\nWorked normal-form games and counterexamples covering pure and mixed matching\npennies, quadratic minimax and saddle thresholds, dominance and improvement\ncycles, potential and congestion classes, the price of anarchy, Stackelberg\ncommitment, concave variational inequalities, variational stability without\nmonotonicity, and Hodge decompositions.",
-      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
+      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -3311,6 +3311,77 @@
           "line": 71,
           "doc": "The equilibrium costs exactly `5/2` times the optimum, so the bound for affine\ncongestion games cannot be improved.",
           "uses": ["GameTheoryLib.CongestionGame.socialCost","GameTheoryLib.Examples.CyclicCongestion.network","GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours","GameTheoryLib.Examples.CyclicCongestion.socialCost_own"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.NormalForm.CyclicCrowding",
+      "doc": "# Cyclic crowding on three sites\n\nA unit mass spreads over three sites in a circle. The cost of a site is the mass\nat the next site minus the mass at the site after that. The cost field is\nmonotone, but the monotonicity inequality is always an equality. Results for\nstrictly monotone fields therefore do not apply, and the costs have no potential.\nCompactness and monotonicity still give a solution, which is the uniform one.",
+      "imports": ["GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.VariationalInequality","Mathlib.Analysis.Calculus.FDeriv.Defs","GameTheoryLib.MathlibExtras.MonotoneVI","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.MeanValue","Mathlib.Tactic.FinCases","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.field",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "The cost of each site: the mass at the next site minus the mass after it.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.field_apply",
+          "kind": "Theorem",
+          "line": 37,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.inner_field_sub",
+          "kind": "Theorem",
+          "line": 41,
+          "doc": "The cross terms cancel, so the monotonicity inequality is an equality.",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.monotone",
+          "kind": "Theorem",
+          "line": 47,
+          "doc": "The field is monotone.",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.Examples.CyclicCrowding.inner_field_sub","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.not_strictlyMonotone",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "The field is not strictly monotone, so the uniqueness theorem does not apply.",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.Examples.CyclicCrowding.inner_field_sub","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.exists_solvesVI",
+          "kind": "Theorem",
+          "line": 75,
+          "doc": "The existence theorem for monotone fields applies.",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.Examples.CyclicCrowding.monotone","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "The only solution is the uniform distribution.",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CyclicCrowding.not_exists_potential",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "No function on the simplex has the costs as its derivative. Its value\nwould drop by one along each edge of the triangle, and so by three on a closed loop.",
+          "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.probabilitySimplex"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6521,7 +6592,7 @@
     {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -6724,6 +6795,37 @@
           "line": 194,
           "doc": "The metric projection is the mirror map of half the squared norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Example 3.1.",
           "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.MonotoneVI",
+      "doc": "# Monotone variational inequalities on compact sets\n\nA continuous monotone field on a nonempty compact convex set has a solution of\nits variational inequality. No strict or strong monotonicity is needed, so there\ncan be many solutions. Minty's lemma moves the field from the unknown point to\nthe test point, which makes the inequalities linear in the unknown. Sion's\nminimax theorem solves them for finitely many test points, and compactness\nhandles all test points at once.\n\nPlain monotonicity is `StronglyMonotoneOn K F 0`.",
+      "imports": ["GameTheoryLib.MathlibExtras.VariationalInequality","Mathlib.Analysis.Convex.Topology","Mathlib.Analysis.InnerProductSpace.Continuous","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring","Mathlib.Topology.Sion"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.stronglyMonotoneOn_zero_iff",
+          "kind": "Theorem",
+          "line": 34,
+          "doc": "With modulus zero, strong monotonicity is plain monotonicity.",
+          "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "Minty's lemma. For a continuous monotone field, the inequality can be tested\nwith the field at the other point. The new inequalities are linear in `x`.\n\nReference: Minty, *On the generalization of a direct method of the calculus of\nvariations* (1967), Lemma 1, where continuity along segments is enough.",
+          "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner","GameTheoryLib.MathlibExtras.stronglyMonotoneOn_zero_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone",
+          "kind": "Theorem",
+          "line": 121,
+          "doc": "A continuous monotone field on a nonempty compact convex set has a solution of\nits variational inequality. The field needs no Lipschitz bound. In finite dimension\ncontinuity alone is enough: see Facchinei & Pang, *Finite-Dimensional Variational\nInequalities and Complementarity Problems* (2003), vol. I, Corollary 2.2.5.\n\nReference: Minty, *On the generalization of a direct method of the calculus of\nvariations* (1967), Theorem 3 with Lemma 1.",
+          "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -7440,15 +7542,15 @@
         {
           "id": "GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner",
           "kind": "Theorem",
-          "line": 74,
-          "doc": "If a continuous field passes the test at every other point of a convex set, then `x`\nsolves the variational inequality. The field need not be monotone.",
+          "line": 75,
+          "doc": "If a continuous field passes the test at every other point of a convex set, then `x`\nsolves the variational inequality. The field need not be monotone. This is one direction\nof Minty's lemma, `solvesVI_iff_forall_inner` in `MathlibExtras/MonotoneVI.lean`.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable",
           "kind": "Type",
-          "line": 101,
+          "line": 102,
           "doc": "A nonempty set `S` of feasible points is globally variationally stable for `F` if\n`⟪F x, x - p⟫` is nonnegative for feasible `x` and `p ∈ S`, and vanishes exactly for `x ∈ S`.\nThe reference also asks that `S` be closed, which follows when `K` is closed and `F` is\ncontinuous on `K`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 2.6, with `F` the negative payoff gradient.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7456,7 +7558,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty",
           "kind": "Theorem",
-          "line": 103,
+          "line": 104,
           "doc": "There is a stable point.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7464,7 +7566,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.subset",
           "kind": "Theorem",
-          "line": 105,
+          "line": 106,
           "doc": "Stable points are feasible.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7472,7 +7574,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg",
           "kind": "Theorem",
-          "line": 107,
+          "line": 108,
           "doc": "The field never points toward a stable point.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7480,7 +7582,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff",
           "kind": "Theorem",
-          "line": 109,
+          "line": 110,
           "doc": "Equality holds only on the stable set.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7488,7 +7590,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable",
           "kind": "Theorem",
-          "line": 116,
+          "line": 117,
           "doc": "The solution of the variational inequality for a strictly monotone field is\nvariationally stable.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 2.4.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7496,7 +7598,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI",
           "kind": "Theorem",
-          "line": 138,
+          "line": 139,
           "doc": "Every solution of the variational inequality belongs to the stable set.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.SolvesVI"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7504,7 +7606,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff",
           "kind": "Theorem",
-          "line": 150,
+          "line": 151,
           "doc": "For a continuous field on a convex set, the stable set is exactly the solution set of\nthe variational inequality.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(c).",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7512,7 +7614,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable",
           "kind": "Theorem",
-          "line": 155,
+          "line": 156,
           "doc": "A continuous field on a convex set has at most one variationally stable set.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.SolvesVI"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7520,7 +7622,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed",
           "kind": "Theorem",
-          "line": 165,
+          "line": 166,
           "doc": "Stable sets of a continuous field on a closed set are closed.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7528,7 +7630,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.convex",
           "kind": "Theorem",
-          "line": 181,
+          "line": 182,
           "doc": "Stable sets on a convex set are convex, without any regularity of the field.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(a), here for globally stable sets. The\nreference also covers local stability.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7536,7 +7638,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.projectedStep",
           "kind": "Definition",
-          "line": 201,
+          "line": 202,
           "doc": "Take a forward step along `-F`, then project back into the feasible set.",
           "uses": ["GameTheoryLib.MathlibExtras.metricProjection"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7544,7 +7646,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt",
           "kind": "Theorem",
-          "line": 208,
+          "line": 209,
           "doc": "A positive step has exactly the VI solutions as fixed points.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_eq_iff","GameTheoryLib.MathlibExtras.projectedStep"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7552,7 +7654,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.projectedStep_dist_sq_le",
           "kind": "Theorem",
-          "line": 217,
+          "line": 218,
           "doc": "The factor on squared distances is `1 - 2αm + α²L²`. This estimate holds\nfor every nonnegative step size, even beyond the contraction range.",
           "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.projectedStep"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7560,7 +7662,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.contractingWith_projectedStep",
           "kind": "Theorem",
-          "line": 239,
+          "line": 240,
           "doc": "Every step strictly between zero and `2m/L²` makes the projected map a\ncontraction. The real square root also handles a singleton feasible set.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1,\nthe text before equation (1.2).",
           "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.projectedStep","GameTheoryLib.MathlibExtras.projectedStep_dist_sq_le"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7568,7 +7670,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.existsUnique_solvesVI",
           "kind": "Theorem",
-          "line": 262,
+          "line": 263,
           "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3(b), where continuity is enough\nin finite dimension.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.contractingWith_projectedStep","GameTheoryLib.MathlibExtras.projectedStep","GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -8052,7 +8154,7 @@
     },
     {
       "name": "GameTheoryLib.NormalForm",
-      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, exact, weighted, ordinal,\nbest-response, and pseudo-potentials, the four-cycle and cross-derivative tests,\napproximate and coarse correlated equilibria, congestion games, smooth games and the\nprice of anarchy, Stackelberg commitment, concave variational inequalities, concave\npotentials, harmonic games and Hodge decomposition, and minimax.",
+      "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, exact, weighted, ordinal,\nbest-response, and pseudo-potentials, the four-cycle and cross-derivative tests,\napproximate and coarse correlated equilibria, congestion games, smooth games and the\nprice of anarchy, Stackelberg commitment, concave and monotone variational inequalities,\nconcave potentials, harmonic games and Hodge decomposition, and minimax.",
       "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.ConstrainedPiLp","GameTheoryLib.NormalForm.Correlated","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Smoothness","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.VariationalStability","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
@@ -8169,21 +8271,21 @@
     },
     {
       "name": "GameTheoryLib.NormalForm.ConcaveVI",
-      "doc": "# Nash equilibria of concave games\n\nEach player maximizes a payoff over an independent feasible set in a real\nHilbert space. Positive weights preserve the individual optimality tests.\nUsing the Hilbert product norm makes their sum a single variational inequality.\nOnly the existence argument needs closed and nonempty action sets.",
-      "imports": ["GameTheoryLib.MathlibExtras.VariationalInequality","GameTheoryLib.NormalForm.ConstrainedPiLp","Mathlib.Analysis.Calculus.Gradient.Basic","Mathlib.Analysis.Convex.Function","Mathlib.Analysis.InnerProductSpace.PiL2","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.PiL2"],
+      "doc": "# Nash equilibria of concave games\n\nEach player maximizes a payoff over an independent feasible set in a real\nHilbert space. Positive weights preserve the individual optimality tests.\nUsing the Hilbert product norm makes their sum a single variational inequality.\nOnly the existence arguments need closed and nonempty action sets. Compact sets\nand a continuous monotone field are enough for existence without uniqueness.",
+      "imports": ["GameTheoryLib.MathlibExtras.VariationalInequality","GameTheoryLib.NormalForm.ConstrainedPiLp","Mathlib.Analysis.Calculus.Gradient.Basic","Mathlib.Analysis.Convex.Function","Mathlib.Analysis.InnerProductSpace.PiL2","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.PiL2"],
       "items": [
         {
           "id": "GameTheoryLib.ConstrainedGame.weightedGradient",
           "kind": "Definition",
-          "line": 37,
-          "doc": "The negative own-action gradients, scaled by the player weights. The\nminus sign accounts for payoff maximization.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), §3, equation (3.9).",
+          "line": 40,
+          "doc": "The negative own-action gradients, scaled by the player weights. Rosen also\nmaximizes payoffs, but has no minus sign. With it, his diagonally strictly concave\ngames have a strictly monotone field.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), §3, equation (3.9).",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.ownPayoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI",
           "kind": "Theorem",
-          "line": 49,
+          "line": 52,
           "doc": "The Nash inequalities are equivalent to the VI for any positive player\nweights. Each own-action slice only needs a derivative at the candidate,\nand opponents are held fixed at that profile.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.inner_sub_nonneg_on_pi_iff","GameTheoryLib.MathlibExtras.isMaxOn_iff_fderiv_nonpos","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -8191,7 +8293,7 @@
         {
           "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictlyMonotone",
           "kind": "Theorem",
-          "line": 75,
+          "line": 78,
           "doc": "Under strict monotonicity any two equilibria coincide. This conclusion\nrequires neither closedness nor an existence assumption.\n\nReference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave\nN-Person Games* (1965), Theorem 2.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.SolvesVI.unique","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -8199,9 +8301,17 @@
         {
           "id": "GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 90,
+          "line": 93,
           "doc": "Strong monotonicity and a Lipschitz bound on the feasible product give\na unique equilibrium by contraction of the projected gradient step.\nThe action sets can be unbounded.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2 and Theorem 2.3.3.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.existsUnique_solvesVI","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_monotone",
+          "kind": "Theorem",
+          "line": 121,
+          "doc": "A concave game with nonempty compact action sets has an equilibrium if its\nweighted gradient field is continuous and monotone. There can be several. In finite\ndimension monotonicity is not needed: see Theorem 1 of Rosen, *Existence and Uniqueness\nof Equilibrium Points for Concave N-Person Games* (1965), or Corollary 2.2.5 of the\nreference.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Proposition 1.4.2, for the variational\ninequality.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

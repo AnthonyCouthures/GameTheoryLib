@@ -469,6 +469,28 @@ example : (StrategicGame.mk (fun _ : Fin 3 => ℤ) fun σ i =>
 
 end PotentialConstructions
 
+section MonotoneVI
+
+-- A game with constant payoffs has a constant zero field.
+example (a b : ℝ) (h : a ≤ b) (c : ℝ) :
+    let G : ConstrainedGame Bool (fun _ => ℝ) ℝ := ⟨fun _ => Set.Icc a b, fun _ _ => c⟩
+    ∃ σ, G.toStrategicGame.IsNashEquilibrium σ := by
+  intro G
+  have hG : G.weightedGradient (fun _ => 1) = 0 := by
+    funext x
+    ext i
+    change (-1 : ℝ) • gradient (fun _ : ℝ => c) (x i) = 0
+    rw [gradient_fun_const, smul_zero]
+  refine G.exists_isNashEquilibrium_of_monotone (r := fun _ => 1) (fun _ => one_pos)
+    (fun _ _ _ => concaveOn_const _ (convex_Icc a b)) (fun _ _ _ => differentiableAt_const _)
+    (fun _ => Set.nonempty_Icc.mpr h) (fun _ => isCompact_Icc) ?_ ?_
+  · rw [hG]
+    exact continuousOn_const
+  · rw [hG, stronglyMonotoneOn_zero_iff]
+    simp
+
+end MonotoneVI
+
 section VariationalStability
 
 variable {N : Type*} [Fintype N] [DecidableEq N] {V : N → Type*} [∀ i, NormedAddCommGroup (V i)]

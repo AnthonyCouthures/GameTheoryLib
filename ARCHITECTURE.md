@@ -56,6 +56,7 @@ GameTheoryLib/
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
+│   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
@@ -213,6 +214,7 @@ Active module flow:
                 └──► NormalForm/ZeroSum/{MixedStrategy, Minimax}
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
+  MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   NormalForm/Constrained ──► Information/Teams/Defs

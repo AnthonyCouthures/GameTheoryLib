@@ -940,3 +940,17 @@ example (π : Policy 1 Bool Bool) :
   norm_num
 
 end TwoSites
+
+section CyclicCrowding
+
+open GameTheoryLib.Examples.CyclicCrowding
+
+-- The solution is unique although the field is not strictly monotone.
+example : (∃! x : probabilitySimplex (Fin 3), SolvesVI (probabilitySimplex (Fin 3)) field x) ∧
+    ¬ StrictlyMonotoneOn (probabilitySimplex (Fin 3)) field := by
+  obtain ⟨x, hx⟩ := exists_solvesVI
+  refine ⟨⟨x, hx, fun y hy => Subtype.ext ?_⟩, not_strictlyMonotone⟩
+  ext i
+  rw [(solvesVI_iff y).mp hy, (solvesVI_iff x).mp hx]
+
+end CyclicCrowding

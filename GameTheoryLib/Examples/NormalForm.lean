@@ -5,6 +5,7 @@ public import GameTheoryLib.Examples.NormalForm.ConcavePotentialTies
 public import GameTheoryLib.Examples.NormalForm.CoupledQuadratic
 public import GameTheoryLib.Examples.NormalForm.Cournot
 public import GameTheoryLib.Examples.NormalForm.CyclicCongestion
+public import GameTheoryLib.Examples.NormalForm.CyclicCrowding
 public import GameTheoryLib.Examples.NormalForm.HodgeDecomposition
 public import GameTheoryLib.Examples.NormalForm.MatchingPennies
 public import GameTheoryLib.Examples.NormalForm.MatchingPenniesExit

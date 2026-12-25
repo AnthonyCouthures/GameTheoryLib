@@ -159,6 +159,36 @@ example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K) (hL : 0 < 
 
 end VariationalInequalities
 
+section MonotoneVI
+
+open scoped RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {F : E → E}
+
+-- The zero field is monotone, and every feasible point solves its inequality.
+example (x : K) : SolvesVI K (fun _ => 0) x := fun _ _ => by rw [inner_zero_left]
+
+-- Monotonicity makes the solution set convex: Minty's inequalities are linear in `x`.
+example (hv : Convex ℝ K) (hF : ContinuousOn F K) (hmono : StronglyMonotoneOn K F 0)
+    {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hab : a + b = 1) :
+    SolvesVI K F ⟨a • x.val + b • y.val, hv x.property y.property ha hb hab⟩ := by
+  rw [solvesVI_iff_forall_inner hv hF hmono] at hx hy ⊢
+  intro z hz
+  have h : z - (a • x.val + b • y.val) = a • (z - x.val) + b • (z - y.val) := by
+    rw [smul_sub, smul_sub, sub_add_sub_comm, ← add_smul, hab, one_smul]
+  rw [h, inner_add_right, real_inner_smul_right, real_inner_smul_right]
+  exact add_nonneg (mul_nonneg ha (hx z hz)) (mul_nonneg hb (hy z hz))
+
+-- A strongly monotone continuous field needs no Lipschitz bound on a compact set.
+example (hne : K.Nonempty) (hc : IsCompact K) (hv : Convex ℝ K) (hF : ContinuousOn F K) {m : ℝ}
+    (hm : 0 < m) (hmono : StronglyMonotoneOn K F m) : ∃! x : K, SolvesVI K F x := by
+  obtain ⟨x, hx⟩ := exists_solvesVI_of_monotone hne hc hv hF fun x hx y hy =>
+    (mul_le_mul_of_nonneg_right hm.le (sq_nonneg _)).trans (hmono x hx y hy)
+  exact ⟨x, hx, fun _ hy => hy.unique hx (hmono.strict hm)⟩
+
+end MonotoneVI
+
 -- Even at the corner of the nonnegative orthant, coordinate tests suffice.
 example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
     (hc : ConvexOn ℝ {x | ∀ i, 0 ≤ x i} f) (hd : DifferentiableAt ℝ f 0)
