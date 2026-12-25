@@ -1673,10 +1673,6 @@ input.ps-search {
   nav a { padding-block: 10px; font-size: .96rem }
   nav [aria-current]::after { display: none }
 }
-@media (max-width: 360px) {
-  .bar { gap: 6px }
-  .tools { gap: 8px }
-}
 @media (max-width: 820px) {
   .bar { height: 52px }
   .pillar-row, .examples-grid, .demo { grid-template-columns: 1fr }
@@ -1722,6 +1718,10 @@ input.ps-search {
   .copy span { display: none }
   pre { font-size: .82rem; padding: 12px 14px }
   #plot { padding: 20px 16px }
+}
+@media (max-width: 360px) {
+  .bar { gap: 6px }
+  .tools { gap: 8px }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
