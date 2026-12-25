@@ -116,9 +116,10 @@ theorem isExactPotentialGame_of_hasFDerivWithinAt [Finite N] (hc : ∀ i, Convex
 
 /-- On open convex action sets, a game with twice continuously differentiable payoffs has
 an exact potential if and only if the cross-derivatives of any two players' payoffs agree.
+If the sets are not open, `isExactPotentialGame_of_hasFDerivWithinAt` gives one direction.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats
-intervals of real numbers. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats arbitrary
+intervals of real numbers and also gives the potential as an integral along a path. -/
 theorem isExactPotentialGame_iff_cross_derivatives [Fintype N] (hc : ∀ i, Convex ℝ (G.actions i))
     (ho : ∀ i, IsOpen (G.actions i))
     (hu : ∀ i, ContDiffOn ℝ 2 (fun x => G.payoff x i) (Set.univ.pi G.actions)) :

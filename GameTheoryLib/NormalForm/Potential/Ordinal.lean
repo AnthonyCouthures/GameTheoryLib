@@ -84,7 +84,8 @@ private theorem isOrdinalPotential_of_path {V : Type*} [Preorder V] {Φ : G.Prof
 in some linear order if and only if it has no weak improvement cycle.
 
 Reference: Voorneveld & Norde, *A Characterization of Ordinal Potential Games* (1997),
-where the potential is real-valued. -/
+Theorem 3.1. There the potential is real-valued, which needs a second condition on the
+order of the profiles. -/
 theorem exists_isOrdinalPotentialGame_iff :
     (∃ (V : Type (max u v)) (_ : LinearOrder V), G.IsOrdinalPotentialGame V) ↔
       G.HasNoWeakImprovementCycle := by

@@ -101,7 +101,8 @@ theorem IsGeneralizedOrdinalPotential.length_lt_card [LT U]
 
 /-- There is no infinite path consisting entirely of strict improvements.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5, which also has
+the converse. -/
 theorem IsGeneralizedOrdinalPotential.no_infinite_improvement_path [LT U]
     (hΦ : G.IsGeneralizedOrdinalPotential Φ) :
     ¬ ∃ p : ℕ → G.Profile, ∀ n, G.Improves (p n) (p (n + 1)) := by
@@ -113,7 +114,8 @@ variable [LinearOrder U]
 /-- Every maximal improvement path reaches a pure Nash equilibrium in fewer
 moves than there are profiles and remains there.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), §2, Lemmas 2.3 and 2.5. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5 and the remark after
+Lemma 2.3. -/
 theorem IsGeneralizedOrdinalPotential.converges (hΦ : G.IsGeneralizedOrdinalPotential Φ)
     {p : ℕ → G.Profile} (hp : G.IsMaximalImprovementPath p) :
     ∃ n < Nat.card G.Profile, G.IsNashEquilibrium (p n) ∧ ∀ m ≥ n, p m = p n := by

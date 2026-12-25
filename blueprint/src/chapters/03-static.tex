@@ -437,11 +437,12 @@ This chapter develops Phase~2 of GameTheoryLib:
   \uses{def:nash-eq}
   Let $\Phi$ map the profiles of a strategic game to an ordered set.
   \begin{enumerate}
-    \item $\Phi$ is a \emph{best-response potential}~\cite{Voorneveld2000} if, for every
-          profile $\sigma$ and player $i$, the best responses of $i$ are exactly the
+    \item $\Phi$ is a \emph{best-response potential}~\cite[Definition~2.1]{Voorneveld2000} if, for
+          every profile $\sigma$ and player $i$, the best responses of $i$ are exactly the
           maximizers of $a \mapsto \Phi\dev{\sigma}{i}{a}$.
-    \item $\Phi$ is a \emph{pseudo-potential}~\cite{DubeyHaimankoZapechelnyuk2006} if these
-          maximizers are best responses.
+    \item $\Phi$ is a \emph{pseudo-potential}~\cite[\S3]{DubeyHaimankoZapechelnyuk2006} if these
+          maximizers are best responses. The reference also requires $\Phi$ to be
+          continuous.
     \item A \emph{best-response move} takes one player from an action that is not a best
           response to one that is.
   \end{enumerate}
