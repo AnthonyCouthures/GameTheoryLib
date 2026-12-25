@@ -59,7 +59,7 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, 6A–6C, and 7A),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
 `GameTheoryLib.Dynamic`, `GameTheoryLib.Information`, `GameTheoryLib.Repeated`,
@@ -171,7 +171,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Learning in games](GameTheoryLib/Repeated/Learning.lean) proves that
   [dual averaging](GameTheoryLib/Repeated/Learning/Convergence.lean) approaches
   variationally stable sets, also when the players
-  [do not know their weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
+  [do not know their weights](GameTheoryLib/Repeated/Learning/Decentralized.lean), and
+  the equilibria of [concave potential games](GameTheoryLib/Repeated/Learning/Potential.lean).
 - **MeanField** ([GameTheoryLib.MeanField](GameTheoryLib/MeanField.lean):
   [Basic](GameTheoryLib/MeanField/Basic.lean),
   [Flow](GameTheoryLib/MeanField/Flow.lean),
@@ -222,7 +223,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [coupled quadratic VIs](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
   [cyclic crowding without a potential](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean),
   [variational stability without monotonicity](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean),
-  [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean),
+  [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean) and
+  [its learning dynamics](GameTheoryLib/Examples/Repeated/CournotLearning.lean),
   [learning in the coupled quadratic game](GameTheoryLib/Examples/Repeated/CoupledQuadraticLearning.lean),
   [monotone fields without convergence](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean),
   [learning with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean),

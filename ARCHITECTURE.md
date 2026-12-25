@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, 6A–6C, and 7A) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -79,7 +79,7 @@ GameTheoryLib/
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
-│   ├── VariationalStability.lean         variationally stable sets & Nash equilibria
+│   ├── VariationalStability.lean         stable sets, Nash equilibria & concave potentials
 │   ├── Potential.lean                  (umbrella)
 │   ├── Potential/                        potential and congestion games (Phases 2A, 2E–2H)
 │   │   ├── Basic.lean                      exact / ordinal / generalized potentials & convergence
@@ -163,7 +163,8 @@ GameTheoryLib/
 │   ├── Learning.lean                   (umbrella)
 │   └── Learning/                         convergence of play to equilibria (Phase 5F)
 │       ├── Convergence.lean                dual averaging & variationally stable sets
-│       └── Decentralized.lean              own gradients, unknown player weights
+│       ├── Decentralized.lean              own gradients, unknown player weights
+│       └── Potential.lean                  equilibria of concave potential games
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -243,7 +244,7 @@ Active module flow:
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
-  NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized
+  NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion

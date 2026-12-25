@@ -741,3 +741,26 @@ feasible set of a game with continuous actions. All feedback is exact.
   positive if $x_0\ne0$. Testing the mirror map at $2x_n$ bounds it by
   $h(0)-2h(x_n)+h(2x_n)$, which tends to zero if $x_n\to0$.
 \end{proof}
+
+\begin{theorem}[Learning with a concave potential]
+  \label{thm:learning-concave-potential}
+  \lean{GameTheoryLib.ConstrainedGame.inner_weightedGradient_sub, GameTheoryLib.ConstrainedGame.isVariationallyStable_of_concaveOn_potential, GameTheoryLib.ConstrainedGame.sum_potential_sub_le, GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential, GameTheoryLib.Examples.Cournot.tendsto_dualAveraging}
+  \leanok
+  \uses{def:variational-stability, def:learning-dynamics, def:potential-games, thm:concave-potential}
+  Let a game with differentiable payoffs have a weighted potential $P$ that is concave and
+  differentiable on the feasible set. If $P$ attains its maximum, the maximizers are
+  variationally stable for the gradients scaled by $1/w_i$. On a compact feasible set with
+  continuous gradients and steps as in Theorem~\ref{thm:dual-averaging-convergence}, players
+  who follow their own gradients approach the pure Nash equilibria without knowing the
+  weights. In Cournot competition with linear demand and convex continuously differentiable
+  costs, quantities converge to the unique equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:decentralized-learning, thm:concave-potential}
+  Differentiating along feasible segments in one coordinate and adding the players gives
+  $\langle F(x),x-y\rangle=DP(x)(y-x)$ for feasible $x$ and $y$. Concavity bounds this below
+  by $P(y)-P(x)$, and first-order optimality settles the case of equality.
+  Theorem~\ref{thm:concave-potential} identifies maximizers and equilibria.
+\end{proof}

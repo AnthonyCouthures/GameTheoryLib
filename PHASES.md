@@ -14,14 +14,14 @@ players share an objective.
 [4D (decentralized teams)](#4d-decentralized-teams),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
+[5F (regularized learning)](#5f-regularized-learning-in-games),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria) and
 [7A](#7a-flows-and-equilibria) are complete.**
 
 The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games),
-[5F](#5f-regularized-learning-in-games) and
+[5E](#5e-strategic-communication-games) and
 [7B–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
@@ -966,7 +966,7 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 
 ### 5F Regularized learning in games
 
-- [ ] **Show when learning leads to an equilibrium.** Each player adds scaled payoff
+- [x] **Show when learning leads to an equilibrium.** Each player adds scaled payoff
   gradients to a score and plays the [mirror map](GameTheoryLib/MathlibExtras/MirrorMap.lean)
   of a strongly convex regularizer. This
   [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded regret for
@@ -983,7 +983,8 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   squared distance of order $1/\sqrt n$ (`IsDualAveraging.average_sq_norm_sub_le`).
   Stability for some positive player weights is enough, and the players
   [need not know the weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
-  Next: apply the convergence theorem to concave potentials.
+  The maximizers of a concave differentiable potential are stable, so players
+  [learn the pure Nash equilibria](GameTheoryLib/Repeated/Learning/Potential.lean).
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
@@ -995,6 +996,8 @@ the [bilinear zero-sum game](GameTheoryLib/Examples/Repeated/BilinearDualAveragi
 field is monotone but not strictly. In
 [a game with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean)
 the equilibrium is stable only after weighting, and play still converges.
+Firms in [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean)
+learn the equilibrium quantities from their marginal profits.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·

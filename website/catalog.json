@@ -1,5 +1,5 @@
 {
-  "digest": "3a2a12ebb98ce1e2c05198d8910f65d9dc1621c15aaef6700b59cbdf51ec9e9c",
+  "digest": "88aa83b8be3f6a6b3af748c3fa11ff8db8e92a09b58df5c54a23c2f4b3a51e70",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3200,7 +3200,7 @@
     {
       "name": "GameTheoryLib.Examples.NormalForm.Cournot",
       "doc": "# Cournot competition with linear demand\n\nFirms choose quantities up to a capacity, and the price falls linearly in total\noutput. The game has an exact potential for arbitrary production costs. With\nconvex differentiable costs the potential is strictly concave, so there is\nexactly one equilibrium. With equal constant marginal costs it is explicit.",
-      "imports": ["GameTheoryLib.NormalForm.Potential.Concave","Mathlib.Analysis.Calculus.FDeriv.Add","Mathlib.Analysis.Calculus.FDeriv.Mul","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.LinearCombination","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "imports": ["GameTheoryLib.NormalForm.Potential.Concave","Mathlib.Analysis.InnerProductSpace.PiL2","Mathlib.Analysis.Calculus.FDeriv.Add","Mathlib.Analysis.Calculus.FDeriv.Mul","Mathlib.Analysis.Calculus.FDeriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.LinearCombination","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.Cournot.game",
@@ -3227,17 +3227,33 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.Examples.Cournot.strictConcaveOn_potential",
+          "kind": "Theorem",
+          "line": 80,
+          "doc": "Convex costs and a strictly decreasing price make the potential strictly concave.",
+          "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.potential"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Cournot.differentiableOn_potential",
+          "kind": "Theorem",
+          "line": 116,
+          "doc": "The potential is differentiable when the costs are.",
+          "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.potential"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 81,
+          "line": 130,
           "doc": "Convex differentiable costs and a strictly decreasing price give exactly one\nequilibrium for any capacities.",
-          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.isExactPotential","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.differentiableOn_potential","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.isExactPotential","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.Examples.Cournot.strictConcaveOn_potential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff",
           "kind": "Theorem",
-          "line": 129,
+          "line": 141,
           "doc": "With a common constant marginal cost `c` and enough capacity, the only\nequilibrium has each of the `n` firms produce `(a - c) / (b * (n + 1))`.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4589,8 +4605,8 @@
     },
     {
       "name": "GameTheoryLib.Examples.Repeated",
-      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, Hedge with two actions, and dual averaging in quadratic\ngames, in a bilinear game, and with two payoff scales.",
-      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
+      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, Hedge with two actions, and dual averaging in quadratic\ngames, in a bilinear game, with two payoff scales, and in Cournot competition.",
+      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.CournotLearning","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
       "items": []
     },
     {
@@ -4651,6 +4667,29 @@
           "line": 25,
           "doc": "From any initial score, dual averaging with steps `1 / (n + 1) ^ p` and `1 / 2 < p ≤ 1`\nconverges to the equilibrium `(1, 1/2)` of the coupled quadratic game.",
           "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.CoupledQuadratic.field","GameTheoryLib.Examples.CoupledQuadratic.game","GameTheoryLib.Examples.CoupledQuadratic.lipschitz","GameTheoryLib.Examples.CoupledQuadratic.solution","GameTheoryLib.Examples.CoupledQuadratic.solution_solvesVI","GameTheoryLib.Examples.CoupledQuadratic.stronglyMonotone","GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.StronglyMonotoneOn.strict","GameTheoryLib.MathlibExtras.not_summable_one_div_add_one_rpow","GameTheoryLib.MathlibExtras.summable_one_div_add_one_rpow_sq","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.CournotLearning",
+      "doc": "# Learning in Cournot competition\n\nEach firm follows dual averaging on its own marginal profit. With linear demand and convex\ncontinuously differentiable costs, quantities converge to the unique equilibrium for any\nsquare-summable steps with infinite sum and any strongly convex regularizer.",
+      "imports": ["GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Repeated.Learning.Potential","Mathlib.Analysis.Calculus.ContDiff.Defs","Mathlib.Analysis.Calculus.ContDiff.Deriv","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.Cournot.hasDerivAt_ownPayoff",
+          "kind": "Theorem",
+          "line": 30,
+          "doc": "The marginal profit is the price minus the firm's effect on revenue and its marginal cost.",
+          "uses": ["GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.Examples.Cournot.game"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.Cournot.tendsto_dualAveraging",
+          "kind": "Theorem",
+          "line": 49,
+          "doc": "Dual averaging on the marginal profits converges to the equilibrium quantities.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.Cournot.differentiableOn_potential","GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.hasDerivAt_ownPayoff","GameTheoryLib.Examples.Cournot.isExactPotential","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.Examples.Cournot.strictConcaveOn_potential","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isWeightedPotential_one_iff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -10893,13 +10932,13 @@
     },
     {
       "name": "GameTheoryLib.NormalForm.VariationalStability",
-      "doc": "# Variational stability in games\n\nA variationally stable set for the weighted payoff gradients consists of the pure Nash\nequilibria, also when payoffs are not concave. Strict monotonicity makes the unique\nequilibrium stable.",
-      "imports": ["GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.MathlibExtras.PiL2","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.MeanValue","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.LocalExtr.Basic","Mathlib.Tactic.Linarith"],
+      "doc": "# Variational stability in games\n\nA variationally stable set for the weighted payoff gradients consists of the pure Nash\nequilibria, also when payoffs are not concave. Strict monotonicity makes the unique\nequilibrium stable. The maximizers of a concave weighted potential are stable when each\ngradient is scaled by the inverse weight. The gradients can differ from those of the\npotential, which only constrains payoffs at feasible profiles, but the two agree along\nfeasible displacements.",
+      "imports": ["GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Potential.Weighted","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.NormalForm.Potential.Concave","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.MeanValue","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.LocalExtr.Basic","Mathlib.Tactic.Linarith"],
       "items": [
         {
           "id": "GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 37,
+          "line": 45,
           "doc": "A pure Nash equilibrium of a game with convex action sets solves the variational\ninequality for the weighted payoff gradients. The payoffs need not be concave.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.1.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.inner_sub_nonneg_on_pi_iff","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10907,7 +10946,7 @@
         {
           "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable",
           "kind": "Theorem",
-          "line": 55,
+          "line": 63,
           "doc": "A stable set for the weighted payoff gradients consists of exactly the pure Nash\nequilibria. The payoffs need not be concave and the gradients need not be continuous.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(c).",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10915,9 +10954,41 @@
         {
           "id": "GameTheoryLib.ConstrainedGame.isVariationallyStable_of_strictlyMonotoneOn",
           "kind": "Theorem",
-          "line": 106,
+          "line": 114,
           "doc": "If the weighted payoff gradients are strictly monotone, the pure Nash equilibrium is\nvariationally stable.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 2.4.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.inner_weightedGradient_sub",
+          "kind": "Theorem",
+          "line": 187,
+          "doc": "Scaling the payoff gradients by the inverse weights gives the negative derivative of a\nweighted potential along every feasible displacement.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.image_isNashEquilibrium_eq",
+          "kind": "Theorem",
+          "line": 208,
+          "doc": "For a concave differentiable weighted potential, the Nash profiles are exactly the\nmaximizers of the potential.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.sub_le_inner_weightedGradient",
+          "kind": "Theorem",
+          "line": 233,
+          "doc": "The potential gap to any feasible point is at most the inner product of the scaled\npayoff gradients with the displacement from this point.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.inner_weightedGradient_sub","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.sub_le_fderiv_of_concaveOn","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isVariationallyStable_of_concaveOn_potential",
+          "kind": "Theorem",
+          "line": 244,
+          "doc": "The maximizers of a concave differentiable weighted potential form a variationally\nstable set for the payoff gradients scaled by the inverse weights.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), §2.4, Example 2.4, for exact potentials.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.inner_weightedGradient_sub","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.sub_le_inner_weightedGradient","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.isMaxOn_iff_fderiv_nonpos","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -11826,8 +11897,8 @@
     },
     {
       "name": "GameTheoryLib.Repeated.Learning",
-      "doc": "# Convergence of learning in games\n\nDual averaging on the payoff gradients approaches variationally stable sets, also when the\nplayers do not know the weights for which a set is stable.",
-      "imports": ["GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.Repeated.Learning.Decentralized"],
+      "doc": "# Convergence of learning in games\n\nDual averaging on the payoff gradients approaches variationally stable sets and the\nequilibria of concave potential games.",
+      "imports": ["GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.Repeated.Learning.Decentralized","GameTheoryLib.Repeated.Learning.Potential"],
       "items": []
     },
     {
@@ -11944,6 +12015,37 @@
           "line": 88,
           "doc": "If the payoff gradients are strictly monotone for some positive player weights,\nunweighted dual averaging converges to the Nash equilibrium.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isVariationallyStable_of_strictlyMonotoneOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Learning.Potential",
+      "doc": "# Dual averaging in games with a concave potential\n\nIf a game on compact action sets has a concave differentiable potential, dual averaging\non the players' own payoff gradients approaches the set of pure Nash equilibria. This\nalso holds for a weighted potential, and the players need not know their weights.",
+      "imports": ["GameTheoryLib.Repeated.Learning.Decentralized"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ConstrainedGame.sum_potential_sub_le",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "The weighted potential gaps along dual averaging are bounded. Dividing by the total step\nsize bounds the smallest gap and the weighted average gap.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Theorem 6.2, for exact gradients. The reference bounds the\ninner product of the gradients with the displacement to the equilibria. The potential gap is\nat most this inner product (`sub_le_inner_weightedGradient`).",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.sub_le_inner_weightedGradient","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.sum_inner_le","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.fenchelCoupling","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 58,
+          "doc": "In a game with compact action sets and a concave differentiable weighted potential, dual\naveraging on the scaled gradients approaches the pure Nash equilibria. The regularizer can\ncouple the players.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 4.9, for exact gradients. See\n`IsDualAveraging.tendsto_infDist` for the step sizes of Theorem 4.6.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.image_isNashEquilibrium_eq","GameTheoryLib.ConstrainedGame.isVariationallyStable_of_concaveOn_potential","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.tendsto_infDist","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential",
+          "kind": "Theorem",
+          "line": 77,
+          "doc": "With a concave differentiable weighted potential, players who follow their own payoff\ngradients approach the pure Nash equilibria. They need not know the weights.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 4.9, for exact gradients and potentials. See\n`IsDualAveraging.tendsto_infDist` for the step sizes of Theorem 4.6.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.image_isNashEquilibrium_eq","GameTheoryLib.ConstrainedGame.isVariationallyStable_of_concaveOn_potential","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

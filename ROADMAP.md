@@ -14,7 +14,7 @@ registered in [REFERENCES.md](REFERENCES.md). See
 layout and canonical conventions.
 
 The [research plan](PHASES.md) covers seven phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D,
+[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D, 5F,
 6A–6C, and 7A are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
@@ -39,12 +39,13 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
 * [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
 * [Phase 5D](PHASES.md#5d-information-theoretic-games) proves the garbling direction of Blackwell comparison.
+* [Phase 5F](PHASES.md#5f-regularized-learning-in-games) proves convergence of dual averaging to Nash equilibria in stable games.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 * Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
 * Phase 7A writes [mean field equilibria as a variational inequality](PHASES.md#7a-flows-and-equilibria).
 
-The remaining subphases are 5B, 5E, 5F and [7B–7E](PHASES.md#7-mean-field-games).
+The remaining subphases are 5B, 5E and [7B–7E](PHASES.md#7-mean-field-games).
 
 ## Design Principles
 
@@ -87,7 +88,7 @@ GameTheoryLib/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
   Information/    Static teams, Radner optimality and Blackwell experiments, with communication planned
-  Repeated/       Discounted stochastic games, stationary mixed saddles and no-regret learning
+  Repeated/       Discounted stochastic games, stationary mixed saddles, no-regret and regularized learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
                   behavioral strategies, perfect recall, Kuhn's theorem, backward induction,
                   subgame perfection, pure saddle values and the feedback Nash bridge
@@ -121,13 +122,13 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, and the price of anarchy | **Proved** · 2A–2H |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D · **Planned** · 5B, 5E, 5F |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), and [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean) | **Proved** · 7A · **Planned** · 7B–7E |
 
 ---
 
-### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, and 6A–6C)
+### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, 5F, and 6A–6C)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -388,6 +389,19 @@ therefore orders the attainable risk sets, optimal Bayes risks and minimax
 risks. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
 with equal priors and zero-one loss, both optimal errors equal the crossover
 probability up to one half. Two successive one-quarter flips give error $3/8$.
+
+In 5F, [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded
+regret for any strongly convex regularizer, and
+[Hedge](GameTheoryLib/Repeated/NoRegret/EntropicHedge.lean) is the entropic case. With
+square-summable steps of infinite sum, the
+[play itself approaches](GameTheoryLib/Repeated/Learning/Convergence.lean) every
+variationally stable set, not only its average. Stability for
+[unknown player weights](GameTheoryLib/Repeated/Learning/Decentralized.lean) is enough.
+This covers strictly monotone games and
+[concave potentials](GameTheoryLib/Repeated/Learning/Potential.lean), including
+[Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean).
+[A bilinear game](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean) shows that monotonicity
+alone is not enough. The [5F notes](plans/5F.md) explain the step size argument.
 
 In 6A, [finite trees](GameTheoryLib/ExtensiveForm/Basic.lean) distinguish
 terminal histories even when their payoffs agree. Drawing a complete plan

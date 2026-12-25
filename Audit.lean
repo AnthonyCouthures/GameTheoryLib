@@ -180,11 +180,14 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.isMirrorMap_softmax
 #print axioms GameTheoryLib.NoRegret.toLp_hedge_weights
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable
+#print axioms GameTheoryLib.ConstrainedGame.isVariationallyStable_of_concaveOn_potential
 #print axioms GameTheoryLib.IsDualAveraging.tendsto_infDist
 #print axioms GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto
 #print axioms GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le
 #print axioms GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable
+#print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium
+#print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
@@ -317,3 +320,4 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero
 #print axioms GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging
+#print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
