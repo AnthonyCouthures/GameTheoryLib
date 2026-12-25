@@ -65,7 +65,8 @@ theorem weights_iConvexComb_sigma {X : ι → Type*} (p : StdSimplex R ι)
     exact hji (congrArg Sigma.fst hy)
   · exact fun _ => zero_smul _ _
 
-private theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
+/-- Averages are monotone. Only the values on the support matter. -/
+theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
     (h : ∀ i ∈ p.weights.support, f i ≤ g i) : p.iConvexComb f ≤ p.iConvexComb g := by
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
   exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (h i hi) (p.weights_nonneg i)
@@ -214,6 +215,13 @@ theorem iConvexComb_const_mul [CommSemiring R] [PartialOrder R] [IsStrictOrdered
 theorem iConvexComb_sub [Ring R] [PartialOrder R] [IsStrictOrderedRing R] (p : StdSimplex R ι)
     (f g : ι → R) : (p.iConvexComb fun i => f i - g i) = p.iConvexComb f - p.iConvexComb g := by
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
+
+/-- Averages respect finite sums. -/
+theorem iConvexComb_finsetSum [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] {κ : Type*}
+    (p : StdSimplex R ι) (s : Finset κ) (f : κ → ι → R) :
+    (p.iConvexComb fun i => ∑ k ∈ s, f k i) = ∑ k ∈ s, p.iConvexComb (f k) := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_comm
 
 section Product
 

@@ -185,6 +185,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
   [StdSimplexPMF](GameTheoryLib/MathlibExtras/StdSimplexPMF.lean),
+  [EmpiricalLaw](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
   [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),

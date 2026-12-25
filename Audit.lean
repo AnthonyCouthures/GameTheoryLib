@@ -88,6 +88,10 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection
 #print axioms GameTheoryLib.MathlibExtras.existsUnique_solvesVI
 #print axioms GameTheoryLib.MathlibExtras.SolvesVI.map_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_abs_sub_le_add_mul_l1Dist
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
 #print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner

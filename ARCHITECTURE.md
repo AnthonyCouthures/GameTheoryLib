@@ -52,6 +52,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products

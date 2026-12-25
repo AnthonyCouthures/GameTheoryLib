@@ -1,5 +1,5 @@
 {
-  "digest": "1f20a3723126c242a69e9c3e879d24031d8ee9dae032f4c169fa8404f58a65b6",
+  "digest": "fde3435475c8347ea6c8d2d5d526db819db64588328022ce3159763f03539fc1",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -6866,9 +6866,168 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, empirical law, entropy, exponential moment, trajectory measure,\nSchur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.EmpiricalLaw","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.EmpiricalLaw",
+      "doc": "# The empirical law of independent draws\n\nThe empirical law of finitely many points gives each point the same weight.\nDistances between laws are in the `ℓ¹` norm, the sum of the absolute differences\nof the weights. This is twice the total variation distance.\n\nFor `n` independent draws from one law on `d` points, the expected distance\nbetween the empirical law and this law is at most `√((d - 1) / n)`. The proof\nonly uses variances. If one of the draws has another law, the bound grows by at\nmost `2 / n`. The draws may be functions of independent variables with different\ntypes, such as the positions of independent paths at one time.",
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Analysis.Real.Sqrt","Mathlib.Geometry.Convex.ConvexSpace.Barycenter","Mathlib.Geometry.Convex.ConvexSpace.Topology","Mathlib.Algebra.BigOperators.Field","Mathlib.Algebra.Order.Chebyshev","Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.l1Dist",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "The sum of the absolute differences of the weights. It is twice the total variation.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.l1Dist_nonneg",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "The `ℓ¹` distance is nonnegative.",
+          "uses": ["GameTheoryLib.MathlibExtras.l1Dist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.l1Dist_le_two",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "Two laws are at an `ℓ¹` distance of at most two.",
+          "uses": ["GameTheoryLib.MathlibExtras.l1Dist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.eq_of_l1Dist_eq_zero",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "Two laws at distance zero are equal.",
+          "uses": ["GameTheoryLib.MathlibExtras.l1Dist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.continuous_l1Dist",
+          "kind": "Theorem",
+          "line": 59,
+          "doc": "The `ℓ¹` distance is continuous in both laws.",
+          "uses": ["GameTheoryLib.MathlibExtras.l1Dist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.exists_abs_sub_le_add_mul_l1Dist",
+          "kind": "Theorem",
+          "line": 66,
+          "doc": "A continuous function of the law is Lipschitz up to any positive error.",
+          "uses": ["GameTheoryLib.MathlibExtras.continuous_l1Dist","GameTheoryLib.MathlibExtras.eq_of_l1Dist_eq_zero","GameTheoryLib.MathlibExtras.l1Dist","GameTheoryLib.MathlibExtras.l1Dist_nonneg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.empiricalLaw",
+          "kind": "Definition",
+          "line": 95,
+          "doc": "The law that gives each of finitely many points the same weight.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.map_empiricalLaw",
+          "kind": "Theorem",
+          "line": 100,
+          "doc": "The image of an empirical law is the empirical law of the images.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_empiricalLaw",
+          "kind": "Theorem",
+          "line": 105,
+          "doc": "An average under the empirical law is an arithmetic mean.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.abs_iConvexComb_le",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "The absolute value of an average is at most the average of the absolute values.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_mono"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.sq_iConvexComb_le",
+          "kind": "Theorem",
+          "line": 120,
+          "doc": "The square of an average is at most the average of the squares.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_add_const","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_mono"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_apply",
+          "kind": "Theorem",
+          "line": 139,
+          "doc": "A function of one coordinate has the same average under the product law.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul","GameTheoryLib.MathlibExtras.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_sq_sum",
+          "kind": "Theorem",
+          "line": 146,
+          "doc": "Independent centered variables are orthogonal, so the second moment of their sum is the\nsum of their second moments.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_finsetSum","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_apply","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul","GameTheoryLib.MathlibExtras.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_pair",
+          "kind": "Theorem",
+          "line": 159,
+          "doc": "Under a product law, first draw coordinate `i`, then draw coordinate `j ≠ i`.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_apply","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_resample","GameTheoryLib.MathlibExtras.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel",
+          "kind": "Theorem",
+          "line": 168,
+          "doc": "If each coordinate is drawn in two steps, independently of the other coordinates, the\nresult is a product law.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.independentProduct_weights","GameTheoryLib.MathlibExtras.weights_iConvexComb_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.map_independentProduct",
+          "kind": "Theorem",
+          "line": 180,
+          "doc": "Applying a function to each independent draw gives independent draws.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel","GameTheoryLib.MathlibExtras.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_sum_abs_count_le",
+          "kind": "Theorem",
+          "line": 196,
+          "doc": "The expected deviation of the counts of independent draws from one law on `d` points is\nat most `√((d - 1) * n)`. With no draws both sides are zero.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_add_const","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_finsetSum","GameTheoryLib.MathlibExtras.iConvexComb_mono","GameTheoryLib.MathlibExtras.iConvexComb_sq_sum","GameTheoryLib.MathlibExtras.iConvexComb_sub","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.sq_iConvexComb_le"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le",
+          "kind": "Theorem",
+          "line": 253,
+          "doc": "The empirical law of `n` independent draws from one law on `d` points is on average at\n`ℓ¹` distance at most `√((d - 1) / n)` from this law.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_sum_abs_count_le","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.l1Dist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne",
+          "kind": "Theorem",
+          "line": 269,
+          "doc": "If one of the draws may have another law, the bound grows by at most `2 / n`. This draw\nis still independent of the others.",
+          "uses": ["GameTheoryLib.MathlibExtras.empiricalLaw","GameTheoryLib.MathlibExtras.iConvexComb_add_const","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_mono","GameTheoryLib.MathlibExtras.iConvexComb_sum_abs_count_le","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.l1Dist","GameTheoryLib.MathlibExtras.l1Dist_le_two"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.MathlibExtras.FirstOrder",
@@ -7554,9 +7713,17 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_mono",
+          "kind": "Theorem",
+          "line": 69,
+          "doc": "Averages are monotone. Only the values on the support matter.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_add_const",
           "kind": "Theorem",
-          "line": 74,
+          "line": 75,
           "doc": "Translating every entry translates its average by the same amount.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7564,31 +7731,31 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_le_add",
           "kind": "Theorem",
-          "line": 81,
+          "line": 82,
           "doc": "Averaging preserves a uniform one-sided error bound on the support.",
-          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_add_const"],
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_add_const","GameTheoryLib.MathlibExtras.iConvexComb_mono"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_min_iff",
           "kind": "Theorem",
-          "line": 87,
+          "line": 88,
           "doc": "A mixture minimizes the average of `f` iff every index in its support minimizes `f`.",
-          "uses": [],
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_mono"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_max_iff",
           "kind": "Theorem",
-          "line": 115,
+          "line": 116,
           "doc": "A mixture maximizes the average of `f` iff every index in its support maximizes `f`.",
-          "uses": [],
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_mono"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.eventWeight",
           "kind": "Definition",
-          "line": 143,
+          "line": 144,
           "doc": "The total weight that a finitely supported law gives to a set of points.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7596,7 +7763,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_indicator",
           "kind": "Theorem",
-          "line": 147,
+          "line": 148,
           "doc": "Integrating over a set only involves the points of the support inside it.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7604,7 +7771,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.eventWeight_univ",
           "kind": "Theorem",
-          "line": 154,
+          "line": 155,
           "doc": "",
           "uses": ["GameTheoryLib.MathlibExtras.eventWeight"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7612,7 +7779,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_weights_single",
           "kind": "Theorem",
-          "line": 158,
+          "line": 159,
           "doc": "The weight of `p` at `i` is recovered by averaging the weights of point masses.",
           "uses": ["GameTheoryLib.MathlibExtras.weights_iConvexComb_apply"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7620,7 +7787,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.condOn",
           "kind": "Definition",
-          "line": 171,
+          "line": 172,
           "doc": "The law conditioned on a set. When the set has weight zero the law is\nleft unchanged, so that conditioning is defined for every set.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7628,7 +7795,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.eventWeight_mul_iConvexComb_condOn",
           "kind": "Theorem",
-          "line": 176,
+          "line": 177,
           "doc": "Averaging against the conditional law and rescaling by the weight of the\nset integrates over the set. Both sides vanish when the set has weight zero.",
           "uses": ["GameTheoryLib.MathlibExtras.condOn","GameTheoryLib.MathlibExtras.eventWeight","GameTheoryLib.MathlibExtras.iConvexComb_indicator"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7636,7 +7803,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_const_mul",
           "kind": "Theorem",
-          "line": 207,
+          "line": 208,
           "doc": "Scalars factor out of averages.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7644,15 +7811,23 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_sub",
           "kind": "Theorem",
-          "line": 214,
+          "line": 215,
           "doc": "Averages respect differences.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_finsetSum",
+          "kind": "Theorem",
+          "line": 220,
+          "doc": "Averages respect finite sums.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.independentProduct",
           "kind": "Definition",
-          "line": 225,
+          "line": 233,
           "doc": "The joint law of finitely many independent draws, with arbitrary coordinate\ntypes. Only the product of the supports needs to be enumerated.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7660,7 +7835,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.independentProduct_weights",
           "kind": "Theorem",
-          "line": 239,
+          "line": 247,
           "doc": "",
           "uses": ["GameTheoryLib.MathlibExtras.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7668,7 +7843,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_independentProduct",
           "kind": "Theorem",
-          "line": 243,
+          "line": 251,
           "doc": "Evaluate an independent product by summing over the product of the supports.",
           "uses": ["GameTheoryLib.MathlibExtras.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7676,7 +7851,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul",
           "kind": "Theorem",
-          "line": 253,
+          "line": 261,
           "doc": "Under an independent product, a function of one coordinate is independent\nof any quantity that ignores this coordinate.",
           "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7684,7 +7859,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_resample",
           "kind": "Theorem",
-          "line": 312,
+          "line": 320,
           "doc": "Resampling a single coordinate independently from its original marginal\nleaves the expectation of any function under a product law unchanged.",
           "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.MathlibExtras.independentProduct"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
