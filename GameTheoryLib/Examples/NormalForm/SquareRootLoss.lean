@@ -1,9 +1,8 @@
 module
 
-public import GameTheoryLib.NormalForm.VariationalStability
+public import GameTheoryLib.MathlibExtras.VariationalInequality
 
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!

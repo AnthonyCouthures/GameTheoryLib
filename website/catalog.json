@@ -1,5 +1,5 @@
 {
-  "digest": "dec2f1b4faf2b01ffd788efdc17d50a61851dda8770b36c8d6fb9b0118281b7a",
+  "digest": "2f34e8497916998d79199439a17ade659425c0a9fd419cc93757bcda358cef52",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -4228,12 +4228,12 @@
     {
       "name": "GameTheoryLib.Examples.NormalForm.SquareRootLoss",
       "doc": "# Stability without monotonicity\n\nA single player minimizes `√(1 + x)` on the unit interval. The derivative is positive, so\nzero is variationally stable, but it decreases, so the field is not monotone.",
-      "imports": ["GameTheoryLib.NormalForm.VariationalStability","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Positivity"],
+      "imports": ["GameTheoryLib.MathlibExtras.VariationalInequality","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.SquareRootLoss.field",
           "kind": "Definition",
-          "line": 27,
+          "line": 26,
           "doc": "The derivative of `√(1 + x)`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (2.11) in dimension one.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4241,7 +4241,7 @@
         {
           "id": "GameTheoryLib.Examples.SquareRootLoss.isVariationallyStable",
           "kind": "Theorem",
-          "line": 30,
+          "line": 29,
           "doc": "On the unit interval, zero is globally variationally stable.",
           "uses": ["GameTheoryLib.Examples.SquareRootLoss.field","GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4249,7 +4249,7 @@
         {
           "id": "GameTheoryLib.Examples.SquareRootLoss.not_strictlyMonotoneOn",
           "kind": "Theorem",
-          "line": 44,
+          "line": 43,
           "doc": "The field is not strictly monotone. It is larger at zero than at one.",
           "uses": ["GameTheoryLib.Examples.SquareRootLoss.field","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7438,9 +7438,17 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner",
+          "kind": "Theorem",
+          "line": 74,
+          "doc": "If a continuous field passes the test at every other point of a convex set, then `x`\nsolves the variational inequality. The field need not be monotone.",
+          "uses": ["GameTheoryLib.MathlibExtras.SolvesVI"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable",
           "kind": "Type",
-          "line": 79,
+          "line": 101,
           "doc": "A nonempty set `S` of feasible points is globally variationally stable for `F` if\n`⟪F x, x - p⟫` is nonnegative for feasible `x` and `p ∈ S`, and vanishes exactly for `x ∈ S`.\nThe reference also asks that `S` be closed, which follows when `K` is closed and `F` is\ncontinuous on `K`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 2.6, with `F` the negative payoff gradient.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7448,7 +7456,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty",
           "kind": "Theorem",
-          "line": 81,
+          "line": 103,
           "doc": "There is a stable point.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7456,7 +7464,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.subset",
           "kind": "Theorem",
-          "line": 83,
+          "line": 105,
           "doc": "Stable points are feasible.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7464,7 +7472,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg",
           "kind": "Theorem",
-          "line": 85,
+          "line": 107,
           "doc": "The field never points toward a stable point.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7472,7 +7480,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff",
           "kind": "Theorem",
-          "line": 87,
+          "line": 109,
           "doc": "Equality holds only on the stable set.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7480,7 +7488,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable",
           "kind": "Theorem",
-          "line": 94,
+          "line": 116,
           "doc": "The solution of the variational inequality for a strictly monotone field is\nvariationally stable.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 2.4.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7488,7 +7496,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI",
           "kind": "Theorem",
-          "line": 116,
+          "line": 138,
           "doc": "Every solution of the variational inequality belongs to the stable set.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.SolvesVI"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7496,15 +7504,15 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff",
           "kind": "Theorem",
-          "line": 128,
+          "line": 150,
           "doc": "For a continuous field on a convex set, the stable set is exactly the solution set of\nthe variational inequality.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(c).",
-          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.SolvesVI"],
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable",
           "kind": "Theorem",
-          "line": 149,
+          "line": 155,
           "doc": "A continuous field on a convex set has at most one variationally stable set.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.SolvesVI"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7512,7 +7520,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed",
           "kind": "Theorem",
-          "line": 159,
+          "line": 165,
           "doc": "Stable sets of a continuous field on a closed set are closed.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7520,7 +7528,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.convex",
           "kind": "Theorem",
-          "line": 175,
+          "line": 181,
           "doc": "Stable sets on a convex set are convex, without any regularity of the field.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(a), here for globally stable sets. The\nreference also covers local stability.",
           "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7528,7 +7536,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.projectedStep",
           "kind": "Definition",
-          "line": 195,
+          "line": 201,
           "doc": "Take a forward step along `-F`, then project back into the feasible set.",
           "uses": ["GameTheoryLib.MathlibExtras.metricProjection"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7536,7 +7544,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt",
           "kind": "Theorem",
-          "line": 202,
+          "line": 208,
           "doc": "A positive step has exactly the VI solutions as fixed points.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_eq_iff","GameTheoryLib.MathlibExtras.projectedStep"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7544,7 +7552,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.projectedStep_dist_sq_le",
           "kind": "Theorem",
-          "line": 211,
+          "line": 217,
           "doc": "The factor on squared distances is `1 - 2αm + α²L²`. This estimate holds\nfor every nonnegative step size, even beyond the contraction range.",
           "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.projectedStep"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7552,7 +7560,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.contractingWith_projectedStep",
           "kind": "Theorem",
-          "line": 233,
+          "line": 239,
           "doc": "Every step strictly between zero and `2m/L²` makes the projected map a\ncontraction. The real square root also handles a singleton feasible set.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1,\nthe text before equation (1.2).",
           "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.projectedStep","GameTheoryLib.MathlibExtras.projectedStep_dist_sq_le"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7560,7 +7568,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.existsUnique_solvesVI",
           "kind": "Theorem",
-          "line": 255,
+          "line": 261,
           "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.contractingWith_projectedStep","GameTheoryLib.MathlibExtras.projectedStep","GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt"],
           "axioms": ["Classical.choice","Quot.sound","propext"]

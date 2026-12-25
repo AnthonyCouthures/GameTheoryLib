@@ -69,6 +69,28 @@ theorem SolvesVI.unique {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
   rw [inner_sub_left, sub_pos] at hpos
   exact hpos.not_ge (hxy.trans (hy x x.property))
 
+/-- If a continuous field passes the test at every other point of a convex set, then `x`
+solves the variational inequality. The field need not be monotone. -/
+theorem solvesVI_of_forall_inner (hv : Convex ℝ K) (hF : ContinuousOn F K) (x : K)
+    (h : ∀ y ∈ K, 0 ≤ ⟪F y, y - x⟫) : SolvesVI K F x := by
+  intro y hy
+  let c : ℝ → E := fun t => (x : E) + t • (y - x)
+  have hc (t : ℝ) (ht : t ∈ Set.Ioo (0 : ℝ) 1) : c t ∈ K :=
+    hv.add_smul_sub_mem x.property hy ⟨ht.1.le, ht.2.le⟩
+  have hc₀ : Filter.Tendsto c (nhdsWithin 0 (Set.Ioo 0 1)) (nhdsWithin x K) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_nhdsWithin_of_forall hc⟩
+    have : Continuous c := by fun_prop
+    simpa [c] using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+  have hlim : Filter.Tendsto (fun t => ⟪F (c t), y - x⟫) (nhdsWithin 0 (Set.Ioo 0 1))
+      (nhds ⟪F x, y - x⟫) := ((hF x x.property).tendsto.comp hc₀).inner tendsto_const_nhds
+  have : (nhdsWithin (0 : ℝ) (Set.Ioo 0 1)).NeBot := by
+    rw [nhdsWithin_Ioo_eq_nhdsGT zero_lt_one]
+    infer_instance
+  refine ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun t ht => ?_)
+  have ht' := h (c t) (hc t ht)
+  simp only [c, add_sub_cancel_left, real_inner_smul_right] at ht'
+  exact (mul_nonneg_iff_of_pos_left ht.1).mp ht'
+
 /-- A nonempty set `S` of feasible points is globally variationally stable for `F` if
 `⟪F x, x - p⟫` is nonnegative for feasible `x` and `p ∈ S`, and vanishes exactly for `x ∈ S`.
 The reference also asks that `S` be closed, which follows when `K` is closed and `F` is
@@ -126,24 +148,8 @@ the variational inequality.
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
 unknown payoff functions* (2019), Proposition 2.7(c). -/
 theorem solvesVI_iff (hS : IsVariationallyStable K F S) (hv : Convex ℝ K)
-    (hF : ContinuousOn F K) (x : K) : SolvesVI K F x ↔ (x : E) ∈ S := by
-  refine ⟨hS.mem_of_solvesVI, fun hx y hy => ?_⟩
-  let c : ℝ → E := fun t => (x : E) + t • (y - x)
-  have hc (t : ℝ) (ht : t ∈ Set.Ioo (0 : ℝ) 1) : c t ∈ K :=
-    hv.add_smul_sub_mem x.property hy ⟨ht.1.le, ht.2.le⟩
-  have hc₀ : Filter.Tendsto c (nhdsWithin 0 (Set.Ioo 0 1)) (nhdsWithin x K) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_nhdsWithin_of_forall hc⟩
-    have : Continuous c := by fun_prop
-    simpa [c] using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-  have hlim : Filter.Tendsto (fun t => ⟪F (c t), y - x⟫) (nhdsWithin 0 (Set.Ioo 0 1))
-      (nhds ⟪F x, y - x⟫) := ((hF x x.property).tendsto.comp hc₀).inner tendsto_const_nhds
-  have : (nhdsWithin (0 : ℝ) (Set.Ioo 0 1)).NeBot := by
-    rw [nhdsWithin_Ioo_eq_nhdsGT zero_lt_one]
-    infer_instance
-  refine ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun t ht => ?_)
-  have h := hS.nonneg x hx (c t) (hc t ht)
-  simp only [c, add_sub_cancel_left, real_inner_smul_right] at h
-  exact (mul_nonneg_iff_of_pos_left ht.1).mp h
+    (hF : ContinuousOn F K) (x : K) : SolvesVI K F x ↔ (x : E) ∈ S :=
+  ⟨hS.mem_of_solvesVI, fun hx => solvesVI_of_forall_inner hv hF x fun y hy => hS.nonneg x hx y hy⟩
 
 /-- A continuous field on a convex set has at most one variationally stable set. -/
 theorem eq_of_isVariationallyStable {T : Set E} (hS : IsVariationallyStable K F S)
