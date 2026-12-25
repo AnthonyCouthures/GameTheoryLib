@@ -321,6 +321,55 @@ theorem mem_normalizedHarmonicSubspace_iff_sum_eq_zero {u : PayoffSpace A ℝ} :
     rw [divergence_payoffDiff_of_mem_orthogonal A hu a, hsum a]
     rfl
 
+/-! ### Normalized representatives -/
+
+/-- Each game has a unique normalized representative with the same unilateral
+differences. It is obtained by subtracting the own-action averages.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), §4.2, Lemma 4.6. -/
+theorem existsUnique_normalized_of_payoffDiff (u : PayoffSpace A ℝ) :
+    ∃! v : PayoffSpace A ℝ, payoffDiff A v = payoffDiff A u ∧ v ∈ (nonStrategicSubspace A)ᗮ := by
+  refine ⟨u - nonStrategicProj A u, ⟨payoffDiff_sub_nonStrategicProj A u,
+    sub_nonStrategicProj_mem_orthogonal A u⟩, ?_⟩
+  rintro v ⟨he, hv⟩
+  have h : payoffDiffEquiv A ⟨v, hv⟩ =
+      payoffDiffEquiv A ⟨u - nonStrategicProj A u, sub_nonStrategicProj_mem_orthogonal A u⟩ :=
+    Subtype.ext (he.trans (payoffDiff_sub_nonStrategicProj A u).symm)
+  exact congrArg Subtype.val ((payoffDiffEquiv A).injective h)
+
+/-- Harmonicity is equivalent to zero total payoff loss over unilateral
+deviations from each profile. This test applies before normalization.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), §5.2, Theorem 5.3. -/
+theorem mem_harmonicSubspace_iff_sum_sub_eq_zero {u : PayoffSpace A ℝ} :
+    u ∈ harmonicSubspace A ↔
+      ∀ a, ∑ i, ∑ b : A i, (u a i - u (Function.update a i b) i) = 0 := by
+  rw [mem_harmonicSubspace_iff]
+  have h (a : ∀ i, A i) : divergence A (payoffDiff A u) a =
+      ∑ i, ∑ b : A i, (u a i - u (Function.update a i b) i) := by
+    simp only [divergence_apply, payoffDiff_apply, Function.update_idem, Function.update_eq_self]
+  simp_rw [← h]
+  exact ⟨fun he a => by rw [he]; rfl, fun he => by ext a; exact he a⟩
+
+/-- With equally many actions per player, a normalized game is harmonic
+exactly when the payoffs sum to zero at each profile.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), §5.2, Theorem 5.6. -/
+theorem mem_normalizedHarmonicSubspace_iff_of_card_eq {h : ℕ}
+    (hc : ∀ i, Fintype.card (A i) = h) {u : PayoffSpace A ℝ} :
+    u ∈ normalizedHarmonicSubspace A ↔
+      u ∈ (nonStrategicSubspace A)ᗮ ∧ ∀ a, ∑ i, u a i = 0 := by
+  rw [mem_normalizedHarmonicSubspace_iff_sum_eq_zero]
+  simp_rw [hc, ← Finset.mul_sum]
+  refine and_congr_right fun _ => forall_congr' fun a => ?_
+  rcases isEmpty_or_nonempty N with hN | ⟨⟨i⟩⟩
+  · simp
+  · have : Nonempty (A i) := ⟨a i⟩
+    rw [← hc i, mul_eq_zero, or_iff_right (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
+
 end Isometry
 
 end

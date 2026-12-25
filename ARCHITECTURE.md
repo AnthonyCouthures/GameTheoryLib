@@ -105,13 +105,16 @@ GameTheoryLib/
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
-│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1a)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1a–b)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
 │       ├── Helmholtz.lean                  game triangles, curl, Laplacians & orthogonal flow splitting
 │       ├── Subspaces.lean                  potential, harmonic & non-strategic subspaces & isometry
 │       ├── Harmonic.lean                   payoff-difference Nash invariance & uniform mixed Nash
-│       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
+│       ├── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
+│       ├── Operators.lean                  player gradients, pseudoinverses & explicit Hodge components
+│       ├── Dimensions.lean                 kernel bases, constant potentials & subspace dimensions
+│       └── Bimatrix.lean                   TwoPlayerGame bridge & normalized square bimatrix formulas
 │
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
@@ -307,6 +310,10 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   in the real inner product of finite games ([CMOP11], eq. (44)). The edge
   inner product counts each unoriented edge once. Construct games with
   `PayoffSpace.ofFun` and use `StrategicGame.ofPayoff A` for equilibrium results.
+  For a two-player payoff array use `TwoPlayerGame.toPayoffSpace`.
+  `PayoffSpace.payoffBlocks` gives the ordinary product of player payoff
+  functions used in [CMOP11] §4.1. This linear change of coordinates preserves
+  the pseudoinverse blocks, while the weighted product determines the adjoint.
 * **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
   beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
   lives under `NormalForm/ZeroSum/`.

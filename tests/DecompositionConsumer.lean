@@ -1,4 +1,5 @@
 import GameTheoryLib.NormalForm.Decomposition
+import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.PayoffSpace Convexity
@@ -122,6 +123,134 @@ example (u : PayoffSpace A ℝ) (μ : ∀ j, MixedStrategy (A j)) :
 
 end Decomposition
 
+section PlayerOperators
+
+open MathlibExtras
+
+variable {N : Type*} (A : N → Type*) [Fintype N] [DecidableEq N]
+  [∀ i, Fintype (A i)]
+
+example (u : PayoffSpace A ℝ) :
+    ∃! v : PayoffSpace A ℝ, payoffDiff A v = payoffDiff A u ∧ v ∈ (nonStrategicSubspace A)ᗮ :=
+  existsUnique_normalized_of_payoffDiff A u
+
+example {u : PayoffSpace A ℝ} : u ∈ harmonicSubspace A ↔
+    ∀ a, ∑ i, ∑ b : A i, (u a i - u (Function.update a i b) i) = 0 :=
+  mem_harmonicSubspace_iff_sum_sub_eq_zero A
+
+example {h : ℕ} (hc : ∀ i, Fintype.card (A i) = h) {u : PayoffSpace A ℝ} :
+    u ∈ normalizedHarmonicSubspace A ↔
+      u ∈ (nonStrategicSubspace A)ᗮ ∧ ∀ a, ∑ i, u a i = 0 :=
+  mem_normalizedHarmonicSubspace_iff_of_card_eq A hc
+
+example : ∑ i, playerEdges A i = LinearMap.id := sum_playerEdges A
+example : ∑ i, playerDiff A i = coboundary A := sum_playerDiff A
+example : ∑ i, (playerDiff A i).adjoint = divergence A := sum_adjoint_playerDiff A
+
+example {i j : N} (h : i ≠ j) : pinv (playerDiff A i) ∘ₗ playerDiff A j = 0 :=
+  pinv_playerDiff_comp_of_ne A h
+
+example (i : N) : curl A ∘ₗ playerDiff A i = 0 := curl_comp_playerDiff A i
+
+example (i : N) : playerLaplacian A i = (Fintype.card (A i) : ℝ) • playerProjection A i :=
+  playerLaplacian_eq_smul_projection A i
+
+example (i : N) : (playerProjection A i).ker = (playerLaplacian A i).ker :=
+  (ker_playerProjection A i).trans (ker_playerLaplacian A i).symm
+
+example (i : N) : pinv (playerDiff A i) = (Fintype.card (A i) : ℝ)⁻¹ • (playerDiff A i).adjoint :=
+  pinv_playerDiff A i
+
+example (i : N) : pinv (coboundary A) ∘ₗ playerDiff A i =
+    pinv (laplacian₀ A) ∘ₗ playerLaplacian A i := pinv_coboundary_comp_playerDiff A i
+
+-- Both products give the same stack of player inverses.
+example (X : FlowSpace A) (i : N) :
+    pinv (unweightedPayoffDiff A) X i = pinv (playerDiff A i) X := by
+  rw [pinv_unweightedPayoffDiff]
+  exact playerPayoff_pinv_payoffDiff A i X
+
+example (v : PiLp 2 (fun _ : N => PotentialSpace A)) (i : N) :
+    pinv (unweightedPayoffDiff A) (unweightedPayoffDiff A v) i = playerProjection A i (v i) :=
+  pinv_unweightedPayoffDiff_apply A v i
+
+example (φ : PotentialSpace A) :
+    payoffDiff A (pinv (payoffDiff A) (coboundary A φ)) = coboundary A φ :=
+  payoffDiff_pinv_coboundary A φ
+
+example (u : PayoffSpace A ℝ) : hodgePotential A u =
+    pinv (laplacian₀ A) (∑ i, playerLaplacian A i (playerPayoff A i u)) :=
+  hodgePotential_eq_laplacian A u
+
+example (u : PayoffSpace A ℝ) : potentialComponent A u =
+    pinv (payoffDiff A) (coboundary A (pinv (coboundary A) (payoffDiff A u))) :=
+  potentialComponent_eq_pinv A u
+
+example (u : PayoffSpace A ℝ) : harmonicComponent A u =
+    pinv (payoffDiff A) (payoffDiff A u - coboundary A (hodgePotential A u)) :=
+  harmonicComponent_eq_pinv A u
+
+example (u : PayoffSpace A ℝ) :
+    nonStrategicComponent A u = u - pinv (payoffDiff A) (payoffDiff A u) :=
+  nonStrategicComponent_eq_sub_pinv A u
+
+example (u : PayoffSpace A ℝ) (i : N) :
+    playerPayoff A i (harmonicComponent A u) =
+      playerProjection A i (playerPayoff A i u) - playerProjection A i (hodgePotential A u) :=
+  playerPayoff_harmonicComponent A i u
+
+example (i : N) [Nonempty (A i)] [DecidableEq (OpponentProfile A i)]
+    (q : OpponentProfile A i) (a : ∀ j, A j) :
+    (playerKernelBasis A i q).val a =
+      if (fun j : {j // j ≠ i} => a j.val) = q then 1 else 0 :=
+  playerKernelBasis_apply A i q a
+
+variable [∀ i, Nonempty (A i)]
+
+-- No Nonempty N hypothesis in these additive identities.
+example : Module.finrank ℝ (Module.End.eigenspace (laplacian₀ A) 0) = 1 := by
+  rw [Module.End.eigenspace_zero, finrank_ker_laplacian₀]
+
+example : Module.finrank ℝ (normalizedHarmonicSubspace A) +
+    (∑ i, ∏ j ∈ Finset.univ.erase i, Fintype.card (A j)) + (∏ i, Fintype.card (A i)) =
+    Fintype.card N * (∏ i, Fintype.card (A i)) + 1 :=
+  finrank_normalizedHarmonicSubspace_add A
+
+example : Module.finrank ℝ (potentialSubspace A) + 1 =
+    (∏ i, Fintype.card (A i)) + ∑ i, ∏ j ∈ Finset.univ.erase i, Fintype.card (A j) :=
+  finrank_potentialSubspace_add_one A
+
+end PlayerOperators
+
+section Bimatrix
+
+variable {A B : Type u} [Fintype A] [Fintype B] (G : TwoPlayerGame A B ℝ)
+  (hc : Fintype.card A = Fintype.card B)
+  (hu : G.toPayoffSpace ∈ (nonStrategicSubspace (TwoPlayerGame.action A B))ᗮ)
+
+include hc hu
+
+example : potentialComponent (TwoPlayerGame.action A B) G.toPayoffSpace =
+    G.bimatrixPotential.toPayoffSpace := G.potentialComponent_toPayoffSpace hc hu
+
+example : harmonicComponent (TwoPlayerGame.action A B) G.toPayoffSpace =
+    G.bimatrixHarmonic.toPayoffSpace := G.harmonicComponent_toPayoffSpace hc hu
+
+-- Check the opposite signs of the correction in the row player's two components.
+example (a : A) (b : B) :
+    potentialComponent (TwoPlayerGame.action A B) G.toPayoffSpace (G.profile a b) .row =
+      (G.payoff₁ a b + G.payoff₂ a b) / 2 + G.bimatrixCorrection a b := by
+  rw [G.potentialComponent_toPayoffSpace hc hu]
+  rfl
+
+example (a : A) (b : B) :
+    harmonicComponent (TwoPlayerGame.action A B) G.toPayoffSpace (G.profile a b) .row =
+      (G.payoff₁ a b - G.payoff₂ a b) / 2 - G.bimatrixCorrection a b := by
+  rw [G.harmonicComponent_toPayoffSpace hc hu]
+  rfl
+
+end Bimatrix
+
 namespace Asymmetric
 
 -- The matrix M has rows (1,-1,0) and (-1,1,0). Both own-action sums vanish.
@@ -155,5 +284,28 @@ example : game 1 (-1) ∉ harmonicSubspace Actions := by
     ⟨normalized 1 (-1), h⟩
   have he := hz.2 (fun i => ⟨0, by cases i <;> decide⟩)
   norm_num [game, Actions] at he
+
+-- The 12 payoff coordinates split as 5 potential, 2 harmonic and 5 non-strategic.
+local instance (i : Bool) : Nonempty (Actions i) := by cases i <;> exact ⟨0⟩
+
+example : Module.finrank ℝ (normalizedPotentialSubspace Actions) = 5 := by
+  rw [finrank_normalizedPotentialSubspace]
+  decide
+
+example : Module.finrank ℝ (normalizedHarmonicSubspace Actions) = 2 := by
+  rw [finrank_normalizedHarmonicSubspace]
+  decide
+
+example : Module.finrank ℝ (nonStrategicSubspace Actions) = 5 := by
+  rw [finrank_nonStrategicSubspace]
+  decide
+
+example : Module.finrank ℝ (potentialSubspace Actions) = 10 := by
+  rw [finrank_potentialSubspace]
+  decide
+
+example : Module.finrank ℝ (harmonicSubspace Actions) = 7 := by
+  rw [finrank_harmonicSubspace]
+  decide
 
 end Asymmetric

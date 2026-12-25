@@ -50,6 +50,11 @@ noncomputable def harmonicComponent : PayoffSpace A ℝ →ₗ[ℝ] PayoffSpace 
 noncomputable def nonStrategicComponent : PayoffSpace A ℝ →ₗ[ℝ] PayoffSpace A ℝ :=
   (nonStrategicSubspace A).starProjection.toLinearMap
 
+/-- The non-strategic component takes own-action averages. -/
+theorem nonStrategicComponent_eq_nonStrategicProj (u : PayoffSpace A ℝ) :
+    nonStrategicComponent A u = nonStrategicProj A u :=
+  starProjection_nonStrategicSubspace A u
+
 /-- The potential component lies in `𝒫_norm`. -/
 theorem potentialComponent_mem (u : PayoffSpace A ℝ) :
     potentialComponent A u ∈ normalizedPotentialSubspace A :=

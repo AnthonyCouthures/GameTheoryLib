@@ -237,6 +237,10 @@ theorem curl_comp_payoffDiff : curl A ∘ₗ payoffDiff A = 0 := by
 noncomputable def laplacian₀ : PotentialSpace A →ₗ[ℝ] PotentialSpace A :=
   divergence A ∘ₗ coboundary A
 
+/-- The game Laplacian is divergence after the scalar gradient. -/
+theorem laplacian₀_def : laplacian₀ A = divergence A ∘ₗ coboundary A := by
+  rw [laplacian₀]
+
 /-- The scalar Laplacian agrees with the graph Laplacian on profiles. -/
 theorem laplacian₀_eq : laplacian₀ A = GraphFlow.laplacian₀ (gameGraph A) := by
   apply LinearMap.ext

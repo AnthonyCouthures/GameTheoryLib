@@ -7,7 +7,8 @@ Harmonic and Potential Games"* (`[CMOP11]`, *Mathematics of Operations Research*
 **`GameTheoryLib`'s first end-to-end formalized paper showcase**.
 
 Detailed Lean signatures and proof outlines will be drafted one subphase at a
-time when starting each session.
+time when starting each session. See the [errata and proof notes](CMOP11-errata.md)
+for the journal and preprint page references, counterexamples and Lean evidence.
 
 ---
 
@@ -111,23 +112,23 @@ checkout):
 
 ## Current Coverage vs. Remaining `[CMOP11]` (Published MOR 2011)
 
-Phase 2D ([plans/2D.md](2D.md), `GameTheoryLib/NormalForm/Decomposition/`)
-already covers the core Hodge decomposition backbone:
+The [Phase 2D](2D.md) Hodge decomposition now includes the
+[C1a geometry](CMOP11-C1a.md) and [C1b formulas](CMOP11-C1b.md).
 
 | Published `[CMOP11]` Section / Results | Status in `GameTheoryLib` | Notes |
 |---|---|---|
 | §2.1 Lemma 2.1 ($\varepsilon$-eq perturbation) | Missing | General theorem in `NormalForm/Potential/Approximate.lean`; needed for §6 Thm. 6.3 |
-| §3 Curl $\delta_1$, $\Delta_0, \Delta_1$, Thm. 3.1 (Helmholtz) | Partial | Have $\delta_0, \delta_0^*$; missing $\delta_1, \Delta_0, \Delta_1$, Thm. 3.1 (general graph + game graph) |
-| §4.1–4.2 Lemmas 4.1–4.6, Thm. 4.1 (Hodge decomposition) | Partial | Have abstract Thm. 4.1 & Lemma 4.5; need inner-product alignment, $D_m, A_m, \Delta_{0,m}, \Delta_0$, Lemmas 4.1–4.4, explicit `∃!` Lemma 4.6, and closed-form $\phi = \Delta_0^\dagger \sum_m \Delta_{0,m} u_m$ |
-| §4.2 Prop. 4.1 (subspace dimensions) | Missing | Exact `Module.finrank` formulas (`ℕ`-underflow-safe) |
-| §4.3 Bimatrix closed form (eq. (31)) & Ex. 4.1 (Gen. RPS) | Missing | Explicit $(A_P, B_P), (A_H, B_H)$ via `TwoPlayer` |
-| §5.1 Thm. 5.1, Cor. 5.1, Thm. 5.2 (Potential games) | **Mostly done** | Missing Cor. 5.1 dimension |
-| §5.2 Thm. 5.3 (harmonic payoff-difference characterization) | Missing | Added in published MOR 2011 (p. 489) |
-| §5.2.1 Lemma 5.1, Prop. 5.1, Thm. 5.4 (Pure NE & $\dim(\mathcal{H}\oplus\mathcal{N})$) | Missing | Generically no pure NE ($\ge 2$ players with $\ge 2$ actions; explicit witness) + `ℕ`-safe dimension (`[Nonempty N]` + additive form) |
-| §5.2.2 Prop. 5.2, Cor. 5.2, Lemma 5.2, Thm. 5.5–5.6 (Mixed & CE) | Partial | Have Thm. 5.5; missing Correlated Eq., direct Cor. 5.2 & Lemma 5.2 (`Harmonic.lean`), Prop. 5.2 (`HarmonicCE.lean`), Thm. 5.6 |
+| §3 Curl, Laplacians and Thm. 3.1 | Proved | Abstract, finite graph and game graph Helmholtz decompositions (C1a) |
+| §§4.1–4.2 Lemmas 4.1–4.6, Thm. 4.1 | Proved | Player operators, both products, unique normalization, scalar potential and component formulas |
+| §4.2 Prop. 4.1 | Proved | `Dimensions.lean` includes additive identities valid for zero players |
+| §4.3 Eq. (31) and Ex. 4.1 | Proved | `TwoPlayerGame` formulas and all four panels of Table 2 |
+| §5.1 Thm. 5.1, Cor. 5.1, Thm. 5.2 | Proved | `finrank_potentialSubspace` gives the dimension in Cor. 5.1 |
+| §5.2 Thm. 5.3 | Proved | `mem_harmonicSubspace_iff_sum_sub_eq_zero` |
+| §5.2.1 Lemma 5.1, Prop. 5.1, Thm. 5.4 | Partial | Thm. 5.4 is proved. Pure equilibrium results remain for C2 |
+| §5.2.2 Prop. 5.2, Cor. 5.2, Lemma 5.2, Thm. 5.5–5.6 | Partial | Thms. 5.5 and 5.6 are proved. The remaining equilibrium results belong to C2 |
 | §5.3 Lemma 5.3, Thm. 5.7, Tables 4–6 (Zero-sum & identical interest) | Missing | Intersection dimensions (`[Nonempty A]` / $h \ge 1$, `ℕ`-safe) + counterexamples |
-| §6 Thm. 6.1–6.3 (Weighted inner product, projections & $\varepsilon$-eq) | Partial | Aligning metric gives Thm. 6.1 immediately; missing Thm. 6.2–6.3 |
-| App. B Thm. B.1, Ex. B.1, Lemma B.1, Thm. B.2, Cor. B.1, Thm. B.3 | Missing | 2-player basis, Zariski-open/dense rank $h_2-1$, 2-player CE = mixed NE, $M > 2$ strict CE inclusion |
+| §6 Thm. 6.1–6.3 (Weighted inner product, projections & $\varepsilon$-eq) | Partial | C1a gives the weighted orthogonality in Thm. 6.1. Thms. 6.2–6.3 remain for C3 |
+| App. B Thm. B.1, Ex. B.1, Lemma B.1, Thm. B.2, Cor. B.1, Thm. B.3 | Missing | 2-player basis, generic rank $h_2-1$, [generic 2-player CE = mixed NE](CMOP11-errata.md#two-player-equilibria), strict CE inclusion under the size bound in Thm. B.3 |
 | *(Footnote 7 / `[CMOP11-arXiv]` §5.3)* Lemma 5.4 & corrected Thm. 5.9 | Missing | Included in C3; Thm. 5.9 coincidence requires `∃ p, IsNashEquilibrium p` |
 
 ### Inner-Product Alignment Details (Phase C1a)
@@ -186,7 +187,7 @@ GameTheoryLib/NormalForm/
     ├── Subspaces.lean                  [C1a/C1b] Aligned divergence, Thm. 5.3, Thm. 5.6 & explicit ∃! Lemma 4.6
     ├── Harmonic.lean                   [C1a/C2] Aligned Thm. 5.5, §5.2.1 pure NE (Lemma 5.1, topological Prop. 5.1), direct Cor. 5.2 & Lemma 5.2
     ├── Hodge.lean                      [C1a] Aligned core orthogonal decomposition (kept lightweight & acyclic)
-    ├── Operators.lean                  [C1b] D_m, A_m, Δ_{0,m}, Δ₀, Π_m, Lemmas 4.1–4.4, closed-form φ & Thm. 4.1 component identities
+    ├── Operators.lean                  [C1b] D_m, Λ_m, Δ_{0,m}, Π_m, both pseudoinverses, closed-form φ & Thm. 4.1 component identities
     ├── Dimensions.lean                 [C1b] Exact finrank formulas: Prop. 4.1, Cor. 5.1 & Thm. 5.4 (ℕ-safe + additive forms)
     ├── Bimatrix.lean                   [C1b/C2/C3] TwoPlayer bridges, §4.3 eq. (31), App. B Thm. B.1 basis, §5.3 𝒵/ℐ intersections
     ├── HarmonicCE.lean                 [C2]  Prop. 5.2, Haar measure-zero corollaries, App. B: Lemma B.1, Thm. B.2, Cor. B.1 & Thm. B.3
@@ -252,9 +253,10 @@ all existing Phase 2D theorems and benchmarks passing.
 harmonic utility characterizations, and §4.3 bimatrix closed forms.
 
 - **Reading:** `[CMOP11]` §§4.1–4.3, §§5.1–5.2, Appendix A (Lemmas 4.1–4.4,
-  Prop. 4.1), inspecting `page_image` of Table 2 (p. 488). Note the Appendix A
-  proof typo on p. 497 writing $h_m D_m^*$ instead of $(1/h_m) D_m^*$ (the
-  statement of Lemma 4.4(i) on p. 484 is correct).
+  Prop. 4.1), inspecting `page_image` of Table 2 (p. 488). Both versions state
+  Lemma 4.4(i) correctly but lose the reciprocal in Appendix A.
+  [The Lean proof](CMOP11-errata.md#player-pseudoinverse) gives
+  $D_m^\dagger=h_m^{-1}D_m^*$.
 - **Deliverables:**
   1. `Subspaces.lean`: Prove **Theorem 5.3** (payoff-difference characterization
      of $\mathcal{H}\oplus\mathcal{N}$), **Theorem 5.6** ($\sum_i h_i u_i(a) = 0$
@@ -262,7 +264,7 @@ harmonic utility characterizations, and §4.3 bimatrix closed forms.
      $\sum_i u_i(a) = 0$), and explicit `∃!` **Lemma 4.6**.
   2. `Operators.lean` (imports `Hodge.lean` and `MathlibExtras/Pseudoinverse.lean`,
      keeping the module graph strictly acyclic): Define player operators
-     $D_m, A_m, \Delta_{0,m}, \Delta_0$ and $\Pi_m$; prove **Lemmas 4.1–4.4**
+     $D_m, \Lambda_m, \Delta_{0,m}, \Delta_0$ and $\Pi_m$; prove **Lemmas 4.1–4.4**
      (confirming `[D₁†; ...; D_M†]` is the pseudoinverse of `D` under both
      eq. (44)'s $h_i$-weighted inner product and §4.1's unweighted $C_0^M$ inner
      product), the explicit potential formulas
@@ -293,8 +295,10 @@ pure, mixed, and correlated equilibrium results for harmonic games.
 
 - **Reading:** `[CMOP11]` §§5.2.1–5.2.2, Appendix A (Lemma 5.2, Lemma A.1,
   Prop. 5.2), Appendix B (Thm. B.1–B.3, Lemma B.1, Cor. B.1, Ex. B.1; inspect
-  `page_image` of Table B.1 p. 501). Note published p. 501 line 16 typo
-  $A = -(h_1/h_2)B$; the correct identity from Thm. 5.6 is $A = -(h_2/h_1)B$.
+  `page_image` of Table B.1 p. 501). The [printed ratio on p. 501](CMOP11-errata.md#payoff-ratio)
+  is correct. Theorem 5.6 gives $h_1 A+h_2 B=0$, hence $A=-(h_2/h_1)B$.
+  Use the genericity qualifications of Theorem B.2 and Corollary B.1
+  when reading [Table 3 and §5.2.2](CMOP11-errata.md#two-player-equilibria).
 - **Deliverables:**
   1. `NormalForm/Correlated.lean`: Define **`IsApproxCE`** via departure
      functions `f : G.strategy i → G.strategy i` using `μ.iConvexComb` (zero
@@ -309,15 +313,18 @@ pure, mixed, and correlated equilibrium results for harmonic games.
      - **Lemma 5.1** (indifference across all actions at any pure NE) and
        topological **Proposition 5.1** (assuming at least two players have
        $\ge 2$ actions, harmonic games admitting a pure NE equal the finite
-       union $\bigcup_p G_p$ of strict proper subspaces $G_p < \mathcal{H}\oplus\mathcal{N}$—proved
-       directly via an explicit embedded $2 \times 2$ witness $(+h_j, -h_i)$ /
-       $(-h_j, +h_i)$ anchored at $p$ to avoid the quantifier slip in the
-       paper's p. 490 proof—yielding closed nowhere-dense / open-dense complement
-       corollaries).
+       union $\bigcup_p G_p$ of proper subspaces $G_p < \mathcal{H}\oplus\mathcal{N}$).
+       Prove [properness for each profile](CMOP11-errata.md#pure-equilibria)
+       using an embedded $2 \times 2$ witness with payoffs $(+h_j, -h_i)$
+       and $(-h_j, +h_i)$ anchored at $p$. Deduce that the union is closed
+       and nowhere dense, with open dense complement.
      - **Corollary 5.2** (full indifference over all pure actions at any mixed
        NE, proved directly in ~8 lines from Theorem 5.3 by taking expectation of
        $\sum_m \sum_{q^m}(u_m(p) - u_m(q^m, p^{-m})) = 0$ under $p \sim x$) and
-       **Lemma 5.2** (via Lemma A.1).
+       **Lemma 5.2** (via Lemma A.1). For general games, the corrected
+       [eq. (40)](CMOP11-errata.md#mixed-strategy-support) guarantees equality
+       for actions played with positive probability. Corollary 5.2 extends
+       this to unused actions in harmonic games.
   3. `Decomposition/Bimatrix.lean` + `Decomposition/HarmonicCE.lean` (Prop. 5.2,
      measure-zero corollaries, and Appendix B):
      - **Proposition 5.2** (linear-equality characterization of CE for harmonic
@@ -392,7 +399,8 @@ arXiv §5.3 Pareto alignment theorems.
      - Prove **Lemma 5.4** (merging the first two cases of eq. (54) into a single
        `∃ q ∈ N_G, q_{-m} = p_{-m}` branch), the unconditional result
        (Footnote 7: non-strategic shift making all pure NE Pareto optimal), and
-       **corrected Theorem 5.9** (assuming a pure NE exists, there exists
+       [**corrected Theorem 5.9**](CMOP11-errata.md#pareto-optimality)
+       (assuming a pure NE exists, there exists
        $\bar{\mathcal{G}}$ with identical potential and harmonic components whose
        pure NE set coincides with its Pareto-optimal set; strict negativity for
        $p \notin N_{\mathcal{G}}$ follows directly from $\bar{u} \le 0$ without
@@ -450,3 +458,13 @@ extend §6 naturally into learning and optimization dynamics:
   equivalences (and nonconvexity for weighted/ordinal potentials), plus
   continuous-time perturbed best-response dynamics and continuous-action
   near-potential games (bridging `NormalForm/Potential/Concave.lean`).
+
+---
+
+## Errata and proof notes
+
+Keep findings from all phases in [CMOP11-errata.md](CMOP11-errata.md).
+For each new issue, check both editions and record the precise location,
+the proposed correction, a derivation or counterexample, and any Lean proof.
+Link the entry from the affected phase. Record any author response there
+so later contributors can distinguish open questions from resolved checks.

@@ -369,8 +369,22 @@ nonzero.
   The [asymmetric test](tests/DecompositionConsumer.lean) checks that the
   centered $2\times3$ example $(3M,-2M)$ is harmonic and $(M,-M)$ is not.
 
-**Plan & Read.** [Phase 2D](plans/2D.md) and [C1a](plans/CMOP11-C1a.md).
-`[CMOP11]` §§2–5 and §6, eq. (44).
+- [x] **C1b. Compute the Hodge components and dimensions.**
+  [Normalization](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean)
+  gives a unique representative with the same payoff differences, and
+  harmonicity is equivalent to zero total unilateral payoff loss at every
+  profile. The [player operators](GameTheoryLib/NormalForm/Decomposition/Operators.lean)
+  yield the same pseudoinverse blocks under both payoff products and compute
+  $\phi=\Delta_0^\dagger\sum_i\Delta_{0,i}u_i$.
+  [Kernel bases and rank-nullity](GameTheoryLib/NormalForm/Decomposition/Dimensions.lean)
+  give Proposition 4.1, Corollary 5.1 and Theorem 5.4. The
+  [bimatrix bridge](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean)
+  proves (31) for normalized games with equal action counts. The
+  [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  verifies all of Table 2, including the unit-stake specialization.
+
+**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md)
+and [C1b](plans/CMOP11-C1b.md). `[CMOP11]` §§2–5, §6 eq. (44) and Appendix A.
 
 ### 2E Recognizing and building exact potentials
 

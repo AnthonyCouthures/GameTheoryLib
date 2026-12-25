@@ -264,6 +264,14 @@ decomposes payoff-form matching pennies ($u_{\mathrm{pot}}=0$), two-route
 congestion ($u_{\mathrm{harm}}=0$), and a composite $2\times 2$ benchmark with
 all three components nonzero.
 
+Phase C1b gives [explicit Hodge components](GameTheoryLib/NormalForm/Decomposition/Operators.lean)
+from the scalar Laplacian and the [dimensions of all five game subspaces](GameTheoryLib/NormalForm/Decomposition/Dimensions.lean).
+For $n$ profiles and $m$ players with nonempty action sets, the normalized
+potential games have dimension $n-1$, and the full harmonic space has
+dimension $(m-1)n+1$. The [square bimatrix formulas](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean)
+apply after own-action centering. The [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+computes all three components for arbitrary real stakes.
+
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)
