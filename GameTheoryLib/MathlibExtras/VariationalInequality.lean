@@ -58,7 +58,7 @@ theorem StronglyMonotoneOn.strict (h : StronglyMonotoneOn K F m) (hm : 0 < m) :
 for a strictly monotone field on any set.
 
 Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
-Complementarity Problems* (2003), vol. I, Theorem 2.3.3. -/
+Complementarity Problems* (2003), vol. I, Theorem 2.3.3(a). -/
 theorem SolvesVI.unique {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
     (h : StrictlyMonotoneOn K F) : x = y := by
   apply Subtype.ext
@@ -257,7 +257,8 @@ include hne hc hv in
 has a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.
 
 Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
-Complementarity Problems* (2003), vol. I, Theorem 2.3.3. -/
+Complementarity Problems* (2003), vol. I, Theorem 2.3.3(b), where continuity is enough
+in finite dimension. -/
 theorem existsUnique_solvesVI (hmono : StronglyMonotoneOn K F m)
     (hlip : LipschitzOnWith L F K) (hm : 0 < m) :
     ∃! x : K, SolvesVI K F x := by

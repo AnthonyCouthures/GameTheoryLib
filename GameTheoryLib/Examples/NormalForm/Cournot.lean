@@ -59,7 +59,8 @@ private theorem sum_deviate [DecidableEq N] (σ : (game a b C capacity).toStrate
 
 /-- Linear demand gives an exact potential, whatever the production costs are.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), equation (1.2). -/
+Reference: Monderer & Shapley, *Potential Games* (1996), equation (1.2), without capacity
+limits. -/
 theorem isExactPotential [DecidableEq N] :
     (game a b C capacity).toStrategicGame.IsExactPotential
       fun σ => potential a b C fun i => (σ i).val := by

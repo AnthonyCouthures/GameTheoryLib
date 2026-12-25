@@ -29,7 +29,7 @@ variable {N U : Type*} [DecidableEq N]
 
 /-- No player can gain more than `ε` by a unilateral deviation.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), §4. -/
+Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Definition 2.9. -/
 def IsApproxNashEquilibrium [Add U] [LE U] (G : StrategicGame N U) (ε : U)
     (σ : G.Profile) : Prop :=
   ∀ i (a : G.strategy i), G.payoff (deviate σ i a) i ≤ G.payoff σ i + ε
@@ -84,7 +84,8 @@ variable [Archimedean U]
 /-- If an exact potential is bounded above, moves that each gain more than a fixed
 positive amount must stop.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.2. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.2, for bounded payoffs. With
+finitely many players these bound the potential, see `bddAbove_range`. -/
 theorem IsExactPotential.no_infinite_path (hΦ : G.IsExactPotential Φ)
     (hb : BddAbove (Set.range Φ)) (hε : 0 < ε) :
     ¬ ∃ p : ℕ → G.Profile, ∀ n, G.ImprovesBy ε (p n) (p (n + 1)) := by
@@ -97,7 +98,8 @@ theorem IsExactPotential.no_infinite_path (hΦ : G.IsExactPotential Φ)
 /-- If an exact potential is bounded above, there is an `ε`-equilibrium for every
 positive `ε`.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.1. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.1, for bounded payoffs. With
+finitely many players these bound the potential, see `bddAbove_range`. -/
 theorem IsExactPotential.exists_isApproxNashEquilibrium [Nonempty G.Profile]
     (hΦ : G.IsExactPotential Φ) (hb : BddAbove (Set.range Φ)) (hε : 0 < ε) :
     ∃ σ, G.IsApproxNashEquilibrium ε σ := by

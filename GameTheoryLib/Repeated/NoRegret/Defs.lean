@@ -25,7 +25,7 @@ variable {A : Type*} {T : ℕ}
 /-- Cumulative expected loss minus the loss of the best fixed action in hindsight.
 On finite action sets the infimum is attained. Regret can be negative.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §2.1. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §4.4. -/
 noncomputable def externalRegret (p : ℕ → MixedStrategy A) (loss : ℕ → A → ℝ) (T : ℕ) : ℝ :=
   (∑ t ∈ range T, (p t).iConvexComb (loss t)) - ⨅ a, ∑ t ∈ range T, loss t a
 
