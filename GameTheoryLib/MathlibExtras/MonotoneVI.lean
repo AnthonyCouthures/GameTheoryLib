@@ -35,27 +35,6 @@ theorem stronglyMonotoneOn_zero_iff :
     StronglyMonotoneOn K F 0 ↔ ∀ x ∈ K, ∀ y ∈ K, 0 ≤ ⟪F x - F y, x - y⟫ := by
   simp only [StronglyMonotoneOn, zero_mul]
 
-/-- If a continuous field passes the test at every other point of a convex set, then `x`
-solves the variational inequality. The field need not be monotone. This is one direction
-of Minty's lemma `solvesVI_iff_forall_inner`. -/
-theorem solvesVI_of_forall_inner (hv : Convex ℝ K) (hF : ContinuousOn F K) (x : K)
-    (h : ∀ y ∈ K, 0 ≤ ⟪F y, y - x⟫) : SolvesVI K F x := by
-  intro y hy
-  let p (t : ℝ) : E := x + t • (y - x)
-  have hp : MapsTo p (Icc 0 1) K := fun t ht => hv.add_smul_sub_mem x.property hy ht
-  have hc : ContinuousOn (fun t => ⟪F (p t), y - x⟫) (Icc 0 1) :=
-    (hF.comp (by fun_prop) hp).inner continuousOn_const
-  have ht := (hc 0 (left_mem_Icc.mpr zero_le_one)).mono Ioc_subset_Icc_self
-  have : (nhdsWithin (0 : ℝ) (Ioc 0 1)).NeBot := by
-    rw [← mem_closure_iff_nhdsWithin_neBot, closure_Ioc zero_ne_one]
-    exact left_mem_Icc.mpr zero_le_one
-  have h0 : 0 ≤ ⟪F (p 0), y - x⟫ :=
-    ge_of_tendsto ht (eventually_nhdsWithin_of_forall fun t ht => by
-      have h1 := h _ (hp (Ioc_subset_Icc_self ht))
-      rw [add_sub_cancel_left, real_inner_smul_right] at h1
-      exact nonneg_of_mul_nonneg_right h1 ht.1)
-  simpa [p] using h0
-
 /-- Minty's lemma. For a continuous monotone field, the inequality can be tested
 with the field at the other point. The new inequalities are linear in `x`.
 

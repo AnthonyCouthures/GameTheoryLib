@@ -1,5 +1,5 @@
 {
-  "digest": "977c11b6a82adcb45ba1117e2a2c8f30005da2c3bf72693c7417eb6f2a44ce5c",
+  "digest": "6c739c61efd2d75da3f56c7f40f9cb18da421a3a52e45ba2d7b95672d3547604",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3028,8 +3028,8 @@
     },
     {
       "name": "GameTheoryLib.Examples.NormalForm",
-      "doc": "# Normal-form game examples\n\nWorked normal-form games and counterexamples covering pure and mixed matching\npennies, quadratic minimax and saddle thresholds, dominance and improvement\ncycles, potential and congestion classes, the price of anarchy, Stackelberg\ncommitment, concave variational inequalities, and Hodge decompositions.",
-      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
+      "doc": "# Normal-form game examples\n\nWorked normal-form games and counterexamples covering pure and mixed matching\npennies, quadratic minimax and saddle thresholds, dominance and improvement\ncycles, potential and congestion classes, the price of anarchy, Stackelberg\ncommitment, concave variational inequalities, variational stability without\nmonotonicity, and Hodge decompositions.",
+      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -3221,15 +3221,15 @@
         {
           "id": "GameTheoryLib.Examples.Cournot.isExactPotential",
           "kind": "Theorem",
-          "line": 63,
-          "doc": "Linear demand gives an exact potential, whatever the production costs are.\n\nReference: Monderer & Shapley, *Potential Games* (1996), equation (1.2).",
+          "line": 64,
+          "doc": "Linear demand gives an exact potential, whatever the production costs are.\n\nReference: Monderer & Shapley, *Potential Games* (1996), equation (1.2), without capacity\nlimits.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 80,
+          "line": 81,
           "doc": "Convex differentiable costs and a strictly decreasing price give exactly one\nequilibrium for any capacities.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.Examples.Cournot.isExactPotential","GameTheoryLib.Examples.Cournot.potential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3237,7 +3237,7 @@
         {
           "id": "GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff",
           "kind": "Theorem",
-          "line": 128,
+          "line": 129,
           "doc": "With a common constant marginal cost `c` and enough capacity, the only\nequilibrium has each of the `n` firms produce `(a - c) / (b * (n + 1))`.",
           "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium","GameTheoryLib.Examples.Cournot.game","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -4292,6 +4292,37 @@
           "line": 257,
           "doc": "For `ρ > 0` and any state `x`, the unconstrained scalar quadratic game admits a\npure saddle point if and only if `1 ≤ γ²`.",
           "uses": ["GameTheoryLib.Examples.QuadraticSaddle.game","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary","GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq","GameTheoryLib.Examples.QuadraticSaddle.no_saddle_of_sq_lt_one","GameTheoryLib.Examples.QuadraticSaddle.uStar","GameTheoryLib.Examples.QuadraticSaddle.wStar","GameTheoryLib.ZeroSumGame.IsSaddlePoint"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.NormalForm.SquareRootLoss",
+      "doc": "# Stability without monotonicity\n\nA single player minimizes `√(1 + x)` on the unit interval. The derivative is positive, so\nzero is variationally stable, but it decreases, so the field is not monotone.",
+      "imports": ["GameTheoryLib.MathlibExtras.VariationalInequality","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.SquareRootLoss.field",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "The derivative of `√(1 + x)`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (2.11) in dimension one.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.SquareRootLoss.isVariationallyStable",
+          "kind": "Theorem",
+          "line": 29,
+          "doc": "On the unit interval, zero is globally variationally stable.",
+          "uses": ["GameTheoryLib.Examples.SquareRootLoss.field","GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.SquareRootLoss.not_strictlyMonotoneOn",
+          "kind": "Theorem",
+          "line": 43,
+          "doc": "The field is not strictly monotone. It is larger at zero than at one.",
+          "uses": ["GameTheoryLib.Examples.SquareRootLoss.field","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6782,17 +6813,9 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
-          "id": "GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner",
-          "kind": "Theorem",
-          "line": 41,
-          "doc": "If a continuous field passes the test at every other point of a convex set, then `x`\nsolves the variational inequality. The field need not be monotone. This is one direction\nof Minty's lemma `solvesVI_iff_forall_inner`.",
-          "uses": ["GameTheoryLib.MathlibExtras.SolvesVI"],
-          "axioms": ["Classical.choice","Quot.sound","propext"]
-        },
-        {
           "id": "GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner",
           "kind": "Theorem",
-          "line": 64,
+          "line": 43,
           "doc": "Minty's lemma. For a continuous monotone field, the inequality can be tested\nwith the field at the other point. The new inequalities are linear in `x`.\n\nReference: Minty, *On the generalization of a direct method of the calculus of\nvariations* (1967), Lemma 1, where continuity along segments is enough.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner","GameTheoryLib.MathlibExtras.stronglyMonotoneOn_zero_iff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6800,7 +6823,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone",
           "kind": "Theorem",
-          "line": 142,
+          "line": 121,
           "doc": "A continuous monotone field on a nonempty compact convex set has a solution of\nits variational inequality. The field needs no Lipschitz bound. In finite dimension\ncontinuity alone is enough: see Facchinei & Pang, *Finite-Dimensional Variational\nInequalities and Complementarity Problems* (2003), vol. I, Corollary 2.2.5.\n\nReference: Minty, *On the generalization of a direct method of the calculus of\nvariations* (1967), Theorem 3 with Lemma 1.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7473,13 +7496,13 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras.VariationalInequality",
-      "doc": "# Variational inequalities and projected steps\n\nThe field only needs to satisfy the bounds on the feasible set. Strict\nmonotonicity gives uniqueness conditional on existence. For a strongly\nmonotone Lipschitz field the projected step contracts, so Banach's theorem\nalso supplies a solution on a nonempty complete convex set.",
-      "imports": ["GameTheoryLib.MathlibExtras.MetricProjection","Mathlib.Topology.MetricSpace.Contracting","Mathlib.Tactic.Linarith"],
+      "doc": "# Variational inequalities and projected steps\n\nThe field only needs to satisfy the bounds on the feasible set. Strict\nmonotonicity gives uniqueness conditional on existence. For a strongly\nmonotone Lipschitz field the projected step contracts, so Banach's theorem\nalso supplies a solution on a nonempty complete convex set.\n\nAt every point outside a variationally stable set, the field makes a positive inner\nproduct with the displacement from each point of the set. Stability of a solution\nfollows from strict monotonicity, but also occurs without it, and stable sets can\ncontain many points.",
+      "imports": ["GameTheoryLib.MathlibExtras.MetricProjection","Mathlib.Topology.MetricSpace.Contracting","Mathlib.Analysis.InnerProductSpace.Continuous","Mathlib.Tactic.Linarith","Mathlib.Tactic.Module","Mathlib.Topology.Algebra.Order.LiminfLimsup"],
       "items": [
         {
           "id": "GameTheoryLib.MathlibExtras.SolvesVI",
           "kind": "Definition",
-          "line": 28,
+          "line": 36,
           "doc": "A feasible point solves the variational inequality for `F` if every\nfeasible displacement has nonnegative inner product with the field there.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7487,7 +7510,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.StrictlyMonotoneOn",
           "kind": "Definition",
-          "line": 32,
+          "line": 40,
           "doc": "Strict monotonicity of an operator in the inner-product sense.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7495,7 +7518,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.StronglyMonotoneOn",
           "kind": "Definition",
-          "line": 37,
+          "line": 45,
           "doc": "A lower bound on the inner product of field and argument differences.\nA positive modulus `m` gives strong monotonicity.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7503,7 +7526,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.StronglyMonotoneOn.strict",
           "kind": "Theorem",
-          "line": 43,
+          "line": 51,
           "doc": "A positive strong monotonicity modulus implies strict monotonicity.",
           "uses": ["GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.MathlibExtras.StronglyMonotoneOn"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7511,15 +7534,111 @@
         {
           "id": "GameTheoryLib.MathlibExtras.SolvesVI.unique",
           "kind": "Theorem",
-          "line": 54,
-          "doc": "Testing each solution against the other rules out two distinct solutions\nfor a strictly monotone field on any set.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
+          "line": 62,
+          "doc": "Testing each solution against the other rules out two distinct solutions\nfor a strictly monotone field on any set.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3(a).",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner",
+          "kind": "Theorem",
+          "line": 75,
+          "doc": "If a continuous field passes the test at every other point of a convex set, then `x`\nsolves the variational inequality. The field need not be monotone. This is one direction\nof Minty's lemma, `solvesVI_iff_forall_inner` in `MathlibExtras/MonotoneVI.lean`.",
+          "uses": ["GameTheoryLib.MathlibExtras.SolvesVI"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable",
+          "kind": "Type",
+          "line": 102,
+          "doc": "A nonempty set `S` of feasible points is globally variationally stable for `F` if\n`⟪F x, x - p⟫` is nonnegative for feasible `x` and `p ∈ S`, and vanishes exactly for `x ∈ S`.\nThe reference also asks that `S` be closed, which follows when `K` is closed and `F` is\ncontinuous on `K`.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Definition 2.6, with `F` the negative payoff gradient.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty",
+          "kind": "Theorem",
+          "line": 104,
+          "doc": "There is a stable point.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.subset",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "Stable points are feasible.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg",
+          "kind": "Theorem",
+          "line": 108,
+          "doc": "The field never points toward a stable point.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff",
+          "kind": "Theorem",
+          "line": 110,
+          "doc": "Equality holds only on the stable set.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable",
+          "kind": "Theorem",
+          "line": 117,
+          "doc": "The solution of the variational inequality for a strictly monotone field is\nvariationally stable.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 2.4.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI",
+          "kind": "Theorem",
+          "line": 139,
+          "doc": "Every solution of the variational inequality belongs to the stable set.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.SolvesVI"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff",
+          "kind": "Theorem",
+          "line": 151,
+          "doc": "For a continuous field on a convex set, the stable set is exactly the solution set of\nthe variational inequality.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(c).",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.solvesVI_of_forall_inner"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable",
+          "kind": "Theorem",
+          "line": 156,
+          "doc": "A continuous field on a convex set has at most one variationally stable set.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.SolvesVI"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed",
+          "kind": "Theorem",
+          "line": 166,
+          "doc": "Stable sets of a continuous field on a closed set are closed.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsVariationallyStable.convex",
+          "kind": "Theorem",
+          "line": 182,
+          "doc": "Stable sets on a convex set are convex, without any regularity of the field.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(a), here for globally stable sets. The\nreference also covers local stability.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.projectedStep",
           "kind": "Definition",
-          "line": 67,
+          "line": 202,
           "doc": "Take a forward step along `-F`, then project back into the feasible set.",
           "uses": ["GameTheoryLib.MathlibExtras.metricProjection"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7527,7 +7646,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt",
           "kind": "Theorem",
-          "line": 74,
+          "line": 209,
           "doc": "A positive step has exactly the VI solutions as fixed points.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_eq_iff","GameTheoryLib.MathlibExtras.projectedStep"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7535,7 +7654,7 @@
         {
           "id": "GameTheoryLib.MathlibExtras.projectedStep_dist_sq_le",
           "kind": "Theorem",
-          "line": 83,
+          "line": 218,
           "doc": "The factor on squared distances is `1 - 2αm + α²L²`. This estimate holds\nfor every nonnegative step size, even beyond the contraction range.",
           "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.projectedStep"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -7543,16 +7662,16 @@
         {
           "id": "GameTheoryLib.MathlibExtras.contractingWith_projectedStep",
           "kind": "Theorem",
-          "line": 105,
-          "doc": "Every step strictly between zero and `2m/L²` makes the projected map a\ncontraction. The real square root also handles a singleton feasible set.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1,\nequation (1.2).",
+          "line": 240,
+          "doc": "Every step strictly between zero and `2m/L²` makes the projected map a\ncontraction. The real square root also handles a singleton feasible set.\n\nReference: Lohawech, Kaewcharoen & Farajzadeh, *Algorithms for the common solution of the\nsplit variational inequality problems and fixed point problems with applications* (2018), §1,\nthe text before equation (1.2).",
           "uses": ["GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.projectedStep","GameTheoryLib.MathlibExtras.projectedStep_dist_sq_le"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.MathlibExtras.existsUnique_solvesVI",
           "kind": "Theorem",
-          "line": 127,
-          "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3.",
+          "line": 263,
+          "doc": "A strongly monotone Lipschitz field on a nonempty complete convex set\nhas a unique VI solution. The step `m/(max L 1)²` lies inside the contraction range.\n\nReference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and\nComplementarity Problems* (2003), vol. I, Theorem 2.3.3(b), where continuity is enough\nin finite dimension.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.contractingWith_projectedStep","GameTheoryLib.MathlibExtras.projectedStep","GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
@@ -8036,7 +8155,7 @@
     {
       "name": "GameTheoryLib.NormalForm",
       "doc": "# Normal-form games\n\nStrategic, two-player, zero-sum, mixed, and constrained normal-form games,\nincluding dominance elimination, improvement dynamics, exact, weighted, ordinal,\nbest-response, and pseudo-potentials, the four-cycle and cross-derivative tests,\napproximate and coarse correlated equilibria, congestion games, smooth games and the\nprice of anarchy, Stackelberg commitment, concave and monotone variational inequalities,\nconcave potentials, harmonic games and Hodge decomposition, and minimax.",
-      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.ConstrainedPiLp","GameTheoryLib.NormalForm.Correlated","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Smoothness","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.ZeroSum"],
+      "imports": ["GameTheoryLib.NormalForm.Basic","GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.NormalForm.Constrained","GameTheoryLib.NormalForm.ConstrainedPiLp","GameTheoryLib.NormalForm.Correlated","GameTheoryLib.NormalForm.Decomposition","GameTheoryLib.NormalForm.Dominance","GameTheoryLib.NormalForm.Improvement","GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential","GameTheoryLib.NormalForm.Smoothness","GameTheoryLib.NormalForm.Stackelberg","GameTheoryLib.NormalForm.TwoPlayer","GameTheoryLib.NormalForm.VariationalStability","GameTheoryLib.NormalForm.ZeroSum"],
       "items": []
     },
     {
@@ -9542,7 +9661,7 @@
           "id": "GameTheoryLib.StrategicGame.IsApproxNashEquilibrium",
           "kind": "Definition",
           "line": 33,
-          "doc": "No player can gain more than `ε` by a unilateral deviation.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §4.",
+          "doc": "No player can gain more than `ε` by a unilateral deviation.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Definition 2.9.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": []
         },
@@ -9581,23 +9700,23 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path",
           "kind": "Theorem",
-          "line": 88,
-          "doc": "If an exact potential is bounded above, moves that each gain more than a fixed\npositive amount must stop.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.2.",
+          "line": 89,
+          "doc": "If an exact potential is bounded above, moves that each gain more than a fixed\npositive amount must stop.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.2, for bounded payoffs. With\nfinitely many players these bound the potential, see `bddAbove_range`.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.nsmul_le_sub","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium",
           "kind": "Theorem",
-          "line": 101,
-          "doc": "If an exact potential is bounded above, there is an `ε`-equilibrium for every\npositive `ε`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.1.",
+          "line": 103,
+          "doc": "If an exact potential is bounded above, there is an `ε`-equilibrium for every\npositive `ε`.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.1, for bounded payoffs. With\nfinitely many players these bound the potential, see `bddAbove_range`.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ImprovesBy","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsExactPotential.bddAbove_range",
           "kind": "Theorem",
-          "line": 117,
+          "line": 119,
           "doc": "With finitely many players and unilateral gains of at most `C`, every exact\npotential is bounded above. Bounded payoffs give such a `C`.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9692,23 +9811,23 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path",
           "kind": "Theorem",
-          "line": 105,
-          "doc": "There is no infinite path consisting entirely of strict improvements.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5.",
+          "line": 106,
+          "doc": "There is no infinite path consisting entirely of strict improvements.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5, which also has\nthe converse.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges",
           "kind": "Theorem",
-          "line": 117,
-          "doc": "Every maximal improvement path reaches a pure Nash equilibrium in fewer\nmoves than there are profiles and remains there.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemmas 2.3 and 2.5.",
+          "line": 119,
+          "doc": "Every maximal improvement path reaches a pure Nash equilibrium in fewer\nmoves than there are profiles and remains there.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Lemma 2.5 and the remark after\nLemma 2.3.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Improves","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card","GameTheoryLib.StrategicGame.IsMaximalImprovementPath","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 138,
+          "line": 140,
           "doc": "A nonempty finite profile space and a generalized ordinal potential\nguarantee a pure Nash equilibrium.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, Corollary 2.2 and Lemma 2.5.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges","GameTheoryLib.StrategicGame.IsMaximalImprovementPath","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.exists_maximalImprovementPath"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9724,7 +9843,7 @@
           "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential",
           "kind": "Definition",
           "line": 34,
-          "doc": "An action is a best response exactly when it maximizes `Φ` against the same\nactions of the other players.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000).",
+          "doc": "An action is a best response exactly when it maximizes `Φ` against the same\nactions of the other players.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000), Definition 2.1.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
           "axioms": []
         },
@@ -9732,7 +9851,7 @@
           "id": "GameTheoryLib.StrategicGame.IsPseudoPotential",
           "kind": "Definition",
           "line": 43,
-          "doc": "An action that maximizes `Φ` against the other players' actions is a best response.\nThere can be other best responses.\n\nReference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and\nPotential Games* (2006).",
+          "doc": "An action that maximizes `Φ` against the other players' actions is a best response.\nThere can be other best responses. Where `Φ` has no maximum, this says nothing.\n\nReference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and\nPotential Games* (2006), §3, equation (2), which also requires `Φ` to be continuous.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
           "axioms": []
         },
@@ -9763,23 +9882,23 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isPseudoPotential",
           "kind": "Theorem",
-          "line": 80,
-          "doc": "Every generalized ordinal potential is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.1.",
+          "line": 81,
+          "doc": "Every generalized ordinal potential is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.1, one of the\ninclusions.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.isNashEquilibrium_iff",
           "kind": "Theorem",
-          "line": 89,
-          "doc": "Pure Nash equilibria are precisely the unilateral maxima of a best-response\npotential.",
+          "line": 92,
+          "doc": "Pure Nash equilibria are precisely the unilateral maxima of a best-response\npotential.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000), Proposition 2.2.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.isNashEquilibrium",
           "kind": "Theorem",
-          "line": 99,
+          "line": 102,
           "doc": "A unilateral maximum of a pseudo-potential is a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.4.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.isNashEquilibrium_iff_isBestResponse","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9787,23 +9906,23 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.exists_isNashEquilibrium",
           "kind": "Theorem",
-          "line": 111,
-          "doc": "A finite game with a pseudo-potential has a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.2.",
+          "line": 114,
+          "doc": "A finite game with a pseudo-potential has a pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.2, finite case.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.IsPseudoPotential.isNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.isBestResponsePotential",
           "kind": "Theorem",
-          "line": 118,
-          "doc": "With finitely many actions and at most one best response in every situation, a\npseudo-potential is a best-response potential.",
+          "line": 124,
+          "doc": "With finitely many actions and at most one best response in every situation, a\npseudo-potential is a best-response potential.\n\nReference: Dubey, Haimanko & Zapechelnyuk, *Strategic Complements and Substitutes, and\nPotential Games* (2006), Remark 1.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path",
           "kind": "Theorem",
-          "line": 134,
+          "line": 140,
           "doc": "In a finite game with a pseudo-potential, play stops if every mover leaves an action\nthat is not a best response for a maximizer of the pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.8, restricted to\nthese best responses.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9811,15 +9930,15 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path",
           "kind": "Theorem",
-          "line": 152,
-          "doc": "In a finite game with a best-response potential, best-response play stops.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000).",
+          "line": 159,
+          "doc": "In a finite game with a best-response potential, best-response play stops.\n\nReference: Voorneveld, *Best-Response Potential Games* (2000), a consequence of\nTheorem 3.1, which excludes best-response cycles.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsBestResponsePotential","GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential","GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.isPseudoPotential_ncard",
           "kind": "Theorem",
-          "line": 165,
+          "line": 172,
           "doc": "In a finite game without a best-response cycle, the number of profiles from which\nbest-response play arrives is a pseudo-potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.13, with the\nassumption that best-response play has no cycle.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.BestResponds","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsPseudoPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9842,23 +9961,23 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous",
           "kind": "Theorem",
-          "line": 45,
-          "doc": "Compact action spaces and an upper semicontinuous potential guarantee a pure\nNash equilibrium. The player type can be infinite.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.3.",
+          "line": 46,
+          "doc": "Compact action spaces and an upper semicontinuous potential guarantee a pure\nNash equilibrium. The player type can be infinite.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Lemma 4.3, which assumes continuous\npayoffs and an exact potential instead.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential",
           "kind": "Theorem",
-          "line": 66,
-          "doc": "With a concave ordinal potential, a profile at which the potential is\ndifferentiable is a pure Nash equilibrium if and only if it maximizes the potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with\ndifferentiability of the potential added.",
+          "line": 67,
+          "doc": "With a concave ordinal potential, a profile at which the potential is\ndifferentiable is a pure Nash equilibrium if and only if it maximizes the potential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), footnote 4, which reports a result of\nNeyman (1991) for exact potentials and mixed equilibria.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.MathlibExtras.isMaxOn_pi_iff_forall_update","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.isNashEquilibrium_iff","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential",
           "kind": "Theorem",
-          "line": 89,
+          "line": 90,
           "doc": "A strictly concave differentiable ordinal potential allows at most one pure\nNash equilibrium. The action sets need not be closed or bounded.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with\ndifferentiability of the potential added.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9866,7 +9985,7 @@
         {
           "id": "GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential",
           "kind": "Theorem",
-          "line": 106,
+          "line": 107,
           "doc": "On nonempty compact action sets, a strictly concave differentiable ordinal\npotential gives exactly one pure Nash equilibrium.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.3, with\ndifferentiability of the potential added.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10047,8 +10166,8 @@
         {
           "id": "GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives",
           "kind": "Theorem",
-          "line": 122,
-          "doc": "On open convex action sets, a game with twice continuously differentiable payoffs has\nan exact potential if and only if the cross-derivatives of any two players' payoffs agree.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats\nintervals of real numbers.",
+          "line": 123,
+          "doc": "On open convex action sets, a game with twice continuously differentiable payoffs has\nan exact potential if and only if the cross-derivatives of any two players' payoffs agree.\nIf the sets are not open, `isExactPotentialGame_of_hasFDerivWithinAt` gives one direction.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 4.5, which treats arbitrary\nintervals of real numbers and also gives the potential as an integral along a path.",
           "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
@@ -10086,8 +10205,8 @@
         {
           "id": "GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path",
           "kind": "Theorem",
-          "line": 163,
-          "doc": "A game has an exact potential if and only if the movers' payoff changes cancel\nalong every closed path of unilateral moves.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8.",
+          "line": 164,
+          "doc": "A game has an exact potential if and only if the movers' payoff changes cancel\nalong every closed path of unilateral moves.\n\nReference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8, equivalence of (1)\nand (2).",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_self","GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
@@ -10133,15 +10252,15 @@
         {
           "id": "GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff",
           "kind": "Theorem",
-          "line": 88,
-          "doc": "For arbitrary player and action sets, a game has an ordinal potential with values\nin some linear order if and only if it has no weak improvement cycle.\n\nReference: Voorneveld & Norde, *A Characterization of Ordinal Potential Games* (1997),\nwhere the potential is real-valued.",
+          "line": 89,
+          "doc": "For arbitrary player and action sets, a game has an ordinal potential with values\nin some linear order if and only if it has no weak improvement cycle.\n\nReference: Voorneveld & Norde, *A Characterization of Ordinal Potential Games* (1997),\nTheorem 3.1. There the potential is real-valued, which needs a second condition on the\norder of the profiles.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
           "id": "GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable",
           "kind": "Theorem",
-          "line": 114,
+          "line": 115,
           "doc": "With countably many profiles, a game has an ordinal potential with values in a\ngiven nontrivial dense linear order, such as `ℚ` or `ℝ`, if and only if it has no weak\nimprovement cycle.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.5, after\nVoorneveld & Norde (1997).",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsOrdinalPotential.hasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10149,7 +10268,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard",
           "kind": "Theorem",
-          "line": 133,
+          "line": 134,
           "doc": "With finitely many profiles and no weak improvement cycle, the number of profiles\nfrom which a path of weak improvements arrives is an ordinal potential.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Theorem 2.11.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.WeaklyImproves"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10164,15 +10283,15 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsWeightedPotential",
           "kind": "Definition",
-          "line": 28,
-          "doc": "Every unilateral payoff change of player `i` equals `w i` times the change in the\npotential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2.",
+          "line": 29,
+          "doc": "Every unilateral payoff change of player `i` equals `w i` times the change in the\npotential.\n\nReference: Monderer & Shapley, *Potential Games* (1996), §2, equation (2.2), where the weights\nare positive.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": []
         },
         {
           "id": "GameTheoryLib.StrategicGame.isWeightedPotential_one_iff",
           "kind": "Theorem",
-          "line": 36,
+          "line": 37,
           "doc": "Weighted potentials with unit weights are exact potentials.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Quot.sound","propext"]
@@ -10180,7 +10299,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.isWeightedPotential_iff_isExactPotential",
           "kind": "Theorem",
-          "line": 44,
+          "line": 45,
           "doc": "For nonzero weights, a weighted potential is the same as an exact potential of the\ngame in which each player's payoff is divided by their weight.\n\nReference: Lã, Chew & Soong, *Potential Game Theory* (2016), Lemma 2.1.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10188,7 +10307,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential",
           "kind": "Theorem",
-          "line": 52,
+          "line": 53,
           "doc": "With positive weights, a weighted potential is an ordinal potential.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsOrdinalPotential","GameTheoryLib.StrategicGame.IsWeightedPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10621,6 +10740,37 @@
           "doc": "Saddle points of a zero-sum game coincide with pure Nash equilibria of\nthe induced two-player payoff game.",
           "uses": ["GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.isNashEquilibrium_iff","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.profile","GameTheoryLib.TwoPlayerGame.toStrategicGame","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.IsSaddlePoint","GameTheoryLib.ZeroSumGame.cost","GameTheoryLib.ZeroSumGame.isSaddlePoint_iff","GameTheoryLib.ZeroSumGame.toStrategicGame","GameTheoryLib.ZeroSumGame.toTwoPlayerGame","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.VariationalStability",
+      "doc": "# Variational stability in games\n\nA variationally stable set for the weighted payoff gradients consists of the pure Nash\nequilibria, also when payoffs are not concave. Strict monotonicity makes the unique\nequilibrium stable.",
+      "imports": ["GameTheoryLib.NormalForm.ConcaveVI","GameTheoryLib.MathlibExtras.PiL2","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.MeanValue","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.LocalExtr.Basic","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium",
+          "kind": "Theorem",
+          "line": 37,
+          "doc": "A pure Nash equilibrium of a game with convex action sets solves the variational\ninequality for the weighted payoff gradients. The payoffs need not be concave.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.1.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.inner_sub_nonneg_on_pi_iff","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "A stable set for the weighted payoff gradients consists of exactly the pure Nash\nequilibria. The payoffs need not be concave and the gradients need not be continuous.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Proposition 2.7(c).",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.payoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.mem_of_solvesVI","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isVariationallyStable_of_strictlyMonotoneOn",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "If the weighted payoff gradients are strictly monotone, the pure Nash equilibrium is\nvariationally stable.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 2.4.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },
@@ -11588,7 +11738,7 @@
           "id": "GameTheoryLib.NoRegret.externalRegret",
           "kind": "Definition",
           "line": 29,
-          "doc": "Cumulative expected loss minus the loss of the best fixed action in hindsight.\nOn finite action sets the infimum is attained. Regret can be negative.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §2.1.",
+          "doc": "Cumulative expected loss minus the loss of the best fixed action in hindsight.\nOn finite action sets the infimum is attained. Regret can be negative.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §4.4.",
           "uses": ["GameTheoryLib.MixedStrategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },

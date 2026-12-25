@@ -810,6 +810,16 @@ example : game.IsOrdinalPotentialGame ℝ ∧ ¬ ∃ σ, game.IsApproxNashEquili
 
 end UnboundedPotential
 
+section SquareRootLoss
+
+open Examples.SquareRootLoss Set
+
+-- Although the field is not monotone, zero is the only solution of the variational inequality.
+example (x : Icc (0 : ℝ) 1) (hx : SolvesVI (Icc 0 1) field x) : (x : ℝ) = 0 :=
+  isVariationallyStable.mem_of_solvesVI hx
+
+end SquareRootLoss
+
 section Teams
 
 open GameTheoryLib.Examples TeamEstimation

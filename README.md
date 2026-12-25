@@ -78,7 +78,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
   [Smoothness](GameTheoryLib/NormalForm/Smoothness.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
-  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus
+  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
+  [VariationalStability](GameTheoryLib/NormalForm/VariationalStability.lean), plus
   [NormalForm.Potential](GameTheoryLib/NormalForm/Potential.lean):
   [Basic](GameTheoryLib/NormalForm/Potential/Basic.lean),
   [Exact](GameTheoryLib/NormalForm/Potential/Exact.lean),
@@ -215,6 +216,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Stackelberg commitment and tie-breaking](GameTheoryLib/Examples/NormalForm/Stackelberg.lean),
   [coupled quadratic VIs](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
   [cyclic crowding without a potential](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean),
+  [variational stability without monotonicity](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean),
   [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),
   [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),

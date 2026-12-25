@@ -973,11 +973,16 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   arbitrary payoff vectors (`sum_inner_le_fenchelCoupling`).
   [Hedge](GameTheoryLib/Repeated/NoRegret/EntropicHedge.lean) is the case of
   [negative entropy](GameTheoryLib/MathlibExtras/NegEntropy.lean) (`toLp_hedge_weights`).
-  Next: define variational stability.
+  A set is [variationally stable](GameTheoryLib/MathlibExtras/VariationalInequality.lean) if
+  the field points away from it. For payoff gradients such a set
+  [consists of the Nash equilibria](GameTheoryLib/NormalForm/VariationalStability.lean).
+  Next: prove convergence to stable sets.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
 With [two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean) Hedge is a logistic function.
+[A square-root loss](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean) has a stable point
+without monotonicity.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·

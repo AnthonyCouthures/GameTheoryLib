@@ -159,7 +159,8 @@ theorem isExactPotentialGame_iff_four_cycle :
 /-- A game has an exact potential if and only if the movers' payoff changes cancel
 along every closed path of unilateral moves.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), Theorem 2.8, equivalence of (1)
+and (2). -/
 theorem isExactPotentialGame_iff_closed_path :
     G.IsExactPotentialGame ↔
       ∀ (p : ℕ → G.Profile) (d : ℕ → N) (n : ℕ),

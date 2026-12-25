@@ -16,6 +16,7 @@ public import GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma
 public import GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle
 public import GameTheoryLib.Examples.NormalForm.QuadraticMinimax
 public import GameTheoryLib.Examples.NormalForm.QuadraticSaddle
+public import GameTheoryLib.Examples.NormalForm.SquareRootLoss
 public import GameTheoryLib.Examples.NormalForm.Stackelberg
 public import GameTheoryLib.Examples.NormalForm.TwoRoute
 public import GameTheoryLib.Examples.NormalForm.UnboundedPotential
@@ -27,5 +28,6 @@ public import GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma
 Worked normal-form games and counterexamples covering pure and mixed matching
 pennies, quadratic minimax and saddle thresholds, dominance and improvement
 cycles, potential and congestion classes, the price of anarchy, Stackelberg
-commitment, concave variational inequalities, and Hodge decompositions.
+commitment, concave variational inequalities, variational stability without
+monotonicity, and Hodge decompositions.
 -/
