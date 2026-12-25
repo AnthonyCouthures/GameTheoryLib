@@ -95,8 +95,9 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
-| `[GL26]` | Working preprint | Xin Guo & Mathieu Laurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*, arXiv:2611.01754 (2026) | Finite-horizon model, equilibrium & flow constraints (`MeanField/Basic`, `MeanField/Flow`, `MeanField/Variational`, Phase 7A). Not peer reviewed when added. |
+| `[GL26]` | Working preprint | Xin Guo & Mathieu Laurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*, arXiv:2611.01754 (2026) | Finite-horizon model, equilibrium & flow constraints (`MeanField/Basic`, `MeanField/Flow`, `MeanField/Variational`, Phase 7A); monotone payoffs, uniqueness & existence (`MeanField/Monotone`, Phase 7B). Not peer reviewed when added. |
 | `[SBR18]` | Working paper | Naci Saldi, Tamer Başar & Maxim Raginsky, *"Markov–Nash Equilibria in Mean-Field Games with Discounted Cost"*, *SIAM J. Control Optim.* 56(6), 4256–4287 (2018), arXiv:1612.07878 | Published discounted model & equilibrium, with interaction through states only (`MeanField/Basic`, Phase 7A). Numbering of arXiv v2. |
-| `[GPL+22]` | Working paper | Matthieu Geist et al., *"Concave Utility Reinforcement Learning: the Mean-Field Game Viewpoint"*, *AAMAS* (2022), arXiv:2106.03787 | Discounted flow constraints & optimality condition (`MeanField/Flow`, `MeanField/Variational`, Phase 7A). Numbering of arXiv v4. |
+| `[GPL+22]` | Working paper | Matthieu Geist et al., *"Concave Utility Reinforcement Learning: the Mean-Field Game Viewpoint"*, *AAMAS* (2022), arXiv:2106.03787 | Discounted flow constraints & optimality condition (`MeanField/Flow`, `MeanField/Variational`, Phase 7A); monotone payoffs (`MeanField/Monotone`, Phase 7B). Numbering of arXiv v4. |
+| `[GMS10]` | Working paper | Diogo A. Gomes, Joana Mohr & Rafael Rigão Souza, *"Discrete Time, Finite State Space Mean Field Games"*, *J. Math. Pures Appl.* 93(3), 308–328 (2010), arXiv:0903.1620 | Published uniqueness for a related finite-state model (`MeanField/Monotone`, Phase 7B). Numbering of the arXiv version. |
 
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

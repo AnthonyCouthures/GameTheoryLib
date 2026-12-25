@@ -16,13 +16,13 @@ players share an objective.
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
-[6C](#6c-backward-induction-and-subgame-perfect-equilibria) and
-[7A](#7a-flows-and-equilibria) are complete.**
+[6C](#6c-backward-induction-and-subgame-perfect-equilibria),
+[7A](#7a-flows-and-equilibria) and [7B](#7b-monotone-games) are complete.**
 
 The open subphases are [5B](#5b-approachability),
 [5E](#5e-strategic-communication-games),
 [5F](#5f-regularized-learning-in-games) and
-[7B–7E](#7-mean-field-games).
+[7C–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -1112,7 +1112,28 @@ $(1-c/\kappa)/2$ moves.
 
 ### 7B Monotone games
 
-- [ ] **Prove uniqueness of the population flow and existence for monotone payoffs.**
+- [x] **Prove uniqueness of the population flow and existence for monotone payoffs.**
+  Payoffs are [monotone](GameTheoryLib/MeanField/Monotone.lean) if, for each time $t$ and all
+  laws $\nu,\nu'$, the change $\Delta=r_t(\cdot,\nu)-r_t(\cdot,\nu')$ has a mean under $\nu$ that
+  is at most its mean under $\nu'$ (`IsMonotone`). Transitions do not depend on the population.
+
+Two equilibria are then best replies to each other, and the two means of $\Delta$ agree at each
+time. If they differ whenever a part of the law differs, this part is unique
+(`eq_of_isStrictAt`). The part can be the state law or the joint law, and it is enough to ask for
+this at the time in question. If the joint law is unique, the policies agree at each state with
+mass. This argument allows infinite types.
+
+For finite states and actions and continuous payoffs, the variational inequality of 7A is
+monotone, so an equilibrium exists (`exists_isEquilibrium_of_isMonotone`). Continuity alone is
+enough for existence by Kakutani's theorem (`[GL26]` Theorem 3.2), which is not formalized here.
+
+**Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $\kappa>0$ the
+site shares at time $1$ are unique, and the last action is arbitrary. If players like company
+($\kappa<0$) and moving is free, it is an equilibrium that everyone stays, and also that everyone
+moves.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7b-monotone-games). `[GL26]` Definition 3.2 and Theorem 3.3
+(published, for a related model: `[GMS10]` Theorem 6).
 
 ### 7C Potential games
 

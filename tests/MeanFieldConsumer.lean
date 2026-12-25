@@ -53,3 +53,22 @@ example [Fintype X] [Fintype A] (G : MeanFieldGame T X A) (hG : G.IsDecoupled)
     (hπ : G.IsEquilibrium π) (hπ' : G.IsEquilibrium π') : G.flow π = G.flow π' :=
   toVec_injective (congrArg Subtype.val
     ((hG.isEquilibrium_iff_solvesVI.mp hπ).unique (hG.isEquilibrium_iff_solvesVI.mp hπ') h))
+
+-- If payoffs do not depend on the population, the game is monotone.
+example (G : MeanFieldGame T X A) (h : ∀ t x a ν ν', G.payoff t x a ν = G.payoff t x a ν') :
+    G.IsMonotone := by
+  intro t ν ν'
+  simp [crossGain, h t _ _ ν ν']
+
+-- Strictness in the state law at each time determines all state laws.
+example (G : MeanFieldGame T X A) (hG : G.IsDecoupled) (hm : G.IsMonotone)
+    (hs : ∀ t, G.IsStrictAt t stateLaw) {π π' : Policy T X A} (h : G.IsEquilibrium π)
+    (h' : G.IsEquilibrium π') (t : Fin (T + 1)) :
+    stateLaw (G.flow π t) = stateLaw (G.flow π' t) :=
+  eq_of_isStrictAt hG hm h h' (hs t)
+
+-- Two equilibria of a monotone game are best replies to each other, in both directions.
+example (G : MeanFieldGame T X A) (hG : G.IsDecoupled) (hm : G.IsMonotone)
+    {π π' : Policy T X A} (h : G.IsEquilibrium π) (h' : G.IsEquilibrium π') :
+    G.value (G.flow π') (G.flow π) = G.value (G.flow π') (G.flow π') :=
+  value_eq_of_isMonotone hG hm h' h

@@ -159,6 +159,19 @@ example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K) (hL : 0 < 
 
 end VariationalInequalities
 
+section PartialUniqueness
+
+open scoped RealInnerProductSpace
+
+-- If the field is strict in the first coordinate only, all solutions share this coordinate.
+example {K : Set (EuclideanSpace ℝ (Fin 2))}
+    {F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (h : ∀ x ∈ K, ∀ y ∈ K, x 0 ≠ y 0 → 0 < ⟪F x - F y, x - y⟫) {x y : K} (hx : SolvesVI K F x)
+    (hy : SolvesVI K F y) : x.val 0 = y.val 0 :=
+  hx.map_eq (g := fun z => z 0) hy h
+
+end PartialUniqueness
+
 section MonotoneVI
 
 open scoped RealInnerProductSpace

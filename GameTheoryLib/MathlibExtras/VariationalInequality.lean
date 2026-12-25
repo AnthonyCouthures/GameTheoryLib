@@ -54,20 +54,27 @@ theorem StronglyMonotoneOn.strict (h : StronglyMonotoneOn K F m) (hm : 0 < m) :
   exact lt_of_lt_of_le (mul_pos hm (sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne))))
     (h x hx y hy)
 
-/-- Testing each solution against the other rules out two distinct solutions
-for a strictly monotone field on any set.
-
-Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
-Complementarity Problems* (2003), vol. I, Theorem 2.3.3(a). -/
-theorem SolvesVI.unique {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
-    (h : StrictlyMonotoneOn K F) : x = y := by
-  apply Subtype.ext
+/-- Two solutions have the same image under `g` if the field is strictly monotone between
+points with different images. For the identity, this is uniqueness of the solution. For a
+coordinate or a marginal, the solutions agree in this part only. -/
+theorem SolvesVI.map_eq {α : Type*} {g : E → α} {x y : K} (hx : SolvesVI K F x)
+    (hy : SolvesVI K F y) (h : ∀ x ∈ K, ∀ y ∈ K, g x ≠ g y → 0 < ⟪F x - F y, x - y⟫) :
+    g x = g y := by
   by_contra hne
   have hxy := hx y y.property
   rw [← neg_sub (x : E) y, inner_neg_right, neg_nonneg] at hxy
   have hpos := h x x.property y y.property hne
   rw [inner_sub_left, sub_pos] at hpos
   exact hpos.not_ge (hxy.trans (hy x x.property))
+
+/-- Testing each solution against the other rules out two distinct solutions
+for a strictly monotone field on any set.
+
+Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
+Complementarity Problems* (2003), vol. I, Theorem 2.3.3(a). -/
+theorem SolvesVI.unique {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y)
+    (h : StrictlyMonotoneOn K F) : x = y :=
+  Subtype.ext (hx.map_eq (g := id) hy h)
 
 /-- If a continuous field passes the test at every other point of a convex set, then `x`
 solves the variational inequality. The field need not be monotone. This is one direction

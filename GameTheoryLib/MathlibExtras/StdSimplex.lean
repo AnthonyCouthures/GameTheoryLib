@@ -210,6 +210,11 @@ theorem iConvexComb_const_mul [CommSemiring R] [PartialOrder R] [IsStrictOrdered
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
 
+/-- Averages respect differences. -/
+theorem iConvexComb_sub [Ring R] [PartialOrder R] [IsStrictOrderedRing R] (p : StdSimplex R ι)
+    (f g : ι → R) : (p.iConvexComb fun i => f i - g i) = p.iConvexComb f - p.iConvexComb g := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
+
 section Product
 
 variable [CommSemiring R] [PartialOrder R]

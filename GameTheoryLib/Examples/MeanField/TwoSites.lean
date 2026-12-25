@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.MeanField.Basic
+public import GameTheoryLib.MeanField.Monotone
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
@@ -16,6 +16,10 @@ other site at cost `c`. At time `1` a player pays `κ` times the share of the
 population at the same site. For `0 ≤ c ≤ κ` the equilibria are the policies
 that move a share `(1 - c / κ) / 2`. The rest of the policy is arbitrary,
 because it concerns an empty site or the last action.
+
+The payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in
+equilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs
+are not monotone, and both sites can attract the whole population.
 -/
 
 namespace GameTheoryLib.Examples.TwoSites
@@ -136,6 +140,51 @@ theorem exists_isEquilibrium (hc : 0 ≤ c) (hcκ : c ≤ κ) (hκ : 0 < κ) :
   refine ⟨fun _ _ => .duple true false (s := (1 - c / κ) / 2) (t := (1 + c / κ) / 2)
     (by linarith) (by linarith) (by ring), (isEquilibrium_iff hc hcκ hκ _).mpr ?_⟩
   simp [share, StdSimplex.duple]
+
+/-- At time `1`, the cross gain is a negative square for `κ > 0`. It only depends on the
+state laws. -/
+theorem crossGain_one (ν ν' : StdSimplex ℝ (Bool × Bool)) : (game c κ).crossGain 1 ν ν' =
+    -(2 * κ) * ((stateLaw ν).weights true - (stateLaw ν').weights true) ^ 2 := by
+  have hmap (p : StdSimplex ℝ (Bool × Bool)) (f : Bool → ℝ) :
+      (p.iConvexComb fun z => f z.1) = (stateLaw p).iConvexComb f := by
+    rw [stateLaw, iConvexComb_map]
+  simp only [crossGain, game, one_ne_zero, ite_false]
+  rw [hmap ν fun x => -κ * (stateLaw ν).weights x - -κ * (stateLaw ν').weights x,
+    hmap ν' fun x => -κ * (stateLaw ν).weights x - -κ * (stateLaw ν').weights x,
+    average, average, weights_false, weights_false]
+  ring
+
+/-- Crowding costs are monotone. -/
+theorem isMonotone (hκ : 0 ≤ κ) : (game c κ).IsMonotone := by
+  intro t ν ν'
+  fin_cases t
+  · simp [crossGain, game]
+  · exact (crossGain_one ν ν').trans_le
+      (mul_nonpos_of_nonpos_of_nonneg (by linarith) (sq_nonneg _))
+
+/-- At time `1`, the cross gain is strict in the state law. It is not strict in the joint
+law, because the payoff ignores the last action. -/
+theorem isStrictAt_one (hκ : 0 < κ) : (game c κ).IsStrictAt 1 stateLaw := by
+  intro ν ν' hne
+  rw [crossGain_one]
+  refine mul_neg_of_neg_of_pos (by linarith) (sq_pos_of_ne_zero (sub_ne_zero.mpr fun h => hne ?_))
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun x => ?_)
+  cases x
+  · rw [weights_false, weights_false, h]
+  · exact h
+
+/-- Without monotone payoffs, uniqueness fails. If players like company and moving is free,
+it is an equilibrium that everyone stays, and also that everyone moves. -/
+theorem isEquilibrium_stay_and_move (hκ : κ < 0) :
+    (game 0 κ).IsEquilibrium (fun _ _ => .single false) ∧
+      (game 0 κ).IsEquilibrium fun _ _ => .single true := by
+  constructor <;> intro π' <;> rw [← sub_nonpos, value_sub_value]
+  · have h0 : share (fun _ _ => .single false) = 0 := by simp [share]
+    rw [h0]
+    linarith [mul_nonpos_of_nonneg_of_nonpos (share_nonneg π') hκ.le]
+  · have h1 : share (fun _ _ => .single true) = 1 := by simp [share]
+    rw [h1]
+    linarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (share_le_one π')) hκ.le]
 
 end
 

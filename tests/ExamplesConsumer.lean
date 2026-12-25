@@ -939,6 +939,19 @@ example (π : Policy 1 Bool Bool) :
     two_pos]
   norm_num
 
+-- All equilibria put the same share of people at each site.
+example {π π' : Policy 1 Bool Bool} (h : (game 0 1).IsEquilibrium π)
+    (h' : (game 0 1).IsEquilibrium π') :
+    stateLaw ((game 0 1).flow π 1) = stateLaw ((game 0 1).flow π' 1) :=
+  eq_of_isStrictAt isDecoupled (isMonotone zero_le_one) h h' (isStrictAt_one one_pos)
+
+-- If players like company, the game cannot be monotone.
+example : ¬ (game 0 (-1)).IsMonotone := by
+  intro h
+  have := h 1 (.single (true, true)) (.single (false, true))
+  rw [crossGain_one] at this
+  norm_num [stateLaw] at this
+
 end TwoSites
 
 section CyclicCrowding
