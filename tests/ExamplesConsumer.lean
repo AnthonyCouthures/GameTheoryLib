@@ -677,6 +677,14 @@ example : (OpposingStates.game ⟨1 / 2, by norm_num⟩).value OpposingStates.st
   rw [OpposingStates.value_stay, OpposingStates.value_of_fair _ (k := true) fun _ => rfl]
   norm_num
 
+-- Every state has a potential and a Nash policy exists, but there is no Markov potential.
+example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
+    (∀ s, ((OpposingStates.game b).stateGame s).IsExactPotentialGame) ∧
+      (∃ π, (OpposingStates.game b).IsNashPolicy π) ∧
+        ¬ ∃ Φ, (OpposingStates.game b).IsMarkovPotential Φ :=
+  ⟨fun s => ⟨_, OpposingStates.isExactPotential_stateGame b s⟩,
+    ⟨_, OpposingStates.isNashPolicy_fair b⟩, OpposingStates.not_exists_isMarkovPotential b hb⟩
+
 end OpposingStates
 
 section Forgetful

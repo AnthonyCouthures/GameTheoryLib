@@ -128,6 +128,18 @@ example [∀ i, Finite (A i)] : ∃ d : S → A i, ∀ τ : StochasticGame.Strat
   let ⟨d, hd⟩ := G.exists_deterministic_bestResponse π i
   ⟨d, hd s⟩
 
+-- If all players have the same payoff, some Nash policy uses no mixing.
+example [∀ i, Finite (A i)] [∀ i, Nonempty (A i)] {r : S → (∀ i, A i) → ℝ}
+    (h : ∀ s a i, G.payoff s a i = r s a) :
+    ∃ d : ∀ i, S → A i, G.IsNashPolicy fun i s => .single (d i s) :=
+  (StochasticGame.isMarkovPotential_of_payoff_eq_add (c := fun _ => 0) fun s a i => by
+    rw [h, add_zero]).exists_deterministic_nash
+
+-- If each state repeats forever, potentials of the state games are enough.
+example {φ : S → (∀ i, A i) → ℝ} (hP : ∀ s a, G.transition s a = .single s)
+    (hφ : ∀ s, (G.stateGame s).IsExactPotential (φ s)) : ∃ Φ, G.IsMarkovPotential Φ :=
+  ⟨_, StochasticGame.isMarkovPotential_of_isExactPotential_stateGame hP hφ⟩
+
 end AnyNumberOfPlayers
 
 section Learning

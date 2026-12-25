@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.BestResponse
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.Defs
+public import GameTheoryLib.Repeated.Stochastic.NPlayer.MarkovPotential
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.Paths
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.Value
 
@@ -9,5 +10,6 @@ public import GameTheoryLib.Repeated.Stochastic.NPlayer.Value
 # Discounted stochastic games with any number of players
 
 General-sum games, the values of stationary policies, their equality with
-expected discounted payoffs over infinite paths, best responses and Nash policies.
+expected discounted payoffs over infinite paths, best responses, Nash policies
+and Markov potential games.
 -/
