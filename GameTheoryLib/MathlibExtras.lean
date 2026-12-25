@@ -4,6 +4,7 @@ public import GameTheoryLib.MathlibExtras.FirstOrder
 public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
+public import GameTheoryLib.MathlibExtras.Mixture
 public import GameTheoryLib.MathlibExtras.MonotoneVI
 public import GameTheoryLib.MathlibExtras.NegEntropy
 public import GameTheoryLib.MathlibExtras.PiL2

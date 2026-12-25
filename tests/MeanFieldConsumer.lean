@@ -72,3 +72,17 @@ example (G : MeanFieldGame T X A) (hG : G.IsDecoupled) (hm : G.IsMonotone)
     {π π' : Policy T X A} (h : G.IsEquilibrium π) (h' : G.IsEquilibrium π') :
     G.value (G.flow π') (G.flow π) = G.value (G.flow π') (G.flow π') :=
   value_eq_of_isMonotone hG hm h' h
+
+-- A constant can be added to a potential.
+example {G : MeanFieldGame T X A} {Φ : Fin (T + 1) → StdSimplex ℝ (X × A) → ℝ}
+    (h : G.IsPotential Φ) (c : Fin (T + 1) → ℝ) : G.IsPotential fun t ν => Φ t ν + c t :=
+  fun t ν ν' => (h t ν ν').add_const (c t)
+
+-- With one decision time, a maximizer over all laws with the initial state law is an equilibrium.
+example {G : MeanFieldGame 0 X A} (hG : G.IsDecoupled)
+    {Φ : Fin 1 → StdSimplex ℝ (X × A) → ℝ} (h : G.IsPotential Φ) {π : Policy 0 X A}
+    (hmax : ∀ ν, stateLaw ν = G.initial → Φ 0 ν ≤ Φ 0 (joint G.initial (π 0))) :
+    G.IsEquilibrium π := by
+  refine h.isEquilibrium_of_forall_le hG fun π' => ?_
+  rw [Fin.sum_univ_one, Fin.sum_univ_one]
+  exact hmax _ (stateLaw_joint ..)

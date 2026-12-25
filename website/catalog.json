@@ -1,5 +1,5 @@
 {
-  "digest": "c92b1721fcd2adfce606416530f33387b66262ed522ff49949296e1688b129ed",
+  "digest": "70756a49514c4211521fe2a4e53aaa671c0c35757b2ef692d9d88b0281ea2d98",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -2935,19 +2935,90 @@
     },
     {
       "name": "GameTheoryLib.Examples.MeanField",
-      "doc": "# Mean field game examples\n\nA large population that spreads over two sites, where moving is costly and\nplayers avoid crowds.",
-      "imports": ["GameTheoryLib.Examples.MeanField.TwoSites"],
+      "doc": "# Mean field game examples\n\nA large population that spreads over two sites, where moving is costly and\nplayers avoid crowds, and a game with coupled transitions whose potential is\nlargest away from equilibrium.",
+      "imports": ["GameTheoryLib.Examples.MeanField.PushingCost","GameTheoryLib.Examples.MeanField.TwoSites"],
       "items": []
     },
     {
+      "name": "GameTheoryLib.Examples.MeanField.PushingCost",
+      "doc": "# A potential maximizer that is not an equilibrium\n\nAt time `0` each player can push at cost `2 / 5`. The state at time `1` is good\nwith probability equal to the share of players who push, and a good state pays\none. The payoffs have a potential, and it is largest when everyone pushes. But a\nsingle player does not change the transition, so stopping saves `2 / 5`. Only\nthe policies under which nobody pushes are equilibria. Transitions here depend on\nthe population, which the theorem on potential games excludes.",
+      "imports": ["GameTheoryLib.MeanField.Potential","Mathlib.Algebra.BigOperators.Fin","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Tactic.FinCases","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.game",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "The states are `false` (bad) and `true` (good). The action `true` pushes. The next\nstate has the law of the actions in the population.",
+          "uses": ["GameTheoryLib.MeanFieldGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.share",
+          "kind": "Definition",
+          "line": 38,
+          "doc": "The share of the population that pushes at time `0`.",
+          "uses": ["GameTheoryLib.MeanFieldGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.potential",
+          "kind": "Definition",
+          "line": 41,
+          "doc": "The payoffs do not depend on the population, so their averages are a potential.",
+          "uses": ["GameTheoryLib.Examples.PushingCost.game","GameTheoryLib.MeanFieldGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.isPotential",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "The game has a potential.",
+          "uses": ["GameTheoryLib.Examples.PushingCost.game","GameTheoryLib.Examples.PushingCost.potential","GameTheoryLib.MathlibExtras.iConvexComb_mix","GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.value_occupation",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "A player who pushes with probability `share π'` pays for it, but only the population\nchanges the state.",
+          "uses": ["GameTheoryLib.Examples.PushingCost.game","GameTheoryLib.Examples.PushingCost.share","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_succ","GameTheoryLib.MeanFieldGame.occupation_zero","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.sum_potential_le",
+          "kind": "Theorem",
+          "line": 85,
+          "doc": "Everyone pushing maximizes the total potential over all population flows.",
+          "uses": ["GameTheoryLib.Examples.PushingCost.game","GameTheoryLib.Examples.PushingCost.potential","GameTheoryLib.Examples.PushingCost.share","GameTheoryLib.Examples.PushingCost.value_occupation","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.isEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 98,
+          "doc": "The equilibria are the policies under which nobody pushes.",
+          "uses": ["GameTheoryLib.Examples.PushingCost.game","GameTheoryLib.Examples.PushingCost.share","GameTheoryLib.Examples.PushingCost.value_occupation","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.PushingCost.not_isEquilibrium",
+          "kind": "Theorem",
+          "line": 113,
+          "doc": "The maximizer of the potential is not an equilibrium.",
+          "uses": ["GameTheoryLib.Examples.PushingCost.game","GameTheoryLib.Examples.PushingCost.isEquilibrium_iff","GameTheoryLib.Examples.PushingCost.share","GameTheoryLib.MeanFieldGame.IsEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.Examples.MeanField.TwoSites",
-      "doc": "# Two sites\n\nEveryone starts at the first site. At time `0` a player stays, or moves to the\nother site at cost `c`. At time `1` a player pays `κ` times the share of the\npopulation at the same site. For `0 ≤ c ≤ κ` the equilibria are the policies\nthat move a share `(1 - c / κ) / 2`. The rest of the policy is arbitrary,\nbecause it concerns an empty site or the last action.\n\nThe payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in\nequilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs\nare not monotone, and both sites can attract the whole population.",
-      "imports": ["GameTheoryLib.MeanField.Monotone","Mathlib.Algebra.BigOperators.Fin","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
+      "doc": "# Two sites\n\nEveryone starts at the first site. At time `0` a player stays, or moves to the\nother site at cost `c`. At time `1` a player pays `κ` times the share of the\npopulation at the same site. For `0 ≤ c ≤ κ` the equilibria are the policies\nthat move a share `(1 - c / κ) / 2`. The rest of the policy is arbitrary,\nbecause it concerns an empty site or the last action.\n\nThe payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in\nequilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs\nare not monotone, and both sites can attract the whole population. The game has a\npotential for all `c` and `κ`.",
+      "imports": ["GameTheoryLib.MeanField.Potential","Mathlib.Algebra.BigOperators.Fin","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.Deriv.Pow","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.TwoSites.game",
           "kind": "Definition",
-          "line": 32,
+          "line": 36,
           "doc": "The sites are `false` and `true`, and the action `true` changes the site.",
           "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2955,7 +3026,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isDecoupled",
           "kind": "Theorem",
-          "line": 40,
+          "line": 44,
           "doc": "The transitions do not depend on the population.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.transition"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2963,7 +3034,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.share",
           "kind": "Definition",
-          "line": 43,
+          "line": 47,
           "doc": "The share of the population that moves at time `0`.",
           "uses": ["GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2971,7 +3042,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.share_nonneg",
           "kind": "Theorem",
-          "line": 46,
+          "line": 50,
           "doc": "The share is nonnegative.",
           "uses": ["GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2979,7 +3050,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.share_le_one",
           "kind": "Theorem",
-          "line": 59,
+          "line": 63,
           "doc": "The share is at most one.",
           "uses": ["GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2987,7 +3058,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.nextState_flow",
           "kind": "Theorem",
-          "line": 65,
+          "line": 69,
           "doc": "After the move, the law of the sites is the first mixed action.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MixedStrategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -2995,7 +3066,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.value_occupation",
           "kind": "Theorem",
-          "line": 72,
+          "line": 76,
           "doc": "The payoff of a player who moves with probability `share π'` while the\npopulation uses `π`.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isDecoupled","GameTheoryLib.Examples.TwoSites.nextState_flow","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled.occupation_eq","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flow_succ","GameTheoryLib.MeanFieldGame.flow_zero","GameTheoryLib.MeanFieldGame.iConvexComb_joint","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.joint","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MeanFieldGame.stateLaw_joint","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3003,7 +3074,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.value_sub_value",
           "kind": "Theorem",
-          "line": 87,
+          "line": 91,
           "doc": "The gain of a player who moves with probability `share π'` over the common policy.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.value_occupation","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.occupation_flow","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3011,7 +3082,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isEquilibrium_iff",
           "kind": "Theorem",
-          "line": 98,
+          "line": 102,
           "doc": "A policy is an equilibrium exactly when a share `(1 - c / κ) / 2` moves. The\nother entries of the policy do not matter.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.share_le_one","GameTheoryLib.Examples.TwoSites.share_nonneg","GameTheoryLib.Examples.TwoSites.value_sub_value","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3019,7 +3090,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.exists_isEquilibrium",
           "kind": "Theorem",
-          "line": 136,
+          "line": 140,
           "doc": "The equilibrium share is a probability, so an equilibrium exists.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.isEquilibrium_iff","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3027,7 +3098,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.crossGain_one",
           "kind": "Theorem",
-          "line": 146,
+          "line": 150,
           "doc": "At time `1`, the cross gain is a negative square for `κ > 0`. It only depends on the\nstate laws.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3035,7 +3106,7 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isMonotone",
           "kind": "Theorem",
-          "line": 158,
+          "line": 162,
           "doc": "Crowding costs are monotone.",
           "uses": ["GameTheoryLib.Examples.TwoSites.crossGain_one","GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsMonotone","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3043,15 +3114,31 @@
         {
           "id": "GameTheoryLib.Examples.TwoSites.isStrictAt_one",
           "kind": "Theorem",
-          "line": 167,
+          "line": 171,
           "doc": "At time `1`, the cross gain is strict in the state law. It is not strict in the joint\nlaw, because the payoff ignores the last action.",
           "uses": ["GameTheoryLib.Examples.TwoSites.crossGain_one","GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.MeanFieldGame.IsStrictAt","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.stateLaw"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.Examples.TwoSites.potential",
+          "kind": "Definition",
+          "line": 183,
+          "doc": "The potential: minus the moving costs at time `0`, and minus half the crowding cost\nof the whole population at time `1`. It is not minus the total cost, which has no factor\none half.",
+          "uses": ["GameTheoryLib.MeanFieldGame.stateLaw"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.TwoSites.isPotential",
+          "kind": "Theorem",
+          "line": 195,
+          "doc": "The two-site game has a potential.",
+          "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.potential","GameTheoryLib.MathlibExtras.iConvexComb_mix","GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.lawGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.stateLaw"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move",
           "kind": "Theorem",
-          "line": 178,
+          "line": 233,
           "doc": "Without monotone payoffs, uniqueness fails. If players like company and moving is free,\nit is an equilibrium that everyone stays, and also that everyone moves.",
           "uses": ["GameTheoryLib.Examples.TwoSites.game","GameTheoryLib.Examples.TwoSites.share","GameTheoryLib.Examples.TwoSites.share_le_one","GameTheoryLib.Examples.TwoSites.share_nonneg","GameTheoryLib.Examples.TwoSites.value_sub_value","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.value"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -6624,7 +6711,7 @@
     {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -6827,6 +6914,69 @@
           "line": 194,
           "doc": "The metric projection is the mirror map of half the squared norm.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Example 3.1.",
           "uses": ["GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.metricProjection","GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.Mixture",
+      "doc": "# Mixtures of two laws\n\nThe mixture of two laws with weight `s` on the second one, as a path in the\nsimplex for `s` in the unit interval. Derivatives at `0` along such paths need\nno extension of a function outside the simplex. Such a derivative is at most\nany bound of the difference quotients.",
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Analysis.Calculus.Deriv.Basic","Mathlib.Analysis.Calculus.Deriv.Slope","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.mix",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "The mixture that gives weight `s` to the second law, for `s` between zero and one.\nOutside this interval it is the first law.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.iConvexComb_mix",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "Averages are affine along a mixture.",
+          "uses": ["GameTheoryLib.MathlibExtras.mix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.weights_mix",
+          "kind": "Theorem",
+          "line": 42,
+          "doc": "The weights are affine along a mixture.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_mix","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.MathlibExtras.mix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.mix_zero",
+          "kind": "Theorem",
+          "line": 47,
+          "doc": "",
+          "uses": ["GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MathlibExtras.weights_mix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.mix_one",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "",
+          "uses": ["GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MathlibExtras.weights_mix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsConcaveOnSimplex",
+          "kind": "Definition",
+          "line": 58,
+          "doc": "A function of laws is concave along mixtures.",
+          "uses": ["GameTheoryLib.MathlibExtras.mix"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.hasDerivWithinAt_le_of_forall",
+          "kind": "Theorem",
+          "line": 63,
+          "doc": "The slope at zero of a function on the unit interval is at most any bound of its\ndifference quotients.",
+          "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -7727,8 +7877,8 @@
     },
     {
       "name": "GameTheoryLib.MeanField",
-      "doc": "# Mean field games\n\nDiscrete-time games of a large population of identical players, with the flow\ngenerated by a policy, exact and approximate equilibria, and their variational\ninequality when transitions do not depend on the population. Monotone payoffs\ngive existence, and uniqueness where they are strict.",
-      "imports": ["GameTheoryLib.MeanField.Basic","GameTheoryLib.MeanField.Flow","GameTheoryLib.MeanField.Monotone","GameTheoryLib.MeanField.Variational"],
+      "doc": "# Mean field games\n\nDiscrete-time games of a large population of identical players, with the flow\ngenerated by a policy, exact and approximate equilibria, and their variational\ninequality when transitions do not depend on the population. Monotone payoffs\ngive existence, and uniqueness where they are strict. In potential games,\nmaximizers of the potential are equilibria.",
+      "imports": ["GameTheoryLib.MeanField.Basic","GameTheoryLib.MeanField.Flow","GameTheoryLib.MeanField.Monotone","GameTheoryLib.MeanField.Potential","GameTheoryLib.MeanField.Variational"],
       "items": []
     },
     {
@@ -8148,6 +8298,85 @@
           "line": 115,
           "doc": "A decoupled monotone game with finitely many states and actions and continuous payoffs\nhas an equilibrium. Our proof uses monotonicity instead of a fixed-point theorem.\n\nExistence itself does not need it: Theorem 3.2 of Guo & Laurière, *Optimization Frameworks &\nLearning Algorithms for Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026),\nuses only continuous payoffs and transitions, with Kakutani's theorem.",
           "uses": ["GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone","GameTheoryLib.MathlibExtras.stronglyMonotoneOn_zero_iff","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.FlowSpace","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet","GameTheoryLib.MeanFieldGame.IsDecoupled.exists_isEquilibrium_iff","GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.IsMonotone","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.continuousOn_costField","GameTheoryLib.MeanFieldGame.costField","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flowSet","GameTheoryLib.MeanFieldGame.flowSet_nonempty","GameTheoryLib.MeanFieldGame.inner_costField","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.sum_crossGain","GameTheoryLib.MeanFieldGame.toVec","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MeanField.Potential",
+      "doc": "# Potential mean field games\n\nA potential is a function of the population law whose derivative towards another\nlaw is the average payoff difference between the two laws. The derivative is\none-sided and taken along mixtures of laws, so the potential does not have to be\ndefined outside the simplex.\n\nIf transitions do not depend on the population, a flow that maximizes the total\npotential comes from an equilibrium. No concavity is needed. If the potential is\nconcave, every equilibrium is a maximizer, and the payoffs are monotone.",
+      "imports": ["GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MeanField.Monotone","GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MeanFieldGame.lawGain",
+          "kind": "Definition",
+          "line": 37,
+          "doc": "The gain at time `t`, in the environment `ν`, from drawing states and actions from `ν'`\ninstead of `ν`.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.payoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPotential",
+          "kind": "Definition",
+          "line": 48,
+          "doc": "The derivative of `Φ t` at `ν` towards any law `ν'` is the gain from `ν` to `ν'`. Only\nmixtures of laws are used, so `Φ` needs no extension outside the simplex. A published\nversion is equation (6) of Geist et al., *Concave Utility Reinforcement Learning: the\nMean-Field Game Viewpoint* (2022), for discounted games and a differentiable potential.\n\nReference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for\nDiscrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Section 2.7, for\ndifferentiable potentials.",
+          "uses": ["GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.lawGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.sum_lawGain",
+          "kind": "Theorem",
+          "line": 55,
+          "doc": "The gains over all times add up to a difference of values.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.lawGain","GameTheoryLib.MeanFieldGame.payoff","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.mix_mem_feasibleFlows",
+          "kind": "Theorem",
+          "line": 60,
+          "doc": "Mixtures of feasible flows are feasible.",
+          "uses": ["GameTheoryLib.MathlibExtras.eventWeight","GameTheoryLib.MathlibExtras.iConvexComb_mix","GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MathlibExtras.weights_iConvexComb_apply","GameTheoryLib.MathlibExtras.weights_mix","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.feasibleFlows","GameTheoryLib.MeanFieldGame.initial","GameTheoryLib.MeanFieldGame.nextState","GameTheoryLib.MeanFieldGame.stateLaw","GameTheoryLib.MeanFieldGame.stateLaw_weights","GameTheoryLib.MeanFieldGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "In a decoupled potential game, a policy whose flow maximizes the total potential is an\nequilibrium. The potential does not have to be concave.\n\nReference: Geist et al., *Concave Utility Reinforcement Learning: the Mean-Field Game\nViewpoint* (2022), Theorem 1, for discounted games with a concave potential.",
+          "uses": ["GameTheoryLib.MathlibExtras.hasDerivWithinAt_le_of_forall","GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MathlibExtras.mix_zero","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.mem_feasibleFlows_iff","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.feasibleFlows","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.isEquilibrium_iff_flow","GameTheoryLib.MeanFieldGame.lawGain","GameTheoryLib.MeanFieldGame.mix_mem_feasibleFlows","GameTheoryLib.MeanFieldGame.self_mem_feasibleFlows_iff","GameTheoryLib.MeanFieldGame.sum_lawGain","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium",
+          "kind": "Theorem",
+          "line": 103,
+          "doc": "A decoupled potential game with finitely many states and actions and a continuous\npotential has an equilibrium. The proof maximizes the potential.\n\nIf the payoffs are continuous, no potential is needed for existence: see Theorem 3.2 of Guo &\nLaurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*\n(preprint, arXiv:2611.01754, 2026), which uses Kakutani's theorem.",
+          "uses": ["GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.FlowSpace","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.continuous_toVec","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.flowSet","GameTheoryLib.MeanFieldGame.toVec","GameTheoryLib.MeanFieldGame.toVec_injective"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPotential.sub_le_lawGain",
+          "kind": "Theorem",
+          "line": 124,
+          "doc": "A concave potential lies below its tangents.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsConcaveOnSimplex","GameTheoryLib.MathlibExtras.hasDerivWithinAt_le_of_forall","GameTheoryLib.MathlibExtras.mix","GameTheoryLib.MathlibExtras.mix_zero","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.lawGain"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 138,
+          "doc": "In a decoupled game with a concave potential, the equilibria are exactly the policies\nwhose flow maximizes the total potential.\n\nReference: Geist et al., *Concave Utility Reinforcement Learning: the Mean-Field Game\nViewpoint* (2022), Theorem 1, for discounted games.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsConcaveOnSimplex","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.Flow","GameTheoryLib.MeanFieldGame.IsDecoupled","GameTheoryLib.MeanFieldGame.IsDecoupled.occupation_eq","GameTheoryLib.MeanFieldGame.IsEquilibrium","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le","GameTheoryLib.MeanFieldGame.IsPotential.sub_le_lawGain","GameTheoryLib.MeanFieldGame.Policy","GameTheoryLib.MeanFieldGame.flow","GameTheoryLib.MeanFieldGame.lawGain","GameTheoryLib.MeanFieldGame.occupation","GameTheoryLib.MeanFieldGame.sum_lawGain","GameTheoryLib.MeanFieldGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MeanFieldGame.IsPotential.isMonotone",
+          "kind": "Theorem",
+          "line": 152,
+          "doc": "A game with a concave potential is monotone. The reference proves an equivalence, and also\na strict version. Only this direction is proved here.\n\nReference: Geist et al., *Concave Utility Reinforcement Learning: the Mean-Field Game\nViewpoint* (2022), Property 1, for discounted games.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsConcaveOnSimplex","GameTheoryLib.MathlibExtras.iConvexComb_sub","GameTheoryLib.MeanFieldGame","GameTheoryLib.MeanFieldGame.IsMonotone","GameTheoryLib.MeanFieldGame.IsPotential","GameTheoryLib.MeanFieldGame.IsPotential.sub_le_lawGain","GameTheoryLib.MeanFieldGame.crossGain","GameTheoryLib.MeanFieldGame.lawGain","GameTheoryLib.MeanFieldGame.payoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]

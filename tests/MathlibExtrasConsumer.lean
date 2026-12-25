@@ -308,3 +308,19 @@ example (hS : IsVariationallyStable K F S) (hv : Convex ℝ K) (hF : ContinuousO
   ((hS.solvesVI_iff hv hF p).mpr hp).unique ((hS.solvesVI_iff hv hF q).mpr hq) h
 
 end VariationalStability
+
+section Mixture
+
+open Convexity
+
+-- Halfway between two points, each point has weight one half.
+example :
+    (mix (.single true) (.single false : StdSimplex ℝ Bool) (1 / 2)).weights true = 1 / 2 := by
+  rw [weights_mix _ _ (by norm_num)]
+  norm_num [Finsupp.single_apply]
+
+-- A linear function of the law is concave.
+example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex ℝ ι => p.iConvexComb f :=
+  fun p q _ hs => (iConvexComb_mix p q hs f).ge
+
+end Mixture

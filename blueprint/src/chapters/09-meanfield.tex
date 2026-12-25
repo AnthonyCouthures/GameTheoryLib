@@ -151,3 +151,59 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   $(q' - q)\kappa(1 - 2q)$ from the proof of Proposition~\ref{prop:two-sites} with $q = 0$ and
   $q = 1$.
 \end{proof}
+
+\section{Potential games}
+
+\begin{theorem}[Potentials and equilibria]
+  \label{thm:mean-field-potential}
+  \lean{GameTheoryLib.MathlibExtras.mix, GameTheoryLib.MeanFieldGame.IsPotential, GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le, GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium, GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff, GameTheoryLib.MeanFieldGame.IsPotential.isMonotone}
+  \leanok
+  \uses{def:mean-field-game, thm:mean-field-flows, thm:mean-field-vi, thm:mean-field-monotone}
+  A \emph{potential} is a family of functions $\Phi_t$ of laws on $X \times A$ such that, for all
+  laws $\nu, \nu'$, the right derivative of $s \mapsto \Phi_t((1 - s)\nu + s\nu')$ at $0$ is
+  $\sum_{x, a} r_t(x, a, \nu)(\nu'(x, a) - \nu(x, a))$. For differentiable potentials
+  see~\cite[\S2.7]{GuoLauriere2026}. Let the game be decoupled.
+  \begin{enumerate}
+    \item If $m^\pi$ maximizes $\sum_t \Phi_t(m_t)$ over the population flows, $\pi$ is an
+          equilibrium.
+    \item If states and actions are finite and each $\Phi_t$ is continuous, an equilibrium
+          exists.
+    \item If each $\Phi_t$ is concave, the converse of~(1) holds~\cite[Theorem~1]{GeistEtAl2022}
+          and the game is monotone. The source proves an equivalence between concavity and
+          monotonicity~\cite[Property~1]{GeistEtAl2022}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-flows, thm:mean-field-vi}
+  Let $m$ be a feasible flow. Mixtures of $m^\pi$ and $m$ are feasible, hence population flows by
+  Theorem~\ref{thm:mean-field-flows}. At a maximizer the derivative towards $m$ is at most zero,
+  and it equals the gain from $m^\pi$ to $m$ in the environment $m^\pi$. Part~(2) follows by
+  compactness. A concave function lies below its tangents, so
+  $\sum_t (\Phi_t(m_t) - \Phi_t(m^\pi_t))$ is at most this gain, which is nonpositive in
+  equilibrium. Adding the tangent inequalities at $\nu$ and $\nu'$ gives monotonicity.
+\end{proof}
+
+\begin{proposition}[Two sites with a potential, and pushing]
+  \label{prop:pushing-cost}
+  \lean{GameTheoryLib.Examples.TwoSites.isPotential, GameTheoryLib.Examples.PushingCost.isPotential, GameTheoryLib.Examples.PushingCost.sum_potential_le, GameTheoryLib.Examples.PushingCost.isEquilibrium_iff}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-potential}
+  \begin{enumerate}
+    \item The two-site game has the potential $\Phi_0(\nu) = -c\,\nu(\text{move})$ and
+          $\Phi_1(\nu) = -\tfrac{\kappa}{2}\sum_x \nu(x)^2$.
+    \item Pushing costs $2/5$ at time $0$. The state at time $1$ is good with probability equal
+          to the share of players who push, and a good state pays $1$. This game has a potential
+          that is largest when everyone pushes, but a policy is an equilibrium if and only if
+          nobody pushes. So decoupled transitions are needed in
+          Theorem~\ref{thm:mean-field-potential}.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Both derivatives are direct computations. If a share $q$ pushes, the value of a player who
+  pushes with probability $q'$ is $q - \tfrac25 q'$, which is largest for $q' = 0$. With $q' = q$
+  the value is $\tfrac35 q$, which is largest for $q = 1$.
+\end{proof}

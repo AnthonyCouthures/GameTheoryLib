@@ -1,8 +1,11 @@
 module
 
-public import GameTheoryLib.MeanField.Monotone
+public import GameTheoryLib.MeanField.Potential
 
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -19,14 +22,15 @@ because it concerns an empty site or the last action.
 
 The payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in
 equilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs
-are not monotone, and both sites can attract the whole population.
+are not monotone, and both sites can attract the whole population. The game has a
+potential for all `c` and `κ`.
 -/
 
 namespace GameTheoryLib.Examples.TwoSites
 
 @[expose] public section
 
-open Convexity MeanFieldGame
+open Convexity MathlibExtras MeanFieldGame
 
 /-- The sites are `false` and `true`, and the action `true` changes the site. -/
 noncomputable def game (c κ : ℝ) : MeanFieldGame 1 Bool Bool where
@@ -172,6 +176,57 @@ theorem isStrictAt_one (hκ : 0 < κ) : (game c κ).IsStrictAt 1 stateLaw := by
   cases x
   · rw [weights_false, weights_false, h]
   · exact h
+
+/-- The potential: minus the moving costs at time `0`, and minus half the crowding cost
+of the whole population at time `1`. It is not minus the total cost, which has no factor
+one half. -/
+noncomputable def potential (c κ : ℝ) (t : Fin 2) (ν : StdSimplex ℝ (Bool × Bool)) : ℝ :=
+  if t = 0 then ν.iConvexComb fun z => if z.2 then -c else 0
+  else -κ / 2 * ((1 - (stateLaw ν).weights true) ^ 2 + (stateLaw ν).weights true ^ 2)
+
+/-- The state laws are affine along a mixture. -/
+private theorem stateLaw_mix (ν ν' : StdSimplex ℝ (Bool × Bool)) {s : ℝ}
+    (hs : s ∈ Set.Icc (0 : ℝ) 1) : (stateLaw (mix ν ν' s)).weights true =
+      (stateLaw ν).weights true + s * ((stateLaw ν').weights true - (stateLaw ν).weights true) := by
+  simp only [stateLaw_weights, eventWeight, iConvexComb_mix _ _ hs]
+  ring
+
+/-- The two-site game has a potential. -/
+theorem isPotential : (game c κ).IsPotential (potential c κ) := by
+  intro t ν ν'
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := Set.left_mem_Icc.mpr zero_le_one
+  fin_cases t
+  · let f : Bool × Bool → ℝ := fun z => if z.2 then -c else 0
+    have hd : HasDerivAt (fun s : ℝ => ν.iConvexComb f + s * (ν'.iConvexComb f - ν.iConvexComb f))
+        (ν'.iConvexComb f - ν.iConvexComb f) 0 := by
+      simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const
+        (ν'.iConvexComb f - ν.iConvexComb f)).const_add (ν.iConvexComb f)
+    refine hd.hasDerivWithinAt.congr_of_mem (fun s hs => ?_) h0
+    change (mix ν ν' s).iConvexComb f = _
+    rw [iConvexComb_mix _ _ hs]
+    ring
+  · let p := (stateLaw ν).weights true
+    let q := (stateLaw ν').weights true
+    have hgain : (game c κ).lawGain 1 ν ν' = -κ * ((q - p) * (2 * p - 1)) := by
+      have hmap (m : StdSimplex ℝ (Bool × Bool)) (f : Bool → ℝ) :
+          (m.iConvexComb fun z => f z.1) = (stateLaw m).iConvexComb f := by
+        rw [stateLaw, iConvexComb_map]
+      simp only [lawGain, game, one_ne_zero, ite_false]
+      rw [hmap ν' fun x => -κ * (stateLaw ν).weights x, hmap ν fun x => -κ * (stateLaw ν).weights x,
+        average, average, weights_false]
+      ring
+    have hu : HasDerivAt (fun s : ℝ => p + s * (q - p)) (q - p) 0 := by
+      simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const (q - p)).const_add p
+    have hd : HasDerivAt (fun s : ℝ => -κ / 2 * ((1 - (p + s * (q - p))) ^ 2 +
+        (p + s * (q - p)) ^ 2)) (-κ * ((q - p) * (2 * p - 1))) 0 := by
+      refine ((((hu.const_sub 1).pow 2).add (hu.pow 2)).const_mul (-κ / 2)).congr_deriv ?_
+      norm_num
+      ring
+    change HasDerivWithinAt _ ((game c κ).lawGain 1 ν ν') _ _
+    rw [hgain]
+    refine hd.hasDerivWithinAt.congr_of_mem (fun s hs => ?_) h0
+    change -κ / 2 * _ = _
+    rw [stateLaw_mix ν ν' hs]
 
 /-- Without monotone payoffs, uniqueness fails. If players like company and moving is free,
 it is an equilibrium that everyone stays, and also that everyone moves. -/

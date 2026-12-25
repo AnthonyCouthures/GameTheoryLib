@@ -952,6 +952,12 @@ example : ¬ (game 0 (-1)).IsMonotone := by
   rw [crossGain_one] at this
   norm_num [stateLaw] at this
 
+-- Even without monotone payoffs, a maximizer of the potential is an equilibrium.
+example {π : Policy 1 Bool Bool}
+    (h : ∀ π', ∑ t, potential 0 (-1) t ((game 0 (-1)).flow π' t) ≤
+      ∑ t, potential 0 (-1) t ((game 0 (-1)).flow π t)) : (game 0 (-1)).IsEquilibrium π :=
+  isPotential.isEquilibrium_of_forall_le isDecoupled h
+
 end TwoSites
 
 section CyclicCrowding
@@ -967,3 +973,13 @@ example : (∃! x : probabilitySimplex (Fin 3), SolvesVI (probabilitySimplex (Fi
   rw [(solvesVI_iff y).mp hy, (solvesVI_iff x).mp hx]
 
 end CyclicCrowding
+
+section PushingCost
+
+open GameTheoryLib.Examples.PushingCost
+
+-- The transitions depend on the population. Otherwise the maximizer would be an equilibrium.
+example : ¬ game.IsDecoupled := fun h =>
+  not_isEquilibrium (isPotential.isEquilibrium_of_forall_le h sum_potential_le)
+
+end PushingCost

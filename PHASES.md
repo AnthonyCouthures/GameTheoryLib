@@ -17,12 +17,13 @@ players share an objective.
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria),
-[7A](#7a-flows-and-equilibria) and [7B](#7b-monotone-games) are complete.**
+[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games) and
+[7C](#7c-potential-games) are complete.**
 
 The open subphases are [5B](#5b-approachability),
 [5E](#5e-strategic-communication-games),
 [5F](#5f-regularized-learning-in-games) and
-[7C–7E](#7-mean-field-games).
+[7D–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -1137,7 +1138,25 @@ moves.
 
 ### 7C Potential games
 
-- [ ] **Show that maximizers of a potential over flows are equilibria.**
+- [x] **Show that maximizers of a potential over flows are equilibria.**
+  A [potential](GameTheoryLib/MeanField/Potential.lean) is a function $\Phi_t$ of the population
+  law. Its one-sided derivative at $\nu$ towards $\nu'$ is
+  $\sum_z r_t(z,\nu)(\nu'(z)-\nu(z))$ (`IsPotential`). Only laws are used, so $\Phi_t$ needs no
+  extension outside the simplex. Transitions do not depend on the population.
+
+A policy whose flow maximizes $\sum_t\Phi_t(m_t)$ is an equilibrium, also if $\Phi$ is not concave
+(`IsPotential.isEquilibrium_of_forall_le`). With finite types and continuous $\Phi$, an
+equilibrium therefore exists. If each $\Phi_t$ is concave, the equilibria are exactly the
+maximizers (`IsPotential.isEquilibrium_iff`), and the payoffs are monotone.
+
+**Example.** The [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) has the potential
+$-\frac\kappa2\sum_x\nu(x)^2$ at time $1$, for both signs of $\kappa$. The factor $\frac12$ separates it
+from the total payoff. If transitions depend on the population, the theorem fails:
+[pushing](GameTheoryLib/Examples/MeanField/PushingCost.lean) costs $2/5$ and improves everyone's next
+state. The potential is largest when everyone pushes, but in equilibrium nobody does.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7c-potential-games). `[GL26]` §2.7
+(published, discounted: `[GPL+22]` Theorem 1 and Property 1).
 
 ### 7D Finitely many players
 
