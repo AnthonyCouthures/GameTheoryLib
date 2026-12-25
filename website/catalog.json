@@ -1,5 +1,5 @@
 {
-  "digest": "6c739c61efd2d75da3f56c7f40f9cb18da421a3a52e45ba2d7b95672d3547604",
+  "digest": "3a2a12ebb98ce1e2c05198d8910f65d9dc1621c15aaef6700b59cbdf51ec9e9c",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -4589,9 +4589,71 @@
     },
     {
       "name": "GameTheoryLib.Examples.Repeated",
-      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, and Hedge with two actions.",
-      "imports": ["GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState"],
+      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, Hedge with two actions, and dual averaging in quadratic\ngames, in a bilinear game, and with two payoff scales.",
+      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.BilinearDualAveraging",
+      "doc": "# Monotone fields for which learning does not converge\n\nIn the zero-sum game with payoff `x * y` on a square, the field is monotone but not\nstrictly. Dual averaging does not converge to the equilibrium at the origin, for any steps\nand any continuous strongly convex regularizer, unless it starts there.",
+      "imports": ["GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.MathlibExtras.PiL2","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.BilinearDualAveraging.square",
+          "kind": "Definition",
+          "line": 26,
+          "doc": "The square `[-1, 1]²`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BilinearDualAveraging.rotation",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "The field `(y, -x)` of the zero-sum game in which the first player minimizes `x * y`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BilinearDualAveraging.inner_rotation_self",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "The field is orthogonal to the position, so it is monotone but not strictly.",
+          "uses": ["GameTheoryLib.Examples.BilinearDualAveraging.rotation"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BilinearDualAveraging.solvesVI_zero",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "The origin solves the variational inequality, since the field vanishes there.",
+          "uses": ["GameTheoryLib.Examples.BilinearDualAveraging.rotation","GameTheoryLib.Examples.BilinearDualAveraging.square","GameTheoryLib.MathlibExtras.SolvesVI"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero",
+          "kind": "Theorem",
+          "line": 49,
+          "doc": "For any strongly convex regularizer that is continuous at the origin, dual averaging does\nnot converge to the equilibrium of the bilinear game unless it starts there. The Fenchel\ncoupling to the origin never decreases, for any steps.",
+          "uses": ["GameTheoryLib.Examples.BilinearDualAveraging.inner_rotation_self","GameTheoryLib.Examples.BilinearDualAveraging.rotation","GameTheoryLib.Examples.BilinearDualAveraging.square","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.add_inner_le_fenchelCoupling","GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning",
+      "doc": "# Learning in the coupled quadratic game\n\nThe payoff gradients are strongly monotone, so dual averaging converges to the unique\nequilibrium for every strongly convex regularizer and explicit step sizes.",
+      "imports": ["GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.StepSizes","Mathlib.Tactic.Positivity"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging",
+          "kind": "Theorem",
+          "line": 25,
+          "doc": "From any initial score, dual averaging with steps `1 / (n + 1) ^ p` and `1 / 2 < p ≤ 1`\nconverges to the equilibrium `(1, 1/2)` of the coupled quadratic game.",
+          "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.Examples.CoupledQuadratic.field","GameTheoryLib.Examples.CoupledQuadratic.game","GameTheoryLib.Examples.CoupledQuadratic.lipschitz","GameTheoryLib.Examples.CoupledQuadratic.solution","GameTheoryLib.Examples.CoupledQuadratic.solution_solvesVI","GameTheoryLib.Examples.CoupledQuadratic.stronglyMonotone","GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.StronglyMonotoneOn.strict","GameTheoryLib.MathlibExtras.not_summable_one_div_add_one_rpow","GameTheoryLib.MathlibExtras.summable_one_div_add_one_rpow_sq","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.Examples.Repeated.LogisticHedge",
@@ -4833,6 +4895,61 @@
           "line": 172,
           "doc": "Any strategy securing the value above the threshold must exit with probability\none at the initial active state. Off-path behavior is unrestricted.",
           "uses": ["GameTheoryLib.Examples.TwoState.game","GameTheoryLib.Examples.TwoState.one_lt_playCost_iff","GameTheoryLib.Examples.TwoState.playCost","GameTheoryLib.Examples.TwoState.value_eq","GameTheoryLib.MixedStrategy","GameTheoryLib.ZeroSumGame","GameTheoryLib.ZeroSumGame.expectedCost","GameTheoryLib.ZeroSumGame.minimizes_expectedCost_iff","GameTheoryLib.ZeroSumStochasticGame.History","GameTheoryLib.ZeroSumStochasticGame.Step","GameTheoryLib.ZeroSumStochasticGame.Strategy","GameTheoryLib.ZeroSumStochasticGame.auxiliary","GameTheoryLib.ZeroSumStochasticGame.current","GameTheoryLib.ZeroSumStochasticGame.discountedCost","GameTheoryLib.ZeroSumStochasticGame.estimate","GameTheoryLib.ZeroSumStochasticGame.estimate_le_discountedCost","GameTheoryLib.ZeroSumStochasticGame.estimate_one","GameTheoryLib.ZeroSumStochasticGame.stationary","GameTheoryLib.ZeroSumStochasticGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.WeightedLearning",
+      "doc": "# Stability that needs player weights\n\nOn the square `[-1, 1]²`, two players share a concave objective but measure it on scales\n`100` and `1`. The origin is variationally stable for the gradients scaled by the inverse\nweights and not for the players' own gradients. Players who follow their own gradients\nstill converge to the origin.",
+      "imports": ["GameTheoryLib.Repeated.Learning.Decentralized","GameTheoryLib.MathlibExtras.PiL2","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.Deriv.Pow","Mathlib.Tactic.Linarith","Mathlib.Tactic.NormNum","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.WeightedLearning.weight",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "The payoff scales of the two players.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedLearning.game",
+          "kind": "Definition",
+          "line": 34,
+          "doc": "Each player maximizes `-(x + y)² / 2 - (x² + y²) / 4` on their own scale.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.Examples.WeightedLearning.weight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedLearning.weightedGradient_apply",
+          "kind": "Theorem",
+          "line": 40,
+          "doc": "The weighted gradients of the players.",
+          "uses": ["GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.WeightedLearning.game","GameTheoryLib.Examples.WeightedLearning.weight"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedLearning.not_isVariationallyStable",
+          "kind": "Theorem",
+          "line": 61,
+          "doc": "For the players' own gradients the origin is not variationally stable.",
+          "uses": ["GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.WeightedLearning.game","GameTheoryLib.Examples.WeightedLearning.weight","GameTheoryLib.Examples.WeightedLearning.weightedGradient_apply","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedLearning.isVariationallyStable",
+          "kind": "Theorem",
+          "line": 74,
+          "doc": "With the inverse weights the origin is variationally stable.",
+          "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.WeightedLearning.game","GameTheoryLib.Examples.WeightedLearning.weight","GameTheoryLib.Examples.WeightedLearning.weightedGradient_apply","GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging",
+          "kind": "Theorem",
+          "line": 107,
+          "doc": "Players who follow their own gradients converge to the origin without knowing the\nweights, whatever strongly convex regularizers they use.",
+          "uses": ["GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.Examples.WeightedLearning.game","GameTheoryLib.Examples.WeightedLearning.isVariationallyStable","GameTheoryLib.Examples.WeightedLearning.weight","GameTheoryLib.Examples.WeightedLearning.weightedGradient_apply","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6592,7 +6709,7 @@
     {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projection, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -7372,6 +7489,37 @@
           "line": 38,
           "doc": "Integration against the discrete measure agrees with the weighted average.",
           "uses": ["GameTheoryLib.MathlibExtras.toPMF","GameTheoryLib.MathlibExtras.toPMF_apply"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.StepSizes",
+      "doc": "# Convergence from step sizes\n\nA real sequence moves by at most a multiple of the step size in each round. If the total\nstep size spent above every positive level is finite while the step sizes themselves are\nnot summable, the sequence is eventually below every positive level. The steps\n`1 / (n + 1) ^ p` with `1 / 2 < p ≤ 1` are square summable but not summable.",
+      "imports": ["Mathlib.Analysis.SpecialFunctions.Pow.Real","Mathlib.Topology.Algebra.InfiniteSum.Real","Mathlib.Topology.Instances.Real.Lemmas","Mathlib.Algebra.Order.Group.Indicator","Mathlib.Analysis.PSeries","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "If a sequence moves by at most `L * γ n` upward per round and spends finite total step\nsize above each positive level, then it is eventually below each positive level.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.not_summable_one_div_add_one_rpow",
+          "kind": "Theorem",
+          "line": 77,
+          "doc": "The steps `1 / (n + 1) ^ p` have infinite sum for `p ≤ 1`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.summable_one_div_add_one_rpow_sq",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "The squares of the steps `1 / (n + 1) ^ p` have finite sum for `p > 1 / 2`.",
+          "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -11673,8 +11821,132 @@
     {
       "name": "GameTheoryLib.Repeated",
       "doc": "# Repeated and stochastic games\n\nStationary optimal strategies for discounted zero-sum stochastic games and\nfinite-time guarantees for learning from repeated play.",
-      "imports": ["GameTheoryLib.Repeated.NoRegret","GameTheoryLib.Repeated.Stochastic"],
+      "imports": ["GameTheoryLib.Repeated.Learning","GameTheoryLib.Repeated.NoRegret","GameTheoryLib.Repeated.Stochastic"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Learning",
+      "doc": "# Convergence of learning in games\n\nDual averaging on the payoff gradients approaches variationally stable sets, also when the\nplayers do not know the weights for which a set is stable.",
+      "imports": ["GameTheoryLib.Repeated.Learning.Convergence","GameTheoryLib.Repeated.Learning.Decentralized"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Learning.Convergence",
+      "doc": "# Convergence of dual averaging\n\nAll players run dual averaging on their own payoff gradients, which gives one recursion\ndriven by the joint field. If a set is variationally stable and the steps are square\nsummable but not summable, the actual play approaches this set, not only its average.\nThe regularizer can be any strongly convex function, and the field need not be Lipschitz.",
+      "imports": ["GameTheoryLib.MathlibExtras.VariationalInequality","GameTheoryLib.Repeated.NoRegret.DualAveraging","Mathlib.Topology.MetricSpace.HausdorffDistance","GameTheoryLib.MathlibExtras.StepSizes","Mathlib.Algebra.Order.Group.Indicator","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.LinearCombination","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.IsDualAveraging",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "Scores `Y` follow dual averaging for the field `F` when each round subtracts the field at\nthe mirrored score, scaled by the step size. For payoff gradients `v` the field is `F = -v`,\nso the sign is opposite to the reference.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), §3, equation (DA), with exact gradients.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.eq_score",
+          "kind": "Theorem",
+          "line": 46,
+          "doc": "The recursion is the regret-minimizing score process for the payoff vectors `-F (Q (Y k))`.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.score_succ","GameTheoryLib.NoRegret.score_zero"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.sum_inner_le",
+          "kind": "Theorem",
+          "line": 57,
+          "doc": "Along dual averaging, the weighted inner products of the field with the displacement\nfrom any feasible point are bounded by the initial coupling and the squared steps.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), equation (6.9) with exact gradients.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.eq_score","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.fenchelCoupling","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le",
+          "kind": "Theorem",
+          "line": 74,
+          "doc": "For a strongly monotone field, the weighted squared distances to a solution of the\nvariational inequality are bounded. Dividing by the total step size bounds the weighted\naverage and the smallest squared distance. This is not a rate for the last iterate.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), a consequence of equation (6.9) with exact gradients. In the\nreference, §6.1 assumes strong stability, which is weaker than strong monotonicity.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.sum_inner_le","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le",
+          "kind": "Theorem",
+          "line": 97,
+          "doc": "For a strongly monotone field with modulus `μ`, `n` rounds with the constant step\n`√(2 * m * Ω / n) / V` bring the average squared distance to the solution down to\n`V * √(2 * Ω / (m * n)) / μ`. Here `V` bounds the field and `Ω` bounds the initial coupling. The\nstep depends on the horizon, and this is not a rate for the last iterate.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 6.3, for exact gradients. The reference bounds the\naverage distance under strong stability, which is weaker than strong monotonicity.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.tendsto_infDist",
+          "kind": "Theorem",
+          "line": 144,
+          "doc": "With square-summable but not summable steps, dual averaging approaches every\nvariationally stable set of a continuous field on a compact set, from any initial score.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Theorem 4.7, for exact gradients. The hypotheses (H3) on\nthe regularizer and (H4) on the field are not needed here. For exact gradients, Theorem 4.6\nallows more step sizes, namely `(∑ γ k ^ 2) / ∑ γ k → 0`, but needs (H3).",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.sum_inner_le","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.norm_sub_le","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_zero_iff","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonempty","GameTheoryLib.MathlibExtras.IsVariationallyStable.nonneg","GameTheoryLib.MathlibExtras.IsVariationallyStable.subset","GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator","GameTheoryLib.MathlibExtras.fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.tendsto_of_isVariationallyStable",
+          "kind": "Theorem",
+          "line": 202,
+          "doc": "If a single point is variationally stable, dual averaging converges to it.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.tendsto_infDist","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsVariationallyStable"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI",
+          "kind": "Theorem",
+          "line": 215,
+          "doc": "For a strictly monotone field, dual averaging converges to the solution of the\nvariational inequality.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Corollary 4.8, for exact gradients. See `tendsto_infDist`\nfor the step sizes of Theorem 4.6.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.tendsto_of_isVariationallyStable","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto",
+          "kind": "Theorem",
+          "line": 227,
+          "doc": "If dual averaging converges and the total step size is infinite, the limit solves the\nvariational inequality. Neither stability nor strong convexity is needed.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Theorem 4.1, for exact gradients.",
+          "uses": ["GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.SolvesVI"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Learning.Decentralized",
+      "doc": "# Learning without knowing the weights\n\nEach player runs dual averaging on their own payoff gradient with their own regularizer.\nStability and monotonicity often hold only after scaling the gradients by player weights.\nScaling the scores and the regularizers by the same weights leaves the play unchanged, so\nconvergence does not require the players to know the weights.",
+      "imports": ["GameTheoryLib.NormalForm.VariationalStability","GameTheoryLib.Repeated.Learning.Convergence","Mathlib.Data.Fintype.Order"],
+      "items": [
+        {
+          "id": "GameTheoryLib.IsDualAveraging.rescale",
+          "kind": "Theorem",
+          "line": 29,
+          "doc": "Scaling the scores of dual averaging by player weights gives dual averaging for the\nscaled field, with mirror maps that undo the scaling.",
+          "uses": ["GameTheoryLib.IsDualAveraging"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.isDualAveraging_iff",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "Unweighted dual averaging lets each player add their own scaled payoff gradient to\ntheir own score.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "If a set is variationally stable for some positive player weights, players who follow\ntheir unweighted payoff gradients approach it.\n\nReference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and\nunknown payoff functions* (2019), Theorem 4.7, for exact gradients and weights equal\nto one. See `IsDualAveraging.tendsto_infDist` for the step sizes of Theorem 4.6.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.IsDualAveraging.rescale","GameTheoryLib.IsDualAveraging.tendsto_infDist","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.IsMirrorMap.const_mul","GameTheoryLib.MathlibExtras.IsMirrorMap.pi","GameTheoryLib.MathlibExtras.IsVariationallyStable","GameTheoryLib.MathlibExtras.strongConvexOn_const_mul","GameTheoryLib.MathlibExtras.strongConvexOn_pi_sum"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.ConstrainedGame.tendsto_of_strictlyMonotoneOn",
+          "kind": "Theorem",
+          "line": 88,
+          "doc": "If the payoff gradients are strictly monotone for some positive player weights,\nunweighted dual averaging converges to the Nash equilibrium.",
+          "uses": ["GameTheoryLib.ConstrainedGame","GameTheoryLib.ConstrainedGame.actions","GameTheoryLib.ConstrainedGame.feasible","GameTheoryLib.ConstrainedGame.isVariationallyStable_of_strictlyMonotoneOn","GameTheoryLib.ConstrainedGame.ownPayoff","GameTheoryLib.ConstrainedGame.profileEquiv","GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable","GameTheoryLib.ConstrainedGame.toStrategicGame","GameTheoryLib.ConstrainedGame.weightedGradient","GameTheoryLib.IsDualAveraging","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.Repeated.NoRegret",

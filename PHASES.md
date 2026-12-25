@@ -976,13 +976,25 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   A set is [variationally stable](GameTheoryLib/MathlibExtras/VariationalInequality.lean) if
   the field points away from it. For payoff gradients such a set
   [consists of the Nash equilibria](GameTheoryLib/NormalForm/VariationalStability.lean).
-  Next: prove convergence to stable sets.
+  On a compact convex set with a continuous field, play
+  [approaches every stable set](GameTheoryLib/Repeated/Learning/Convergence.lean) if
+  $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$ (`IsDualAveraging.tendsto_infDist`).
+  If the field is strongly monotone, $n$ rounds with a suitable constant step give an average
+  squared distance of order $1/\sqrt n$ (`IsDualAveraging.average_sq_norm_sub_le`).
+  Stability for some positive player weights is enough, and the players
+  [need not know the weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
+  Next: apply the convergence theorem to concave potentials.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
 With [two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean) Hedge is a logistic function.
 [A square-root loss](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean) has a stable point
-without monotonicity.
+without monotonicity. Play converges in the
+[coupled quadratic game](GameTheoryLib/Examples/Repeated/CoupledQuadraticLearning.lean), but not in
+the [bilinear zero-sum game](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean), whose
+field is monotone but not strictly. In
+[a game with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean)
+the equilibrium is stable only after weighting, and play still converges.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·

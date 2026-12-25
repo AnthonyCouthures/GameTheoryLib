@@ -168,6 +168,10 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
   [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), and
   [the price of anarchy of no-regret play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
+  [Learning in games](GameTheoryLib/Repeated/Learning.lean) proves that
+  [dual averaging](GameTheoryLib/Repeated/Learning/Convergence.lean) approaches
+  variationally stable sets, also when the players
+  [do not know their weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
 - **MeanField** ([GameTheoryLib.MeanField](GameTheoryLib/MeanField.lean):
   [Basic](GameTheoryLib/MeanField/Basic.lean),
   [Flow](GameTheoryLib/MeanField/Flow.lean),
@@ -185,6 +189,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
+  [StepSizes](GameTheoryLib/MathlibExtras/StepSizes.lean),
   [StrongConvexity](GameTheoryLib/MathlibExtras/StrongConvexity.lean),
   [QuadraticOptimization](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
   [TrajectoryMeasure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean),
@@ -218,6 +223,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [cyclic crowding without a potential](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean),
   [variational stability without monotonicity](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean),
   [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean),
+  [learning in the coupled quadratic game](GameTheoryLib/Examples/Repeated/CoupledQuadraticLearning.lean),
+  [monotone fields without convergence](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean),
+  [learning with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),
   [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),
   [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),

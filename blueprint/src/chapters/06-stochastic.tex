@@ -22,6 +22,8 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
   \item \textbf{Regularized learning in games (Phase~5F).}
         \leanmod{GameTheoryLib.Repeated.NoRegret.DualAveraging} bounds the regret of
         dual averaging for any strongly convex regularizer.
+        \leanmod{GameTheoryLib.Repeated.Learning} proves convergence to variationally
+        stable sets.
 \end{itemize}
 Subphases~5D and~5E (Blackwell comparison of experiments and strategic
 communication) are planned extensions of \leanmod{GameTheoryLib.Information} in
@@ -645,4 +647,97 @@ feasible set of a game with continuous actions. All feedback is exact.
   In a game, an equilibrium solves the variational inequality, so it lies in the stable set.
   Conversely, moving one coordinate away from a stable point never increases that player's
   payoff, because the derivative along the segment is nonpositive.
+\end{proof}
+
+\begin{definition}[Learning dynamics]
+  \label{def:learning-dynamics}
+  \lean{GameTheoryLib.IsDualAveraging, GameTheoryLib.ConstrainedGame.isDualAveraging_iff}
+  \leanok
+  \uses{def:dual-averaging}
+  Dual averaging for a field $F$ uses $v_n=-F(x_n)$. In a game, each player adds their own
+  payoff gradient to their own score, and $F$ collects the negative gradients.
+\end{definition}
+
+\begin{theorem}[Convergence of dual averaging]
+  \label{thm:dual-averaging-convergence}
+  \lean{GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator, GameTheoryLib.IsDualAveraging.tendsto_infDist, GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI, GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto, GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le, GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le, GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging}
+  \leanok
+  \uses{def:learning-dynamics, def:variational-stability}
+  Let $K$ be compact, $F$ continuous on $K$, $h$ strongly convex, $\gamma_n\ge0$,
+  $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$.
+  \begin{enumerate}
+    \item For every variationally stable set $S$, the distance from $x_n$ to $S$ tends to
+          zero, from any initial score~\cite[Theorem~4.7]{MertikopoulosZhou2019}. If $F$ is
+          strictly monotone, $x_n$ converges to the solution of the variational inequality.
+          For exact gradients~\cite[Theorem~4.6]{MertikopoulosZhou2019} allows more step
+          sizes, but needs a further assumption on $h$.
+    \item If $x_n$ converges, its limit solves the variational inequality. This needs no
+          strong convexity, only $h$ bounded below and $\sum_n\gamma_n=\infty$.
+    \item Let $F$ be $\mu$-strongly monotone with solution $p$, let $\|F\|\le V$ on $K$ with
+          $V>0$, and let $F_h(p,y_0)\le\Omega$ with $\Omega>0$. If $h$ is $m$-strongly convex,
+          $n$ rounds with the constant step $V^{-1}\sqrt{2m\Omega/n}$ satisfy
+          \[
+            \frac{\mu}{n}\sum_{k<n}\|x_k-p\|^2\;\le\;V\sqrt{\frac{2\Omega}{mn}} .
+          \]
+          This needs neither compactness nor the conditions on the steps above. The
+          reference~\cite[Corollary~6.3]{MertikopoulosZhou2019} bounds the average distance
+          under the weaker assumption of strong stability.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:dual-averaging-regret, prop:variational-stability}
+  Fix $p\in S$. Theorem~\ref{thm:dual-averaging-regret} shows that
+  $\sum_n\gamma_n\langle F(x_n),x_n-p\rangle$ converges. By compactness, this inner product
+  is at least some $c_\delta>0$ whenever $x_n$ has distance at least $\delta$ from $S$, so
+  the steps in those rounds have finite sum. The mirror map is Lipschitz, so the distance
+  grows by at most $C\gamma_n$ in one round. Since $\sum_n\gamma_n=\infty$, it returns below
+  $\delta$ infinitely often, and after a late return it can climb only by a small amount.
+  For~(2), if the limit violated the inequality at $z$, then $\langle y_n,z-x_n\rangle$
+  would tend to infinity, but it is at most $h(z)-\inf_Kh$.
+  For~(3), $\langle F(x_k),x_k-p\rangle\ge\mu\|x_k-p\|^2$, so
+  Theorem~\ref{thm:dual-averaging-regret} bounds the average by
+  $\Omega/(\gamma n)+\gamma V^2/(2m)$ for each constant step $\gamma$.
+\end{proof}
+
+\begin{theorem}[Learning without knowing the weights]
+  \label{thm:decentralized-learning}
+  \lean{GameTheoryLib.IsDualAveraging.rescale, GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable, GameTheoryLib.ConstrainedGame.tendsto_of_strictlyMonotoneOn, GameTheoryLib.Examples.WeightedLearning.not_isVariationallyStable, GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging}
+  \leanok
+  \uses{def:learning-dynamics, def:variational-stability}
+  Let $S$ be variationally stable for the field that scales the gradient of player $i$ by
+  some $r_i>0$. Under the assumptions of Theorem~\ref{thm:dual-averaging-convergence},
+  players who follow their own unscaled gradients with their own regularizers approach $S$.
+  In particular, they converge to a Nash equilibrium if the field is strictly monotone for
+  some weights. On $[-1,1]^2$, let two players maximize
+  $w_i(-(x+y)^2/2-(x^2+y^2)/4)$ with $w=(100,1)$. The equilibrium $0$ is not stable for the
+  unscaled gradients, but play converges to it.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:dual-averaging-convergence}
+  Replace the score $y_i$ by $r_iy_i$ and the regularizer $h_i$ by $r_ih_i$. The play is
+  unchanged and follows dual averaging for the scaled field with regularizer
+  $\sum_ir_ih_i(x_i)$, which is strongly convex.
+\end{proof}
+
+\begin{proposition}[Monotonicity is not enough]
+  \label{prop:bilinear-learning}
+  \lean{GameTheoryLib.MathlibExtras.IsMirrorMap.add_inner_le_fenchelCoupling, GameTheoryLib.Examples.BilinearDualAveraging.solvesVI_zero, GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero}
+  \leanok
+  \uses{def:learning-dynamics}
+  In the zero-sum game with payoff $xy$ on $[-1,1]^2$, dual averaging with a
+  continuous strongly convex regularizer does not converge to the equilibrium $0$ unless
+  $x_0=0$, for any steps.
+  The field is monotone but not strictly.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:learning-dynamics}
+  The field is orthogonal to the position, so $F_h(0,y_n)$ never decreases. It is
+  positive if $x_0\ne0$. Testing the mirror map at $2x_n$ bounds it by
+  $h(0)-2h(x_n)+h(2x_n)$, which tends to zero if $x_n\to0$.
 \end{proof}

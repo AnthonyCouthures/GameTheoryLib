@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Repeated.Learning
 public import GameTheoryLib.Repeated.NoRegret
 public import GameTheoryLib.Repeated.Stochastic
 

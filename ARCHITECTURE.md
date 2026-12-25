@@ -63,6 +63,7 @@ GameTheoryLib/
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
+│   ├── StepSizes.lean                    limits along steps with infinite sum
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -151,14 +152,18 @@ GameTheoryLib/
 │   │   ├── Discounted.lean                 path measures, discounted costs and truncation bounds
 │   │   └── Optimality.lean                 verification and stationary mixed saddles
 │   ├── NoRegret.lean                   (umbrella)
-│   └── NoRegret/                         learning from repeated play
-│       ├── Defs.lean                       external regret and empirical distributions
-│       ├── Hedge.lean                      exponential weights and finite-time bounds
-│       ├── DualAveraging.lean              scores, mirror steps and linear regret
-│       ├── EntropicHedge.lean              Hedge as dual averaging with negative entropy
-│       ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
-│       ├── PriceOfAnarchy.lean             price of anarchy of no-regret play
-│       └── ZeroSum.lean                    empirical marginal gap and minimax errors
+│   ├── NoRegret/                         learning from repeated play
+│   │   ├── Defs.lean                       external regret and empirical distributions
+│   │   ├── Hedge.lean                      exponential weights and finite-time bounds
+│   │   ├── DualAveraging.lean              scores, mirror steps and linear regret
+│   │   ├── EntropicHedge.lean              Hedge as dual averaging with negative entropy
+│   │   ├── CoarseCorrelated.lean           fixed deviations and empirical joint play
+│   │   ├── PriceOfAnarchy.lean             price of anarchy of no-regret play
+│   │   └── ZeroSum.lean                    empirical marginal gap and minimax errors
+│   ├── Learning.lean                   (umbrella)
+│   └── Learning/                         convergence of play to equilibria (Phase 5F)
+│       ├── Convergence.lean                dual averaging & variationally stable sets
+│       └── Decentralized.lean              own gradients, unknown player weights
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -237,6 +242,8 @@ Active module flow:
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
+  NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
@@ -364,6 +371,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   games use negative payoff. For zero-sum games use row cost and its
   complement for the column, preserving unit-interval bounds.
   The regret bound of dual averaging is the exception. Its payoff vectors are maximized.
+  In `Repeated/Learning/` the field is the negative payoff gradient.
 * **`CongestionGame` exception inside `NormalForm/`:** Although
   `CongestionGame` lives under `NormalForm/`, resource latencies are naturally
   costs (`cost`). Keep `CongestionGame` cost-native with `toStrategicGame` as

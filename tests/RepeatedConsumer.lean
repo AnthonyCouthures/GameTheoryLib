@@ -242,3 +242,43 @@ example {A : Type*} [Fintype A] [Nonempty A] (η : ℝ) (loss : ℕ → A → �
   exact (isMirrorMap_softmax _).1
 
 end DualAveraging
+
+section Convergence
+
+open Filter Topology
+
+-- Projected steps in the unit ball, from the zero score and for a field of norm at most one.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {F : E → E}
+    (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) (hK : ∀ x ∈ K, ‖x‖ ≤ 1)
+    (hF₁ : ∀ x ∈ K, ‖F x‖ ≤ 1) {μ : ℝ} (hF : StronglyMonotoneOn K F μ) {p : K}
+    (hp : SolvesVI K F p) {Y : ℕ → E} {n : ℕ} (h0 : Y 0 = 0)
+    (hY : IsDualAveraging F (fun y => metricProjection hne hc hv y) (fun _ => √(1 / n)) Y) :
+    μ * ((∑ k ∈ Finset.range n, ‖(metricProjection hne hc hv (Y k) : E) - p‖ ^ 2) / n) ≤
+      √(1 / n) := by
+  have hpΩ : fenchelCoupling (fun x : E => ‖x‖ ^ 2 / 2)
+      (fun y => (metricProjection hne hc hv y : E)) p (Y 0) ≤ 1 / 2 := by
+    have := pow_le_one₀ (n := 2) (norm_nonneg _) (hK p p.property)
+    simp only [fenchelCoupling, h0, inner_zero_left, sub_zero]
+    linarith [sq_nonneg ‖(metricProjection hne hc hv 0 : E)‖]
+  simpa using IsDualAveraging.average_sq_norm_sub_le (V := 1) (m := 1) (Ω := 1 / 2)
+    (by simpa using hY) (isMirrorMap_metricProjection hne hc hv) (strongConvexOn_half_sq_norm hv)
+    one_pos hF hp one_pos hF₁ one_half_pos hpΩ
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {V : N → Type*} [∀ i, NormedAddCommGroup (V i)]
+  [∀ i, InnerProductSpace ℝ (V i)] [∀ i, CompleteSpace (V i)] {H : ConstrainedGame N V ℝ}
+
+-- Players with their own regularizers approach a set that is stable for unknown weights.
+example {h : ∀ i, V i → ℝ} {Q : ∀ i, V i → V i} {S : Set (PiLp 2 V)} {r : N → ℝ} {γ : ℕ → ℝ}
+    {Y : ℕ → PiLp 2 V} (hr : ∀ i, 0 < r i)
+    (hQ : ∀ i, IsMirrorMap (H.actions i) (h i) (Q i))
+    (hh : ∀ i, StrongConvexOn (H.actions i) 1 (h i))
+    (hY : ∀ n i, Y (n + 1) i = Y n i +
+      γ n • gradient (H.ownPayoff (fun j => Q j (Y n j)) i) (Q i (Y n i)))
+    (hK : IsCompact H.feasible) (hF : ContinuousOn (H.weightedGradient r) H.feasible)
+    (hS : IsVariationallyStable H.feasible (H.weightedGradient r) S) (hγ : ∀ n, 0 ≤ γ n)
+    (hdiv : ¬ Summable γ) (hsq : Summable fun n => γ n ^ 2) :
+    Tendsto (fun n => Metric.infDist (WithLp.toLp 2 fun i => Q i (Y n i)) S) atTop (𝓝 0) :=
+  ConstrainedGame.tendsto_infDist_of_isVariationallyStable
+    (ConstrainedGame.isDualAveraging_iff.mpr hY) hQ hh (fun _ => one_pos) hr hK hF hγ hdiv hsq hS
+
+end Convergence
