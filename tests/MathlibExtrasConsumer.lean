@@ -159,6 +159,19 @@ example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K) (hL : 0 < 
 
 end VariationalInequalities
 
+section PartialUniqueness
+
+open scoped RealInnerProductSpace
+
+-- If the field is strict in the first coordinate only, all solutions share this coordinate.
+example {K : Set (EuclideanSpace ℝ (Fin 2))}
+    {F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (h : ∀ x ∈ K, ∀ y ∈ K, x 0 ≠ y 0 → 0 < ⟪F x - F y, x - y⟫) {x y : K} (hx : SolvesVI K F x)
+    (hy : SolvesVI K F y) : x.val 0 = y.val 0 :=
+  hx.map_eq (g := fun z => z 0) hy h
+
+end PartialUniqueness
+
 section MonotoneVI
 
 open scoped RealInnerProductSpace
@@ -295,6 +308,22 @@ example (hS : IsVariationallyStable K F S) (hv : Convex ℝ K) (hF : ContinuousO
   ((hS.solvesVI_iff hv hF p).mpr hp).unique ((hS.solvesVI_iff hv hF q).mpr hq) h
 
 end VariationalStability
+
+section Mixture
+
+open Convexity
+
+-- Halfway between two points, each point has weight one half.
+example :
+    (mix (.single true) (.single false : StdSimplex ℝ Bool) (1 / 2)).weights true = 1 / 2 := by
+  rw [weights_mix _ _ (by norm_num)]
+  norm_num [Finsupp.single_apply]
+
+-- A linear function of the law is concave.
+example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex ℝ ι => p.iConvexComb f :=
+  fun p q _ hs => (iConvexComb_mix p q hs f).ge
+
+end Mixture
 
 section StepSizes
 

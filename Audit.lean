@@ -87,6 +87,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.stackelbergValue_eq_neg_upperValue
 #print axioms GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection
 #print axioms GameTheoryLib.MathlibExtras.existsUnique_solvesVI
+#print axioms GameTheoryLib.MathlibExtras.SolvesVI.map_eq
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
 #print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner
@@ -304,7 +305,19 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
+#print axioms GameTheoryLib.MeanFieldGame.eq_of_isStrictAt
+#print axioms GameTheoryLib.MeanFieldGame.policy_eq_of_isStrictAt
+#print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium_of_isMonotone
 #print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
+#print axioms GameTheoryLib.Examples.TwoSites.isStrictAt_one
+#print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isMonotone
+#print axioms GameTheoryLib.Examples.TwoSites.isPotential
+#print axioms GameTheoryLib.Examples.PushingCost.sum_potential_le
+#print axioms GameTheoryLib.Examples.PushingCost.isEquilibrium_iff
 #print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess
 #print axioms GameTheoryLib.Examples.BinarySensor.bayesRisk_eq
 #print axioms GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq

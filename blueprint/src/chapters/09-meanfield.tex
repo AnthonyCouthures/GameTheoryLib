@@ -95,3 +95,115 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   staying is a better reply unless $q = 0$, which would need $c > \kappa$. If it is positive,
   moving is better unless $q = 1$, which would need $\kappa + c < 0$. So it is zero.
 \end{proof}
+
+\section{Monotone payoffs}
+
+\begin{theorem}[Uniqueness and existence for monotone payoffs]
+  \label{thm:mean-field-monotone}
+  \lean{GameTheoryLib.MeanFieldGame.IsMonotone, GameTheoryLib.MeanFieldGame.IsStrictAt, GameTheoryLib.MeanFieldGame.value_eq_of_isMonotone, GameTheoryLib.MeanFieldGame.eq_of_isStrictAt, GameTheoryLib.MeanFieldGame.policy_eq_of_isStrictAt, GameTheoryLib.MeanFieldGame.exists_isEquilibrium_of_isMonotone}
+  \leanok
+  \uses{def:mean-field-game, thm:mean-field-vi, thm:monotone-vi}
+  For laws $\nu, \nu'$ on $X \times A$ let
+  $D_t(\nu, \nu') = \sum_{x, a} (r_t(x, a, \nu) - r_t(x, a, \nu'))(\nu(x, a) - \nu'(x, a))$.
+  Let the game be decoupled and \emph{monotone}, that is, $D_t \le 0$ for all $t$.
+  \begin{enumerate}
+    \item Two equilibria are best replies to each other, and $D_t(m^\pi_t, m^{\pi'}_t) = 0$ for
+          all $t$.
+    \item Let $s$ be a function of laws with $D_t(\nu, \nu') < 0$ if $s(\nu) \ne s(\nu')$, for
+          one time $t$. Then $s(m^\pi_t) = s(m^{\pi'}_t)$. For the joint law
+          see~\cite[Theorem~3.3]{GuoLauriere2026}, and~\cite[Theorem~6]{GomesMohrSouza2010} for
+          a related model. If $s$ is the identity, $\pi_t$ and $\pi'_t$ agree at each state
+          with mass.
+    \item If states and actions are finite and payoffs are continuous in the population law, an
+          equilibrium exists. Without monotonicity this follows from Kakutani's
+          theorem~\cite[Theorem~3.2]{GuoLauriere2026}, which is not formalized here.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-vi, thm:monotone-vi}
+  Write $V(\nu, m)$ for the value of $m$ in the environment $\nu$. For flows $m, m'$,
+  \[
+    \sum_t D_t(m_t, m'_t) = \bigl(V(m, m) - V(m, m')\bigr) + \bigl(V(m', m') - V(m', m)\bigr).
+  \]
+  At two equilibria both brackets are nonnegative and no term on the left is positive, so all
+  are zero. This gives~(1) and~(2). For~(3), the left side is
+  $-\langle F(m) - F(m'), m - m' \rangle$ for the field $F$ of Theorem~\ref{thm:mean-field-vi},
+  so $F$ is monotone and Theorem~\ref{thm:monotone-vi} applies.
+\end{proof}
+
+\begin{proposition}[Two sites and the taste for company]
+  \label{prop:two-sites-monotone}
+  \lean{GameTheoryLib.Examples.TwoSites.crossGain_one, GameTheoryLib.Examples.TwoSites.isMonotone, GameTheoryLib.Examples.TwoSites.isStrictAt_one, GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-monotone}
+  In the two-site game, $D_1(\nu, \nu') = -2\kappa (p - p')^2$ for the shares $p, p'$ of $\nu$
+  and $\nu'$ at the second site, and $D_0 = 0$. So the game is monotone for $\kappa \ge 0$, and
+  strictly at time $1$ in the state law for $\kappa > 0$. If $\kappa < 0$ and $c = 0$, it is an
+  equilibrium that everyone stays, and also that everyone moves.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:two-sites}
+  The formula is a direct computation. For the last claim, use the gain
+  $(q' - q)\kappa(1 - 2q)$ from the proof of Proposition~\ref{prop:two-sites} with $q = 0$ and
+  $q = 1$.
+\end{proof}
+
+\section{Potential games}
+
+\begin{theorem}[Potentials and equilibria]
+  \label{thm:mean-field-potential}
+  \lean{GameTheoryLib.MathlibExtras.mix, GameTheoryLib.MeanFieldGame.IsPotential, GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le, GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium, GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff, GameTheoryLib.MeanFieldGame.IsPotential.isMonotone}
+  \leanok
+  \uses{def:mean-field-game, thm:mean-field-flows, thm:mean-field-vi, thm:mean-field-monotone}
+  A \emph{potential} is a family of functions $\Phi_t$ of laws on $X \times A$ such that, for all
+  laws $\nu, \nu'$, the right derivative of $s \mapsto \Phi_t((1 - s)\nu + s\nu')$ at $0$ is
+  $\sum_{x, a} r_t(x, a, \nu)(\nu'(x, a) - \nu(x, a))$. For differentiable potentials
+  see~\cite[\S2.7]{GuoLauriere2026}. Let the game be decoupled.
+  \begin{enumerate}
+    \item If $m^\pi$ maximizes $\sum_t \Phi_t(m_t)$ over the population flows, $\pi$ is an
+          equilibrium.
+    \item If states and actions are finite and each $\Phi_t$ is continuous, an equilibrium
+          exists.
+    \item If each $\Phi_t$ is concave, the converse of~(1) holds~\cite[Theorem~1]{GeistEtAl2022}
+          and the game is monotone. The source proves an equivalence between concavity and
+          monotonicity~\cite[Property~1]{GeistEtAl2022}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-flows, thm:mean-field-vi}
+  Let $m$ be a feasible flow. Mixtures of $m^\pi$ and $m$ are feasible, hence population flows by
+  Theorem~\ref{thm:mean-field-flows}. At a maximizer the derivative towards $m$ is at most zero,
+  and it equals the gain from $m^\pi$ to $m$ in the environment $m^\pi$. Part~(2) follows by
+  compactness. A concave function lies below its tangents, so
+  $\sum_t (\Phi_t(m_t) - \Phi_t(m^\pi_t))$ is at most this gain, which is nonpositive in
+  equilibrium. Adding the tangent inequalities at $\nu$ and $\nu'$ gives monotonicity.
+\end{proof}
+
+\begin{proposition}[Two sites with a potential, and pushing]
+  \label{prop:pushing-cost}
+  \lean{GameTheoryLib.Examples.TwoSites.isPotential, GameTheoryLib.Examples.PushingCost.isPotential, GameTheoryLib.Examples.PushingCost.sum_potential_le, GameTheoryLib.Examples.PushingCost.isEquilibrium_iff}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-potential}
+  \begin{enumerate}
+    \item The two-site game has the potential $\Phi_0(\nu) = -c\,\nu(\text{move})$ and
+          $\Phi_1(\nu) = -\tfrac{\kappa}{2}\sum_x \nu(x)^2$.
+    \item Pushing costs $2/5$ at time $0$. The state at time $1$ is good with probability equal
+          to the share of players who push, and a good state pays $1$. This game has a potential
+          that is largest when everyone pushes, but a policy is an equilibrium if and only if
+          nobody pushes. So decoupled transitions are needed in
+          Theorem~\ref{thm:mean-field-potential}.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Both derivatives are direct computations. If a share $q$ pushes, the value of a player who
+  pushes with probability $q'$ is $q - \tfrac25 q'$, which is largest for $q' = 0$. With $q' = q$
+  the value is $\tfrac35 q$, which is largest for $q = 1$.
+\end{proof}

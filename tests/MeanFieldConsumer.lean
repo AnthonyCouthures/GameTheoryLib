@@ -53,3 +53,36 @@ example [Fintype X] [Fintype A] (G : MeanFieldGame T X A) (hG : G.IsDecoupled)
     (hπ : G.IsEquilibrium π) (hπ' : G.IsEquilibrium π') : G.flow π = G.flow π' :=
   toVec_injective (congrArg Subtype.val
     ((hG.isEquilibrium_iff_solvesVI.mp hπ).unique (hG.isEquilibrium_iff_solvesVI.mp hπ') h))
+
+-- If payoffs do not depend on the population, the game is monotone.
+example (G : MeanFieldGame T X A) (h : ∀ t x a ν ν', G.payoff t x a ν = G.payoff t x a ν') :
+    G.IsMonotone := by
+  intro t ν ν'
+  simp [crossGain, h t _ _ ν ν']
+
+-- Strictness in the state law at each time determines all state laws.
+example (G : MeanFieldGame T X A) (hG : G.IsDecoupled) (hm : G.IsMonotone)
+    (hs : ∀ t, G.IsStrictAt t stateLaw) {π π' : Policy T X A} (h : G.IsEquilibrium π)
+    (h' : G.IsEquilibrium π') (t : Fin (T + 1)) :
+    stateLaw (G.flow π t) = stateLaw (G.flow π' t) :=
+  eq_of_isStrictAt hG hm h h' (hs t)
+
+-- Two equilibria of a monotone game are best replies to each other, in both directions.
+example (G : MeanFieldGame T X A) (hG : G.IsDecoupled) (hm : G.IsMonotone)
+    {π π' : Policy T X A} (h : G.IsEquilibrium π) (h' : G.IsEquilibrium π') :
+    G.value (G.flow π') (G.flow π) = G.value (G.flow π') (G.flow π') :=
+  value_eq_of_isMonotone hG hm h' h
+
+-- A constant can be added to a potential.
+example {G : MeanFieldGame T X A} {Φ : Fin (T + 1) → StdSimplex ℝ (X × A) → ℝ}
+    (h : G.IsPotential Φ) (c : Fin (T + 1) → ℝ) : G.IsPotential fun t ν => Φ t ν + c t :=
+  fun t ν ν' => (h t ν ν').add_const (c t)
+
+-- With one decision time, a maximizer over all laws with the initial state law is an equilibrium.
+example {G : MeanFieldGame 0 X A} (hG : G.IsDecoupled)
+    {Φ : Fin 1 → StdSimplex ℝ (X × A) → ℝ} (h : G.IsPotential Φ) {π : Policy 0 X A}
+    (hmax : ∀ ν, stateLaw ν = G.initial → Φ 0 ν ≤ Φ 0 (joint G.initial (π 0))) :
+    G.IsEquilibrium π := by
+  refine h.isEquilibrium_of_forall_le hG fun π' => ?_
+  rw [Fin.sum_univ_one, Fin.sum_univ_one]
+  exact hmax _ (stateLaw_joint ..)

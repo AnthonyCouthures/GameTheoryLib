@@ -15,7 +15,7 @@ layout and canonical conventions.
 
 The [research plan](PHASES.md) covers seven phases plus the completed
 [Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D, 5F,
-6A–6C, and 7A are **Proved** / **Done** with zero `sorry`:
+6A–6C, and 7A–7C are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
@@ -44,8 +44,10 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 * Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
 * Phase 7A writes [mean field equilibria as a variational inequality](PHASES.md#7a-flows-and-equilibria).
+* Phase 7B proves [uniqueness and existence for monotone payoffs](PHASES.md#7b-monotone-games).
+* Phase 7C shows that [maximizers of a potential are equilibria](PHASES.md#7c-potential-games).
 
-The remaining subphases are 5B, 5E and [7B–7E](PHASES.md#7-mean-field-games).
+The remaining subphases are 5B, 5E and [7D–7E](PHASES.md#7-mean-field-games).
 
 ## Design Principles
 
@@ -124,7 +126,7 @@ and references.
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
-| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), and [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean) | **Proved** · 7A · **Planned** · 7B–7E |
+| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, and [potential games](GameTheoryLib/MeanField/Potential.lean) | **Proved** · 7A–7C · **Planned** · 7D–7E |
 
 ---
 

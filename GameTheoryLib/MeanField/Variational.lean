@@ -3,7 +3,9 @@ module
 public import GameTheoryLib.MathlibExtras.VariationalInequality
 public import GameTheoryLib.MeanField.Flow
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -215,6 +217,30 @@ theorem IsDecoupled.isCompact_flowSet (h : G.IsDecoupled) : IsCompact G.flowSet 
   · rintro _ ⟨π', rfl⟩
     exact ⟨_, fun i _ => ⟨(G.flow π' i.1).weights_nonneg _,
       (G.flow π' i.1).weights_apply_le_one _⟩, rfl⟩
+
+omit [Finite X] [Finite A] in
+/-- The weights depend continuously on the flow. -/
+theorem continuous_toVec : Continuous (toVec (T := T) (X := X) (A := A)) :=
+  (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i =>
+    (StdSimplex.continuous_weights_apply ℝ i.2).comp (continuous_apply i.1))
+
+/-- For finite states and actions, flows and their vectors have the same topology. -/
+theorem isInducing_toVec : Topology.IsInducing (toVec (T := T) (X := X) (A := A)) :=
+  (continuous_toVec.isClosedEmbedding toVec_injective).isInducing
+
+/-- If the payoffs are continuous in the population law, the cost field is continuous on the
+population flows. -/
+theorem continuousOn_costField (hc : ∀ t x a, Continuous (G.payoff t x a)) :
+    ContinuousOn G.costField G.flowSet := by
+  rintro _ ⟨π, rfl⟩
+  have h : Continuous fun ν : Flow T X A => G.costField (toVec ν) := by
+    refine ((PiLp.continuous_toLp 2 fun _ => ℝ).comp (continuous_pi fun i =>
+      ((hc i.1 i.2.1 i.2.2).comp (continuous_apply i.1)).neg)).congr fun ν => ?_
+    ext i
+    exact (costField_toVec ν i).symm
+  refine ContinuousWithinAt.mono ?_ (range_comp_subset_range G.flow toVec)
+  rw [ContinuousWithinAt, ← isInducing_toVec.map_nhds_eq]
+  exact h.continuousAt
 
 end Finite
 

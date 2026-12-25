@@ -97,6 +97,20 @@ theorem self_mem_feasibleFlows_iff : m ∈ G.feasibleFlows m ↔ ∃ π, G.flow 
     simpa only [occupation_flow] using
       occupation_mem_feasibleFlows (G := G) (π := π) (ν := G.flow π)
 
+/-- The joint law at each time consists of the state law and the policy. -/
+theorem joint_stateLaw_flow (t : Fin (T + 1)) :
+    joint (stateLaw (G.flow π t)) (π t) = G.flow π t := by
+  cases t using Fin.cases with
+  | zero => rw [flow_zero, stateLaw_joint]
+  | succ t => rw [flow_succ, stateLaw_joint]
+
+/-- Two policies with the same joint law at time `t` agree at each state with mass. -/
+theorem policy_eq_of_flow_eq {π' : Policy T X A} {t : Fin (T + 1)}
+    (h : G.flow π t = G.flow π' t) {x : X} (hx : (stateLaw (G.flow π t)).weights x ≠ 0) :
+    π t x = π' t x := by
+  rw [← condAction_joint (π t) hx, joint_stateLaw_flow, h, ← joint_stateLaw_flow t,
+    condAction_joint (π' t) (h ▸ hx)]
+
 /-- A policy is an approximate equilibrium when its flow is approximately the best
 feasible flow in its own environment. -/
 theorem isApproxEquilibrium_iff_flow : G.IsApproxEquilibrium ε π ↔

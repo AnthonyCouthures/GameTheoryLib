@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7C) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -56,6 +56,7 @@ GameTheoryLib/
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
+│   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
@@ -183,6 +184,8 @@ GameTheoryLib/
 ├── MeanField/                          large populations of identical players
 │   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
 │   ├── Flow.lean                         feasible flows & the policies that generate them
+│   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
+│   ├── Potential.lean                    potentials on laws: maximizers are equilibria
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
@@ -223,6 +226,8 @@ Active module flow:
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
+  MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
+  MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
