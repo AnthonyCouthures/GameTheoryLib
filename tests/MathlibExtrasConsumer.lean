@@ -295,3 +295,11 @@ example (hS : IsVariationallyStable K F S) (hv : Convex ℝ K) (hF : ContinuousO
   ((hS.solvesVI_iff hv hF p).mpr hp).unique ((hS.solvesVI_iff hv hF q).mpr hq) h
 
 end VariationalStability
+
+section StepSizes
+
+example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
+    Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=
+  ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
+
+end StepSizes
