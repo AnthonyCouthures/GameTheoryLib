@@ -244,11 +244,16 @@ and divergence $\delta_0^*$. In
 [`Subspaces`](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean), own-action
 averaging realizes the orthogonal projection onto non-strategic games
 $\mathcal{N} = \ker D$, $D$ is an inner-product isometry on $\mathcal{N}^\perp$,
-and normalized harmonic games are characterized by $\sum_i u_i(a) = 0$.
+and normalized harmonic games satisfy $\sum_i |A_i| u_i(a) = 0$ at every profile.
+Phase C1a aligns these inner products with `[CMOP11]` (8) and (44).
+The [pseudoinverse](GameTheoryLib/MathlibExtras/Pseudoinverse.lean) and
+[Helmholtz decomposition](GameTheoryLib/MathlibExtras/Helmholtz.lean) specialize
+to the [game graph](GameTheoryLib/NormalForm/Decomposition/Helmholtz.lean),
+where $D^\dagger=D^*$ and $\delta_1 D=0$.
 In [`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
 extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
-to general $N$-player mixed extensions, every finite harmonic game admits the
-uniform profile as a mixed Nash equilibrium. In
+to general $N$-player mixed extensions, every finite harmonic game with nonempty
+action sets admits the uniform profile as a mixed Nash equilibrium. In
 [`Hodge`](GameTheoryLib/NormalForm/Decomposition/Hodge.lean), every finite game
 decomposes uniquely and orthogonally as
 $u = u_{\mathrm{pot}} + u_{\mathrm{harm}} + u_{\mathrm{nonstrat}}$

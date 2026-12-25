@@ -22,13 +22,14 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Potential.Concave},
         \leanmod{GameTheoryLib.NormalForm.Potential.CrossDerivative},
         \leanmod{GameTheoryLib.NormalForm.Potential.Approximate}.
-  \item \textbf{Harmonic games and Hodge decomposition:}
+  \item {\raggedright \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Helmholtz},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Subspaces},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
-        \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.\par}
   \item \textbf{Price of anarchy:}
         \leanmod{GameTheoryLib.NormalForm.Correlated},
         \leanmod{GameTheoryLib.NormalForm.Smoothness},
@@ -1056,28 +1057,25 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \section{Harmonic games and Hodge decomposition}
 
-This section develops Phase~2D (\leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.Subspaces},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}),
-formalizing the combinatorial Hodge decomposition of Candogan, Menache, Ozdaglar,
-and Parrilo~\cite{CandoganMenacheOzdaglarParrilo2011} over fixed finite action
-sets. It builds directly on exact potential games (Section~3.1), $N$-player mixed
-extensions (\leanmod{GameTheoryLib.NormalForm.MixedStrategy}), and
-finite-dimensional inner product spaces, with no dependence on dynamic games.
+Phases~2D and C1a formalize the decomposition of finite games by Candogan,
+Menache, Ozdaglar, and Parrilo~\cite{CandoganMenacheOzdaglarParrilo2011}.
+We first split flows on the graph of unilateral deviations, then pull the
+splitting back to games. The general results on minimum-norm solutions are in
+\leanmod{GameTheoryLib.MathlibExtras.Pseudoinverse}. The graph construction
+in \leanmod{GameTheoryLib.MathlibExtras.Helmholtz} applies to any finite
+simple graph.
 
 \begin{definition}[Fixed-action payoff space and unilateral-deviation flow graph]
   \label{def:payoff-space}
   \lean{GameTheoryLib.PayoffSpace, GameTheoryLib.StrategicGame.ofPayoff, GameTheoryLib.PayoffSpace.IsUnilateralEdge, GameTheoryLib.PayoffSpace.PotentialSpace, GameTheoryLib.PayoffSpace.FlowSpace, GameTheoryLib.PayoffSpace.coboundary, GameTheoryLib.PayoffSpace.divergence, GameTheoryLib.PayoffSpace.payoffDiff}
   \leanok
   \uses{def:strategic-game}
-  Fix a finite player set $N$ and finite nonempty action sets
-  $(A_i)_{i \in N}$, with finite profile space $A = \prod_{i \in N} A_i$.
+  Fix a finite player set $N$ and finite action sets $(A_i)_{i \in N}$.
+  Write $h_i=|A_i|$ and $A = \prod_{i \in N} A_i$.
   \begin{enumerate}
     \item The \emph{payoff space} $\mathcal{G}(A) = (A \to N \to \R)$ carries the
-          standard Euclidean inner product
-          $\langle u, v \rangle_{\mathcal{G}} = \sum_{a \in A} \sum_{i \in N} u_i(a)\, v_i(a)$,
+          weighted inner product~\cite[eq.~(44)]{CandoganMenacheOzdaglarParrilo2011}
+          $\langle u,v\rangle_{\mathcal{G}} = \sum_{i\in N} h_i \sum_{a\in A} u_i(a)\,v_i(a)$,
           and embeds into strategic games (Definition~\ref{def:strategic-game})
           via $u \mapsto G(u)$.
     \item The \emph{unilateral-deviation graph} has vertex set $A$ and directed
@@ -1087,11 +1085,11 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
     \item Let $C_0 = \R^A$ carry the standard inner product and let
           $C_1 = \{X : E \to \R : X(a, b) = -X(b, a)\}$ be the space of
           skew-symmetric \emph{pairwise flows}, equipped with the
-          player-normalized edge inner product
+          edge inner product~\cite[eq.~(8)]{CandoganMenacheOzdaglarParrilo2011}
           \[
             \langle X, Y \rangle_{C_1}
             \;=\;
-            \frac{1}{2} \sum_{i \in N} \frac{1}{|A_i|}
+            \frac{1}{2} \sum_{i \in N}
             \sum_{a_{-i}} \sum_{a_i \ne b_i}
             X\bigl((a_i, a_{-i}),\, (b_i, a_{-i})\bigr)\,
             Y\bigl((a_i, a_{-i}),\, (b_i, a_{-i})\bigr).
@@ -1102,12 +1100,92 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
           are defined by~\cite[\S\S2--3]{CandoganMenacheOzdaglarParrilo2011}
           \begin{align*}
             (\delta_0 \phi)(a, b) &= \phi(b) - \phi(a), \\
-            (\delta_0^* X)(a) &= \sum_{i \in N} \frac{1}{|A_i|}
+            (\delta_0^* X)(a) &= \sum_{i \in N}
               \sum_{b_i \ne a_i} X\bigl((b_i, a_{-i}),\, a\bigr), \\
             (D u)(a, b) &= u_{i(a, b)}(b) - u_{i(a, b)}(a).
           \end{align*}
   \end{enumerate}
 \end{definition}
+
+\begin{lemma}[Moore--Penrose pseudoinverse]
+  \label{lem:moore-penrose}
+  \lean{GameTheoryLib.MathlibExtras.pinv, GameTheoryLib.MathlibExtras.IsPenrose, GameTheoryLib.MathlibExtras.isPenrose_pinv, GameTheoryLib.MathlibExtras.pinv_eq_of_isPenrose, GameTheoryLib.MathlibExtras.pinv_comp, GameTheoryLib.MathlibExtras.comp_pinv, GameTheoryLib.MathlibExtras.pinv_adjoint_comp_self_comp_adjoint, GameTheoryLib.MathlibExtras.pinv_smul, GameTheoryLib.MathlibExtras.pinv_eq_adjoint_of_isometry, GameTheoryLib.MathlibExtras.pinv_comp_eq_zero_of_isOrtho_range}
+  \leanok
+  For a linear map $L$ between finite-dimensional real or complex inner
+  product spaces, the unique map $P=L^\dagger$ satisfying
+  \[
+    LPL=L,\qquad PLP=P,\qquad (LP)^*=LP,\qquad (PL)^*=PL
+  \]
+  obeys $LP=\Pi_{\operatorname{im} L}$ and $PL=\Pi_{(\ker L)^\perp}$,
+  where $\Pi$ denotes orthogonal projection. Moreover
+  $(L^*L)^\dagger L^*=L^\dagger$. If $L$ preserves inner products on
+  $(\ker L)^\perp$, then $L^\dagger=L^*$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Project the data onto $\operatorname{im} L$ and invert the bijection
+  $L\colon(\ker L)^\perp\to\operatorname{im} L$. This gives the two
+  projections and hence all four equations. Conversely, these equations
+  force $Py\perp\ker L$ and $y-LPy\perp\operatorname{im} L$, determining
+  $Py$ uniquely. The latter condition gives $L^*LPy=L^*y$, and
+  $\ker(L^*L)=\ker L$ gives the normal-equation formula. For a partial
+  isometry, taking inner products on $(\ker L)^\perp$ identifies $P$ with $L^*$.
+\end{proof}
+
+\begin{theorem}[Helmholtz decomposition of graph flows]
+  \label{thm:graph-helmholtz}
+  \lean{GameTheoryLib.MathlibExtras.hodgeLaplacian, GameTheoryLib.MathlibExtras.ker_hodgeLaplacian, GameTheoryLib.MathlibExtras.helmholtz, GameTheoryLib.MathlibExtras.IsOrthogonalDecomposition.existsUnique, GameTheoryLib.MathlibExtras.GraphFlow.EdgeFlow, GameTheoryLib.MathlibExtras.GraphFlow.TriangleFlow, GameTheoryLib.MathlibExtras.GraphFlow.grad, GameTheoryLib.MathlibExtras.GraphFlow.curl, GameTheoryLib.MathlibExtras.GraphFlow.adjoint_grad_apply, GameTheoryLib.MathlibExtras.GraphFlow.adjoint_curl_apply, GameTheoryLib.MathlibExtras.GraphFlow.helmholtz}
+  \leanok
+  \uses{def:payoff-space}
+  On any finite simple graph, let $C_1$ be the skew edge flows with the
+  product of Definition~\ref{def:payoff-space}. Let $C_2$ consist of
+  alternating real arrays supported on ordered triangles $T$. Define
+  \begin{align*}
+    (\delta_1 X)(p,q,r)&=X(p,q)+X(q,r)+X(r,p)\quad ((p,q,r)\in T),\\
+    \langle S,S'\rangle_2&=\tfrac16\sum_{(p,q,r)\in T}S(p,q,r)S'(p,q,r).
+  \end{align*}
+  Extend the curl by zero off $T$. The factor $1/6$ counts each triangle
+  once. It rescales the product printed in~\cite[eq.~(8)]{CandoganMenacheOzdaglarParrilo2011}
+  so that $(\delta_1^*S)(p,q)=\sum_r S(p,q,r)$, leaving the three subspaces unchanged.
+  For $\Delta_0=\delta_0^*\delta_0$ and
+  $\Delta_1=\delta_1^*\delta_1+\delta_0\delta_0^*$ the unique orthogonal
+  splitting is~\cite[Theorem~3.1]{CandoganMenacheOzdaglarParrilo2011}
+  \[
+    C_1=\operatorname{im}\delta_0\ \oplus^\perp\ \ker\Delta_1\
+      \oplus^\perp\ \operatorname{im}\delta_1^*,
+    \qquad \ker\Delta_1=\ker\delta_1\cap\ker\delta_0^*.
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The three cyclic terms in the curl contribute equally to its pairing
+  with $S$, giving the adjoint formula. Potential differences telescope
+  around each triangle, so $\delta_1\delta_0=0$ and the two outer ranges
+  are orthogonal. Their common orthogonal complement is $\ker\Delta_1$
+  since $\langle X,\Delta_1 X\rangle=\|\delta_1 X\|^2+\|\delta_0^*X\|^2$.
+  This argument applies to every finite-dimensional three-term complex.
+\end{proof}
+
+\begin{corollary}[Curl-free payoff differences]
+  \label{cor:game-helmholtz}
+  \lean{GameTheoryLib.PayoffSpace.gameGraph, GameTheoryLib.PayoffSpace.gameGraph_isTriangle_iff, GameTheoryLib.PayoffSpace.flowSpaceEquivEdgeFlow, GameTheoryLib.PayoffSpace.flowSpaceEquivEdgeFlow_coboundary, GameTheoryLib.PayoffSpace.adjoint_grad_flowSpaceEquivEdgeFlow, GameTheoryLib.PayoffSpace.curl, GameTheoryLib.PayoffSpace.adjoint_curl_apply, GameTheoryLib.PayoffSpace.curl_comp_coboundary, GameTheoryLib.PayoffSpace.curl_comp_payoffDiff, GameTheoryLib.PayoffSpace.helmholtz}
+  \leanok
+  \uses{def:payoff-space, thm:graph-helmholtz}
+  The splitting of Theorem~\ref{thm:graph-helmholtz} holds in unilateral
+  deviation coordinates. Every game satisfies $\delta_1 D u=0$, so $D u$
+  has zero component in $\operatorname{im}\delta_1^*$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  Each nontrivial edge determines a unique deviator. Summing by that player
+  identifies the two edge inner products and transports the gradient and
+  its adjoint. A triangle must vary a single coordinate, since two successive
+  changes in different coordinates would leave its endpoints nonadjacent.
+  The three differences of that player's payoff telescope around the triangle.
+\end{proof}
 
 \begin{definition}[Potential, harmonic, and non-strategic game subspaces]
   \label{def:hodge-subspaces}
@@ -1132,9 +1210,9 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
 
 \begin{lemma}[Non-strategic projection and flow isometry on normalized games]
   \label{lem:difference-isometry}
-  \lean{GameTheoryLib.PayoffSpace.nonStrategicProj, GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff, GameTheoryLib.PayoffSpace.starProjection_nonStrategicSubspace, GameTheoryLib.PayoffSpace.inner_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.payoffDiffEquiv, GameTheoryLib.PayoffSpace.divergence_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero}
+  \lean{GameTheoryLib.PayoffSpace.nonStrategicProj, GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff, GameTheoryLib.PayoffSpace.starProjection_nonStrategicSubspace, GameTheoryLib.PayoffSpace.inner_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.payoffDiffEquiv, GameTheoryLib.PayoffSpace.pinv_payoffDiff, GameTheoryLib.PayoffSpace.divergence_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero}
   \leanok
-  \uses{def:payoff-space, def:hodge-subspaces}
+  \uses{def:payoff-space, def:hodge-subspaces, lem:moore-penrose}
   In $\mathcal{G}(A)$ equipped with $\langle \cdot, \cdot \rangle_{\mathcal{G}}$:
   \begin{enumerate}
     \item The orthogonal projection onto $\mathcal{N}$ is given by own-action
@@ -1148,33 +1226,34 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
           $\sum_{a_i \in A_i} u_i(a_i, a_{-i}) = 0$ for all $i \in N$ and $a_{-i}$.
     \item The operator $D : \mathcal{N}^\perp \to C_1$ is an inner-product
           isometry: $\langle D u, D v \rangle_{C_1} = \langle u, v \rangle_{\mathcal{G}}$
-          for all $u, v \in \mathcal{N}^\perp$.
+          for all $u\in\mathcal G(A)$ and $v\in\mathcal N^\perp$. Thus $D^\dagger=D^*$.
     \item For every $u \in \mathcal{N}^\perp$ and $a \in A$,
-          $(\delta_0^*(D u))(a) = \sum_{i \in N} u_i(a)$; consequently,
+          $(\delta_0^*(D u))(a) = \sum_{i \in N} h_i u_i(a)$. Consequently,
           $u \in \mathcal{H}_{\mathrm{norm}}$ if and only if $u \in \mathcal{N}^\perp$
-          and $\sum_{i \in N} u_i(a) = 0$ for all $a \in A$~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}.
+          and $\sum_{i \in N} h_i u_i(a) = 0$ for all $a \in A$~\cite[Theorem~5.6]{CandoganMenacheOzdaglarParrilo2011}.
   \end{enumerate}
 \end{lemma}
 
 \begin{proof}
   \leanok
-  \uses{def:payoff-space, def:hodge-subspaces}
+  \uses{def:payoff-space, def:hodge-subspaces, lem:moore-penrose}
   Every $n \in \mathcal{N}$ is constant along player~$i$'s action fiber for fixed
   $a_{-i}$, so $\langle u, n \rangle_{\mathcal{G}} = 0$ for all $n \in \mathcal{N}$
   if and only if $\sum_{a_i \in A_i} u_i(a_i, a_{-i}) = 0$ for every $i$ and
-  $a_{-i}$, which gives~(1). For $u, v \in \mathcal{N}^\perp$, expanding the
+  $a_{-i}$, which gives~(1). For $v \in \mathcal{N}^\perp$, expanding the
   product $(u_i(b_i, a_{-i}) - u_i(a_i, a_{-i}))(v_i(b_i, a_{-i}) - v_i(a_i, a_{-i}))$
   over all $a_i, b_i \in A_i$ makes the cross sums vanish by~(1), leaving
   \[
     \langle D u, D v \rangle_{C_1}
     \;=\;
-    \frac{1}{2} \sum_{i \in N} \frac{1}{|A_i|} \cdot 2|A_i|
+    \frac{1}{2} \sum_{i \in N} 2 h_i
     \sum_{a \in A} u_i(a)\, v_i(a)
     \;=\; \langle u, v \rangle_{\mathcal{G}},
   \]
-  proving~(2). Finally, for $u \in \mathcal{N}^\perp$,
-  $(\delta_0^*(D u))(a) = \sum_{i \in N} \frac{1}{|A_i|}
-  \sum_{b_i \in A_i} (u_i(a) - u_i(b_i, a_{-i})) = \sum_{i \in N} u_i(a)$,
+  proving the isometry. Lemma~\ref{lem:moore-penrose} gives the adjoint
+  identity in~(2). Finally, for $u \in \mathcal{N}^\perp$,
+  $(\delta_0^*(D u))(a) = \sum_{i \in N}
+  \sum_{b_i \in A_i} (u_i(a) - u_i(b_i, a_{-i})) = \sum_{i \in N} h_i u_i(a)$,
   which proves~(3).
 \end{proof}
 
@@ -1183,9 +1262,9 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   \lean{GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_normalizedHarmonic, GameTheoryLib.PayoffSpace.sup_hodge_subspaces, GameTheoryLib.PayoffSpace.potentialComponent, GameTheoryLib.PayoffSpace.harmonicComponent, GameTheoryLib.PayoffSpace.nonStrategicComponent, GameTheoryLib.PayoffSpace.hodge_add, GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition, GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic}
   \leanok
   \uses{def:hodge-subspaces, lem:difference-isometry}
-  For any finite player set $N$ and fixed finite nonempty action sets
+  For any finite player set $N$ and fixed finite action sets
   $(A_i)_{i \in N}$, the payoff space $\mathcal{G}(A)$ admits the orthogonal
-  direct-sum decomposition~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}
+  direct-sum decomposition~\cite[Theorems~4.1 and~6.1]{CandoganMenacheOzdaglarParrilo2011}
   \[
     \mathcal{G}(A)
     \;=\;
@@ -1246,17 +1325,17 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   Since adding a non-strategic component leaves unilateral payoff differences
   invariant, it suffices to assume $u \in \mathcal{H}_{\mathrm{norm}}$. Fix
   $i \in N$ and $a_i \in A_i$. By Lemma~\ref{lem:difference-isometry}(3),
-  $u_i(a) = -\sum_{j \ne i} u_j(a)$ for every profile $a \in A$. Summing over
+  $h_i u_i(a) = -\sum_{j \ne i} h_j u_j(a)$ for every profile $a \in A$. Summing over
   opponents' actions $a_{-i} \in A_{-i}$ and applying
   Lemma~\ref{lem:difference-isometry}(1) to each inner sum over $a_j \in A_j$
   gives
   \[
-    \sum_{a_{-i} \in A_{-i}} u_i(a_i, a_{-i})
+    h_i \sum_{a_{-i} \in A_{-i}} u_i(a_i, a_{-i})
     \;=\;
-    -\sum_{j \ne i} \sum_{a_{-i, -j}} \sum_{a_j \in A_j} u_j(a_i, a_j, a_{-i, -j})
+    -\sum_{j \ne i} h_j \sum_{a_{-i, -j}} \sum_{a_j \in A_j} u_j(a_i, a_j, a_{-i, -j})
     \;=\; 0.
   \]
-  Dividing by $\prod_{j \ne i} |A_j|$ shows that every pure action $a_i$ yields
+  Dividing by $h_i\prod_{j \ne i} |A_j|$ shows that every pure action $a_i$ yields
   expected payoff $0$ against $\bar{\mu}_{-i}$, so $\bar{\mu}$ is a mixed Nash
   equilibrium.
 \end{proof}
@@ -1296,6 +1375,14 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   Theorem~\ref{thm:hodge-decomposition} identifies them as the exact orthogonal
   components.
 \end{proof}
+
+\paragraph{Unequal action counts.}
+Consider the $2\times3$ matrix $M$ with rows $(1,-1,0)$ and $(-1,1,0)$.
+Both row and column sums vanish, so $(xM,yM)$ is normalized for all real
+$x,y$. By Lemma~\ref{lem:difference-isometry}(3), it is harmonic exactly
+when $2x+3y=0$. Thus $(3M,-2M)$ is harmonic, whereas the zero-sum game
+$(M,-M)$ has nonzero divergence. For the binary games above the two
+weights are equal and cancel from the harmonicity test.
 
 \section{The price of anarchy}
 

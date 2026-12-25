@@ -6,7 +6,7 @@ public import Mathlib.Algebra.DirectSum.Decomposition
 /-!
 # Orthogonal Hodge decomposition of finite normal-form games
 
-Every finite normal-form game over fixed nonempty action sets `A : N → Type*`
+Every finite normal-form game over fixed action sets `A : N → Type*`
 admits a unique orthogonal decomposition
 
 `u = u_pot + u_harm + u_nonstrat`
@@ -101,11 +101,7 @@ noncomputable def hodgeSubspace : HodgePart → Submodule ℝ (PayoffSpace A ℝ
   | .harmonic => normalizedHarmonicSubspace A
   | .nonStrategic => nonStrategicSubspace A
 
-/-! ### Orthogonal Hodge decomposition on nonempty finite action sets -/
-
-section NonemptyActions
-
-variable [∀ i, Nonempty (A i)]
+/-! ### Orthogonal Hodge decomposition on finite action sets -/
 
 /-- Normalized potential games are orthogonal to normalized harmonic games.
 
@@ -115,7 +111,7 @@ theorem isOrtho_normalizedPotential_normalizedHarmonic :
     normalizedPotentialSubspace A ⟂ normalizedHarmonicSubspace A := by
   rw [Submodule.isOrtho_iff_inner_eq]
   intro p hp h hh
-  rw [← inner_payoffDiff_of_mem_orthogonal A hp.1 hh.1]
+  rw [← inner_payoffDiff_of_mem_orthogonal A p hh.1]
   obtain ⟨φ, hφ⟩ := hp.2
   have hdiv : divergence A (payoffDiff A h) = 0 := hh.2
   rw [← hφ, inner_coboundary_left, hdiv, inner_zero_right]
@@ -347,8 +343,6 @@ theorem isNashEquilibrium_mixedExtension_iff_strategic (u : PayoffSpace A ℝ)
       (StrategicGame.ofPayoff A
         (potentialComponent A u + harmonicComponent A u)).mixedExtension.IsNashEquilibrium μ :=
   isNashEquilibrium_mixedExtension_iff_of_payoffDiff_eq A (payoffDiff_strategic_eq A u).symm μ
-
-end NonemptyActions
 
 end
 

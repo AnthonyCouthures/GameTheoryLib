@@ -54,6 +54,8 @@ GameTheoryLib/
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
+│   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
+│   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
@@ -103,9 +105,10 @@ GameTheoryLib/
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
-│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (Phase 2D)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1a)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
+│       ├── Helmholtz.lean                  game triangles, curl, Laplacians & orthogonal flow splitting
 │       ├── Subspaces.lean                  potential, harmonic & non-strategic subspaces & isometry
 │       ├── Harmonic.lean                   payoff-difference Nash invariance & uniform mixed Nash
 │       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
@@ -299,10 +302,11 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   theory.
 * **Fixed-action algebraic structure (e.g., Hodge decomposition):** For theorems
   requiring vector-space or inner-product structure over fixed action sets
-  `A : N → Type*`, work on `abbrev PayoffSpace A ℝ := (∀ i, A i) → N → ℝ` (which
-  inherits Mathlib's `AddCommGroup`, `Module ℝ`, and finite-dimensional
-  `InnerProductSpace` automatically) paired with a lightweight bridge
-  `StrategicGame.ofPayoff A : PayoffSpace A ℝ → StrategicGame N ℝ`.
+  `A : N → Type*`, use `PayoffSpace A ℝ`. This structure wraps the pointwise
+  payoff function `(∀ i, A i) → N → ℝ`. Each player block has weight `|A i|`
+  in the real inner product of finite games ([CMOP11], eq. (44)). The edge
+  inner product counts each unoriented edge once. Construct games with
+  `PayoffSpace.ofFun` and use `StrategicGame.ofPayoff A` for equilibrium results.
 * **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
   beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
   lives under `NormalForm/ZeroSum/`.
