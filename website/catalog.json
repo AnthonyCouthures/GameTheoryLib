@@ -1,5 +1,5 @@
 {
-  "digest": "2b3cf23ad6cae243d4d674bb7ba3d5a9e56904954b9a8d31088d0f6f06f0108e",
+  "digest": "977c11b6a82adcb45ba1117e2a2c8f30005da2c3bf72693c7417eb6f2a44ce5c",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3318,12 +3318,12 @@
     {
       "name": "GameTheoryLib.Examples.NormalForm.CyclicCrowding",
       "doc": "# Cyclic crowding on three sites\n\nA unit mass spreads over three sites in a circle. The cost of a site is the mass\nat the next site minus the mass at the site after that. The cost field is\nmonotone, but the monotonicity inequality is always an equality. Results for\nstrictly monotone fields therefore do not apply, and the costs have no potential.\nCompactness and monotonicity still give a solution, which is the uniform one.",
-      "imports": ["GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.VariationalInequality","Mathlib.Analysis.Calculus.FDeriv.Defs","Mathlib.Analysis.InnerProductSpace.PiL2","GameTheoryLib.MathlibExtras.MonotoneVI","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.MeanValue","Mathlib.Tactic.FinCases","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "imports": ["GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.VariationalInequality","Mathlib.Analysis.Calculus.FDeriv.Defs","GameTheoryLib.MathlibExtras.MonotoneVI","Mathlib.Analysis.Calculus.Deriv.Add","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.Mul","Mathlib.Analysis.Calculus.MeanValue","Mathlib.Tactic.FinCases","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.field",
           "kind": "Definition",
-          "line": 35,
+          "line": 34,
           "doc": "The cost of each site: the mass at the next site minus the mass after it.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3331,7 +3331,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.field_apply",
           "kind": "Theorem",
-          "line": 38,
+          "line": 37,
           "doc": "",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3339,7 +3339,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.inner_field_sub",
           "kind": "Theorem",
-          "line": 42,
+          "line": 41,
           "doc": "The cross terms cancel, so the monotonicity inequality is an equality.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3347,7 +3347,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.monotone",
           "kind": "Theorem",
-          "line": 48,
+          "line": 47,
           "doc": "The field is monotone.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.Examples.CyclicCrowding.inner_field_sub","GameTheoryLib.MathlibExtras.StronglyMonotoneOn","GameTheoryLib.MathlibExtras.probabilitySimplex"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3355,7 +3355,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.not_strictlyMonotone",
           "kind": "Theorem",
-          "line": 58,
+          "line": 57,
           "doc": "The field is not strictly monotone, so the uniqueness theorem does not apply.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.Examples.CyclicCrowding.inner_field_sub","GameTheoryLib.MathlibExtras.StrictlyMonotoneOn","GameTheoryLib.MathlibExtras.probabilitySimplex"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3363,7 +3363,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.exists_solvesVI",
           "kind": "Theorem",
-          "line": 76,
+          "line": 75,
           "doc": "The existence theorem for monotone fields applies.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.Examples.CyclicCrowding.monotone","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone","GameTheoryLib.MathlibExtras.probabilitySimplex"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3371,7 +3371,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff",
           "kind": "Theorem",
-          "line": 82,
+          "line": 81,
           "doc": "The only solution is the uniform distribution.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.MathlibExtras.SolvesVI","GameTheoryLib.MathlibExtras.probabilitySimplex"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3379,7 +3379,7 @@
         {
           "id": "GameTheoryLib.Examples.CyclicCrowding.not_exists_potential",
           "kind": "Theorem",
-          "line": 102,
+          "line": 101,
           "doc": "No function on the simplex has the costs as its derivative. Its value\nwould drop by one along each edge of the triangle, and so by three on a closed loop.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.probabilitySimplex"],
           "axioms": ["Classical.choice","Quot.sound","propext"]

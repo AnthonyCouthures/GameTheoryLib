@@ -3,7 +3,6 @@ module
 public import GameTheoryLib.MathlibExtras.NegEntropy
 public import GameTheoryLib.MathlibExtras.VariationalInequality
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import GameTheoryLib.MathlibExtras.MonotoneVI
 import Mathlib.Analysis.Calculus.Deriv.Add
