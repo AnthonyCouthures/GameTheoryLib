@@ -12,6 +12,7 @@ public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.SchurComplement
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
+public import GameTheoryLib.MathlibExtras.StepSizes
 public import GameTheoryLib.MathlibExtras.StrongConvexity
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure
 public import GameTheoryLib.MathlibExtras.VariationalInequality

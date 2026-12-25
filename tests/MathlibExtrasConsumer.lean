@@ -324,3 +324,11 @@ example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex �
   fun p q _ hs => (iConvexComb_mix p q hs f).ge
 
 end Mixture
+
+section StepSizes
+
+example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
+    Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=
+  ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
+
+end StepSizes

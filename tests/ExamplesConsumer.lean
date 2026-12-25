@@ -983,3 +983,28 @@ example : ¬ game.IsDecoupled := fun h =>
   not_isEquilibrium (isPotential.isEquilibrium_of_forall_le h sum_potential_le)
 
 end PushingCost
+
+section CournotLearning
+
+open Filter Set Topology
+
+-- Identical firms with quadratic costs learn the equilibrium quantities.
+example {N : Type*} [Fintype N] [DecidableEq N]
+    {σ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).toStrategicGame.Profile}
+    (hσ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).toStrategicGame.IsNashEquilibrium σ)
+    {Q : EuclideanSpace ℝ N → EuclideanSpace ℝ N} {γ : ℕ → ℝ} {Y : ℕ → EuclideanSpace ℝ N}
+    (hY : IsDualAveraging ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).weightedGradient fun _ => 1) Q γ Y)
+    (hQ : IsMirrorMap (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).feasible
+      (fun x => ‖x‖ ^ 2 / 2) Q)
+    (hγ : ∀ n, 0 ≤ γ n) (hdiv : ¬ Summable γ) (hsq : Summable fun n => γ n ^ 2) :
+    Tendsto (fun n => Q (Y n)) atTop (𝓝 ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).profileEquiv σ)) :=
+  Examples.Cournot.tendsto_dualAveraging one_pos
+    (fun _ => (convexOn_pow 2).subset Icc_subset_Ici_self (convex_Icc 0 1))
+    (fun _ => contDiff_id.pow 2) (fun _ => zero_le_one) hσ hY hQ
+    (strongConvexOn_half_sq_norm fun _ hx _ hy _ _ ha hb hab i =>
+      convex_Icc 0 1 (hx i) (hy i) ha hb hab) one_pos hγ hdiv hsq
+
+end CournotLearning

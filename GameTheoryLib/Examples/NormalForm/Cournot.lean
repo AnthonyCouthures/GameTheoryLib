@@ -1,11 +1,11 @@
 module
 
 public import GameTheoryLib.NormalForm.Potential.Concave
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pow
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -76,53 +76,65 @@ theorem isExactPotential [DecidableEq N] :
   rw [potential, potential, h₁, h₂, h₃, deviate_val_self]
   ring
 
+/-- Convex costs and a strictly decreasing price make the potential strictly concave. -/
+theorem strictConcaveOn_potential (hb : 0 < b)
+    (hC : ∀ i, ConvexOn ℝ (Icc 0 (capacity i)) (C i)) :
+    StrictConcaveOn ℝ (game a b C capacity).feasible
+      fun q : EuclideanSpace ℝ N => potential a b C q.ofLp := by
+  have hfeas : Convex ℝ (game a b C capacity).feasible := by
+    intro x hx y hy s t hs ht hst i
+    exact convex_Icc 0 (capacity i) (hx i) (hy i) hs ht hst
+  refine ⟨hfeas, fun x hx y hy hxy s t hs ht hst => ?_⟩
+  have hcost : ∑ i, C i (s * x i + t * y i) ≤ s * ∑ i, C i (x i) + t * ∑ i, C i (y i) := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum fun i _ => (hC i).2 (hx i) (hy i) hs.le ht.le hst
+  have hlin (c : ℝ) : ∑ i, c * (s * x i + t * y i) =
+      s * ∑ i, c * x i + t * ∑ i, c * y i := by
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hsum : ∑ i, (s * x i + t * y i) = s * ∑ i, x i + t * ∑ i, y i := by
+    simpa only [one_mul] using hlin 1
+  obtain rfl : t = 1 - s := by linarith
+  have hsq : ∑ i, (s * x i + (1 - s) * y i) ^ 2 = s * ∑ i, x i ^ 2 + (1 - s) * ∑ i, y i ^ 2 -
+      s * (1 - s) * ∑ i, (x i - y i) ^ 2 := by
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
+      ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hpos : 0 < ∑ i, (x i - y i) ^ 2 := by
+    refine (Finset.sum_nonneg fun i _ => sq_nonneg (x i - y i)).lt_of_ne' fun h => hxy ?_
+    ext i
+    exact sub_eq_zero.mp (sq_eq_zero_iff.mp
+      ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (x i - y i)).mp h i
+        (Finset.mem_univ i)))
+  have hgap : 0 < b / 2 * (s * (1 - s)) *
+      (∑ i, (x i - y i) ^ 2 + (∑ i, x i - ∑ i, y i) ^ 2) := by positivity
+  simp only [potential, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+    Finset.sum_sub_distrib, hlin, hsum, hsq]
+  linarith
+
+/-- The potential is differentiable when the costs are. -/
+theorem differentiableOn_potential
+    (hd : ∀ i, DifferentiableOn ℝ (C i) (Icc 0 (capacity i))) :
+    DifferentiableOn ℝ (fun q : EuclideanSpace ℝ N => potential a b C q.ofLp)
+      (game a b C capacity).feasible := by
+  have hp (i : N) : DifferentiableOn ℝ (fun q : EuclideanSpace ℝ N => q i)
+      (game a b C capacity).feasible :=
+    (EuclideanSpace.proj i : EuclideanSpace ℝ N →L[ℝ] ℝ).differentiableOn
+  have hcost (i : N) := (hd i).comp (hp i) fun q hq => hq i
+  exact (DifferentiableOn.fun_sum fun i _ => ((hp i).const_mul a).sub (hcost i)).sub
+    (((DifferentiableOn.fun_sum fun i _ => (hp i).pow 2).add
+      ((DifferentiableOn.fun_sum fun i _ => hp i).pow 2)).const_mul (b / 2))
+
 /-- Convex differentiable costs and a strictly decreasing price give exactly one
 equilibrium for any capacities. -/
 theorem existsUnique_isNashEquilibrium [DecidableEq N] (hb : 0 < b)
     (hC : ∀ i, ConvexOn ℝ (Icc 0 (capacity i)) (C i))
     (hd : ∀ i, DifferentiableOn ℝ (C i) (Icc 0 (capacity i))) (hcap : ∀ i, 0 ≤ capacity i) :
-    ∃! σ, (game a b C capacity).toStrategicGame.IsNashEquilibrium σ := by
-  let P : EuclideanSpace ℝ N → ℝ := fun q => potential a b C q.ofLp
-  have hfeas : Convex ℝ (game a b C capacity).feasible := by
-    intro x hx y hy s t hs ht hst i
-    exact convex_Icc 0 (capacity i) (hx i) (hy i) hs ht hst
-  refine ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential (P := P)
-    isExactPotential.isOrdinalPotential ?_ ?_ (fun i => nonempty_Icc.mpr (hcap i))
-    fun _ => isCompact_Icc
-  · refine ⟨hfeas, fun x hx y hy hxy s t hs ht hst => ?_⟩
-    have hcost : ∑ i, C i (s * x i + t * y i) ≤ s * ∑ i, C i (x i) + t * ∑ i, C i (y i) := by
-      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_le_sum fun i _ => (hC i).2 (hx i) (hy i) hs.le ht.le hst
-    have hlin (c : ℝ) : ∑ i, c * (s * x i + t * y i) =
-        s * ∑ i, c * x i + t * ∑ i, c * y i := by
-      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun i _ => by ring
-    have hsum : ∑ i, (s * x i + t * y i) = s * ∑ i, x i + t * ∑ i, y i := by
-      simpa only [one_mul] using hlin 1
-    obtain rfl : t = 1 - s := by linarith
-    have hsq : ∑ i, (s * x i + (1 - s) * y i) ^ 2 = s * ∑ i, x i ^ 2 + (1 - s) * ∑ i, y i ^ 2 -
-        s * (1 - s) * ∑ i, (x i - y i) ^ 2 := by
-      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
-        ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun i _ => by ring
-    have hpos : 0 < ∑ i, (x i - y i) ^ 2 := by
-      refine (Finset.sum_nonneg fun i _ => sq_nonneg (x i - y i)).lt_of_ne' fun h => hxy ?_
-      ext i
-      exact sub_eq_zero.mp (sq_eq_zero_iff.mp
-        ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg (x i - y i)).mp h i
-          (Finset.mem_univ i)))
-    have hgap : 0 < b / 2 * (s * (1 - s)) *
-        (∑ i, (x i - y i) ^ 2 + (∑ i, x i - ∑ i, y i) ^ 2) := by positivity
-    simp only [P, potential, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
-      Finset.sum_sub_distrib, hlin, hsum, hsq]
-    linarith
-  · have hp (i : N) : DifferentiableOn ℝ (fun q : EuclideanSpace ℝ N => q i)
-        (game a b C capacity).feasible :=
-      (EuclideanSpace.proj i : EuclideanSpace ℝ N →L[ℝ] ℝ).differentiableOn
-    have hcost (i : N) := (hd i).comp (hp i) fun q hq => hq i
-    exact (DifferentiableOn.fun_sum fun i _ => ((hp i).const_mul a).sub (hcost i)).sub
-      (((DifferentiableOn.fun_sum fun i _ => (hp i).pow 2).add
-        ((DifferentiableOn.fun_sum fun i _ => hp i).pow 2)).const_mul (b / 2))
+    ∃! σ, (game a b C capacity).toStrategicGame.IsNashEquilibrium σ :=
+  ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential
+    (P := fun q : EuclideanSpace ℝ N => potential a b C q.ofLp)
+    isExactPotential.isOrdinalPotential (strictConcaveOn_potential hb hC)
+    (differentiableOn_potential hd) (fun i => nonempty_Icc.mpr (hcap i)) fun _ => isCompact_Icc
 
 /-- With a common constant marginal cost `c` and enough capacity, the only
 equilibrium has each of the `n` firms produce `(a - c) / (b * (n + 1))`. -/

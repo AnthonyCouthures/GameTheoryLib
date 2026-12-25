@@ -14,6 +14,7 @@ players share an objective.
 [4D (decentralized teams)](#4d-decentralized-teams),
 [5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
 [5D (Blackwell experiments)](#5d-information-theoretic-games),
+[5F (regularized learning)](#5f-regularized-learning-in-games),
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria),
@@ -21,8 +22,7 @@ players share an objective.
 [7C](#7c-potential-games) are complete.**
 
 The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games),
-[5F](#5f-regularized-learning-in-games) and
+[5E](#5e-strategic-communication-games) and
 [7D–7E](#7-mean-field-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
@@ -967,7 +967,7 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
 
 ### 5F Regularized learning in games
 
-- [ ] **Show when learning leads to an equilibrium.** Each player adds scaled payoff
+- [x] **Show when learning leads to an equilibrium.** Each player adds scaled payoff
   gradients to a score and plays the [mirror map](GameTheoryLib/MathlibExtras/MirrorMap.lean)
   of a strongly convex regularizer. This
   [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) has bounded regret for
@@ -977,13 +977,28 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   A set is [variationally stable](GameTheoryLib/MathlibExtras/VariationalInequality.lean) if
   the field points away from it. For payoff gradients such a set
   [consists of the Nash equilibria](GameTheoryLib/NormalForm/VariationalStability.lean).
-  Next: prove convergence to stable sets.
+  On a compact convex set with a continuous field, play
+  [approaches every stable set](GameTheoryLib/Repeated/Learning/Convergence.lean) if
+  $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$ (`IsDualAveraging.tendsto_infDist`).
+  If the field is strongly monotone, $n$ rounds with a suitable constant step give an average
+  squared distance of order $1/\sqrt n$ (`IsDualAveraging.average_sq_norm_sub_le`).
+  Stability for some positive player weights is enough, and the players
+  [need not know the weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
+  The maximizers of a concave differentiable potential are stable, so players
+  [learn the pure Nash equilibria](GameTheoryLib/Repeated/Learning/Potential.lean).
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
 With [two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean) Hedge is a logistic function.
 [A square-root loss](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean) has a stable point
-without monotonicity.
+without monotonicity. Play converges in the
+[coupled quadratic game](GameTheoryLib/Examples/Repeated/CoupledQuadraticLearning.lean), but not in
+the [bilinear zero-sum game](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean), whose
+field is monotone but not strictly. In
+[a game with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean)
+the equilibrium is stable only after weighting, and play still converges.
+Firms in [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean)
+learn the equilibrium quantities from their marginal profits.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·

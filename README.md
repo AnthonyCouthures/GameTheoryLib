@@ -59,7 +59,7 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, 6A–6C, and 7A–7C),
+`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7C),
 each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
 `GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
 `GameTheoryLib.Dynamic`, `GameTheoryLib.Information`, `GameTheoryLib.Repeated`,
@@ -168,6 +168,11 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [coarse correlated equilibria](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean),
   [empirical zero-sum saddle gaps](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean), and
   [the price of anarchy of no-regret play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean)).
+  [Learning in games](GameTheoryLib/Repeated/Learning.lean) proves that
+  [dual averaging](GameTheoryLib/Repeated/Learning/Convergence.lean) approaches
+  variationally stable sets, also when the players
+  [do not know their weights](GameTheoryLib/Repeated/Learning/Decentralized.lean), and
+  the equilibria of [concave potential games](GameTheoryLib/Repeated/Learning/Potential.lean).
 - **MeanField** ([GameTheoryLib.MeanField](GameTheoryLib/MeanField.lean):
   [Basic](GameTheoryLib/MeanField/Basic.lean),
   [Flow](GameTheoryLib/MeanField/Flow.lean),
@@ -189,6 +194,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
+  [StepSizes](GameTheoryLib/MathlibExtras/StepSizes.lean),
   [StrongConvexity](GameTheoryLib/MathlibExtras/StrongConvexity.lean),
   [QuadraticOptimization](GameTheoryLib/MathlibExtras/QuadraticOptimization.lean),
   [TrajectoryMeasure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean),
@@ -221,7 +227,11 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [coupled quadratic VIs](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
   [cyclic crowding without a potential](GameTheoryLib/Examples/NormalForm/CyclicCrowding.lean),
   [variational stability without monotonicity](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean),
-  [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean),
+  [Cournot competition](GameTheoryLib/Examples/NormalForm/Cournot.lean) and
+  [its learning dynamics](GameTheoryLib/Examples/Repeated/CournotLearning.lean),
+  [learning in the coupled quadratic game](GameTheoryLib/Examples/Repeated/CoupledQuadraticLearning.lean),
+  [monotone fields without convergence](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean),
+  [learning with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),
   [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),
   [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
