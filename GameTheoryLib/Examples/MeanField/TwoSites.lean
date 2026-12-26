@@ -1,7 +1,6 @@
 module
 
-public import GameTheoryLib.MeanField.FinitePopulation
-public import GameTheoryLib.MeanField.Potential
+public import GameTheoryLib.MeanField.BestReplyAveraging
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -26,6 +25,9 @@ equilibrium, but the policy is not. If players like company, so that `κ < 0`, t
 are not monotone, and both sites can attract the whole population. The game has a
 potential for all `c` and `κ`. With `N` players, the equilibrium policy leaves a gain of
 exactly `c (1 - c / κ) / (2 N)`.
+
+For `c = 1 / 2` and `κ = 1`, two rounds of best-reply averaging from "nobody moves" give the
+share `1 / 3`. With `N` players the best deviation then gains exactly `1 / 18 + 1 / (9 N)`.
 -/
 
 namespace GameTheoryLib.Examples.TwoSites
@@ -230,6 +232,18 @@ theorem isPotential : (game c κ).IsPotential (potential c κ) := by
     change -κ / 2 * _ = _
     rw [stateLaw_mix ν ν' hs]
 
+/-- The potential is concave if players avoid crowds. -/
+theorem isConcaveOnSimplex_potential (hκ : 0 ≤ κ) (t : Fin 2) :
+    IsConcaveOnSimplex (potential c κ t) := by
+  intro ν ν' s hs
+  fin_cases t
+  · exact (iConvexComb_mix ν ν' hs _).ge
+  · change (1 - s) * (-κ / 2 * _) + s * (-κ / 2 * _) ≤ -κ / 2 * _
+    rw [stateLaw_mix ν ν' hs]
+    have := mul_nonneg (mul_nonneg hκ (mul_nonneg hs.1 (sub_nonneg.mpr hs.2)))
+      (sq_nonneg ((stateLaw ν').weights true - (stateLaw ν).weights true))
+    linarith
+
 /-- Without monotone payoffs, uniqueness fails. If players like company and moving is free,
 it is an equilibrium that everyone stays, and also that everyone moves. -/
 theorem isEquilibrium_stay_and_move (hκ : κ < 0) :
@@ -254,15 +268,17 @@ theorem isPayoffLipschitz (hκ : 0 ≤ κ) : (game c κ).IsPayoffLipschitz Prod.
       (f := fun y => |(stateLaw ν).weights y - (stateLaw ν').weights y|)
       (fun _ _ => abs_nonneg _) (Finset.mem_univ x)) hκ
 
-/-- With `N` players, the equilibrium policy of the mean field game is an `ε`-Nash equilibrium
-exactly for `ε ≥ c (1 - c / κ) / (2 N)`. For `0 < c < κ` this has order `1 / N`, as in the
-general bound for affine payoffs. The best deviation is to stay, because a player who moves
-adds to the crowd at the other site. -/
-theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (hc : 0 ≤ c) (hcκ : c ≤ κ) (hκ : 0 < κ) {π : Policy 1 Bool Bool}
-    (hπ : (game c κ).IsEquilibrium π) {ε : ℝ} :
+/-- With `N` players who all use `π`, a player who moves with probability `q'` instead of
+`q = share π` gains `(q' - q)` times a slope. With weight `1 / N` players meet themselves, and
+moving then only costs `c`. Otherwise the slope is the one of the mean field game. If the slope is
+not positive, the best deviation is to stay. -/
+theorem isApproxNashEquilibrium_iff_of_nonpos {ι : Type*} [Fintype ι] [DecidableEq ι]
+    [Nonempty ι] {π : Policy 1 Bool Bool} {ε : ℝ}
+    (hslope : (1 - (Fintype.card ι : ℝ)⁻¹) * (κ * (1 - 2 * share π) - c) -
+      (Fintype.card ι : ℝ)⁻¹ * c ≤ 0) :
     ((game c κ).withHistory.finiteGame ι).IsApproxNashEquilibrium ε (fun _ => π.ignoreHistory) ↔
-      c * ((1 - c / κ) / 2) / Fintype.card ι ≤ ε := by
+      -share π * ((1 - (Fintype.card ι : ℝ)⁻¹) * (κ * (1 - 2 * share π) - c) -
+        (Fintype.card ι : ℝ)⁻¹ * c) ≤ ε := by
   let C (t : Fin 2) (x a : Bool) (w : Bool × Bool) : ℝ :=
     if t = 0 then (if a then -c else 0) else if w.1 = x then -κ else 0
   have hC (t x a ν) : (game c κ).payoff t x a ν = ν.iConvexComb (C t x a) := by
@@ -273,7 +289,6 @@ theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [
         simp [C, ht, Finsupp.single_apply]
       simp only [game, ht, ite_false, h]
       rw [iConvexComb_const_mul, ← iConvexComb_weights_single, stateLaw, iConvexComb_map]
-  have hshare := (isEquilibrium_iff hc hcκ hκ π).mp hπ
   -- The payoff against the common policy, for a deviation with the flow of `π'`.
   have hpay (σ : ι → Policy 1 (Bool × List (Bool × Bool)) Bool) (i : ι)
       (hσ : ∀ j ≠ i, σ j = π.ignoreHistory) (π' : Policy 1 Bool Bool)
@@ -281,7 +296,8 @@ theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [
         fun t => ((game c κ).withHistory.flow (σ i) t).map current) :
       ((game c κ).withHistory.finiteGame ι).payoff σ i =
         ((game c κ).withHistory.finiteGame ι).payoff (fun _ => π.ignoreHistory) i +
-          c * (share π - share π') / Fintype.card ι := by
+          (share π' - share π) * ((1 - (Fintype.card ι : ℝ)⁻¹) * (κ * (1 - 2 * share π) - c) -
+            (Fintype.card ι : ℝ)⁻¹ * c) := by
     have hdiag (π' : Policy 1 Bool Bool) :
         (∑ t, ((game c κ).occupation π' ((game c κ).flow π) t).iConvexComb
           fun w => C t w.1 w.2 w) = -c * share π' - κ := by
@@ -298,11 +314,7 @@ theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [
       rw [occupation_flow]
       exact funext fun t => (flow_ignoreHistory t).symm
     have hgain := value_sub_value (c := c) (κ := κ) π π'
-    have hzero : κ * (1 - 2 * share π) - c = 0 := by
-      rw [hshare]
-      field_simp
-      ring
-    rw [hzero, mul_zero, sub_eq_zero] at hgain
+    rw [sub_eq_iff_eq_add] at hgain
     rw [isDecoupled.payoff_of_affine hC σ i hσ,
       isDecoupled.payoff_of_affine hC (fun _ => π.ignoreHistory) i fun _ _ => rfl]
     simp only [← congrFun hπ', ← congrFun hself]
@@ -311,9 +323,6 @@ theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [
     rw [show (fun t => (game c κ).occupation π' ((game c κ).flow π) t) =
       (game c κ).occupation π' ((game c κ).flow π) from rfl, hgain]
     ring
-  have hc' (π' : Policy 1 Bool Bool) : 0 ≤ c * share π' / Fintype.card ι :=
-    div_nonneg (mul_nonneg hc (share_nonneg π')) (Nat.cast_nonneg _)
-  rw [← hshare]
   constructor
   · intro h
     let i : ι := Classical.arbitrary ι
@@ -324,7 +333,7 @@ theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [
       (fun j hj => Function.update_of_ne hj _ _) stay (by
         rw [Function.update_self, isDecoupled.occupation_eq]
         exact funext fun t => (flow_ignoreHistory t).symm)
-    rw [hstay, sub_zero] at this
+    rw [hstay, zero_sub] at this
     exact (add_le_add_iff_left _).mp (this.symm.trans_le hdev)
   · intro h i (ρ : Policy 1 (Bool × List (Bool × Bool)) Bool)
     obtain ⟨π', hπ'⟩ := mem_feasibleFlows_iff.mp
@@ -332,8 +341,82 @@ theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [
     have := hpay (Function.update (fun _ => π.ignoreHistory) i ρ) i
       (fun j hj => Function.update_of_ne hj _ _) π' (by rw [Function.update_self]; exact hπ')
     refine this.trans_le ((add_le_add_iff_left _).mpr (le_trans ?_ h))
-    rw [mul_sub, sub_div]
-    exact sub_le_self _ (hc' π')
+    exact mul_le_mul_of_nonpos_right (by linarith [share_nonneg π']) hslope
+
+/-- With `N` players, the equilibrium policy of the mean field game is an `ε`-Nash equilibrium
+exactly for `ε ≥ c (1 - c / κ) / (2 N)`. For `0 < c < κ` this has order `1 / N`, as in the
+general bound for affine payoffs. The best deviation is to stay, because a player who moves
+adds to the crowd at the other site. -/
+theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (hc : 0 ≤ c) (hcκ : c ≤ κ) (hκ : 0 < κ) {π : Policy 1 Bool Bool}
+    (hπ : (game c κ).IsEquilibrium π) {ε : ℝ} :
+    ((game c κ).withHistory.finiteGame ι).IsApproxNashEquilibrium ε (fun _ => π.ignoreHistory) ↔
+      c * ((1 - c / κ) / 2) / Fintype.card ι ≤ ε := by
+  have hzero : κ * (1 - 2 * share π) - c = 0 := by
+    rw [(isEquilibrium_iff hc hcκ hκ π).mp hπ]
+    field_simp
+    ring
+  have hN : 0 ≤ (Fintype.card ι : ℝ)⁻¹ * c := mul_nonneg (by positivity) hc
+  rw [isApproxNashEquilibrium_iff_of_nonpos (by rw [hzero]; linarith), hzero,
+    ← (isEquilibrium_iff hc hcκ hκ π).mp hπ]
+  refine iff_of_eq (congrArg (· ≤ ε) ?_)
+  ring
+
+/-- Averaging mixes the shares. -/
+theorem share_succ {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool}
+    (h : (game c κ).IsBestReplyRun γ π β) {k : ℕ} (hγ : γ k ∈ Set.Icc (0 : ℝ) 1) :
+    share (π (k + 1)) = (1 - γ k) * share (π k) + γ k * share (β k) := by
+  have hshare (π : Policy 1 Bool Bool) :
+      ((game c κ).flow π 0).weights (false, true) = share π := by
+    rw [flow_zero, joint_weights]
+    simp [game, share]
+  have h0 := congrArg (fun p => p.weights (false, true)) (h.average k 0)
+  rwa [weights_mix _ _ hγ, isDecoupled.occupation_eq, hshare, hshare, hshare] at h0
+
+/-- Let `c = 1 / 2` and `κ = 1`, let nobody move at the start, and give the best reply of round `k`
+the weight `2 / (k + 2)`. In round `0` everyone should move and in round `1` nobody, so in round
+`2` a third of the population moves. The equilibrium share is a quarter. -/
+theorem share_two_rounds {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool}
+    (h : (game (1 / 2) 1).IsBestReplyRun γ π β) (hγ : ∀ k, γ k = 2 / (k + 2))
+    (h0 : share (π 0) = 0) : share (π 2) = 1 / 3 := by
+  have hreply (k : ℕ) (π' : Policy 1 Bool Bool) :
+      (share π' - share (β k)) * (1 * (1 - 2 * share (π k)) - 1 / 2) ≤ 0 := by
+    have h1 := value_sub_value (c := 1 / 2) (κ := 1) (π k) π'
+    have h2 := value_sub_value (c := 1 / 2) (κ := 1) (π k) (β k)
+    linarith [h.best_reply k π']
+  have hγ0 : γ 0 = 1 := by norm_num [hγ]
+  have hγ1 : γ 1 = 2 / 3 := by norm_num [hγ]
+  have hβ0 : share (β 0) = 1 := by
+    have h1 := hreply 0 fun _ _ => .single true
+    have hmove : share (fun _ _ => .single true) = 1 := by simp [share]
+    rw [h0, hmove] at h1
+    linarith [share_le_one (β 0)]
+  have h1 : share (π 1) = 1 := by
+    rw [share_succ h (by rw [hγ0]; norm_num), hγ0, hβ0]
+    norm_num
+  have hβ1 : share (β 1) = 0 := by
+    have h2 := hreply 1 fun _ _ => .single false
+    have hstay : share (fun _ _ => .single false) = 0 := by simp [share]
+    rw [h1, hstay] at h2
+    linarith [share_nonneg (β 1)]
+  rw [share_succ h (by rw [hγ1]; norm_num), hγ1, h1, hβ1]
+  norm_num
+
+/-- After these two rounds, the best deviation with `N` players gains exactly
+`1 / 18 + 1 / (9 N)`. The first term is the error of the computation, and the second one comes
+from the finite population. -/
+theorem isApproxNashEquilibrium_two_rounds_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    [Nonempty ι] {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool}
+    (h : (game (1 / 2) 1).IsBestReplyRun γ π β) (hγ : ∀ k, γ k = 2 / (k + 2))
+    (h0 : share (π 0) = 0) {ε : ℝ} :
+    ((game (1 / 2) 1).withHistory.finiteGame ι).IsApproxNashEquilibrium ε
+      (fun _ => (π 2).ignoreHistory) ↔ 1 / 18 + 1 / (9 * Fintype.card ι) ≤ ε := by
+  have hpos : (0 : ℝ) ≤ (Fintype.card ι : ℝ)⁻¹ := by positivity
+  have hshare := share_two_rounds h hγ h0
+  rw [isApproxNashEquilibrium_iff_of_nonpos (by rw [hshare]; linarith), hshare]
+  refine iff_of_eq (congrArg (· ≤ ε) ?_)
+  rw [← div_div, div_eq_mul_inv _ (Fintype.card ι : ℝ)]
+  ring
 
 end
 

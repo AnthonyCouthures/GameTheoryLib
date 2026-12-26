@@ -1011,6 +1011,29 @@ example {π : Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsEquilibrium π) (N : �
     ← div_div]
   norm_num
 
+-- After 98 rounds, 10,000 players gain at most 1.6404 by deviating. The guarantee is cautious: two
+-- rounds already leave a gain below 0.056.
+example {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsBestReplyRun γ π β)
+    (hγ : ∀ k, γ k = 2 / (k + 2)) (h0 : share (π 0) = 0) :
+    ((game (1 / 2) 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (16404 / 10000)
+      (fun _ => (π 98).ignoreHistory) ∧
+    ((game (1 / 2) 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (56 / 1000)
+      (fun _ => (π 2).ignoreHistory) := by
+  constructor
+  · have hN := h.isApproxNashEquilibrium_last (ι := Fin 10000) isDecoupled isPotential
+      (isPayoffLipschitz zero_le_one) zero_le_one (isConcaveOnSimplex_potential zero_le_one) hγ
+      (K := 98) (by norm_num)
+    have h1 : √((98 : ℕ) + 2 : ℝ) = 10 :=
+      (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+    have h2 : √(((Fintype.card Bool : ℝ) - 1) / Fintype.card (Fin 10000)) = 1 / 100 := by
+      rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
+      norm_num
+    rw [h1, h2] at hN
+    norm_num at hN ⊢
+    exact hN
+  · rw [isApproxNashEquilibrium_two_rounds_iff h hγ h0]
+    norm_num
+
 end TwoSites
 
 section CyclicCrowding
@@ -1079,3 +1102,19 @@ example {ε : ℝ} (hε : 0 < ε) :
     Examples.FictitiousPlay.isFictitiousPlay hε
 
 end FictitiousPlay
+
+section FrankWolfeZigzag
+
+open GameTheoryLib.Examples.FrankWolfeZigzag
+
+-- The run never reaches the maximizer, but its value and its gap converge.
+example {k : ℕ} (hk : 2 ≤ k) : iterate k ≠ 1 / 2 ∧
+    objective (1 / 2) - objective (iterate k) ≤ 2 * 2 / (k + 2) ∧
+    slope (iterate k) (target k - iterate k) ≤ 2 * 2 / √(k + 2) :=
+  ⟨iterate_ne k,
+    isFrankWolfe.sub_le (convex_Icc 0 1) hasCurvatureBound (fun x _ y _ => sub_le_slope x y)
+      (fun _ => rfl) (by omega) (by norm_num),
+    isFrankWolfe.gain_le_of_last (convex_Icc 0 1) hasCurvatureBound
+      (fun x _ y _ => sub_le_slope x y) (fun _ => rfl) hk (isFrankWolfe.target_mem k)⟩
+
+end FrankWolfeZigzag

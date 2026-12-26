@@ -15,7 +15,7 @@ layout and canonical conventions.
 
 The [research plan](PHASES.md) covers seven phases plus the completed
 [Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D, 5F,
-6A–6C, and 7A–7D are **Proved** / **Done** with zero `sorry`:
+6A–6C, and 7A–7E are **Proved** / **Done** with zero `sorry`:
 * Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
 * Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
   [mixed strategies](PHASES.md#1b-mixed-strategies), and
@@ -47,8 +47,9 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * Phase 7B proves [uniqueness and existence for monotone payoffs](PHASES.md#7b-monotone-games).
 * Phase 7C shows that [maximizers of a potential are equilibria](PHASES.md#7c-potential-games).
 * Phase 7D bounds the [gain from deviating with finitely many players](PHASES.md#7d-finitely-many-players).
+* Phase 7E bounds the [error of policies computed by averaging best replies](PHASES.md#7e-computing-equilibria).
 
-The remaining subphases are 5B, 5E and [7E](PHASES.md#7e-computing-equilibria).
+The remaining subphases are 5B and 5E.
 
 ## Design Principles
 
@@ -127,11 +128,11 @@ and references.
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
-| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), and [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players | **Proved** · 7A–7D · **Planned** · 7E |
+| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
 
 ---
 
-### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7D)
+### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7E)
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and
@@ -471,7 +472,17 @@ deviating, even with their whole own history. For Lipschitz payoffs the gain is 
 $1/\sqrt N$, by a bound on the [error of an empirical law](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean).
 For payoffs that are affine in the population law it is of order $1/N$. In the
 [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $0<c<\kappa$, the best
-deviation gains exactly $c(1-c/\kappa)/(2N)$. The [notes on Phase 7](plans/7.md) explain the proofs.
+deviation gains exactly $c(1-c/\kappa)/(2N)$.
+
+In 7E, each round [mixes the flow of a best reply](GameTheoryLib/MeanField/BestReplyAveraging.lean)
+into the population flow. This is [Frank–Wolfe](GameTheoryLib/MathlibExtras/FrankWolfe.lean) on the
+flows. The gain of the best reply is known in each round, and it is the error of the current policy.
+With a potential and Lipschitz payoffs, the total potential has bounded curvature. If the potential
+is concave, suitable weights bound the error of the last of $K$ rounds by order $1/\sqrt K$, and
+other weights bound the smallest error by order $1/K$. Without concavity, constant weights bound the
+smallest error by order $1/\sqrt K$. With $N$ players, the error from 7D is added. In the
+[two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and $\kappa=1$, two
+rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$. The [notes on Phase 7](plans/7.md) explain the proofs.
 
 ### How the Upcoming Tracks Connect
 

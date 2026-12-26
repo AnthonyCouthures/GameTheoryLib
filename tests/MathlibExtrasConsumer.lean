@@ -252,6 +252,45 @@ example (hne : K.Nonempty) (hc : IsCompact K) (hv : Convex ℝ K) (hF : Continuo
 
 end MonotoneVI
 
+section FrankWolfe
+
+open scoped NNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E} {f : E → ℝ}
+  {x s : ℕ → E}
+
+-- A concave function with a Lipschitz derivative on a bounded convex set. The set may
+-- have empty interior, so the derivative is taken within it.
+example {D : E → E →L[ℝ] ℝ} {L : ℝ≥0} {R : ℝ} (hf : ConcaveOn ℝ K f)
+    (hd : ∀ x ∈ K, HasFDerivWithinAt f (D x) K x) (hL : LipschitzOnWith L D K)
+    (hR : ∀ x ∈ K, ∀ y ∈ K, ‖y - x‖ ≤ R)
+    (h : IsFrankWolfe K (fun x => (D x : E →ₗ[ℝ] ℝ)) (fun k => 2 / (k + 2)) x s) {y : E}
+    (hy : y ∈ K) : f y - f (x 98) ≤ L * R ^ 2 / 50 ∧ D (x 98) (y - x 98) ≤ L * R ^ 2 / 5 := by
+  have hC := hasCurvatureBound_of_lipschitzOnWith hf.1 hd hL hR
+  have hD : ∀ x ∈ K, ∀ y ∈ K, f y - f x ≤ (D x : E →ₗ[ℝ] ℝ) (y - x) :=
+    fun x hx _ hy => sub_le_fderiv_of_concaveOn hf hx (hd x hx) hy
+  have h1 := h.sub_le hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
+  have h2 := h.gain_le_of_last hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
+  have hs : √((98 : ℕ) + 2 : ℝ) = 10 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  rw [hs] at h2
+  refine ⟨h1.trans_eq ?_, h2.trans_eq ?_⟩
+  · push_cast
+    ring
+  · ring
+
+-- A linear objective has no curvature, so the gap is zero from the second step on.
+example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
+    (h : IsFrankWolfe K (fun _ => l) (fun k => 2 / (k + 2)) x s) {y : E} (hy : y ∈ K) :
+    l (y - x 2) ≤ 0 := by
+  have hC : HasCurvatureBound K l (fun _ => l) 0 := by
+    intro x _ y _ γ _
+    simp
+  simpa using h.gain_le_of_last hK hC (fun x _ y _ => (map_sub l y x).ge) (fun _ => rfl)
+    le_rfl hy
+
+end FrankWolfe
+
 -- Even at the corner of the nonnegative orthant, coordinate tests suffice.
 example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
     (hc : ConvexOn ℝ {x | ∀ i, 0 ≤ x i} f) (hd : DifferentiableAt ℝ f 0)
@@ -433,3 +472,15 @@ example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).i
   norm_num
 
 end EmpiricalLaw
+
+section MixturePaths
+
+open Convexity
+
+-- Halfway along the path from its midpoint, three quarters of the path are done.
+example (p q : StdSimplex ℝ Bool) : mix (mix p q (1 / 2)) q (1 / 2) = mix p q (3 / 4) := by
+  have h := mix_mix p q (s := 1 / 2) (u := 3 / 4) (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  exact h
+
+end MixturePaths
