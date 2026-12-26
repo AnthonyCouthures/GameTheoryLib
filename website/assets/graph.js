@@ -1779,8 +1779,10 @@
 
     const pm = proofsData.meta[key]
     const accent = arch.accents[pm?.pillar] ?? '#4d227a'
-    const backHref = pm ? '#' + encodeURIComponent('pillar-' + pm.pillar) : '#proofs'
-    const backText = pm ? `Back to ${pm.pillar}` : 'Theorem Atlas'
+    const paper = arch.meta[pm?.moduleId]?.role === 'paper'
+    const backHref = paper ? 'papers.html#' + encodeURIComponent(key)
+      : pm ? '#' + encodeURIComponent('pillar-' + pm.pillar) : '#proofs'
+    const backText = paper ? 'Paper results' : pm ? `Back to ${pm.pillar}` : 'Theorem Atlas'
 
     const bar = document.createElement('div')
     bar.className = 'arch-bar proofs-workbench-bar'
@@ -1879,6 +1881,7 @@
     if (modMeta) {
       const roleLabel = modMeta.role === 'umbrella' ? 'Umbrella barrel'
         : modMeta.role === 'example' ? 'Worked example'
+        : modMeta.role === 'paper' ? 'Formalized paper'
         : `${archPillarById.get(modMeta.pillar)?.title ?? modMeta.pillar}${modMeta.subgroup ? ' · ' + modMeta.subgroup : ''} · Module`
       ey.textContent = roleLabel
       ey.style.setProperty('--pillar-accent', arch.accents[modMeta.pillar] ?? '')
@@ -2016,6 +2019,7 @@
       appendList(modMeta.role === 'umbrella' ? 'Re-exports' : 'Imports', deps)
       appendList('Imported by (theory)', usedBy.filter(id => arch.meta[id]?.role === 'theory'))
       appendList('Used in worked examples', usedBy.filter(id => arch.meta[id]?.role === 'example'))
+      appendList('Used in papers', usedBy.filter(id => arch.meta[id]?.role === 'paper'))
     } else {
       appendList('Depends on', deps)
       appendList('Used by', usedBy)

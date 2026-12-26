@@ -18,6 +18,7 @@ const pillarAccents = {
   Repeated: '#321963',
   MeanField: '#1f6f43',
   Examples: '#9a5b13',
+  Papers: '#60518c',
 }
 
 function subgroupOf(fileName, pillar) {
@@ -255,6 +256,7 @@ function humanizeTheoremToken(tok) {
 }
 
 function humanizeTheorem(d) {
+  if (d.file.role === 'paper') return d.title
   if (descriptions[d.id]?.[0]) return descriptions[d.id][0]
   if (flagshipTitles[d.id]) return flagshipTitles[d.id]
   const leaf = d.name.split('.').at(-1)
@@ -278,8 +280,7 @@ function buildArchitecture(data, modules) {
 
   for (const m of modules) {
     const f = m.file
-    const isUmbrella = f.items.length === 0
-    const role = isUmbrella ? 'umbrella' : f.pillar === 'Examples' ? 'example' : 'theory'
+    const { role } = f
     const defs = f.items.filter(d => d.kind !== 'Theorem').length
     const theorems = f.items.filter(d => d.kind === 'Theorem').length
     const subgroup = role === 'theory' ? subgroupOf(f.name, f.pillar) : ''
@@ -374,6 +375,7 @@ function buildProofModel(data, proofs, arch) {
       reference: d.reference ?? '',
       axiomsOk: (d.unexpected?.length ?? 0) === 0,
     }
+    if (modMeta.role === 'paper') continue
     if (!byPillar.has(d.file.pillar)) byPillar.set(d.file.pillar, [])
     byPillar.get(d.file.pillar).push(d)
   }

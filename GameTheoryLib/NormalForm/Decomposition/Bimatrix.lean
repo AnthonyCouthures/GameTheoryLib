@@ -4,6 +4,8 @@ public import GameTheoryLib.NormalForm.Decomposition.Hodge
 public import GameTheoryLib.NormalForm.TwoPlayer
 
 import Mathlib.Tactic.FieldSimp
+import GameTheoryLib.NormalForm.Decomposition.Dimensions
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -213,6 +215,141 @@ theorem harmonicComponent_toPayoffSpace (hc : Fintype.card A = Fintype.card B)
   harmonicComponent_eq_of_hodge _ (G.potential_mem hc hu)
     (G.bimatrixHarmonic_mem_normalizedHarmonic hc hu) (Submodule.zero_mem _)
     ((add_zero _).trans G.bimatrix_add)
+
+/-- Rectangular games use the two action counts as the coefficients
+of the pointwise cancellation identity.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), §5.2.2, Theorem 5.6. -/
+theorem toPayoffSpace_mem_normalizedHarmonic_iff_weighted :
+    G.toPayoffSpace ∈ normalizedHarmonicSubspace (action A B) ↔
+      G.toPayoffSpace ∈ (nonStrategicSubspace (action A B))ᗮ ∧
+        ∀ a b, (Fintype.card A : ℝ) * G.payoff₁ a b +
+          (Fintype.card B : ℝ) * G.payoff₂ a b = 0 := by
+  rw [mem_normalizedHarmonicSubspace_iff_sum_eq_zero]
+  simp_rw [TwoPlayer.sum_eq]
+  exact and_congr_right fun _ =>
+    ⟨fun h a b => h (G.profile a b), fun h p => h (p row) (p col)⟩
+
+instance [Nonempty A] [Nonempty B] (i : TwoPlayer) : Nonempty (action A B i) := by
+  cases i
+  · exact inferInstanceAs (Nonempty A)
+  · exact inferInstanceAs (Nonempty B)
+
+/-- A profile of two players is equivalently a pair of actions. -/
+def profileEquiv (A B : Type u) : A × B ≃ (∀ i, action A B i) where
+  toFun p := fun | row => p.1 | col => p.2
+  invFun p := (p row, p col)
+  left_inv _ := rfl
+  right_inv _ := funext fun i => by cases i <;> rfl
+
+/-- Two-player normalized harmonic dimension, including singleton action sets.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Appendix B, Theorem B.1. -/
+theorem finrank_normalizedHarmonic [Nonempty A] [Nonempty B] :
+    Module.finrank ℝ (normalizedHarmonicSubspace (action A B)) =
+      (Fintype.card A - 1) * (Fintype.card B - 1) := by
+  have he := finrank_normalizedHarmonicSubspace_add (action A B)
+  have hc : Fintype.card TwoPlayer = 2 := by decide
+  have hr : Fintype.card (action A B row) = Fintype.card A := rfl
+  have ht : Fintype.card (action A B col) = Fintype.card B := rfl
+  have hu : (Finset.univ : Finset TwoPlayer) = {row, col} := rfl
+  rw [hc, TwoPlayer.sum_eq, hu] at he
+  have her : ({row, col} : Finset TwoPlayer).erase col = {row} := by decide
+  simp only [her, Finset.erase_insert (by decide : row ∉ ({col} : Finset TwoPlayer)),
+    Finset.prod_insert (by decide : row ∉ ({col} : Finset TwoPlayer)),
+    Finset.prod_singleton, hr, ht] at he
+  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := A))
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_ne_zero (α := B))
+  rw [hm, hn] at he ⊢
+  simp only [Nat.succ_sub_one]
+  nlinarith
+
+section Adjacent
+
+variable {m n : ℕ}
+
+/-- The adjacent difference of two coordinate vectors. -/
+noncomputable def adjacent (i : Fin m) (a : Fin (m + 1)) : ℝ :=
+  (if a = i.castSucc then 1 else 0) - (if a = i.succ then 1 else 0)
+
+/-- The weighted checkerboard on rows `i,i+1` and columns `j,j+1`.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Appendix B, eq. (B1). -/
+noncomputable def adjacentGame (i : Fin m) (j : Fin n) :
+    TwoPlayerGame (Fin (m + 1)) (Fin (n + 1)) ℝ :=
+  ⟨fun a b => ((n : ℝ) + 1) * (adjacent i a * adjacent j b),
+   fun a b => -((m : ℝ) + 1) * (adjacent i a * adjacent j b)⟩
+
+private theorem sum_adjacent (i : Fin m) : ∑ a, adjacent i a = 0 := by
+  simp [adjacent, Finset.sum_sub_distrib]
+
+/-- Every adjacent checkerboard is normalized harmonic. -/
+theorem adjacentGame_mem (i : Fin m) (j : Fin n) :
+    (adjacentGame i j).toPayoffSpace ∈
+      normalizedHarmonicSubspace (action (Fin (m + 1)) (Fin (n + 1))) := by
+  rw [toPayoffSpace_mem_normalizedHarmonic_iff_weighted, toPayoffSpace_mem_orthogonal_iff]
+  refine ⟨⟨fun b => ?_, fun a => ?_⟩, fun a b => ?_⟩
+  · simp [adjacentGame, ← Finset.mul_sum, ← Finset.sum_mul, sum_adjacent]
+  · simp [adjacentGame, ← Finset.mul_sum, sum_adjacent]
+  · simp [adjacentGame]
+    ring
+
+private theorem sum_prefix_adjacent (k i : Fin m) :
+    (∑ a : Fin (m + 1) with a.val ≤ k.val, adjacent i a) = if i = k then 1 else 0 := by
+  simp only [adjacent, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_filter,
+    Finset.mem_univ, true_and, Fin.val_castSucc, Fin.val_succ]
+  split_ifs <;> norm_num <;> omega
+
+private noncomputable abbrev Harm (m n : ℕ) :=
+  normalizedHarmonicSubspace (action (Fin (m + 1)) (Fin (n + 1)))
+
+private noncomputable def rectangleSum (k : Fin m × Fin n) :
+    Harm m n →ₗ[ℝ] ℝ where
+  toFun u := ∑ a : Fin (m + 1) with a.val ≤ k.1.val,
+    ∑ b : Fin (n + 1) with b.val ≤ k.2.val,
+      u.val (profileEquiv _ _ (a, b)) row
+  map_add' _ _ := by simp [Finset.sum_add_distrib]
+  map_smul' _ _ := by simp [Finset.mul_sum]
+
+private noncomputable def checker (k : Fin m × Fin n) : Harm m n :=
+  ⟨_, adjacentGame_mem k.1 k.2⟩
+
+private theorem rectangleSum_checker (k l : Fin m × Fin n) :
+    rectangleSum k (checker l) = if l = k then (n : ℝ) + 1 else 0 := by
+  change (∑ a : Fin (m + 1) with a.val ≤ k.1.val,
+    ∑ b : Fin (n + 1) with b.val ≤ k.2.val,
+      ((n : ℝ) + 1) * (adjacent l.1 a * adjacent l.2 b)) = _
+  simp only [← Finset.mul_sum, ← Finset.sum_mul,
+    sum_prefix_adjacent]
+  by_cases h : l.1 = k.1 <;> simp [Prod.ext_iff, h, mul_ite]
+
+private theorem checker_independent :
+    LinearIndependent ℝ (checker (m := m) (n := n)) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc k
+  have he := congrArg (rectangleSum k) hc
+  simp [map_sum, rectangleSum_checker, mul_ite] at he
+  exact he.resolve_right (by positivity)
+
+/-- The adjacent checkerboards form a basis, with coefficients recovered
+by summing over initial rectangles and dividing by the column count.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Appendix B, Theorem B.1. -/
+@[no_expose] noncomputable def harmonicBasis (m n : ℕ) :
+    Module.Basis (Fin m × Fin n) ℝ
+      (normalizedHarmonicSubspace (action (Fin (m + 1)) (Fin (n + 1)))) :=
+  basisOfLinearIndependentOfCardEqFinrank' checker checker_independent
+    (by simp [finrank_normalizedHarmonic])
+
+@[simp] theorem harmonicBasis_apply (i : Fin m) (j : Fin n) :
+    (harmonicBasis m n (i, j)).val = (adjacentGame i j).toPayoffSpace := by
+  simp [harmonicBasis, checker]
+
+end Adjacent
 
 end TwoPlayerGame
 

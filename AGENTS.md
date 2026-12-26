@@ -111,8 +111,18 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 - Edit Lean files surgically; never run bulk regex or `sed` rewrites over Lean source.
 - Exercise new public theorems in the matching pillar suite under `tests/`
   (keeping [tests/Consumer.lean](tests/Consumer.lean) as a concise root-import
-  quickstart) and list headline/landmark theorems in [Audit.lean](Audit.lean)
-  with `#print axioms`.
+  quickstart) and worked examples under `tests/Examples/<Pillar>Consumer.lean`
+  (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
+  umbrella smoke test). List headline/landmark theorems in [Audit.lean](Audit.lean)
+  under the matching phase or worked-example pillar subsection.
+- Keep sections in `tests/Examples/<Pillar>Consumer.lean` and
+  [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
+  tables in [REFERENCES.md](REFERENCES.md), and entries in
+  [blueprint/src/references.bib](blueprint/src/references.bib) sorted
+  alphabetically. Keep umbrella docstrings concise at the topic level rather than
+  enumerating every leaf module, and record subphase completion in
+  [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) instead of repeating
+  phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
 - Scope verification to what changed from the repository root:
   - **Website-only (`website/` except `Inspect.lean`), `blueprint/src/`, or
     Markdown-only changes** (~3s; skips Lean while still checking the Lean
@@ -129,10 +139,10 @@ git diff --check
     and `lake env lean -EhasSorry tests/<Pillar>Consumer.lean`).
   - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
     `website/Inspect.lean` change** (single-pass build, audit, consumer tests,
-    catalog refresh, and site tests):
+    local catalog generation, and site tests):
 
 ```sh
-node check.mjs --refresh           # or plain `node check.mjs` when catalog.json needs no update
+node check.mjs
 git diff --check
 ```
 

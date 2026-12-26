@@ -212,6 +212,26 @@ theorem isNashEquilibrium_mixedExtension_iff (μ : G.mixedExtension.Profile) :
   (isNashEquilibrium_iff_isBestResponse (G := G.mixedExtension) (σ := μ)).trans
     (forall_congr' fun i => G.isBestResponse_mixedExtension_iff μ i (μ i))
 
+/-- At a mixed equilibrium every action played with positive probability
+earns the equilibrium payoff. An unused action need only earn at most that much.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), §5.2.2, eq. (40), with strict positivity. -/
+theorem IsNashEquilibrium.expectedPayoff_eq_of_pos {G : StrategicGame N ℝ}
+    {μ : G.mixedExtension.Profile} (h : G.mixedExtension.IsNashEquilibrium μ)
+    {i : N} {a : G.strategy i} (ha : 0 < (μ i).weights a) :
+    G.expectedPayoff μ i = G.expectedPayoff (deviate μ i (.single a)) i := by
+  have hb := (G.isNashEquilibrium_mixedExtension_iff μ).mp h i a
+    (Finsupp.mem_support_iff.mpr ha.ne')
+  refine le_antisymm ?_ (h i (.single a))
+  have he := G.expectedPayoff_update μ i (μ i)
+  rw [deviate_eq_self] at he
+  rw [he, ← iConvexComb_const (μ i) (G.expectedPayoff (deviate μ i (.single a)) i)]
+  simpa only [add_zero] using iConvexComb_le_add (μ i)
+    (f := fun b => G.expectedPayoff (deviate μ i (.single b)) i)
+    (g := fun _ => G.expectedPayoff (deviate μ i (.single a)) i)
+    (c := 0) (fun b _ => by simpa only [add_zero] using hb b)
+
 /-- If every pure action of every player earns the same expected payoff against the
 remaining players' mixed strategies in `μ`, then `μ` is a mixed Nash equilibrium. -/
 theorem isNashEquilibrium_mixedExtension_of_const_pure {G : StrategicGame N ℝ}

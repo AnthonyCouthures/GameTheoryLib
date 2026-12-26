@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7E) and planned extensions follow
+Active modules (see [PHASES.md](PHASES.md) for current phase status) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -49,31 +49,34 @@ and own zero declarations.
 GameTheoryLib.lean                      (umbrella) exports all reusable theory pillars
 GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
-├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
-│   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
-│   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
+│   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
+│   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
-│   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
-│   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
+│   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
+│   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
-│   ├── PiL2.lean                         feasible displacements in finite Hilbert products
-│   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
+│   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
+│   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
-│   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
-│   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
-│   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
-│   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
-│   ├── StrongConvexity.lean              quadratic growth at minimizers
-│   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
-│   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
-│   ├── StepSizes.lean                    limits along steps with infinite sum
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
-│   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
-│   ├── DiscountedChain.lean              discounted sums as expectations over paths
-│   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
-│   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
+│   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── Projection.lean                   nearest point characterization of a subspace projection
+│   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
+│   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
+│   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
+│   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
+│   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── StepSizes.lean                    limits along steps with infinite sum
+│   ├── StrongConvexity.lean              quadratic growth at minimizers
+│   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
+│   └── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
 │
 ├── NormalForm.lean                     (umbrella)
 ├── NormalForm/                         normal-form representation & general normal-form theory
@@ -82,9 +85,10 @@ GameTheoryLib/
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
-│   ├── Correlated.lean                   approximate coarse correlated equilibria (IsApproxCCE) & product laws
+│   ├── Correlated.lean                   departure functions, CE, CCE, product laws & perturbations
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
+│   ├── Pareto.lean                       Pareto dominance, existence & payoff-sum maximizers
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
@@ -102,7 +106,7 @@ GameTheoryLib/
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
 │   │   ├── Mixed.lean                      potentials of mixed extensions
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
-│   │   └── Approximate.lean                ε-equilibria & finite ε-improvement paths
+│   │   └── Approximate.lean                ε-improvement paths & pure and mixed equilibrium stability
 │   ├── ZeroSum.lean                    (umbrella)
 │   ├── ZeroSum/                          zero-sum normal-form theory
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
@@ -112,16 +116,22 @@ GameTheoryLib/
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
-│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1a–b)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1–3)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
 │       ├── Helmholtz.lean                  game triangles, curl, Laplacians & orthogonal flow splitting
 │       ├── Subspaces.lean                  potential, harmonic & non-strategic subspaces & isometry
-│       ├── Harmonic.lean                   payoff-difference Nash invariance & uniform mixed Nash
+│       ├── Harmonic.lean                   pure & mixed Nash, indifference, cut sums & genericity
 │       ├── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
 │       ├── Operators.lean                  player gradients, pseudoinverses & explicit Hodge components
 │       ├── Dimensions.lean                 kernel bases, constant potentials & subspace dimensions
-│       └── Bimatrix.lean                   TwoPlayerGame bridge & normalized square bimatrix formulas
+│       ├── Bimatrix.lean                   square formulas & rectangular checkerboard basis
+│       ├── ZeroSum.lean                    zero-sum and identical-interest intersections
+│       ├── NearPotential.lean              nearest potential and harmonic games & equilibrium bounds
+│       ├── Efficiency.lean                 negative regret and Pareto optimality of pure equilibria
+│       ├── HarmonicCE.lean                 Haar-null pure equilibria, CE equations & dimension bounds
+│       ├── BimatrixCE.lean                 matrix kernels, independence & affine dimension
+│       └── GenericRank.lean                generic rank & two-player equilibrium theorems
 │
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
@@ -212,6 +222,9 @@ GameTheoryLib/
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
+├── Papers.lean                         (opt-in umbrella) results in publication order
+├── Papers/
+│   └── Candogan2011.lean                 journal statements, then a separate Pareto companion
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
 └── Examples/                           canonical games, control/info benchmarks & counterexamples
     ├── NormalForm.lean                 (umbrella)
@@ -277,8 +290,13 @@ Active module flow:
       ──► Repeated/Stochastic/NPlayer/BestResponse
   NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
-  NormalForm/{MixedStrategy, Potential/Approximate} ──► NormalForm/Correlated
+  NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness
+  NormalForm/Correlated + Decomposition/Harmonic ──► Decomposition/HarmonicCE
+  Decomposition/{Bimatrix,HarmonicCE} ──► Decomposition/BimatrixCE ──► Decomposition/GenericRank
+  Decomposition/{Bimatrix,Dimensions} ──► Decomposition/ZeroSum
+  NormalForm/Pareto + Decomposition/Hodge ──► Decomposition/Efficiency
+  MathlibExtras/Projection + NormalForm/Potential/Approximate + Decomposition/Operators ──► Decomposition/NearPotential
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
@@ -344,8 +362,10 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   functions used in [CMOP11] §4.1. This linear change of coordinates preserves
   the pseudoinverse blocks, while the weighted product determines the adjoint.
 * **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
-  beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
-  lives under `NormalForm/ZeroSum/`.
+  beside `TwoPlayerGame` and its `StrategicGame` bridges. Saddle-point
+  theory lives under `NormalForm/ZeroSum/`. The linear subspace of
+  payoff arrays with zero total payoff and its intersections with the
+  Hodge subspaces live in `NormalForm/Decomposition/ZeroSum.lean`.
 * **Linear-quadratic games** share zero-based `Fin.reverseInduction` indexing.
   `ZeroSumLQGame` uses a control–disturbance pair and one saddle cost.
   [`NashLQGame`](GameTheoryLib/Dynamic/LQ/Nash/Defs.lean) uses a dependent
@@ -453,7 +473,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   core structures/definitions and trivial `rfl` lemmas, and `Basic.lean` when it
   pairs core definitions with initial API theorems.
 * **Umbrella modules are import-only (with heading + summary docstring):**
-  `GameTheoryLib.lean`, `Examples.lean`, and every directory umbrella (`D.lean`
+  `GameTheoryLib.lean`, `Examples.lean`, `Papers.lean`, and every directory umbrella (`D.lean`
   paired with subdirectory `D/`) contain only
   `module`, exact `public import` statements for their immediate children, and
   a `/-! # Title` + one-sentence body summary docstring (zero mathematical
@@ -468,9 +488,18 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   under `namespace GameTheoryLib.MathlibExtras.Trajectory`), keeping the
   `GameTheoryLib` prefix required by `website/Inspect.lean` while keeping the
   top-level `GameTheoryLib` namespace dedicated to game-theoretic concepts.
-* **`Examples/` boundary:** Worked games and counterexamples live under
-  `GameTheoryLib/Examples/` and are exported only through `GameTheoryLib/Examples.lean`,
-  never through `GameTheoryLib.lean`.
+* **Worked games and papers.** The root exports reusable theory. Worked games
+  and counterexamples use the separate `GameTheoryLib.Examples` umbrella.
+  `GameTheoryLib.Papers` is a second opt-in import. A paper may import the
+  theory and example leaves it needs. Neither layer imports papers, and
+  theory never imports examples. The repository checks enforce this order.
+* **Paper maps.** Keep proofs in the owning theory or example module. Expose
+  one thin theorem per published number under `GameTheoryLib.Papers.<Paper>`,
+  retaining the parts of a single numbered statement together. Document
+  corrected hypotheses and isolate other editions in `Companion`. Include
+  the wrappers in the axiom audit, search, API and proof graphs. Count them
+  separately from library and example theorems. See the
+  [website workflow](website/README.md#adding-a-formalized-paper).
 * **Module sizing:** Keep individual modules cohesive (typically ~50–500 lines).
   Split a module into a subfolder (`Foo/Defs.lean`, `Foo/...`) once it exceeds
   ~600 lines or introduces heavier mathematical dependencies (e.g., topology,

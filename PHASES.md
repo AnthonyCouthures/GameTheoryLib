@@ -6,26 +6,9 @@ paper references ([REFERENCES.md](REFERENCES.md)). In each model, specify the
 representation, who moves first, what each player observes, and whether the
 players share an objective.
 
-**[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
-[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2H)](#2-static-non-zero-sum-games),
-[Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
-[4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
-[4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
-[4D (decentralized teams)](#4d-decentralized-teams),
-[5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
-[5D (Blackwell experiments)](#5d-information-theoretic-games),
-[5F (regularized learning)](#5f-regularized-learning-in-games),
-[6A](#6a-game-trees-information-sets-and-normal-form-reduction),
-[6B](#6b-perfect-recall-and-kuhns-theorem),
-[6C](#6c-backward-induction-and-subgame-perfect-equilibria),
-[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games),
-[7C](#7c-potential-games), [7D](#7d-finitely-many-players) and
-[7E](#7e-computing-equilibria) are complete.**
-
-The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games) and the second part of
-[5G](#5g-stochastic-games-with-any-number-of-players).
-The [roadmap](ROADMAP.md) lists the existing Lean results.
+Each subphase checklist below is the canonical record of completion (`[x]` vs.
+`[ ]`). See [ROADMAP.md](ROADMAP.md) for high-level milestones and summaries of
+proved results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
 |---|---|---|---|
@@ -384,8 +367,42 @@ nonzero.
   [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
   verifies all of Table 2, including the unit-stake specialization.
 
-**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md)
-and [C1b](plans/CMOP11-C1b.md). `[CMOP11]` §§2–5, §6 eq. (44) and Appendix A.
+- [x] **C2. Characterize pure, mixed and correlated harmonic equilibria.**
+  [Departure functions](GameTheoryLib/NormalForm/Correlated.lean) give the
+  pairwise switch test and recover mixed Nash equilibrium for independent
+  laws. [Harmonic indifference](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean)
+  makes the pure-equilibrium exception Haar-null with two active players.
+  [Obedience equations](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean)
+  give the affine dimension bound and a nonproduct equilibrium in Theorem B.3.
+  The [adjacent basis](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean),
+  [matrix kernel test](GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean)
+  and [generic rank](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
+  give the two-player results. The [worked examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  check all panels of Table B.1 and the need for genericity in Table 3.
+
+- [x] **C3. Compare game subspaces and transfer equilibria.**
+  The [zero-sum and identical-interest split](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
+  gives all nine dimensions in Table 4 for $h\geq 1$.
+  The [nearest potential and harmonic games](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
+  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/Potential/Approximate.lean)
+  transfers pure and mixed equilibrium bounds in either direction.
+  [Pareto existence](GameTheoryLib/NormalForm/Pareto.lean) and
+  [negative regret](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
+  show exactly when pure Nash and Pareto sets can coincide after a
+  nonstrategic shift. The [examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  verify Tables 5–6 and the matching pennies obstruction.
+
+- [x] **C4. Check the figures and map the journal results.**
+  The [road-sharing and Battle of the Sexes examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  give every edge of Figures 1–2. The [paper module](GameTheoryLib/Papers/Candogan2011.lean)
+  groups the 37 journal entries separately from the footnote and preprint.
+  The [showcase](website/lib/papers.mjs) links each to its statement and proof.
+
+**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md),
+[C1b](plans/CMOP11-C1b.md), [C2](plans/CMOP11-C2.md), [C3](plans/CMOP11-C3.md)
+and [C4](plans/CMOP11-C4.md).
+`[CMOP11]` §§1–6 and Appendices A–B, plus `[CMOP11-arXiv]` §5.3 with the
+[correction to Theorem 5.9](plans/CMOP11-errata.md#pareto-optimality).
 
 ### 2E Recognizing and building exact potentials
 
@@ -839,7 +856,7 @@ after every history (`le_costToGo`, `isFeedbackNash`).
 with $x^+=x+u_1+u_2$ and costs $r_i u_i^2+(x^+)^2$ for $r_i>0$, the gains
 are $(r_2,r_1)/(r_1r_2+r_1+r_2)$. Both unilateral bounds are explicit
 (`row_deviation`, `col_deviation`). Prices $(1,2)$ give gains $(2/5,1/5)$
-and costs $(8/25,6/25)x^2$. The [consumer tests](tests/ExamplesConsumer.lean)
+and costs $(8/25,6/25)x^2$. The [consumer tests](tests/Examples/DynamicConsumer.lean)
 also show that at zero prices both own blocks are identities while the
 joint system is singular.
 
@@ -1326,8 +1343,7 @@ For each implementation subphase, follow [ARCHITECTURE.md](ARCHITECTURE.md),
    result in the matching pillar suite under `tests/` (keeping
    [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart) and list
    the headline theorem in [Audit.lean](Audit.lean).
-3. After Lean changes, run `node website/build.mjs --refresh`, review the
-   catalog diff, then run `node check.mjs` and `git diff --check`.
+3. After Lean changes, run `node check.mjs` and `git diff --check`.
 4. Once the checks pass, tick the subphase, link the proved result and example,
    and update [ROADMAP.md](ROADMAP.md). Record any new dependency or assumption
    that affects the next subphase.

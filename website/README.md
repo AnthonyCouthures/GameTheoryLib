@@ -66,19 +66,47 @@ and `\uses{...}` label locally without requiring Python or TeX Live.
 
 ## Updating the catalog
 
-After changing Lean sources, run:
+`website/catalog.json` is a gitignored local build artifact generated from the
+compiled Lean environment (used by the dependency graph, quick search, examples,
+and axiom audit pages). On a fresh checkout or after changing Lean sources, run
+either `node check.mjs` or:
 
 ```sh
 node website/build.mjs --refresh
-node check.mjs
 ```
 
-The refresh runs `lake build` and [Inspect.lean](Inspect.lean), writes the
-compact [catalog.json](catalog.json) (used by the dependency graph, quick
-search, examples, and axiom audit pages), and rebuilds the site. The full check
-(`node check.mjs`) compares a fresh Lean inspection against the saved catalog
-without modifying it. For site-only edits, run `node --test website/test.mjs`
-for fast feedback without invoking Lean.
+The refresh runs `lake build` and [Inspect.lean](Inspect.lean), writes
+`website/catalog.json`, and rebuilds the site. Once generated, site-only edits
+can run `node --test website/test.mjs` (or `node check.mjs --site`) for fast
+feedback without invoking Lean. In CI, [pages.yml](../.github/workflows/pages.yml)
+generates `website/catalog.json` in the `docs` job and passes it to `assemble`.
+
+## Adding a formalized paper
+
+1. Check the printed edition, including figures, results inside proofs and
+   appendices. Record qualifications, edition differences and proof notes
+   under `plans/`. Keep the mathematics in the theory and example leaves.
+2. Add `GameTheoryLib/Papers/<Paper>.lean` and export it from
+   `GameTheoryLib/Papers.lean`. Give each number one thin wrapper under
+   `GameTheoryLib.Papers.<Paper>`. For example, `Lemma A.1` becomes
+   `lemmaA_1`. Its first docstring paragraph supplies the table summary.
+   End the `Reference:` paragraph with the exact label and a period. Use a
+   separate `Companion` namespace for other editions or unnumbered claims.
+3. Use [the Candogan inventory](lib/papers/candogan2011.mjs) as a template
+   for publication metadata and ordered sections. Rows contain the label,
+   printed page and optional Markdown heading anchor. Register the module
+   in the `library` array in [papers.mjs](lib/papers.mjs). The renderer
+   derives declaration names, statements and links from the Lean catalog.
+   Omit `companion` when the paper stands alone.
+4. Exercise each wrapper in [PapersConsumer.lean](../tests/PapersConsumer.lean)
+   and add landmarks to [Audit.lean](../Audit.lean). Test the edition's
+   counts and qualifications in [test.mjs](test.mjs). Run
+   `node check.mjs` from the root after rebuilding any local
+   API docs. Missing, duplicated and unlisted rows fail the build.
+
+The site counts paper wrappers separately. They remain searchable and
+open directly in the proof graph. Their proof dependencies lead back to
+the owning library or example module.
 
 ## Architecture & scaling
 
