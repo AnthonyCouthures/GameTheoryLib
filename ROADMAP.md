@@ -21,8 +21,8 @@ phase status is summarized in [Milestones & Status](#milestones--status) below.
 
 - **Representation-first pillars:** Top-level directories represent distinct
   mathematical game representations or orthogonal structural layers
-  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/` and
-  `Information/`). Each representation owns its own
+  (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/`,
+  `Coalitional/` and `Information/`). Each representation owns its own
   zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax` and
   `ExtensiveForm/ZeroSum/`). The tree pillar imports the state-space and
   strategic pillars. All bridges follow the [acyclic graph](ARCHITECTURE.md).
@@ -63,6 +63,7 @@ GameTheoryLib/
                   behavioral strategies, perfect recall, Kuhn's theorem, backward induction,
                   subgame perfection, pure saddle values and the feedback Nash bridge
   MeanField/      Discrete-time mean field games, population flows and equilibria
+  Coalitional/    Games with transferable utility, imputations and the core
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
 
@@ -95,6 +96,7 @@ and references.
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F, 5G · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
+| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean) and a [core with one vector](GameTheoryLib/Examples/Coalitional/Glove.lean) | **Proved** · 8A · **Planned** · 8B–8E |
 
 ---
 
@@ -501,6 +503,14 @@ smallest error by order $1/\sqrt K$. With $N$ players, the error from 7D is adde
 [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and $\kappa=1$, two
 rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$. The [notes on Phase 7](plans/7.md) explain the proofs.
 
+In 8A, a [coalitional game](GameTheoryLib/Coalitional/Defs.lean) assigns a worth to every finite
+set of players. An [imputation](GameTheoryLib/Coalitional/Core.lean) exists exactly when the players
+are worth at least as much together as alone. The core is a convex and compact set of imputations. It is empty
+in the [majority game](GameTheoryLib/Examples/Coalitional/Majority.lean) and has one vector in the
+[glove game](GameTheoryLib/Examples/Coalitional/Glove.lean). It is the set of
+[undominated imputations](GameTheoryLib/Coalitional/Domination.lean) under an assumption on the
+worth, but not [in general](GameTheoryLib/Examples/Coalitional/Undominated.lean).
+
 ### How the Upcoming Tracks Connect
 
 * **Information structures.** The [5D notes](plans/5D.md) explain how 5E can
@@ -523,8 +533,9 @@ rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$. The [notes on 
 - **Channel capacity and jamming.** After comparison of experiments in
   [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
   relative entropy, information radius, and adversarial channel models (`[PW25]`).
-- **Coalitional games.** Optional future `Coalitional/` pillar for TU games,
-  the Core, Bondareva–Shapley, and the Shapley value (`[MSZ20]`).
+- **Coalitional games.** After [8A](PHASES.md#8a-imputations-and-the-core), study the Shapley
+  value and its link to potential games (8B, 8C), convex games (8D) and the Bondareva–Shapley
+  theorem (8E).
 
 ## Claiming an Item
 

@@ -1,0 +1,107 @@
+\chapter{Coalitional Games}
+\label{chap:coalitional}
+
+The \texttt{Coalitional/} pillar studies games with transferable utility. The members of a
+coalition can share its worth in any way. \leanmod{GameTheoryLib.Coalitional.Defs} contains the
+model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core.
+\leanmod{GameTheoryLib.Coalitional.Domination} relates the core to domination.
+
+\section{Imputations and the core}
+
+\begin{definition}[Coalitional game]
+  \label{def:coalitional-game}
+  \lean{GameTheoryLib.CoalitionalGame, GameTheoryLib.CoalitionalGame.worth, GameTheoryLib.CoalitionalGame.worth_add, GameTheoryLib.CoalitionalGame.worth_smul}
+  \leanok
+  A \emph{coalitional game} on a set of players $N$ is a function $v$ from the finite subsets of
+  $N$ to the payoffs, with $v(\emptyset) = 0$~\cite[Definition~17.1]{MaschlerSolanZamir2020}. Games on the same players
+  are added and scaled coalition by coalition. In Lean the players can form an infinite type, and
+  payoffs can be any type with a zero.
+\end{definition}
+
+\begin{definition}[Imputations and the core]
+  \label{def:core}
+  \lean{GameTheoryLib.CoalitionalGame.imputations, GameTheoryLib.CoalitionalGame.core}
+  \leanok
+  \uses{def:coalitional-game}
+  Let $N$ be finite. An \emph{imputation} is a vector $x$ with $\sum_{i \in N} x_i = v(N)$ and
+  $x_i \ge v(\{i\})$ for every player. The \emph{core} is the set of vectors with
+  $\sum_{i \in N} x_i = v(N)$ and $\sum_{i \in S} x_i \ge v(S)$ for every coalition
+  $S$~\cite[Definitions~17.16 and~18.2]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{theorem}[Imputations, convexity and compactness of the core]
+  \label{thm:core-imputations}
+  \lean{GameTheoryLib.CoalitionalGame.core_subset_imputations, GameTheoryLib.CoalitionalGame.imputations_nonempty_iff, GameTheoryLib.CoalitionalGame.convex_core, GameTheoryLib.CoalitionalGame.isCompact_core}
+  \leanok
+  \uses{def:core}
+  \begin{enumerate}
+    \item Every vector in the core is an imputation.
+    \item An imputation exists if and only if $\sum_{i \in N} v(\{i\}) \le v(N)$.
+    \item The core is convex, and compact for real payoffs~\cite[Theorem~18.3]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For the first part, take coalitions with one player. For the second, add the inequalities
+  $x_i \ge v(\{i\})$. Conversely, pay $v(\{i\})$ to each player and the surplus to one of them. If
+  there are no players, both sides hold. The core is defined by linear equations and inequalities,
+  so it is convex and closed. Each coordinate is bounded by the worths of single players.
+\end{proof}
+
+\begin{theorem}[Undominated imputations]
+  \label{thm:core-undominated}
+  \lean{GameTheoryLib.CoalitionalGame.Dominates, GameTheoryLib.CoalitionalGame.not_dominates_of_mem_core, GameTheoryLib.CoalitionalGame.mem_core_iff_not_dominates}
+  \leanok
+  \uses{def:core}
+  A vector $x$ \emph{dominates} $y$ if a nonempty coalition $S$ has $\sum_{i \in S} x_i \le v(S)$
+  and $x_i > y_i$ for all its members. No vector dominates a vector of the core. If
+  \[
+    v(S) + \sum_{i \notin S} v(\{i\}) \le v(N)
+  \]
+  for every coalition $S$, then the core is the set of imputations that no imputation dominates. This
+  covers the games with $v(\{i\}) = 0$ and $v(S) \le v(N)$ of~\cite[Lemma~1.2]{Bondareva1963}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  If $S$ receives less than $v(S)$ in the imputation $x$, share the difference equally among its
+  members. Give the other players $v(\{i\})$ and equal parts of the rest, which is nonnegative by
+  assumption. This imputation dominates $x$.
+\end{proof}
+
+\begin{proposition}[Majority and glove games]
+  \label{prop:majority-glove}
+  \lean{GameTheoryLib.Examples.Majority.imputations_nonempty, GameTheoryLib.Examples.Majority.core_eq_empty, GameTheoryLib.Examples.Glove.core_eq_singleton}
+  \leanok
+  \uses{thm:core-imputations}
+  Let three players share one unit that any two of them can obtain. There are imputations, but the
+  core is empty. In the glove game one player owns a left glove and two own a right glove, and a pair
+  of gloves is worth $1$. The core is the single vector $(1, 0, 0)$. These are Examples~18.6 and~18.5
+  of~\cite{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the majority game each pair must receive at least $1$, so all three players must receive at
+  least $3/2$. In the glove game the left glove and either right glove must receive at least $1$, so
+  the other right glove receives nothing.
+\end{proof}
+
+\begin{proposition}[An undominated imputation outside the core]
+  \label{prop:undominated}
+  \lean{GameTheoryLib.Examples.Undominated.worth_mem_Icc, GameTheoryLib.Examples.Undominated.core_eq_empty, GameTheoryLib.Examples.Undominated.undominated}
+  \leanok
+  \uses{thm:core-undominated}
+  The assumption of Theorem~\ref{thm:core-undominated} cannot be replaced by
+  $0 \le v(S) \le v(N)$. Let coalitions with players $1$ and $2$ be worth $1$, other coalitions
+  with player $3$ be worth $1/2$, and all others $0$. The core is empty, but the imputation
+  $(1/4, 1/4, 1/2)$ is undominated.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the core, players $1$ and $2$ receive at least $1$ and player $3$ at least $1/2$. In an
+  imputation, player $3$ receives at least $1/2$, so players $1$ and $2$ cannot both receive more
+  than $1/4$. Every other coalition with player $3$ is worth $1/2$, and the remaining ones nothing.
+\end{proof}

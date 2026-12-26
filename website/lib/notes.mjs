@@ -77,6 +77,7 @@ export const modules = {
   'GameTheoryLib.Repeated.Stochastic.NPlayer.Paths': { title: 'Discounted path payoffs' },
   'GameTheoryLib.Repeated.NoRegret.Defs': { title: 'Regret and empirical play' },
   'GameTheoryLib.MeanField.Basic': { title: 'Mean field model' },
+  'GameTheoryLib.Coalitional.Defs': { title: 'Coalitional model' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
   'GameTheoryLib.MathlibExtras.StdSimplexPMF': { title: 'Standard simplex PMF' },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },
