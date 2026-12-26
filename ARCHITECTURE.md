@@ -66,10 +66,12 @@ GameTheoryLib/
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── ProductLaw.lean                   changing the factors of a product law
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
+│   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
@@ -181,7 +183,10 @@ GameTheoryLib/
 │   │       ├── Value.lean                    values and one-step equations
 │   │       ├── Paths.lean                    history-dependent strategies and path expectations
 │   │       ├── BestResponse.lean             deterministic best responses and Nash policies
-│   │       └── MarkovPotential.lean          Markov potentials and deterministic Nash policies
+│   │       ├── MarkovPotential.lean          Markov potentials and deterministic Nash policies
+│   │       ├── PolicyGradient.lean           visits, policy gradients and stationary policies
+│   │       ├── Smoothness.lean               quadratic bound for Markov potentials
+│   │       └── GradientPlay.lean             independent projected gradient play and its rate
 │   ├── NoRegret.lean                   (umbrella)
 │   ├── NoRegret/                         learning from repeated play
 │   │   ├── Defs.lean                       external regret and empirical distributions
@@ -286,9 +291,14 @@ Active module flow:
   MathlibExtras/DiscountedSum + Repeated/Stochastic/NPlayer/Defs ──► Repeated/Stochastic/NPlayer/Value
   MathlibExtras/TrajectoryMeasure + Repeated/Stochastic/NPlayer/Value ──► Repeated/Stochastic/NPlayer/Paths
   MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedTrajectory
+  MathlibExtras/EmpiricalLaw ──► MathlibExtras/ProductLaw
+  MathlibExtras/{MetricProjection, NegEntropy} ──► MathlibExtras/SimplexProjection
   {MathlibExtras/DiscountedTrajectory, NormalForm/Potential/Approximate} + Repeated/Stochastic/NPlayer/Paths
       ──► Repeated/Stochastic/NPlayer/BestResponse
   NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
+  MathlibExtras/{Mixture, ProductLaw} + Repeated/Stochastic/NPlayer/MarkovPotential
+      ──► Repeated/Stochastic/NPlayer/PolicyGradient ──► Repeated/Stochastic/NPlayer/Smoothness
+  MathlibExtras/SimplexProjection + Repeated/Stochastic/NPlayer/Smoothness ──► Repeated/Stochastic/NPlayer/GradientPlay
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness

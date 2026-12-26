@@ -1083,19 +1083,43 @@ converge to it although the players never coordinate.
   (`IsMarkovPotential.exists_deterministic_nash`). There is a Markov potential if the
   actions do not move the state and every state game has a potential, or if the
   players' payoffs differ only by constants.
-- [ ] **Prove a rate for independent gradient play.** In a Markov potential game, all
-  players take projected steps along their own policy gradients. Bound the number of
-  rounds until one of the policies is an $\varepsilon$-Nash policy.
+- [x] **Relate stationary policies to Nash policies.** The
+  [policy gradient](GameTheoryLib/Repeated/Stochastic/NPlayer/PolicyGradient.lean)
+  is the expected discounted number of visits times the value of the action. It is the
+  derivative of the value, and of a Markov potential. If no linearized gain exceeds
+  $\varepsilon$, the policy is $D\varepsilon/(1-\beta)$-Nash
+  (`IsApproxStationary.isApproxNashPolicy`). Here $D$ compares the visits from every first
+  state with the law of the first state.
+- [x] **Prove a rate for independent gradient play.** A Markov potential is
+  [linear up to a quadratic error](GameTheoryLib/Repeated/Stochastic/NPlayer/Smoothness.lean)
+  with constant $L=(1+\beta)R\sum_i|A_i|/(1-\beta)^3$. If all players take
+  [projected steps](GameTheoryLib/Repeated/Stochastic/NPlayer/GradientPlay.lean) of size $1/L$
+  along their own gradients, one of the first $T$ policies is $\varepsilon$-Nash, with $T$ of order
+  $1/\varepsilon^2$ (`IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay`). This holds for
+  the best round and exact gradients. The last policy need not be close to a Nash policy.
 
-**Example.** [Two players prefer opposite states](GameTheoryLib/Examples/Repeated/OpposingStates.lean)
+The rate is a known result: Theorem 3 of `[ZRL24]` bounds the average of the squared gains.
+The proof here uses no derivatives. It corrects the constants in `[LOPP22]`:
+
+- Lemma 4.2 needs the factor $\sqrt{2|S|}$ instead of $\sqrt{|S|}$, and $D$ must cover every
+  first state, not only a random one.
+- The smoothness constant of Lemma 4.4 has a factor $\beta$ that should not be there. The
+  constant is too small for $\beta\le1/10$.
+- Theorem 4.5 inherits these constants.
+
+**Examples.** [Two players prefer opposite states](GameTheoryLib/Examples/Repeated/OpposingStates.lean)
 and the state changes when their actions differ. If the state never changes, one
 player collects $2/(1-\beta)$ and the other nothing. One player who mixes equally
 in every state fixes all values. Every state game has a potential, but for $\beta>0$ no
 deterministic policy is a Nash policy, so there is no Markov potential.
+A [policy with one mistake](GameTheoryLib/Examples/Repeated/OneMistake.lean) shows that both changes
+to Lemma 4.2 are needed. In [repeated coordination](GameTheoryLib/Examples/Repeated/CoordinationPlay.lean)
+every valid smoothness constant is at least $1/(1-\beta)$. Gradient play that starts at equal
+mixing stays there, at half of the largest value.
 
 **Plan and reading.** [Implementation plan](plans/5G.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
-`[LOPP22]` §§2–3.
+`[LOPP22]` §§2–4, `[ZRL24]` §3 and Theorem 3, and `[AKLM21]` Lemmas 4.1 and D.3.
 
 ## 6 Extensive-form games
 

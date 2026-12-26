@@ -218,7 +218,8 @@ later rounds may be worse.
 
 This is a known result with other constants. Zhang, Ren & Li bound the average of the
 squared gains, which also bounds the best round, for a fixed law of the first state. They
-have `64` where `L = G.smoothness R` gives `16 * (1 + β)`.
+have `64` where `L = G.smoothness R` gives `16 * (1 + β)`. Their power of `1 - β` is lower by two,
+because their mismatch `M` compares any two policies and is at most `D / (1 - β)`.
 
 Theorem 4.5 of Leonardos et al. has the factor `β` in place of `1 + β`. With `β = 0` its step
 size is not defined, and for small `β` its number of rounds is less than one. That theorem also
