@@ -508,6 +508,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
+#print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle
+#print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle
 
 -- Headline worked examples · MeanField
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff

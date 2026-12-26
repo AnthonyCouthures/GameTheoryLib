@@ -11,17 +11,18 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Fictitious play that never coordinates
+# Fictitious play that need not coordinate
 
 Two players each gain one if they choose the same action. They start with different
 actions and both switch in every round. This is a fictitious play, because after an even
 number of rounds the beliefs are uniform and every action is a best response. The beliefs
-converge to the uniform equilibrium, but the players never coordinate. Breaking the first
-tie toward a common action would instead lead to coordination forever.
+converge to the uniform equilibrium, but the players never coordinate. If they break the first
+tie toward a common action, they coordinate forever, and the beliefs converge to a pure
+equilibrium.
 
 Reference: Monderer & Shapley, *Fictitious Play Property for Games with Identical
 Interests* (1996), §2, Remark 2. The remark says that this play converges to the uniform
-equilibrium, but that depends on how the ties are broken.
+equilibrium, but that depends on how the ties are broken. See `plans/MS96b-errata.md`.
 -/
 
 namespace GameTheoryLib.Examples.FictitiousPlay
@@ -128,6 +129,75 @@ theorem tendsto_beliefs (i b : Bool) :
   · simp only [(weights_beliefs _ _).2]
     have := hzero.const_sub (1 / 2 : ℝ)
     rwa [sub_zero] at this
+
+/-- This play has the same first two rounds, and then both players always choose `true`. -/
+def settle (t : ℕ) (i : Bool) : Bool := if t = 0 then i else if t = 1 then !i else true
+
+/-- From the third round on, the players of `settle` agree and earn one. -/
+theorem payoff_settle (t : ℕ) (i : Bool) : game.payoff (settle (t + 2)) i = 1 := by
+  simp [settle]
+
+/-- After `t + 2` rounds of `settle`, each player has chosen `false` exactly once. -/
+theorem weights_beliefs_settle (t : ℕ) (i : Bool) :
+    (game.beliefs settle (t + 1) i).weights true = ((t : ℝ) + 1) / (t + 2) := by
+  have hstep (t : ℕ) : (game.beliefs settle (t + 1) i).weights true =
+      (1 - 1 / ((t : ℝ) + 2)) * (game.beliefs settle t i).weights true +
+        1 / ((t : ℝ) + 2) * (StdSimplex.single (R := ℝ) (settle (t + 1) i)).weights true := by
+    rw [← iConvexComb_weights_single, iConvexComb_beliefs_succ, iConvexComb_weights_single]
+  induction t with
+  | zero =>
+    rw [hstep, ← iConvexComb_weights_single (game.beliefs settle 0 i), beliefs,
+      iConvexComb_empirical]
+    cases i <;> simp [settle]
+    norm_num
+  | succ t ih =>
+    have hs : settle (t + 1 + 1) i = true := by simp [settle]
+    rw [hstep, ih, hs, StdSimplex.weights_single, Finsupp.single_eq_same]
+    push_cast
+    field_simp
+    ring
+
+/-- The play `settle` is also a fictitious play. It differs from `play` only in the way the
+players break the tie of the third round, when their beliefs are uniform. -/
+theorem isFictitiousPlay_settle : game.IsFictitiousPlay settle := by
+  refine isFictitiousPlay_iff.mpr fun t i b => ?_
+  simp only [deviate]
+  rw [expectedPayoff_update, expectedPayoff_update, iConvexComb_single, iConvexComb_single]
+  cases t with
+  | zero =>
+    have h : (game.beliefs settle 0 !i).weights (!i) = 1 := by
+      rw [← iConvexComb_weights_single, beliefs, iConvexComb_empirical]
+      simp [settle]
+    have hs : settle (0 + 1) i = !i := by simp [settle]
+    rw [hs, h]
+    exact StdSimplex.weights_apply_le_one _ b
+  | succ t =>
+    have hs : settle (t + 1 + 1) i = true := by simp [settle]
+    have h := (game.beliefs settle (t + 1) !i).total_of_fintype
+    rw [Fintype.sum_bool, weights_beliefs_settle] at h
+    rw [hs]
+    cases b with
+    | true => exact le_rfl
+    | false =>
+      rw [weights_beliefs_settle]
+      have : 1 / 2 ≤ ((t : ℝ) + 1) / (t + 2) := by
+        rw [div_le_div_iff₀ (by norm_num) (by positivity)]
+        linarith only [(Nat.cast_nonneg t : (0 : ℝ) ≤ t)]
+      linarith only [h, this]
+
+/-- The beliefs of `settle` converge to the equilibrium where both players choose `true`. So the
+limit of a fictitious play with these first moves depends on how ties are broken. -/
+theorem tendsto_beliefs_settle (i : Bool) :
+    Tendsto (fun t => (game.beliefs settle t i).weights true) atTop (𝓝 1) := by
+  rw [← tendsto_add_atTop_iff_nat 1]
+  have := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat 1)
+  have := this.const_sub (1 : ℝ)
+  rw [sub_zero] at this
+  refine this.congr fun t => ?_
+  rw [weights_beliefs_settle, Function.comp_apply]
+  push_cast
+  field_simp
+  ring
 
 end
 

@@ -55,7 +55,7 @@ end CournotLearning
 
 section FictitiousPlay
 
-open Filter
+open Filter Topology
 
 example : ¬ ∃ t, Examples.FictitiousPlay.play t false = Examples.FictitiousPlay.play t true := by
   rintro ⟨t, h⟩
@@ -68,6 +68,17 @@ example {ε : ℝ} (hε : 0 < ε) :
       (Examples.Coordination.game.beliefs Examples.FictitiousPlay.play t) :=
   Examples.Coordination.isExactPotential.eventually_isApproxNashEquilibrium
     Examples.FictitiousPlay.isFictitiousPlay hε
+
+-- Two fictitious plays with the same first two rounds can have different limits.
+example : (∀ t < 2, Examples.FictitiousPlay.settle t = Examples.FictitiousPlay.play t) ∧
+    Tendsto (fun t => (Examples.Coordination.game.beliefs
+      Examples.FictitiousPlay.settle t true).weights true) atTop (𝓝 1) ∧
+    Tendsto (fun t => (Examples.Coordination.game.beliefs
+      Examples.FictitiousPlay.play t true).weights true) atTop (𝓝 (1 / 2)) := by
+  refine ⟨fun t ht => funext fun i => ?_, Examples.FictitiousPlay.tendsto_beliefs_settle true,
+    Examples.FictitiousPlay.tendsto_beliefs true true⟩
+  obtain rfl | rfl : t = 0 ∨ t = 1 := by omega
+  all_goals simp [Examples.FictitiousPlay.settle, Examples.FictitiousPlay.play]
 
 end FictitiousPlay
 

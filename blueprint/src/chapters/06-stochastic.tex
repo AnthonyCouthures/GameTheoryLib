@@ -1159,7 +1159,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{theorem}[Fictitious play in finite potential games]
   \label{thm:fictitious-play}
-  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play}
+  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle}
   \leanok
   \uses{prop:mixed-potential}
   In a \emph{fictitious play}, every action after the first round is a best response to the
@@ -1168,7 +1168,10 @@ feasible set of a game with continuous actions. All feedback is exact.
   $\varepsilon>0$~\cite[Theorem~2.4]{MondererShapley1996}. For identical payoffs this
   is~\cite[Theorem~A]{MondererShapleyFictitious1996}. In the coordination game, alternating
   between the two miscoordinated profiles is a fictitious play. Its beliefs converge to the
-  uniform equilibrium, and every round pays zero.
+  uniform equilibrium, and every round pays zero. If the players instead break the tie of the
+  third round toward the same action, they agree forever and the beliefs converge to a pure
+  equilibrium. So the limit in~\cite[Remark~2]{MondererShapleyFictitious1996} depends on how
+  ties are broken.
 \end{theorem}
 
 \begin{proof}
