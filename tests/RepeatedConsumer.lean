@@ -140,6 +140,63 @@ example {φ : S → (∀ i, A i) → ℝ} (hP : ∀ s a, G.transition s a = .sin
     (hφ : ∀ s, (G.stateGame s).IsExactPotential (φ s)) : ∃ Φ, G.IsMarkovPotential Φ :=
   ⟨_, StochasticGame.isMarkovPotential_of_isExactPotential_stateGame hP hφ⟩
 
+section Gradient
+
+variable [Fintype S] [DecidableEq S] [∀ i, Fintype (A i)] {μ : StdSimplex ℝ S}
+
+-- Four equally likely first states: a policy that is stationary up to `ε` loses at most
+-- `4 * ε / (1 - β)`.
+example {ε : ℝ} {π : StochasticGame.Policy S A} (hμ : ∀ y, μ.weights y = 1 / 4)
+    (h : G.IsApproxStationary μ ε π) : G.IsApproxNashPolicy (4 * ε / (1 - G.discount)) π := by
+  have hD := G.hasMismatchBound_of_le (μ := μ) (m := 1 / 4) (by norm_num) fun y => (hμ y).ge
+  rw [one_div_one_div] at hD
+  exact h.isApproxNashPolicy hD
+
+-- Stationary policies are Nash policies when every state is a possible first state.
+example {π : StochasticGame.Policy S A} (hμ : ∀ y, 0 < μ.weights y)
+    (h : ∀ i q, G.linearGain μ π i q ≤ 0) : G.IsNashPolicy π :=
+  (StochasticGame.isApproxStationary_zero_iff hμ).mp h
+
+-- A policy without any linearized gain in the unit ball is a Nash policy.
+example {π : StochasticGame.Policy S A} (hμ : ∀ y, 1 / 4 ≤ μ.weights y)
+    (h : G.IsUnitBallStationary μ 0 π) : G.IsNashPolicy π := by
+  have := h.isApproxNashPolicy (G.hasMismatchBound_of_le (by norm_num) hμ)
+  rwa [mul_zero, zero_div, StochasticGame.isApproxNashPolicy_zero_iff] at this
+
+-- Every player's policy gradient is the gradient of the potential.
+example {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
+    (q : S → MixedStrategy (A i)) :
+    derivWithin (fun t => μ.iConvexComb fun s =>
+      Φ s (Function.update π i fun y => mix (π i y) (q y) t)) (Set.Icc 0 1) 0 =
+        ∑ s, ∑ a, G.policyGradient μ π i s a * ((q s).weights a - (π i s).weights a) :=
+  (hΦ.hasDerivWithinAt μ π i q).derivWithin (uniqueDiffOn_Icc_zero_one 0 (by simp))
+
+-- From a Nash policy, a joint move raises the potential at most quadratically.
+example {R : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
+    (hR : ∀ s a i, |G.payoff s a i| ≤ R) {π : StochasticGame.Policy S A} (h : G.IsNashPolicy π)
+    (hμ : ∀ y, 0 < μ.weights y) (π' : StochasticGame.Policy S A) :
+    (μ.iConvexComb fun s => Φ s π') - (μ.iConvexComb fun s => Φ s π) ≤
+      G.smoothness R / 2 * StochasticGame.sqDist π' π := by
+  have h₁ := (abs_le.mp (hΦ.abs_sub_sub_sum_linearGain_le hR μ π π')).2
+  have h₂ := Finset.sum_nonpos fun i (_ : i ∈ Finset.univ) =>
+    (StochasticGame.isApproxStationary_zero_iff hμ).mpr h i (π' i)
+  linarith
+
+-- For every positive error, gradient play reaches an approximate Nash policy at some round.
+example [Nonempty N] [∀ i, Nonempty (A i)] {R m ε : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ}
+    (hΦ : G.IsMarkovPotential Φ) (hR₀ : 0 < R) (hR : ∀ s a i, |G.payoff s a i| ≤ R) (hm : 0 < m)
+    (hμ : ∀ y, m ≤ μ.weights y) (hε : 0 < ε) (π₀ : StochasticGame.Policy S A) :
+    ∃ t, G.IsApproxNashPolicy ε (G.gradientPlay μ (1 / G.smoothness R) π₀ t) := by
+  have hβ : 0 < 1 - G.discount := sub_pos.mpr G.discount_lt_one
+  obtain ⟨T, hT⟩ := exists_nat_ge (32 * (1 + G.discount) * Fintype.card N * Fintype.card S *
+    (∑ i, (Fintype.card (A i) : ℝ)) * R ^ 2 / ((1 - G.discount) ^ 6 * m ^ 2 * ε ^ 2))
+  rw [div_le_iff₀ (by positivity)] at hT
+  obtain ⟨t, -, ht⟩ := hΦ.exists_isApproxNashPolicy_gradientPlay_of_le hR₀ hR hm hμ hε.le π₀
+    T.succ_pos (hT.trans (mul_le_mul_of_nonneg_right (by simp) (by positivity)))
+  exact ⟨t, ht⟩
+
+end Gradient
+
 end AnyNumberOfPlayers
 
 section Learning

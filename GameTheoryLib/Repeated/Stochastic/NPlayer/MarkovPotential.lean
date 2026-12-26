@@ -32,6 +32,30 @@ Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Def
 @[expose] def IsMarkovPotential (G : StochasticGame N S A) (Φ : S → Policy S A → ℝ) : Prop :=
   ∀ s, (G.policyGame s).IsExactPotential (Φ s)
 
+/-- A Markov potential with payoffs between `-R` and `R` increases by at most
+`2 * |N| * R / (1 - β)` between any two policies. -/
+theorem IsMarkovPotential.iConvexComb_sub_le (hΦ : G.IsMarkovPotential Φ)
+    (hR : ∀ s a i, |G.payoff s a i| ≤ R) (μ : StdSimplex ℝ S) (π π' : Policy S A) :
+    (μ.iConvexComb fun s => Φ s π') - (μ.iConvexComb fun s => Φ s π) ≤
+      2 * Fintype.card N * R / (1 - G.discount) := by
+  have key (t : Finset N) (s : S) : Φ s (t.piecewise π' π) - Φ s π ≤
+      t.card * (2 * (R / (1 - G.discount))) := by
+    induction t using Finset.induction_on with
+    | empty => simp
+    | insert i t hi ih =>
+      have h : Φ s (update (t.piecewise π' π) i (π' i)) - Φ s (t.piecewise π' π) =
+          G.value (update (t.piecewise π' π) i (π' i)) s i - G.value (t.piecewise π' π) s i :=
+        hΦ s (t.piecewise π' π) i (π' i)
+      have h₁ := (abs_le.mp (G.abs_value_le (update (t.piecewise π' π) i (π' i)) hR s i)).2
+      have h₂ := (abs_le.mp (G.abs_value_le (t.piecewise π' π) hR s i)).1
+      rw [Finset.piecewise_insert, Finset.card_insert_of_notMem hi, Nat.cast_add_one]
+      linarith only [h, h₁, h₂, ih]
+  rw [← iConvexComb_sub]
+  refine (iConvexComb_mono fun s _ => ?_).trans_eq (iConvexComb_const μ _)
+  have := key Finset.univ s
+  rw [Finset.piecewise_univ, Finset.card_univ] at this
+  exact this.trans_eq (by ring)
+
 /-- A finite Markov potential game has a deterministic Nash policy.
 
 The source maximizes a single potential over all mixed policies and then removes the mixing,

@@ -6,6 +6,28 @@ open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
 -- Keep sections sorted alphabetically by topic.
 
+section CoordinationPlay
+
+open GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+-- In a game played once, the potential is not affine: the constant zero is too small.
+example (μ : Convexity.StdSimplex ℝ Unit) : ¬ ∀ π π',
+    ∑ i, (CoordinationPlay.game ⟨0, by simp⟩).linearGain μ π i (π' i) - 0 / 2 * sqDist π' π ≤
+      (μ.iConvexComb fun s => (CoordinationPlay.game ⟨0, by simp⟩).value π' s false) -
+        μ.iConvexComb fun s => (CoordinationPlay.game ⟨0, by simp⟩).value π s false := fun h => by
+  have := CoordinationPlay.one_div_le_of_lower_bound _ h
+  norm_num at this
+
+-- Gradient play can stay at a Nash policy that is worse than another policy for both players.
+example (b : Set.Ico (0 : ℝ) 1) (μ : Convexity.StdSimplex ℝ Unit) (t : ℕ) :
+    (CoordinationPlay.game b).gradientPlay μ 1 CoordinationPlay.uniform t =
+      CoordinationPlay.uniform ∧ ∃ π, ∀ s i, (CoordinationPlay.game b).value
+        CoordinationPlay.uniform s i < (CoordinationPlay.game b).value π s i :=
+  ⟨CoordinationPlay.gradientPlay_uniform b μ one_pos t, _,
+    CoordinationPlay.value_uniform_lt b true⟩
+
+end CoordinationPlay
+
 section CournotLearning
 
 open Filter Set Topology
@@ -48,6 +70,29 @@ example {ε : ℝ} (hε : 0 < ε) :
     Examples.FictitiousPlay.isFictitiousPlay hε
 
 end FictitiousPlay
+
+section OneMistake
+
+open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+-- With one state, the loss is one, but the bound with `√|S|` is only `1 / √2`.
+example (μ : StdSimplex ℝ Unit) :
+    (OneMistake.game Unit).IsUnitBallStationary μ (1 / √2) (OneMistake.mistake ()) ∧
+      ¬ (OneMistake.game Unit).IsApproxNashPolicy (1 / √2) (OneMistake.mistake ()) := by
+  have hμ : μ.weights () = 1 := by simp
+  refine ⟨hμ ▸ OneMistake.isUnitBallStationary, fun h => ?_⟩
+  rw [OneMistake.isApproxNashPolicy_iff, le_div_iff₀ (by positivity), one_mul] at h
+  exact h.not_gt (Real.one_lt_sqrt_two)
+
+-- With two equally likely states, the factor `√(2 * |S|)` does not save the coefficient one.
+example {μ : StdSimplex ℝ Bool} (hμ : μ.weights true = 1 / 2) :
+    ¬ (OneMistake.game Bool).IsApproxNashPolicy (√(2 * Fintype.card Bool) * 1 *
+      (μ.weights true / √2) / (1 - (OneMistake.game Bool).discount)) (OneMistake.mistake true) := by
+  refine OneMistake.not_isApproxNashPolicy_corrected ?_
+  rw [hμ, Fintype.card_bool, Nat.cast_ofNat]
+  nlinarith only [Real.sq_sqrt (zero_le_two (α := ℝ)), Real.sqrt_nonneg 2]
+
+end OneMistake
 
 section OnlineLearning
 

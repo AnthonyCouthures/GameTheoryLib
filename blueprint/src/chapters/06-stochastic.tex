@@ -10,11 +10,11 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         \leanmod{GameTheoryLib.Repeated.Stochastic.Shapley} proves the Bellman contraction.
         \leanmod{GameTheoryLib.Repeated.Stochastic.Optimality} verifies stationary play
         against all behavioral opponents.
-  \item \textbf{Any number of players (Phase~5G, first part).}
+  \item \textbf{Any number of players (Phase~5G).}
         \leanmod{GameTheoryLib.Repeated.Stochastic.NPlayer} defines values of
         stationary policies through one-step equations and expectations over paths. It
-        finds deterministic Nash policies in Markov potential games. A rate for independent
-        gradient play is planned.
+        finds deterministic Nash policies in Markov potential games and proves a rate for
+        independent gradient play.
   \item \textbf{Blackwell approachability (Phase~5B, planned).}
         Half-space steering uses metric projection and finite minimax to
         control mean-square distance and prove almost-sure convergence.
@@ -421,6 +421,167 @@ Chapter~\ref{chap:information}.
   \uses{thm:markov-potential-nash, thm:policy-best-response}
   Against a deterministic opponent each player can choose the next state, and the players
   want different ones. Theorem~\ref{thm:markov-potential-nash} then excludes a Markov potential.
+\end{proof}
+
+\begin{definition}[Policy gradient and stationary policies]
+  \label{def:policy-gradient}
+  \lean{GameTheoryLib.StochasticGame.visits, GameTheoryLib.StochasticGame.policyGradient, GameTheoryLib.StochasticGame.linearGain, GameTheoryLib.StochasticGame.HasMismatchBound, GameTheoryLib.StochasticGame.IsApproxStationary, GameTheoryLib.StochasticGame.IsUnitBallStationary}
+  \leanok
+  \uses{def:nash-policy, def:discounted-sum}
+  Let the first state have law $\mu$, and let $\nu^\pi(s)$ be the expected discounted number of
+  visits to $s$. The \emph{policy gradient} of player $i$ is $\nu^\pi(s)\,Q_i^\pi(s, a)$. The
+  \emph{linearized gain} from $\pi_i$ to $q$ is
+  \[
+    g_i^\pi(q) \;=\; \sum_{s, a} \nu^\pi(s)\, Q_i^\pi(s, a)\,\bigl(q(a \mid s) - \pi_i(a \mid s)\bigr).
+  \]
+  A policy is \emph{$\varepsilon$-stationary} if $g_i^\pi(q) \le \varepsilon$ for all $i$ and $q$. A
+  number $D$ is a \emph{mismatch bound} if under every policy, from every first state,
+  $1 - \beta$ times the expected discounted visits to $y$ is at most $D\mu(y)$.
+\end{definition}
+
+\begin{theorem}[Stationary policies are approximate Nash policies]
+  \label{thm:stationary-nash}
+  \lean{GameTheoryLib.StochasticGame.IsApproxStationary.isApproxNashPolicy, GameTheoryLib.StochasticGame.IsUnitBallStationary.isApproxNashPolicy, GameTheoryLib.StochasticGame.isApproxStationary_zero_iff, GameTheoryLib.StochasticGame.hasMismatchBound_of_le}
+  \leanok
+  \uses{def:policy-gradient}
+  An $\varepsilon$-stationary policy is a $\frac{D\varepsilon}{1-\beta}$-Nash policy, in every
+  stochastic game. If $\mu \ge m > 0$ at every state, then $D = 1/m$ is a mismatch bound, and the
+  Nash policies are exactly the $0$-stationary policies~\cite[Theorem~1]{ZhangRenLi2024}. If only
+  joint changes in the Euclidean unit ball are tested, the bound is
+  $\sqrt{2|S|}\,\frac{D\varepsilon}{1-\beta}$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response, lem:discounted-sum}
+  The exact gain of $q$ is a sum of one-step gains weighted by the visits under the new
+  policy. Replace the one-step gains by those of the best actions, which are nonnegative.
+  Bound the visits by $D\mu/(1-\beta)$ and use $\mu \le \nu^\pi$. The case of one player is
+  in~\cite[Lemma~4.1]{AgarwalKakadeLeeMahajan2021}. For the unit ball, move the fraction
+  $1/\sqrt{2|S|}$ of the way to $q$.
+\end{proof}
+
+\begin{remark}[Two corrections]
+  The source has the factor $\sqrt{|S|}$, but two policies of one player can be at the distance
+  $\sqrt{2|S|}$. Its coefficient $D$ covers only the visits from a random first state, while
+  Nash policies are defined from every first
+  state~\cite[Lemma~4.2 and Definition~3]{LeonardosOvermanPanageasPiliouras2022}.
+\end{remark}
+
+\begin{proposition}[Both corrections are needed]
+  \label{prop:one-mistake}
+  \lean{GameTheoryLib.Examples.OneMistake.isUnitBallStationary, GameTheoryLib.Examples.OneMistake.isApproxNashPolicy_iff, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy_corrected, GameTheoryLib.Examples.OneMistake.bound_eq_one}
+  \leanok
+  \uses{def:policy-gradient}
+  A policy that is wrong at one state $s_0$ loses exactly one. In the unit ball it is
+  $\mu(s_0)/\sqrt 2$-stationary. The bound of the source is smaller than one if there is one
+  state, or if there are two and $\mu(s_0) < 1$. With one state, the corrected
+  bound is exactly one. With two equally likely states, the factor $\sqrt{2|S|}$ alone is not
+  enough: with the coefficient $D = 1$ of the source, the bound is still smaller than one.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the unit ball the probability of the right action at $s_0$ is at most $1/\sqrt 2$.
+\end{proof}
+
+\begin{theorem}[The policy gradient as a derivative]
+  \label{thm:policy-gradient-derivative}
+  \lean{GameTheoryLib.StochasticGame.hasDerivWithinAt_value, GameTheoryLib.StochasticGame.IsMarkovPotential.hasDerivWithinAt}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  $g_i^\pi(q)$ is the derivative at $t = 0$ of player $i$'s value, averaged over $\mu$, when they
+  play $(1-t)\pi_i + tq$~\cite[Lemma~3]{ZhangRenLi2024}. It is also the derivative of every Markov
+  potential.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response}
+  The exact gain is $t$ times a discounted sum along the new chain. This sum
+  converges to the one along the old chain, because the chains differ by a multiple of $t$.
+\end{proof}
+
+\begin{theorem}[Quadratic bound for a Markov potential]
+  \label{thm:markov-potential-smooth}
+  \lean{GameTheoryLib.StochasticGame.smoothness, GameTheoryLib.StochasticGame.sqDist, GameTheoryLib.StochasticGame.IsMarkovPotential.abs_sub_sub_sum_linearGain_le, GameTheoryLib.MathlibExtras.l1Dist_independentProduct_le}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  Let the payoffs lie in $[-R, R]$ and $L = (1+\beta)R\sum_i |A_i| / (1-\beta)^3$. For all
+  policies $\pi$ and $\pi'$, the potential $\Phi_\mu = \sum_s \mu(s)\Phi_s$ satisfies
+  \[
+    \Bigl| \Phi_\mu(\pi') - \Phi_\mu(\pi) - \sum_i g_i^\pi(\pi_i') \Bigr|
+      \;\le\; \frac{L}{2}\, \|\pi' - \pi\|^2 .
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response, lem:discounted-sum}
+  Let the players change one after the other. Each change is given exactly by the one-step
+  gains. The players who moved before change the action values and the chain by at most a
+  multiple of their $\ell^1$ changes $\delta_j$. The errors add up to at most
+  $\frac{(1+\beta)R}{2(1-\beta)^3}\bigl(\sum_i \delta_i\bigr)^2$. Apply the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{remark}[Known constants]
+  The bound with $2$ in place of $1 + \beta$ follows from the Lipschitz bound for the gradient
+  in~\cite[Lemma~18]{ZhangRenLi2024}, and~\cite[Lemma~D.3]{AgarwalKakadeLeeMahajan2021} treats one
+  player. The constant $2n\beta\max_i|A_i|/(1-\beta)^3$ of~\cite[Lemma~4.4]{LeonardosOvermanPanageasPiliouras2022}
+  has a factor $\beta$ that should not be there.
+\end{remark}
+
+\begin{theorem}[Rate of independent gradient play]
+  \label{thm:gradient-play-rate}
+  \lean{GameTheoryLib.MathlibExtras.simplexProjection, GameTheoryLib.StochasticGame.gradientStep, GameTheoryLib.StochasticGame.gradientPlay, GameTheoryLib.StochasticGame.gradientStep_eq_self_iff, GameTheoryLib.StochasticGame.IsMarkovPotential.mul_sqDist_gradientStep_le, GameTheoryLib.StochasticGame.IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay, GameTheoryLib.StochasticGame.IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay_of_le}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  In each round every player adds $1/L$ times their policy gradient to their policy and projects
+  onto the mixed actions in each state. Let $\Phi_\mu$ increase by at most $C$ between any two
+  policies, and let $D$ be a mismatch bound. If
+  \[
+    T \;\ge\; \frac{16\,|S|\,L\,C\,D^2}{(1-\beta)^2\varepsilon^2},
+  \]
+  one of the first $T$ policies is an $\varepsilon$-Nash policy. One can always take
+  $C = 2nR/(1-\beta)$ and $D = 1/\min_s \mu(s)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:markov-potential-smooth, thm:stationary-nash}
+  By the inequality for the projection and Theorem~\ref{thm:markov-potential-smooth}, a round of
+  length $d$ raises $\Phi_\mu$ by at least $\frac L2 d^2$. So one of the first $T$ rounds has
+  $d^2 \le 2C/(LT)$. The policy before this round is $2\sqrt{2|S|}\,Ld$-stationary. Apply
+  Theorem~\ref{thm:stationary-nash}.
+\end{proof}
+
+\begin{remark}[What the rate says]
+  The rate is known. Theorem~3 of~\cite{ZhangRenLi2024} bounds the average of the squared gains.
+  Theorem~4.5 of~\cite{LeonardosOvermanPanageasPiliouras2022} has the constants that are
+  corrected above. The result is about the best round with exact gradients. It is not convergence
+  of the last policy, and $D$ can be large.
+\end{remark}
+
+\begin{proposition}[Repeated coordination]
+  \label{prop:coordination-play}
+  \lean{GameTheoryLib.Examples.CoordinationPlay.one_div_le_of_lower_bound, GameTheoryLib.Examples.CoordinationPlay.not_lower_bound, GameTheoryLib.Examples.CoordinationPlay.gradientPlay_uniform, GameTheoryLib.Examples.CoordinationPlay.value_uniform_lt}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  Two players repeat a game forever and earn one when their actions agree.
+  \begin{enumerate}
+    \item Every $L$ for which the bound of Theorem~\ref{thm:markov-potential-smooth} holds in this
+          game is at least $1/(1-\beta)$. The constant of the source is smaller than this for
+          $\beta \le 1/10$.
+    \item Gradient play that starts at equal mixing stays there. This Nash policy has half of
+          the largest value.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:gradient-play-rate}
+  At equal mixing all linearized gains are zero. If both players then change so that they
+  never agree, the value falls by $1/(2(1-\beta))$, and the squared distance is one.
 \end{proof}
 
 \section{Blackwell approachability}

@@ -40,6 +40,12 @@ example [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClas
   simp_rw [integral_tsum_chainState P h]
   exact sum_occupancy h s
 
+-- Replacing one step of a chain that never moves changes the discounted sum in proportion.
+example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discountedSum (.single ·) β f) -
+    discountedSum (.single ·) β f s| ≤ c) :
+    |discountedSum P β f s - discountedSum (.single ·) β f s| ≤ |β| * c / (1 - |β|) :=
+  abs_discountedSum_sub_discountedSum_le hβ (fun y => by rw [iConvexComb_single]; exact h y) s
+
 end DiscountedChains
 
 section DiscountedTrajectories
@@ -357,6 +363,29 @@ example (q : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X) (h : ∀ n a, p n
 
 end PrefixLaws
 
+section ProductLaws
+
+open Convexity
+
+-- With one factor replaced by a point mass, only the other coordinates stay random.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} (p : ∀ i, StdSimplex ℝ (X i))
+    (i : ι) (a : X i) (f : (∀ j, X j) → ℝ) :
+    (independentProduct (Function.update p i (.single a))).iConvexComb f =
+      (independentProduct p).iConvexComb fun x => f (Function.update x i a) := by
+  rw [iConvexComb_independentProduct_update, iConvexComb_single]
+
+-- If only one factor changes, only its distance counts.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} [∀ i, Fintype (X i)]
+    (p : ∀ i, StdSimplex ℝ (X i)) (i : ι) (q : StdSimplex ℝ (X i)) :
+    l1Dist (independentProduct (Function.update p i q)) (independentProduct p) ≤
+      l1Dist q (p i) := by
+  refine (l1Dist_independentProduct_le _ _).trans_eq ?_
+  rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i), Function.update_self]
+  intro j _ hj
+  simp [l1Dist, Function.update_of_ne hj]
+
+end ProductLaws
+
 section QuadraticAndSchur
 
 open Matrix
@@ -402,6 +431,23 @@ example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
   not_bddAbove_neg_quadratic_of_exists_neg hv s c
 
 end QuadraticAndSchur
+
+section SimplexProjection
+
+open Convexity
+
+-- Projecting the weights of a law gives the law back.
+example {X : Type*} [Fintype X] [Nonempty X] (p : StdSimplex ℝ X) :
+    simplexProjection (fun x => p.weights x) = p :=
+  (simplexProjection_eq_iff _ p).mpr fun q => by simp
+
+-- The point `(2, 0)` is outside the simplex. The nearest law is the first vertex.
+example : simplexProjection ![(2 : ℝ), 0] = .single 0 :=
+  (simplexProjection_eq_iff _ _).mpr fun q => by
+    simp only [Fin.sum_univ_two, StdSimplex.weights_single, Finsupp.single_apply]
+    norm_num
+
+end SimplexProjection
 
 section StdSimplex
 

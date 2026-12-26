@@ -231,6 +231,11 @@ variable {G} {π : Policy S A} {ε : ℝ}
 theorem isApproxNashPolicy_zero_iff : G.IsApproxNashPolicy 0 π ↔ G.IsNashPolicy π :=
   forall_congr' fun _ => StrategicGame.isApproxNashEquilibrium_zero_iff
 
+/-- An `ε`-Nash policy is an `ε'`-Nash policy for every larger `ε'`. -/
+theorem IsApproxNashPolicy.mono {ε' : ℝ} (h : G.IsApproxNashPolicy ε π) (hε : ε ≤ ε') :
+    G.IsApproxNashPolicy ε' π :=
+  fun s i q => (h s i q).trans (add_le_add_right hε _)
+
 /-- A policy is a Nash policy if and only if no action improves on it in one step, at any
 state and for any player. -/
 theorem isNashPolicy_iff_actionValue_le [Finite S] :
