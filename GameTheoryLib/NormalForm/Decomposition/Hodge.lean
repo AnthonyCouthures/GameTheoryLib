@@ -321,7 +321,8 @@ theorem isInternal_hodgeSubspace : DirectSum.IsInternal (hodgeSubspace A) := by
 
 /-! ### Strategic equivalence with the strategic projection -/
 
-private theorem payoffDiff_strategic_eq (u : PayoffSpace A ℝ) :
+/-- Dropping the nonstrategic component leaves the unilateral difference flow intact. -/
+theorem payoffDiff_strategic_eq (u : PayoffSpace A ℝ) :
     payoffDiff A (potentialComponent A u + harmonicComponent A u) = payoffDiff A u := by
   conv_rhs =>
     rw [← hodge_add A u, map_add, LinearMap.mem_ker.mp (nonStrategicComponent_mem A u), add_zero]

@@ -65,7 +65,9 @@ int main(void) {
 `, 'ascii')
     execFileSync(gcc, ['-O2', shimSrc, '-o', shimExe], { stdio: 'inherit' })
   }
-  env.PATH = `${shimDir};${env.PATH ?? ''}`
+  // Spreading process.env loses Windows' case-insensitive lookup (often "Path").
+  const pathKey = Object.keys(env).find(key => key.toUpperCase() === 'PATH') ?? 'PATH'
+  env[pathKey] = `${shimDir};${env[pathKey] ?? ''}`
   return env
 }
 
@@ -133,7 +135,8 @@ function postProcessDocs() {
     const navHtml = readFileSync(navbarPath, 'utf8')
     const backLinks =
       '<div class="nav_link"><a href="../index.html">← GameTheoryLib home</a></div>' +
-      '<div class="nav_link"><a href="../dependencies.html">Dependency graph</a></div>'
+      '<div class="nav_link"><a href="../dependencies.html">Dependency graph</a></div>' +
+      '<div class="nav_link"><a href="../papers.html">Formalized papers</a></div>'
     if (!navHtml.includes('../index.html')) {
       writeFileSync(
         navbarPath,
@@ -148,12 +151,13 @@ function postProcessDocs() {
     const idxHtml = readFileSync(indexPath, 'utf8')
     const welcome = [
       '<h1>GameTheoryLib API Documentation</h1>',
-      '<p>Auto-generated with <code>doc-gen4</code> for all <code>GameTheoryLib</code> theory and example modules. ',
+      '<p>Auto-generated with <code>doc-gen4</code> for all theory, example and paper modules. ',
       'Identifiers from Mathlib and Lean core link directly to ',
       `<a href="${mathlibDocs}">mathlib4_docs</a>.</p>`,
       '<ul>',
       '<li><a href="./GameTheoryLib.html">GameTheoryLib</a> — root import of all reusable game-theory modules (NormalForm, Dynamic, ExtensiveForm, Information, Repeated, MeanField, MathlibExtras).</li>',
       '<li><a href="./GameTheoryLib/Examples.html">GameTheoryLib.Examples</a> — worked games, control benchmarks, and counterexamples.</li>',
+      '<li><a href="./GameTheoryLib/Papers.html">GameTheoryLib.Papers</a> — <a href="../papers.html">numbered results by paper</a>.</li>',
       '<li><a href="../index.html">← Back to GameTheoryLib overview</a> · <a href="../dependencies.html">Dependency graph</a> · <a href="../progress.html">Axiom audit</a></li>',
       '</ul>',
     ].join('')
@@ -174,7 +178,7 @@ run('lake', ['build', 'gen-docs'], docbuildDir, env)
 // 2. Clean prior doc output so no stale transitive Mathlib/Lean pages remain.
 rmSync(docOutDir, { recursive: true, force: true })
 
-// 3. Run gen-docs against the compiled GameTheoryLib + GameTheoryLib.Examples environment.
+// 3. Render the theory, examples and papers from their compiled umbrellas.
 const exeName = process.platform === 'win32' ? 'gen-docs.exe' : 'gen-docs'
 const genDocsExe = join(docbuildDir, '.lake', 'build', 'bin', exeName)
 if (!existsSync(genDocsExe)) {

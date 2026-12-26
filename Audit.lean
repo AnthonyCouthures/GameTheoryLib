@@ -2,6 +2,7 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import GameTheoryLib
 import GameTheoryLib.Examples
+import GameTheoryLib.Papers
 
 /-! # Axiom audit for GameTheoryLib
 
@@ -22,7 +23,7 @@ run_cmd do
     if path.extension == some "lean" then
       let mod ← moduleNameOfFileName path none
       unless env.header.moduleNames.contains mod do
-        throwError "Missing module {mod}. Add an import to GameTheoryLib.lean, GameTheoryLib/Examples.lean, or Audit.lean."
+        throwError "Missing module {mod}. Check the theory, Examples and Papers umbrellas."
   for mod in env.header.moduleNames, data in env.header.moduleData do
     unless (`GameTheoryLib).isPrefixOf mod do continue
     for name in data.constNames do
@@ -71,6 +72,9 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb
+#print axioms GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed
+#print axioms GameTheoryLib.StrategicGame.exists_isParetoOptimal
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium
@@ -148,10 +152,53 @@ run_cmd do
 #print axioms GameTheoryLib.PayoffSpace.finrank_harmonicSubspace
 #print axioms GameTheoryLib.TwoPlayerGame.potentialComponent_toPayoffSpace
 #print axioms GameTheoryLib.TwoPlayerGame.harmonicComponent_toPayoffSpace
+#print axioms GameTheoryLib.StrategicGame.IsNashEquilibrium.expectedPayoff_eq_of_pos
+#print axioms GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff
+#print axioms GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff
+#print axioms GameTheoryLib.StrategicGame.IsApproxCE.perturb
+#print axioms GameTheoryLib.StrategicGame.IsApproxCCE.perturb
+#print axioms GameTheoryLib.PayoffSpace.sum_divergence_eq_cut
+#print axioms GameTheoryLib.PayoffSpace.sum_opponents_sub_eq_zero_of_mem_harmonic
+#print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_of_mem_harmonic
+#print axioms GameTheoryLib.PayoffSpace.isOpen_dense_no_pureEquilibrium
+#print axioms GameTheoryLib.PayoffSpace.addHaar_pureEquilibria
+#print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_of_mem_harmonic
+#print axioms GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq
+#print axioms GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero
+#print axioms GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_mem_normalizedHarmonic
+#print axioms GameTheoryLib.MathlibExtras.finrank_vectorSpan_simplexSlice
+#print axioms GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range
+#print axioms GameTheoryLib.TwoPlayerGame.harmonicBasis
+#print axioms GameTheoryLib.TwoPlayerGame.harmonicBasis_apply
+#print axioms GameTheoryLib.TwoPlayerGame.ae_rank_normalized
+#print axioms GameTheoryLib.TwoPlayerGame.exists_isOpen_dense_rank
+#print axioms GameTheoryLib.TwoPlayerGame.ae_correlatedEquilibrium
+#print axioms GameTheoryLib.TwoPlayerGame.ae_finrank_correlatedWeights
+#print axioms GameTheoryLib.TwoPlayerGame.ae_unique_uniform
+#print axioms GameTheoryLib.PayoffSpace.le_finrank_correlatedWeights
+#print axioms GameTheoryLib.PayoffSpace.finrank_mixedEquilibriumWeights_le
+#print axioms GameTheoryLib.PayoffSpace.exists_nonproduct_correlatedEquilibrium
 #print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic
 #print axioms GameTheoryLib.PayoffSpace.hodge_add
 #print axioms GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition
 #print axioms GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace
+#print axioms GameTheoryLib.PayoffSpace.orthogonalFamily_hodgeSubspace
+#print axioms GameTheoryLib.PayoffSpace.isCompl_zeroSum_identicalInterest
+#print axioms GameTheoryLib.TwoPlayerGame.finrank_potential_inf_zeroSum
+#print axioms GameTheoryLib.TwoPlayerGame.finrank_potential_inf_identicalInterest
+#print axioms GameTheoryLib.TwoPlayerGame.finrank_harmonic_inf_zeroSum
+#print axioms GameTheoryLib.PayoffSpace.finrank_harmonic_inf_identicalInterest
+#print axioms GameTheoryLib.PayoffSpace.nearestPotential_iff
+#print axioms GameTheoryLib.PayoffSpace.nearestHarmonic_iff
+#print axioms GameTheoryLib.PayoffSpace.playerPayoff_closestPotential
+#print axioms GameTheoryLib.PayoffSpace.playerPayoff_closestHarmonic
+#print axioms GameTheoryLib.PayoffSpace.abs_payoff_sub_le
+#print axioms GameTheoryLib.PayoffSpace.approxNash_closestPotential
+#print axioms GameTheoryLib.PayoffSpace.approxNash_mixed_closestPotential
+#print axioms GameTheoryLib.PayoffSpace.negativeRegret_components
+#print axioms GameTheoryLib.PayoffSpace.negativeRegret_eq_zero_iff
+#print axioms GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_of_isNashEquilibrium
+#print axioms GameTheoryLib.PayoffSpace.exists_pareto_iff_nash_iff
 #print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic
 #print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic
 
@@ -327,10 +374,22 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_potentialComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_harmonicComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent
+#print axioms GameTheoryLib.Examples.CMOP11.roadSharing_flows
+#print axioms GameTheoryLib.Examples.CMOP11.roadSharing_mixed_flow
+#print axioms GameTheoryLib.Examples.CMOP11.battle_flows
 #print axioms GameTheoryLib.Examples.CMOP11.generalizedRPS_nonStrategicComponent
 #print axioms GameTheoryLib.Examples.CMOP11.generalizedRPS_potentialComponent
 #print axioms GameTheoryLib.Examples.CMOP11.generalizedRPS_harmonicComponent
 #print axioms GameTheoryLib.Examples.CMOP11.rockPaperScissors_potentialComponent
+#print axioms GameTheoryLib.Examples.CMOP11.tableB_basis
+#print axioms GameTheoryLib.Examples.CMOP11.tableB_expansion
+#print axioms GameTheoryLib.Examples.CMOP11.tableB_mixed_iff
+#print axioms GameTheoryLib.Examples.CMOP11.rectangular_continuum
+#print axioms GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct
+#print axioms GameTheoryLib.Examples.CMOP11.table5_potential
+#print axioms GameTheoryLib.Examples.CMOP11.table5_not_harmonic
+#print axioms GameTheoryLib.Examples.CMOP11.table6_strict_distance
+#print axioms GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
@@ -410,3 +469,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
+
+-- Published paper maps and separately numbered companion results
+#print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1
+#print axioms GameTheoryLib.Papers.Candogan2011.theorem5_7
+#print axioms GameTheoryLib.Papers.Candogan2011.theorem6_3
+#print axioms GameTheoryLib.Papers.Candogan2011.theoremB_3
+#print axioms GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9

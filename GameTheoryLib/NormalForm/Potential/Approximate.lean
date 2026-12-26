@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.NormalForm.MixedStrategy
 public import GameTheoryLib.NormalForm.Potential.Basic
 public import Mathlib.Algebra.Order.Archimedean.Defs
 public import Mathlib.Algebra.Order.Group.Defs
@@ -18,7 +19,8 @@ import Mathlib.Tactic.Abel
 In an `ε`-equilibrium no player gains more than `ε` by moving alone. When an exact
 potential is bounded above, moves that each gain more than `ε > 0` must stop, and they
 stop at an `ε`-equilibrium. Bounded gains with finitely many players bound the
-potential. An ordinal potential does not suffice.
+potential. An ordinal potential does not suffice. Payoff perturbations transfer
+approximate equilibria of both pure and mixed games.
 -/
 
 namespace GameTheoryLib.StrategicGame
@@ -58,6 +60,78 @@ theorem isApproxNashEquilibrium_zero_iff [AddZeroClass U] [LE U] {G : StrategicG
 
 variable [AddCommGroup U] [LinearOrder U] [IsOrderedAddMonoid U] {G : StrategicGame N U}
   {Φ : G.Profile → U} {ε : U}
+
+section Perturbation
+
+variable {σ : G.Profile} {v : G.Profile → N → U}
+
+/-- A player whose payoff changes by at most `δ i` can gain at most twice
+that error in addition to the original equilibrium tolerance.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Lemma 2.1. -/
+theorem IsApproxNashEquilibrium.perturb_player (h : G.IsApproxNashEquilibrium ε σ)
+    {δ : N → U} (hd : ∀ p i, |v p i - G.payoff p i| ≤ δ i) (i : N) (a : G.strategy i) :
+    v (deviate σ i a) i ≤ v σ i + (2 • δ i + ε) := by
+  have h₁ := sub_le_iff_le_add'.mp (abs_sub_le_iff.mp (hd (deviate σ i a) i)).1
+  have h₂ := sub_le_iff_le_add'.mp (abs_sub_le_iff.mp (hd σ i)).2
+  refine h₁.trans ((add_le_add_left ((h i a).trans (add_le_add_left h₂ ε)) _).trans_eq ?_)
+  rw [two_nsmul]
+  abel
+
+/-- A uniform payoff perturbation of size `δ` costs at most `2δ` in tolerance.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Lemma 2.1. -/
+theorem IsApproxNashEquilibrium.perturb (h : G.IsApproxNashEquilibrium ε σ)
+    {δ : U} (hd : ∀ p i, |v p i - G.payoff p i| ≤ δ) :
+    (StrategicGame.mk G.strategy v).IsApproxNashEquilibrium (2 • δ + ε) σ :=
+  h.perturb_player (δ := fun _ => δ) hd
+
+open MathlibExtras
+
+variable [Fintype N] {H : StrategicGame N ℝ} {w : H.Profile → N → ℝ}
+  {μ : H.mixedExtension.Profile} {η : ℝ}
+
+/-- Independent mixing preserves each player's payoff error bound, even for
+infinite action sets. -/
+theorem abs_expectedPayoff_sub_le {δ : N → ℝ}
+    (hd : ∀ p i, |w p i - H.payoff p i| ≤ δ i) (p : H.mixedExtension.Profile) (i : N) :
+    |(StrategicGame.mk H.strategy w).expectedPayoff p i - H.expectedPayoff p i| ≤ δ i := by
+  have havg (f g : H.Profile → ℝ) (hf : ∀ a, f a - g a ≤ δ i) :
+      (independentProduct p).iConvexComb f - (independentProduct p).iConvexComb g ≤ δ i :=
+    sub_le_iff_le_add'.mpr (iConvexComb_le_add _ fun a _ => sub_le_iff_le_add'.mp (hf a))
+  rw [abs_sub_le_iff]
+  constructor
+  · simpa only [iConvexComb_independentProduct, expectedPayoff] using
+      havg (fun a => w a i) (fun a => H.payoff a i) fun a => (abs_sub_le_iff.mp (hd a i)).1
+  · simpa only [iConvexComb_independentProduct, expectedPayoff] using
+      havg (fun a => H.payoff a i) (fun a => w a i) fun a => (abs_sub_le_iff.mp (hd a i)).2
+
+/-- Player-specific stability against arbitrary mixed deviations.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Lemma 2.1 applied to mixed extensions. -/
+theorem IsApproxNashEquilibrium.perturb_mixed_player
+    (h : H.mixedExtension.IsApproxNashEquilibrium η μ)
+    {δ : N → ℝ} (hd : ∀ p i, |w p i - H.payoff p i| ≤ δ i) (i : N)
+    (a : MixedStrategy (H.strategy i)) :
+    (StrategicGame.mk H.strategy w).expectedPayoff (deviate μ i a) i ≤
+      (StrategicGame.mk H.strategy w).expectedPayoff μ i + (2 * δ i + η) := by
+  simpa only [two_nsmul, two_mul] using h.perturb_player
+    (v := (StrategicGame.mk H.strategy w).expectedPayoff) (abs_expectedPayoff_sub_le hd) i a
+
+/-- The uniform perturbation bound for independent mixed profiles.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Lemma 2.1 applied to mixed extensions. -/
+theorem IsApproxNashEquilibrium.perturb_mixed
+    (h : H.mixedExtension.IsApproxNashEquilibrium η μ)
+    {δ : ℝ} (hd : ∀ p i, |w p i - H.payoff p i| ≤ δ) :
+    (StrategicGame.mk H.strategy w).mixedExtension.IsApproxNashEquilibrium (2 * δ + η) μ :=
+  perturb_mixed_player (H := H) h (δ := fun _ => δ) hd
+
+end Perturbation
 
 /-- After `n` moves that each gain more than `ε`, an exact potential has risen by at
 least `n • ε`. -/

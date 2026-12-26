@@ -25,9 +25,6 @@ open scoped RealInnerProductSpace
 
 variable {N : Type*} (A : N → Type*)
 
-/-- Opponents' pure actions, indexed by all players other than `i`. -/
-abbrev OpponentProfile (i : N) := ∀ j : {j // j ≠ i}, A j
-
 variable [DecidableEq N]
 
 /-- Pull a function of the opponents back to a profile function independent

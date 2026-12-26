@@ -30,6 +30,40 @@ example [AddCommGroup U] (Φ : G.Profile → U) :
 
 end BasicAndExact
 
+section Perturbation
+
+variable {N : Type*} [DecidableEq N] {G : StrategicGame N ℝ}
+  {v : G.Profile → N → ℝ} {ε δ : ℝ} {d : N → ℝ}
+
+example {p : G.Profile} (h : G.IsApproxNashEquilibrium ε p)
+    (hd : ∀ q i, |v q i - G.payoff q i| ≤ d i) (i : N) (a : G.strategy i) :
+    v (StrategicGame.deviate p i a) i ≤ v p i + (2 * d i + ε) := by
+  simpa only [two_nsmul, two_mul] using h.perturb_player hd i a
+
+example {p : G.Profile} (h : G.IsApproxNashEquilibrium ε p)
+    (hd : ∀ q i, |v q i - G.payoff q i| ≤ δ) :
+    (StrategicGame.mk G.strategy v).IsApproxNashEquilibrium (2 * δ + ε) p := by
+  simpa only [two_nsmul, two_mul] using h.perturb hd
+
+variable [Fintype N] {μ : G.mixedExtension.Profile}
+
+example (hd : ∀ q i, |v q i - G.payoff q i| ≤ d i) (i : N) :
+    |(StrategicGame.mk G.strategy v).expectedPayoff μ i - G.expectedPayoff μ i| ≤ d i :=
+  StrategicGame.abs_expectedPayoff_sub_le (H := G) hd μ i
+
+example (h : G.mixedExtension.IsApproxNashEquilibrium ε μ)
+    (hd : ∀ q i, |v q i - G.payoff q i| ≤ d i) (i : N) (a : MixedStrategy (G.strategy i)) :
+    (StrategicGame.mk G.strategy v).expectedPayoff (Function.update μ i a) i ≤
+      (StrategicGame.mk G.strategy v).expectedPayoff μ i + (2 * d i + ε) :=
+  StrategicGame.IsApproxNashEquilibrium.perturb_mixed_player (H := G) h hd i a
+
+example (h : G.mixedExtension.IsApproxNashEquilibrium ε μ)
+    (hd : ∀ q i, |v q i - G.payoff q i| ≤ δ) :
+    (StrategicGame.mk G.strategy v).mixedExtension.IsApproxNashEquilibrium (2 * δ + ε) μ :=
+  StrategicGame.IsApproxNashEquilibrium.perturb_mixed (H := G) h hd
+
+end Perturbation
+
 section WeightedOrdinalAndBestResponse
 
 variable {N U : Type*} [DecidableEq N]

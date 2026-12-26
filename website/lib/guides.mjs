@@ -91,15 +91,17 @@ export function progress(data) {
   const title = 'Library progress'
   const intro = 'Module counts and automated axiom checks.'
   const { theorems, items, chapters } = data
-  const main = theorems.filter(d => d.file.pillar !== 'Examples').length
+  const total = role => theorems.filter(d => d.file.role === role).length
   const unexpected = items.filter(d => d.unexpected.length)
-  const stats = [[chapters.length, 'Content modules'], [main, 'Library theorems'],
-    [theorems.length - main, 'Example theorems'], [items.filter(d => d.kind === 'Definition').length, 'Definitions']]
+  const stats = [[total('theory'), 'Library theorems'], [total('example'), 'Example theorems'],
+    [total('paper'), 'Paper wrappers'], [items.filter(d => d.kind === 'Definition').length, 'Definitions']]
   const headline = theorems.filter(d => d.audited).length
   return layout(data, 'progress', title, intro, `<div class="wrap page">
     <div class="stats">${stats.map(([n, name]) => `<div><strong>${n}</strong>${name}</div>`).join('')}</div>
     <div class="columns"><article>
     <h2>Formalization by module</h2>
+    <p>Across ${count(chapters.length, 'content module')}, the audit includes
+      <a href="papers.html">numbered paper results</a> separately from library and example theorems.</p>
     <div class="table-wrap"><table class="audit">
       <thead><tr><th>Module</th><th>Theorems</th><th>Definitions</th><th>Types</th><th>Instances</th></tr></thead>
       <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(m.label)} ${icon('north', 12)}</a></th>
@@ -148,6 +150,7 @@ export function start(data) {
   <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code> (pillar-specific API suites also live under <code>tests/</code>). For using GameTheoryLib in a separate project, see the repository README.</p></article>
   <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','StrategicGame.isNashEquilibrium_iff_no_improvement','StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium','ZeroSumGame.mixed_minimax','DynamicGame.canGuarantee_iff_minimaxValue_le'].map(id => data.byId.get('GameTheoryLib.' + id)))}
   <h3>Documentation</h3><p>Explore every module, signature, instance, and proof cross-reference in the generated <code>doc-gen4</code> API reference.</p>${link(docsIndex, 'Open API docs')}
-  <h3>Worked examples</h3><p>Use <code>import GameTheoryLib.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the games')}</aside>
+  <h3>Worked examples</h3><p>Use <code>import GameTheoryLib.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the games')}
+  <h3>Formalized papers</h3><p>Use <code>import GameTheoryLib.Papers</code> to follow results in publication order.</p>${link('papers.html', 'Browse papers')}</aside>
   </div></div>`, [], { path: 'start.html' })
 }

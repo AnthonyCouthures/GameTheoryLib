@@ -274,6 +274,38 @@ dimension $(m-1)n+1$. The [square bimatrix formulas](GameTheoryLib/NormalForm/De
 apply after own-action centering. The [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
 computes all three components for arbitrary real stakes.
 
+Phase C2 adds [correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
+and proves that every pure or mixed Nash equilibrium of a harmonic game
+makes each player indifferent across all actions. With two active players,
+the games with a pure equilibrium form a closed, nowhere dense,
+[Haar-null set](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean).
+For two players with $m\ge n\ge 1$ actions,
+[almost every harmonic game](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
+has a correlated equilibrium set of affine dimension $m-n$ consisting of
+independent mixed equilibria. For larger games, a
+[size bound](plans/CMOP11-C2.md) guarantees a correlated equilibrium
+with uniform marginals that independent play cannot produce.
+
+Phase C3 computes the [zero-sum and identical-interest intersections](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
+with the potential and harmonic spaces. The unique
+[nearest potential game](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
+discards the harmonic component. Between any two games at weighted distance
+$\alpha$, a pure or mixed $\varepsilon$-equilibrium transfers with tolerance
+$\varepsilon+2\alpha/\sqrt{h_i}$ for player $i$ with $h_i$ actions.
+The [Table 6 example](GameTheoryLib/Examples/NormalForm/CMOP11.lean) shows
+why averaging both players' payoffs can miss the nearest potential game.
+On a finite nonempty profile space, [a nonstrategic shift](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
+can make the pure Nash and Pareto sets coincide exactly when a pure
+equilibrium exists.
+
+Phase C4 completes the [journal map](GameTheoryLib/Papers/Candogan2011.lean).
+The [road-sharing cube](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+exhibits a curl-free flow with both gradient and harmonic components.
+The same module verifies the four improving edges and two pure equilibria
+of Battle of the Sexes. The [papers page](https://gametheorylib.org/papers.html#CMOP11)
+separates the published numbering from the Pareto companion and links the
+[edition checks](plans/CMOP11-errata.md).
+
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)

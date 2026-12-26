@@ -381,6 +381,40 @@ example :
 
 end Hodge
 
+section GameGraphs
+
+open CMOP11 PayoffSpace TwoPlayer
+
+-- With one companion, switching roads has zero gain for s.
+example : roadGains roadSharing ![false, true, false] 0 = 0 := by
+  have h := congrFun (Prod.mk.inj (roadSharing_flows ![false, true, false])).1 0
+  norm_num at h
+  exact h
+
+example : roadGains (harmonicComponent Roads roadSharing) ![false, false, false] 0 = 2 := by
+  have h := roadSharing_flows ![false, false, false]
+  simp only [Prod.mk.injEq] at h
+  have he := congrFun h.2.2 0
+  norm_num at he
+  exact he
+
+example : curl Roads (payoffDiff Roads roadSharing) = 0 :=
+  LinearMap.congr_fun (curl_comp_payoffDiff Roads) roadSharing
+
+example : payoffDiff Roads roadSharing ∉ (coboundary Roads).range :=
+  roadSharing_mixed_flow.1
+
+example : divergence Roads (payoffDiff Roads roadSharing) ≠ 0 :=
+  roadSharing_mixed_flow.2
+
+example : payoffDiff BinaryActions battle.toPayoffSpace (battle.profile 1 0) row (0 : Fin 2) = 3 :=
+  congrArg (fun t => t.2.1) battle_flows
+
+example : battle.toStrategicGame.IsNashEquilibrium (battle.profile 1 1) :=
+  (battle_nash_iff 1 1).mpr rfl
+
+end GameGraphs
+
 section GeneralizedRPS
 
 open CMOP11 PayoffSpace
@@ -411,6 +445,90 @@ example : potentialComponent Actions (generalizedRPS (1 / 3) (1 / 3) (1 / 3)).to
   rockPaperScissors_potentialComponent
 
 end GeneralizedRPS
+
+section RectangularHarmonic
+
+open CMOP11 PayoffSpace TwoPlayerGame
+
+example : (tableB 1 0).payoff₁ 0 0 = 3 := by norm_num [tableB]
+
+example : (tableB 0 1).payoff₂ 1 2 = -2 := by norm_num [tableB]
+
+example (α β : ℝ) : (tableB α β).toPayoffSpace ∈ normalizedHarmonicSubspace RectActions :=
+  tableB_mem α β
+
+-- Unequal action counts allow a nonzero payoff sum even after normalization.
+example : (tableB 1 0).toPayoffSpace ∉ zeroSumSubspace RectActions := by
+  intro h
+  have hz := (mem_zeroSumSubspace_iff RectActions).mp h ((tableB 1 0).profile 0 0)
+  change (tableB 1 0).payoff₁ 0 0 + (tableB 1 0).payoff₂ 0 0 = 0 at hz
+  norm_num [tableB] at hz
+
+example (α β : ℝ) :
+    ∃ f : ℝ → MixedStrategy (Fin 3), Function.Injective f ∧
+      ∀ t, (StrategicGame.ofPayoff RectActions (tableB α β).toPayoffSpace).mixedExtension.IsNashEquilibrium
+        (mixedPair .barycenter (f t)) :=
+  rectangular_continuum (u := (tableB α β).toPayoffSpace) (tableB_mem α β).2
+
+example : (tableB 0 0).toStrategicGame.mixedExtension.IsNashEquilibrium
+    (mixedPair (.single 0) (.single 2)) :=
+  tableB_zero_all_mixed _ _
+
+example : ∃ μ : Convexity.StdSimplex ℝ (∀ i, BinaryActions i),
+    (StrategicGame.ofPayoff BinaryActions 0).IsCorrelatedEquilibrium μ ∧
+      ∀ p : ∀ i, MixedStrategy (BinaryActions i), μ ≠ independentProduct p :=
+  zeroGame_nonproduct
+
+end RectangularHarmonic
+
+section BimatrixComparison
+
+open CMOP11 PayoffSpace TwoPlayerGame
+
+example : table5.toPayoffSpace ∈ zeroSumSubspace BinaryActions := table5_zeroSum
+example : table5.toPayoffSpace ∈ potentialSubspace BinaryActions :=
+  (mem_potentialSubspace_iff_isExactPotentialGame _).mpr ⟨_, table5_potential⟩
+example : table5.toPayoffSpace ∉ harmonicSubspace BinaryActions := table5_not_harmonic
+example : table6.toPayoffSpace ∈ potentialSubspace BinaryActions :=
+  (mem_potentialSubspace_iff_isExactPotentialGame _).mpr ⟨_, table6_potential⟩
+example : zeroSumComponent BinaryActions table6.toPayoffSpace = table5.toPayoffSpace :=
+  table6_zeroSumComponent
+
+-- In the proof of arXiv Lemma 5.4 the equilibrium witness can be the second endpoint.
+-- It shares the same opponents there, but cannot be adjacent to itself.
+example :
+    IsUnilateralEdge (table6.profile 1 0) (table6.profile 0 0) ∧
+    table6.toStrategicGame.IsNashEquilibrium (table6.profile 0 0) ∧
+    ¬ IsUnilateralEdge (table6.profile 0 0) (table6.profile 0 0) := by
+  refine ⟨⟨.row, ?_, ?_⟩, ?_, IsUnilateralEdge.irrefl _⟩
+  · funext i
+    cases i <;> rfl
+  · exact (show (0 : Fin 2) ≠ 1 by decide)
+  · have hb : ∀ a : Fin 2, 2 * bonus a - 1 ≤ 2 * bonus 0 - 1 := by
+      rw [Fin.forall_fin_two]
+      norm_num [bonus]
+    intro i a
+    cases i <;> exact hb a
+
+-- In the bottom-right cell both players receive -1 in the mean component.
+example (i : TwoPlayer) :
+    identicalInterestComponent BinaryActions table6.toPayoffSpace (table6.profile 1 1) i = -1 := by
+  refine (table6_identicalInterestComponent (table6.profile 1 1) i).trans ?_
+  change bonus 1 + bonus 1 - 1 = -1
+  norm_num [bonus]
+
+example : ‖table6.toPayoffSpace - (potentialSubspace BinaryActions).starProjection
+    table6.toPayoffSpace‖ <
+    ‖table6.toPayoffSpace - identicalInterestComponent BinaryActions table6.toPayoffSpace‖ :=
+  table6_strict_distance
+
+example (v : PayoffSpace (action Bool Bool) ℝ)
+    (hd : payoffDiff _ v = payoffDiff _ (MatchingPennies.game ℝ).toTwoPlayerGame.toPayoffSpace)
+    (he : ∀ p, (StrategicGame.ofPayoff _ v).IsParetoOptimal p ↔
+      (StrategicGame.ofPayoff _ v).IsNashEquilibrium p) : False :=
+  matchingPennies_no_pareto_alignment ⟨v, hd, he⟩
+
+end BimatrixComparison
 
 section ScalarQuadraticSaddle
 

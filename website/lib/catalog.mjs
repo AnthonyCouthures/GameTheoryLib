@@ -197,6 +197,7 @@ const pillarOrder = {
   MeanField: 260,
   MathlibExtras: 300,
   Examples: 400,
+  Papers: 450,
   Root: 500,
 }
 
@@ -209,6 +210,8 @@ export function catalog(rebuild = false) {
     const path = m.name.replaceAll('.', '/') + '.lean'
     const label = m.name === 'GameTheoryLib' ? 'GameTheoryLib' : m.name.replace(/^GameTheoryLib\./, '')
     const pillar = m.name === 'GameTheoryLib' ? 'Root' : label.split('.')[0]
+    const role = !m.items.length ? 'umbrella'
+      : pillar === 'Examples' ? 'example' : pillar === 'Papers' ? 'paper' : 'theory'
     const fromDoc = parseModuleDoc(m.doc)
     const override = modules[m.name] ?? {}
     return {
@@ -217,6 +220,7 @@ export function catalog(rebuild = false) {
       source: read(path),
       label,
       pillar,
+      role,
       title: override.title ?? fromDoc.title ?? label,
       summary: override.summary ?? fromDoc.summary ?? m.name,
       intro: override.intro ?? fromDoc.intro ?? fromDoc.summary ?? m.name,
@@ -230,9 +234,10 @@ export function catalog(rebuild = false) {
     const d = { ...raw, file, name: raw.id.split('.').at(-1) }
     const fromDoc = parseDeclDoc(raw.doc)
     const [title, summary] = descriptions[d.id] ?? []
+    const result = file.role === 'paper' && fromDoc.reference?.split(', ').at(-1).replace(/\.$/, '')
     return {
       ...d,
-      title: title ?? d.name,
+      title: title ?? (result ? `${file.label.split('.').at(-1)} · ${result}` : d.name),
       summary: summary ?? fromDoc.summary ?? d.id,
       reference: fromDoc.reference,
     }
@@ -253,7 +258,8 @@ export function catalog(rebuild = false) {
   const chapters = files.filter(m => m.items.length)
   for (const f of files) f.items = f.items.map(d => byId.get(d.id))
   chapters.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'en'))
-  const pillars = [...new Set(chapters.map(m => m.pillar))]
+  // Paper maps stay searchable and auditable without owning a workbench pillar.
+  const pillars = [...new Set(chapters.filter(m => m.role !== 'paper').map(m => m.pillar))]
   if (rebuild) writeFileSync(root + snapshot, serialize(data))
   return {
     files, chapters, pillars, items, byId, audit, payoffs: data.payoffs,

@@ -11,6 +11,10 @@ variable {E F H : Type*}
   (L : E →ₗ[ℝ] F)
 
 example : IsPenrose L (pinv L) := isPenrose_pinv L
+example (x y : F) (hy : y ∈ L.range) (h : ∀ z ∈ L.range, ‖x - y‖ ≤ ‖x - z‖) :
+    y = L.range.starProjection x :=
+  (nearest_iff_eq_starProjection L.range x y).mp ⟨hy, h⟩
+
 example {P : F →ₗ[ℝ] E} (h : IsPenrose L P) : pinv L = P := pinv_eq_of_isPenrose h
 example : L ∘ₗ pinv L = L.range.starProjection.toLinearMap := comp_pinv L
 example : pinv L ∘ₗ L = L.kerᗮ.starProjection.toLinearMap := pinv_comp L

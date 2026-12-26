@@ -9,6 +9,7 @@ optimization, and information theory**.
 Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
 ([API docs](https://gametheorylib.org/docs/),
 [blueprint](https://gametheorylib.org/blueprint/),
+[formalized papers](https://gametheorylib.org/papers.html),
 [dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
@@ -31,7 +32,7 @@ node check.mjs           # subsequent runs
 ```
 
 No `npm install` is needed. `node check.mjs` checks module/style conventions,
-builds the library and examples with `--wfail` and `-EhasSorry`, runs the
+builds the library, examples and papers with `--wfail` and `-EhasSorry`, runs the
 whole-package axiom sweep in [Audit.lean](Audit.lean), compiles the public-import
 quickstart [tests/Consumer.lean](tests/Consumer.lean) and pillar suites under
 `tests/`, verifies [website/catalog.json](website/catalog.json) against Lean,
@@ -46,10 +47,29 @@ place and reserve `lake update` for deliberate dependency updates.
 
 Run `node website/build.mjs --serve` (or double-click [serve.bat](serve.bat) on
 Windows) to preview the landing page, interactive pillar-filtered dependency
-graph, worked examples, and axiom audit locally. To also generate the compact
+graph, worked examples, formalized papers and axiom audit locally. To also generate the compact
 `doc-gen4` API reference (`/docs/`) and printable monograph (`blueprint.pdf`)
 locally, run `node docbuild/build.mjs` and `node blueprint/build.mjs` first.
 See [website/README.md](website/README.md) for details.
+
+## Formalized papers
+
+The [Candogan et al. (2011) map](GameTheoryLib/Papers/Candogan2011.lean)
+follows all 37 numbered results and examples in the journal. Each entry
+links to a Lean statement and its proof graph on the
+[papers page](https://gametheorylib.org/papers.html#CMOP11).
+The [source notes](plans/CMOP11-errata.md) explain the hypotheses and
+corrections. The separate companion covers footnote 7 and the preprint's
+Pareto result, where exact coincidence requires a pure equilibrium.
+
+```lean
+import GameTheoryLib.Papers
+
+#check GameTheoryLib.Papers.Candogan2011.theorem4_1
+#check GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9
+```
+
+Paper wrappers have their own theorem count and stay outside the root import.
 
 ## Library structure
 
@@ -76,6 +96,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Correlated](GameTheoryLib/NormalForm/Correlated.lean),
   [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
+  [Pareto](GameTheoryLib/NormalForm/Pareto.lean),
   [Smoothness](GameTheoryLib/NormalForm/Smoothness.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
   [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
@@ -103,10 +124,20 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [NormalForm.Decomposition](GameTheoryLib/NormalForm/Decomposition.lean):
   [PayoffSpace](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean),
   [FlowGraph](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean),
+  [Helmholtz](GameTheoryLib/NormalForm/Decomposition/Helmholtz.lean),
   [Subspaces](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean),
   [Harmonic](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
-  [Hodge](GameTheoryLib/NormalForm/Decomposition/Hodge.lean)):
-  strategic, two-player, cost-form zero-sum, mixed, constrained, coarse correlated,
+  [Hodge](GameTheoryLib/NormalForm/Decomposition/Hodge.lean),
+  [Operators](GameTheoryLib/NormalForm/Decomposition/Operators.lean),
+  [Dimensions](GameTheoryLib/NormalForm/Decomposition/Dimensions.lean),
+  [Bimatrix](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean),
+  [ZeroSum](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean),
+  [NearPotential](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean),
+  [Efficiency](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean),
+  [HarmonicCE](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean),
+  [BimatrixCE](GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean),
+  [GenericRank](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)):
+  strategic, two-player, cost-form zero-sum, mixed, constrained, correlated, coarse correlated,
   and Stackelberg games; iterated strict dominance, unilateral improvement paths,
   exact / ordinal / generalized ordinal potential convergence, the four-cycle test
   for exact potentials and ways to build them, weighted potentials, the weak-cycle
@@ -115,7 +146,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   games, variational-inequality existence/uniqueness on Hilbert spaces, existence for
   monotone fields on compact sets, equilibria as maximizers of concave potentials, the
   cross-derivative test, approximate equilibria, orthogonal Hodge decomposition into
-  potential, harmonic, and non-strategic subspaces, saddle-point interchangeability,
+  potential, harmonic, and non-strategic subspaces, generic equilibrium results
+  for harmonic games, zero-sum and identical-interest intersections, equilibrium
+  bounds for nearby games, Pareto optimality, saddle-point interchangeability,
   mixed best-response support criteria, convex–concave quadratic games, and Sion /
   von Neumann minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
@@ -191,11 +224,16 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   policies computed by averaging best replies.
 - **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
   [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
+  [SimplexSlice](GameTheoryLib/MathlibExtras/SimplexSlice.lean),
+  [GenericMatrix](GameTheoryLib/MathlibExtras/GenericMatrix.lean),
   [StdSimplexPMF](GameTheoryLib/MathlibExtras/StdSimplexPMF.lean),
   [EmpiricalLaw](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [FrankWolfe](GameTheoryLib/MathlibExtras/FrankWolfe.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
+  [Projection](GameTheoryLib/MathlibExtras/Projection.lean),
+  [Pseudoinverse](GameTheoryLib/MathlibExtras/Pseudoinverse.lean),
+  [Helmholtz](GameTheoryLib/MathlibExtras/Helmholtz.lean),
   [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
   [Mixture](GameTheoryLib/MathlibExtras/Mixture.lean),
   [MonotoneVI](GameTheoryLib/MathlibExtras/MonotoneVI.lean),
@@ -248,6 +286,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [a coordination game in mixed strategies](GameTheoryLib/Examples/NormalForm/Coordination.lean),
   [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
   [Hodge decompositions of 2×2 games](GameTheoryLib/Examples/NormalForm/HodgeDecomposition.lean),
+  [CMOP11 flows, bimatrix examples, and Pareto counterexample](GameTheoryLib/Examples/NormalForm/CMOP11.lean),
   [sign cancellation](GameTheoryLib/Examples/Dynamic/SignCancellation.lean),
   [move-order gaps](GameTheoryLib/Examples/Dynamic/Minimax.lean),
   [backup-power feedback Nash](GameTheoryLib/Examples/Dynamic/BackupPower.lean),

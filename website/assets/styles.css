@@ -1649,23 +1649,62 @@ input.ps-search {
 .audit a { overflow-wrap: normal }
 .audit code { white-space: normal; overflow-wrap: normal }
 
-@media (max-width: 1120px) {
+/* Paper maps use the same anchors as Lean and the proof graph. */
+.paper + .paper { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 36px }
+.paper-heading { margin-bottom: 32px }
+.paper .paper-heading h2 { margin-top: 0; font-size: clamp(1.35rem, 2.2vw, 1.8rem) }
+.paper-source, .paper-heading .paper-authors { color: var(--muted); font-size: .92rem }
+.paper-source { font-weight: 600; margin-bottom: 8px }
+.paper-heading .paper-authors { margin-top: 6px }
+.paper-heading p { max-width: 78ch }
+.paper-links { display: flex; flex-wrap: wrap; gap: .45rem 1.35rem }
+.paper-heading summary { cursor: pointer; color: var(--plum); font-size: .9rem; font-weight: 600; margin-block: 10px }
+.paper-heading .codebox { max-width: 78ch }
+.paper-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 4% }
+.paper-index { padding: 0; border: 0; align-self: start; position: sticky; top: 24px }
+.paper-index h3 { margin-bottom: 10px }
+.paper-index a { display: grid; grid-template-columns: 3.5rem 1fr; line-height: 1.4; padding-block: 7px }
+.paper-index span, .paper-table small { color: var(--muted); font-variant-numeric: tabular-nums }
+.paper-index .paper-extra { display: block; margin-top: 8px; border-top: 1px solid var(--line); font-weight: 600 }
+.paper-results section + section { margin-top: 32px }
+.paper-results h3 { color: var(--heading); font-size: 1.15rem; margin-bottom: 12px }
+.paper-results :is(h3, tr) { scroll-margin-block-start: 18px }
+.paper-results :target { background: var(--paper-alt); box-shadow: -6px 0 var(--paper-alt), -9px 0 var(--accent) }
+.paper-companion { border-top: 2px solid var(--line); padding-top: 26px }
+.paper-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; line-height: 1.55 }
+.paper-table th, .paper-table td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 13px 10px }
+.paper-table thead th { background: var(--paper-alt); font-size: .82rem; padding-block: 8px }
+.paper-table th:first-child { width: 10rem }
+.paper-table small { display: block; font-size: .8rem; font-weight: 400 }
+.paper-table td:last-child { width: 5rem }
+.paper-table a { white-space: nowrap; font-size: .86rem; font-weight: 600 }
+
+@media (max-width: 1180px) {
   .wrap { width: 92% }
   .bar { gap: 12px }
   nav { gap: 14px }
 }
 /* The header needs this much room for its links and tools */
-@media (max-width: 1060px) {
+@media (max-width: 1130px) {
   #search { width: auto; padding: 5px; background: none; border: 0; color: var(--ink) }
   #search kbd, #search span { display: none }
 }
+@media (max-width: 1040px) {
+  nav a { font-size: .84rem }
+  nav { gap: 11px }
+}
+@media (max-width: 980px) {
+  .paper-layout { display: block }
+  .paper-index { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-bottom: 22px }
+  .paper-index h3 { grid-column: 1 / -1 }
+  .paper-index .paper-extra { margin: 0; border: 0 }
+}
 @media (max-width: 960px) {
-  nav a { font-size: .86rem }
   .columns, .cite-grid { grid-template-columns: minmax(0, 1fr); gap: 24px }
   aside { border-left: none; border-top: 1px solid var(--line); padding: 22px 0 0 }
   .board { padding: 24px 3% }
 }
-@media (max-width: 940px) {
+@media (max-width: 950px) {
   #menu { display: inline-flex }
   .tools { gap: 14px }
   nav { display: none; position: absolute; inset: calc(100% + 1px) 0 auto; padding: 10px 5%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 12px 26px rgba(40, 18, 56, .12) }
@@ -1699,6 +1738,14 @@ input.ps-search {
   .atlas-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 580px) {
+  .paper-index { grid-template-columns: 1fr }
+  .paper-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .paper-table tbody { display: block }
+  .paper-table tr { display: grid; grid-template-columns: 1fr auto; gap: 6px; border-bottom: 1px solid var(--line); padding: 13px 0 }
+  .paper-table :is(td, th) { padding: 0; border: 0 }
+  .paper-table th:first-child, .paper-table td:last-child { width: auto }
+  .paper-table small { display: inline; margin-left: .35rem }
+  .paper-table td:nth-child(2) { grid-row: 2; grid-column: 1 / -1 }
   .graph-bar { gap: 8px }
   .graph-bar-left { display: contents }
   .graph-bar select { flex-basis: 50% }

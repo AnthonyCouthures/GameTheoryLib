@@ -383,8 +383,42 @@ nonzero.
   [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
   verifies all of Table 2, including the unit-stake specialization.
 
-**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md)
-and [C1b](plans/CMOP11-C1b.md). `[CMOP11]` §§2–5, §6 eq. (44) and Appendix A.
+- [x] **C2. Characterize pure, mixed and correlated harmonic equilibria.**
+  [Departure functions](GameTheoryLib/NormalForm/Correlated.lean) give the
+  pairwise switch test and recover mixed Nash equilibrium for independent
+  laws. [Harmonic indifference](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean)
+  makes the pure-equilibrium exception Haar-null with two active players.
+  [Obedience equations](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean)
+  give the affine dimension bound and a nonproduct equilibrium in Theorem B.3.
+  The [adjacent basis](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean),
+  [matrix kernel test](GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean)
+  and [generic rank](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
+  give the two-player results. The [worked examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  check all panels of Table B.1 and the need for genericity in Table 3.
+
+- [x] **C3. Compare game subspaces and transfer equilibria.**
+  The [zero-sum and identical-interest split](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
+  gives all nine dimensions in Table 4 for $h\geq 1$.
+  The [nearest potential and harmonic games](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
+  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/Potential/Approximate.lean)
+  transfers pure and mixed equilibrium bounds in either direction.
+  [Pareto existence](GameTheoryLib/NormalForm/Pareto.lean) and
+  [negative regret](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
+  show exactly when pure Nash and Pareto sets can coincide after a
+  nonstrategic shift. The [examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  verify Tables 5–6 and the matching pennies obstruction.
+
+- [x] **C4. Check the figures and map the journal results.**
+  The [road-sharing and Battle of the Sexes examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  give every edge of Figures 1–2. The [paper module](GameTheoryLib/Papers/Candogan2011.lean)
+  groups the 37 journal entries separately from the footnote and preprint.
+  The [showcase](website/lib/papers.mjs) links each to its statement and proof.
+
+**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md),
+[C1b](plans/CMOP11-C1b.md), [C2](plans/CMOP11-C2.md), [C3](plans/CMOP11-C3.md)
+and [C4](plans/CMOP11-C4.md).
+`[CMOP11]` §§1–6 and Appendices A–B, plus `[CMOP11-arXiv]` §5.3 with the
+[correction to Theorem 5.9](plans/CMOP11-errata.md#pareto-optimality).
 
 ### 2E Recognizing and building exact potentials
 
