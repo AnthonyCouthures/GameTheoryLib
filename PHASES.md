@@ -1387,7 +1387,30 @@ and 18.2 and Theorem 18.3, `[Bon63]` §1 and Lemma 1.2.
 
 ### 8B Shapley value
 
-- [ ] **Characterize the Shapley value** by its axioms and by the potential of Hart and Mas-Colell.
+- [x] **Characterize the Shapley value by its axioms and by the potential of Hart and Mas-Colell.**
+  A coalition is worth the sum of the [dividends](GameTheoryLib/Coalitional/Dividend.lean) $d(T)$ of
+  its subsets. This determines them (`eq_dividend`). The
+  [Hart–Mas-Colell potential](GameTheoryLib/Coalitional/HartMasColell.lean)
+  $P(A)=\sum_{\emptyset\ne T\subseteq A}d(T)/|T|$ is the only function with $P(\emptyset)=0$ and
+  $\sum_{i\in A}(P(A)-P(A\setminus i))=v(A)$ for every coalition $A$
+  (`existsUnique_hartMasColellPotential`). It is a function of the coalition, for one game. The
+  [exact potential](GameTheoryLib/NormalForm/Potential/Basic.lean) of a strategic game is instead
+  a function of the actions.
+
+The [Shapley value](GameTheoryLib/Coalitional/ShapleyValue.lean) of player $i$ in the subgame $A$ is
+$P(A)-P(A\setminus i)$ (`hartMasColellPotential_sub_erase_eq_shapleyValueOn`). It shares each dividend
+equally among the members of its coalition, so the values add up to $v(A)$.
+
+A rule that assigns payoffs to every game on a finite set of players is the Shapley value if and only
+if it satisfies [four axioms](GameTheoryLib/Coalitional/ShapleyAxioms.lean): it shares $v(N)$, pays
+interchangeable players equally, pays nothing to null players, and is additive
+(`satisfiesShapleyAxioms_iff`).
+
+**Example.** In the [glove game](GameTheoryLib/Examples/Coalitional/Glove.lean) the value is
+$(\frac23,\frac16,\frac16)$. It is not in the core, whose only vector is $(1,0,0)$.
+
+**Plan & Read.** [Implementation plan](plans/8.md#8b-shapley-value). `[HMC89]` Theorem A and
+Proposition 2.4, `[MSZ20]` Theorems 19.15, 19.17 and 19.21, `[Ui00]` §4.
 
 ### 8C Shapley values and potential games
 

@@ -54,6 +54,7 @@ GameTheoryLib/
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
+│   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
@@ -227,9 +228,13 @@ GameTheoryLib/
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── Coalitional.lean                    (umbrella)
 ├── Coalitional/                        games with transferable utility
-│   ├── Defs.lean                         CoalitionalGame & the module of games
 │   ├── Core.lean                         imputations, the core, convexity & compactness
-│   └── Domination.lean                   the core as the undominated imputations
+│   ├── Defs.lean                         CoalitionalGame & the module of games
+│   ├── Dividend.lean                     dividends & unanimity games
+│   ├── Domination.lean                   the core as the undominated imputations
+│   ├── HartMasColell.lean                Hart–Mas-Colell potential of a coalition
+│   ├── ShapleyAxioms.lean                the four axioms characterize the Shapley value
+│   └── ShapleyValue.lean                 values of a game & its subgames, efficiency
 │
 ├── Papers.lean                         (opt-in umbrella) results in publication order
 ├── Papers/
@@ -247,7 +252,7 @@ GameTheoryLib/
     ├── MeanField.lean                  (umbrella)
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
-    ├── Coalitional/                      coalitional benchmarks & an empty core
+    ├── Coalitional/                      coalitional benchmarks & counterexamples
     ├── Repeated.lean                   (umbrella)
     └── Repeated/                         stochastic & no-regret benchmarks
 ```
@@ -263,8 +268,8 @@ Active pillars (strictly acyclic):
                          ├──► Information
                          ├──► MeanField
                          └──► Repeated
-  Coalitional uses only Mathlib so far.
-  Each other game pillar also uses MathlibExtras directly.
+  Coalitional uses no other game pillar so far.
+  Each game pillar also uses MathlibExtras directly.
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
@@ -335,6 +340,8 @@ Active module flow:
       ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
   Coalitional/Defs ──► Coalitional/Core ──► Coalitional/Domination
+  MathlibExtras/FinsetInversion + Coalitional/Defs ──► Coalitional/Dividend ──► Coalitional/HartMasColell
+  Coalitional/HartMasColell ──► Coalitional/ShapleyValue ──► Coalitional/ShapleyAxioms
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
@@ -368,7 +375,12 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
 * **[`CoalitionalGame N U`](GameTheoryLib/Coalitional/Defs.lean)** assigns a
   worth to every `Finset N`, and nothing to the empty coalition. Players can form
   an infinite type. The core assumes `[Fintype N]`, because it uses the coalition
-  of all players.
+  of all players. A subgame is given by a finite set of players, not by a new
+  player type (`shapleyValueOn`).
+* **Two kinds of potential.** `StrategicGame.IsExactPotential` is about a function
+  of the action profile. `CoalitionalGame.hartMasColellPotential` is a function of
+  the coalition, for one coalitional game. Never shorten the second name to
+  `potential`.
 * **`StrategicGame (N : Type*) (U : Type*)`** keeps `strategy : N → Type*` as a
   field (bundled style). This keeps signatures concise across general game
   theory.

@@ -2,6 +2,7 @@ import GameTheoryLib.Coalitional
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import Mathlib.Topology.Instances.Real.Lemmas
 
 open GameTheoryLib
@@ -67,3 +68,67 @@ example [DecidableEq N] {G : CoalitionalGame N ℝ} (h₁ : ∀ i, G.worth {i} =
   Set.ext fun _ => CoalitionalGame.mem_core_iff_not_dominates fun S => by simpa [h₁] using hG S
 
 end Core
+
+section HartMasColell
+
+variable {N K : Type*} [DecidableEq N] [Field K] [CharZero K] (G : CoalitionalGame N K)
+
+-- For one player, the Hart–Mas-Colell potential is the worth.
+example (i : N) : G.hartMasColellPotential {i} = G.worth {i} := by
+  simpa using G.sum_hartMasColellPotential_sub_erase {i}
+
+-- Any function with the defining property gives the Shapley values, whatever its formula is.
+example {P : Finset N → K} (h₀ : P ∅ = 0)
+    (h : ∀ A, ∑ i ∈ A, (P A - P (A.erase i)) = G.worth A) (A : Finset N) (i : N) :
+    G.shapleyValueOn A i = P A - P (A.erase i) := by
+  rw [← G.hartMasColellPotential_sub_erase_eq_shapleyValueOn,
+    CoalitionalGame.eq_hartMasColellPotential h₀ fun B _ => h B,
+    CoalitionalGame.eq_hartMasColellPotential h₀ fun B _ => h B]
+
+-- Without the condition `P ∅ = 0`, the potential is not unique: a constant can be added.
+example (c : K) (A : Finset N) :
+    ∑ i ∈ A, ((G.hartMasColellPotential A + c) - (G.hartMasColellPotential (A.erase i) + c)) =
+      G.worth A := by
+  simpa using G.sum_hartMasColellPotential_sub_erase A
+
+-- In an additive game, everyone receives what they are worth alone.
+example (x : N → K) (h : ∀ S, G.worth S = ∑ i ∈ S, x i) {A : Finset N} {i : N} (hi : i ∈ A) :
+    G.shapleyValueOn A i = x i := by
+  have hP (B : Finset N) : ∑ j ∈ B, x j = G.hartMasColellPotential B :=
+    CoalitionalGame.eq_hartMasColellPotential (P := fun B => ∑ j ∈ B, x j) (by simp) fun C _ => by
+      rw [h C]
+      exact Finset.sum_congr rfl fun j hj => by rw [← Finset.add_sum_erase C x hj]; ring
+  rw [← G.hartMasColellPotential_sub_erase_eq_shapleyValueOn, ← hP, ← hP,
+    ← Finset.add_sum_erase A x hi]
+  ring
+
+end HartMasColell
+
+section ShapleyValue
+
+variable {N K : Type*} [DecidableEq N] [Field K] [CharZero K]
+
+-- The value of a player in a subgame depends only on the worths of its coalitions.
+example [Fintype N] (G : CoalitionalGame N K) (A : Finset N) :
+    ∑ i, (G.restrict A).shapleyValue i = G.worth A := by
+  rw [CoalitionalGame.sum_shapleyValue]
+  simp [CoalitionalGame.restrict]
+
+-- Homogeneity follows from the axioms, although it is not one of them.
+example [Fintype N] {φ : CoalitionalGame N K → N → K}
+    (h : CoalitionalGame.SatisfiesShapleyAxioms φ) (c : K) (R : Finset N) (i : N) :
+    φ (c • CoalitionalGame.unanimityGame R) i = c * φ (CoalitionalGame.unanimityGame R) i := by
+  have h₁ := h.smul_unanimityGame 1 R i
+  rw [one_smul] at h₁
+  rw [h.smul_unanimityGame, h₁]
+  split_ifs <;> ring
+
+-- Paying everyone what they are worth alone is not efficient, so it is not the Shapley value.
+example : ¬ CoalitionalGame.SatisfiesShapleyAxioms
+    fun (G : CoalitionalGame (Fin 2) ℚ) i => G.worth {i} := by
+  intro h
+  have := h.sum_eq (CoalitionalGame.unanimityGame Finset.univ)
+  simp [CoalitionalGame.unanimityGame, Finset.univ_fin2, Finset.insert_subset_iff] at this
+  exact absurd this (by decide)
+
+end ShapleyValue

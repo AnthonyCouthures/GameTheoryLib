@@ -5,6 +5,8 @@ The \texttt{Coalitional/} pillar studies games with transferable utility. The me
 coalition can share its worth in any way. \leanmod{GameTheoryLib.Coalitional.Defs} contains the
 model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core.
 \leanmod{GameTheoryLib.Coalitional.Domination} relates the core to domination.
+The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
+\leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}.
 
 \section{Imputations and the core}
 
@@ -104,4 +106,122 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
   In the core, players $1$ and $2$ receive at least $1$ and player $3$ at least $1/2$. In an
   imputation, player $3$ receives at least $1/2$, so players $1$ and $2$ cannot both receive more
   than $1/4$. Every other coalition with player $3$ is worth $1/2$, and the remaining ones nothing.
+\end{proof}
+
+\section{The Shapley value}
+
+\begin{definition}[Dividends and unanimity games]
+  \label{def:dividend}
+  \lean{GameTheoryLib.CoalitionalGame.dividend, GameTheoryLib.CoalitionalGame.unanimityGame}
+  \leanok
+  \uses{def:coalitional-game}
+  The \emph{dividend} of a coalition $S$ is
+  $d(S) = \sum_{T \subseteq S} (-1)^{|S| - |T|} v(T)$~\cite[Lemma~3]{Ui2000}. In the
+  \emph{unanimity game} of a nonempty set $R$, a coalition is worth $1$ if it contains $R$ and $0$
+  otherwise~\cite[Definition~19.19]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Dividends determine the game]
+  \label{lem:dividend}
+  \lean{GameTheoryLib.CoalitionalGame.sum_powerset_dividend, GameTheoryLib.CoalitionalGame.eq_dividend, GameTheoryLib.CoalitionalGame.sum_dividend_smul_unanimityGame}
+  \leanok
+  \uses{def:dividend}
+  The dividends are the only function with $\sum_{T \subseteq S} d(T) = v(S)$ for every coalition
+  $S$. If $N$ is finite, $v$ is the sum of the unanimity games with coefficients $d(R)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Exchange the two sums. The signed number of sets between $R$ and $S$ is zero unless $R = S$.
+  Induction on $S$ gives uniqueness.
+\end{proof}
+
+\begin{definition}[Hart--Mas-Colell potential]
+  \label{def:hart-mas-colell}
+  \lean{GameTheoryLib.CoalitionalGame.hartMasColellPotential}
+  \leanok
+  \uses{def:dividend}
+  For a coalition $A$ let $P(A) = \sum_{\emptyset \ne T \subseteq A} d(T)/|T|$~\cite[(2.3)]{HartMasColell1989}.
+  This is a function of the coalition, for one coalitional game. An exact potential of a strategic
+  game is instead a function of the action profile.
+\end{definition}
+
+\begin{theorem}[Hart and Mas-Colell]
+  \label{thm:hart-mas-colell}
+  \lean{GameTheoryLib.CoalitionalGame.existsUnique_hartMasColellPotential, GameTheoryLib.CoalitionalGame.eq_hartMasColellPotential, GameTheoryLib.CoalitionalGame.hartMasColellPotential_eq_sum_worth}
+  \leanok
+  \uses{def:hart-mas-colell, lem:dividend}
+  $P$ is the only function on coalitions with $P(\emptyset) = 0$ and
+  $\sum_{i \in A} (P(A) - P(A \setminus i)) = v(A)$ for every coalition
+  $A$~\cite[Theorem~A]{HartMasColell1989}. The value $P(A)$ is determined by this condition for the
+  subsets of $A$. Moreover~\cite[Proposition~2.4]{HartMasColell1989},
+  \[
+    P(A) = \sum_{\emptyset \ne S \subseteq A} \frac{(|S| - 1)!\,(|A| - |S|)!}{|A|!}\, v(S).
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Player $i$ contributes the terms with $i \in T$, so each $T$ is counted $|T|$ times in the sum over
+  $i \in A$. The condition gives $|A| P(A)$ from the values at $A \setminus i$, so induction gives
+  uniqueness. The second formula satisfies the same condition, because the weights of a proper
+  subset cancel.
+\end{proof}
+
+\begin{definition}[Shapley value]
+  \label{def:shapley-value}
+  \lean{GameTheoryLib.CoalitionalGame.shapleyValueOn, GameTheoryLib.CoalitionalGame.shapleyValue}
+  \leanok
+  \uses{def:coalitional-game}
+  The \emph{Shapley value} of player $i$ in the subgame of $A$ is
+  \[
+    \sum_{i \in S \subseteq A} \frac{(|S| - 1)!\,(|A| - |S|)!}{|A|!}\, (v(S) - v(S \setminus i)).
+  \]
+  The Shapley value of the game is the case $A = N$~\cite[Theorem~19.17]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{theorem}[Value as a marginal contribution]
+  \label{thm:shapley-marginal}
+  \lean{GameTheoryLib.CoalitionalGame.hartMasColellPotential_sub_erase_eq_shapleyValueOn, GameTheoryLib.CoalitionalGame.shapleyValueOn_eq_sum_dividend, GameTheoryLib.CoalitionalGame.sum_shapleyValueOn, GameTheoryLib.CoalitionalGame.shapleyValue_restrict}
+  \leanok
+  \uses{def:shapley-value, thm:hart-mas-colell}
+  The Shapley value of $i$ in the subgame of $A$ is $P(A) - P(A \setminus i)$. It is the sum of
+  $d(T)/|T|$ over the coalitions $T \subseteq A$ that contain $i$. The values of the members of $A$ add
+  up to $v(A)$~\cite[Theorem~A]{HartMasColell1989}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Compare the coefficients in the second formula for $P$.
+\end{proof}
+
+\begin{theorem}[Shapley's axioms]
+  \label{thm:shapley-axioms}
+  \lean{GameTheoryLib.CoalitionalGame.SatisfiesShapleyAxioms, GameTheoryLib.CoalitionalGame.SatisfiesShapleyAxioms.smul_unanimityGame, GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff}
+  \leanok
+  \uses{thm:shapley-marginal, lem:dividend}
+  Let $N$ be finite. A rule that assigns a payoff vector to every game on $N$ is the Shapley value if
+  and only if it shares $v(N)$, pays interchangeable players equally, pays nothing to players who
+  never contribute, and is additive~\cite[Theorem~19.15]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  If $i$ and $j$ are interchangeable, then $P(N \setminus i) = P(N \setminus j)$. The other axioms follow
+  from the formulas. Conversely, the axioms fix the payoffs in every multiple of a unanimity game, and
+  every game is a sum of such multiples.
+\end{proof}
+
+\begin{proposition}[Value of the glove game]
+  \label{prop:glove-value}
+  \lean{GameTheoryLib.Examples.Glove.shapleyValue_eq, GameTheoryLib.Examples.Glove.shapleyValue_notMem_core}
+  \leanok
+  \uses{thm:shapley-axioms, prop:majority-glove}
+  The Shapley value of the glove game is $(2/3, 1/6, 1/6)$. It is not in the core. This is
+  Example~19.24 of~\cite{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The game is the sum of the unanimity games of the two pairs of gloves, minus that of all players.
 \end{proof}

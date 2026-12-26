@@ -92,6 +92,18 @@ example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).i
 
 end EmpiricalLaw
 
+section FinsetInversion
+
+-- A function on finite sets is zero if its sums over the subsets of every finite set are zero.
+example {α : Type*} {f : Finset α → ℤ} (h : ∀ s : Finset α, ∑ t ∈ s.powerset, f t = 0) : f = 0 :=
+  eq_of_sum_powerset_eq fun s => by simpa using h s
+
+example {α : Type*} (s : Finset α) :
+    ∑ t ∈ s.powerset, ∑ r ∈ t.powerset, (-1 : ℤ) ^ (t.card - r.card) • (r.card : ℤ) = s.card :=
+  sum_powerset_sum_powerset_neg_one_pow (fun r => (r.card : ℤ)) s
+
+end FinsetInversion
+
 section FirstOrder
 
 -- Even at the corner of the nonnegative orthant, coordinate tests suffice.
