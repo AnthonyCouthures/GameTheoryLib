@@ -18,6 +18,9 @@ regularized learning in the \texttt{Repeated/} pillar, together with approachabi
   \item \textbf{Blackwell approachability (Phase~5B).}
         \leanmod{GameTheoryLib.Repeated.Approachability} characterizes the convex targets that
         the average payoff can approach, with a bound on its mean-square distance.
+  \item \textbf{Repeated games with incomplete information (Phase~5H).}
+        \leanmod{GameTheoryLib.Repeated.IncompleteInformation} proves the theorem of Aumann and
+        Maschler on the value of zero-sum games with one informed player.
   \item \textbf{No-regret learning (Phase~5C).}
         \leanmod{GameTheoryLib.Repeated.NoRegret} proves finite-time Hedge
         bounds and relates external regret to coarse correlated equilibria
@@ -731,6 +734,137 @@ outlines strategic communication (Phase~5E, planned), both in
 \begin{proof}
   \leanok
   The target is a closed half-plane, so Theorem~\ref{thm:blackwell-approachability} applies.
+\end{proof}
+
+\section{Repeated games with incomplete information}
+
+\begin{definition}[Concave envelope]
+  \label{def:concave-envelope}
+  \lean{GameTheoryLib.MathlibExtras.concaveEnvelope, GameTheoryLib.MathlibExtras.le_concaveEnvelope, GameTheoryLib.MathlibExtras.iConvexComb_le_concaveEnvelope, GameTheoryLib.MathlibExtras.concaveEnvelope_le, GameTheoryLib.MathlibExtras.iConvexComb_concaveEnvelope_le}
+  \leanok
+  Let $f$ be a bounded function on the distributions on $S$. Its \emph{concave envelope} at $p$ is
+  $\operatorname{cav} f(p) = \sup \sum_k \mu_k f(q_k)$ over all finite averages
+  $p = \sum_k \mu_k q_k$. It is the smallest concave function above
+  $f$~\cite[(14.131)]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Optimal splittings and linear bounds]
+  \label{lem:concave-envelope}
+  \lean{GameTheoryLib.MathlibExtras.isCompact_convexHull, GameTheoryLib.MathlibExtras.exists_iConvexComb_eq_concaveEnvelope, GameTheoryLib.MathlibExtras.concaveEnvelope_le_iConvexComb, GameTheoryLib.MathlibExtras.exists_iConvexComb_lt}
+  \leanok
+  \uses{def:concave-envelope}
+  Let $S$ be finite and $f$ continuous. Some splitting attains $\operatorname{cav} f(p)$. For every
+  $c > \operatorname{cav} f(p)$ there is $a \in \R^S$ with $\langle a, p \rangle < c$ and
+  $f(q) \le \langle a, q \rangle$ for all $q$~\cite[Exercise~14.33 (e)]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  By Carath\'eodory's theorem, the convex hull of the graph of $f$ is compact. Its points above $p$
+  are the values of the splittings of $p$. Separate $(p, c)$ from the closed convex set of points on
+  or below the hull. The hyperplane is not vertical, because $(p, f(p))$ is in this set.
+\end{proof}
+
+\begin{definition}[One informed player]
+  \label{def:incomplete-info-game}
+  \lean{GameTheoryLib.IncompleteInfoGame, GameTheoryLib.IncompleteInfoGame.averageGame, GameTheoryLib.IncompleteInfoGame.averageGameValue, GameTheoryLib.IncompleteInfoGame.expectedCost, GameTheoryLib.IncompleteInfoGame.upperValue, GameTheoryLib.IncompleteInfoGame.lowerValue, GameTheoryLib.IncompleteInfoGame.IsUniformValue}
+  \leanok
+  \uses{def:vector-game, thm:von-neumann}
+  A state $s$ is drawn once with distribution $p$ on a finite set $S$. Player~2 learns $s$, and
+  Player~1 only knows $p$. They repeat the zero-sum game with cost $c_s(i, j)$ of Player~1 and observe
+  all actions, but Player~1 does not observe the costs. Let $u(p)$ be the value of the one-stage game
+  with cost $\sum_s p(s) c_s$. A number $v$ is the \emph{uniform value} if, for every
+  $\varepsilon > 0$, each player has one strategy that guarantees $v$ up to $\varepsilon$ in all long
+  enough games~\cite[Remark~14.32 and Definition~14.28]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Private lotteries]
+  \label{lem:private-lottery}
+  \lean{GameTheoryLib.VectorGame.exists_strategy_integral_eq, GameTheoryLib.MathlibExtras.exists_mul_iConvexComb_eq}
+  \leanok
+  \uses{def:vector-game}
+  For every lottery over finitely many strategies of Player~2 there is one strategy that gives every
+  finite history the same probability, against every strategy of
+  Player~1~\cite[Theorem~6.26]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Before each choice, draw a strategy from the conditional distribution given the history, which only
+  depends on the probabilities of Player~2's own past choices. The probability of a history is a product of one factor for each player. The factor of
+  Player~2 telescopes to the average of their factors under the drawn strategies.
+\end{proof}
+
+\begin{proposition}[Guarantee of the informed player]
+  \label{prop:informed-guarantee}
+  \lean{GameTheoryLib.IncompleteInfoGame.exists_forall_averageGameValue_le_expectedCost, GameTheoryLib.IncompleteInfoGame.exists_forall_iConvexComb_le_expectedCost, GameTheoryLib.IncompleteInfoGame.exists_forall_concaveEnvelope_le_expectedCost, GameTheoryLib.IncompleteInfoGame.concaveEnvelope_le_lowerValue}
+  \leanok
+  \uses{def:incomplete-info-game, lem:private-lottery, lem:concave-envelope}
+  Player~2 has a strategy that guarantees $\operatorname{cav} u(p)$ in every number of
+  stages~\cite[Exercise~14.33 (a)--(d)]{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Let $p = \sum_k \mu_k q_k$ be an optimal splitting. In state $s$, draw $k$ with probability
+  $\mu_k q_k(s) / p(s)$ and always play optimally in the average game of $q_k$. Given $k$, the state has
+  the distribution $q_k$, so every stage costs at least $u(q_k)$ on average.
+\end{proof}
+
+\begin{proposition}[Guarantee of the uninformed player]
+  \label{prop:uninformed-guarantee}
+  \lean{GameTheoryLib.IncompleteInfoGame.isResponsive_costVector, GameTheoryLib.IncompleteInfoGame.exists_forall_integral_average_le, GameTheoryLib.IncompleteInfoGame.exists_forall_expectedCost_le, GameTheoryLib.IncompleteInfoGame.upperValue_le}
+  \leanok
+  \uses{def:incomplete-info-game, thm:blackwell-steering, lem:blackwell-halfspace-duality, lem:concave-envelope}
+  Let $u(q) \le \langle a, q \rangle$ for all $q$, and let $M$ be the diameter of the vectors
+  $(c_s(i, j))_s$. Player~1 has a strategy whose expected average cost after $T \ge 1$ stages is at most
+  $a_s + 2M/\sqrt{T}$ in every state $s$, against every strategy. Hence they can guarantee every number above
+  $\operatorname{cav} u(p) + 2M/\sqrt{T}$~\cite[Exercise~14.33 (e)--(o)]{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  A linear form that is bounded above on $\{x \le a\}$ has nonnegative weights. Up to a factor, they are
+  a distribution $q$, and an optimal mixture in its average game costs at most
+  $u(q) \le \langle a, q \rangle$. By Lemma~\ref{lem:blackwell-halfspace-duality}, the target
+  $\{x \le a\}$ satisfies the Blackwell response condition. Now use Theorem~\ref{thm:blackwell-steering}
+  and choose $a$ by Lemma~\ref{lem:concave-envelope}.
+\end{proof}
+
+\begin{theorem}[Aumann and Maschler]
+  \label{thm:aumann-maschler}
+  \lean{GameTheoryLib.IncompleteInfoGame.tendsto_upperValue, GameTheoryLib.IncompleteInfoGame.tendsto_lowerValue, GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope, GameTheoryLib.IncompleteInfoGame.IsUniformValue.unique}
+  \leanok
+  \uses{prop:informed-guarantee, prop:uninformed-guarantee}
+  The best bound that each player can guarantee in $T$ stages converges to $\operatorname{cav} u(p)$, and
+  $\operatorname{cav} u(p)$ is the uniform
+  value~\cite[Exercise~14.33]{MaschlerSolanZamir2020},~\cite{AumannMaschler1995}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Both guarantees differ by at most $2M/\sqrt{T}$. The strategies do not depend on $T$.
+\end{proof}
+
+\begin{proposition}[Hide or reveal]
+  \label{prop:hidden-state}
+  \lean{GameTheoryLib.Examples.HiddenState.averageGameValue_eq, GameTheoryLib.Examples.HiddenState.exists_forall_le_expectedCost, GameTheoryLib.Examples.HiddenState.isUniformValue_of_nonneg, GameTheoryLib.Examples.HiddenState.isUniformValue_zero, GameTheoryLib.Examples.HiddenState.isResponsive_below, GameTheoryLib.Examples.HiddenState.not_isApproachable_of_subset_below}
+  \leanok
+  \uses{thm:aumann-maschler, thm:blackwell-approachability}
+  There are two states and two actions, and Player~1 pays $c$ if both actions agree with the state. Then
+  $u(p) = c\, p_0 p_1$. For $c \ge 0$ this is the uniform value, and Player~2 guarantees it without using
+  the state. For $c \le 0$ the uniform value is $0$~\cite[Exercises~14.29 and~14.30]{MaschlerSolanZamir2020}.
+  For $c = 1$, Player~1 can keep the average costs in the two states below $p_1^2$ and $p_0^2$. For
+  $p_0 \ne 1/2$ they cannot keep them below $p_1/2$ and $p_0/2$, as Exercise~14.29~(d) claims.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  If both players choose each action with the probability of the other state, the opponent is
+  indifferent. The function $u$ is concave for $c \ge 0$. For $c \le 0$, split $p$ into the two point
+  masses. For $c = 1$, the tangent of $u$ at $p$ is $\langle (p_1^2, p_0^2), \cdot \rangle$. If Player~2
+  chooses action $0$ with the probability $x = (1/2 + p_1)/2$ and Player~1 with the probability $y$, then
+  $xy \le p_1/2$ and $(1-x)(1-y) \le p_0/2$ give $(p_1 - 1/2)^2 \le 0$.
 \end{proof}
 
 \section{No-regret learning and coarse correlated equilibria}

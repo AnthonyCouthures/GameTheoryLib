@@ -93,7 +93,7 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, and the price of anarchy | **Proved** · 2A–2H |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5D, 5F, 5G · **Planned** · 5E |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5D, 5F–5H · **Planned** · 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
@@ -408,6 +408,14 @@ only if every opponent mixture has a
 [response in the target](GameTheoryLib/Repeated/Approachability/Response.lean). A
 [steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) then keeps the expected squared
 distance of the average vector payoff from the target below $4M^2/T$.
+
+In 5H, a state is drawn once and only one player knows it. The [value of the repeated
+game](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) converges to the
+[concave envelope](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean) of the value of the average game. The
+uninformed player steers the costs of all states at once, by 5B. The informed player reveals part of
+their information by a [private lottery](GameTheoryLib/Repeated/IncompleteInformation/Lottery.lean). The
+[example](GameTheoryLib/Examples/Repeated/HiddenState.lean) shows when it is best to hide the information.
+The same envelope appears in Bayesian persuasion (5E).
 
 In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses.
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)

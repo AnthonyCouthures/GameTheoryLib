@@ -339,6 +339,19 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.exists_isFictitiousPlay
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
 
+-- Phase 5H · Repeated games with incomplete information
+#print axioms GameTheoryLib.MathlibExtras.isCompact_convexHull
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_concaveEnvelope_le
+#print axioms GameTheoryLib.MathlibExtras.exists_iConvexComb_eq_concaveEnvelope
+#print axioms GameTheoryLib.MathlibExtras.exists_iConvexComb_lt
+#print axioms GameTheoryLib.VectorGame.exists_strategy_integral_eq
+#print axioms GameTheoryLib.IncompleteInfoGame.exists_forall_iConvexComb_le_expectedCost
+#print axioms GameTheoryLib.IncompleteInfoGame.exists_forall_integral_average_le
+#print axioms GameTheoryLib.IncompleteInfoGame.concaveEnvelope_le_lowerValue
+#print axioms GameTheoryLib.IncompleteInfoGame.upperValue_le
+#print axioms GameTheoryLib.IncompleteInfoGame.tendsto_upperValue
+#print axioms GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope
+
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
 #print axioms GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff
@@ -529,6 +542,9 @@ run_cmd do
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
+#print axioms GameTheoryLib.Examples.HiddenState.isUniformValue_of_nonneg
+#print axioms GameTheoryLib.Examples.HiddenState.isUniformValue_zero
+#print axioms GameTheoryLib.Examples.HiddenState.not_isApproachable_of_subset_below
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move

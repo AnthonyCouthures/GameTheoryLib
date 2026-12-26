@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.DiscountedChain
 public import GameTheoryLib.MathlibExtras.DiscountedSum
 public import GameTheoryLib.MathlibExtras.DiscountedTrajectory

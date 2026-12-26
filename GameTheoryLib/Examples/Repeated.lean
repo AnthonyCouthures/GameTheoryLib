@@ -6,6 +6,7 @@ public import GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning
 public import GameTheoryLib.Examples.Repeated.CournotLearning
 public import GameTheoryLib.Examples.Repeated.FictitiousPlay
 public import GameTheoryLib.Examples.Repeated.FictitiousPlayStep
+public import GameTheoryLib.Examples.Repeated.HiddenState
 public import GameTheoryLib.Examples.Repeated.LogisticHedge
 public import GameTheoryLib.Examples.Repeated.NoRegret
 public import GameTheoryLib.Examples.Repeated.OneMistake
@@ -19,5 +20,5 @@ public import GameTheoryLib.Examples.Repeated.WeightedLearning
 # Repeated and stochastic game examples
 
 Worked benchmarks and counterexamples for discounted stochastic games, no-regret
-dynamics, dual averaging, fictitious play, and approachability.
+dynamics, dual averaging, fictitious play, approachability, and private information.
 -/

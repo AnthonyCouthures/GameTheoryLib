@@ -50,6 +50,7 @@ GameTheoryLib.lean                      (umbrella) exports all reusable theory p
 GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
+│   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
@@ -179,6 +180,13 @@ GameTheoryLib/
 │   │   ├── Response.lean                   responses in a target & half-spaces that contain it
 │   │   ├── Steering.lean                   Blackwell's strategy & its mean-square rate
 │   │   └── Basic.lean                      approachable convex targets (Blackwell's theorem)
+│   ├── IncompleteInformation.lean      (umbrella)
+│   ├── IncompleteInformation/            zero-sum play with one informed player (Phase 5H)
+│   │   ├── Defs.lean                       IncompleteInfoGame, average game & expected average cost
+│   │   ├── Lottery.lean                    private lotteries as strategies (Kuhn's theorem)
+│   │   ├── Informed.lean                   splitting strategies of the informed player
+│   │   ├── Uninformed.lean                 steering strategies of the uninformed player
+│   │   └── Value.lean                      finite and uniform values (Aumann–Maschler)
 │   ├── Stochastic.lean                 (umbrella)
 │   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
@@ -336,6 +344,11 @@ Active module flow:
   NormalForm/MixedStrategy + MathlibExtras/TrajectoryMeasure ──► Repeated/Approachability/Defs
   NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/Approachability/Response
   MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering ──► Basic
+  MathlibExtras/ConcaveEnvelope + NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/IncompleteInformation/Defs
+  Repeated/Approachability/Defs ──► Repeated/IncompleteInformation/Lottery
+  Repeated/Approachability/Steering + Repeated/IncompleteInformation/Defs ──► Repeated/IncompleteInformation/Uninformed
+  Repeated/IncompleteInformation/{Defs, Lottery} ──► Repeated/IncompleteInformation/Informed
+  Repeated/IncompleteInformation/{Informed, Uninformed} ──► Repeated/IncompleteInformation/Value
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
   NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay

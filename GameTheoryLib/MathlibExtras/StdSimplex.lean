@@ -65,6 +65,11 @@ theorem weights_iConvexComb_sigma {X : ι → Type*} (p : StdSimplex R ι)
     exact hji (congrArg Sigma.fst hy)
   · exact fun _ => zero_smul _ _
 
+/-- With finitely many outcomes, an average is a finite sum over all of them. -/
+theorem iConvexComb_eq_univ_sum [Fintype ι] (p : StdSimplex R ι) (f : ι → R) :
+    p.iConvexComb f = ∑ i, p.weights i * f i := by
+  simp [Finsupp.sum_fintype]
+
 /-- Averages are monotone. Only the values on the support matter. -/
 theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
     (h : ∀ i ∈ p.weights.support, f i ≤ g i) : p.iConvexComb f ≤ p.iConvexComb g := by
@@ -201,6 +206,39 @@ theorem eventWeight_mul_iConvexComb_condOn (p : StdSimplex K ι) (s : Set ι) (f
       Finset.filter_eq_empty_iff.mpr fun x hx hxs =>
         hs ⟨x, hxs, Finsupp.mem_support_iff.mp hx⟩
     rw [hempty, Finset.sum_empty, Finset.sum_empty, zero_mul]
+
+/-- Bayes' rule: some distribution `q` is proportional to `p` times the likelihoods `L`. If all
+likelihoods on the support of `p` are zero, every `q` satisfies the equation. -/
+theorem exists_mul_iConvexComb_eq (p : StdSimplex K ι) {L : ι → K} (hL : ∀ i, 0 ≤ L i) :
+    ∃ q : StdSimplex K ι, ∀ f : ι → K,
+      p.iConvexComb L * q.iConvexComb f = p.iConvexComb fun i => L i * f i := by
+  have hterm (i : ι) : 0 ≤ p.weights i * L i := mul_nonneg (p.weights_nonneg i) (hL i)
+  have hsum (f : ι → K) : p.iConvexComb f = ∑ i ∈ p.weights.support, p.weights i * f i := by
+    rw [iConvexComb_eq_sum]
+    rfl
+  rcases (Finset.sum_nonneg fun i (_ : i ∈ p.weights.support) => hterm i).eq_or_lt with h | h
+  · refine ⟨p, fun f => ?_⟩
+    have h₀ := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => hterm i).mp h.symm
+    rw [hsum L, ← h, zero_mul, hsum]
+    exact (Finset.sum_eq_zero fun i hi => by rw [← mul_assoc, h₀ i hi, zero_mul]).symm
+  · let c := ∑ i ∈ p.weights.support, p.weights i * L i
+    let w : ι →₀ K := Finsupp.onFinset p.weights.support (fun i => c⁻¹ * (p.weights i * L i))
+      fun i hi => by
+        rw [Finsupp.mem_support_iff]
+        rintro h'
+        simp [h'] at hi
+    have hw (g : ι → K → K) (hg : ∀ i, g i 0 = 0) :
+        w.sum g = ∑ i ∈ p.weights.support, g i (c⁻¹ * (p.weights i * L i)) :=
+      Finsupp.onFinset_sum _ hg
+    have hw₀ : 0 ≤ w := fun i => mul_nonneg (inv_nonneg.mpr h.le) (hterm i)
+    have hw₁ : (w.sum fun _ r => r) = 1 := by
+      rw [hw _ fun _ => rfl, ← Finset.mul_sum]
+      exact inv_mul_cancel₀ h.ne'
+    refine ⟨⟨w, hw₀, hw₁⟩, fun f => ?_⟩
+    · have hf := hw (fun i r => r • f i) fun _ => zero_smul _ _
+      rw [hsum L, hsum, iConvexComb_eq_sum, hf, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [smul_eq_mul, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ h.ne', one_mul, mul_assoc]
 
 end Conditioning
 
