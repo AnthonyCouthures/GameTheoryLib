@@ -1463,6 +1463,10 @@ vector in the core gives both exactly their worths (`isConvex_iff_forall_exists_
 a convex game is therefore not empty, and it contains the Shapley value
 (`IsConvex.shapleyValue_mem_core`).
 
+A set of feasible vectors is [stable](GameTheoryLib/Coalitional/Domination.lean) if it consists of the
+feasible vectors that no vector of the set dominates. The core of a convex game is its only stable set
+(`IsConvex.isStableSet_iff`).
+
 **Examples.** If a coalition is worth the [square of its total
 weight](GameTheoryLib/Examples/Coalitional/SquareGame.lean) and no weight is negative, the game is
 convex. Its Shapley value is proportional to the weights. The
