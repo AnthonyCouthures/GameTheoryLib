@@ -229,11 +229,13 @@ GameTheoryLib/
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── Coalitional.lean                    (umbrella)
 ├── Coalitional/                        games with transferable utility
+│   ├── Convex.lean                       convex games & their cores
 │   ├── Core.lean                         imputations, the core, convexity & compactness
 │   ├── Defs.lean                         CoalitionalGame & the module of games
 │   ├── Dividend.lean                     dividends & unanimity games
-│   ├── Domination.lean                   the core as the undominated imputations
+│   ├── Domination.lean                   undominated imputations & stable sets
 │   ├── HartMasColell.lean                Hart–Mas-Colell potential of a coalition
+│   ├── MarginalVector.lean               orders of the players & the Shapley value as an average
 │   ├── PotentialGames.lean               Shapley values & exact potential games
 │   ├── ShapleyAxioms.lean                the four axioms characterize the Shapley value
 │   └── ShapleyValue.lean                 values of a game & its subgames, efficiency
@@ -346,6 +348,8 @@ Active module flow:
   Coalitional/HartMasColell ──► Coalitional/ShapleyValue ──► Coalitional/ShapleyAxioms
   NormalForm/Potential/{Constructions, Exact} ──► NormalForm/Potential/Interaction
   NormalForm/Potential/Interaction + Coalitional/ShapleyValue ──► Coalitional/PotentialGames
+  Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
+  Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
@@ -381,6 +385,9 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   an infinite type. The core assumes `[Fintype N]`, because it uses the coalition
   of all players. A subgame is given by a finite set of players, not by a new
   player type (`shapleyValueOn`).
+* **Two kinds of convexity.** `CoalitionalGame.IsConvex` says that the worth is
+  a supermodular function of the coalition. `CoalitionalGame.convex_core` says
+  that the core is a convex set, which holds for every game.
 * **Two kinds of potential.** `StrategicGame.IsExactPotential` is about a function
   of the action profile. `CoalitionalGame.hartMasColellPotential` is a function of
   the coalition, for one coalitional game. Never shorten the second name to

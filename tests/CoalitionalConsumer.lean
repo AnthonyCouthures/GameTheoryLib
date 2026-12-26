@@ -7,6 +7,43 @@ import Mathlib.Topology.Instances.Real.Lemmas
 
 open GameTheoryLib
 
+section ConvexGames
+
+variable {N U : Type*} [AddCommGroup U] [PartialOrder U] [IsOrderedAddMonoid U]
+  {G : CoalitionalGame N U}
+
+-- Convexity does not need finitely many players.
+example [DecidableEq N] (h : G.IsConvex) {S : Finset N} {i : N} (hi : i ∉ S) :
+    G.worth {i} ≤ G.worth (insert i S) - G.worth S := by
+  simpa using CoalitionalGame.isConvex_iff_marginal_le.mp h (Finset.empty_subset S) i hi
+
+-- In a convex game, some vector in the core gives a coalition no more than its worth.
+example [DecidableEq N] [Fintype N] (h : G.IsConvex) (S : Finset N) :
+    ∃ x ∈ G.core, ∑ i ∈ S, x i = G.worth S :=
+  let ⟨x, hx, hS, _⟩ := CoalitionalGame.isConvex_iff_forall_exists_mem_core.mp h
+    (Finset.Subset.refl S)
+  ⟨x, hx, hS⟩
+
+-- The player who enters first receives what they are worth alone.
+example [Fintype N] {e : N → ℕ} (he : Function.Injective e) {i : N} (hi : ∀ j, e i ≤ e j) :
+    G.marginalVector e i = G.worth {i} := by
+  simpa using G.sum_marginalVector_of_forall_le he (S := {i}) fun k hk j hj => by
+    rw [Finset.mem_singleton] at hk ⊢
+    exact he (le_antisymm (hk ▸ hj) (hi j))
+
+-- In a convex game, a feasible vector is in the core exactly if no feasible vector of the core
+-- dominates it.
+example {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [DecidableEq N] [Fintype N]
+    {G : CoalitionalGame N K} (h : G.IsConvex) {x : N → K}
+    (hx : ∑ i, x i ≤ G.worth Finset.univ) : x ∈ G.core ↔ ∀ y ∈ G.core, ¬G.Dominates y x :=
+  (h.isStableSet_iff.mpr rfl x).trans (and_iff_right hx)
+
+-- An empty core shows that a game is not convex.
+example [DecidableEq N] [Fintype N] (h : G.core = ∅) : ¬ G.IsConvex := fun hG =>
+  hG.core_nonempty.ne_empty h
+
+end ConvexGames
+
 section Model
 
 variable {N U : Type*}

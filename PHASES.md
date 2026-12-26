@@ -1447,7 +1447,29 @@ Theorems 2 and 3, `[MS96]` Theorem 6.1, `[HMC89]` Theorem A.
 
 ### 8D Convex games
 
-- [ ] **Show that the core of a convex game contains the marginal vectors and the Shapley value.**
+- [x] **Show that the core of a convex game contains the marginal vectors and the Shapley value.**
+  A game is [convex](GameTheoryLib/Coalitional/Convex.lean) if
+  $v(S)+v(T)\le v(S\cup T)+v(S\cap T)$ for all coalitions. Equivalently, a player adds more to a
+  larger coalition (`isConvex_iff_marginal_le`).
+
+If the players enter one after the other, each adds some worth to the players already there. These
+contributions form the [marginal vector](GameTheoryLib/Coalitional/MarginalVector.lean) of the order.
+The Shapley value is the average of the marginal vectors over all orders
+(`shapleyValue_eq_sum_marginalVector`).
+
+A game with finitely many players is convex if and only if all its marginal vectors are in the core
+(`isConvex_iff_forall_marginalVector_mem_core`). Equivalently, for any coalitions $S\subseteq T$, some
+vector in the core gives both exactly their worths (`isConvex_iff_forall_exists_mem_core`). The core of
+a convex game is therefore not empty, and it contains the Shapley value
+(`IsConvex.shapleyValue_mem_core`).
+
+**Examples.** If a coalition is worth the [square of its total
+weight](GameTheoryLib/Examples/Coalitional/SquareGame.lean) and no weight is negative, the game is
+convex. Its Shapley value is proportional to the weights. The
+[majority game](GameTheoryLib/Examples/Coalitional/Majority.lean) has an empty core, so it is not convex.
+
+**Plan & Read.** [Implementation plan](plans/8.md#8d-convex-games). `[Sha71]` §2 and Theorems 2, 4,
+5, 7 and 8, `[MSZ20]` Theorems 18.54, 18.55, 18.60 and 19.32.
 
 ### 8E Balanced games
 

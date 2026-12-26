@@ -46,6 +46,36 @@ example (x : Fin 3 → ℝ) : x ∉ Majority.game.core := by
 
 end Majority
 
+section SquareGame
+
+-- With equal weights, the vector depends on the order, and its average is (3, 3, 3).
+example : (SquareGame.game fun _ : Fin 3 => (1 : ℚ)).marginalVector id = ![1, 3, 5] := by
+  funext i
+  rw [SquareGame.marginalVector_eq _ Function.injective_id]
+  rw [Finset.sum_filter, Fin.sum_univ_three]
+  fin_cases i <;> simp <;> norm_num
+
+example (i : Fin 3) : (SquareGame.game fun _ : Fin 3 => (1 : ℚ)).shapleyValue i = 3 := by
+  rw [SquareGame.shapleyValue_eq]
+  simp
+
+-- The four weights of Shapley's figure.
+example : (fun i => ![1, 2, 3, 4] i * 10) ∈ (SquareGame.game ![1, 2, 3, (4 : ℚ)]).core := by
+  have h := SquareGame.proportional_mem_core (m := ![1, 2, 3, (4 : ℚ)])
+    fun i => by fin_cases i <;> simp
+  convert h using 3
+  simp [Fin.sum_univ_four]
+  norm_num
+
+-- Shapley's figure shows a strictly convex game: here for the coalitions `{0, 1}` and `{1, 2}`.
+example : (SquareGame.game ![1, 2, 3, (4 : ℚ)]).worth {0, 1} +
+    (SquareGame.game ![1, 2, 3, 4]).worth {1, 2} <
+      (SquareGame.game ![1, 2, 3, 4]).worth ({0, 1} ∪ {1, 2}) +
+        (SquareGame.game ![1, 2, 3, 4]).worth ({0, 1} ∩ {1, 2}) :=
+  SquareGame.worth_add_worth_lt (fun i => by fin_cases i <;> simp) (by decide) (by decide)
+
+end SquareGame
+
 section Undominated
 
 -- The core can be smaller than the set of undominated imputations.
