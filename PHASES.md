@@ -1377,8 +1377,8 @@ who can share it in any way.
 core. In the [glove game](GameTheoryLib/Examples/Coalitional/Glove.lean) one player owns a left
 glove and two own a right glove. The core is the single vector $(1,0,0)$.
 
-**Plan & Read.** [Implementation plan](plans/8.md). `[Bon63]` §1 and Lemma 1.2,
-`[MSZ20]` ch. 17 (coalitional games) and the section "Definition of the core" in ch. 18.
+**Plan & Read.** [Implementation plan](plans/8.md). `[MSZ20]` Definitions 17.1, 17.16
+and 18.2 and Theorem 18.3, `[Bon63]` §1 and Lemma 1.2.
 
 ### 8B Shapley value
 

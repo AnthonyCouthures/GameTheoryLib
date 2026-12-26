@@ -12,6 +12,8 @@ import Mathlib.Tactic.Linarith
 Three players share one unit, and any two of them can obtain all of it. The unit can be
 shared so that nobody receives less than they are worth alone, but every such division gives
 some pair less than one. The core is empty.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Example 18.6.
 -/
 
 namespace GameTheoryLib.Examples.Majority

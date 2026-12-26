@@ -12,7 +12,7 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
   \lean{GameTheoryLib.CoalitionalGame, GameTheoryLib.CoalitionalGame.worth, GameTheoryLib.CoalitionalGame.worth_add, GameTheoryLib.CoalitionalGame.worth_smul}
   \leanok
   A \emph{coalitional game} on a set of players $N$ is a function $v$ from the finite subsets of
-  $N$ to the payoffs, with $v(\emptyset) = 0$~\cite[\S1]{Bondareva1963}. Games on the same players
+  $N$ to the payoffs, with $v(\emptyset) = 0$~\cite[Definition~17.1]{MaschlerSolanZamir2020}. Games on the same players
   are added and scaled coalition by coalition. In Lean the players can form an infinite type, and
   payoffs can be any type with a zero.
 \end{definition}
@@ -24,7 +24,8 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
   \uses{def:coalitional-game}
   Let $N$ be finite. An \emph{imputation} is a vector $x$ with $\sum_{i \in N} x_i = v(N)$ and
   $x_i \ge v(\{i\})$ for every player. The \emph{core} is the set of vectors with
-  $\sum_{i \in N} x_i = v(N)$ and $\sum_{i \in S} x_i \ge v(S)$ for every coalition $S$. Bondareva
+  $\sum_{i \in N} x_i = v(N)$ and $\sum_{i \in S} x_i \ge v(S)$ for every coalition
+  $S$~\cite[Definitions~17.16 and~18.2]{MaschlerSolanZamir2020}. Bondareva
   defines the core as the set of undominated imputations and proves that these inequalities
   describe it if $0 \le v(S) \le v(N)$~\cite[Lemma~1.2]{Bondareva1963}. Without that assumption
   there can be more undominated imputations.
@@ -38,7 +39,7 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
   \begin{enumerate}
     \item Every vector in the core is an imputation.
     \item An imputation exists if and only if $\sum_{i \in N} v(\{i\}) \le v(N)$.
-    \item The core is convex~\cite[corollary of Lemma~1.2]{Bondareva1963}.
+    \item The core is convex~\cite[Theorem~18.3]{MaschlerSolanZamir2020}.
   \end{enumerate}
 \end{theorem}
 
@@ -57,7 +58,8 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
   \uses{thm:core-imputations}
   Let three players share one unit that any two of them can obtain. There are imputations, but the
   core is empty. In the glove game one player owns a left glove and two own a right glove, and a pair
-  of gloves is worth $1$. The core is the single vector $(1, 0, 0)$.
+  of gloves is worth $1$. The core is the single vector $(1, 0, 0)$. These are Examples~18.6 and~18.5
+  of~\cite{MaschlerSolanZamir2020}.
 \end{proposition}
 
 \begin{proof}

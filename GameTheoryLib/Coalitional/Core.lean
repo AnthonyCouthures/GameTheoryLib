@@ -35,18 +35,17 @@ variable [AddCommMonoid U] [LE U] (G : CoalitionalGame N U)
 /-- The payoff vectors that share the worth of all players and give each player at least
 what they are worth alone.
 
-Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
-Cooperative Games* (1963), §1. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 17.16, for the
+coalition of all players. -/
 @[expose]
 def imputations : Set (N → U) :=
   {x | ∑ i, x i = G.worth Finset.univ ∧ ∀ i, G.worth {i} ≤ x i}
 
 /-- The payoff vectors that share the worth of all players and give each coalition at least
-its own worth.
+its own worth. Bondareva (1963) defines the core as the set of undominated imputations. Lemma 1.2
+of that paper derives this description under its assumptions on the worth.
 
-Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
-Cooperative Games* (1963), Lemma 1.2. That paper defines the core as the set of undominated
-imputations, and the lemma derives this description under its assumptions on the worth. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 18.2. -/
 @[expose]
 def core : Set (N → U) :=
   {x | ∑ i, x i = G.worth Finset.univ ∧ ∀ S, G.worth S ≤ ∑ i ∈ S, x i}
@@ -88,11 +87,10 @@ theorem imputations_nonempty_iff [AddCommGroup U] [PartialOrder U] [IsOrderedAdd
           Pi.single_nonneg.mpr (sub_nonneg.mpr h)
         exact le_add_of_nonneg_right (hs i)
 
-/-- The core is convex.
+/-- The core is convex. The cited theorem also proves that it is compact and an intersection of
+finitely many half-spaces.
 
-Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
-Cooperative Games* (1963), corollary of Lemma 1.2. That corollary also proves that the core is
-closed and bounded with finitely many extreme points. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 18.3. -/
 theorem convex_core {K : Type*} [Semiring K] [PartialOrder K] [AddCommMonoid U] [PartialOrder U]
     [IsOrderedAddMonoid U] [Module K U] [PosSMulMono K U] (G : CoalitionalGame N U) :
     Convex K G.core := by

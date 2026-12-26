@@ -20,11 +20,11 @@ namespace GameTheoryLib
 @[expose] public section
 
 /-- A game with transferable utility, in coalitional (characteristic function) form.
-Coalitions are finite sets of players from `N`, and payoffs lie in `U`.
+Coalitions are finite sets of players from `N`, and payoffs lie in `U`. Some authors, such as
+Bondareva (1963), also ask that every worth lies between `0` and the worth of all players. No
+such condition is assumed here.
 
-Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
-Cooperative Games* (1963), §1. That paper also asks for `0 ≤ worth S ≤ worth N`, with a
-positive worth of the set `N` of all players. No such condition is assumed here. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 17.1. -/
 structure CoalitionalGame (N U : Type*) [Zero U] where
   /-- What the members of a coalition can obtain together. Higher is better. -/
   worth : Finset N → U

@@ -14,6 +14,9 @@ import Mathlib.Tactic.Linarith
 Player `0` owns a left glove, and players `1` and `2` own a right glove each. Only a pair of
 gloves has a worth. The two right gloves compete, and in the only payoff vector of the core
 the owner of the left glove receives everything.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Example 18.5, where player `3`
+owns the left glove.
 -/
 
 namespace GameTheoryLib.Examples.Glove
