@@ -1053,11 +1053,14 @@ learn the equilibrium quantities from their marginal profits.
 In a [coordination game](GameTheoryLib/Examples/NormalForm/Coordination.lean) the uniform
 equilibrium does not maximize the expected potential. The beliefs of
 [a fictitious play](GameTheoryLib/Examples/Repeated/FictitiousPlay.lean) of this game
-converge to it although the players never coordinate.
+converge to it although the players never coordinate. If the players break a tie differently,
+they agree forever. So Remark 2 of `[MS96b]` needs a rule for ties. A
+[three-player game](GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean) shows that the constant in
+its bound (1.6) is too small. See the [errata and proof notes](plans/MS96b-errata.md).
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.6](blueprint/src/chapters/06-stochastic.tex) ·
-`[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` Theorem A.
+`[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` §1, Theorem A and Remark 2.
 
 ### 5G Stochastic games with any number of players
 

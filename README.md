@@ -71,8 +71,9 @@ import GameTheoryLib.Papers
 
 Paper wrappers have their own theorem count and stay outside the root import.
 
-Corrections to another paper, on Markov potential games, are in the
-[notes on Leonardos et al. (2022)](plans/LOPP22-errata.md).
+Corrections to other papers are in the notes on
+[Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games, and
+[Monderer and Shapley (1996)](plans/MS96b-errata.md), on fictitious play.
 
 ## Library structure
 

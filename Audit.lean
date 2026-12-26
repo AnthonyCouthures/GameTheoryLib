@@ -326,6 +326,7 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
+#print axioms GameTheoryLib.StrategicGame.exists_isFictitiousPlay
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
 
 -- Phase 6 · Extensive games (6A)
@@ -508,6 +509,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
+#print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle
+#print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle
+#print axioms GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt
 
 -- Headline worked examples · MeanField
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
