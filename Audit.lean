@@ -389,12 +389,18 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
 
--- Phase 8 · Coalitional games (8A)
+-- Phase 8 · Coalitional games (8A, 8B)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
 #print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
 #print axioms GameTheoryLib.CoalitionalGame.convex_core
 #print axioms GameTheoryLib.CoalitionalGame.isCompact_core
 #print axioms GameTheoryLib.CoalitionalGame.mem_core_iff_not_dominates
+#print axioms GameTheoryLib.CoalitionalGame.eq_dividend
+#print axioms GameTheoryLib.CoalitionalGame.existsUnique_hartMasColellPotential
+#print axioms GameTheoryLib.CoalitionalGame.hartMasColellPotential_eq_sum_worth
+#print axioms GameTheoryLib.CoalitionalGame.hartMasColellPotential_sub_erase_eq_shapleyValueOn
+#print axioms GameTheoryLib.CoalitionalGame.sum_shapleyValueOn
+#print axioms GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
@@ -536,6 +542,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Majority.core_eq_empty
 #print axioms GameTheoryLib.Examples.Glove.core_eq_singleton
 #print axioms GameTheoryLib.Examples.Undominated.undominated
+#print axioms GameTheoryLib.Examples.Glove.shapleyValue_eq
+#print axioms GameTheoryLib.Examples.Glove.shapleyValue_notMem_core
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

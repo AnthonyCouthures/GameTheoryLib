@@ -16,6 +16,11 @@ example : (fun _ => 1 / 3 : Fin 3 → ℚ) ∉ Glove.game.core := by
   have := congrFun h 1
   norm_num at this
 
+-- The owner of the left glove receives four times as much as each other player.
+example : Glove.game.shapleyValue 0 = 4 * Glove.game.shapleyValue (K := ℚ) 1 := by
+  rw [Glove.shapleyValue_eq]
+  norm_num
+
 end Glove
 
 section Majority

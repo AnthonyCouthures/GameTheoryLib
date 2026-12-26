@@ -1,8 +1,11 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Module.Defs
 public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Data.Finset.Empty
+
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Coalitional games
@@ -82,6 +85,11 @@ theorem worth_sub [SubtractionMonoid U] (G H : CoalitionalGame N U) (S : Finset 
 
 instance [AddCommMonoid U] : AddCommMonoid (CoalitionalGame N U) :=
   worth_injective.addCommMonoid worth rfl (fun _ _ => rfl) fun _ _ => rfl
+
+@[simp]
+theorem worth_sum [AddCommMonoid U] {ι : Type*} (s : Finset ι) (G : ι → CoalitionalGame N U)
+    (S : Finset N) : (∑ k ∈ s, G k).worth S = ∑ k ∈ s, (G k).worth S :=
+  map_sum (⟨⟨fun G => G.worth S, rfl⟩, fun _ _ => rfl⟩ : CoalitionalGame N U →+ U) G s
 
 instance [AddCommGroup U] : AddCommGroup (CoalitionalGame N U) :=
   worth_injective.addCommGroup worth rfl (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl)
