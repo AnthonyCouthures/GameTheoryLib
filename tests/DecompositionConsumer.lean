@@ -553,6 +553,11 @@ example {h : ℕ} (hc : ∀ i, Fintype.card (A i) = h) :
       finrank ℝ (vectorSpan ℝ (correlatedWeights A u)) := by
   simpa [hc] using le_finrank_correlatedWeights A hu
 
+example {p : ∀ i, MixedStrategy (A i)}
+    (hp : (StrategicGame.ofPayoff A u).mixedExtension.IsNashEquilibrium p) :
+    (fun i a => (p i).weights a) ∈ mixedEquilibriumWeights A u :=
+  ⟨p, hp, rfl⟩
+
 example {h : ℕ} (hc : ∀ i, Fintype.card (A i) = h) :
     finrank ℝ (vectorSpan ℝ (mixedEquilibriumWeights A u)) ≤ Fintype.card N * (h - 1) := by
   simpa [hc] using finrank_mixedEquilibriumWeights_le A u

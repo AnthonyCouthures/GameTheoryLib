@@ -52,10 +52,12 @@ theorem lemma2_1 {N : Type*} {A : N → Type*} [DecidableEq N]
     (u v : PayoffSpace A ℝ) {δ : ℝ} (hd : ∀ p i, |v p i - u p i| ≤ δ)
     (ε : ℝ) (p : ∀ i, A i) :
     ((StrategicGame.ofPayoff A u).IsApproxNashEquilibrium ε p →
-      (StrategicGame.ofPayoff A v).IsApproxNashEquilibrium (2 • δ + ε) p) ∧
+      (StrategicGame.ofPayoff A v).IsApproxNashEquilibrium (2 * δ + ε) p) ∧
     ((StrategicGame.ofPayoff A v).IsApproxNashEquilibrium ε p →
-      (StrategicGame.ofPayoff A u).IsApproxNashEquilibrium (2 • δ + ε) p) :=
-  ⟨fun h => h.perturb hd, fun h => h.perturb fun q i => (abs_sub_comm _ _).le.trans (hd q i)⟩
+      (StrategicGame.ofPayoff A u).IsApproxNashEquilibrium (2 * δ + ε) p) := by
+  rw [two_mul, ← two_nsmul]
+  exact ⟨fun h => h.perturb hd,
+    fun h => h.perturb fun q i => (abs_sub_comm _ _).le.trans (hd q i)⟩
 
 /-- Battle of the Sexes has four improving edges and two diagonal pure
 equilibria. Figure 2 uses the modified payoffs in preprint Table 1(b).

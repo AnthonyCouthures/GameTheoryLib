@@ -282,7 +282,7 @@ section Marginals
 
 /-- Mixed equilibria in marginal coordinates, where the ambient space
 is the product of the players' vector spaces. -/
-def mixedEquilibriumWeights (u : PayoffSpace A ℝ) : Set (∀ i, A i → ℝ) :=
+@[expose] def mixedEquilibriumWeights (u : PayoffSpace A ℝ) : Set (∀ i, A i → ℝ) :=
   {x | ∃ p : ∀ i, MixedStrategy (A i),
     (StrategicGame.ofPayoff A u).mixedExtension.IsNashEquilibrium p ∧
       (fun i a => (p i).weights a) = x}

@@ -24,7 +24,7 @@ export function paperMaps(data, papers = library) {
     const file = data.chapters.find(m => m.name === p.module && m.role === 'paper')
     if (!file) throw new Error('Missing paper module ' + p.module)
     function result([label, number, note], companion) {
-      const name = label.replace(' ', '').replaceAll('.', '_')
+      const name = label.replaceAll(' ', '').replaceAll('.', '_')
       const id = p.module + (companion ? '.Companion.' : '.') + name[0].toLowerCase() + name.slice(1)
       const d = data.byId.get(id)
       if (d?.file !== file || d.kind !== 'Theorem' || !remaining.delete(id))

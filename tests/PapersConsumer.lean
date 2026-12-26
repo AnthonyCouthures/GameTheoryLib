@@ -33,7 +33,7 @@ variable {N : Type*} (A : N → Type*) [DecidableEq N] [Fintype N] [∀ i, Finty
 example (v : PayoffSpace A ℝ) (ε δ : ℝ) (p : ∀ i, A i)
     (hd : ∀ q i, |v q i - u q i| ≤ δ)
     (h : (StrategicGame.ofPayoff A v).IsApproxNashEquilibrium ε p) :
-    (StrategicGame.ofPayoff A u).IsApproxNashEquilibrium (2 • δ + ε) p :=
+    (StrategicGame.ofPayoff A u).IsApproxNashEquilibrium (2 * δ + ε) p :=
   (lemma2_1 u v hd ε p).2 h
 
 example :
