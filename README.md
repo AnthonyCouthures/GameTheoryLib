@@ -76,6 +76,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Correlated](GameTheoryLib/NormalForm/Correlated.lean),
   [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
   [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
+  [Pareto](GameTheoryLib/NormalForm/Pareto.lean),
   [Smoothness](GameTheoryLib/NormalForm/Smoothness.lean),
   [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
   [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean),
@@ -106,6 +107,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Harmonic](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
   [Hodge](GameTheoryLib/NormalForm/Decomposition/Hodge.lean),
   [Bimatrix](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean),
+  [ZeroSum](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean),
+  [NearPotential](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean),
+  [Efficiency](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean),
   [HarmonicCE](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean),
   [BimatrixCE](GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean),
   [GenericRank](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)):
@@ -119,7 +123,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   monotone fields on compact sets, equilibria as maximizers of concave potentials, the
   cross-derivative test, approximate equilibria, orthogonal Hodge decomposition into
   potential, harmonic, and non-strategic subspaces, generic equilibrium results
-  for harmonic games, saddle-point interchangeability,
+  for harmonic games, zero-sum and identical-interest intersections, equilibrium
+  bounds for nearby games, Pareto optimality, saddle-point interchangeability,
   mixed best-response support criteria, convex–concave quadratic games, and Sion /
   von Neumann minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
@@ -192,6 +197,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [StdSimplexPMF](GameTheoryLib/MathlibExtras/StdSimplexPMF.lean),
   [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
   [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
+  [Projection](GameTheoryLib/MathlibExtras/Projection.lean),
   [MirrorMap](GameTheoryLib/MathlibExtras/MirrorMap.lean),
   [Mixture](GameTheoryLib/MathlibExtras/Mixture.lean),
   [MonotoneVI](GameTheoryLib/MathlibExtras/MonotoneVI.lean),
@@ -241,6 +247,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),
   [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
   [Hodge decompositions of 2×2 games](GameTheoryLib/Examples/NormalForm/HodgeDecomposition.lean),
+  [CMOP11 bimatrix examples and Pareto counterexample](GameTheoryLib/Examples/NormalForm/CMOP11.lean),
   [sign cancellation](GameTheoryLib/Examples/Dynamic/SignCancellation.lean),
   [move-order gaps](GameTheoryLib/Examples/Dynamic/Minimax.lean),
   [backup-power feedback Nash](GameTheoryLib/Examples/Dynamic/BackupPower.lean),

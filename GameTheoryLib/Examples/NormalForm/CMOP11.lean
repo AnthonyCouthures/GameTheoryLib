@@ -1,22 +1,28 @@
 module
 
+public import GameTheoryLib.Examples.NormalForm.MatchingPennies
 public import GameTheoryLib.NormalForm.Decomposition.BimatrixCE
+public import GameTheoryLib.NormalForm.Decomposition.Efficiency
+public import GameTheoryLib.NormalForm.Decomposition.ZeroSum
 public import Mathlib.Data.Fin.VecNotation
 
+import GameTheoryLib.NormalForm.Decomposition.NearPotential
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.Real.Cardinality
 
 /-!
-# Generalized rock-paper-scissors and a rectangular harmonic game
+# Bimatrix examples from Candogan et al.
 
 Rows and columns are indexed by rock, paper and scissors in that order.
 The three edge stakes are `3x`, `3y` and `3z`. The harmonic component
 depends on their average, while differences between the stakes determine
 the other two components. These are all four panels of [CMOP11], Table 2.
 Table B.1 gives a two-parameter harmonic family with a continuum of
-equilibria, including the zero game.
+equilibria, including the zero game. Tables 5 and 6 separate the
+zero-sum and identical-interest split from the Hodge projections.
+Matching pennies tests the pure-equilibrium hypothesis in arXiv §5.3.
 -/
 
 namespace GameTheoryLib.Examples.CMOP11
@@ -310,6 +316,125 @@ theorem zeroGame_nonproduct :
     norm_num [d] at hdet
 
 end Rectangular
+
+/-! ### Zero-sum and identical-interest comparisons -/
+
+/-- The first action earns one unit and the second earns zero. -/
+noncomputable def bonus : Fin 2 → ℝ := ![1, 0]
+
+/-- Row receives the difference of the bonuses and column its negative.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Table 5(a). -/
+noncomputable def table5 : TwoPlayerGame (Fin 2) (Fin 2) ℝ where
+  payoff₁ a b := bonus a - bonus b
+  payoff₂ a b := bonus b - bonus a
+
+/-- The payoffs sum to zero at every profile. -/
+theorem table5_zeroSum : table5.toPayoffSpace ∈ zeroSumSubspace BinaryActions := by
+  rw [mem_zeroSumSubspace_iff]
+  intro p
+  simp [table5]
+
+/-- The printed potential has rows `(2,1)` and `(1,0)`.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Table 5(b). -/
+theorem table5_potential :
+    table5.toStrategicGame.IsExactPotential (fun p => bonus (p row) + bonus (p col)) := by
+  intro p i a
+  cases i
+  · change bonus a + bonus (p col) - (bonus (p row) + bonus (p col)) =
+      bonus a - bonus (p col) - (bonus (p row) - bonus (p col))
+    ring
+  · change bonus (p row) + bonus a - (bonus (p row) + bonus (p col)) =
+      bonus a - bonus (p row) - (bonus (p col) - bonus (p row))
+    ring
+
+/-- The first profile has a positive sum of deviation losses. -/
+theorem table5_not_harmonic : table5.toPayoffSpace ∉ harmonicSubspace BinaryActions := by
+  intro h
+  have he := (mem_harmonicSubspace_iff_sum_sub_eq_zero BinaryActions).mp h (table5.profile 0 0)
+  rw [TwoPlayer.sum_eq] at he
+  let loss (a : Fin 2) := bonus 0 - bonus 0 - (bonus a - bonus 0)
+  change (∑ a, loss a) + (∑ a, loss a) = 0 at he
+  norm_num [Fin.sum_univ_two, loss, bonus] at he
+
+/-- Both payoffs are `1` for the first own action and `-1` for the second.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Table 6(a). -/
+noncomputable def table6 : TwoPlayerGame (Fin 2) (Fin 2) ℝ where
+  payoff₁ a _ := 2 * bonus a - 1
+  payoff₂ _ b := 2 * bonus b - 1
+
+/-- The printed potential has rows `(4,2)` and `(2,0)`.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Table 6(b). -/
+theorem table6_potential :
+    table6.toStrategicGame.IsExactPotential (fun p => 2 * (bonus (p row) + bonus (p col))) := by
+  intro p i a
+  cases i
+  · change 2 * (bonus a + bonus (p col)) - 2 * (bonus (p row) + bonus (p col)) =
+      2 * bonus a - 1 - (2 * bonus (p row) - 1)
+    ring
+  · change 2 * (bonus (p row) + bonus a) - 2 * (bonus (p row) + bonus (p col)) =
+      2 * bonus a - 1 - (2 * bonus (p col) - 1)
+    ring
+
+/-- The zero-sum component reproduces Table 5.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Table 6(c). -/
+theorem table6_zeroSumComponent :
+    zeroSumComponent BinaryActions table6.toPayoffSpace = table5.toPayoffSpace := by
+  ext p i
+  cases i <;> simp [table5, table6] <;> ring
+
+/-- The common mean has rows `(1,0)` and `(0,-1)`.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), Table 6(d). -/
+theorem table6_identicalInterestComponent (p : ∀ i, BinaryActions i) (i : TwoPlayer) :
+    identicalInterestComponent BinaryActions table6.toPayoffSpace p i =
+      bonus (p row) + bonus (p col) - 1 := by
+  simp [table6]
+  ring
+
+/-- The nearest potential game is the game itself. Its identical-interest
+component lies strictly farther away.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (2011), §5.3, Table 6. -/
+theorem table6_strict_distance :
+    ‖table6.toPayoffSpace - (potentialSubspace BinaryActions).starProjection
+      table6.toPayoffSpace‖ <
+    ‖table6.toPayoffSpace - identicalInterestComponent BinaryActions table6.toPayoffSpace‖ := by
+  have hp : table6.toPayoffSpace ∈ potentialSubspace BinaryActions :=
+    (mem_potentialSubspace_iff_isExactPotentialGame _).mpr ⟨_, table6_potential⟩
+  rw [starProjection_potentialSubspace, (harmonicComponent_eq_zero_iff _ _).mpr hp,
+    sub_zero, sub_self, norm_zero, norm_pos_iff]
+  change zeroSumComponent BinaryActions table6.toPayoffSpace ≠ 0
+  rw [table6_zeroSumComponent]
+  exact fun h => table5_not_harmonic (h.symm ▸ (harmonicSubspace BinaryActions).zero_mem)
+
+/-- Matching pennies rules out the unqualified coincidence assertion.
+
+Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
+Games: Harmonic and Potential Games* (arXiv v2, 2010), Theorem 5.9. -/
+theorem matchingPennies_no_pareto_alignment :
+    let F := action Bool Bool
+    let u := (MatchingPennies.game ℝ).toTwoPlayerGame.toPayoffSpace
+    ¬ ∃ v, payoffDiff F v = payoffDiff F u ∧ ∀ p,
+      (StrategicGame.ofPayoff F v).IsParetoOptimal p ↔
+        (StrategicGame.ofPayoff F v).IsNashEquilibrium p := by
+  intro F u
+  rw [exists_pareto_iff_nash_iff]
+  rintro ⟨p, hp⟩
+  obtain ⟨⟨a, b⟩, rfl⟩ := (profileEquiv Bool Bool).surjective p
+  exact MatchingPennies.no_pure_saddle ℝ
+    ⟨a, b, ((MatchingPennies.game ℝ).isSaddlePoint_iff_isNashEquilibrium a b).mpr hp⟩
 
 end
 

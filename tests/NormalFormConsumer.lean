@@ -409,6 +409,21 @@ example (μ : G.mixedExtension.Profile) (i : N) (a : G.strategy i) :
 
 end MixedExtension
 
+section Pareto
+
+variable {N U : Type*} (G : StrategicGame N U)
+
+example [Preorder U] [Finite G.Profile] [Nonempty G.Profile] :
+    ∃ p, ∀ q, ¬ G.ParetoDominates q p :=
+  G.exists_isParetoOptimal
+
+example [Fintype N] [AddCommMonoid U] [PartialOrder U] [IsOrderedCancelAddMonoid U]
+    {p : G.Profile} (h : ∀ q, ∑ i, G.payoff q i ≤ ∑ i, G.payoff p i) :
+    G.IsParetoOptimal p :=
+  G.isParetoOptimal_of_max_sum h
+
+end Pareto
+
 section Correlated
 
 open Convexity

@@ -113,12 +113,13 @@ checkout):
 ## Current Coverage vs. Remaining `[CMOP11]` (Published MOR 2011)
 
 The [Phase 2D](2D.md) Hodge decomposition now includes the
-[C1a geometry](CMOP11-C1a.md), [C1b formulas](CMOP11-C1b.md) and
-[C2 equilibrium results](CMOP11-C2.md).
+[C1a geometry](CMOP11-C1a.md), [C1b formulas](CMOP11-C1b.md),
+[C2 equilibrium results](CMOP11-C2.md) and
+[C3 comparisons, projections and efficiency](CMOP11-C3.md).
 
 | Published `[CMOP11]` Section / Results | Status in `GameTheoryLib` | Notes |
 |---|---|---|
-| §2.1 Lemma 2.1 ($\varepsilon$-eq perturbation) | Missing | General theorem in `NormalForm/Potential/Approximate.lean`; needed for §6 Thm. 6.3 |
+| §2.1 Lemma 2.1 ($\varepsilon$-eq perturbation) | Proved | [Player-specific and uniform bounds](../GameTheoryLib/NormalForm/Potential/Approximate.lean) for pure and mixed play |
 | §3 Curl, Laplacians and Thm. 3.1 | Proved | Abstract, finite graph and game graph Helmholtz decompositions (C1a) |
 | §§4.1–4.2 Lemmas 4.1–4.6, Thm. 4.1 | Proved | Player operators, both products, unique normalization, scalar potential and component formulas |
 | §4.2 Prop. 4.1 | Proved | `Dimensions.lean` includes additive identities valid for zero players |
@@ -127,10 +128,10 @@ The [Phase 2D](2D.md) Hodge decomposition now includes the
 | §5.2 Thm. 5.3 | Proved | `mem_harmonicSubspace_iff_sum_sub_eq_zero` |
 | §5.2.1 Lemma 5.1, Prop. 5.1, Thm. 5.4 | Proved | Pure indifference, dimension, open dense complement and Haar nullity [with two active players](CMOP11-errata.md#pure-equilibria) |
 | §5.2.2 Prop. 5.2, Cor. 5.2, Lemma 5.2, Thm. 5.5–5.6 | Proved | Switch equations, full mixed indifference, equal opponent sums, uniform play and weighted payoffs |
-| §5.3 Lemma 5.3, Thm. 5.7, Tables 4–6 (Zero-sum & identical interest) | Missing | Intersection dimensions (`[Nonempty A]` / $h \ge 1$, `ℕ`-safe) + counterexamples |
-| §6 Thm. 6.1–6.3 (Weighted inner product, projections & $\varepsilon$-eq) | Partial | C1a gives the weighted orthogonality in Thm. 6.1. Thms. 6.2–6.3 remain for C3 |
+| §5.3 Lemma 5.3, Thm. 5.7, Tables 4–6 (Zero-sum & identical interest) | Proved | [Direct sum and all nine dimensions](../GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean) for $h \ge 1$ and [both examples](../GameTheoryLib/Examples/NormalForm/CMOP11.lean) |
+| §6 Thm. 6.1–6.3 (Weighted inner product, projections & $\varepsilon$-eq) | Proved | C1a orthogonality gives [unique nearest games and bidirectional transfer](../GameTheoryLib/NormalForm/Decomposition/NearPotential.lean) |
 | App. B Thm. B.1, Ex. B.1, Lemma B.1, Thm. B.2, Cor. B.1, Thm. B.3 | Proved | Adjacent basis, [Table B.1](CMOP11-errata.md#rectangular-example), [generic two-player results](CMOP11-errata.md#two-player-equilibria) and a nonproduct CE under the heterogeneous size bound |
-| *(Footnote 7 / `[CMOP11-arXiv]` §5.3)* Lemma 5.4 & corrected Thm. 5.9 | Missing | Included in C3; Thm. 5.9 coincidence requires `∃ p, IsNashEquilibrium p` |
+| *(Footnote 7 / `[CMOP11-arXiv]` §5.3)* Lemma 5.4 & corrected Thm. 5.9 | Proved | [Negative regret](../GameTheoryLib/NormalForm/Decomposition/Efficiency.lean) gives inclusion unconditionally and [exact coincidence iff a pure NE exists](CMOP11-errata.md#pareto-optimality) for finite nonempty games |
 
 ### Inner-Product Alignment Details (Phase C1a)
 
@@ -175,7 +176,8 @@ immediate C1a update to `blueprint/src/chapters/03-static.tex`).
 ```text
 GameTheoryLib/MathlibExtras/
 ├── Pseudoinverse.lean                  [C1a] Moore–Penrose pseudoinverse on finite-dim inner product spaces
-└── Helmholtz.lean                      [C1a] Abstract 3-term inner-product complex & finite SimpleGraph Helmholtz
+├── Helmholtz.lean                      [C1a] Abstract 3-term inner-product complex & finite SimpleGraph Helmholtz
+└── Projection.lean                     [C3]  Nearest point in a subspace via starProjection
 
 GameTheoryLib/NormalForm/
 ├── Potential/Approximate.lean          [C3]  Add general per-player & uniform Lemma 2.1 (IsApproxNashEquilibrium perturbation)
@@ -190,10 +192,11 @@ GameTheoryLib/NormalForm/
     ├── Hodge.lean                      [C1a] Aligned core orthogonal decomposition (kept lightweight & acyclic)
     ├── Operators.lean                  [C1b] D_m, Λ_m, Δ_{0,m}, Π_m, both pseudoinverses, closed-form φ & Thm. 4.1 component identities
     ├── Dimensions.lean                 [C1b] Exact finrank formulas: Prop. 4.1, Cor. 5.1 & Thm. 5.4 (ℕ-safe + additive forms)
-    ├── Bimatrix.lean                   [C1b/C2/C3] TwoPlayer bridges, §4.3 eq. (31), App. B Thm. B.1 basis, §5.3 𝒵/ℐ intersections
+    ├── Bimatrix.lean                   [C1b/C2] TwoPlayer bridges, §4.3 eq. (31), App. B Thm. B.1 basis
     ├── HarmonicCE.lean                 [C2]  Prop. 5.2, Haar-null pure equilibria and Thm. B.3
     ├── BimatrixCE.lean                 [C2]  Matrix kernels, Thm. B.2 and Cor. B.1 given centered rank, rectangular continua
     ├── GenericRank.lean                [C2]  Lemma B.1 and Haar-generic Thm. B.2 and Cor. B.1
+    ├── ZeroSum.lean                    [C3]  §5.3 zero-sum and identical-interest components and dimensions
     ├── NearPotential.lean              [C3]  Thm. 6.1–6.3 (closest potential/harmonic projections & norm-to-ε-eq transfer)
     └── Efficiency.lean                 [C3]  [CMOP11-arXiv] §5.3 (Footnote 7): Lemma 5.4 & corrected Thm. 5.9
 
@@ -362,15 +365,15 @@ pure, mixed, and correlated equilibrium results for harmonic games.
 ---
 
 ### Phase C3 · Zero-Sum Intersections, Near-Potential Projections & Pareto Alignment (§2.1, §5.3, §6, arXiv §5.3)
-**Goal:** Complete the zero-sum/identical-interest comparison, §6 near-potential
-projection & $\varepsilon$-equilibrium transfer theorems, and the Footnote 7 /
-arXiv §5.3 Pareto alignment theorems.
+[C3 implementation and C4 handoff](CMOP11-C3.md) covers the zero-sum
+and identical-interest comparison, §6 projections, equilibrium transfer
+and the companion to footnote 7.
 
 - **Reading:** `[CMOP11]` §2.1 (Lemma 2.1), §5.3 (Lemma 5.3, Thm. 5.7; inspect
   `page_image` of Tables 4–6 pp. 493–494), §6 (Thm. 6.1–6.3), Appendix A
   (Thm. 5.7); `[CMOP11-arXiv]` §5.3 (Lemma 5.4 & Thm. 5.9, pp. 31–34).
 - **Deliverables:**
-  1. **§5.3 Zero-sum & identical-interest decomposition (`Bimatrix.lean`):**
+  1. **§5.3 Zero-sum & identical-interest decomposition (`Decomposition/ZeroSum.lean`):**
      **Lemma 5.3** ($\mathcal{G} = \mathcal{Z} \oplus \mathcal{I}$) and
      **Theorem 5.7** (with explicit `[Nonempty A]` / $h \ge 1$, all intersection
      dimensions in Table 4, using `ℕ`-safe `(h - 1)^2 + 1` for $h^2 - 2h + 2$),
@@ -400,15 +403,13 @@ arXiv §5.3 Pareto alignment theorems.
      + `Decomposition/Efficiency.lean`):**
      - Define `ParetoDominates` and **`IsParetoOptimal`** in `NormalForm/Pareto.lean`
        and prove finite existence (any maximizer of $\sum_m u_m(p)$ is Pareto optimal).
-     - Prove **Lemma 5.4** (merging the first two cases of eq. (54) into a single
-       `∃ q ∈ N_G, q_{-m} = p_{-m}` branch), the unconditional result
-       (Footnote 7: non-strategic shift making all pure NE Pareto optimal), and
-       [**corrected Theorem 5.9**](CMOP11-errata.md#pareto-optimality)
-       (assuming a pure NE exists, there exists
-       $\bar{\mathcal{G}}$ with identical potential and harmonic components whose
-       pure NE set coincides with its Pareto-optimal set; strict negativity for
-       $p \notin N_{\mathcal{G}}$ follows directly from $\bar{u} \le 0$ without
-       case-splitting on comparability).
+     - **Lemma 5.4 and footnote 7.** Subtract the best own-action payoff at
+       each opponents' profile. This single shift preserves the potential
+       and harmonic components. It makes every pure NE Pareto optimal.
+     - [**Corrected Theorem 5.9**](CMOP11-errata.md#pareto-optimality).
+       On a finite nonempty profile space, exact coincidence by a
+       nonstrategic shift is possible precisely when a pure NE exists.
+       Matching pennies witnesses the obstruction.
   4. Update `blueprint/src/chapters/03-static.tex`.
 
 ---

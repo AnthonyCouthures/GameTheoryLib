@@ -71,6 +71,9 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb
+#print axioms GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed
+#print axioms GameTheoryLib.StrategicGame.exists_isParetoOptimal
 #print axioms GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential
 #print axioms GameTheoryLib.CongestionGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium
@@ -169,6 +172,23 @@ run_cmd do
 #print axioms GameTheoryLib.PayoffSpace.hodge_add
 #print axioms GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition
 #print axioms GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace
+#print axioms GameTheoryLib.PayoffSpace.orthogonalFamily_hodgeSubspace
+#print axioms GameTheoryLib.PayoffSpace.isCompl_zeroSum_identicalInterest
+#print axioms GameTheoryLib.TwoPlayerGame.finrank_potential_inf_zeroSum
+#print axioms GameTheoryLib.TwoPlayerGame.finrank_potential_inf_identicalInterest
+#print axioms GameTheoryLib.TwoPlayerGame.finrank_harmonic_inf_zeroSum
+#print axioms GameTheoryLib.PayoffSpace.finrank_harmonic_inf_identicalInterest
+#print axioms GameTheoryLib.PayoffSpace.nearestPotential_iff
+#print axioms GameTheoryLib.PayoffSpace.nearestHarmonic_iff
+#print axioms GameTheoryLib.PayoffSpace.playerPayoff_closestPotential
+#print axioms GameTheoryLib.PayoffSpace.playerPayoff_closestHarmonic
+#print axioms GameTheoryLib.PayoffSpace.abs_payoff_sub_le
+#print axioms GameTheoryLib.PayoffSpace.approxNash_closestPotential
+#print axioms GameTheoryLib.PayoffSpace.approxNash_mixed_closestPotential
+#print axioms GameTheoryLib.PayoffSpace.negativeRegret_components
+#print axioms GameTheoryLib.PayoffSpace.negativeRegret_eq_zero_iff
+#print axioms GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_of_isNashEquilibrium
+#print axioms GameTheoryLib.PayoffSpace.exists_pareto_iff_nash_iff
 #print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic
 #print axioms GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic
 
@@ -349,6 +369,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CMOP11.tableB_mixed_iff
 #print axioms GameTheoryLib.Examples.CMOP11.rectangular_continuum
 #print axioms GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct
+#print axioms GameTheoryLib.Examples.CMOP11.table5_potential
+#print axioms GameTheoryLib.Examples.CMOP11.table5_not_harmonic
+#print axioms GameTheoryLib.Examples.CMOP11.table6_strict_distance
+#print axioms GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
 #print axioms GameTheoryLib.Examples.Minimax.move_order_gap
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash

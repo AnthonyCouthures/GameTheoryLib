@@ -10,6 +10,7 @@ public import GameTheoryLib.MathlibExtras.Mixture
 public import GameTheoryLib.MathlibExtras.MonotoneVI
 public import GameTheoryLib.MathlibExtras.NegEntropy
 public import GameTheoryLib.MathlibExtras.PiL2
+public import GameTheoryLib.MathlibExtras.Projection
 public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.SchurComplement

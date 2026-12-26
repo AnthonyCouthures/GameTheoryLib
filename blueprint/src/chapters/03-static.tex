@@ -3,6 +3,7 @@
 
 This chapter develops Phase~2 of GameTheoryLib:
 \begin{itemize}
+  \raggedright
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential.Basic},
         \leanmod{GameTheoryLib.NormalForm.Potential.Exact},
@@ -22,7 +23,7 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Potential.Concave},
         \leanmod{GameTheoryLib.NormalForm.Potential.CrossDerivative},
         \leanmod{GameTheoryLib.NormalForm.Potential.Approximate}.
-  \item {\raggedright \textbf{Harmonic games and Hodge decomposition:}
+  \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
@@ -33,7 +34,13 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Operators},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Dimensions},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Bimatrix},
-        \leanmod{GameTheoryLib.Examples.NormalForm.CMOP11}.\par}
+        \leanmod{GameTheoryLib.Examples.NormalForm.CMOP11}.
+  \item \textbf{Comparing games and Pareto optimality.}
+        \leanmod{GameTheoryLib.MathlibExtras.Projection},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.ZeroSum},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.NearPotential},
+        \leanmod{GameTheoryLib.NormalForm.Pareto},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Efficiency}.
   \item \textbf{Price of anarchy:}
         \leanmod{GameTheoryLib.NormalForm.Correlated},
         \leanmod{GameTheoryLib.NormalForm.Smoothness},
@@ -1749,6 +1756,165 @@ weights are equal and cancel from the harmonicity test.
   inequality the marginal map on feasible directions has a nonzero
   kernel. Move slightly from the uniform law along such a direction.
   The new law has the same marginals and differs from their product.
+\end{proof}
+
+\subsection{Zero-sum and identical-interest games}
+
+\begin{theorem}[Two decompositions of a bimatrix]
+  \label{thm:cmop-intersections}
+  \lean{GameTheoryLib.PayoffSpace.zeroSumSubspace, GameTheoryLib.PayoffSpace.identicalInterestSubspace, GameTheoryLib.PayoffSpace.isCompl_zeroSum_identicalInterest, GameTheoryLib.PayoffSpace.zeroSum_add_identicalInterest, GameTheoryLib.PayoffSpace.identicalInterestSubspace_le_potential, GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_harmonic_inf_zeroSum, GameTheoryLib.PayoffSpace.finrank_harmonic_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_bimatrix, GameTheoryLib.TwoPlayerGame.finrank_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_potential, GameTheoryLib.TwoPlayerGame.finrank_harmonic}
+  \leanok
+  \uses{prop:cmop-bimatrix, prop:cmop-dimensions}
+  Every bimatrix $(A,B)$ splits uniquely into a zero-sum game $(D,-D)$
+  and an identical-interest game $(S,S)$, with $D=(A-B)/2$ and $S=(A+B)/2$.
+  Write $\mathcal Z$ and $\mathcal I$ for these two subspaces.
+  When each player has $h\geq 1$ actions the dimensions of the row and
+  column intersections are~\cite[Lemma~5.3 and Theorem~5.7]{CandoganMenacheOzdaglarParrilo2011}
+  \[
+    \begin{array}{c|ccc}
+       &\mathcal Z&\mathcal I&\mathcal G\\ \hline
+      \mathcal P&2h-1&h^2&h^2+2h-1\\
+      \mathcal H&(h-1)^2+1&1&h^2+1\\
+      \mathcal G&h^2&h^2&2h^2
+    \end{array}
+  \]
+  Here $\mathcal P$ and $\mathcal H$ both contain $\mathcal N$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, thm:hodge-decomposition, prop:cmop-dimensions}
+  The two summands reconstruct $(A,B)$, and their intersection is zero.
+  Each has one parameter per profile. A common payoff is an exact potential,
+  so $\mathcal I\subseteq\mathcal P$ and $\mathcal P+\mathcal Z=\mathcal G$.
+  The dimension formula for this sum gives $2h-1$.
+  Every harmonic game in $\mathcal I$ is also potential, hence nonstrategic.
+  A nonstrategic pair of equal or opposite payoffs is constant since its
+  first payoff is invariant under either player's moves. This gives one
+  dimension in each case. Finally $\mathcal H_{\mathrm{norm}}\subseteq\mathcal Z$
+  by the equal-count test. Thus $\mathcal H\cap\mathcal Z$ is the direct
+  sum of $\mathcal H_{\mathrm{norm}}$ and the line of constant opposite payoffs.
+\end{proof}
+
+\subsection{Nearest games and approximate equilibria}
+
+\begin{theorem}[Closest potential and harmonic games]
+  \label{thm:cmop-nearest}
+  \lean{GameTheoryLib.MathlibExtras.nearest_iff_eq_starProjection, GameTheoryLib.PayoffSpace.orthogonalFamily_hodgeSubspace, GameTheoryLib.PayoffSpace.starProjection_potentialSubspace, GameTheoryLib.PayoffSpace.starProjection_harmonicSubspace, GameTheoryLib.PayoffSpace.nearestPotential_iff, GameTheoryLib.PayoffSpace.nearestHarmonic_iff, GameTheoryLib.PayoffSpace.playerPayoff_closestPotential, GameTheoryLib.PayoffSpace.playerPayoff_closestHarmonic}
+  \leanok
+  \uses{thm:hodge-decomposition, thm:cmop-formulas}
+  In the weighted norm the unique nearest potential and harmonic games
+  to $u$ are respectively
+  \begin{align*}
+    \widehat u &= u-u_{\mathrm{harm}}, &
+    \widehat u_i &= \Pi_i\phi+(I-\Pi_i)u_i,\\
+    \widetilde u &= u-u_{\mathrm{pot}}, &
+    \widetilde u_i &= u_i-\Pi_i\phi .
+  \end{align*}
+  Both retain $u_{\mathrm{nonstrat}}$~\cite[Theorems~6.1--6.2]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:hodge-decomposition, thm:cmop-formulas}
+  Each candidate belongs to the target subspace and its residual is
+  orthogonal to that whole subspace. This characterizes the unique
+  nearest point. Substitute the player formulas for the residuals.
+\end{proof}
+
+\begin{proposition}[The common mean can miss the nearest game]
+  \label{prop:cmop-tables}
+  \lean{GameTheoryLib.Examples.CMOP11.table5_zeroSum, GameTheoryLib.Examples.CMOP11.table5_potential, GameTheoryLib.Examples.CMOP11.table5_not_harmonic, GameTheoryLib.Examples.CMOP11.table6_potential, GameTheoryLib.Examples.CMOP11.table6_zeroSumComponent, GameTheoryLib.Examples.CMOP11.table6_identicalInterestComponent, GameTheoryLib.Examples.CMOP11.table6_strict_distance}
+  \leanok
+  \uses{thm:cmop-intersections, thm:cmop-nearest}
+  Let $x,y$ be the indicators of choosing the first row and first column.
+  Table~5 has payoffs $(x-y,y-x)$ and potential $x+y$.
+  It is zero-sum and fails the harmonicity test.
+  Table~6 has payoffs $(2x-1,2y-1)$ and potential $2(x+y)$.
+  Its identical-interest component is strictly farther from it than its
+  closest potential game~\cite[Tables~5--6]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, thm:cmop-intersections, thm:cmop-nearest}
+  Taking unilateral differences verifies both potentials. At $x=y=1$
+  the sum of deviation losses in Table~5 is two. The mean payoff in
+  Table~6 is $x+y-1$, leaving Table~5 as the nonzero residual.
+  The potential projection fixes Table~6 and has zero residual.
+\end{proof}
+
+\begin{lemma}[Payoff errors and unilateral gains]
+  \label{lem:cmop-perturb}
+  \lean{GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb, GameTheoryLib.StrategicGame.abs_expectedPayoff_sub_le, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed}
+  \leanok
+  \uses{thm:approximate-improvement, def:mixed-extension}
+  If $|u_i(p)-v_i(p)|\leq\delta_i$ at every profile, then at any
+  $\varepsilon_1$-equilibrium of either game player $i$ gains at most
+  $2\delta_i+\varepsilon_1$ by deviating in the other game. A common
+  bound $\delta$ gives tolerance $2\delta+\varepsilon_1$.
+  This holds for pure and independent mixed play~\cite[Lemma~2.1]{CandoganMenacheOzdaglarParrilo2011}.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension}
+  The original payoff and the deviating payoff each change by at most
+  $\delta_i$. Averaging over the product law preserves each bound,
+  including after a mixed deviation.
+\end{proof}
+
+\begin{theorem}[Equilibria near a potential game]
+  \label{thm:cmop-transfer}
+  \lean{GameTheoryLib.PayoffSpace.abs_payoff_sub_le, GameTheoryLib.PayoffSpace.approxNash_player_of_norm, GameTheoryLib.PayoffSpace.approxNash_mixed_player_of_norm, GameTheoryLib.PayoffSpace.equilibriumError, GameTheoryLib.PayoffSpace.approxNash_of_norm, GameTheoryLib.PayoffSpace.approxNash_mixed_of_norm, GameTheoryLib.PayoffSpace.approxNash_closestPotential, GameTheoryLib.PayoffSpace.approxNash_mixed_closestPotential}
+  \leanok
+  \uses{lem:cmop-perturb, thm:cmop-nearest}
+  With nonempty finite player and action sets, let
+  $\alpha=\|u-v\|$. At any pure or mixed $\varepsilon_1$-equilibrium
+  of either game, the other game's gain for player $i$ is at most
+  $2\alpha/\sqrt{h_i}+\varepsilon_1$. Thus a common tolerance is
+  $\max_i(2\alpha/\sqrt{h_i})+\varepsilon_1$.
+  For $v=\widehat u$ take $\alpha=\|u_{\mathrm{harm}}\|$~\cite[Theorem~6.3]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-perturb, thm:cmop-nearest}
+  Retaining one term in the squared norm gives
+  $h_i|u_i(p)-v_i(p)|^2\leq\alpha^2$. Apply the lemma with
+  $\delta_i=\alpha/\sqrt{h_i}$. The projection formula identifies the
+  residual for the closest potential game.
+\end{proof}
+
+\subsection{Pareto optimality and nonstrategic shifts}
+
+\begin{definition}[Pareto optimality]
+  \label{def:cmop-pareto}
+  \lean{GameTheoryLib.StrategicGame.ParetoDominates, GameTheoryLib.StrategicGame.IsParetoOptimal}
+  \leanok
+  \uses{def:strategic-game}
+  A pure profile $q$ dominates $p$ if $u_i(q)\geq u_i(p)$ for every
+  player and at least one inequality is strict. A profile is Pareto
+  optimal if no profile dominates it.
+\end{definition}
+
+\begin{theorem}[When pure Nash and Pareto sets can coincide]
+  \label{thm:cmop-pareto}
+  \lean{GameTheoryLib.StrategicGame.exists_isParetoOptimal, GameTheoryLib.StrategicGame.isParetoOptimal_of_max_sum, GameTheoryLib.PayoffSpace.payoffDiff_eq_iff_components_eq, GameTheoryLib.PayoffSpace.negativeRegret, GameTheoryLib.PayoffSpace.payoffDiff_negativeRegret, GameTheoryLib.PayoffSpace.negativeRegret_components, GameTheoryLib.PayoffSpace.negativeRegret_eq_zero_iff, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_of_isNashEquilibrium, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_iff, GameTheoryLib.PayoffSpace.exists_pareto_iff_nash_iff, GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment}
+  \leanok
+  \uses{def:cmop-pareto, thm:hodge-decomposition, prop:matching-pennies-no-pure}
+  In a finite game a nonstrategic shift can make every pure equilibrium
+  Pareto optimal~\cite[footnote~7]{CandoganMenacheOzdaglarParrilo2011}.
+  On a nonempty profile space the two sets can coincide exactly if and
+  only if a pure equilibrium exists. This supplies the missing hypothesis
+  in the preprint~\cite[Lemma~5.4 and Theorem~5.9]{CandoganMenacheOzdaglarParrilo2010}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{def:cmop-pareto, thm:hodge-decomposition, prop:matching-pennies-no-pure}
+  Replace $u_i(p)$ by $u_i(p)-\max_a u_i(a,p_{-i})$. The maximum depends
+  only on opponents, so neither strategic component changes. All payoffs
+  are now nonpositive and all vanish together exactly at pure equilibria.
+  Each such equilibrium is Pareto optimal and dominates every
+  nonequilibrium. Conversely, every finite nonempty payoff set contains a
+  maximal vector. For real payoffs a maximizer of the sum suffices.
+  A nonstrategic shift preserves pure equilibria, so matching pennies
+  precludes unconditional coincidence.
 \end{proof}
 
 \section{The price of anarchy}

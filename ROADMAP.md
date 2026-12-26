@@ -284,6 +284,18 @@ independent mixed equilibria. For larger games, a
 [size bound](plans/CMOP11-C2.md) guarantees a correlated equilibrium
 with uniform marginals that independent play cannot produce.
 
+Phase C3 computes the [zero-sum and identical-interest intersections](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
+with the potential and harmonic spaces. The unique
+[nearest potential game](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
+discards the harmonic component. Between any two games at weighted distance
+$\alpha$, a pure or mixed $\varepsilon$-equilibrium transfers with tolerance
+$\varepsilon+2\alpha/\sqrt{h_i}$ for player $i$ with $h_i$ actions.
+The [Table 6 example](GameTheoryLib/Examples/NormalForm/CMOP11.lean) shows
+why averaging both players' payoffs can miss the nearest potential game.
+On a finite nonempty profile space, [a nonstrategic shift](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
+can make the pure Nash and Pareto sets coincide exactly when a pure
+equilibrium exists.
+
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)

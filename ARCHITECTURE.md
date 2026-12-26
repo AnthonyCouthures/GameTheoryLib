@@ -56,6 +56,7 @@ GameTheoryLib/
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
+│   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
@@ -81,6 +82,7 @@ GameTheoryLib/
 │   ├── Correlated.lean                   departure functions, CE, CCE, product laws & perturbations
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
+│   ├── Pareto.lean                       Pareto dominance, existence & payoff-sum maximizers
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
@@ -97,7 +99,7 @@ GameTheoryLib/
 │   │   ├── AffineCongestion.lean           social cost & equilibrium bounds for affine congestion games
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
-│   │   └── Approximate.lean                ε-equilibria & finite ε-improvement paths
+│   │   └── Approximate.lean                ε-improvement paths & pure and mixed equilibrium stability
 │   ├── ZeroSum.lean                    (umbrella)
 │   ├── ZeroSum/                          zero-sum normal-form theory
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
@@ -107,7 +109,7 @@ GameTheoryLib/
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
-│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1–2)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1–3)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
 │       ├── Helmholtz.lean                  game triangles, curl, Laplacians & orthogonal flow splitting
@@ -117,6 +119,9 @@ GameTheoryLib/
 │       ├── Operators.lean                  player gradients, pseudoinverses & explicit Hodge components
 │       ├── Dimensions.lean                 kernel bases, constant potentials & subspace dimensions
 │       ├── Bimatrix.lean                   square formulas & rectangular checkerboard basis
+│       ├── ZeroSum.lean                    zero-sum and identical-interest intersections
+│       ├── NearPotential.lean              nearest potential and harmonic games & equilibrium bounds
+│       ├── Efficiency.lean                 negative regret and Pareto optimality of pure equilibria
 │       ├── HarmonicCE.lean                 Haar-null pure equilibria, CE equations & dimension bounds
 │       ├── BimatrixCE.lean                 matrix kernels, independence & affine dimension
 │       └── GenericRank.lean                generic rank & two-player equilibrium theorems
@@ -254,10 +259,13 @@ Active module flow:
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
   MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
-  NormalForm/{MixedStrategy, Potential/Approximate} ──► NormalForm/Correlated
+  NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness
   NormalForm/Correlated + Decomposition/Harmonic ──► Decomposition/HarmonicCE
   Decomposition/{Bimatrix,HarmonicCE} ──► Decomposition/BimatrixCE ──► Decomposition/GenericRank
+  Decomposition/{Bimatrix,Dimensions} ──► Decomposition/ZeroSum
+  NormalForm/Pareto + Decomposition/Hodge ──► Decomposition/Efficiency
+  MathlibExtras/Projection + NormalForm/Potential/Approximate + Decomposition/Operators ──► Decomposition/NearPotential
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
@@ -322,8 +330,10 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   functions used in [CMOP11] §4.1. This linear change of coordinates preserves
   the pseudoinverse blocks, while the weighted product determines the adjoint.
 * **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
-  beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
-  lives under `NormalForm/ZeroSum/`.
+  beside `TwoPlayerGame` and its `StrategicGame` bridges. Saddle-point
+  theory lives under `NormalForm/ZeroSum/`. The linear subspace of
+  payoff arrays with zero total payoff and its intersections with the
+  Hodge subspaces live in `NormalForm/Decomposition/ZeroSum.lean`.
 * **Linear-quadratic games** share zero-based `Fin.reverseInduction` indexing.
   `ZeroSumLQGame` uses a control–disturbance pair and one saddle cost.
   [`NashLQGame`](GameTheoryLib/Dynamic/LQ/Nash/Defs.lean) uses a dependent

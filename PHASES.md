@@ -396,9 +396,22 @@ nonzero.
   give the two-player results. The [worked examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
   check all panels of Table B.1 and the need for genericity in Table 3.
 
+- [x] **C3. Compare game subspaces and transfer equilibria.**
+  The [zero-sum and identical-interest split](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
+  gives all nine dimensions in Table 4 for $h\geq 1$.
+  The [nearest potential and harmonic games](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
+  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/Potential/Approximate.lean)
+  transfers pure and mixed equilibrium bounds in either direction.
+  [Pareto existence](GameTheoryLib/NormalForm/Pareto.lean) and
+  [negative regret](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
+  show exactly when pure Nash and Pareto sets can coincide after a
+  nonstrategic shift. The [examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  verify Tables 5–6 and the matching pennies obstruction.
+
 **Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md),
-[C1b](plans/CMOP11-C1b.md) and [C2](plans/CMOP11-C2.md).
-`[CMOP11]` §§2–5, §6 eq. (44) and Appendices A–B.
+[C1b](plans/CMOP11-C1b.md), [C2](plans/CMOP11-C2.md) and [C3](plans/CMOP11-C3.md).
+`[CMOP11]` §§2–6 and Appendices A–B, plus `[CMOP11-arXiv]` §5.3 with the
+[correction to Theorem 5.9](plans/CMOP11-errata.md#pareto-optimality).
 
 ### 2E Recognizing and building exact potentials
 
