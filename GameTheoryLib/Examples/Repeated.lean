@@ -13,9 +13,6 @@ public import GameTheoryLib.Examples.Repeated.WeightedLearning
 /-!
 # Repeated and stochastic game examples
 
-Two-state discounted matching pennies with exit, cycling vs. Hedge no-regret
-dynamics in repeated matching pennies, the exact regret of dual averaging for
-alternating payoffs, Hedge with two actions, and dual averaging in quadratic
-games, in a bilinear game, with two payoff scales, and in Cournot competition.
-A fictitious play of a coordination game that never coordinates.
+Worked benchmarks and counterexamples for discounted stochastic games, no-regret
+dynamics, dual averaging, and fictitious play.
 -/

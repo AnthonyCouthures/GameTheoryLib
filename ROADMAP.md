@@ -13,43 +13,9 @@ registered in [REFERENCES.md](REFERENCES.md). See
 [ARCHITECTURE.md](ARCHITECTURE.md) for the target representation-first pillar
 layout and canonical conventions.
 
-The [research plan](PHASES.md) covers seven phases plus the completed
-[Architecture Refactor](plans/REFACTOR.md) milestone. Phases 0–4, 5A, 5C–5D, 5F,
-6A–6C, and 7A–7E are **Proved** / **Done** with zero `sorry`:
-* Phase 0: [Architecture Refactor & Rename to `GameTheoryLib`](plans/REFACTOR.md) (**Done**).
-* Phase 1: [saddle points and values](PHASES.md#1a-saddle-points-and-values),
-  [mixed strategies](PHASES.md#1b-mixed-strategies), and
-  [minimax theorems](PHASES.md#1c-minimax-theorems).
-* Phase 2: [potential and congestion games](PHASES.md#2a-potential-and-congestion-games),
-  [Stackelberg games](PHASES.md#2b-stackelberg-games),
-  [continuous games and variational inequalities](PHASES.md#2c-continuous-games-and-variational-inequalities),
-  [harmonic games and Hodge decomposition](PHASES.md#2d-harmonic-games-and-game-decomposition),
-  [exact potentials](PHASES.md#2e-recognizing-and-building-exact-potentials),
-  [ordinal and best-response potentials](PHASES.md#2f-ordinal-and-best-response-potentials),
-  [potential games with continuous actions](PHASES.md#2g-potential-games-with-continuous-actions), and
-  [the price of anarchy](PHASES.md#2h-price-of-anarchy).
-* Phase 3: [dynamics and information structures](PHASES.md#3a-dynamics-and-information-structures),
-  [minimax dynamic programming](PHASES.md#3b-minimax-dynamic-programming),
-  [feedback Nash equilibria](PHASES.md#3c-feedback-nash-equilibria), and
-  [reachability and invariance](PHASES.md#3d-reachability-and-invariance).
-* Phase 4A: [quadratic optimization and convex–concave quadratic games](PHASES.md#4a-quadratic-games).
-* Phase 4B proves [zero-sum LQ feedback saddles and disturbance attenuation](PHASES.md#4b-zero-sum-lq-games-and-disturbance-attenuation).
-* Phase 4C constructs [non-zero-sum LQ feedback Nash equilibria](PHASES.md#4c-non-zero-sum-lq-games).
-* Phase 4D proves [Radner optimality for decentralized teams](PHASES.md#4d-decentralized-teams).
-* [Phase 5A](PHASES.md#5a-stochastic-games) proves Shapley's theorem for finite discounted games.
-* [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
-* [Phase 5D](PHASES.md#5d-information-theoretic-games) proves the garbling direction of Blackwell comparison.
-* [Phase 5F](PHASES.md#5f-regularized-learning-in-games) proves convergence of dual averaging to Nash equilibria in stable games, and of fictitious play in finite potential games.
-* Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
-* Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
-* Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
-* Phase 7A writes [mean field equilibria as a variational inequality](PHASES.md#7a-flows-and-equilibria).
-* Phase 7B proves [uniqueness and existence for monotone payoffs](PHASES.md#7b-monotone-games).
-* Phase 7C shows that [maximizers of a potential are equilibria](PHASES.md#7c-potential-games).
-* Phase 7D bounds the [gain from deviating with finitely many players](PHASES.md#7d-finitely-many-players).
-* Phase 7E bounds the [error of policies computed by averaging best replies](PHASES.md#7e-computing-equilibria).
-
-The remaining subphases are 5B and 5E.
+The [research plan](PHASES.md) tracks the individual subphase checklists and
+the completed [Architecture Refactor](plans/REFACTOR.md) milestone. Current
+phase status is summarized in [Milestones & Status](#milestones--status) below.
 
 ## Design Principles
 
@@ -132,7 +98,7 @@ and references.
 
 ---
 
-### Summary of Proved Results (Phases 1–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7E)
+### Summary of Proved Results
 
 In 1A, [`GameTheoryLib.NormalForm.ZeroSum.SaddlePoint`](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean)
 proves interchangeability under a preorder. For finite nonempty actions and

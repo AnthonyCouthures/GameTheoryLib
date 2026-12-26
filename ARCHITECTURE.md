@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7E) and planned extensions follow
+Active modules (see [PHASES.md](PHASES.md) for current phase status) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -49,31 +49,31 @@ and own zero declarations.
 GameTheoryLib.lean                      (umbrella) exports all reusable theory pillars
 GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
-├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
-│   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
-│   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
-│   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
-│   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
-│   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
-│   ├── Projection.lean                   nearest point characterization of a subspace projection
-│   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
+│   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
+│   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
-│   ├── PiL2.lean                         feasible displacements in finite Hilbert products
-│   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
+│   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
+│   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
-│   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
-│   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
-│   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
-│   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
-│   ├── StrongConvexity.lean              quadratic growth at minimizers
-│   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
-│   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
-│   ├── StepSizes.lean                    limits along steps with infinite sum
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
-│   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
+│   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── Projection.lean                   nearest point characterization of a subspace projection
+│   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
+│   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
+│   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
+│   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
+│   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── StepSizes.lean                    limits along steps with infinite sum
+│   ├── StrongConvexity.lean              quadratic growth at minimizers
+│   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
+│   └── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
 │
 ├── NormalForm.lean                     (umbrella)
 ├── NormalForm/                         normal-form representation & general normal-form theory

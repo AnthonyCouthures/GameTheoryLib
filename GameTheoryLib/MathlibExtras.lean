@@ -28,7 +28,6 @@ public import GameTheoryLib.MathlibExtras.VariationalInequality
 /-!
 # Mathlib extras
 
-Reusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,
-Frank–Wolfe, standard-simplex, empirical law, entropy, exponential moment, trajectory measure,
-Schur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.
+Reusable analysis, optimization, linear algebra, probability, and simplex lemmas
+with no game-theoretic semantics, staged for upstreaming to Mathlib.
 -/
