@@ -80,6 +80,23 @@ example : (∀ t < 2, Examples.FictitiousPlay.settle t = Examples.FictitiousPlay
   obtain rfl | rfl : t = 0 ∨ t = 1 := by omega
   all_goals simp [Examples.FictitiousPlay.settle, Examples.FictitiousPlay.play]
 
+end FictitiousPlay
+
+section FictitiousPlayStep
+
+-- The bound (1.6) of Monderer & Shapley (1996) does not hold for all fictitious plays.
+example : ¬ ∀ s, Examples.FictitiousPlayStep.game.IsFictitiousPlay s →
+    1 / 2 * ∑ j, (Examples.FictitiousPlayStep.game.expectedPayoff
+        (StrategicGame.deviate (Examples.FictitiousPlayStep.game.beliefs s 0) j (.single (s 1 j))) j -
+      Examples.FictitiousPlayStep.game.expectedPayoff
+        (Examples.FictitiousPlayStep.game.beliefs s 0) j) - (1 / 2) ^ 2 ≤
+      Examples.FictitiousPlayStep.game.expectedPayoff
+          (Examples.FictitiousPlayStep.game.beliefs s 1) 0 -
+        Examples.FictitiousPlayStep.game.expectedPayoff
+          (Examples.FictitiousPlayStep.game.beliefs s 0) 0 := by
+  obtain ⟨s, hs, h⟩ := Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt
+  exact fun H => (H s hs).not_gt (h 0)
+
 -- If two of three players mix equally and one never chooses `true`, the common payoff is zero.
 example {μ : Examples.FictitiousPlayStep.game.mixedExtension.Profile} (h₀ : (μ 0).weights true = 0)
     (h₁ : (μ 1).weights true = 1 / 2) (h₂ : (μ 2).weights true = 1 / 2) :
@@ -87,7 +104,7 @@ example {μ : Examples.FictitiousPlayStep.game.mixedExtension.Profile} (h₀ : (
   rw [Examples.FictitiousPlayStep.expectedPayoff_eq, h₀, h₁, h₂]
   norm_num
 
-end FictitiousPlay
+end FictitiousPlayStep
 
 section OneMistake
 

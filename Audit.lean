@@ -326,6 +326,7 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
+#print axioms GameTheoryLib.StrategicGame.exists_isFictitiousPlay
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
 
 -- Phase 6 · Extensive games (6A)

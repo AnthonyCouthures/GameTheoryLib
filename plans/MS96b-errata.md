@@ -43,7 +43,9 @@ Lean proof uses $4Bn^2$, see `IsWeightedPotential.eventually_isApproxNashEquilib
 Two players earn one if they choose the same action. Remark 2 says that fictitious play
 converges to the mixed equilibrium if the first actions differ. After two rounds the
 beliefs are uniform and every action is a best response. The result depends on this choice,
-and the source assumes no rule for ties.
+and the source assumes no rule for ties here. Footnote 6 has one for the related property
+of Monderer and Sela: a player keeps the previous action if it is still a best response. With that
+rule the players never choose the same action, and Remark 2 holds. This is not proved in Lean.
 
 In the [example](../GameTheoryLib/Examples/Repeated/FictitiousPlay.lean) two fictitious plays have
 the same first two rounds. If the players switch in every round, the beliefs converge to
