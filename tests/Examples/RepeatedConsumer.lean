@@ -166,6 +166,20 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
 
 end OpposingStates
 
+section PlanarTargets
+
+open VectorGame
+
+-- The coordinates of the average can be kept above one half in total, but not above two thirds.
+example : PlanarTargets.game.IsResponsive (PlanarTargets.target (1 / 2)) :=
+  PlanarTargets.isResponsive_target_iff.mpr le_rfl
+
+example : ¬ PlanarTargets.game.IsResponsive (PlanarTargets.target (2 / 3)) := by
+  rw [PlanarTargets.isResponsive_target_iff]
+  norm_num
+
+end PlanarTargets
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real

@@ -173,6 +173,11 @@ GameTheoryLib/
 │   └── [planned] Communication/           Bayesian persuasion & cheap talk (Phase 5E)
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
+│   ├── Approachability.lean            (umbrella)
+│   ├── Approachability/                  repeated games with vector payoffs (Phase 5B)
+│   │   ├── Defs.lean                       VectorGame, strategies, path law & average payoff
+│   │   ├── Response.lean                   responses in a target & half-spaces that contain it
+│   │   └── Steering.lean                   Blackwell's strategy & its mean-square rate
 │   ├── Stochastic.lean                 (umbrella)
 │   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
@@ -327,6 +332,9 @@ Active module flow:
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
+  NormalForm/MixedStrategy + MathlibExtras/TrajectoryMeasure ──► Repeated/Approachability/Defs
+  NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/Approachability/Response
+  MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
   NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay

@@ -403,6 +403,11 @@ $\varepsilon$-Nash policy within a number of rounds of order $1/\varepsilon^2$. 
 (`[ZRL24]`, Theorem 3). It is for the best round, not the last one. The constants of
 `[LOPP22]` are [corrected](plans/LOPP22-errata.md), and small games show that the corrections are needed.
 
+In 5B, a [steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) keeps the
+expected squared distance of the average vector payoff from a convex target below $4M^2/T$, if every
+opponent mixture has a [response in the target](GameTheoryLib/Repeated/Approachability/Response.lean).
+Almost sure convergence and the converse are open.
+
 In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses.
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)
 gives the regret bound $\log |A|/\eta+\eta T/8$.

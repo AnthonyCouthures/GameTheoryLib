@@ -935,10 +935,19 @@ every optimal strategy must exit immediately in the active state.
   average payoff by $C/T$, then establish almost sure convergence.
   Prove the converse by separation.
 
+**Done so far.** The [response condition](GameTheoryLib/Repeated/Approachability/Response.lean) holds
+exactly when the first player can keep the expected payoff in every half-space that contains the
+target (`isResponsive_iff_forall_halfspace`). In that case a
+[steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) gives
+$\mathbb E\,d(\bar g_T,S)^2\le 4M^2/T$ against every opponent, where $M$ is the diameter of the
+payoffs (`exists_forall_integral_sq_infDist_le`). In a
+[planar example](GameTheoryLib/Examples/Repeated/PlanarTargets.lean) the condition holds for
+$x+y\ge c$ exactly when $c\le1/2$. Almost sure convergence and the converse are open.
+
 **Example.** Approach a target in the plane and exhibit a separating
 direction for a second, unattainable target.
 
-**Read.** `[MSZ20]` ch. 14 (historical: `[Bla56]`).
+**Plan & Read.** [Implementation plan](plans/5B.md). `[MSZ20]` ch. 14 (historical: `[Bla56]`).
 
 ### 5C No-regret learning
 

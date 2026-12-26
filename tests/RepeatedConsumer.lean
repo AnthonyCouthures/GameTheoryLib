@@ -1,6 +1,34 @@
 import GameTheoryLib.Repeated
+import Mathlib.Tactic.NormNum
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 open GameTheoryLib GameTheoryLib.MathlibExtras ZeroSumStochasticGame MeasureTheory
+
+section Approachability
+
+open Convexity MathlibExtras MeasureTheory VectorGame
+
+variable {U W E : Type*} [Finite U] [Finite W] [Nonempty U] [Nonempty W] [MeasurableSpace U]
+  [MeasurableSpace W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+-- A linear subspace can be a target. In finite dimension it is complete.
+example [FiniteDimensional ℝ E] {G : VectorGame U W E} (V : Submodule ℝ E)
+    (h : G.IsResponsive V) (hG : ∀ u w u' w', ‖G.payoff u w - G.payoff u' w'‖ ≤ 1) :
+    ∃ σ : VectorGame.Strategy U W U, ∀ (τ : VectorGame.Strategy U W W) (n : ℕ), 0 < n →
+      ∫ x, Metric.infDist (G.average (Trajectory.past n x)) (V : Set E) ^ 2 ∂pathLaw σ τ ≤
+        4 / n := by
+  have := h.exists_forall_integral_sq_infDist_le (V.isClosed_of_finiteDimensional.isComplete)
+    V.convex hG
+  norm_num at this
+  exact this
+
+-- A set that contains a target with responses has responses too.
+example {G : VectorGame U W E} {S T : Set E} (h : G.IsResponsive S) (hST : S ⊆ T) :
+    G.IsResponsive T :=
+  fun q => (h q).imp fun _ hp => hST hp
+
+end Approachability
 
 section ArbitraryGame
 
