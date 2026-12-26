@@ -163,7 +163,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
 - **[Repeated](GameTheoryLib/Repeated.lean)** covers discounted zero-sum
   [stochastic games](GameTheoryLib/Repeated/Stochastic/Shapley.lean) (Shapley contraction
   and [stationary mixed saddles](GameTheoryLib/Repeated/Stochastic/Optimality.lean)),
-  [values of stationary policies with any number of players](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean) and
+  [values of stationary policies with any number of players](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean),
+  [deterministic Nash policies](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean) in
+  Markov potential games, and
   [no-regret learning](GameTheoryLib/Repeated/NoRegret.lean) (finite-time
   [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) and
   [dual averaging](GameTheoryLib/Repeated/NoRegret/DualAveraging.lean) regret bounds,
@@ -211,6 +213,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [TrajectoryMeasure](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean),
   [DiscountedSum](GameTheoryLib/MathlibExtras/DiscountedSum.lean),
   [DiscountedChain](GameTheoryLib/MathlibExtras/DiscountedChain.lean),
+  [DiscountedTrajectory](GameTheoryLib/MathlibExtras/DiscountedTrajectory.lean),
   [Hoeffding](GameTheoryLib/MathlibExtras/Hoeffding.lean)):
   reusable convex-simplex, simplex PMF/Bochner-integral, exponential-moment
   (Hoeffding), Ionescu–Tulcea trajectory-measure, discounted Markov chain, concave first-order

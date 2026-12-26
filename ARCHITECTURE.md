@@ -72,6 +72,7 @@ GameTheoryLib/
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -168,7 +169,9 @@ GameTheoryLib/
 │   │   └── NPlayer/                        any number of payoff-maximizing players (Phase 5G)
 │   │       ├── Defs.lean                     StochasticGame, stationary policies and auxiliary games
 │   │       ├── Value.lean                    values and one-step equations
-│   │       └── Paths.lean                    history-dependent strategies and path expectations
+│   │       ├── Paths.lean                    history-dependent strategies and path expectations
+│   │       ├── BestResponse.lean             deterministic best responses and Nash policies
+│   │       └── MarkovPotential.lean          Markov potentials and deterministic Nash policies
 │   ├── NoRegret.lean                   (umbrella)
 │   ├── NoRegret/                         learning from repeated play
 │   │   ├── Defs.lean                       external regret and empirical distributions
@@ -269,6 +272,10 @@ Active module flow:
   NormalForm/MixedStrategy ──► Repeated/Stochastic/NPlayer/Defs
   MathlibExtras/DiscountedSum + Repeated/Stochastic/NPlayer/Defs ──► Repeated/Stochastic/NPlayer/Value
   MathlibExtras/TrajectoryMeasure + Repeated/Stochastic/NPlayer/Value ──► Repeated/Stochastic/NPlayer/Paths
+  MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedTrajectory
+  {MathlibExtras/DiscountedTrajectory, NormalForm/Potential/Approximate} + Repeated/Stochastic/NPlayer/Paths
+      ──► Repeated/Stochastic/NPlayer/BestResponse
+  NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/{MixedStrategy, Potential/Approximate} ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness

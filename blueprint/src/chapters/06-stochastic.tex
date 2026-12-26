@@ -10,9 +10,11 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         \leanmod{GameTheoryLib.Repeated.Stochastic.Shapley} proves the Bellman contraction.
         \leanmod{GameTheoryLib.Repeated.Stochastic.Optimality} verifies stationary play
         against all behavioral opponents.
-  \item \textbf{Any number of players (Phase~5G).}
+  \item \textbf{Any number of players (Phase~5G, first part).}
         \leanmod{GameTheoryLib.Repeated.Stochastic.NPlayer} defines values of
-        stationary policies through one-step equations and expectations over paths.
+        stationary policies through one-step equations and expectations over paths. It
+        finds deterministic Nash policies in Markov potential games. A rate for independent
+        gradient play is planned.
   \item \textbf{Blackwell approachability (Phase~5B, planned).}
         Half-space steering uses metric projection and finite minimax to
         control mean-square distance and prove almost-sure convergence.
@@ -322,6 +324,103 @@ Chapter~\ref{chap:information}.
   \uses{thm:stationary-policy-value}
   Both follow by checking the one-step equations. In the second case the next
   state is a fair coin flip.
+\end{proof}
+
+\begin{definition}[Nash policies]
+  \label{def:nash-policy}
+  \lean{GameTheoryLib.StochasticGame.actionValue, GameTheoryLib.StochasticGame.policyGame, GameTheoryLib.StochasticGame.IsApproxNashPolicy, GameTheoryLib.StochasticGame.IsNashPolicy}
+  \leanok
+  \uses{def:nash-eq, def:n-player-stochastic-game}
+  The \emph{action value} $Q_i^\pi(s, a)$ is player $i$'s expected payoff from playing $a$
+  first in state $s$, when the others follow $\pi$ and everyone follows $\pi$ afterwards. A
+  policy $\pi$ is an \emph{$\varepsilon$-Nash policy} if from every first state no player gains
+  more than $\varepsilon$ by changing their stationary policy~\cite[Definition~1]{LeonardosOvermanPanageasPiliouras2022}.
+\end{definition}
+
+\begin{theorem}[Deterministic best responses]
+  \label{thm:policy-best-response}
+  \lean{GameTheoryLib.StochasticGame.value_update_sub, GameTheoryLib.StochasticGame.exists_deterministic_bestResponse, GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le, GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy, GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_le}
+  \leanok
+  \uses{def:nash-policy}
+  Let the state space and the action sets be finite.
+  \begin{enumerate}
+    \item Against stationary opponents, player $i$ has a deterministic stationary policy that
+          is optimal from every first state, among all strategies that depend on the past.
+    \item $\pi$ is a Nash policy if and only if $Q_i^\pi(s, a) \le V_i^\pi(s)$ for all $i$, $s$ and $a$.
+    \item Strategies that depend on the past give the same $\varepsilon$-Nash policies.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum, thm:stationary-policy-value, def:trajectory-measure}
+  If player $i$ changes from $\pi_i$ to $q$, the uniqueness in Lemma~\ref{lem:discounted-sum}
+  shows that their value changes by the discounted sum of $\sum_a q(a \mid s)Q_i^\pi(s, a) -
+  V_i^\pi(s)$ along the new chain. So an action that improves on $\pi_i$ in one step at some
+  state gives a policy that is better there and nowhere worse. The deterministic policy
+  with the largest sum of values cannot be improved in this way. The one-step inequality
+  then holds after every history, which bounds the payoff of every strategy.
+\end{proof}
+
+\begin{definition}[Markov potential]
+  \label{def:markov-potential}
+  \lean{GameTheoryLib.StochasticGame.IsMarkovPotential}
+  \leanok
+  \uses{def:potential-games, def:nash-policy}
+  A \emph{Markov potential} is a function $\Phi_s(\pi)$ for each first state $s$ such that, if
+  player $i$ alone changes their policy, $\Phi_s$ changes exactly as
+  $V_i(s)$~\cite[Definition~2]{LeonardosOvermanPanageasPiliouras2022}.
+\end{definition}
+
+\begin{theorem}[Nash policies without mixing]
+  \label{thm:markov-potential-nash}
+  \lean{GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash}
+  \leanok
+  \uses{def:markov-potential}
+  A Markov potential game with finitely many states and actions has a deterministic Nash
+  policy~\cite[Theorem~3.1]{LeonardosOvermanPanageasPiliouras2022}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response}
+  Let the players choose deterministic policies and earn the sum of their values over all
+  first states. This finite game has the exact potential $\sum_s \Phi_s$ and hence a
+  pure equilibrium. By the previous proof no action improves on it in one step.
+\end{proof}
+
+\begin{proposition}[Sufficient conditions]
+  \label{prop:markov-potential-conditions}
+  \lean{GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq, GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame, GameTheoryLib.StochasticGame.isMarkovPotential_of_payoff_eq_add}
+  \leanok
+  \uses{def:markov-potential}
+  A Markov potential exists if the actions do not move the state and every state game has
+  an exact potential, or if the players' payoffs differ only by
+  constants~\cite[\S 3]{LeonardosOvermanPanageasPiliouras2022}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum}
+  Take the discounted sum of the expected potentials, or of the expected common payoff.
+\end{proof}
+
+\begin{proposition}[Potentials in all states are not enough]
+  \label{prop:opposing-states-potential}
+  \lean{GameTheoryLib.Examples.OpposingStates.isExactPotential_stateGame, GameTheoryLib.Examples.OpposingStates.isNashPolicy_fair, GameTheoryLib.Examples.OpposingStates.not_isNashPolicy_single, GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential}
+  \leanok
+  \uses{prop:opposing-states, def:markov-potential}
+  In the game of Proposition~\ref{prop:opposing-states} the payoffs ignore the actions, so
+  every state game has a constant potential. If $\beta > 0$, no deterministic policy is a
+  Nash policy and there is no Markov potential. Mixing equally is a Nash
+  policy~\cite[Example~1]{LeonardosOvermanPanageasPiliouras2022}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:markov-potential-nash, thm:policy-best-response}
+  Against a deterministic opponent each player can choose the next state, and the players
+  want different ones. Theorem~\ref{thm:markov-potential-nash} then excludes a Markov potential.
 \end{proof}
 
 \section{Blackwell approachability}

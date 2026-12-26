@@ -40,7 +40,7 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * [Phase 5C](PHASES.md#5c-no-regret-learning) proves the Hedge bound and connects regret to equilibrium.
 * [Phase 5D](PHASES.md#5d-information-theoretic-games) proves the garbling direction of Blackwell comparison.
 * [Phase 5F](PHASES.md#5f-regularized-learning-in-games) proves convergence of dual averaging to Nash equilibria in stable games, and of fictitious play in finite potential games.
-* [Phase 5G](PHASES.md#5g-stochastic-games-with-any-number-of-players) defines values of stationary policies with any number of players.
+* [Phase 5G](PHASES.md#5g-stochastic-games-with-any-number-of-players) finds deterministic Nash policies in Markov potential games with any number of players. A rate for independent gradient play is still open.
 * Phase 6A: [finite game trees, information sets, and the normal-form reduction](PHASES.md#6a-game-trees-information-sets-and-normal-form-reduction).
 * Phase 6B: [perfect recall and Kuhn's theorem](PHASES.md#6b-perfect-recall-and-kuhns-theorem).
 * Phase 6C covers [backward induction, subgame perfection and feedback Nash](PHASES.md#6c-backward-induction-and-subgame-perfect-equilibria).
@@ -50,7 +50,7 @@ The [research plan](PHASES.md) covers seven phases plus the completed
 * Phase 7D bounds the [gain from deviating with finitely many players](PHASES.md#7d-finitely-many-players).
 * Phase 7E bounds the [error of policies computed by averaging best replies](PHASES.md#7e-computing-equilibria).
 
-The remaining subphases are 5B and 5E.
+The remaining subphases are 5B, 5E and the second part of 5G.
 
 ## Design Principles
 
@@ -127,7 +127,7 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, and the price of anarchy | **Proved** · 2A–2H |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values with two or more players, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F, 5G · **Planned** · 5B, 5E |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F, 5G in part · **Planned** · 5B, 5E, rest of 5G |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
 
@@ -392,6 +392,11 @@ is the only solution of the one-step equations and equals the
 Both rest on [discounted sums along a finite Markov chain](GameTheoryLib/MathlibExtras/DiscountedSum.lean).
 When [two players prefer opposite states](GameTheoryLib/Examples/Repeated/OpposingStates.lean),
 either one can fix all values by mixing equally.
+
+A player has a [deterministic best response](GameTheoryLib/Repeated/Stochastic/NPlayer/BestResponse.lean)
+to stationary opponents, even among strategies that remember the past. Finite
+[Markov potential games](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean)
+have a deterministic Nash policy.
 
 In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses.
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)
