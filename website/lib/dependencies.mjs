@@ -1,4 +1,4 @@
-import { brand, esc, icon, layout, modulePage, page, refs, source, themeButton } from './html.mjs'
+import { brand, esc, icon, layout, modulePage, page, source, themeButton } from './html.mjs'
 import { descriptions, modules as moduleNotes } from './notes.mjs'
 
 function rankOrder(a, b) {
@@ -500,7 +500,8 @@ export function graphData(data) {
 export function dependencies(data) {
   const title = 'Dependency graph'
   const intro = 'Interactive module architecture and theorem proof explorer for GameTheoryLib.'
-  const proofs = data.items.filter(d => d.kind === 'Theorem')
+  const fallback = `<ul class="refs">${data.chapters.map(m =>
+    `<li><a href="${modulePage(m)}">${esc(m.label)}</a></li>`).join('')}</ul>`
 
   return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
     <div class="graph-bar-left">
@@ -529,6 +530,6 @@ export function dependencies(data) {
       </div>
       <aside class="inspector" aria-live="polite" hidden></aside>
     </div>
-    <noscript>${refs(proofs, { showArrows: false })}</noscript>
+    <noscript>${fallback}</noscript>
   </main>`, ['graph-data', 'graph'], { path: 'dependencies.html', canvas: true })
 }
