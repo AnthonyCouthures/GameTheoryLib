@@ -28,6 +28,19 @@ example {G : VectorGame U W E} {S T : Set E} (h : G.IsResponsive S) (hST : S ⊆
     G.IsResponsive T :=
   fun q => (h q).imp fun _ hp => hST hp
 
+-- If a target is approachable, some strategy leads there almost surely against every opponent.
+example {G : VectorGame U W E} {S : Set E} (h : G.IsApproachable S) :
+    ∃ σ : VectorGame.Strategy U W U, ∀ τ : VectorGame.Strategy U W W, ∀ᵐ x ∂pathLaw σ τ,
+      Filter.Tendsto (fun n => Metric.infDist (G.average (Trajectory.past n x)) S) Filter.atTop
+        (nhds 0) :=
+  h.imp fun _ hσ => hσ.ae_tendsto
+
+-- A single point is approachable exactly when it is an expected payoff against every mixture.
+example {G : VectorGame U W E} (z : E) :
+    G.IsApproachable {z} ↔ ∀ q, ∃ p, G.expectedPayoff p q = z :=
+  isApproachable_iff_isResponsive (Set.singleton_nonempty z) isCompact_singleton.isComplete
+    (convex_singleton z)
+
 end Approachability
 
 section ArbitraryGame

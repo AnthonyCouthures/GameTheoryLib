@@ -177,7 +177,8 @@ GameTheoryLib/
 │   ├── Approachability/                  repeated games with vector payoffs (Phase 5B)
 │   │   ├── Defs.lean                       VectorGame, strategies, path law & average payoff
 │   │   ├── Response.lean                   responses in a target & half-spaces that contain it
-│   │   └── Steering.lean                   Blackwell's strategy & its mean-square rate
+│   │   ├── Steering.lean                   Blackwell's strategy & its mean-square rate
+│   │   └── Basic.lean                      approachable convex targets (Blackwell's theorem)
 │   ├── Stochastic.lean                 (umbrella)
 │   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
@@ -334,7 +335,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   NormalForm/MixedStrategy + MathlibExtras/TrajectoryMeasure ──► Repeated/Approachability/Defs
   NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/Approachability/Response
-  MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering
+  MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering ──► Basic
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
   NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay

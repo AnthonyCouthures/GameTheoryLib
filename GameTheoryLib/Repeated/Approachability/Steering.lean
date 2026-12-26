@@ -62,19 +62,6 @@ theorem IsResponsive.exists_steers [Finite U] [Finite W] [Nonempty U] [Nonempty 
   choose p hp using key
   exact ⟨fun _ h => p (G.average h), fun _ h => hp (G.average h)⟩
 
-/-- The average of vectors within `M` of `z` is within `M` of `z`. -/
-private theorem norm_average_sub_le {z : E} {M : ℝ} (hM : ∀ u w, ‖G.payoff u w - z‖ ≤ M) {n : ℕ}
-    (hn : 0 < n) (h : Fin n → U × W) : ‖G.average h - z‖ ≤ M := by
-  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have h₁ : (n : ℝ) • (G.average h - z) = ∑ i, (G.payoff (h i).1 (h i).2 - z) := by
-    rw [smul_sub, smul_average, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, Nat.cast_smul_eq_nsmul]
-  refine le_of_mul_le_mul_left ?_ hn'
-  calc (n : ℝ) * ‖G.average h - z‖ = ‖(n : ℝ) • (G.average h - z)‖ := by
-        rw [norm_smul, Real.norm_of_nonneg hn'.le]
-    _ ≤ ∑ _i : Fin n, M := h₁ ▸ norm_sum_le_of_le _ fun i _ => hM _ _
-    _ = n * M := by simp
-
 /-- The squared distance of the sum of the vectors from `n` times the target. -/
 private noncomputable def energy (G : VectorGame U W E) (S : Set E) {n : ℕ}
     (h : Fin n → U × W) : ℝ :=

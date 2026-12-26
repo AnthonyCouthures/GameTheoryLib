@@ -2,7 +2,7 @@
 \label{chap:stochastic}
 
 This chapter develops discounted stochastic games, no-regret learning and
-regularized learning in the \texttt{Repeated/} pillar and outlines the approachability problem.
+regularized learning in the \texttt{Repeated/} pillar, together with approachability.
 \begin{itemize}
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
@@ -15,10 +15,9 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         stationary policies through one-step equations and expectations over paths. It
         finds deterministic Nash policies in Markov potential games and proves a rate for
         independent gradient play.
-  \item \textbf{Blackwell approachability (Phase~5B, in progress).}
-        \leanmod{GameTheoryLib.Repeated.Approachability} steers the average payoff toward a
-        convex target and bounds its mean-square distance. Almost-sure convergence and the
-        converse are planned.
+  \item \textbf{Blackwell approachability (Phase~5B).}
+        \leanmod{GameTheoryLib.Repeated.Approachability} characterizes the convex targets that
+        the average payoff can approach, with a bound on its mean-square distance.
   \item \textbf{No-regret learning (Phase~5C).}
         \leanmod{GameTheoryLib.Repeated.NoRegret} proves finite-time Hedge
         bounds and relates external regret to coarse correlated equilibria
@@ -602,15 +601,15 @@ outlines strategic communication (Phase~5E, planned), both in
 
 \begin{definition}[Approachability]
   \label{def:approachable}
-  \uses{def:vector-game, lem:metric-projection}
-  \notready
-  Let $S \subseteq E$ be nonempty, complete and convex, and let $d(x, S) = \|x - P_S(x)\|$
-  (Lemma~\ref{lem:metric-projection}). The target $S$ is \emph{approachable} by Player~1 if there
-  exists a history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$ there is
+  \lean{GameTheoryLib.VectorGame.Approaches, GameTheoryLib.VectorGame.IsApproachable, GameTheoryLib.VectorGame.Approaches.ae_tendsto}
+  \leanok
+  \uses{def:vector-game}
+  Let $S \subseteq E$, and let $d(x, S)$ be the distance of $x$ from $S$. The target $S$ is
+  \emph{approachable} by Player~1 if there exists a history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$ there is
   $T_0 \in \N$ with
   \[
-    \Prob^{\sigma, \tau}\!\left(\sup_{T \ge T_0} d(\bar{g}_T, S) \le \varepsilon\right)
-    \;\ge\; 1 - \varepsilon
+    \Prob^{\sigma, \tau}\!\left(d(\bar{g}_T, S) < \varepsilon \text{ for all } T \ge T_0\right)
+    \;>\; 1 - \varepsilon
     \qquad \text{for every strategy } \tau \text{ of Player~2}
   \]
   (in particular, $d(\bar{g}_T, S) \to 0$ almost surely under
@@ -681,8 +680,9 @@ outlines strategic communication (Phase~5E, planned), both in
 
 \begin{theorem}[Blackwell's approachability theorem]
   \label{thm:blackwell-approachability}
+  \lean{GameTheoryLib.VectorGame.isApproachable_iff_isResponsive, GameTheoryLib.VectorGame.approaches_of_integral_sq_infDist_le, GameTheoryLib.VectorGame.Approaches.isResponsive}
+  \leanok
   \uses{def:approachable, def:blackwell-response-set, thm:blackwell-steering}
-  \notready
   A nonempty complete convex target $S$ is approachable by Player~1 if and only if it satisfies the
   Blackwell response condition
   (Definition~\ref{def:blackwell-response-set})~\cite[Theorem~14.24]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
@@ -691,14 +691,16 @@ outlines strategic communication (Phase~5E, planned), both in
 \end{theorem}
 
 \begin{proof}
-  \uses{thm:blackwell-steering}
+  \leanok
+  \uses{thm:blackwell-steering, lem:blackwell-halfspace-duality}
   By Theorem~\ref{thm:blackwell-steering} and Markov's inequality,
   $\Prob(d(\bar{g}_{k^2}, S) > \varepsilon) \le 4 M^2 / (k^2 \varepsilon^2)$, which is summable.
-  Between the times $k^2$ and $(k+1)^2$ the average moves by at most $3M/k$. A union bound gives a
+  Between the times $k^2$ and $(k+1)^2$ the average moves by at most $2M/k$. A union bound gives a
   time $T_0$ that does not depend on $\tau$. Conversely, if
   $\{g(p, q^\star) : p \in \DeltaSimp(U)\}$ does not meet $S$ for some $q^\star$, let Player~2 always
-  play $q^\star$. The expectation of $\bar{g}_T$ lies in this compact convex set, at a positive distance
-  from $S$. Payoffs are bounded, so approachability would make the expected distance tend to zero.
+  play $q^\star$. A hyperplane separates this compact convex set strictly from $S$, and the expectation of
+  $\bar{g}_T$ stays on the wrong side. Payoffs are bounded, so approachability would make the expected
+  distance tend to zero.
 \end{proof}
 
 \begin{proposition}[Responses to planar targets]
@@ -717,29 +719,18 @@ outlines strategic communication (Phase~5E, planned), both in
   $1/2$. In general, choosing the more likely action of the opponent gives at least $1/2$.
 \end{proof}
 
-\begin{proposition}[Approachable and unapproachable planar targets]
+\begin{proposition}[Approachable planar targets]
   \label{prop:planar-approachability-example}
-  \uses{thm:blackwell-approachability}
-  \notready
-  Let $U = W = \{0, 1\}$ with planar vector payoffs $g(0, 0) = (1, 0)$,
-  $g(1, 1) = (0, 1)$, and $g(0, 1) = g(1, 0) = (0, 0)$.
-  \begin{enumerate}
-    \item The closed convex target $S_1 = \{(x, y) \in [0, 1]^2 : x + y \ge 1/2\}$
-          is approachable by Player~1.
-    \item The target $S_2 = \{(x, y) \in [0, 1]^2 : x + y \ge 2/3\}$ is not
-          approachable: against $q^\star = (1/2, 1/2)$, every $p \in \DeltaSimp(U)$
-          yields $g(p, q^\star) = ((1 - p)/2, p/2)$, separated from $S_2$ by the
-          normal $\lambda = (-1, -1)$.
-  \end{enumerate}
+  \lean{GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff}
+  \leanok
+  \uses{thm:blackwell-approachability, prop:planar-responses}
+  In the game of Proposition~\ref{prop:planar-responses}, the target $\{(x, y) : x + y \ge c\}$ is
+  approachable if and only if $c \le 1/2$.
 \end{proposition}
 
 \begin{proof}
-  \uses{thm:blackwell-approachability}
-  Against $q = (1 - \alpha, \alpha)$, playing $u = 0$ when $\alpha \le 1/2$
-  yields $(1 - \alpha, 0) \in S_1$, and playing $u = 1$ when $\alpha > 1/2$
-  yields $(0, \alpha) \in S_1$, so Theorem~\ref{thm:blackwell-approachability}
-  certifies approachability of $S_1$. For $S_2$, every $g(p, q^\star)$ satisfies
-  $x + y = 1/2 < 2/3$, violating the Blackwell response condition.
+  \leanok
+  The target is a closed half-plane, so Theorem~\ref{thm:blackwell-approachability} applies.
 \end{proof}
 
 \section{No-regret learning and coarse correlated equilibria}

@@ -1,8 +1,9 @@
 module
 
-public import GameTheoryLib.Repeated.Approachability.Response
+public import GameTheoryLib.Repeated.Approachability.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -12,8 +13,7 @@ import Mathlib.Tactic.NormNum
 
 If both players choose the same action, the coordinate of this action increases by one.
 Otherwise nothing happens. The first player wants the two coordinates of the average payoff to
-add up to at least `c`. Every mixture of the opponent has a response with this property exactly
-when `c ≤ 1 / 2`.
+add up to at least `c`. This target is approachable exactly when `c ≤ 1 / 2`.
 -/
 
 namespace GameTheoryLib.Examples.PlanarTargets
@@ -60,6 +60,19 @@ theorem isResponsive_target_iff {c : ℝ} : game.IsResponsive (target c) ↔ c �
       rw [expectedPayoff_add]
       simp
       linarith [total q]
+
+/-- The target is approachable if and only if `c ≤ 1 / 2`. -/
+theorem isApproachable_target_iff {c : ℝ} : game.IsApproachable (target c) ↔ c ≤ 1 / 2 := by
+  have hc : IsClosed (target c) := isClosed_le continuous_const (by fun_prop)
+  have hv : Convex ℝ (target c) := by
+    intro x hx y hy a b ha hb hab
+    change c ≤ a * x 0 + b * y 0 + (a * x 1 + b * y 1)
+    have h₁ := mul_le_mul_of_nonneg_left (show c ≤ x 0 + x 1 from hx) ha
+    have h₂ := mul_le_mul_of_nonneg_left (show c ≤ y 0 + y 1 from hy) hb
+    have h₃ : c = a * c + b * c := by rw [← add_mul, hab, one_mul]
+    linarith
+  have hne : (target c).Nonempty := ⟨EuclideanSpace.single 0 c, by simp [target]⟩
+  rw [isApproachable_iff_isResponsive hne hc.isComplete hv, isResponsive_target_iff]
 
 end
 

@@ -2,8 +2,10 @@ module
 
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure
 public import GameTheoryLib.NormalForm.MixedStrategy
+public import Mathlib.Analysis.Normed.Module.Basic
 
 import GameTheoryLib.MathlibExtras.StdSimplex
+import Mathlib.Tactic.Ring
 
 /-!
 # Repeated games with vector payoffs
@@ -97,6 +99,55 @@ theorem map_expectedPayoff (f : E →ₗ[ℝ] ℝ) (p : MixedStrategy U) (q : Mi
     f (G.expectedPayoff p q) =
       p.iConvexComb fun u => q.iConvexComb fun w => f (G.payoff u w) := by
   simp only [expectedPayoff, iConvexComb_eq_sum, Finsupp.sum, map_sum, map_smul]
+
+/-- If all payoffs are within `M` of a point, then so is their average. -/
+theorem norm_average_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : VectorGame U W E} {z : E} {M : ℝ} (hM : ∀ u w, ‖G.payoff u w - z‖ ≤ M) {n : ℕ}
+    (hn : 0 < n) (h : Fin n → U × W) : ‖G.average h - z‖ ≤ M := by
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have h₁ : (n : ℝ) • (G.average h - z) = ∑ i, (G.payoff (h i).1 (h i).2 - z) := by
+    rw [smul_sub, smul_average, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, Nat.cast_smul_eq_nsmul]
+  refine le_of_mul_le_mul_left ?_ hn'
+  calc (n : ℝ) * ‖G.average h - z‖ = ‖(n : ℝ) • (G.average h - z)‖ := by
+        rw [norm_smul, Real.norm_of_nonneg hn'.le]
+    _ ≤ ∑ _i : Fin n, M := h₁ ▸ norm_sum_le_of_le _ fun i _ => hM _ _
+    _ = n * M := by simp
+
+/-- Let the payoffs be real numbers. If the second player's mixtures always make the expected
+payoff of the stage at least `v`, then the expected average payoff is at least `v`. -/
+theorem le_integral_average [Finite U] [Finite W] [MeasurableSpace U] [MeasurableSpace W]
+    [MeasurableSingletonClass U] [MeasurableSingletonClass W] {G : VectorGame U W ℝ}
+    {τ : Strategy U W W} {v : ℝ}
+    (h : ∀ n h u, v ≤ (τ n h).iConvexComb (G.payoff u)) (σ : Strategy U W U) {n : ℕ}
+    (hn : 0 < n) : v ≤ ∫ x, G.average (Trajectory.past n x) ∂pathLaw σ τ := by
+  have key (n : ℕ) :
+      n * v ≤ ∫ x, (n : ℝ) • G.average (Trajectory.past n x) ∂pathLaw σ τ := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hstep : v ≤ ∫ x, G.payoff (x n).1 (x n).2 ∂pathLaw σ τ := by
+        refine le_of_le_of_eq ?_ (Trajectory.integral_step (playDist σ τ) n
+          fun _ s => G.payoff s.1 s.2).symm
+        have h₁ : ∫ _x, v ∂Trajectory.law (playDist σ τ) = v := by simp
+        rw [← h₁]
+        refine integral_mono (integrable_const _) (Trajectory.integrable_past n fun h =>
+          (playDist σ τ n h).iConvexComb fun s => G.payoff s.1 s.2) fun x => ?_
+        dsimp only
+        rw [playDist_average]
+        exact (iConvexComb_const (σ n (Trajectory.past n x)) v).ge.trans
+          (iConvexComb_mono fun u _ => h n _ u)
+      calc ((n + 1 : ℕ) : ℝ) * v = n * v + v := by push_cast; ring
+        _ ≤ _ := add_le_add ih hstep
+        _ = ∫ x, ((n : ℝ) • G.average (Trajectory.past n x) + G.payoff (x n).1 (x n).2)
+              ∂pathLaw σ τ :=
+            (integral_add (Trajectory.integrable_past n fun h => (n : ℝ) • G.average h)
+              (Trajectory.integrable_past (n + 1) fun h =>
+                G.payoff (h (Fin.last n)).1 (h (Fin.last n)).2)).symm
+        _ = _ := by simp_rw [G.smul_average_past_succ]
+  have h₁ := key n
+  rw [integral_smul, smul_eq_mul] at h₁
+  exact le_of_mul_le_mul_left h₁ (Nat.cast_pos.mpr hn)
 
 end VectorGame
 

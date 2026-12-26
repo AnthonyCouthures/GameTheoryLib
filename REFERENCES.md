@@ -30,7 +30,7 @@ statements, and notation in `GameTheoryLib`.
 | Key | Source | Role | Primary Coverage in `GameTheoryLib` |
 |---|---|---|---|
 | `[BO99]` | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | Primary spine (textbook) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), future continuous-time games. |
-| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`. |
+| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`. See the [errata and proof notes](plans/MSZ20-errata.md) on ch. 14. |
 
 *(Optional free online companion for concise definitions: `[OR94]` Martin J. Osborne & Ariel Rubinstein, *A Course in Game Theory*, MIT Press, 1994.)*
 

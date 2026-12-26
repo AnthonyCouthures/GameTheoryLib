@@ -171,11 +171,11 @@ section PlanarTargets
 open VectorGame
 
 -- The coordinates of the average can be kept above one half in total, but not above two thirds.
-example : PlanarTargets.game.IsResponsive (PlanarTargets.target (1 / 2)) :=
-  PlanarTargets.isResponsive_target_iff.mpr le_rfl
+example : PlanarTargets.game.IsApproachable (PlanarTargets.target (1 / 2)) :=
+  PlanarTargets.isApproachable_target_iff.mpr le_rfl
 
-example : ¬ PlanarTargets.game.IsResponsive (PlanarTargets.target (2 / 3)) := by
-  rw [PlanarTargets.isResponsive_target_iff]
+example : ¬ PlanarTargets.game.IsApproachable (PlanarTargets.target (2 / 3)) := by
+  rw [PlanarTargets.isApproachable_target_iff]
   norm_num
 
 end PlanarTargets
