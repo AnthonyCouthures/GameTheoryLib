@@ -418,4 +418,10 @@ example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
     ∃ t, G.mixedExtension.IsApproxNashEquilibrium (1 / 100) (G.beliefs s t) :=
   (hΦ.eventually_isApproxNashEquilibrium hs (by norm_num)).exists
 
+-- If the payoffs never change, every sequence of profiles is a fictitious play.
+example {N : Type*} [Fintype N] [DecidableEq N] {A : N → Type*} (c : N → ℝ)
+    (s : ℕ → ∀ i, A i) : (StrategicGame.mk A fun _ i => c i).IsFictitiousPlay s :=
+  isFictitiousPlay_iff.mpr fun t i b => by
+    simp only [expectedPayoff_eq_expectedValue, expectedValue, Convexity.iConvexComb_const, le_refl]
+
 end FictitiousPlay

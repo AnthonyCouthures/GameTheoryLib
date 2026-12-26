@@ -30,9 +30,9 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         \leanmod{GameTheoryLib.Repeated.Learning} proves convergence to variationally
         stable sets, and convergence of fictitious play in finite potential games.
 \end{itemize}
-Subphases~5D and~5E (Blackwell comparison of experiments and strategic
-communication) are planned extensions of \leanmod{GameTheoryLib.Information} in
-Chapter~\ref{chap:information}.
+Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
+outlines strategic communication (Phase~5E, planned), both in
+\leanmod{GameTheoryLib.Information}.
 
 \section{Trajectory measures for repeated play}
 
@@ -1159,7 +1159,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{theorem}[Fictitious play in finite potential games]
   \label{thm:fictitious-play}
-  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play}
+  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play}
   \leanok
   \uses{prop:mixed-potential}
   In a \emph{fictitious play}, every action after the first round is a best response to the

@@ -126,6 +126,21 @@ example : ¬ ∃! σ, ConcavePotentialTies.game.toStrategicGame.IsNashEquilibriu
 
 end ConcavePotentials
 
+section Coordination
+
+open Convexity Examples.Coordination
+
+-- Two fair coins are an equilibrium, but any agreement has a larger expected potential.
+example (a : Bool) : game.mixedExtension.IsNashEquilibrium (fun _ => .barycenter) ∧
+    game.expectedValue potential (fun _ => .barycenter) <
+      game.expectedValue potential (fun _ => .single a) := by
+  have hμ (_ a : Bool) : (.barycenter : StdSimplex ℝ Bool).weights a = 1 / 2 := by
+    rw [StdSimplex.weights_barycenter_apply]
+    norm_num
+  exact ⟨isNashEquilibrium_of_uniform hμ, expectedValue_lt_of_uniform hμ a⟩
+
+end Coordination
+
 section Coupled
 
 open CoupledQuadratic

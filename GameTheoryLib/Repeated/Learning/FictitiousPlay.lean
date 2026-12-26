@@ -47,6 +47,14 @@ Interests* (1996), §1, equation (1.3). -/
 @[expose] def IsFictitiousPlay (G : StrategicGame N ℝ) (s : ℕ → G.Profile) : Prop :=
   ∀ t i, G.mixedExtension.IsBestResponse (G.beliefs s t) i (.single (s (t + 1) i))
 
+/-- To check a fictitious play, it is enough to compare each new action with the other pure
+actions. -/
+theorem isFictitiousPlay_iff {s : ℕ → G.Profile} :
+    G.IsFictitiousPlay s ↔ ∀ t i, ∀ b : G.strategy i,
+      G.expectedPayoff (deviate (G.beliefs s t) i (.single b)) i ≤
+        G.expectedPayoff (deviate (G.beliefs s t) i (.single (s (t + 1) i))) i :=
+  forall₂_congr fun t i => (G.isBestResponse_mixedExtension_iff _ i _).trans (by simp)
+
 /-- One more round moves the beliefs a fraction `1 / (t + 2)` toward the new actions. -/
 theorem iConvexComb_beliefs_succ (s : ℕ → G.Profile) (t : ℕ) (i : N) (f : G.strategy i → ℝ) :
     (G.beliefs s (t + 1) i).iConvexComb f =

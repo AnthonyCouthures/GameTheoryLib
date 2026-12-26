@@ -90,32 +90,26 @@ theorem weights_beliefs (t : ℕ) (i : Bool) :
 
 /-- Switching every round is a fictitious play. -/
 theorem isFictitiousPlay : game.IsFictitiousPlay play := by
-  intro t i q
+  refine isFictitiousPlay_iff.mpr fun t i b => ?_
   simp only [deviate]
-  rw [expectedPayoff_update, expectedPayoff_update, iConvexComb_single]
+  rw [expectedPayoff_update, expectedPayoff_update, iConvexComb_single, iConvexComb_single]
   have hw := weights_beliefs t (!i)
   rw [Bool.not_not] at hw
-  have hbound (b : Bool) : (game.beliefs play t !i).weights b ≤
-      (game.beliefs play t !i).weights (play (t + 1) i) := by
-    have hT : (0 : ℝ) < (t : ℝ) + 1 := by positivity
-    by_cases h : Even (t + 1)
-    · simp only [h, ite_true, zero_div, add_zero, sub_zero] at hw
-      have hall (c : Bool) : (game.beliefs play t !i).weights c = 1 / 2 := by
-        rcases Bool.eq_or_eq_not c i with rfl | rfl
-        exacts [hw.2, hw.1]
-      rw [hall, hall]
-    · have hpos : (0 : ℝ) ≤ 1 / 2 / ((t : ℝ) + 1) := by positivity
-      simp only [h, ite_false] at hw
-      have hp : play (t + 1) i = !i := by simp [play, h]
-      rw [hp]
-      rcases Bool.eq_or_eq_not b i with rfl | rfl
-      · rw [hw.1, hw.2]
-        linarith only [hpos]
-      · exact le_rfl
-  have := iConvexComb_le_add q (c := 0) (g := fun _ =>
-    (game.beliefs play t !i).weights (play (t + 1) i)) fun b _ => by
-      simpa using hbound b
-  rwa [iConvexComb_const, add_zero] at this
+  have hT : (0 : ℝ) < (t : ℝ) + 1 := by positivity
+  by_cases h : Even (t + 1)
+  · simp only [h, ite_true, zero_div, add_zero, sub_zero] at hw
+    have hall (c : Bool) : (game.beliefs play t !i).weights c = 1 / 2 := by
+      rcases Bool.eq_or_eq_not c i with hc | hc <;> rw [hc]
+      exacts [hw.2, hw.1]
+    rw [hall, hall]
+  · have hpos : (0 : ℝ) ≤ 1 / 2 / ((t : ℝ) + 1) := by positivity
+    simp only [h, ite_false] at hw
+    have hp : play (t + 1) i = !i := by simp [play, h]
+    rw [hp]
+    rcases Bool.eq_or_eq_not b i with hb | hb
+    · rw [hb, hw.1, hw.2]
+      linarith only [hpos]
+    · rw [hb]
 
 /-- The beliefs converge to the uniform mixed strategies, although no round coordinates. -/
 theorem tendsto_beliefs (i b : Bool) :
