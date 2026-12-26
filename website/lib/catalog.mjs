@@ -158,25 +158,12 @@ function serialize(data) {
   return lines.join('\n') + '\n'
 }
 
-// After lake build, verify the entire snapshot without overwriting a contributor's edits.
-export function checkCatalog(leanEnv) {
-  const actual = inspect(fingerprint(), leanEnv)
-  if (serialize(actual) !== read(snapshot)) {
-    throw new Error('website/catalog.json differs from Lean. Run node website/build.mjs --refresh and review the diff.')
-  }
-}
-
-export async function checkCatalogAsync(leanEnv) {
-  const actual = await inspectAsync(fingerprint(), leanEnv)
-  if (serialize(actual) !== read(snapshot)) {
-    throw new Error('website/catalog.json differs from Lean. Run node check.mjs --refresh (or node website/build.mjs --refresh) and review the diff.')
-  }
-}
-
+// After lake build, refresh the gitignored snapshot if it is missing or changed.
 export async function refreshCatalogAsync(leanEnv) {
   const actual = await inspectAsync(fingerprint(), leanEnv)
   const next = serialize(actual)
-  if (next !== read(snapshot)) {
+  const prev = existsSync(root + snapshot) ? read(snapshot) : null
+  if (next !== prev) {
     writeFileSync(root + snapshot, next)
   }
 }
@@ -204,8 +191,13 @@ const pillarOrder = {
 export function catalog(rebuild = false) {
   const digest = fingerprint()
   if (rebuild) execFileSync('lake', ['build'], { cwd: root, stdio: 'inherit' })
+  if (!rebuild && !existsSync(root + snapshot)) {
+    throw new Error('website/catalog.json is missing. Run node check.mjs (or node website/build.mjs --refresh).')
+  }
   const data = rebuild ? inspect(digest) : JSON.parse(read(snapshot))
-  if (data.digest !== digest) throw new Error('Lean inputs changed. Run node website/build.mjs --refresh')
+  if (data.digest !== digest) {
+    throw new Error('Lean inputs changed. Run node check.mjs (or node website/build.mjs --refresh).')
+  }
   const files = data.files.map(m => {
     const path = m.name.replaceAll('.', '/') + '.lean'
     const label = m.name === 'GameTheoryLib' ? 'GameTheoryLib' : m.name.replace(/^GameTheoryLib\./, '')

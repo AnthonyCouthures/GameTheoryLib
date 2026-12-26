@@ -1321,8 +1321,7 @@ For each implementation subphase, follow [ARCHITECTURE.md](ARCHITECTURE.md),
    result in the matching pillar suite under `tests/` (keeping
    [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart) and list
    the headline theorem in [Audit.lean](Audit.lean).
-3. After Lean changes, run `node website/build.mjs --refresh`, review the
-   catalog diff, then run `node check.mjs` and `git diff --check`.
+3. After Lean changes, run `node check.mjs` and `git diff --check`.
 4. Once the checks pass, tick the subphase, link the proved result and example,
    and update [ROADMAP.md](ROADMAP.md). Record any new dependency or assumption
    that affects the next subphase.

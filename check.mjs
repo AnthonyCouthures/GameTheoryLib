@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
-import { checkCatalogAsync, refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
+import { refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
 
 const { values } = parseArgs({
   options: {
@@ -341,13 +341,10 @@ const leanChecks = [
     run: () => runLeanAsync('-EhasSorry', file),
   })),
   {
-    label: values.refresh
-      ? 'Refreshing website/catalog.json from the compiled library'
-      : 'Checking website/catalog.json against the compiled library',
+    label: 'Generating website/catalog.json from the compiled library',
     run: async () => {
       try {
-        if (values.refresh) await refreshCatalogAsync(leanEnv)
-        else await checkCatalogAsync(leanEnv)
+        await refreshCatalogAsync(leanEnv)
         return { status: 0, stdout: '', stderr: '' }
       } catch (err) {
         return { status: 1, stdout: '', stderr: (err?.message ?? String(err)) + '\n' }

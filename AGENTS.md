@@ -129,10 +129,10 @@ git diff --check
     and `lake env lean -EhasSorry tests/<Pillar>Consumer.lean`).
   - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
     `website/Inspect.lean` change** (single-pass build, audit, consumer tests,
-    catalog refresh, and site tests):
+    local catalog generation, and site tests):
 
 ```sh
-node check.mjs --refresh           # or plain `node check.mjs` when catalog.json needs no update
+node check.mjs
 git diff --check
 ```
 
