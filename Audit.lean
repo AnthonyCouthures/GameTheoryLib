@@ -510,6 +510,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle
+#print axioms GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt
 
 -- Headline worked examples · MeanField
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff

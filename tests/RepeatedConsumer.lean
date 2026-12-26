@@ -418,6 +418,14 @@ example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
     ∃ t, G.mixedExtension.IsApproxNashEquilibrium (1 / 100) (G.beliefs s t) :=
   (hΦ.eventually_isApproxNashEquilibrium hs (by norm_num)).exists
 
+-- The convergence theorem is not vacuous: a fictitious play exists from every first profile.
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, Finite (G.strategy i)] {Φ : G.Profile → ℝ} (hΦ : G.IsExactPotential Φ) (σ : G.Profile) :
+    ∃ s t, s 0 = σ ∧ G.mixedExtension.IsApproxNashEquilibrium (1 / 100) (G.beliefs s t) := by
+  obtain ⟨s, h₀, hs⟩ := exists_isFictitiousPlay σ
+  obtain ⟨t, ht⟩ := (hΦ.eventually_isApproxNashEquilibrium hs (ε := 1 / 100) (by norm_num)).exists
+  exact ⟨s, t, h₀, ht⟩
+
 -- If the payoffs never change, every sequence of profiles is a fictitious play.
 example {N : Type*} [Fintype N] [DecidableEq N] {A : N → Type*} (c : N → ℝ)
     (s : ℕ → ∀ i, A i) : (StrategicGame.mk A fun _ i => c i).IsFictitiousPlay s :=

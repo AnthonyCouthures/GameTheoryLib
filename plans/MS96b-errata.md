@@ -12,7 +12,7 @@ potentials, as in Theorem 2.4 of `[MS96]`.
 | Finding | Journal | Status |
 |---|---|---|
 | [Belief index](#belief-index) | Definition before (1.2), p. 261 | Confirmed typo |
-| [Second-order error](#second-order-error) | Eq. (1.6), p. 262 | Constant too small for three players, counterexample not in Lean, conclusion stands |
+| [Second-order error](#second-order-error) | Eq. (1.6), p. 262 | Constant too small for three players, counterexample proved, conclusion stands |
 | [Ties in the coordination game](#ties-in-the-coordination-game) | Remark 2, p. 264 | Missing rule for ties, counterexample proved |
 
 ## Belief index
@@ -27,11 +27,13 @@ The proof of Theorem A bounds the common payoff by $2^{-n}$ and states in (1.6)
 
 $$U(f(t+1))-U(f(t))\ge\frac{1}{t+1}\sum_i\bigl(v^i(f(t))-U(f(t))\bigr)-\frac{1}{(t+1)^2}.$$
 
-With two players this holds. With three players the constant 1 of the last term is too small.
+With two players this holds: the second-order term is $(t+1)^{-2}$ times a sum of four payoffs of
+size at most $1/4$. With three players the constant 1 of the last term is too small.
 Let every player have the actions 0 and 1, and let the common payoff be $1/8$ if exactly one
 player chooses 1, and $-1/8$ otherwise. All players choose 0 in the first round. Then 1 is the
 only best response of each player, so all choose 1 in the second round. The left side is
-$3/32$ and the right side is $1/8$.
+$3/32$ and the right side is $1/8$. See `rise_lt` and `exists_isFictitiousPlay_rise_lt` in
+[FictitiousPlayStep.lean](../GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean).
 
 The rest of the proof works with any constant, so Theorem A stands. For payoffs in $[-B,B]$ the
 Lean proof uses $4Bn^2$, see `IsWeightedPotential.eventually_isApproxNashEquilibrium`.
