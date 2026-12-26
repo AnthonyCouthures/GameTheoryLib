@@ -115,6 +115,6 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
-| `[Bon63]` | Working paper | Olga N. Bondareva, *"Several Applications of Linear Programming Methods to the Theory of Cooperative Games"*, *Problemy Kibernetiki* 10, 119–139 (1963, in Russian) | Core as the undominated imputations, and its inequalities (`Coalitional/Core`, Phase 8A). Title and numbering of the English translation in the Princeton archive of economic papers. |
+| `[Bon63]` | Working paper | Olga N. Bondareva, *"Several Applications of Linear Programming Methods to the Theory of Cooperative Games"*, *Problemy Kibernetiki* 10, 119–139 (1963, in Russian) | Core as the undominated imputations, and its inequalities (`Coalitional/Domination`, Phase 8A). The assumptions on the worth are on the first page of §1. Title and numbering of the English translation in the Princeton archive of economic papers. |
 
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*

@@ -96,7 +96,7 @@ and references.
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F, 5G · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
-| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex core](GameTheoryLib/Coalitional/Core.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean) and a [core with one vector](GameTheoryLib/Examples/Coalitional/Glove.lean) | **Proved** · 8A · **Planned** · 8B–8E |
+| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean) and a [core with one vector](GameTheoryLib/Examples/Coalitional/Glove.lean) | **Proved** · 8A · **Planned** · 8B–8E |
 
 ---
 
@@ -505,9 +505,11 @@ rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$. The [notes on 
 
 In 8A, a [coalitional game](GameTheoryLib/Coalitional/Defs.lean) assigns a worth to every finite
 set of players. An [imputation](GameTheoryLib/Coalitional/Core.lean) exists exactly when the players
-are worth at least as much together as alone. The core is a convex set of imputations. It is empty
+are worth at least as much together as alone. The core is a convex and compact set of imputations. It is empty
 in the [majority game](GameTheoryLib/Examples/Coalitional/Majority.lean) and has one vector in the
-[glove game](GameTheoryLib/Examples/Coalitional/Glove.lean).
+[glove game](GameTheoryLib/Examples/Coalitional/Glove.lean). It is the set of
+[undominated imputations](GameTheoryLib/Coalitional/Domination.lean) under an assumption on the
+worth, but not [in general](GameTheoryLib/Examples/Coalitional/Undominated.lean).
 
 ### How the Upcoming Tracks Connect
 

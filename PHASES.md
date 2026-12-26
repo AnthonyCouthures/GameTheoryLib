@@ -1370,12 +1370,17 @@ who can share it in any way.
   An [imputation](GameTheoryLib/Coalitional/Core.lean) shares $v(N)$ and gives each player $i$
   at least $v(\{i\})$. One exists exactly when $\sum_i v(\{i\})\le v(N)$
   (`imputations_nonempty_iff`). The core also gives every coalition $S$ at least $v(S)$.
-  It is a convex set of imputations (`core_subset_imputations`, `convex_core`).
+  It is a convex and compact set of imputations (`core_subset_imputations`, `convex_core`,
+  `isCompact_core`). [No payoff vector dominates](GameTheoryLib/Coalitional/Domination.lean) a
+  vector of the core. Every undominated imputation is in the core if
+  $v(S)+\sum_{i\notin S}v(\{i\})\le v(N)$ for all $S$ (`mem_core_iff_not_dominates`).
 
 **Examples.** Three players share one unit that any two of them can obtain. This
 [majority game](GameTheoryLib/Examples/Coalitional/Majority.lean) has imputations but an empty
 core. In the [glove game](GameTheoryLib/Examples/Coalitional/Glove.lean) one player owns a left
-glove and two own a right glove. The core is the single vector $(1,0,0)$.
+glove and two own a right glove. The core is the single vector $(1,0,0)$. In a
+[third game](GameTheoryLib/Examples/Coalitional/Undominated.lean) the core is empty, but the
+imputation $(1/4,1/4,1/2)$ is undominated.
 
 **Plan & Read.** [Implementation plan](plans/8.md). `[MSZ20]` Definitions 17.1, 17.16
 and 18.2 and Theorem 18.3, `[Bon63]` §1 and Lemma 1.2.

@@ -29,3 +29,12 @@ example (x : Fin 3 → ℝ) : x ∉ Majority.game.core := by
   simp [Majority.core_eq_empty]
 
 end Majority
+
+section Undominated
+
+-- The core can be smaller than the set of undominated imputations.
+example : ∃ x ∈ Undominated.game.imputations, x ∉ (Undominated.game (U := ℚ)).core ∧
+    ∀ y ∈ Undominated.game.imputations, ¬Undominated.game.Dominates y x :=
+  ⟨_, Undominated.undominated.1, by simp [Undominated.core_eq_empty], Undominated.undominated.2⟩
+
+end Undominated

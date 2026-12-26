@@ -135,8 +135,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   existence and uniqueness, finite-population $\varepsilon$-Nash bounds, and
   best-reply averaging rates.
 - **[Coalitional](GameTheoryLib/Coalitional.lean)**:
-  games with transferable utility and the module they form, imputations, and the
-  core.
+  games with transferable utility and the module they form, imputations, the
+  core, and domination.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
   reusable convex-simplex, Bochner-integral, Hoeffding, trajectory-measure,
   first-order, Frank–Wolfe, metric-projection, pseudoinverse, graph-flow /

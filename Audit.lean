@@ -393,6 +393,8 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
 #print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
 #print axioms GameTheoryLib.CoalitionalGame.convex_core
+#print axioms GameTheoryLib.CoalitionalGame.isCompact_core
+#print axioms GameTheoryLib.CoalitionalGame.mem_core_iff_not_dominates
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
@@ -533,6 +535,7 @@ run_cmd do
 -- Headline worked examples · Coalitional
 #print axioms GameTheoryLib.Examples.Majority.core_eq_empty
 #print axioms GameTheoryLib.Examples.Glove.core_eq_singleton
+#print axioms GameTheoryLib.Examples.Undominated.undominated
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

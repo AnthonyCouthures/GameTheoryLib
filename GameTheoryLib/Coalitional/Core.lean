@@ -5,11 +5,14 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Monoid.Defs
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Topology.Order.Compact
 
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Pi
+import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.Algebra.Order.Group
 
 /-!
 # Imputations and the core
@@ -19,7 +22,8 @@ player receives at least what they are worth alone, and it lies in the core if e
 coalition receives at least its worth.
 
 The core is defined here by these inequalities. Some authors define it as the set of
-undominated imputations, which can be larger for general games.
+undominated imputations, which can be larger for general games. See
+`GameTheoryLib.Coalitional.Domination`.
 -/
 
 namespace GameTheoryLib.CoalitionalGame
@@ -42,8 +46,8 @@ def imputations : Set (N → U) :=
   {x | ∑ i, x i = G.worth Finset.univ ∧ ∀ i, G.worth {i} ≤ x i}
 
 /-- The payoff vectors that share the worth of all players and give each coalition at least
-its own worth. Bondareva (1963) defines the core as the set of undominated imputations. Lemma 1.2
-of that paper derives this description under its assumptions on the worth.
+its own worth. Bondareva (1963) defines the core as the set of undominated imputations. The two
+definitions agree under the assumption of `mem_core_iff_not_dominates`.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 18.2. -/
 @[expose]
@@ -87,8 +91,8 @@ theorem imputations_nonempty_iff [AddCommGroup U] [PartialOrder U] [IsOrderedAdd
           Pi.single_nonneg.mpr (sub_nonneg.mpr h)
         exact le_add_of_nonneg_right (hs i)
 
-/-- The core is convex. The cited theorem also proves that it is compact and an intersection of
-finitely many half-spaces.
+/-- The core is convex. By definition it is an intersection of finitely many half-spaces, as the
+cited theorem says.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 18.3. -/
 theorem convex_core {K : Type*} [Semiring K] [PartialOrder K] [AddCommMonoid U] [PartialOrder U]
@@ -104,6 +108,28 @@ theorem convex_core {K : Type*} [Semiring K] [PartialOrder K] [AddCommMonoid U] 
   rw [hsum, ← hworth S]
   exact add_le_add (smul_le_smul_of_nonneg_left (hx.2 S) ha)
     (smul_le_smul_of_nonneg_left (hy.2 S) hb)
+
+/-- The core is compact, for example if the payoffs are real.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 18.3. -/
+theorem isCompact_core [AddCommGroup U] [LinearOrder U] [IsOrderedAddMonoid U]
+    [TopologicalSpace U] [OrderTopology U] [CompactIccSpace U] (G : CoalitionalGame N U) :
+    IsCompact G.core := by
+  classical
+  refine (isCompact_Icc (a := fun i => G.worth {i})
+    (b := fun i => G.worth Finset.univ - ∑ j ∈ Finset.univ.erase i, G.worth {j})).of_isClosed_subset
+    ?_ fun x hx => ?_
+  · have hcont (S : Finset N) : Continuous fun x : N → U => ∑ i ∈ S, x i :=
+      continuous_finsetSum S fun i _ => continuous_apply i
+    have hS : IsClosed {x : N → U | ∀ S, G.worth S ≤ ∑ i ∈ S, x i} := by
+      rw [Set.ofPred_forall]
+      exact isClosed_iInter fun S => isClosed_le continuous_const (hcont S)
+    exact (isClosed_eq (hcont _) continuous_const).inter hS
+  · have h := (core_subset_imputations hx).2
+    refine ⟨h, fun i => le_sub_iff_add_le.mpr ?_⟩
+    rw [← hx.1, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
+    gcongr with j
+    exact h j
 
 end
 

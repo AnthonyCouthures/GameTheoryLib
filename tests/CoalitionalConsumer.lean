@@ -2,6 +2,7 @@ import GameTheoryLib.Coalitional
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.NormNum
+import Mathlib.Topology.Instances.Real.Lemmas
 
 open GameTheoryLib
 
@@ -52,5 +53,17 @@ example [AddCommGroup U] [PartialOrder U] (G : CoalitionalGame (Fin 0) U) : 0 �
 example (G : CoalitionalGame N ℝ) {x y : N → ℝ} (hx : x ∈ G.core) (hy : y ∈ G.core) :
     (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y ∈ G.core :=
   G.convex_core hx hy (by norm_num) (by norm_num) (by norm_num)
+
+-- A nonempty core has a vector that is best for player `i`.
+example (G : CoalitionalGame N ℝ) (h : G.core.Nonempty) (i : N) :
+    ∃ x ∈ G.core, ∀ y ∈ G.core, y i ≤ x i :=
+  G.isCompact_core.exists_isMaxOn h (continuous_apply i).continuousOn
+
+-- The assumptions of Bondareva (1963): single players are worth nothing, and no coalition is worth
+-- more than all players.
+example [DecidableEq N] {G : CoalitionalGame N ℝ} (h₁ : ∀ i, G.worth {i} = 0)
+    (hG : ∀ S, G.worth S ≤ G.worth Finset.univ) :
+    G.core = {x ∈ G.imputations | ∀ y ∈ G.imputations, ¬G.Dominates y x} :=
+  Set.ext fun _ => CoalitionalGame.mem_core_iff_not_dominates fun S => by simpa [h₁] using hG S
 
 end Core

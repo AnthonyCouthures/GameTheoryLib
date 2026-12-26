@@ -228,7 +228,8 @@ GameTheoryLib/
 ├── Coalitional.lean                    (umbrella)
 ├── Coalitional/                        games with transferable utility
 │   ├── Defs.lean                         CoalitionalGame & the module of games
-│   └── Core.lean                         imputations, the core & its convexity
+│   ├── Core.lean                         imputations, the core, convexity & compactness
+│   └── Domination.lean                   the core as the undominated imputations
 │
 ├── Papers.lean                         (opt-in umbrella) results in publication order
 ├── Papers/
@@ -333,7 +334,7 @@ Active module flow:
   MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
       ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
-  Coalitional/Defs ──► Coalitional/Core
+  Coalitional/Defs ──► Coalitional/Core ──► Coalitional/Domination
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
