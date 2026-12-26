@@ -197,3 +197,52 @@ example [DecidableEq N] [Fintype N] (h : G.core = ∅) : ¬ G.IsConvex := fun hG
   hG.core_nonempty.ne_empty h
 
 end ConvexGames
+
+section BalancedGames
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {G : CoalitionalGame N ℝ}
+
+-- A game whose core is empty has balanced weights with a larger total worth.
+example (h : G.core = ∅) : ∃ w : Finset N → ℝ, CoalitionalGame.IsBalancedWeights w ∧
+    G.worth Finset.univ < ∑ S, w S * G.worth S := by
+  have h' : ¬ G.IsBalanced := fun hG =>
+    (CoalitionalGame.core_nonempty_iff_isBalanced.mpr hG).ne_empty h
+  simpa [CoalitionalGame.IsBalanced] using h'
+
+-- Convex games are balanced.
+example (h : G.IsConvex) : G.IsBalanced :=
+  CoalitionalGame.isBalanced_of_core_nonempty h.core_nonempty
+
+-- Balanced weights share an additive worth exactly.
+example {w : Finset N → ℝ} (hw : CoalitionalGame.IsBalancedWeights w) :
+    ∑ S, w S * (S.card : ℝ) = Fintype.card N := by
+  simpa using hw.sum_mul_sum fun _ => 1
+
+-- In a balanced game, a coalition and the other players gain by joining.
+example (h : G.IsBalanced) (S : Finset N) :
+    G.worth S + G.worth Sᶜ ≤ G.worth Finset.univ := by
+  obtain ⟨x, hx, hle⟩ := CoalitionalGame.core_nonempty_iff_isBalanced.mpr h
+  rw [← hx, ← Finset.sum_add_sum_compl S]
+  exact add_le_add (hle S) (hle Sᶜ)
+
+-- An empty core is shown by reduced weights, and there are finitely many of them.
+example (h : G.core = ∅) : ∃ w ∈ {w : Finset N → ℝ | CoalitionalGame.IsReducedWeights w},
+    G.worth Finset.univ < ∑ S, w S * G.worth S := by
+  by_contra! h'
+  exact (CoalitionalGame.core_nonempty_iff_forall_isReducedWeights.mpr h').ne_empty h
+
+-- Finiteness needs no field: there are finitely many reduced weights in the natural numbers.
+example : {w : Finset N → ℕ | CoalitionalGame.IsReducedWeights w}.Finite :=
+  CoalitionalGame.finite_setOf_isReducedWeights
+
+-- Reduced weights give nothing to the empty coalition.
+example {w : Finset N → ℝ} (hw : CoalitionalGame.IsReducedWeights w) : w ∅ = 0 := by
+  have h := hw.eq_of_forall (fun S => if S = ∅ then 0 else w S)
+    ⟨fun S => by split_ifs; exacts [le_rfl, hw.isBalancedWeights.nonneg S], fun i => by
+      rw [← hw.isBalancedWeights.sum_eq_one i]
+      exact Finset.sum_congr rfl fun S hS =>
+        ite_eq_right (Finset.ne_empty_of_mem (Finset.mem_filter.mp hS).2)⟩
+    fun S hS => by simp [hS]
+  simpa using (congrFun h ∅).symm
+
+end BalancedGames

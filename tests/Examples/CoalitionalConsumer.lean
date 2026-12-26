@@ -46,6 +46,26 @@ example (x : Fin 3 → ℝ) : x ∉ Majority.game.core := by
 
 end Majority
 
+section PairGame
+
+-- The majority game is the case in which every pair obtains everything.
+example : ¬ (PairGame.game (1 : ℝ) 1 1).IsBalanced := by
+  rw [PairGame.isBalanced_iff]
+  norm_num
+
+-- A pair can have a negative worth.
+example : (PairGame.game (1 : ℚ) 1 (-5)).core.Nonempty := by
+  rw [PairGame.core_nonempty_iff]
+  norm_num
+
+-- For this game, the vector `(2, -1, 0)` from Shapley's formula is not in the core.
+example : ![2, -1, 0] ∉ (PairGame.game (0 : ℚ) 0 (-1)).core := by
+  have h := PairGame.notMem_core_of_neg (a := (0 : ℚ)) (b := 0) (c := -1) (by norm_num)
+  norm_num at h
+  exact h
+
+end PairGame
+
 section SquareGame
 
 -- With equal weights, the vector depends on the order, and its average is (3, 3, 3).

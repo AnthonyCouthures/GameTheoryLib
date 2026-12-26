@@ -8,7 +8,8 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
 The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
 \leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}, and its link to exact potential games in
 \leanmod{GameTheoryLib.Coalitional.PotentialGames}. Convex games are in
-\leanmod{GameTheoryLib.Coalitional.MarginalVector} and \leanmod{GameTheoryLib.Coalitional.Convex}.
+\leanmod{GameTheoryLib.Coalitional.MarginalVector} and \leanmod{GameTheoryLib.Coalitional.Convex}, and
+balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
 
 \section{Imputations and the core}
 
@@ -449,4 +450,94 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
   \leanok
   The Hart--Mas-Colell potential is $P(A) = \frac12 (\sum_{i \in A} m_i)^2 + \frac12 \sum_{i \in A} m_i^2$.
   The core of the majority game is empty.
+\end{proof}
+
+\section{Balanced games}
+
+\begin{definition}[Balanced games]
+  \label{def:balanced-game}
+  \lean{GameTheoryLib.CoalitionalGame.IsBalancedWeights, GameTheoryLib.CoalitionalGame.IsBalanced}
+  \leanok
+  \uses{def:coalitional-game}
+  Let $N$ be finite. \emph{Balanced weights} are numbers $w_S \ge 0$ with $\sum_{S \ni i} w_S = 1$ for
+  every player $i$. A game is \emph{balanced} if $\sum_S w_S v(S) \le v(N)$ for all balanced
+  weights~\cite[Theorem~18.19]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Balanced collections]
+  \label{lem:balanced-collection}
+  \lean{GameTheoryLib.CoalitionalGame.isBalanced_iff_forall_collection, GameTheoryLib.CoalitionalGame.IsBalancedWeights.sum_mul_sum}
+  \leanok
+  \uses{def:balanced-game}
+  It is enough to consider sets of nonempty coalitions with positive
+  weights~\cite[Remark~18.15]{MaschlerSolanZamir2020}. For balanced weights and every payoff vector
+  $x$, $\sum_S w_S x(S) = x(N)$~\cite[Lemma~18.16]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Leave out the empty coalition and those of weight zero. For the equation, exchange the two sums.
+\end{proof}
+
+\begin{theorem}[Bondareva--Shapley]
+  \label{thm:bondareva-shapley}
+  \lean{GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced, GameTheoryLib.CoalitionalGame.isBalanced_of_core_nonempty}
+  \leanok
+  \uses{lem:balanced-collection, def:core, thm:von-neumann}
+  A game with finitely many players and real payoffs has a nonempty core if and only if it is
+  balanced~\cite[Theorem~1]{Shapley1967}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  If $x$ is in the core, then $\sum_S w_S v(S) \le \sum_S w_S x(S) = v(N)$. For the converse, add the
+  same large amount to the payoff of every player, so that all nonempty coalitions have a positive worth.
+  Consider the zero-sum game with the payoff $v(N) 1_{i \in S} - v(S)$, where one side picks $S$ and the
+  other picks $i$. If the value is not negative, the shares of an optimal mixed strategy over the
+  players, times $v(N)$, are in the core. Otherwise a mixed strategy over the coalitions, after scaling,
+  has the total worth $v(N)$ and covers each player less than once. Coalitions with one player complete it
+  to balanced weights with a larger total worth.
+\end{proof}
+
+\begin{definition}[Reduced weights]
+  \label{def:reduced-weights}
+  \lean{GameTheoryLib.CoalitionalGame.IsReducedWeights}
+  \leanok
+  \uses{def:balanced-game}
+  Balanced weights $w$ are \emph{reduced} if every family of balanced weights that vanishes wherever $w$
+  does is equal to $w$~\cite[\S1]{Bondareva1963}.
+\end{definition}
+
+\begin{theorem}[Bondareva--Shapley, sharper form]
+  \label{thm:bondareva-shapley-reduced}
+  \lean{GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights, GameTheoryLib.CoalitionalGame.isBalanced_iff_forall_isReducedWeights, GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights}
+  \leanok
+  \uses{thm:bondareva-shapley, def:reduced-weights}
+  There are finitely many reduced weights. The core of a game with finitely many players and real
+  payoffs is not empty if and only if $\sum_S w_S v(S) \le v(N)$ for all reduced
+  weights~\cite[Theorem~2.1]{Bondareva1963}, \cite[Theorem~2]{Shapley1967}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Reduced weights are determined by the coalitions of weight zero. If balanced weights $w$ are not
+  reduced, let $w' \ne w$ vanish wherever $w$ does. Move along the line through $w$ and $w'$, in both
+  directions, until one more weight is zero. In one direction $\sum_S w_S v(S)$ does not fall. Use
+  induction on the number of positive weights.
+\end{proof}
+
+\begin{proposition}[Three players]
+  \label{prop:pair-game}
+  \lean{GameTheoryLib.Examples.PairGame.core_nonempty_iff, GameTheoryLib.Examples.PairGame.isBalanced_iff, GameTheoryLib.Examples.PairGame.core_nonempty_iff_of_eq, GameTheoryLib.Examples.PairGame.notMem_core_of_neg}
+  \leanok
+  \uses{thm:bondareva-shapley}
+  Let single players be worth $0$, the pairs $a$, $b$ and $c$, and all three players $1$. The core is not
+  empty if and only if $a + b + c \le 2$ and $a, b, c \le 1$~\cite[\S3]{Shapley1967}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Add the inequalities of the pairs. Conversely, let $d = \max(c, 0)$. The vector
+  $(1 - d, \min(d, 1 - b), \max(0, b + d - 1))$ is in the core. In \cite[\S3]{Shapley1967} the vector
+  has $c$ in place of $d$, which fails for $c < 0$.
 \end{proof}
