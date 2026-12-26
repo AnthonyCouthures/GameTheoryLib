@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2H | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, and how costly is it? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5F | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5G | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 
@@ -896,7 +896,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C and 5F belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C, 5F and 5G belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -959,7 +959,7 @@ of periods both regrets vanish and the marginals form the fair saddle.
 Two tuned Hedge learners have empirical gap at most $\sqrt{2\log 2/T}$.
 
 **Plan and reading.** [Implementation and reuse notes](plans/5C.md) ·
-[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.4](blueprint/src/chapters/06-stochastic.tex) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
 `[CBL06]` Theorem 2.2 and §§7.3–7.4.
 
 ### 5D Information-theoretic games
@@ -1056,8 +1056,46 @@ equilibrium does not maximize the expected potential. The beliefs of
 converge to it although the players never coordinate.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
-[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.6](blueprint/src/chapters/06-stochastic.tex) ·
 `[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` Theorem A.
+
+### 5G Stochastic games with any number of players
+
+- [x] **Define the value of stationary policies and prove its one-step equations.**
+  In the [payoff-maximizing model](GameTheoryLib/Repeated/Stochastic/NPlayer/Defs.lean),
+  all players see the state, act simultaneously and share one discount
+  factor $0\le\beta<1$. Each player's
+  [value](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean) is a
+  [discounted sum along a finite Markov chain](GameTheoryLib/MathlibExtras/DiscountedSum.lean).
+  The one-step equations have no other solution (`value_eq`,
+  `value_eq_of_auxiliary_eq`). The value is also the
+  [expected discounted sum over infinite paths](GameTheoryLib/Repeated/Stochastic/NPlayer/Paths.lean),
+  whose law comes from `Trajectory.law` (`discountedPayoff_stationary`).
+- [x] **Characterize Nash policies.** Against stationary opponents, one deterministic
+  stationary policy is a [best response](GameTheoryLib/Repeated/Stochastic/NPlayer/BestResponse.lean)
+  from every first state, among all strategies that depend on the past
+  (`exists_deterministic_bestResponse`). A policy is a Nash policy if and only if no action
+  improves on it in one step (`isNashPolicy_iff_actionValue_le`).
+- [x] **Find Nash policies without mixing in Markov potential games.** A
+  [Markov potential](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean)
+  changes exactly as the value of the player who changes their policy. Finite Markov
+  potential games have a deterministic Nash policy
+  (`IsMarkovPotential.exists_deterministic_nash`). There is a Markov potential if the
+  actions do not move the state and every state game has a potential, or if the
+  players' payoffs differ only by constants.
+- [ ] **Prove a rate for independent gradient play.** In a Markov potential game, all
+  players take projected steps along their own policy gradients. Bound the number of
+  rounds until one of the policies is an $\varepsilon$-Nash policy.
+
+**Example.** [Two players prefer opposite states](GameTheoryLib/Examples/Repeated/OpposingStates.lean)
+and the state changes when their actions differ. If the state never changes, one
+player collects $2/(1-\beta)$ and the other nothing. One player who mixes equally
+in every state fixes all values. Every state game has a potential, but for $\beta>0$ no
+deterministic policy is a Nash policy, so there is no Markov potential.
+
+**Plan and reading.** [Implementation plan](plans/5G.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
+`[LOPP22]` §§2–3.
 
 ## 6 Extensive-form games
 

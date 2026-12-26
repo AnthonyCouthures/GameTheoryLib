@@ -4,6 +4,65 @@ open GameTheoryLib.MathlibExtras
 
 -- Keep sections sorted alphabetically by topic.
 
+section DiscountedChains
+
+open Convexity MeasureTheory
+
+variable {S : Type*} [Finite S] (P : S → StdSimplex ℝ S) (f : S → ℝ) (s : S)
+
+-- With factor zero only the first date counts.
+example : discountedSum P 0 f s = f s := by
+  rw [discountedSum_eq (by simp), zero_mul, add_zero]
+
+-- A chain that never moves collects the same amount at every date.
+example {β : ℝ} (hβ : |β| < 1) :
+    discountedSum (fun s => .single s) β f = fun s => f s / (1 - β) := by
+  refine (eq_discountedSum hβ fun s => ?_).symm
+  have h : 1 - β ≠ 0 := by linarith [(abs_lt.mp hβ).2]
+  rw [iConvexComb_single]
+  field_simp
+  ring
+
+example {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1) {g : S → ℝ} (h : ∀ s, f s ≤ g s) :
+    discountedSum P β f s ≤ discountedSum P β g s :=
+  discountedSum_mono h₀ h₁ h s
+
+example [MeasurableSpace S] [MeasurableSingletonClass S] (n : ℕ) :
+    ∫ x, f (chainState s n x) ∂chainLaw P s = (nextMean P)^[n] f s :=
+  integral_chainState P s n f
+
+-- Expected discounted visits, computed along paths, count every date once.
+example [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClass S]
+    {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1) :
+    ∑ y, ∫ x, ∑' n : ℕ, β ^ n * Pi.single (M := fun _ => ℝ) y 1 (chainState s n x) ∂chainLaw P s =
+      1 / (1 - β) := by
+  have h : |β| < 1 := by rwa [abs_of_nonneg h₀]
+  simp_rw [integral_tsum_chainState P h]
+  exact sum_occupancy h s
+
+end DiscountedChains
+
+section DiscountedTrajectories
+
+open MeasureTheory
+
+-- Rewards of at most one are worth at most `1 / (1 - β)`, however they depend on the past.
+example {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
+    (p : (n : ℕ) → (Fin n → X) → Convexity.StdSimplex ℝ X) {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1)
+    {r : (n : ℕ) → (Fin n → X) → X → ℝ} (hr : ∀ n u x, |r n u x| ≤ 1) :
+    ∫ x, ∑' n : ℕ, β ^ n * r n (Trajectory.past n x) (x n) ∂Trajectory.law p ≤ 1 / (1 - β) := by
+  refine Trajectory.integral_tsum_le p (W := fun _ _ => 1 / (1 - β)) h₀ h₁ hr
+    (fun _ _ => le_rfl) fun n u => ?_
+  have hβ : 1 - β ≠ 0 := (sub_pos.mpr h₁).ne'
+  have h := iConvexComb_le_add (p n u) (f := fun x => r n u x + β * (1 / (1 - β)))
+    (g := fun _ => 1 / (1 - β)) (c := 0) fun x _ => by
+      have := (abs_le.mp (hr n u x)).2
+      have he : 1 + β * (1 / (1 - β)) = 1 / (1 - β) := by field_simp; ring
+      linarith
+  rwa [Convexity.iConvexComb_const, add_zero] at h
+
+end DiscountedTrajectories
+
 section EmpiricalLaw
 
 open Convexity

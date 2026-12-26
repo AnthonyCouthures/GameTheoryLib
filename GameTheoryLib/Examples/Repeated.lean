@@ -7,6 +7,7 @@ public import GameTheoryLib.Examples.Repeated.FictitiousPlay
 public import GameTheoryLib.Examples.Repeated.LogisticHedge
 public import GameTheoryLib.Examples.Repeated.NoRegret
 public import GameTheoryLib.Examples.Repeated.OnlineLinear
+public import GameTheoryLib.Examples.Repeated.OpposingStates
 public import GameTheoryLib.Examples.Repeated.TwoState
 public import GameTheoryLib.Examples.Repeated.WeightedLearning
 

@@ -50,6 +50,9 @@ GameTheoryLib.lean                      (umbrella) exports all reusable theory p
 GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
+│   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
+│   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
@@ -167,11 +170,18 @@ GameTheoryLib/
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Stochastic.lean                 (umbrella)
-│   ├── Stochastic/                       discounted zero-sum stochastic games (Phase 5A)
+│   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
 │   │   ├── Shapley.lean                    Bellman contraction and unique fixed point
 │   │   ├── Discounted.lean                 path measures, discounted costs and truncation bounds
-│   │   └── Optimality.lean                 verification and stationary mixed saddles
+│   │   ├── Optimality.lean                 verification and stationary mixed saddles
+│   │   ├── NPlayer.lean                    (umbrella)
+│   │   └── NPlayer/                        any number of payoff-maximizing players (Phase 5G)
+│   │       ├── Defs.lean                     StochasticGame, stationary policies and auxiliary games
+│   │       ├── Value.lean                    values and one-step equations
+│   │       ├── Paths.lean                    history-dependent strategies and path expectations
+│   │       ├── BestResponse.lean             deterministic best responses and Nash policies
+│   │       └── MarkovPotential.lean          Markov potentials and deterministic Nash policies
 │   ├── NoRegret.lean                   (umbrella)
 │   ├── NoRegret/                         learning from repeated play
 │   │   ├── Defs.lean                       external regret and empirical distributions
@@ -270,6 +280,15 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
   MathlibExtras/TrajectoryMeasure ──► Repeated/Stochastic/Discounted ──► Repeated/Stochastic/Optimality
+  MathlibExtras/StdSimplex ──► MathlibExtras/DiscountedSum
+  MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedChain
+  NormalForm/MixedStrategy ──► Repeated/Stochastic/NPlayer/Defs
+  MathlibExtras/DiscountedSum + Repeated/Stochastic/NPlayer/Defs ──► Repeated/Stochastic/NPlayer/Value
+  MathlibExtras/TrajectoryMeasure + Repeated/Stochastic/NPlayer/Value ──► Repeated/Stochastic/NPlayer/Paths
+  MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedTrajectory
+  {MathlibExtras/DiscountedTrajectory, NormalForm/Potential/Approximate} + Repeated/Stochastic/NPlayer/Paths
+      ──► Repeated/Stochastic/NPlayer/BestResponse
+  NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness
@@ -388,6 +407,12 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   contains the initial state and a finite sequence of observed triples
   `(row, col, next)`. The generic `MathlibExtras.Trajectory.law` samples these
   triples from the distributions assigned to successive prefixes.
+* **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
+  not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
+  Its `value` is a `MathlibExtras.discountedSum` over states, which needs no
+  measure theory. For history-dependent strategies, `discountedPayoff` is an
+  expectation over paths of steps `(action, next)`, whose law comes from
+  `MathlibExtras.Trajectory.law`.
 * **`ExtensiveGame N`** bundles finite information sets and menus with a rooted
   `GameTree` and a proof that every label occurs. The same label may occur in
   multiple branches or repeatedly along a path. A subtree accepts the original
@@ -404,7 +429,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   is better) — never a neutral `u` or `value` on a structure — so the
   direction of `≤` is readable from the field name alone. (Derived quantities
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
-* **Payoff-maximizing (higher is better):** `StrategicGame`, `TwoPlayerGame`,
+* **Payoff-maximizing (higher is better):** `StrategicGame`, `StochasticGame`, `TwoPlayerGame`,
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and planned
   `Information/Communication/`.

@@ -66,6 +66,26 @@ example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weig
 
 end OnlineLearning
 
+section OpposingStates
+
+open GameTheoryLib.Examples
+
+-- At discount one half, moving to a fair coin costs the player who likes the current state one.
+example : (OpposingStates.game ⟨1 / 2, by norm_num⟩).value OpposingStates.stay true true = 4 ∧
+    (OpposingStates.game ⟨1 / 2, by norm_num⟩).value (fun _ _ => .barycenter) true true = 3 := by
+  rw [OpposingStates.value_stay, OpposingStates.value_of_fair _ (k := true) fun _ => rfl]
+  norm_num
+
+-- Every state has a potential and a Nash policy exists, but there is no Markov potential.
+example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
+    (∀ s, ((OpposingStates.game b).stateGame s).IsExactPotentialGame) ∧
+      (∃ π, (OpposingStates.game b).IsNashPolicy π) ∧
+        ¬ ∃ Φ, (OpposingStates.game b).IsMarkovPotential Φ :=
+  ⟨fun s => ⟨_, OpposingStates.isExactPotential_stateGame b s⟩,
+    ⟨_, OpposingStates.isNashPolicy_fair b⟩, OpposingStates.not_exists_isMarkovPotential b hb⟩
+
+end OpposingStates
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real

@@ -74,6 +74,74 @@ example [Nonempty U] [Nonempty W] (v w : S → ℝ) :
 
 end Bounds
 
+section AnyNumberOfPlayers
+
+open Convexity
+
+variable {N S : Type*} {A : N → Type*} [Fintype N] [DecidableEq N] [Finite S]
+  (G : StochasticGame N S A) (π : StochasticGame.Policy S A) (s : S) (i : N)
+
+example : G.value π s i = (G.stateGame s).expectedPayoff (fun j => π j s) i +
+    G.discount * (G.nextState π s).iConvexComb fun y => G.value π y i := by
+  rw [G.value_eq, G.expectedPayoff_auxiliary]
+
+-- At discount zero only the current stage counts.
+example (h : G.discount = 0) :
+    G.value π s i = (G.stateGame s).expectedPayoff (fun j => π j s) i := by
+  rw [G.value_eq, G.expectedPayoff_auxiliary, h, zero_mul, add_zero]
+
+-- Strategies that depend on the past also have a path law.
+example [∀ i, Finite (A i)] (σ : ∀ i, StochasticGame.Strategy S A i) :
+    IsProbabilityMeasure (G.pathMeasure s σ) := inferInstance
+
+-- The path expectation solves the one-step equations.
+example [∀ i, Finite (A i)] :
+    G.discountedPayoff s (fun j => StochasticGame.stationary (π j)) i =
+      (G.auxiliary (fun y k => G.discountedPayoff y (fun j => StochasticGame.stationary (π j)) k)
+        s).expectedPayoff (fun j => π j s) i := by
+  have h : (fun y k => G.discountedPayoff y (fun j => StochasticGame.stationary (π j)) k) =
+      G.value π :=
+    funext₂ fun y k => G.discountedPayoff_stationary π y k
+  rw [h, G.discountedPayoff_stationary]
+  exact G.value_eq π s i
+
+example {R : ℝ} (hR : ∀ s a i, |G.payoff s a i| ≤ R) : |G.value π s i| ≤ R / (1 - G.discount) :=
+  G.abs_value_le π hR s i
+
+-- Only the gains at visited states matter for a change of policy.
+example (q : S → MixedStrategy (A i)) (h : ∀ y, G.value π y i = (q y).iConvexComb
+    (G.actionValue π i y)) : G.value (Function.update π i q) s i = G.value π s i := by
+  rw [← sub_eq_zero, G.value_update_sub]
+  simp only [← h, sub_self]
+  rw [discountedSum_const G.abs_discount_lt_one, zero_div]
+
+-- In a Nash policy, a deviation that remembers the whole past does not pay.
+example [∀ i, Finite (A i)] (h : G.IsNashPolicy π) (τ : StochasticGame.Strategy S A i) :
+    G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+      G.value π s i :=
+  StochasticGame.isNashPolicy_iff_forall_strategy.mp h s i τ
+
+-- Every player has a deterministic policy that no strategy beats.
+example [∀ i, Finite (A i)] : ∃ d : S → A i, ∀ τ : StochasticGame.Strategy S A i,
+    G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+      G.value (Function.update π i fun s => .single (d s)) s i :=
+  let ⟨d, hd⟩ := G.exists_deterministic_bestResponse π i
+  ⟨d, hd s⟩
+
+-- If all players have the same payoff, some Nash policy uses no mixing.
+example [∀ i, Finite (A i)] [∀ i, Nonempty (A i)] {r : S → (∀ i, A i) → ℝ}
+    (h : ∀ s a i, G.payoff s a i = r s a) :
+    ∃ d : ∀ i, S → A i, G.IsNashPolicy fun i s => .single (d i s) :=
+  (StochasticGame.isMarkovPotential_of_payoff_eq_add (c := fun _ => 0) fun s a i => by
+    rw [h, add_zero]).exists_deterministic_nash
+
+-- If each state repeats forever, potentials of the state games are enough.
+example {φ : S → (∀ i, A i) → ℝ} (hP : ∀ s a, G.transition s a = .single s)
+    (hφ : ∀ s, (G.stateGame s).IsExactPotential (φ s)) : ∃ Φ, G.IsMarkovPotential Φ :=
+  ⟨_, StochasticGame.isMarkovPotential_of_isExactPotential_stateGame hP hφ⟩
+
+end AnyNumberOfPlayers
+
 section Learning
 
 open NoRegret Real

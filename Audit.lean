@@ -268,6 +268,23 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
+-- Phase 5G · Stochastic games with any number of players
+#print axioms GameTheoryLib.MathlibExtras.eq_discountedSum
+#print axioms GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy
+#print axioms GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_le
+#print axioms GameTheoryLib.MathlibExtras.integral_tsum_chainState
+#print axioms GameTheoryLib.StochasticGame.value_eq
+#print axioms GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq
+#print axioms GameTheoryLib.StochasticGame.discountedPayoff_stationary
+#print axioms GameTheoryLib.StochasticGame.value_update_sub
+#print axioms GameTheoryLib.StochasticGame.exists_deterministic_bestResponse
+#print axioms GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le
+#print axioms GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy
+#print axioms GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash
+#print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq
+#print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame
+#print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_payoff_eq_add
+
 -- Phase 5C · No-regret learning
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
@@ -462,6 +479,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
+#print axioms GameTheoryLib.Examples.OpposingStates.value_of_fair
+#print axioms GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_regrets
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_saddle

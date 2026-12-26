@@ -120,7 +120,8 @@ behind `import GameTheoryLib.Examples`. See
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
   discounted zero-sum stochastic games (Shapley contraction and stationary mixed
-  saddles), finite-time Hedge and dual averaging regret bounds, coarse
+  saddles), values of stationary policies with any number of players,
+  deterministic Nash policies in Markov potential games, finite-time Hedge and dual averaging regret bounds, coarse
   correlated and zero-sum empirical play, price of anarchy under no-regret play,
   and convergence of dual averaging and fictitious play in games.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
