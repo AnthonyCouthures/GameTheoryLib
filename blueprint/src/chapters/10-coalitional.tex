@@ -141,7 +141,7 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
   \lean{GameTheoryLib.CoalitionalGame.hartMasColellPotential}
   \leanok
   \uses{def:dividend}
-  For a coalition $A$ let $P(A) = \sum_{T \subseteq A} d(T)/|T|$~\cite[(2.3)]{HartMasColell1989}.
+  For a coalition $A$ let $P(A) = \sum_{\emptyset \ne T \subseteq A} d(T)/|T|$~\cite[(2.3)]{HartMasColell1989}.
   This is a function of the coalition, for one coalitional game. An exact potential of a strategic
   game is instead a function of the action profile.
 \end{definition}
@@ -156,7 +156,7 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
   $A$~\cite[Theorem~A]{HartMasColell1989}. The value $P(A)$ is determined by this condition for the
   subsets of $A$. Moreover~\cite[Proposition~2.4]{HartMasColell1989},
   \[
-    P(A) = \sum_{S \subseteq A} \frac{(|S| - 1)!\,(|A| - |S|)!}{|A|!}\, v(S).
+    P(A) = \sum_{\emptyset \ne S \subseteq A} \frac{(|S| - 1)!\,(|A| - |S|)!}{|A|!}\, v(S).
   \]
 \end{theorem}
 

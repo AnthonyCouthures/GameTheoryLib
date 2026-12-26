@@ -1391,7 +1391,7 @@ and 18.2 and Theorem 18.3, `[Bon63]` §1 and Lemma 1.2.
   A coalition is worth the sum of the [dividends](GameTheoryLib/Coalitional/Dividend.lean) $d(T)$ of
   its subsets. This determines them (`eq_dividend`). The
   [Hart–Mas-Colell potential](GameTheoryLib/Coalitional/HartMasColell.lean)
-  $P(A)=\sum_{T\subseteq A}d(T)/|T|$ is the only function with $P(\emptyset)=0$ and
+  $P(A)=\sum_{\emptyset\ne T\subseteq A}d(T)/|T|$ is the only function with $P(\emptyset)=0$ and
   $\sum_{i\in A}(P(A)-P(A\setminus i))=v(A)$ for every coalition $A$
   (`existsUnique_hartMasColellPotential`). It is a function of the coalition, for one game. The
   [exact potential](GameTheoryLib/NormalForm/Potential/Basic.lean) of a strategic game is instead
