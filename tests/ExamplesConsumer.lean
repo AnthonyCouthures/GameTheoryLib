@@ -381,6 +381,37 @@ example :
 
 end Hodge
 
+section GeneralizedRPS
+
+open CMOP11 PayoffSpace
+
+variable (x y z : ℝ)
+
+example : nonStrategicComponent Actions (generalizedRPS x y z).toPayoffSpace =
+    (rpsNonStrategic x y z).toPayoffSpace := generalizedRPS_nonStrategicComponent x y z
+
+example : potentialComponent Actions (generalizedRPS x y z).toPayoffSpace =
+    (rpsPotential x y z).toPayoffSpace := generalizedRPS_potentialComponent x y z
+
+example : harmonicComponent Actions (generalizedRPS x y z).toPayoffSpace =
+    (rpsHarmonic x y z).toPayoffSpace := generalizedRPS_harmonicComponent x y z
+
+-- Rock against paper has stake 3x in the game and x + y + z in its harmonic part.
+example : (generalizedRPS x y z).payoff₁ 0 1 = -(3 * x) := rfl
+example : (rpsHarmonic x y z).payoff₂ 0 1 = x + y + z := by
+  change - -(x + y + z) = _
+  rw [neg_neg]
+
+example : (generalizedRPS (1 / 3) (1 / 3) (1 / 3)).toPayoffSpace ∈
+    normalizedHarmonicSubspace Actions := by
+  rw [generalizedRPS_one_third]
+  exact cycleGame_mem_normalizedHarmonic 1
+
+example : potentialComponent Actions (generalizedRPS (1 / 3) (1 / 3) (1 / 3)).toPayoffSpace = 0 :=
+  rockPaperScissors_potentialComponent
+
+end GeneralizedRPS
+
 section ScalarQuadraticSaddle
 
 open QuadraticSaddle
@@ -1030,3 +1061,21 @@ example {N : Type*} [Fintype N] [DecidableEq N]
       convex_Icc 0 1 (hx i) (hy i) ha hb hab) one_pos hγ hdiv hsq
 
 end CournotLearning
+
+section FictitiousPlay
+
+open Filter
+
+example : ¬ ∃ t, Examples.FictitiousPlay.play t false = Examples.FictitiousPlay.play t true := by
+  rintro ⟨t, h⟩
+  have := Examples.FictitiousPlay.payoff_play t false
+  simp [h] at this
+
+-- The coordination game's beliefs are eventually an approximate equilibrium.
+example {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in atTop, Examples.Coordination.game.mixedExtension.IsApproxNashEquilibrium ε
+      (Examples.Coordination.game.beliefs Examples.FictitiousPlay.play t) :=
+  Examples.Coordination.isExactPotential.eventually_isApproxNashEquilibrium
+    Examples.FictitiousPlay.isFictitiousPlay hε
+
+end FictitiousPlay

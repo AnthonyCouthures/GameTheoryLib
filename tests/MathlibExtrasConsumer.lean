@@ -2,6 +2,56 @@ import GameTheoryLib.MathlibExtras
 
 open GameTheoryLib.MathlibExtras
 
+section MoorePenrose
+
+variable {E F H : Type*}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
+  (L : E →ₗ[ℝ] F)
+
+example : IsPenrose L (pinv L) := isPenrose_pinv L
+example {P : F →ₗ[ℝ] E} (h : IsPenrose L P) : pinv L = P := pinv_eq_of_isPenrose h
+example : L ∘ₗ pinv L = L.range.starProjection.toLinearMap := comp_pinv L
+example : pinv L ∘ₗ L = L.kerᗮ.starProjection.toLinearMap := pinv_comp L
+example (c : ℝ) : pinv (c • L) = c⁻¹ • pinv L := pinv_smul c L
+example : pinv (L.adjoint ∘ₗ L) ∘ₗ L.adjoint = pinv L :=
+  pinv_adjoint_comp_self_comp_adjoint L
+example (M : H →ₗ[ℝ] F) (h : L.range ⟂ M.range) : pinv L ∘ₗ M = 0 :=
+  pinv_comp_eq_zero_of_isOrtho_range h
+
+example (M : F →ₗ[ℝ] H) (h : M ∘ₗ L = 0) :
+    IsOrthogonalDecomposition L.range (hodgeLaplacian L M).ker M.adjoint.range :=
+  helmholtz h
+
+end MoorePenrose
+
+section Graph
+
+open GraphFlow
+
+variable {V : Type*} (G : SimpleGraph V)
+
+example : curl G ∘ₗ grad G = 0 := curl_comp_grad G
+
+variable [Fintype V]
+
+example (X : EdgeFlow G) (p : V) : (grad G).adjoint X p = ∑ q, X q p :=
+  adjoint_grad_apply G X p
+
+example (T : TriangleFlow G) (p q : V) : (curl G).adjoint T p q = ∑ r, T p q r :=
+  adjoint_curl_apply G T p q
+
+example : (laplacian₁ G).ker = (curl G).ker ⊓ (grad G).adjoint.ker :=
+  ker_laplacian₁ G
+
+example (X : EdgeFlow G) :
+    ∃! c : (grad G).range × (laplacian₁ G).ker × (curl G).adjoint.range,
+      (c.1 : EdgeFlow G) + c.2.1 + c.2.2 = X :=
+  (GraphFlow.helmholtz G).existsUnique X
+
+end Graph
+
 section PrefixLaws
 
 open Convexity MeasureTheory Trajectory
@@ -325,7 +375,35 @@ example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex �
 
 end Mixture
 
+section MultiAffine
+
+open Function
+
+-- For the product of two numbers in the unit interval, a joint move from `0` to `δ` has no
+-- first-order effect, because neither single move to `1` changes the product.
+example (δ : unitInterval) :
+    let U : (Fin 2 → unitInterval) → ℝ := fun x => x 0 * x 1
+    |U (fun _ => δ) - U 0| ≤ 2 * 1 * δ * 2 ∧ |U (fun _ => δ) - U 0| ≤ 4 * 1 * δ ^ 2 * 2 ^ 2 := by
+  intro U
+  have hB (x) : |U x| ≤ 1 := (abs_of_nonneg (x 0 * x 1).2.1).trans_le (x 0 * x 1).2.2
+  have hU (x : Fin 2 → unitInterval) (i) :
+      U (update x i δ) = (1 - δ) * U (update x i 0) + δ * U (update x i 1) := by
+    fin_cases i <;> simp [U, mul_comm]
+  have h₁ := abs_piecewise_sub_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+    fun _ _ => rfl
+  have h₂ := abs_piecewise_sub_sum_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+  exact ⟨by simpa using h₁, by simpa [U] using h₂⟩
+
+end MultiAffine
+
 section StepSizes
+
+open Filter Topology
+
+example {γ d : ℕ → ℝ} (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : Tendsto γ atTop (𝓝 0)) (hdiv : ¬ Summable γ)
+    (hd₀ : ∀ n, 0 ≤ d n) (hd : ∀ n, d (n + 1) ≤ d n + 3 * γ n)
+    (hs : Summable fun n => γ n * d n) : Tendsto d atTop (𝓝 0) :=
+  tendsto_zero_of_summable_mul hγ hγ₀ hdiv hd₀ hd hs
 
 example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
     Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=

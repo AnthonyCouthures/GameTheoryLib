@@ -90,6 +90,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Congestion](GameTheoryLib/NormalForm/Potential/Congestion.lean),
   [AffineCongestion](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean),
   [Concave](GameTheoryLib/NormalForm/Potential/Concave.lean),
+  [Mixed](GameTheoryLib/NormalForm/Potential/Mixed.lean),
   [CrossDerivative](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean),
   [Approximate](GameTheoryLib/NormalForm/Potential/Approximate.lean),
   [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
@@ -173,6 +174,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   variationally stable sets, also when the players
   [do not know their weights](GameTheoryLib/Repeated/Learning/Decentralized.lean), and
   the equilibria of [concave potential games](GameTheoryLib/Repeated/Learning/Potential.lean).
+  [Fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean) has approximate
+  equilibrium beliefs in finite potential games.
 - **MeanField** ([GameTheoryLib.MeanField](GameTheoryLib/MeanField.lean):
   [Basic](GameTheoryLib/MeanField/Basic.lean),
   [FinitePopulation](GameTheoryLib/MeanField/FinitePopulation.lean),
@@ -194,6 +197,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [Mixture](GameTheoryLib/MathlibExtras/Mixture.lean),
   [MonotoneVI](GameTheoryLib/MathlibExtras/MonotoneVI.lean),
   [NegEntropy](GameTheoryLib/MathlibExtras/NegEntropy.lean),
+  [MultiAffine](GameTheoryLib/MathlibExtras/MultiAffine.lean),
   [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
   [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean),
   [SchurComplement](GameTheoryLib/MathlibExtras/SchurComplement.lean),
@@ -235,8 +239,10 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [learning in the coupled quadratic game](GameTheoryLib/Examples/Repeated/CoupledQuadraticLearning.lean),
   [monotone fields without convergence](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean),
   [learning with two payoff scales](GameTheoryLib/Examples/Repeated/WeightedLearning.lean),
+  [fictitious play that never coordinates](GameTheoryLib/Examples/Repeated/FictitiousPlay.lean),
   [a strictly concave potential with many equilibria](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean),
   [bilinear games with symmetric influence](GameTheoryLib/Examples/NormalForm/BilinearGame.lean),
+  [a coordination game in mixed strategies](GameTheoryLib/Examples/NormalForm/Coordination.lean),
   [bounded payoffs with an unbounded ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
   [Hodge decompositions of 2×2 games](GameTheoryLib/Examples/NormalForm/HodgeDecomposition.lean),
   [sign cancellation](GameTheoryLib/Examples/Dynamic/SignCancellation.lean),

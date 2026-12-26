@@ -56,7 +56,7 @@ private theorem expectedPayoff_ofPayoff_add (u v : PayoffSpace A ℝ)
     (StrategicGame.ofPayoff A (u + v)).expectedPayoff μ i =
       (StrategicGame.ofPayoff A u).expectedPayoff μ i +
         (StrategicGame.ofPayoff A v).expectedPayoff μ i := by
-  simp only [StrategicGame.expectedPayoff, PiLp.add_apply,
+  simp only [StrategicGame.expectedPayoff, add_apply,
     mul_add, Finset.sum_add_distrib]
 
 private theorem expectedPayoff_ofPayoff_sub (u v : PayoffSpace A ℝ)
@@ -64,7 +64,7 @@ private theorem expectedPayoff_ofPayoff_sub (u v : PayoffSpace A ℝ)
     (StrategicGame.ofPayoff A (u - v)).expectedPayoff μ i =
       (StrategicGame.ofPayoff A u).expectedPayoff μ i -
         (StrategicGame.ofPayoff A v).expectedPayoff μ i := by
-  simp only [StrategicGame.expectedPayoff, PiLp.sub_apply,
+  simp only [StrategicGame.expectedPayoff, sub_apply,
     mul_sub, Finset.sum_sub_distrib]
 
 private theorem expectedPayoff_update_single_eq_of_mem_nonStrategic {n : PayoffSpace A ℝ}
@@ -168,34 +168,26 @@ theorem expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic
     simp only [hsum, mul_zero]
   obtain ⟨hnorm, hzero⟩ := (mem_normalizedHarmonicSubspace_iff_sum_eq_zero A).mp hu
   rw [mem_orthogonal_nonStrategicSubspace_iff] at hnorm
+  have hcard : (Fintype.card (A i) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  refine (mul_eq_zero.mp ?_).resolve_left hcard
   have hpoint (a : ∀ j, A j) :
-      u (Function.update a i a_i) i =
-        - ∑ j ∈ Finset.univ.erase i, u (Function.update a i a_i) j := by
+      (Fintype.card (A i) : ℝ) * u (Function.update a i a_i) i =
+        - ∑ j ∈ Finset.univ.erase i, (Fintype.card (A j) : ℝ) * u (Function.update a i a_i) j := by
     have h0 := hzero (Function.update a i a_i)
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h0
-    linarith
+    exact eq_neg_of_add_eq_zero_left h0
+  rw [Finset.mul_sum]
   simp_rw [hpoint, Finset.sum_neg_distrib]
   rw [neg_eq_zero, Finset.sum_comm]
   refine Finset.sum_eq_zero fun j hj => ?_
   have hji : j ≠ i := Finset.ne_of_mem_erase hj
-  have hcard : (Fintype.card (A j) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  have hmul :
-      (Fintype.card (A j) : ℝ) * ∑ a : ∀ k, A k, u (Function.update a i a_i) j = 0 := by
-    calc
-      (Fintype.card (A j) : ℝ) * ∑ a : ∀ k, A k, u (Function.update a i a_i) j
-        = ∑ a : ∀ k, A k, ∑ _b : A j, u (Function.update a i a_i) j := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun a _ => ?_
-          simp [Finset.sum_const, nsmul_eq_mul]
-      _ = ∑ a : ∀ k, A k, ∑ b : A j, u (Function.update (Function.update a j b) i a_i) j :=
-          (sum_update_swap (A := A) j (fun a _ => u (Function.update a i a_i) j)).symm
-      _ = ∑ a : ∀ k, A k, ∑ b : A j, u (Function.update (Function.update a i a_i) j b) j := by
-          refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-          rw [Function.update_comm hji]
-      _ = 0 := by
-          simp [hnorm]
-  exact (mul_eq_zero.mp hmul).resolve_left hcard
+  calc
+    ∑ a, (Fintype.card (A j) : ℝ) * u (Function.update a i a_i) j =
+        ∑ a, ∑ _b : A j, u (Function.update a i a_i) j := by simp [nsmul_eq_mul]
+    _ = ∑ a, ∑ b : A j, u (Function.update (Function.update a j b) i a_i) j :=
+      (sum_update_swap (A := A) j (fun a _ => u (Function.update a i a_i) j)).symm
+    _ = 0 := by simp_rw [Function.update_comm hji, hnorm, Finset.sum_const_zero]
 
 /-- In any finite harmonic game `u ∈ ℋ`, every pure action of player `i` earns
 the same expected payoff against the uniform opponent mixed profile.

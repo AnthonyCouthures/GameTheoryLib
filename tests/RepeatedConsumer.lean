@@ -282,3 +282,15 @@ example {h : ∀ i, V i → ℝ} {Q : ∀ i, V i → V i} {S : Set (PiLp 2 V)} {
     (ConstrainedGame.isDualAveraging_iff.mpr hY) hQ hh (fun _ => one_pos) hr hK hF hγ hdiv hsq hS
 
 end Convergence
+
+section FictitiousPlay
+
+open StrategicGame
+
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, Finite (G.strategy i)] {Φ : G.Profile → ℝ} {s : ℕ → G.Profile}
+    (hΦ : G.IsExactPotential Φ) (hs : G.IsFictitiousPlay s) :
+    ∃ t, G.mixedExtension.IsApproxNashEquilibrium (1 / 100) (G.beliefs s t) :=
+  (hΦ.eventually_isApproxNashEquilibrium hs (by norm_num)).exists
+
+end FictitiousPlay

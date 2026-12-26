@@ -55,6 +55,8 @@ GameTheoryLib/
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
+│   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
+│   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
 │   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
@@ -66,6 +68,7 @@ GameTheoryLib/
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── StepSizes.lean                    limits along steps with infinite sum
+│   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -93,6 +96,7 @@ GameTheoryLib/
 │   │   ├── Congestion.lean                 unweighted congestion games & Rosenthal's potential
 │   │   ├── AffineCongestion.lean           social cost & equilibrium bounds for affine congestion games
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
+│   │   ├── Mixed.lean                      potentials of mixed extensions
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
 │   │   └── Approximate.lean                ε-equilibria & finite ε-improvement paths
 │   ├── ZeroSum.lean                    (umbrella)
@@ -104,12 +108,16 @@ GameTheoryLib/
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
-│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (Phase 2D)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1a–b)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
+│       ├── Helmholtz.lean                  game triangles, curl, Laplacians & orthogonal flow splitting
 │       ├── Subspaces.lean                  potential, harmonic & non-strategic subspaces & isometry
 │       ├── Harmonic.lean                   payoff-difference Nash invariance & uniform mixed Nash
-│       └── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
+│       ├── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
+│       ├── Operators.lean                  player gradients, pseudoinverses & explicit Hodge components
+│       ├── Dimensions.lean                 kernel bases, constant potentials & subspace dimensions
+│       └── Bimatrix.lean                   TwoPlayerGame bridge & normalized square bimatrix formulas
 │
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
@@ -166,7 +174,8 @@ GameTheoryLib/
 │   └── Learning/                         convergence of play to equilibria (Phase 5F)
 │       ├── Convergence.lean                dual averaging & variationally stable sets
 │       ├── Decentralized.lean              own gradients, unknown player weights
-│       └── Potential.lean                  equilibria of concave potential games
+│       ├── Potential.lean                  equilibria of concave potential games
+│       └── FictitiousPlay.lean             beliefs in finite potential games
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -253,6 +262,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
+  NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
@@ -302,10 +312,15 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   theory.
 * **Fixed-action algebraic structure (e.g., Hodge decomposition):** For theorems
   requiring vector-space or inner-product structure over fixed action sets
-  `A : N → Type*`, work on `abbrev PayoffSpace A ℝ := (∀ i, A i) → N → ℝ` (which
-  inherits Mathlib's `AddCommGroup`, `Module ℝ`, and finite-dimensional
-  `InnerProductSpace` automatically) paired with a lightweight bridge
-  `StrategicGame.ofPayoff A : PayoffSpace A ℝ → StrategicGame N ℝ`.
+  `A : N → Type*`, use `PayoffSpace A ℝ`. This structure wraps the pointwise
+  payoff function `(∀ i, A i) → N → ℝ`. Each player block has weight `|A i|`
+  in the real inner product of finite games ([CMOP11], eq. (44)). The edge
+  inner product counts each unoriented edge once. Construct games with
+  `PayoffSpace.ofFun` and use `StrategicGame.ofPayoff A` for equilibrium results.
+  For a two-player payoff array use `TwoPlayerGame.toPayoffSpace`.
+  `PayoffSpace.payoffBlocks` gives the ordinary product of player payoff
+  functions used in [CMOP11] §4.1. This linear change of coordinates preserves
+  the pseudoinverse blocks, while the weighted product determines the adjoint.
 * **`ZeroSumGame U W C`** stays defined in `NormalForm/TwoPlayer.lean` right
   beside `TwoPlayerGame` and its `StrategicGame` bridges; zero-sum *theory*
   lives under `NormalForm/ZeroSum/`.
