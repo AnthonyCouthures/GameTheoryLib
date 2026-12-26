@@ -11,6 +11,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import vm from 'node:vm'
+import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -538,4 +540,156 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   for (const rel of ['', 'dependencies.html', 'examples.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
   }
+})
+
+test('blueprint reading pages get the site menu and styles, and the graph page keeps its own', () => {
+  const toggle = '<svg  id="toc-toggle" class="icon"><use xlink:href="symbol-defs.svg#icon-list-numbered"></use></svg>'
+  const raw = (header, body) => `<html><head>\n</head>\n\n<body>\n<header>\n${toggle}${header}\n</header>\n${body}</body></html>`
+  const contents = styleReadingPage(raw('', '<div class="titlepage"></div>'))
+  const section = styleReadingPage(raw('\n<h1 id="doc_title"><a href="index.html">Old title</a></h1>', '<div class="proof_heading"></div>'))
+
+  assert.ok(contents.includes('<body class="contents no-proofs">'))
+  assert.ok(section.includes('<body>'))
+  for (const html of [contents, section]) {
+    assert.ok(html.includes(toggle) && !html.includes('Old title'))
+    assert.equal(html.split('id="doc_title"').length, 2)
+    assert.match(html, /<a href="index\.html" aria-current="page">Blueprint<\/a>/)
+    assert.equal(html.split('aria-current').length, 2)
+    assert.equal(styleReadingPage(html), html)
+  }
+  assert.throws(() => styleReadingPage('<html><head></head><body></body></html>'), /Unexpected blueprint page header/)
+  assert.ok(!isReadingPage('dep_graph_document.html') && !isReadingPage('symbol-defs.svg'))
+
+  // Every page, the graph included, gets the theme button and loads theme.js before its styles.
+  const graph = '<html><head>\n<link rel="stylesheet" href="a.css" /></head><body><header><nav></nav>\n</header></body></html>'
+  for (const [name, html] of [['sect0001.html', raw('', '')], ['dep_graph_document.html', graph]]) {
+    const finished = finishPage(name, html)
+    assert.equal(finished.split('id="theme"').length, 2)
+    assert.ok(finished.indexOf('src="../theme.js"') > 0 && finished.indexOf('src="../theme.js"') < finished.indexOf('rel="stylesheet"'))
+    assert.equal(finished.includes('../blueprint.css'), isReadingPage(name))
+    assert.equal(finishPage(name, finished), finished)
+  }
+  for (const missing of ['<head>', '</header>']) {
+    assert.throws(() => finishPage('dep_graph_document.html', graph.replace(missing, '')), /Unexpected blueprint page header/)
+  }
+
+  if (hasBuiltBlueprintWeb) {
+    for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
+      const html = read('blueprint/' + name)
+      assert.equal(html.includes('href="../blueprint.css"'), isReadingPage(name), name)
+      assert.equal(html.split('id="theme"').length, 2, name)
+    }
+  }
+})
+
+test('theme script applies, switches, saves and follows the shared theme choice', () => {
+  const script = read('theme.js')
+  function visit({ stored = {}, systemDark = false, blocked = false } = {}) {
+    const on = {}
+    const listen = (type, fn) => { on[type] = fn }
+    const button = { addEventListener: listen, setAttribute(name, value) { this[name] = value } }
+    const dataset = {}
+    const system = { matches: systemDark, addEventListener: listen }
+    vm.runInNewContext(script, {
+      document: { documentElement: { dataset }, querySelector: () => button, addEventListener: listen },
+      matchMedia: () => system,
+      addEventListener: listen,
+      localStorage: {
+        getItem: key => { if (blocked) throw new Error('blocked'); return stored[key] ?? null },
+        setItem: (key, value) => { if (blocked) throw new Error('blocked'); stored[key] = value },
+      },
+    })
+    const early = dataset.theme
+    on.DOMContentLoaded()
+    return { on, button, dataset, system, stored, early }
+  }
+
+  assert.equal(visit().early, 'light')
+  assert.equal(visit({ systemDark: true }).early, 'dark')
+  assert.equal(visit({ stored: { theme: 'dark' } }).early, 'dark')
+  assert.equal(visit({ stored: { theme: 'light' }, systemDark: true }).early, 'light')
+  // doc-gen4 can store "system", which means the same as no choice here.
+  assert.equal(visit({ stored: { theme: 'system' }, systemDark: true }).early, 'dark')
+
+  const page = visit()
+  page.system.matches = true
+  page.on.change()
+  assert.equal(page.dataset.theme, 'dark')
+  assert.equal(page.button['aria-label'], 'Switch to light mode')
+  const seen = [1, 2, 3].map(() => { page.on.click(); return page.stored.theme })
+  assert.deepEqual(seen, ['light', 'dark', 'light'])
+  page.on.change()
+  assert.equal(page.dataset.theme, 'light', 'A saved choice wins over the device')
+  page.stored.theme = 'dark'
+  page.on.storage()
+  assert.equal(page.dataset.theme, 'dark')
+
+  const blocked = visit({ blocked: true })
+  blocked.on.click()
+  assert.equal(blocked.dataset.theme, 'dark')
+})
+
+test('every page has the theme toggle, and both palettes are complete and readable', () => {
+  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
+    const html = read(file)
+    assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
+    assert.ok(html.indexOf('theme.js"') > 0 && html.indexOf('theme.js"') < html.indexOf('rel="stylesheet"'),
+      'theme.js must load before the stylesheet in ' + file)
+  }
+
+  const css = read('styles.css')
+  const palette = block => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{3,6}|rgba?\([^)]*\));/gi)].map(m => [m[1], m[2]]))
+  const light = palette(css.match(/^:root \{([\s\S]*?)^\}/m)[1])
+  const dark = palette(css.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n {2}\}/)[1])
+  // The banner gradient and its white button look the same in both themes.
+  const fixed = ['grad-start', 'grad-mid', 'grad-end', 'plum-dark']
+  assert.deepEqual(Object.keys(light).filter(name => !(name in dark)).sort(), [...fixed].sort())
+  assert.deepEqual(Object.keys(dark).filter(name => !(name in light)), [])
+
+  const luminance = hex => {
+    const full = hex.length === 4 ? [...hex.slice(1)].map(c => c + c).join('') : hex.slice(1)
+    const [r, g, b] = full.match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + .05) / (lo + .05)
+  }
+  for (const [theme, colors] of Object.entries({ light, dark })) {
+    const check = (name, text, background) => assert.ok(contrast(text, background) >= 4.5,
+      `${theme} ${name}: contrast ${contrast(text, background).toFixed(2)}`)
+    for (const background of ['bg', 'surface', 'paper', 'paper-alt', 'wash', 'wash-plum']) {
+      for (const text of ['ink', 'muted', 'heading', 'accent', 'plum']) check(`${text} on ${background}`, colors[text], colors[background])
+    }
+    for (const fill of ['accent-fill', 'accent-fill-hover', 'plum-fill']) check(`white on ${fill}`, '#ffffff', colors[fill])
+    for (const text of ['comment', 'plum']) check(`${text} on code-bg`, colors[text], colors['code-bg'])
+    check('good on good-bg', colors.good, colors['good-bg'])
+    check('warning on surface', colors.warning, colors.surface)
+  }
+
+  // The blueprint's reading pages and its graph page have their own small palettes.
+  const graphPage = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
+  const pages = {
+    'blueprint.css': [read('blueprint.css'), ['bg', 'surface', 'tint'], ['ink', 'plum', 'magenta']],
+    'dep-graph.html': [graphPage, ['bg', 'control', 'control-hover'], ['ink', 'text', 'text-soft', 'accent']],
+  }
+  for (const [file, [source, backgrounds, texts]] of Object.entries(pages)) {
+    const light = palette(source.match(/^ *:root \{([\s\S]*?)^ *\}/m)[1])
+    const dark = palette(source.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n *\}/)[1])
+    assert.deepEqual(Object.keys(dark).sort(), Object.keys(light).sort(), file)
+    for (const [theme, colors] of Object.entries({ light, dark })) {
+      for (const background of backgrounds) for (const text of texts) {
+        assert.ok(contrast(colors[text], colors[background]) >= 4.5, `${file} ${theme}: ${text} on ${background}`)
+      }
+    }
+  }
+
+  // Graphs are drawn with light colors, so the graph page must map each of them to a dark one.
+  const [styles, script] = [graphPage.slice(0, graphPage.indexOf('</style>')), graphPage.slice(graphPage.indexOf('</style>'))]
+  const prerender = readFileSync(root + 'scripts/prerender_dep_graph.py', 'utf8')
+  const drawn = new Set([...(script + prerender).matchAll(/["=]"?(#[0-9a-f]{6}|#fff|#333)"/gi)].map(m => m[1].toLowerCase()))
+  assert.ok(drawn.size > 10)
+  const mapped = new Set([...styles.matchAll(/\[(?:fill|stroke)="(#[0-9a-f]+)"/gi)].map(m => m[1].toLowerCase()))
+  // White backdrops are removed, and orange works on both backgrounds.
+  assert.deepEqual([...drawn].filter(color => !mapped.has(color) && !['#ffffff', '#ffaa33'].includes(color)), [])
 })

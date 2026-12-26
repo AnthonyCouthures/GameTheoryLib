@@ -244,11 +244,16 @@ and divergence $\delta_0^*$. In
 [`Subspaces`](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean), own-action
 averaging realizes the orthogonal projection onto non-strategic games
 $\mathcal{N} = \ker D$, $D$ is an inner-product isometry on $\mathcal{N}^\perp$,
-and normalized harmonic games are characterized by $\sum_i u_i(a) = 0$.
+and normalized harmonic games satisfy $\sum_i |A_i| u_i(a) = 0$ at every profile.
+Phase C1a aligns these inner products with `[CMOP11]` (8) and (44).
+The [pseudoinverse](GameTheoryLib/MathlibExtras/Pseudoinverse.lean) and
+[Helmholtz decomposition](GameTheoryLib/MathlibExtras/Helmholtz.lean) specialize
+to the [game graph](GameTheoryLib/NormalForm/Decomposition/Helmholtz.lean),
+where $D^\dagger=D^*$ and $\delta_1 D=0$.
 In [`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
 extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
-to general $N$-player mixed extensions, every finite harmonic game admits the
-uniform profile as a mixed Nash equilibrium. In
+to general $N$-player mixed extensions, every finite harmonic game with nonempty
+action sets admits the uniform profile as a mixed Nash equilibrium. In
 [`Hodge`](GameTheoryLib/NormalForm/Decomposition/Hodge.lean), every finite game
 decomposes uniquely and orthogonally as
 $u = u_{\mathrm{pot}} + u_{\mathrm{harm}} + u_{\mathrm{nonstrat}}$
@@ -258,6 +263,14 @@ pure and mixed Nash equilibria under its strategic projection.
 decomposes payoff-form matching pennies ($u_{\mathrm{pot}}=0$), two-route
 congestion ($u_{\mathrm{harm}}=0$), and a composite $2\times 2$ benchmark with
 all three components nonzero.
+
+Phase C1b gives [explicit Hodge components](GameTheoryLib/NormalForm/Decomposition/Operators.lean)
+from the scalar Laplacian and the [dimensions of all five game subspaces](GameTheoryLib/NormalForm/Decomposition/Dimensions.lean).
+For $n$ profiles and $m$ players with nonempty action sets, the normalized
+potential games have dimension $n-1$, and the full harmonic space has
+dimension $(m-1)n+1$. The [square bimatrix formulas](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean)
+apply after own-action centering. The [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+computes all three components for arbitrary real stakes.
 
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a

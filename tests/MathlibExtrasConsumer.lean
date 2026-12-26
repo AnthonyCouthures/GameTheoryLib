@@ -2,6 +2,56 @@ import GameTheoryLib.MathlibExtras
 
 open GameTheoryLib.MathlibExtras
 
+section MoorePenrose
+
+variable {E F H : Type*}
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H]
+  (L : E →ₗ[ℝ] F)
+
+example : IsPenrose L (pinv L) := isPenrose_pinv L
+example {P : F →ₗ[ℝ] E} (h : IsPenrose L P) : pinv L = P := pinv_eq_of_isPenrose h
+example : L ∘ₗ pinv L = L.range.starProjection.toLinearMap := comp_pinv L
+example : pinv L ∘ₗ L = L.kerᗮ.starProjection.toLinearMap := pinv_comp L
+example (c : ℝ) : pinv (c • L) = c⁻¹ • pinv L := pinv_smul c L
+example : pinv (L.adjoint ∘ₗ L) ∘ₗ L.adjoint = pinv L :=
+  pinv_adjoint_comp_self_comp_adjoint L
+example (M : H →ₗ[ℝ] F) (h : L.range ⟂ M.range) : pinv L ∘ₗ M = 0 :=
+  pinv_comp_eq_zero_of_isOrtho_range h
+
+example (M : F →ₗ[ℝ] H) (h : M ∘ₗ L = 0) :
+    IsOrthogonalDecomposition L.range (hodgeLaplacian L M).ker M.adjoint.range :=
+  helmholtz h
+
+end MoorePenrose
+
+section Graph
+
+open GraphFlow
+
+variable {V : Type*} (G : SimpleGraph V)
+
+example : curl G ∘ₗ grad G = 0 := curl_comp_grad G
+
+variable [Fintype V]
+
+example (X : EdgeFlow G) (p : V) : (grad G).adjoint X p = ∑ q, X q p :=
+  adjoint_grad_apply G X p
+
+example (T : TriangleFlow G) (p q : V) : (curl G).adjoint T p q = ∑ r, T p q r :=
+  adjoint_curl_apply G T p q
+
+example : (laplacian₁ G).ker = (curl G).ker ⊓ (grad G).adjoint.ker :=
+  ker_laplacian₁ G
+
+example (X : EdgeFlow G) :
+    ∃! c : (grad G).range × (laplacian₁ G).ker × (curl G).adjoint.range,
+      (c.1 : EdgeFlow G) + c.2.1 + c.2.2 = X :=
+  (GraphFlow.helmholtz G).existsUnique X
+
+end Graph
+
 section PrefixLaws
 
 open Convexity MeasureTheory Trajectory

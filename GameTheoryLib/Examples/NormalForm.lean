@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Examples.NormalForm.BilinearGame
+public import GameTheoryLib.Examples.NormalForm.CMOP11
 public import GameTheoryLib.Examples.NormalForm.ConcavePotentialTies
 public import GameTheoryLib.Examples.NormalForm.Coordination
 public import GameTheoryLib.Examples.NormalForm.CoupledQuadratic
@@ -31,5 +32,5 @@ pennies, quadratic minimax and saddle thresholds, dominance and improvement
 cycles, potential and congestion classes, a coordination game in mixed
 strategies, the price of anarchy, Stackelberg
 commitment, concave variational inequalities, variational stability without
-monotonicity, and Hodge decompositions.
+monotonicity, and Hodge decompositions including generalized rock-paper-scissors.
 -/

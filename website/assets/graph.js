@@ -107,7 +107,7 @@
     m.setAttribute('orient', 'auto')
     const p = document.createElementNS(svgNS, 'path')
     p.setAttribute('d', 'M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z')
-    p.setAttribute('fill', color)
+    p.style.fill = color
     m.append(p)
     defs.append(m)
   }
@@ -267,10 +267,10 @@
     svg.className.baseVal = 'pillar-dag-svg'
     svg.setAttribute('aria-hidden', 'true')
     const defs = document.createElementNS(svgNS, 'defs')
-    makeSvgMarker(defs, 'dag-tip', '#8e7c96')
-    makeSvgMarker(defs, 'dag-tip-ext', '#96879f')
-    makeSvgMarker(defs, 'dag-tip-prereq', '#4d227a')
-    makeSvgMarker(defs, 'dag-tip-dep', '#b01e6e')
+    makeSvgMarker(defs, 'dag-tip', 'var(--edge-tip)')
+    makeSvgMarker(defs, 'dag-tip-ext', 'var(--edge-ext)')
+    makeSvgMarker(defs, 'dag-tip-prereq', 'var(--plum)')
+    makeSvgMarker(defs, 'dag-tip-dep', 'var(--mark-dot)')
     svg.append(defs)
     const edgeLayer = document.createElementNS(svgNS, 'g')
     svg.append(edgeLayer)
@@ -678,8 +678,8 @@
     svg.className.baseVal = 'arch-svg'
     svg.setAttribute('aria-hidden', 'true')
     const defs = document.createElementNS(svgNS, 'defs')
-    makeSvgMarker(defs, 'arch-tip', '#8e7c96')
-    makeSvgMarker(defs, 'arch-tip-active', '#9c1963')
+    makeSvgMarker(defs, 'arch-tip', 'var(--edge-tip)')
+    makeSvgMarker(defs, 'arch-tip-active', 'var(--accent)')
     svg.append(defs)
     const edgeLayer = document.createElementNS(svgNS, 'g')
     svg.append(edgeLayer)
@@ -1262,7 +1262,7 @@
       pLink.style.setProperty('--pillar-accent', p.color)
       const dot = document.createElement('i')
       dot.className = 'ps-dot'
-      dot.style.background = p.color
+      dot.style.setProperty('--pillar-accent', p.color)
       const name = document.createElement('span')
       name.textContent = p.title
       const cnt = document.createElement('small')
@@ -1342,7 +1342,7 @@
         a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
         const dot = document.createElement('i')
         dot.className = 'ps-dot'
-        dot.style.background = arch.accents[pm.pillar] ?? '#4d227a'
+        dot.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
         const t = document.createElement('span')
         t.textContent = pm.title
         a.append(dot, t)
@@ -1881,10 +1881,10 @@
         : modMeta.role === 'example' ? 'Worked example'
         : `${archPillarById.get(modMeta.pillar)?.title ?? modMeta.pillar}${modMeta.subgroup ? ' · ' + modMeta.subgroup : ''} · Module`
       ey.textContent = roleLabel
-      ey.style.color = arch.accents[modMeta.pillar] ?? ''
+      ey.style.setProperty('--pillar-accent', arch.accents[modMeta.pillar] ?? '')
     } else if (thmMeta) {
       ey.textContent = `${proofPillarById.get(thmMeta.pillar)?.title ?? thmMeta.pillar} · ${formatProofMod(thmMeta)}`
-      ey.style.color = arch.accents[thmMeta.pillar] ?? ''
+      ey.style.setProperty('--pillar-accent', arch.accents[thmMeta.pillar] ?? '')
     } else {
       ey.textContent = kind
     }

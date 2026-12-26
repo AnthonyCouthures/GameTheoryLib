@@ -37,7 +37,7 @@ function heroBanner() {
     <p class="project-authors">${renderHeroAuthors(authors)}${affiliation}</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="${docsIndex}" target="_blank" rel="noopener">API Docs ${icon('north', 13)}</a>
-      <a class="btn" href="${blueprintIndex}">Blueprint</a>
+      <a class="btn" href="${blueprintIndex}" target="_blank" rel="noopener">Blueprint ${icon('north', 13)}</a>
       <a class="btn" href="start.html">Get Started</a>
       ${extraButtons}
       <a class="btn" href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 13)}</a>

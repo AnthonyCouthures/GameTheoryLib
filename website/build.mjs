@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, normalize, resolve } from 'node:path'
+import { basename, extname, normalize, resolve } from 'node:path'
+import { finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
@@ -146,6 +147,10 @@ if (copyDocs) {
 if (hasBuiltBlueprintWeb) {
   if (!serving) {
     cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
+    for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
+      const page = dist + 'blueprint/' + name
+      writeFileSync(page, finishPage(name, readFileSync(page, 'utf8')))
+    }
     injectAnalytics(dist + 'blueprint')
   }
 } else {
@@ -199,11 +204,13 @@ if (serving) {
     if (!raw || raw.endsWith('/')) raw += 'index.html'
     const safe = normalize(raw).replaceAll('\\', '/')
     if (safe.startsWith('..')) return res.writeHead(403).end('Forbidden')
+    // The relative links on blueprint pages only resolve below `/blueprint/`.
+    if (safe === 'blueprint') return res.writeHead(302, { Location: '/blueprint/' }).end()
     let filePath = null
     if (hasBuiltDocs && (safe === 'docs' || safe.startsWith('docs/'))) {
       filePath = resolveUnder(docsRoot, safe === 'docs' ? 'index.html' : safe.slice(5))
-    } else if (hasBuiltBlueprintWeb && (safe === 'blueprint' || safe.startsWith('blueprint/'))) {
-      filePath = resolveUnder(bpWebRoot, safe === 'blueprint' ? 'index.html' : safe.slice(10))
+    } else if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/')) {
+      filePath = resolveUnder(bpWebRoot, safe.slice(10))
     } else if (hasBuiltBlueprintPdf && safe === 'blueprint.pdf') {
       filePath = bpPdfFile
     } else if (built.has(safe)) {
@@ -211,7 +218,8 @@ if (serving) {
     }
     if (!filePath) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
-    res.end(readFileSync(filePath))
+    const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
+    res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.
   server.once('error', error => {

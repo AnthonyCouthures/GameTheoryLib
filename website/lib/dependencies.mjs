@@ -1,4 +1,4 @@
-import { esc, icon, layout, modulePage, page, refs, source } from './html.mjs'
+import { brand, esc, icon, layout, modulePage, page, refs, source, themeButton } from './html.mjs'
 import { descriptions, modules as moduleNotes } from './notes.mjs'
 
 function rankOrder(a, b) {
@@ -504,7 +504,7 @@ export function dependencies(data) {
 
   return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
     <div class="graph-bar-left">
-      <a class="brand" href="index.html"><img width="24" height="24" src="mark.svg" alt="">GameTheoryLib</a>
+      ${brand(24)}
       <h1 class="sr-only">Dependency graph</h1>
       <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
       <select aria-label="Focus declaration" id="focus">
@@ -518,6 +518,7 @@ export function dependencies(data) {
         <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       </div>
       <button id="search" class="graph-search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 16)}</button>
+      ${themeButton(16)}
     </div>
   </header>
   <main id="main" class="graph-stage">

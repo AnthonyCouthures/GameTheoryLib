@@ -307,7 +307,7 @@ is the uniform distribution.
 
 - [x] **Prove the orthogonal Hodge decomposition of finite normal-form games.**
   Under [`NormalForm/Decomposition/`](GameTheoryLib/NormalForm/Decomposition.lean),
-  every finite game over fixed nonempty action sets `A : N → Type*` admits a
+  every finite game over fixed action sets `A : N → Type*` admits a
   [unique orthogonal decomposition](GameTheoryLib/NormalForm/Decomposition/Hodge.lean)
   (`hodge_add`, `existsUnique_hodgeDecomposition`, `isInternal_hodgeSubspace`)
 
@@ -322,11 +322,11 @@ is dropped (`isNashEquilibrium_iff_strategic`,
 `isNashEquilibrium_mixedExtension_iff_strategic`).
 
 In [`PayoffSpace.lean`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean),
-`PayoffSpace A ℝ` models fixed-action payoffs as a nested Euclidean `PiLp 2`
-space with bridge `StrategicGame.ofPayoff`. In
+`PayoffSpace A ℝ` weights each player block by $h_i=|A_i|$ and provides
+the bridge `StrategicGame.ofPayoff`. In
 [`FlowGraph.lean`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean),
 `IsUnilateralEdge`, `PotentialSpace`, and skew-symmetric pairwise flows
-`FlowSpace` carry the player-normalized edge inner product; the coboundary
+`FlowSpace` count each unoriented edge once. The coboundary
 operator `coboundary` ($\delta_0$) is adjoint to `divergence` ($\delta_0^*$,
 `adjoint_coboundary`), giving $(\operatorname{im}\delta_0)^\perp = \ker\delta_0^*$
 (`orthogonal_range_coboundary`).
@@ -338,7 +338,7 @@ an inner-product isometry on $\mathcal{N}^\perp$
 (`inner_payoffDiff_of_mem_orthogonal`, `payoffDiffEquiv`),
 $\mathcal{P} = \mathcal{P}_{\mathrm{norm}} \sqcup \mathcal{N}$ coincides with
 `IsExactPotentialGame` (`mem_potentialSubspace_iff_isExactPotentialGame`), and
-normalized harmonic games are characterized by $\sum_i u_i(a) = 0$
+normalized harmonic games are characterized by $\sum_i h_i u_i(a) = 0$
 (`mem_normalizedHarmonicSubspace_iff_sum_eq_zero`). In
 [`Harmonic.lean`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean), extending
 [`NormalForm/MixedStrategy.lean`](GameTheoryLib/NormalForm/MixedStrategy.lean)
@@ -357,7 +357,34 @@ and the composite $2\times 2$ benchmark splits explicitly as
 $2 u^{\mathrm{coord}} + u^{\mathrm{mp}} + \mathbf{1}$ with all three components
 nonzero.
 
-**Plan & Read.** [Implementation plan](plans/2D.md). `[CMOP11]` §§2–5 (especially Theorem 4.1).
+- [x] **C1a. Align the inner products and prove the Helmholtz decomposition.**
+  The [Moore–Penrose inverse](GameTheoryLib/MathlibExtras/Pseudoinverse.lean)
+  satisfies the four Penrose equations and is unique. The
+  [general Helmholtz theorem](GameTheoryLib/MathlibExtras/Helmholtz.lean)
+  splits edge flows into gradients, harmonic flows and triangle boundaries.
+  On the [game graph](GameTheoryLib/NormalForm/Decomposition/Helmholtz.lean)
+  every triangle changes one coordinate, so payoff differences have zero
+  curl (`curl_comp_payoffDiff`). The theorem `pinv_payoffDiff` identifies
+  the pseudoinverse with the weighted adjoint.
+  The [asymmetric test](tests/DecompositionConsumer.lean) checks that the
+  centered $2\times3$ example $(3M,-2M)$ is harmonic and $(M,-M)$ is not.
+
+- [x] **C1b. Compute the Hodge components and dimensions.**
+  [Normalization](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean)
+  gives a unique representative with the same payoff differences, and
+  harmonicity is equivalent to zero total unilateral payoff loss at every
+  profile. The [player operators](GameTheoryLib/NormalForm/Decomposition/Operators.lean)
+  yield the same pseudoinverse blocks under both payoff products and compute
+  $\phi=\Delta_0^\dagger\sum_i\Delta_{0,i}u_i$.
+  [Kernel bases and rank-nullity](GameTheoryLib/NormalForm/Decomposition/Dimensions.lean)
+  give Proposition 4.1, Corollary 5.1 and Theorem 5.4. The
+  [bimatrix bridge](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean)
+  proves (31) for normalized games with equal action counts. The
+  [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  verifies all of Table 2, including the unit-stake specialization.
+
+**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md)
+and [C1b](plans/CMOP11-C1b.md). `[CMOP11]` §§2–5, §6 eq. (44) and Appendix A.
 
 ### 2E Recognizing and building exact potentials
 
