@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Coalitional.Core
+public import GameTheoryLib.Coalitional.Convex
 public import Mathlib.Algebra.Order.Ring.Defs
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -42,6 +42,11 @@ theorem core_eq_empty : (game (U := U)).core = ∅ := by
   have h₁₂ := h {1, 2}
   simp [game, Fin.sum_univ_three] at hx h₀₁ h₀₂ h₁₂
   linarith
+
+/-- The game is not convex, because its core is empty. The third player adds one to a single other
+player, but nothing to both together. -/
+theorem not_isConvex : ¬ (game (U := U)).IsConvex := fun h =>
+  h.core_nonempty.ne_empty core_eq_empty
 
 end
 

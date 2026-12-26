@@ -7,7 +7,8 @@ model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core
 \leanmod{GameTheoryLib.Coalitional.Domination} relates the core to domination.
 The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
 \leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}, and its link to exact potential games in
-\leanmod{GameTheoryLib.Coalitional.PotentialGames}.
+\leanmod{GameTheoryLib.Coalitional.PotentialGames}. Convex games are in
+\leanmod{GameTheoryLib.Coalitional.MarginalVector} and \leanmod{GameTheoryLib.Coalitional.Convex}.
 
 \section{Imputations and the core}
 
@@ -321,4 +322,131 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
 \begin{proof}
   \leanok
   The dividend of a pair is $a_i a_j$, and that of a single player is $-c_i(a_i)$.
+\end{proof}
+
+\section{Convex games}
+
+\begin{definition}[Marginal vectors]
+  \label{def:marginal-vector}
+  \lean{GameTheoryLib.CoalitionalGame.marginalVector}
+  \leanok
+  \uses{def:coalitional-game}
+  Let the players enter in some order. The \emph{marginal vector} of the order gives each player the
+  worth of the players up to them, minus the worth of the players before
+  them~\cite[(17)]{Shapley1971}.
+\end{definition}
+
+\begin{theorem}[Shapley value as an average]
+  \label{thm:shapley-average}
+  \lean{GameTheoryLib.CoalitionalGame.shapleyValue_eq_sum_marginalVector, GameTheoryLib.CoalitionalGame.sum_marginalVector_of_forall_le, GameTheoryLib.CoalitionalGame.sum_marginalVector}
+  \leanok
+  \uses{def:marginal-vector, thm:shapley-axioms}
+  The Shapley value is the average of the marginal vectors over all orders of the
+  players~\cite[(20)]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The contributions of the first players add up to the worth of their coalition. So every marginal
+  vector shares $v(N)$. The average also satisfies the other axioms. For symmetry, exchange the two
+  players in every order.
+\end{proof}
+
+\begin{definition}[Convex game]
+  \label{def:convex-game}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex}
+  \leanok
+  \uses{def:coalitional-game}
+  A game is \emph{convex} if $v(S) + v(T) \le v(S \cup T) + v(S \cap T)$ for all coalitions $S$ and
+  $T$~\cite[(3)]{Shapley1971}.
+\end{definition}
+
+\begin{lemma}[Increasing marginal contributions]
+  \label{lem:convex-marginal}
+  \lean{GameTheoryLib.CoalitionalGame.isConvex_iff_marginal_le}
+  \leanok
+  \uses{def:convex-game}
+  A game is convex if and only if $v(S \cup i) - v(S) \le v(T \cup i) - v(T)$ for all coalitions
+  $S \subseteq T$ and all players $i \notin T$~\cite[Theorem~18.54]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Apply convexity to $S \cup i$ and $T$. Conversely, add the players of $S \setminus T$ one after the
+  other to $S \cap T$ and to $T$.
+\end{proof}
+
+\begin{theorem}[Cores of convex games]
+  \label{thm:convex-core}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex.marginalVector_mem_core, GameTheoryLib.CoalitionalGame.IsConvex.core_nonempty, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_marginalVector_mem_core, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_exists_mem_core}
+  \leanok
+  \uses{lem:convex-marginal, thm:shapley-average, def:core}
+  For a game with finitely many players, the following are equivalent.
+  \begin{enumerate}
+    \item The game is convex.
+    \item For every order of the players, the marginal vector is in the core.
+    \item For all coalitions $S \subseteq T$, some vector in the core gives $S$ and $T$ exactly their
+      worths.
+  \end{enumerate}
+  In particular, the core of a convex game is not empty~\cite[Theorems~2, 4 and~5]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  In a convex game, add the players of $S$ in their order. Each adds at most what they add to all the
+  players before them, so the marginal vector gives $S$ at least $v(S)$. If the players of $S$ come
+  first and those of $T$ next, it gives both exactly their worths. Finally, let $x$ be in the core with
+  $x(S \cap T) = v(S \cap T)$ and $x(S \cup T) = v(S \cup T)$. Then
+  $v(S) + v(T) \le x(S) + x(T) = v(S \cup T) + v(S \cap T)$.
+\end{proof}
+
+\begin{theorem}[Shapley value of a convex game]
+  \label{thm:convex-shapley}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex.shapleyValue_mem_core}
+  \leanok
+  \uses{thm:convex-core, thm:shapley-average, thm:core-imputations}
+  The Shapley value of a convex game is in the core~\cite[Theorem~7]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  It is an average of marginal vectors, and the core is a convex set.
+\end{proof}
+
+\begin{theorem}[The core of a convex game is stable]
+  \label{thm:convex-stable}
+  \lean{GameTheoryLib.CoalitionalGame.IsStableSet, GameTheoryLib.CoalitionalGame.IsStableSet.core_subset, GameTheoryLib.CoalitionalGame.IsConvex.exists_mem_core_dominates, GameTheoryLib.CoalitionalGame.IsConvex.isStableSet_iff}
+  \leanok
+  \uses{thm:convex-core, thm:core-undominated}
+  A vector $x$ is \emph{feasible} if $\sum_{i \in N} x_i \le v(N)$. A set $V$ is \emph{stable} if it
+  consists of the feasible vectors that no vector of $V$ dominates. The core of a convex game is its
+  only stable set~\cite[Theorem~8]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Every stable set contains the core, because no vector dominates a vector of the core. Let $b$ be
+  feasible and outside the core. Choose $S$ with the largest $g = (v(S) - b(S)) / |S| > 0$, and $c$ in
+  the core with $c(S) = v(S)$. Let $a_i = b_i + g$ for $i \in S$ and $a_i = c_i$ otherwise. For every $T$,
+  \[
+    a(T) \ge v(T \cap S) + v(T \cup S) - v(S) \ge v(T).
+  \]
+  So $a$ is in the core, and it dominates $b$.
+\end{proof}
+
+\begin{proposition}[Squares of total weights]
+  \label{prop:square-game}
+  \lean{GameTheoryLib.Examples.SquareGame.isConvex, GameTheoryLib.Examples.SquareGame.shapleyValue_eq, GameTheoryLib.Examples.SquareGame.proportional_mem_core, GameTheoryLib.Examples.SquareGame.worth_add_worth_lt, GameTheoryLib.Examples.SquareGame.worth_add_worth_eq, GameTheoryLib.Examples.Majority.not_isConvex}
+  \leanok
+  \uses{thm:convex-shapley, thm:hart-mas-colell, prop:majority-glove}
+  Let $m_i \ge 0$ and $v(S) = (\sum_{i \in S} m_i)^2$. This game is convex. Its Shapley value gives
+  player $i$ the payoff $m_i \sum_j m_j$, which is in the core. If all $m_i > 0$, the inequality of
+  convexity is strict unless one coalition contains the other. This fails if some $m_i = 0$, which
+  \cite[\S2.2]{Shapley1971} does not exclude. The majority game is not convex.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The Hart--Mas-Colell potential is $P(A) = \frac12 (\sum_{i \in A} m_i)^2 + \frac12 \sum_{i \in A} m_i^2$.
+  The core of the majority game is empty.
 \end{proof}

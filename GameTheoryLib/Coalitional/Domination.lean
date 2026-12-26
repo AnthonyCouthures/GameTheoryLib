@@ -40,6 +40,22 @@ theorem not_dominates_of_mem_core [AddCommMonoid U] [PartialOrder U] [IsOrderedC
   rintro ⟨S, hS, hy, h⟩
   exact ((Finset.sum_lt_sum_of_nonempty hS h).trans_le (hy.trans (hx.2 S))).false
 
+/-- A set of payoff vectors is stable if it consists of the feasible vectors that no vector of the
+set dominates. A vector is feasible if all players together do not receive more than their worth.
+
+Reference: Shapley, *Cores of Convex Games* (RAND P-4620, 1971), §4.3. Von Neumann and Morgenstern
+also ask that every player receives at least what they are worth alone. -/
+@[expose]
+def IsStableSet [AddCommMonoid U] [Preorder U] (G : CoalitionalGame N U) (V : Set (N → U)) : Prop :=
+  ∀ x, x ∈ V ↔ ∑ i, x i ≤ G.worth Finset.univ ∧ ∀ y ∈ V, ¬G.Dominates y x
+
+/-- Every stable set contains the core.
+
+Reference: Shapley, *Cores of Convex Games* (RAND P-4620, 1971), §4.3. -/
+theorem IsStableSet.core_subset [AddCommMonoid U] [PartialOrder U] [IsOrderedCancelAddMonoid U]
+    {G : CoalitionalGame N U} {V : Set (N → U)} (hV : G.IsStableSet V) : G.core ⊆ V :=
+  fun x hx => (hV x).mpr ⟨hx.1.le, fun y _ => not_dominates_of_mem_core hx y⟩
+
 /-- The core is the set of undominated imputations if every coalition can receive its worth while
 each other player receives what they are worth alone. The source assumes that single players are
 worth nothing and that no coalition is worth more than all players together.
