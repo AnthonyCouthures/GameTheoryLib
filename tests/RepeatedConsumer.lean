@@ -165,6 +165,17 @@ example {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotentia
         ∑ s, ∑ a, G.policyGradient μ π i s a * ((q s).weights a - (π i s).weights a) :=
   (hΦ.hasDerivWithinAt μ π i q).derivWithin (uniqueDiffOn_Icc_zero_one 0 (by simp))
 
+-- From a Nash policy, a joint move raises the potential at most quadratically.
+example {R : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
+    (hR : ∀ s a i, |G.payoff s a i| ≤ R) {π : StochasticGame.Policy S A} (h : G.IsNashPolicy π)
+    (hμ : ∀ y, 0 < μ.weights y) (π' : StochasticGame.Policy S A) :
+    (μ.iConvexComb fun s => Φ s π') - (μ.iConvexComb fun s => Φ s π) ≤
+      G.smoothness R / 2 * StochasticGame.sqDist π' π := by
+  have h₁ := (abs_le.mp (hΦ.abs_sub_sub_sum_linearGain_le hR μ π π')).2
+  have h₂ := Finset.sum_nonpos fun i (_ : i ∈ Finset.univ) =>
+    (StochasticGame.isApproxStationary_zero_iff hμ).mpr h i (π' i)
+  linarith
+
 end Gradient
 
 end AnyNumberOfPlayers

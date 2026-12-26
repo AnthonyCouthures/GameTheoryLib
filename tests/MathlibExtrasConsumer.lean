@@ -374,6 +374,16 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} (p : ∀ i
       (independentProduct p).iConvexComb fun x => f (Function.update x i a) := by
   rw [iConvexComb_independentProduct_update, iConvexComb_single]
 
+-- If only one factor changes, only its distance counts.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} [∀ i, Fintype (X i)]
+    (p : ∀ i, StdSimplex ℝ (X i)) (i : ι) (q : StdSimplex ℝ (X i)) :
+    l1Dist (independentProduct (Function.update p i q)) (independentProduct p) ≤
+      l1Dist q (p i) := by
+  refine (l1Dist_independentProduct_le _ _).trans_eq ?_
+  rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ i), Function.update_self]
+  intro j _ hj
+  simp [l1Dist, Function.update_of_ne hj]
+
 end ProductLaws
 
 section QuadraticAndSchur

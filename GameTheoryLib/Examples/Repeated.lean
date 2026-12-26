@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Examples.Repeated.BilinearDualAveraging
+public import GameTheoryLib.Examples.Repeated.CoordinationPlay
 public import GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning
 public import GameTheoryLib.Examples.Repeated.CournotLearning
 public import GameTheoryLib.Examples.Repeated.FictitiousPlay

@@ -5,6 +5,7 @@ public import GameTheoryLib.Repeated.Stochastic.NPlayer.Defs
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.MarkovPotential
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.Paths
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.PolicyGradient
+public import GameTheoryLib.Repeated.Stochastic.NPlayer.Smoothness
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.Value
 
 /-!
@@ -12,5 +13,6 @@ public import GameTheoryLib.Repeated.Stochastic.NPlayer.Value
 
 General-sum games, the values of stationary policies, their equality with
 expected discounted payoffs over infinite paths, best responses, Nash policies,
-Markov potential games, policy gradients and stationary policies.
+Markov potential games, policy gradients, stationary policies and a quadratic
+bound for Markov potentials.
 -/

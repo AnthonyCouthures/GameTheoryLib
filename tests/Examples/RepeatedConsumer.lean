@@ -6,6 +6,20 @@ open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
 -- Keep sections sorted alphabetically by topic.
 
+section CoordinationPlay
+
+open GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+-- In a game played once, the potential is not affine: the constant zero is too small.
+example (μ : Convexity.StdSimplex ℝ Unit) : ¬ ∀ π π',
+    ∑ i, (CoordinationPlay.game ⟨0, by simp⟩).linearGain μ π i (π' i) - 0 / 2 * sqDist π' π ≤
+      (μ.iConvexComb fun s => (CoordinationPlay.game ⟨0, by simp⟩).value π' s false) -
+        μ.iConvexComb fun s => (CoordinationPlay.game ⟨0, by simp⟩).value π s false := fun h => by
+  have := CoordinationPlay.one_div_le_of_lower_bound _ h
+  norm_num at this
+
+end CoordinationPlay
+
 section CournotLearning
 
 open Filter Set Topology
