@@ -85,6 +85,12 @@ example {P : Finset N → K} (h₀ : P ∅ = 0)
     CoalitionalGame.eq_hartMasColellPotential h₀ fun B _ => h B,
     CoalitionalGame.eq_hartMasColellPotential h₀ fun B _ => h B]
 
+-- Without the condition `P ∅ = 0`, the potential is not unique: a constant can be added.
+example (c : K) (A : Finset N) :
+    ∑ i ∈ A, ((G.hartMasColellPotential A + c) - (G.hartMasColellPotential (A.erase i) + c)) =
+      G.worth A := by
+  simpa using G.sum_hartMasColellPotential_sub_erase A
+
 -- In an additive game, everyone receives what they are worth alone.
 example (x : N → K) (h : ∀ S, G.worth S = ∑ i ∈ S, x i) {A : Finset N} {i : N} (hi : i ∈ A) :
     G.shapleyValueOn A i = x i := by

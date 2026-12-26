@@ -79,8 +79,9 @@ def unanimityGame [Zero U] [One U] (R : Finset N) : CoalitionalGame N U where
 /-- With finitely many players, a game is a combination of unanimity games. Its dividends are
 the coefficients.
 
-Reference: Ui, *A Shapley Value Representation of Potential Games* (February 1999 version),
-Lemma 3. The lemma also states that the coefficients are unique, which is `eq_dividend`. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 19.20; Ui, *A Shapley Value
+Representation of Potential Games* (February 1999 version), Lemma 3. The lemma also states that the
+coefficients are unique, which is `eq_dividend`. -/
 theorem sum_dividend_smul_unanimityGame [Fintype N] [Ring U] (G : CoalitionalGame N U) :
     ∑ R, G.dividend R • unanimityGame R = G := by
   ext S
