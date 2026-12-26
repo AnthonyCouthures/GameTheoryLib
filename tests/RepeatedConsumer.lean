@@ -176,6 +176,19 @@ example {R : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMark
     (StochasticGame.isApproxStationary_zero_iff hμ).mpr h i (π' i)
   linarith
 
+-- For every positive error, gradient play reaches an approximate Nash policy at some round.
+example [Nonempty N] [∀ i, Nonempty (A i)] {R m ε : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ}
+    (hΦ : G.IsMarkovPotential Φ) (hR₀ : 0 < R) (hR : ∀ s a i, |G.payoff s a i| ≤ R) (hm : 0 < m)
+    (hμ : ∀ y, m ≤ μ.weights y) (hε : 0 < ε) (π₀ : StochasticGame.Policy S A) :
+    ∃ t, G.IsApproxNashPolicy ε (G.gradientPlay μ (1 / G.smoothness R) π₀ t) := by
+  have hβ : 0 < 1 - G.discount := sub_pos.mpr G.discount_lt_one
+  obtain ⟨T, hT⟩ := exists_nat_ge (32 * (1 + G.discount) * Fintype.card N * Fintype.card S *
+    (∑ i, (Fintype.card (A i) : ℝ)) * R ^ 2 / ((1 - G.discount) ^ 6 * m ^ 2 * ε ^ 2))
+  rw [div_le_iff₀ (by positivity)] at hT
+  obtain ⟨t, -, ht⟩ := hΦ.exists_isApproxNashPolicy_gradientPlay_of_le hR₀ hR hm hμ hε.le π₀
+    T.succ_pos (hT.trans (mul_le_mul_of_nonneg_right (by simp) (by positivity)))
+  exact ⟨t, ht⟩
+
 end Gradient
 
 end AnyNumberOfPlayers

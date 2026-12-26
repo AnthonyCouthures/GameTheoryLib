@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Repeated.Stochastic.NPlayer.Smoothness
+public import GameTheoryLib.Repeated.Stochastic.NPlayer.GradientPlay
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -16,6 +16,9 @@ mix equally, no change of a single player matters, so all linearized gains are z
 if both change together and never agree, the common value falls by `1 / (2 * (1 - β))`.
 The squared distance of the two policies is one. So every constant `L` in the quadratic bound for
 the potential is at least `1 / (1 - β)`, for every discount factor including zero.
+
+Gradient play that starts at equal mixing stays there. This is a Nash policy with half of the
+largest value, so gradient play need not find the best Nash policy.
 -/
 
 namespace GameTheoryLib.Examples.CoordinationPlay
@@ -90,6 +93,12 @@ theorem linearGain_uniform (μ : StdSimplex ℝ Unit) (i : Bool) (q : Unit → M
 theorem isNashPolicy_uniform : (game b).IsNashPolicy uniform :=
   (isApproxStationary_zero_iff (μ := .single ()) fun s => by simp).mp fun i q =>
     (linearGain_uniform b _ i q).le
+
+/-- Gradient play that starts at equal mixing never moves, for any positive step size. -/
+theorem gradientPlay_uniform (μ : StdSimplex ℝ Unit) {η : ℝ} (hη : 0 < η) (t : ℕ) :
+    (game b).gradientPlay μ η uniform t = uniform :=
+  Function.iterate_fixed ((gradientStep_eq_self_iff hη).mpr fun i q =>
+    (linearGain_uniform b μ i q).le) t
 
 /-- The Nash policy that mixes equally does not maximize the potential. Agreement on one action
 has twice its value. -/

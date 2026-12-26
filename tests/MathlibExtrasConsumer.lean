@@ -384,6 +384,11 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} [∀ i, Fi
   intro j _ hj
   simp [l1Dist, Function.update_of_ne hj]
 
+-- Projecting the weights of a law gives the law back.
+example {X : Type*} [Fintype X] [Nonempty X] (p : StdSimplex ℝ X) :
+    simplexProjection (fun x => p.weights x) = p :=
+  (simplexProjection_eq_iff _ p).mpr fun q => by simp
+
 end ProductLaws
 
 section QuadraticAndSchur

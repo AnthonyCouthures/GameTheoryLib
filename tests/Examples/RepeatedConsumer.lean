@@ -18,6 +18,14 @@ example (μ : Convexity.StdSimplex ℝ Unit) : ¬ ∀ π π',
   have := CoordinationPlay.one_div_le_of_lower_bound _ h
   norm_num at this
 
+-- Gradient play can stay at a Nash policy that is worse than another policy for both players.
+example (b : Set.Ico (0 : ℝ) 1) (μ : Convexity.StdSimplex ℝ Unit) (t : ℕ) :
+    (CoordinationPlay.game b).gradientPlay μ 1 CoordinationPlay.uniform t =
+      CoordinationPlay.uniform ∧ ∃ π, ∀ s i, (CoordinationPlay.game b).value
+        CoordinationPlay.uniform s i < (CoordinationPlay.game b).value π s i :=
+  ⟨CoordinationPlay.gradientPlay_uniform b μ one_pos t, _,
+    CoordinationPlay.value_uniform_lt b true⟩
+
 end CoordinationPlay
 
 section CournotLearning
