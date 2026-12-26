@@ -107,11 +107,11 @@ example {G : MeanFieldGame T X A} (hG : G.IsDecoupled) (π : Policy T X A) (t : 
 -- than `ε`.
 example [Finite X] [Finite A] {G : MeanFieldGame T X A} (hG : G.IsDecoupled)
     (hc : ∀ t x a, Continuous (G.payoff t x a)) {π : Policy T X A} (hπ : G.IsEquilibrium π)
-    {ε : ℝ} (hε : 0 < ε) : ∃ N₀, ∀ N ≥ N₀, ∀ _ : NeZero N,
+    {ε : ℝ} (hε : 0 < ε) : ∃ N₀, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
       (G.finiteGame (Fin N)).IsApproxNashEquilibrium ε fun _ => π := by
   obtain ⟨N₀, h⟩ := hG.exists_forall_isApproxNashEquilibrium hc
     (isApproxEquilibrium_zero_iff.mpr hπ) hε
-  exact ⟨N₀, fun N hN hN0 => hG.isApproxNashEquilibrium_of_withHistory (h N hN hN0)⟩
+  exact ⟨N₀, fun N _ hN => hG.isApproxNashEquilibrium_of_withHistory (h N hN)⟩
 
 -- An affine payoff in one decision time: the error is the oscillation of the coefficients over `N`.
 example {G : MeanFieldGame 0 X A} (hG : G.IsDecoupled) (f : X × A → ℝ)

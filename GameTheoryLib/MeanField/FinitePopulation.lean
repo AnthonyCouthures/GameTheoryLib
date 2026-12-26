@@ -288,7 +288,7 @@ Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Theorem 2.1.
 theorem IsDecoupled.exists_forall_isApproxNashEquilibrium [Finite X] [Finite A]
     (hG : G.IsDecoupled) (hc : ∀ t x a, Continuous (G.payoff t x a))
     (hπ : G.IsApproxEquilibrium ε₀ π) {ε : ℝ} (hε : ε₀ < ε) :
-    ∃ N₀, ∀ N ≥ N₀, ∀ _ : NeZero N,
+    ∃ N₀, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
       (G.withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium ε fun _ => π.ignoreHistory := by
   have := Fintype.ofFinite X
   have := Fintype.ofFinite A
@@ -312,7 +312,7 @@ theorem IsDecoupled.exists_forall_isApproxNashEquilibrium [Finite X] [Finite A]
     simpa using h2
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp (hlim.eventually (gt_mem_nhds
     (show 0 < 2 * η by positivity)))
-  refine ⟨N₀, fun N hN _ i ρ => ?_⟩
+  refine ⟨N₀, fun N _ hN i ρ => ?_⟩
   refine (isApproxNash_of_add_mul_l1Dist (ι := Fin N) hL hr hG hπ i ρ).trans
     (add_le_add_right ?_ _)
   have hsmall := mul_lt_mul_of_pos_left (hN₀ N hN) hT
