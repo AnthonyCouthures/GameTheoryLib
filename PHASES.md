@@ -1477,7 +1477,28 @@ convex. Its Shapley value is proportional to the weights. The
 
 ### 8E Balanced games
 
-- [ ] **Prove the Bondareva–Shapley theorem** on games with a nonempty core.
+- [x] **Prove the Bondareva–Shapley theorem.**
+  [Balanced weights](GameTheoryLib/Coalitional/Balanced.lean) are numbers $w_S\ge0$ with
+  $\sum_{S\ni i}w_S=1$ for every player $i$. A game is balanced if $\sum_Sw_Sv(S)\le v(N)$ for all
+  balanced weights. With finitely many players and real payoffs, the core is not empty if and only if
+  the game is balanced (`core_nonempty_iff_isBalanced`).
+
+It is enough to consider sets of nonempty coalitions with positive weights
+(`isBalanced_iff_forall_collection`). A nonempty core implies the condition over every ordered
+commutative ring. The converse uses the
+[minimax theorem](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean).
+
+Balanced weights are reduced if no other balanced weights are positive only where they are. There are
+finitely many of them (`finite_setOf_isReducedWeights`), and it is enough to check these
+(`core_nonempty_iff_forall_isReducedWeights`).
+
+**Example.** Three players obtain $1$ together and nothing alone. If the
+[pairs](GameTheoryLib/Examples/Coalitional/PairGame.lean) obtain $a$, $b$ and $c$, the core is not empty
+if and only if $a+b+c\le2$ and $a,b,c\le1$.
+
+**Plan & Read.** [Implementation plan](plans/8.md#8e-balanced-games). `[MSZ20]` §18.3, Theorems 18.14
+and 18.19, `[Sha67]` §3 and Theorems 1 and 2, `[Bon63]` Theorem 2.1. Small mistakes in the last two are
+in the notes on [Shapley](plans/Sha67-errata.md) and [Bondareva](plans/Bon63-errata.md).
 
 ---
 

@@ -389,7 +389,7 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
 
--- Phase 8 · Coalitional games (8A–8D)
+-- Phase 8 · Coalitional games (8A–8E)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
 #print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
 #print axioms GameTheoryLib.CoalitionalGame.convex_core
@@ -412,6 +412,10 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.isConvex_iff_forall_exists_mem_core
 #print axioms GameTheoryLib.CoalitionalGame.IsConvex.shapleyValue_mem_core
 #print axioms GameTheoryLib.CoalitionalGame.IsConvex.isStableSet_iff
+#print axioms GameTheoryLib.CoalitionalGame.isBalanced_iff_forall_collection
+#print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced
+#print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
+#print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
@@ -559,6 +563,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_notMem_core
 #print axioms GameTheoryLib.Examples.Investment.isExactPotential
 #print axioms GameTheoryLib.Examples.Majority.not_isConvex
+#print axioms GameTheoryLib.Examples.PairGame.isBalanced_iff
+#print axioms GameTheoryLib.Examples.PairGame.notMem_core_of_neg
 #print axioms GameTheoryLib.Examples.SquareGame.proportional_mem_core
 #print axioms GameTheoryLib.Examples.SquareGame.worth_add_worth_eq
 

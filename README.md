@@ -72,8 +72,10 @@ import GameTheoryLib.Papers
 Paper wrappers have their own theorem count and stay outside the root import.
 
 Corrections to other papers are in the notes on
+[the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Monderer and Shapley (1996)](plans/MS96b-errata.md), on fictitious play,
+[the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
 [the 1971 report of Shapley](plans/Sha71-errata.md), on convex games, and
 [the 1999 preprint of Ui (2000)](plans/Ui00-errata.md), on Shapley values and
 potential games.
@@ -141,7 +143,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   games with transferable utility and the module they form, imputations, the
   core, domination, the Shapley value with its axioms and the potential of Hart
   and Mas-Colell, exact potential games as games whose payoffs are Shapley
-  values, and convex games.
+  values, convex games, and the Bondareva–Shapley theorem.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
   reusable convex-simplex, Bochner-integral, Hoeffding, trajectory-measure,
   first-order, Frank–Wolfe, metric-projection, pseudoinverse, graph-flow /

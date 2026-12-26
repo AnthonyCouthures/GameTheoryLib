@@ -229,6 +229,7 @@ GameTheoryLib/
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── Coalitional.lean                    (umbrella)
 ├── Coalitional/                        games with transferable utility
+│   ├── Balanced.lean                     balanced weights & the Bondareva–Shapley theorem
 │   ├── Convex.lean                       convex games & their cores
 │   ├── Core.lean                         imputations, the core, convexity & compactness
 │   ├── Defs.lean                         CoalitionalGame & the module of games
@@ -350,6 +351,7 @@ Active module flow:
   NormalForm/Potential/Interaction + Coalitional/ShapleyValue ──► Coalitional/PotentialGames
   Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
   Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
+  NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
