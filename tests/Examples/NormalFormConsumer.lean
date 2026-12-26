@@ -327,6 +327,10 @@ example : (InfiniteLine.game fun a b : Bool => if a = b then (1 : ℤ) else 0).I
       (fun _ => true) ≠ 0}.Infinite :=
   ⟨InfiniteLine.isExactPotentialGame _, InfiniteLine.infinite_pairTerm_ne_zero (by simp)⟩
 
+-- No exact potential of the agreement game is continuous, so none is constant.
+example (c : ℝ) : ¬InfiniteLine.agreementGame.IsExactPotential fun _ : ℤ → Bool => c := fun h =>
+  InfiniteLine.not_continuous h continuous_const
+
 end InfiniteLine
 
 section MatchingPennies

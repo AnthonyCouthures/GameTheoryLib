@@ -250,21 +250,24 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
 
 \begin{theorem}[Infinitely many players]
   \label{thm:infinite-interaction}
-  \lean{GameTheoryLib.StrategicGame.isExactPotentialGame_of_interaction, GameTheoryLib.Examples.InfiniteLine.pairTerm_pair, GameTheoryLib.Examples.InfiniteLine.infinite_pairTerm_ne_zero, GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame}
+  \lean{GameTheoryLib.StrategicGame.isExactPotentialGame_of_interaction, GameTheoryLib.Examples.InfiniteLine.pairTerm_pair, GameTheoryLib.Examples.InfiniteLine.infinite_pairTerm_ne_zero, GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame, GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range, GameTheoryLib.Examples.InfiniteLine.not_continuous}
   \leanok
   \uses{def:potential-games, thm:exact-potential-test}
   Let $N$ be any set, and let $u_i = \sum_{S \ni i} \Phi_S$ over finite sets $S$, where $\Phi_S$ depends
   only on the actions of the players in $S$ and each player belongs to finitely many $S$ with
   $\Phi_S \ne 0$. Then the game has an exact potential, although $\sum_S \Phi_S$ may not exist. This
   holds for example if there is one player for each integer and each pair of neighbours has a common
-  payoff. A remark after Definition~2 of~\cite{Ui2000} says the opposite.
+  payoff. If neighbours receive one for choosing the same action, no exact potential is bounded or
+  continuous. The remark after Definition~2 of~\cite{Ui2000} says that such games are not potential
+  games in the usual sense.
 \end{theorem}
 
 \begin{proof}
   \leanok
   Let $i$ and $j$ move in turn, and then move back. Only finitely many terms contain $i$ or $j$, and
   the payoff changes of the movers are the changes of the sum of these terms. They cancel around the
-  cycle, so there is an exact potential.
+  cycle, so there is an exact potential. In the last example, start from a profile where all
+  neighbours differ. Each even player who switches raises the potential by $2$.
 \end{proof}
 
 \begin{theorem}[Payoffs that are Shapley values]

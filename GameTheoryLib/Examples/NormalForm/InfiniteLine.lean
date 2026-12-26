@@ -2,11 +2,13 @@ module
 
 public import GameTheoryLib.NormalForm.Potential.Basic
 public import Mathlib.Algebra.Group.Int.Defs
+public import Mathlib.Topology.Instances.Real.Lemmas
 
 import GameTheoryLib.NormalForm.Potential.Interaction
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.Tactic.Linarith
 
 /-!
 # Players on an infinite line
@@ -16,9 +18,12 @@ depends on their two actions. If all players choose the same action, infinitely 
 contribute, so the sum over all pairs does not exist. But each player belongs to two pairs, and the
 game has an exact potential.
 
+This potential can be of little use. If each of two neighbours receives one for choosing the same
+action, no exact potential is bounded, and so none is continuous.
+
 Ui, *A Shapley Value Representation of Potential Games* (February 1999 version), p. 15, says that
-games with countably many players and local interactions do not have a potential. See
-`plans/Ui00-errata.md`.
+games with countably many players and local interactions are not potential games in the usual sense.
+See `plans/Ui00-errata.md`.
 -/
 
 namespace GameTheoryLib.Examples.InfiniteLine
@@ -76,6 +81,64 @@ theorem isExactPotentialGame (w : A → A → U) : (game w).IsExactPotentialGame
     refine Eq.symm ((congrArg₂ (· + ·) (pairTerm_pair w i σ) (pairTerm_pair w (i - 1) σ)).trans ?_)
     rw [sub_add_cancel]
     rfl
+
+section Agreement
+
+/-- Each pair of neighbours receives one if they choose the same action. -/
+noncomputable abbrev agreementGame : StrategicGame ℤ ℝ :=
+  game fun a b : Bool => if a = b then 1 else 0
+
+/-- Neighbours differ everywhere, except that the first `n` even players from `0` on have switched
+to the action of their neighbours. -/
+private def switched (n : ℕ) (k : ℤ) : Bool := decide (k % 2 = 1 ∨ (0 ≤ k ∧ k < 2 * n))
+
+private theorem switched_succ (n : ℕ) :
+    Function.update (switched n) (2 * n) true = switched (n + 1) := by
+  funext k
+  rcases eq_or_ne k (2 * n) with rfl | hk
+  · simp [switched]
+  · rw [Function.update_of_ne hk, switched, switched, decide_eq_decide]
+    push_cast
+    omega
+
+private theorem potential_switched {Φ : (ℤ → Bool) → ℝ} (hΦ : agreementGame.IsExactPotential Φ)
+    (n : ℕ) : Φ (switched n) = Φ (switched 0) + 2 * n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    let pay (σ : ℤ → Bool) (i : ℤ) : ℝ :=
+      (if σ i = σ (i + 1) then 1 else 0) + if σ (i - 1) = σ i then 1 else 0
+    have h : Φ (switched (n + 1)) - Φ (switched n) =
+        pay (switched (n + 1)) (2 * n) - pay (switched n) (2 * n) := by
+      rw [← switched_succ]
+      exact hΦ (switched n) (2 * n) true
+    have hodd (m : ℕ) : switched m (2 * n + 1) = true ∧ switched m (2 * n - 1) = true := by
+      constructor <;> simp only [switched, decide_eq_true_eq] <;> omega
+    have h₀ : switched n (2 * n) = false := by simp [switched]
+    have h₁ : switched (n + 1) (2 * n) = true := by
+      simp only [switched, decide_eq_true_eq]
+      omega
+    simp only [pay, h₀, h₁, hodd, ih] at h
+    norm_num at h
+    push_cast
+    linarith
+
+/-- No exact potential of the agreement game is bounded above. -/
+theorem not_bddAbove_range {Φ : (ℤ → Bool) → ℝ} (hΦ : agreementGame.IsExactPotential Φ) :
+    ¬BddAbove (Set.range Φ) := by
+  rintro ⟨C, hC⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt (C - Φ (switched 0))
+  have h := hC ⟨switched n, rfl⟩
+  rw [potential_switched hΦ] at h
+  have : (0 : ℝ) ≤ n := n.cast_nonneg
+  linarith
+
+/-- No exact potential of the agreement game is continuous for the product topology. -/
+theorem not_continuous {Φ : (ℤ → Bool) → ℝ} (hΦ : agreementGame.IsExactPotential Φ) :
+    ¬Continuous Φ :=
+  fun hc => not_bddAbove_range hΦ (isCompact_range hc).bddAbove
+
+end Agreement
 
 end
 

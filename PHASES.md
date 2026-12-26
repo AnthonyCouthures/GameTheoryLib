@@ -1439,7 +1439,8 @@ product equally. Then $\frac12\sum_{i<j}a_ia_j-\sum_ic_i(a_i)$ is an exact poten
 With infinitely many players the sum of all $\Phi_S$ may not exist. If each player belongs to finitely
 many sets with $\Phi_S\neq0$, there is still an exact potential (`isExactPotentialGame_of_interaction`).
 An example has [one player for each integer](GameTheoryLib/Examples/NormalForm/InfiniteLine.lean).
-This corrects a remark in `[Ui00]`, see the [errata and proof notes](plans/Ui00-errata.md).
+Its exact potential can be neither bounded nor continuous. This makes a remark in the 1999 version of
+`[Ui00]` precise, see the [errata and proof notes](plans/Ui00-errata.md).
 
 **Plan & Read.** [Implementation plan](plans/8.md#8c-shapley-values-and-potential-games). `[Ui00]`
 Theorems 2 and 3, `[MS96]` Theorem 6.1, `[HMC89]` Theorem A.

@@ -4,14 +4,15 @@ These are GameTheoryLib's working notes from the [Lean formalization](8.md#8c-sh
 of Ui, *A Shapley Value Representation of Potential Games*, Games and Economic
 Behavior 31(1), 121–135 (2000). “Proved” refers to the Lean statement or
 counterexample. Numbers and pages follow the author's version of February 1999.
-The published version was not compared, so these points may be corrected there.
+These notes are about that version only. The published one was not compared, and these points may
+be corrected there.
 
 The main results, Theorems 2 and 3, stand and are proved for finitely many players.
 
 | Finding | February 1999 | Status |
 |---|---|---|
 | [Normalization of the potential](#normalization-of-the-potential) | §4, p. 11 | Missing condition in a summary, proved to be needed |
-| [Infinitely many players](#infinitely-many-players) | Remark after Definition 2, p. 15 | The usual potential does exist, proved |
+| [Infinitely many players](#infinitely-many-players) | Remark after Definition 2, p. 15 | The usual potential exists, but can be unbounded and discontinuous, proved |
 
 ## Normalization of the potential
 
@@ -41,7 +42,14 @@ changes on a path from it. This choice uses the axiom of choice, so there is no 
 
 In [InfiniteLine.lean](../GameTheoryLib/Examples/NormalForm/InfiniteLine.lean) there is one player for
 each integer, and each pair of neighbours has a common payoff. Infinitely many pairs can contribute,
-but the game has an exact potential. The games of Blume (1993) were not checked one by one.
+but the game has an exact potential.
+
+This does not make the potential useful. Let each of two neighbours receive one if they choose the same
+action, and start from a profile where all neighbours differ. If the players $0,2,\dots,2n-2$ switch, any
+exact potential grows by $2n$. So no exact potential is bounded (`not_bddAbove_range`), and none is
+continuous for the product topology (`not_continuous`). The point of Definition 2 stands: with
+infinitely many players, the terms $\Phi_S$ are the right object, and not a function $V$. The games of
+Blume (1993) were not checked one by one.
 
 ## Author follow-up
 

@@ -467,6 +467,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
+#print axioms GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame
+#print axioms GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range
 
 -- Headline worked examples · Dynamic
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
@@ -550,7 +552,6 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_eq
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_notMem_core
 #print axioms GameTheoryLib.Examples.Investment.isExactPotential
-#print axioms GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1
