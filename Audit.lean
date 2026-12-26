@@ -284,6 +284,11 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_payoff_eq_add
+#print axioms GameTheoryLib.StochasticGame.IsApproxStationary.isApproxNashPolicy
+#print axioms GameTheoryLib.StochasticGame.IsUnitBallStationary.isApproxNashPolicy
+#print axioms GameTheoryLib.StochasticGame.isApproxStationary_zero_iff
+#print axioms GameTheoryLib.StochasticGame.hasDerivWithinAt_value
+#print axioms GameTheoryLib.StochasticGame.IsMarkovPotential.hasDerivWithinAt
 
 -- Phase 5C · No-regret learning
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
@@ -481,6 +486,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
 #print axioms GameTheoryLib.Examples.OpposingStates.value_of_fair
 #print axioms GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential
+#print axioms GameTheoryLib.Examples.OneMistake.isUnitBallStationary
+#print axioms GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_regrets
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_saddle

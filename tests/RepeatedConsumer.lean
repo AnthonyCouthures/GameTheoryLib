@@ -140,6 +140,33 @@ example {φ : S → (∀ i, A i) → ℝ} (hP : ∀ s a, G.transition s a = .sin
     (hφ : ∀ s, (G.stateGame s).IsExactPotential (φ s)) : ∃ Φ, G.IsMarkovPotential Φ :=
   ⟨_, StochasticGame.isMarkovPotential_of_isExactPotential_stateGame hP hφ⟩
 
+section Gradient
+
+variable [Fintype S] [DecidableEq S] [∀ i, Fintype (A i)] {μ : StdSimplex ℝ S}
+
+-- Four equally likely first states: a policy that is stationary up to `ε` loses at most
+-- `4 * ε / (1 - β)`.
+example {ε : ℝ} {π : StochasticGame.Policy S A} (hμ : ∀ y, μ.weights y = 1 / 4)
+    (h : G.IsApproxStationary μ ε π) : G.IsApproxNashPolicy (4 * ε / (1 - G.discount)) π := by
+  have hD := G.hasMismatchBound_of_le (μ := μ) (m := 1 / 4) (by norm_num) fun y => (hμ y).ge
+  rw [one_div_one_div] at hD
+  exact h.isApproxNashPolicy hD
+
+-- Stationary policies are Nash policies when every state is a possible first state.
+example {π : StochasticGame.Policy S A} (hμ : ∀ y, 0 < μ.weights y)
+    (h : ∀ i q, G.linearGain μ π i q ≤ 0) : G.IsNashPolicy π :=
+  (StochasticGame.isApproxStationary_zero_iff hμ).mp h
+
+-- Every player's policy gradient is the gradient of the potential.
+example {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
+    (q : S → MixedStrategy (A i)) :
+    derivWithin (fun t => μ.iConvexComb fun s =>
+      Φ s (Function.update π i fun y => mix (π i y) (q y) t)) (Set.Icc 0 1) 0 =
+        ∑ s, ∑ a, G.policyGradient μ π i s a * ((q s).weights a - (π i s).weights a) :=
+  (hΦ.hasDerivWithinAt μ π i q).derivWithin (uniqueDiffOn_Icc_zero_one 0 (by simp))
+
+end Gradient
+
 end AnyNumberOfPlayers
 
 section Learning

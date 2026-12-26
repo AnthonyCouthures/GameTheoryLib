@@ -187,6 +187,28 @@ theorem discountedSum_sub (hβ : |β| < 1) (f v : S → ℝ) :
   simp only [nextMean_eq_sum, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
   ring
 
+/-- Changing the chain from `P` to `P'` changes the discounted sum by the discounted effect of
+the new transitions on the old sum, along the new chain. -/
+theorem discountedSum_sub_discountedSum (hβ : |β| < 1) (P P' : S → StdSimplex ℝ S) (f : S → ℝ) :
+    discountedSum P' β f - discountedSum P β f = discountedSum P' β fun s =>
+      β * ((P' s).iConvexComb (discountedSum P β f) - (P s).iConvexComb (discountedSum P β f)) := by
+  rw [discountedSum_sub hβ]
+  congr 1
+  funext s
+  rw [discountedSum_eq hβ f s]
+  ring
+
+/-- If the two chains give averages of the old discounted sum within `c` of each other, then the
+discounted sums are within `|β| * c / (1 - |β|)`. -/
+theorem abs_discountedSum_sub_discountedSum_le (hβ : |β| < 1) {P P' : S → StdSimplex ℝ S}
+    {f : S → ℝ} {c : ℝ} (h : ∀ s, |(P' s).iConvexComb (discountedSum P β f) -
+      (P s).iConvexComb (discountedSum P β f)| ≤ c) (s : S) :
+    |discountedSum P' β f s - discountedSum P β f s| ≤ |β| * c / (1 - |β|) := by
+  rw [← Pi.sub_apply, discountedSum_sub_discountedSum hβ]
+  refine abs_discountedSum_le hβ (fun y => ?_) s
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left (h y) (abs_nonneg β)
+
 section Occupancy
 
 variable [DecidableEq S]

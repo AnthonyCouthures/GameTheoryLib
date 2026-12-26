@@ -40,6 +40,12 @@ example [Fintype S] [DecidableEq S] [MeasurableSpace S] [MeasurableSingletonClas
   simp_rw [integral_tsum_chainState P h]
   exact sum_occupancy h s
 
+-- Replacing one step of a chain that never moves changes the discounted sum in proportion.
+example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discountedSum (.single ·) β f) -
+    discountedSum (.single ·) β f s| ≤ c) :
+    |discountedSum P β f s - discountedSum (.single ·) β f s| ≤ |β| * c / (1 - |β|) :=
+  abs_discountedSum_sub_discountedSum_le hβ (fun y => by rw [iConvexComb_single]; exact h y) s
+
 end DiscountedChains
 
 section DiscountedTrajectories
@@ -356,6 +362,19 @@ example (q : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X) (h : ∀ n a, p n
   exact integral_step q n f
 
 end PrefixLaws
+
+section ProductLaws
+
+open Convexity
+
+-- With one factor replaced by a point mass, only the other coordinates stay random.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} (p : ∀ i, StdSimplex ℝ (X i))
+    (i : ι) (a : X i) (f : (∀ j, X j) → ℝ) :
+    (independentProduct (Function.update p i (.single a))).iConvexComb f =
+      (independentProduct p).iConvexComb fun x => f (Function.update x i a) := by
+  rw [iConvexComb_independentProduct_update, iConvexComb_single]
+
+end ProductLaws
 
 section QuadraticAndSchur
 

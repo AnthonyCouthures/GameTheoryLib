@@ -49,6 +49,21 @@ example {ε : ℝ} (hε : 0 < ε) :
 
 end FictitiousPlay
 
+section OneMistake
+
+open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+-- With one state, the loss is one, but the bound with `√|S|` is only `1 / √2`.
+example (μ : StdSimplex ℝ Unit) :
+    (OneMistake.game Unit).IsUnitBallStationary μ (1 / √2) (OneMistake.mistake ()) ∧
+      ¬ (OneMistake.game Unit).IsApproxNashPolicy (1 / √2) (OneMistake.mistake ()) := by
+  have hμ : μ.weights () = 1 := by simp
+  refine ⟨hμ ▸ OneMistake.isUnitBallStationary, fun h => ?_⟩
+  rw [OneMistake.isApproxNashPolicy_iff, le_div_iff₀ (by positivity), one_mul] at h
+  exact h.not_gt (Real.one_lt_sqrt_two)
+
+end OneMistake
+
 section OnlineLearning
 
 open NoRegret Set
