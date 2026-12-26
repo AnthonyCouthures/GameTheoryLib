@@ -105,6 +105,23 @@ theorem isExactPotential_of_mixedExtension {U : G.mixedExtension.Profile → ℝ
   isWeightedPotential_one_iff.mp
     (isWeightedPotential_of_mixedExtension (isWeightedPotential_one_iff.mpr hU))
 
+/-- The mixed extension has a weighted potential if and only if the game has one with the
+same weights.
+
+Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.10. -/
+theorem exists_isWeightedPotential_mixedExtension_iff :
+    (∃ U, G.mixedExtension.IsWeightedPotential w U) ↔ ∃ Φ, G.IsWeightedPotential w Φ :=
+  ⟨fun ⟨_, hU⟩ => ⟨_, isWeightedPotential_of_mixedExtension hU⟩,
+    fun ⟨_, hΦ⟩ => ⟨_, hΦ.mixedExtension⟩⟩
+
+/-- The mixed extension is an exact potential game if and only if the game is one.
+
+Reference: Monderer & Shapley, *Potential Games* (1996), Lemma 2.10. -/
+theorem isExactPotentialGame_mixedExtension_iff :
+    G.mixedExtension.IsExactPotentialGame ↔ G.IsExactPotentialGame :=
+  ⟨fun ⟨_, hU⟩ => ⟨_, isExactPotential_of_mixedExtension hU⟩,
+    fun ⟨_, hΦ⟩ => ⟨_, hΦ.mixedExtension⟩⟩
+
 end
 
 end GameTheoryLib.StrategicGame

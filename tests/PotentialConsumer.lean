@@ -135,9 +135,13 @@ example (hΦ : G.IsExactPotential Φ) {μ : G.mixedExtension.Profile}
     G.mixedExtension.IsNashEquilibrium μ :=
   (hΦ.mixedExtension.isOrdinalPotential.isNashEquilibrium_iff μ).mpr fun _ _ => hmax _
 
--- A game has an exact potential if and only if its mixed extension does.
-example : G.mixedExtension.IsExactPotentialGame ↔ G.IsExactPotentialGame :=
-  ⟨fun ⟨_, hU⟩ => ⟨_, StrategicGame.isExactPotential_of_mixedExtension hU⟩,
-    fun ⟨_, hΦ⟩ => ⟨_, hΦ.mixedExtension⟩⟩
+-- Without an exact potential, mixed strategies do not help.
+example (h : ¬ G.IsExactPotentialGame) : ¬ G.mixedExtension.IsExactPotentialGame :=
+  StrategicGame.isExactPotentialGame_mixedExtension_iff.not.mpr h
+
+-- The weights of the players stay the same.
+example {w : N → ℝ} (h : ∃ U, G.mixedExtension.IsWeightedPotential w U) :
+    ∃ Φ, G.IsWeightedPotential w Φ :=
+  StrategicGame.exists_isWeightedPotential_mixedExtension_iff.mp h
 
 end MixedPotential

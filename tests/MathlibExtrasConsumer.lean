@@ -325,6 +325,27 @@ example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex �
 
 end Mixture
 
+section MultiAffine
+
+open Function
+
+-- For the product of two numbers in the unit interval, a joint move from `0` to `δ` has no
+-- first-order effect, because neither single move to `1` changes the product.
+example (δ : unitInterval) :
+    let U : (Fin 2 → unitInterval) → ℝ := fun x => x 0 * x 1
+    |U (fun _ => δ) - U 0| ≤ 2 * 1 * δ * 2 ∧ |U (fun _ => δ) - U 0| ≤ 4 * 1 * δ ^ 2 * 2 ^ 2 := by
+  intro U
+  have hB (x) : |U x| ≤ 1 := (abs_of_nonneg (x 0 * x 1).2.1).trans_le (x 0 * x 1).2.2
+  have hU (x : Fin 2 → unitInterval) (i) :
+      U (update x i δ) = (1 - δ) * U (update x i 0) + δ * U (update x i 1) := by
+    fin_cases i <;> simp [U, mul_comm]
+  have h₁ := abs_piecewise_sub_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+    fun _ _ => rfl
+  have h₂ := abs_piecewise_sub_sum_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+  exact ⟨by simpa using h₁, by simpa [U] using h₂⟩
+
+end MultiAffine
+
 section StepSizes
 
 open Filter Topology
