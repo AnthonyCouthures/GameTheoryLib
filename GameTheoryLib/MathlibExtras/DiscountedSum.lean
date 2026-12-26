@@ -195,6 +195,7 @@ variable (P β) in
 /-- Discounted number of visits to `y` when the chain starts at `s`. The first date counts. -/
 @[expose] noncomputable def occupancy (s y : S) : ℝ := discountedSum P β (Pi.single y 1) s
 
+omit [Finite S] in
 /-- A discounted sum weights each state by its occupancy. -/
 theorem discountedSum_eq_sum_occupancy [Fintype S] (hβ : |β| < 1) (f : S → ℝ) (s : S) :
     discountedSum P β f s = ∑ y, occupancy P β s y * f y := by
@@ -230,6 +231,7 @@ theorem one_le_occupancy_self (h₀ : 0 ≤ β) (h₁ : β < 1) (s : S) : 1 ≤ 
   rw [occupancy, discountedSum_eq hβ, Pi.single_eq_same]
   exact le_add_of_nonneg_right (mul_nonneg h₀ h)
 
+omit [Finite S] in
 /-- The occupancies of all states add up to the total weight of all dates. -/
 theorem sum_occupancy [Fintype S] (hβ : |β| < 1) (s : S) :
     ∑ y, occupancy P β s y = 1 / (1 - β) := by

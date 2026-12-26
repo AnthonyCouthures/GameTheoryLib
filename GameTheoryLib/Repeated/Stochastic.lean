@@ -11,5 +11,6 @@ public import GameTheoryLib.Repeated.Stochastic.Shapley
 
 Statewise auxiliary games, Shapley's Bellman contraction, discounted path
 costs, and stationary mixed saddle optimality against behavioral strategies
-for zero-sum games. Values of stationary policies for any number of players.
+for zero-sum games, and values, best responses and Markov potentials for any
+number of players.
 -/

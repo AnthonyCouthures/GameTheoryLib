@@ -59,6 +59,7 @@ noncomputable def auxiliary (v : S → N → ℝ) (s : S) : StrategicGame N ℝ 
   strategy := A
   payoff a i := G.payoff s a i + G.discount * (G.transition s a).iConvexComb fun y => v y i
 
+/-- The discount factor has absolute value less than one, as the series lemmas require. -/
 theorem abs_discount_lt_one : |G.discount| < 1 := by
   rw [abs_of_nonneg G.discount_nonneg]
   exact G.discount_lt_one

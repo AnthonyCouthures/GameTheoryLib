@@ -106,6 +106,7 @@ theorem value_lt_value_update_single [DecidableEq S] {s : S} {a : A i}
   have := iConvexComb_actionValue_le_value hq s
   rwa [update_self, iConvexComb_single] at this
 
+omit [Finite S] in
 /-- If a deterministic policy of player `i` has the largest sum of values over all first
 states, then no action improves on it in one step at any state. -/
 theorem actionValue_le_of_sum_le [Fintype S] {d : S → A i} (hd : π i = fun s => .single (d s))
