@@ -19,11 +19,11 @@ players share an objective.
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria),
 [7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games),
-[7C](#7c-potential-games) and [7D](#7d-finitely-many-players) are complete.**
+[7C](#7c-potential-games), [7D](#7d-finitely-many-players) and
+[7E](#7e-computing-equilibria) are complete.**
 
-The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games) and
-[7E](#7e-computing-equilibria).
+The open subphases are [5B](#5b-approachability) and
+[5E](#5e-strategic-communication-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -1242,7 +1242,33 @@ best deviation gains exactly $c(1-c/\kappa)/(2N)$. So order $1/N$ is attained fo
 
 ### 7E Computing equilibria
 
-- [ ] **Bound the error of Frank–Wolfe on flows, also in the $N$-player game.**
+- [x] **Bound the error of Frank–Wolfe on flows, also in the $N$-player game.**
+  In round $k$, take a [best reply](GameTheoryLib/MeanField/BestReplyAveraging.lean) to the
+  population flow and give its flow the weight $\gamma_k$ in the next one (`IsBestReplyRun`). This
+  is [Frank–Wolfe](GameTheoryLib/MathlibExtras/FrankWolfe.lean) on the flows. Its gap in a round
+  is the most a single player can gain, so it is known during the run
+  (`IsBestReplyRun.isApproxEquilibrium_iff`).
+
+Let the transitions not depend on the population, and let states and actions be finite. All three
+bounds need a potential and payoffs that are $L$-Lipschitz in the $\ell^1$ distance. The total
+potential then has curvature at most $4L(T+1)$ (`IsPotential.hasCurvatureBound`).
+
+| Policy | Weights | Concave potential? | Error in the mean field game |
+|---|---|---|---|
+| last round $K\ge2$ | $2/(k+2)$ | yes | $8(T+1)L/\sqrt{K+2}$ |
+| round with the smallest gain among $0,\dots,K-1$, $K\ge2$ | $3/(k+3)$ | yes | $36(T+1)LK/((K+4)(K-1))$ |
+| round with the smallest gain among $0,\dots,K-1$ | $1/\sqrt K$ | no | $(\Phi(m_K)-\Phi(m_0)+2(T+1)L)/\sqrt K$ |
+
+If all $N$ players use this policy, add the error $(T+1)L(2\sqrt{(d-1)/N}+2/N)$ of 7D. These are
+known kinds of bounds. The first part is in `[GPL+22]` for discounted games, and the second part is
+in `[MER+22]` for another Lipschitz condition.
+
+**Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and
+$\kappa=1$, start from "nobody moves". After two rounds a third of the population moves, and the best
+deviation with $N$ players gains exactly $1/18+1/(9N)$.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7e-computing-equilibria). `[GPL+22]` Section 4.1 and
+Theorem 3, `[Jag13]`, `[MER+22]` Theorem 23.
 
 ---
 

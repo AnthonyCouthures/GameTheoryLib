@@ -1011,6 +1011,29 @@ example {π : Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsEquilibrium π) (N : �
     ← div_div]
   norm_num
 
+-- After 98 rounds, 10,000 players gain at most 1.6404 by deviating. The guarantee is cautious: two
+-- rounds already leave a gain below 0.056.
+example {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsBestReplyRun γ π β)
+    (hγ : ∀ k, γ k = 2 / (k + 2)) (h0 : share (π 0) = 0) :
+    ((game (1 / 2) 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (16404 / 10000)
+      (fun _ => (π 98).ignoreHistory) ∧
+    ((game (1 / 2) 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (56 / 1000)
+      (fun _ => (π 2).ignoreHistory) := by
+  constructor
+  · have hN := h.isApproxNashEquilibrium_last (ι := Fin 10000) isDecoupled isPotential
+      (isPayoffLipschitz zero_le_one) zero_le_one (isConcaveOnSimplex_potential zero_le_one) hγ
+      (K := 98) (by norm_num)
+    have h1 : √((98 : ℕ) + 2 : ℝ) = 10 :=
+      (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+    have h2 : √(((Fintype.card Bool : ℝ) - 1) / Fintype.card (Fin 10000)) = 1 / 100 := by
+      rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
+      norm_num
+    rw [h1, h2] at hN
+    norm_num at hN ⊢
+    exact hN
+  · rw [isApproxNashEquilibrium_two_rounds_iff h hγ h0]
+    norm_num
+
 end TwoSites
 
 section CyclicCrowding

@@ -124,3 +124,60 @@ example {G : MeanFieldGame 0 X A} (hG : G.IsDecoupled) (f : X × A → ℝ)
       ⟨by linarith [(hf z).2, (hf z').1], by linarith [(hf z').2, (hf z).1]⟩)
     (isApproxEquilibrium_zero_iff.mpr hπ)
   simpa using h
+
+section BestReplyAveraging
+
+variable {G : MeanFieldGame T X A} {Φ : Fin (T + 1) → StdSimplex ℝ (X × A) → ℝ} {γ : ℕ → ℝ}
+  {π β : ℕ → Policy T X A}
+
+-- A run that starts in equilibrium has error zero in this round.
+example (h : G.IsBestReplyRun γ π β) (h0 : G.IsEquilibrium (π 0)) :
+    G.replyGain (π 0) (β 0) ≤ 0 :=
+  h.isApproxEquilibrium_iff.mp (isApproxEquilibrium_zero_iff.mpr h0)
+
+-- For each tolerance, some run reaches it, with an explicit number of rounds. Here `L = 1`,
+-- there are two decision times, and `1598` rounds give the tolerance `2 / 5`.
+example [Fintype X] [Fintype A] {G : MeanFieldGame 1 X A}
+    {Φ : Fin 2 → StdSimplex ℝ (X × A) → ℝ} (hG : G.IsDecoupled) (hΦ : G.IsPotential Φ)
+    (hc : ∀ t, IsConcaveOnSimplex (Φ t)) (hr : G.IsPayoffLipschitz id 1) (π₀ : Policy 1 X A) :
+    ∃ π, G.IsApproxEquilibrium (2 / 5) π := by
+  obtain ⟨π, β, -, h⟩ := hG.exists_isBestReplyRun (γ := fun k => 2 / (k + 2))
+    (div_add_mem_Icc zero_le_two) π₀
+  have hK := h.isApproxEquilibrium_last hG hΦ hr zero_le_one hc (fun _ => rfl) (K := 1598)
+    (by norm_num)
+  have hsqrt : √((1598 : ℕ) + 2 : ℝ) = 40 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  rw [hsqrt] at hK
+  norm_num at hK
+  exact ⟨_, hK⟩
+
+-- One of the first sixteen rounds is good. It is the round with the smallest gain.
+example [Fintype X] [Fintype A] (h : G.IsBestReplyRun γ π β) (hG : G.IsDecoupled)
+    (hΦ : G.IsPotential Φ) (hc : ∀ t, IsConcaveOnSimplex (Φ t)) (hr : G.IsPayoffLipschitz id 1)
+    (hγ : ∀ k, γ k = 3 / (k + 3)) :
+    ∃ k < 16, G.IsApproxEquilibrium ((T + 1) * (48 / 25)) (π k) := by
+  obtain ⟨k, hk, hmin⟩ := (Finset.range 16).exists_min_image
+    (fun k => G.replyGain (π k) (β k)) ⟨0, by simp⟩
+  have hK := h.isApproxEquilibrium_best hG hΦ hr zero_le_one hc hγ (K := 16) (by norm_num)
+    fun j hj => hmin j (Finset.mem_range.mpr hj)
+  refine ⟨k, Finset.mem_range.mp hk, fun π' => (hK π').trans_eq ?_⟩
+  push_cast
+  ring
+
+-- Without concavity, constant weights over four rounds also give a bound with `N` players.
+example [Fintype X] [Fintype A] (h : G.IsBestReplyRun γ π β) (hG : G.IsDecoupled)
+    (hΦ : G.IsPotential Φ) (hr : G.IsPayoffLipschitz id 1) (hγ : ∀ k, γ k = 1 / 2) (N : ℕ)
+    [NeZero N] : ∃ k < 4, (G.withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium
+      ((∑ t, Φ t (G.flow (π 4) t) - ∑ t, Φ t (G.flow (π 0) t) + 2 * (T + 1)) / 2 +
+        (T + 1) * (2 * √(((Fintype.card (X × A) : ℝ) - 1) / N) + 2 / N))
+      fun _ => (π k).ignoreHistory := by
+  have hs : √((4 : ℕ) : ℝ) = 2 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  obtain ⟨k, hk, hmin⟩ := (Finset.range 4).exists_min_image
+    (fun k => G.replyGain (π k) (β k)) ⟨0, by simp⟩
+  have hK := h.isApproxNashEquilibrium_of_const (ι := Fin N) hG hΦ hr zero_le_one (K := 4)
+    (by norm_num) (by rwa [hs]) fun j hj => hmin j (Finset.mem_range.mpr hj)
+  rw [hs, Fintype.card_fin, mul_one, mul_one] at hK
+  exact ⟨k, Finset.mem_range.mp hk, hK⟩
+
+end BestReplyAveraging

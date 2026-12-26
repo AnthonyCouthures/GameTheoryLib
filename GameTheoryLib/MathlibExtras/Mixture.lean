@@ -4,6 +4,7 @@ public import GameTheoryLib.MathlibExtras.StdSimplex
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -52,6 +53,32 @@ theorem weights_mix {ι : Type*} (p q : StdSimplex ℝ ι) {s : ℝ} (hs : s ∈
 @[simp] theorem mix_one {ι : Type*} (p q : StdSimplex ℝ ι) : mix p q 1 = q := by
   refine StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
   rw [weights_mix p q (right_mem_Icc.mpr zero_le_one)]
+  ring
+
+/-- The image of a mixture is the mixture of the images. -/
+theorem map_mix {ι κ : Type*} (p q : StdSimplex ℝ ι) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
+    (g : ι → κ) : (mix p q s).map g = mix (p.map g) (q.map g) s := by
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun k => ?_)
+  rw [weights_mix _ _ hs, ← iConvexComb_weights_single ((mix p q s).map g) k,
+    ← iConvexComb_weights_single (p.map g) k, ← iConvexComb_weights_single (q.map g) k,
+    iConvexComb_map, iConvexComb_map, iConvexComb_map, iConvexComb_mix p q hs]
+
+/-- Exchanging the two laws reverses the path. -/
+theorem mix_comm {ι : Type*} (p q : StdSimplex ℝ ι) {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
+    mix q p (1 - s) = mix p q s := by
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+  rw [weights_mix _ _ hs, weights_mix _ _ ⟨sub_nonneg.mpr hs.2, sub_le_self _ hs.1⟩]
+  ring
+
+/-- The rest of the path from `s` on is the path from the mixture at `s` to the second law. -/
+theorem mix_mix {ι : Type*} (p q : StdSimplex ℝ ι) {s u : ℝ} (hs : s ∈ Ico (0 : ℝ) 1)
+    (hu : u ∈ Icc s 1) : mix (mix p q s) q ((u - s) / (1 - s)) = mix p q u := by
+  have h1 : 0 < 1 - s := sub_pos.mpr hs.2
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
+  rw [weights_mix _ _ ⟨div_nonneg (sub_nonneg.mpr hu.1) h1.le,
+    (div_le_one h1).mpr (sub_le_sub_right hu.2 s)⟩, weights_mix _ _ (Ico_subset_Icc_self hs),
+    weights_mix _ _ ⟨hs.1.trans hu.1, hu.2⟩]
+  field_simp
   ring
 
 /-- A function of laws is concave along mixtures. -/

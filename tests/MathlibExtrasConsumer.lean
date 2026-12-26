@@ -472,3 +472,15 @@ example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).i
   norm_num
 
 end EmpiricalLaw
+
+section MixturePaths
+
+open Convexity
+
+-- Halfway along the path from its midpoint, three quarters of the path are done.
+example (p q : StdSimplex ℝ Bool) : mix (mix p q (1 / 2)) q (1 / 2) = mix p q (3 / 4) := by
+  have h := mix_mix p q (s := 1 / 2) (u := 3 / 4) (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  exact h
+
+end MixturePaths
