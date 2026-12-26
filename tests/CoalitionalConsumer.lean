@@ -231,6 +231,10 @@ example (h : G.core = ∅) : ∃ w ∈ {w : Finset N → ℝ | CoalitionalGame.I
   by_contra! h'
   exact (CoalitionalGame.core_nonempty_iff_forall_isReducedWeights.mpr h').ne_empty h
 
+-- Finiteness needs no field: there are finitely many reduced weights in the natural numbers.
+example : {w : Finset N → ℕ | CoalitionalGame.IsReducedWeights w}.Finite :=
+  CoalitionalGame.finite_setOf_isReducedWeights
+
 -- Reduced weights give nothing to the empty coalition.
 example {w : Finset N → ℝ} (hw : CoalitionalGame.IsReducedWeights w) : w ∅ = 0 := by
   have h := hw.eq_of_forall (fun S => if S = ∅ then 0 else w S)

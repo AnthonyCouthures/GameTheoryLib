@@ -131,6 +131,17 @@ structure IsReducedWeights [Semiring K] [LE K] (w : Finset N → K) : Prop where
   /-- Balanced weights that vanish wherever `w` does are equal to `w`. -/
   eq_of_forall : ∀ w', IsBalancedWeights w' → (∀ S, w S = 0 → w' S = 0) → w' = w
 
+/-- There are finitely many reduced weights, because they are determined by the coalitions of weight
+zero.
+
+Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
+Cooperative Games* (1963), Corollary 1.3. -/
+theorem finite_setOf_isReducedWeights [Semiring K] [LE K] :
+    {w : Finset N → K | IsReducedWeights w}.Finite := by
+  refine Set.Finite.of_finite_image (f := fun w => {S | w S = 0}) (Set.toFinite _) ?_
+  intro w hw w' hw' h
+  exact hw'.eq_of_forall w hw.isBalancedWeights fun S hS => (Set.ext_iff.mp h S).mpr hS
+
 variable [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- Balanced weights can be moved in a direction `d` that keeps the total weight of each player,
@@ -153,17 +164,6 @@ private theorem exists_add_mul_eq_zero {w d : Finset N → K} (hw : IsBalancedWe
   · rw [Finset.sum_add_distrib, ← Finset.mul_sum, hd, mul_zero, add_zero, hw.sum_eq_one]
   · field_simp [hS.ne]
     ring
-
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-/-- There are finitely many reduced weights, because they are determined by the coalitions of weight
-zero.
-
-Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
-Cooperative Games* (1963), Corollary 1.3. -/
-theorem finite_setOf_isReducedWeights [LE K] : {w : Finset N → K | IsReducedWeights w}.Finite := by
-  refine Set.Finite.of_finite_image (f := fun w => {S | w S = 0}) (Set.toFinite _) ?_
-  intro w hw w' hw' h
-  exact hw'.eq_of_forall w hw.isBalancedWeights fun S hS => (Set.ext_iff.mp h S).mpr hS
 
 /-- To see that a game is balanced, it is enough to consider reduced weights.
 
