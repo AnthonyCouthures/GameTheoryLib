@@ -3,7 +3,6 @@
 
 The \leanmod{GameTheoryLib.Information} pillar studies how private signals,
 statistical channels and information design govern optimality and equilibrium.
-The first two sections are formalized. The third describes planned work.
 \begin{itemize}
   \item \textbf{Decentralized teams (Phase~4D).} Each agent observes a
         private signal. The proof of Radner optimality in
@@ -12,11 +11,9 @@ The first two sections are formalized. The third describes planned work.
   \item \textbf{Blackwell comparison of experiments (Phase~5D).}
         \leanmod{GameTheoryLib.Information.Experiments.Blackwell} shows
         how to simulate a garbled signal and compares optimal risks.
-  \item \textbf{Strategic communication (Phase~5E):} Bayesian persuasion
-        (concavification) and finite cheap talk, targeting
-        \texttt{Information/Communication/} and bridging
-        experiments with Stackelberg commitment in
-        \leanmod{GameTheoryLib.NormalForm.Stackelberg}.
+  \item \textbf{Strategic communication (Phase~5E).}
+        \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
+        persuasion and compares it with finite cheap talk.
 \end{itemize}
 Consistent with \texttt{ARCHITECTURE.md}, teams and experiments are formulated
 in cost/loss-minimizing form, whereas strategic communication (persuasion and
@@ -308,186 +305,158 @@ cheap talk) uses payoff-maximizing form.
 
 \begin{definition}[Bayesian persuasion game and indirect sender value]
   \label{def:bayesian-persuasion}
-  \uses{def:stackelberg, def:experiment-garbling}
-  \notready
+  \lean{GameTheoryLib.PersuasionGame, GameTheoryLib.PersuasionGame.IsBestResponse, GameTheoryLib.PersuasionGame.IsOptimalRule, GameTheoryLib.PersuasionGame.expectedSenderPayoff, GameTheoryLib.PersuasionGame.senderValue, GameTheoryLib.PersuasionGame.exists_isBestResponse_eq_senderValue}
+  \leanok
+  \uses{def:experiment-garbling}
   Fix a finite state space $\Omega$ with common prior
   $\mu_0 \in \DeltaSimp(\Omega)$, a finite nonempty receiver action set $A$,
   and sender and receiver payoff functions $u_S, u_R : \Omega \times A \to \R$~\cite[\S I]{KamenicaGentzkow2011},~\cite{AkyolLangbortBasar2017}.
   \begin{enumerate}
-    \item Acting as a Stackelberg leader (Definition~\ref{def:stackelberg}), the
-          sender commits to a finite-signal experiment
+    \item Like a Stackelberg leader (Definition~\ref{def:stackelberg}), the
+          sender commits to an experiment
           $\pi : \Omega \to \DeltaSimp(S)$ (Definition~\ref{def:experiment-garbling}).
-    \item Upon observing a signal $s \in S$ with marginal probability
-          $p_\pi(s) = \sum_{\omega \in \Omega} \mu_0(\omega)\, \pi(s \mid \omega) > 0$,
-          the receiver forms the Bayes posterior
-          $\mu_s(\omega) = \mu_0(\omega)\, \pi(s \mid \omega) / p_\pi(s)$ and
-          selects a Bayes-optimal action from
-          $R(\mu_s) = \arg\max_{a \in A} \sum_{\omega \in \Omega} \mu_s(\omega)\, u_R(\omega, a)$.
-    \item Under sender-preferred (optimistic) tie-breaking, the sender's
-          \emph{indirect value function} $\hat{u} : \DeltaSimp(\Omega) \to \R$
-          and \emph{persuasion value} of $\pi$ are
-          \[
-            \hat{u}(\mu)
-            \;=\;
-            \max_{a \in R(\mu)} \sum_{\omega \in \Omega} \mu(\omega)\, u_S(\omega, a),
-            \qquad
-            V_S(\pi)
-            \;=\;
-            \sum_{s : p_\pi(s) > 0} p_\pi(s)\, \hat{u}(\mu_s).
-          \]
+    \item The receiver observes the signal and uses a rule $\delta : S \to A$. It is \emph{optimal}
+          if $\delta(s)$ maximizes $\sum_{\omega} \mu_0(\omega)\, \pi(s \mid \omega)\, u_R(\omega, a)$
+          over $a \in A$, for every $s \in S$.
+    \item The sender's expected payoff is
+          $\sum_{\omega} \mu_0(\omega) \sum_s \pi(s \mid \omega)\, u_S(\omega, \delta(s))$.
+    \item Let $R(\mu)$ be the set of actions that maximize the receiver's expected payoff under the
+          belief $\mu$. The sender's \emph{indirect value function} is
+          $\hat{u}(\mu) = \max_{a \in R(\mu)} \sum_{\omega} \mu(\omega)\, u_S(\omega, a)$.
   \end{enumerate}
 \end{definition}
 
 \begin{lemma}[Bayes plausibility (splitting lemma)]
   \label{lem:bayes-plausibility}
-  \uses{def:bayesian-persuasion}
-  \notready
-  A finitely supported distribution $\tau \in \DeltaSimp(\DeltaSimp(\Omega))$
-  of posteriors is induced by some finite-signal experiment
-  $\pi : \Omega \to \DeltaSimp(S)$ from prior $\mu_0$ if and only if $\tau$ is
-  \emph{Bayes-plausible}~\cite[Proposition~1]{KamenicaGentzkow2011}:
-  \[
-    \sum_{\mu \in \supp(\tau)} \tau(\mu)\, \mu \;=\; \mu_0.
-  \]
+  \lean{GameTheoryLib.Experiment.IsPosterior, GameTheoryLib.Experiment.exists_isPosterior, GameTheoryLib.Experiment.IsPosterior.iConvexComb_eq, GameTheoryLib.Experiment.IsPosterior.iConvexComb_iConvexComb, GameTheoryLib.Experiment.exists_isPosterior_id}
+  \leanok
+  \uses{def:experiment-garbling}
+  Bayes' rule gives a posterior belief after every signal that has positive probability. A finitely
+  supported distribution $\tau \in \DeltaSimp(\DeltaSimp(\Omega))$ is the law of the posterior beliefs
+  of some experiment from the prior $\mu_0$ if and only if
+  $\sum_{\mu} \tau(\mu)\, \mu = \mu_0$~\cite[Proposition~1]{KamenicaGentzkow2011}.
 \end{lemma}
 
 \begin{proof}
-  \uses{def:bayesian-persuasion}
-  For any experiment $\pi$, the law of total probability gives
-  $\sum_{s : p_\pi(s) > 0} p_\pi(s)\, \mu_s(\omega) = \sum_{s \in S} \mu_0(\omega)\, \pi(s \mid \omega) = \mu_0(\omega)$.
-  Conversely, given a Bayes-plausible $\tau$ with finite support
-  $S = \supp(\tau)$, define $\pi(\mu \mid \omega) = \tau(\mu)\, \mu(\omega) / \mu_0(\omega)$
-  whenever $\mu_0(\omega) > 0$ (and arbitrarily in $\DeltaSimp(S)$ if
-  $\mu_0(\omega) = 0$). Then each $\pi(\cdot \mid \omega)$ sums to~$1$,
-  $p_\pi(\mu) = \tau(\mu)$, and the resulting posterior at signal $\mu$ equals
-  $\mu$.
+  \leanok
+  For any experiment, the law of total probability shows that the posterior beliefs average to the
+  prior. Conversely, define $\pi(\mu \mid \omega) = \tau(\mu)\, \mu(\omega) / \mu_0(\omega)$
+  whenever $\mu_0(\omega) > 0$, and arbitrarily otherwise. Then the signal $\mu$ has probability
+  $\tau(\mu)$, and its posterior belief is $\mu$.
+\end{proof}
+
+\begin{lemma}[Few terms are enough]
+  \label{lem:small-support}
+  \lean{GameTheoryLib.MathlibExtras.exists_ncard_support_le}
+  \leanok
+  Let $x_1, \dots, x_n$ be vectors in dimension $d$, strictly on one side of a hyperplane through the
+  origin. For weights $w_i \ge 0$ and an objective $v \in \R^n$ there are weights $w'_i \ge 0$, at most
+  $d$ of them positive, with $\sum_i w'_i x_i = \sum_i w_i x_i$ and
+  $\sum_i w'_i v_i \ge \sum_i w_i v_i$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  If more than $d$ weights are positive, there is a linear relation $\sum_i g_i x_i = 0$ between their
+  vectors. Choose its sign so that $\sum_i g_i v_i \ge 0$. Some $g_i$ is negative, because all vectors
+  are on one side. Add a multiple of $g$ to $w$ until the first weight reaches zero, and repeat.
 \end{proof}
 
 \begin{theorem}[Concavification value theorem for Bayesian persuasion]
   \label{thm:concavification}
-  \uses{def:bayesian-persuasion, lem:bayes-plausibility}
-  \notready
-  Define the \emph{concave envelope} $\operatorname{cav}(\hat{u}) : \DeltaSimp(\Omega) \to \R$
-  as the pointwise infimum of all concave functions $g : \DeltaSimp(\Omega) \to \R$
-  satisfying $g \ge \hat{u}$. Then the sender's optimal Bayesian persuasion
-  value equals~\cite[Proposition~1 and Corollary~1]{KamenicaGentzkow2011}
-  \[
-    \sup_{\pi} V_S(\pi) \;=\; \operatorname{cav}(\hat{u})(\mu_0),
-  \]
-  where the supremum ranges over all finite-signal experiments $\pi$. Moreover,
-  the supremum is attained by an experiment using at most
-  $\min(|\Omega|, |A|)$ signals.
+  \lean{GameTheoryLib.PersuasionGame.expectedSenderPayoff_le, GameTheoryLib.PersuasionGame.IsOptimalRule.postprocess, GameTheoryLib.PersuasionGame.expectedSenderPayoff_postprocess, GameTheoryLib.PersuasionGame.exists_expectedSenderPayoff_eq, GameTheoryLib.PersuasionGame.exists_senderValue_lt_iff}
+  \leanok
+  \uses{def:bayesian-persuasion, def:concave-envelope, lem:bayes-plausibility, lem:small-support}
+  If the receiver uses an optimal rule, no experiment gives the sender more than the concave envelope
+  $\operatorname{cav}(\hat{u})(\mu_0)$~\cite[Proposition~1 and Corollary~2]{KamenicaGentzkow2011}.
+  Some experiment attains this value. Its signals are recommended actions, it is optimal to follow
+  them, and at most $\min(|\Omega|, |A|)$ actions are recommended. Hence the sender gains from
+  persuasion if and only if $\operatorname{cav}(\hat{u})(\mu_0) > \hat{u}(\mu_0)$.
 \end{theorem}
 
 \begin{proof}
-  \uses{def:bayesian-persuasion, lem:bayes-plausibility}
-  By Lemma~\ref{lem:bayes-plausibility}, maximizing $V_S(\pi)$ over finite-signal
-  experiments is equivalent to maximizing $\sum_{\mu} \tau(\mu)\, \hat{u}(\mu)$
-  over finitely supported distributions $\tau \in \DeltaSimp(\DeltaSimp(\Omega))$
-  with barycenter $\mu_0$. Every concave majorant $g \ge \hat{u}$ satisfies
-  $\sum_\mu \tau(\mu)\, \hat{u}(\mu) \le \sum_\mu \tau(\mu)\, g(\mu) \le g(\mu_0)$,
-  while the supremum over Bayes-plausible $\tau$ is itself a concave function
-  of $\mu_0$ majorizing $\hat{u}$, proving equality with
-  $\operatorname{cav}(\hat{u})(\mu_0)$. Because each best-response region
-  $\{\mu : a \in R(\mu)\}$ is closed and convex, $\hat{u}$ is upper
-  semicontinuous on compact $\DeltaSimp(\Omega)$, and merging signals that
-  induce the same sender-preferred action restricts to at most $|A|$ signals;
-  Carath\'eodory's theorem (basic feasible solution of the linear barycenter
-  constraints) further reduces the support to at most $|\Omega|$ posteriors,
-  attaining the supremum.
+  \leanok
+  The sender's payoff is the average of their payoffs under the posterior beliefs $\mu_s$, and these are
+  at most $\hat{u}(\mu_s)$. The posterior beliefs average to $\mu_0$ by
+  Lemma~\ref{lem:bayes-plausibility}, which gives the upper bound. For the converse, announce the action
+  $\delta(s)$ instead of the signal $s$. It is optimal to follow the announcement, and the payoffs do not
+  change. The experiments whose recommendations are followed form a compact set, so one of them is the
+  best. By Lemma~\ref{lem:bayes-plausibility}, it is at least as good as every splitting of the prior.
+  Finally, multiply the columns $(\mu_0(\omega)\, \pi(a \mid \omega))_\omega$ by the weights of
+  Lemma~\ref{lem:small-support}.
 \end{proof}
 
-\begin{definition}[Finite cheap-talk game and babbling equilibrium]
+\begin{definition}[Finite cheap-talk game]
   \label{def:cheap-talk}
+  \lean{GameTheoryLib.PersuasionGame.IsCheapTalkEquilibrium}
+  \leanok
   \uses{def:nash-eq, def:bayesian-persuasion}
-  \notready
-  In the sender--receiver environment $(\Omega, \mu_0, A, u_S, u_R)$ of
-  Definition~\ref{def:bayesian-persuasion} together with a finite nonempty
-  message space $M$, remove sender commitment~\cite{CrawfordSobel1982,AkyolLangbortBasar2017}:
-  a \emph{cheap-talk profile} consists of a sender signaling rule
-  $\sigma : \Omega \to \DeltaSimp(M)$ and a receiver action rule
-  $\rho : M \to \DeltaSimp(A)$.
-  \begin{enumerate}
-    \item A pair $(\sigma, \rho)$ is a \emph{cheap-talk (Bayesian Nash)
-          equilibrium} if $\sigma$ maximizes the sender's expected payoff given
-          $\rho$ and $\rho$ maximizes the receiver's expected payoff given
-          $\sigma$ (equivalently, $\rho(\cdot \mid m)$ is supported on
-          $R(\mu_m)$ for every message $m$ with $p_\sigma(m) > 0$).
-    \item A \emph{babbling equilibrium} is a cheap-talk equilibrium in which
-          $\sigma(\cdot \mid \omega)$ does not depend on $\omega$ and
-          $\rho(\cdot \mid m)$ is supported on $R(\mu_0)$ for every $m \in M$.
-  \end{enumerate}
+  In the setting of Definition~\ref{def:bayesian-persuasion}, let $M$ be a message space and remove
+  sender commitment~\cite{CrawfordSobel1982,AkyolLangbortBasar2017}. The sender uses a rule
+  $\sigma : \Omega \to \DeltaSimp(M)$ and the receiver uses a rule $\rho : M \to \DeltaSimp(A)$. The pair
+  $(\sigma, \rho)$ is a \emph{cheap-talk equilibrium} if $\sigma$ maximizes the sender's expected payoff
+  given $\rho$ and $\rho$ maximizes the receiver's expected payoff given $\sigma$.
 \end{definition}
 
 \begin{theorem}[Existence of babbling equilibria and commitment dominance]
   \label{thm:cheap-talk-babbling-and-commitment}
+  \lean{GameTheoryLib.PersuasionGame.IsBestResponse.isCheapTalkEquilibrium, GameTheoryLib.PersuasionGame.IsCheapTalkEquilibrium.isOptimalRule, GameTheoryLib.PersuasionGame.IsCheapTalkEquilibrium.le_concaveEnvelope}
+  \leanok
   \uses{thm:concavification, def:cheap-talk}
-  \notready
-  Let $(\Omega, \mu_0, A, u_S, u_R, M)$ be a finite cheap-talk game with
-  nonempty $A$ and $M$~\cite{CrawfordSobel1982,AkyolLangbortBasar2017}.
+  In a finite cheap-talk game~\cite{CrawfordSobel1982,AkyolLangbortBasar2017}:
   \begin{enumerate}
-    \item \emph{Babbling existence:} For any prior-optimal action
-          $a_0 \in R(\mu_0)$ and any distribution $\nu \in \DeltaSimp(M)$,
-          setting $\sigma(\cdot \mid \omega) = \nu$ for all $\omega \in \Omega$
-          and $\rho(\cdot \mid m) = \delta_{a_0}$ for all $m \in M$ defines a
-          babbling equilibrium.
+    \item \emph{Babbling:} For any prior-optimal action
+          $a_0 \in R(\mu_0)$ and any distribution $\nu \in \DeltaSimp(M)$, the rules
+          $\sigma(\cdot \mid \omega) = \nu$ and $\rho(\cdot \mid m) = \delta_{a_0}$ are an
+          equilibrium.
     \item \emph{Commitment upper bound:} Every cheap-talk equilibrium
-          $(\sigma, \rho)$ yields sender expected payoff at most the Bayesian
-          persuasion value $\operatorname{cav}(\hat{u})(\mu_0)$ (mirroring the
+          yields sender expected payoff at most
+          $\operatorname{cav}(\hat{u})(\mu_0)$ (mirroring the
           Stackelberg commitment advantage of
           Theorem~\ref{thm:stackelberg-commitment}).
   \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-  \uses{thm:concavification, def:cheap-talk}
-  For~(1), when $\rho(\cdot \mid m) = \delta_{a_0}$ is constant in $m$, every
-  sender rule $\sigma$ yields the exact same expected payoff, so $\sigma \equiv \nu$
-  is a best response; when $\sigma \equiv \nu$ is uninformative, every posterior
-  equals $\mu_0$, so $a_0 \in R(\mu_0)$ is a receiver best response. For~(2),
-  in any cheap-talk equilibrium $(\sigma, \rho)$, every positively probable
-  message $m$ has $\supp(\rho(\cdot \mid m)) \subseteq R(\mu_m)$, so the
-  sender's conditional payoff given $m$ is at most $\hat{u}(\mu_m)$. Taking
-  expectations over $m$ yields at most $V_S(\sigma) \le \operatorname{cav}(\hat{u})(\mu_0)$
-  by Theorem~\ref{thm:concavification}.
+  \leanok
+  For~(1), the sender's rule does not matter if the receiver ignores the message, and the message does
+  not matter to the receiver if it does not depend on the state. For~(2), let the receiver play $b$
+  whenever $\rho$ says $a$. In an equilibrium this does not help. So the receiver would also follow $\rho$ if
+  they only learned the action, and $\rho \circ \sigma$ is an experiment whose recommendations are
+  followed. Now use Theorem~\ref{thm:concavification}.
 \end{proof}
 
 \begin{proposition}[Prosecutor--judge persuasion and biased finite cheap talk]
   \label{prop:persuasion-and-cheaptalk-examples}
+  \lean{GameTheoryLib.Examples.Prosecutor.senderValue_eq, GameTheoryLib.Examples.Prosecutor.isOptimalRule_investigation, GameTheoryLib.Examples.Prosecutor.expectedSenderPayoff_investigation, GameTheoryLib.Examples.Prosecutor.concaveEnvelope_eq, GameTheoryLib.Examples.Prosecutor.expectedSenderPayoff_truth, GameTheoryLib.PersuasionGame.IsOptimalRule.isCheapTalkEquilibrium, GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice, GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals, GameTheoryLib.Examples.BiasedAdvice.sender_payoffs, GameTheoryLib.Examples.BiasedAdvice.receiver_payoffs, GameTheoryLib.Examples.UnsharedNews.senderValue_prior, GameTheoryLib.Examples.UnsharedNews.exists_lt_senderValue, GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue}
+  \leanok
   \uses{thm:concavification, thm:cheap-talk-babbling-and-commitment}
-  \notready
   \begin{enumerate}
-    \item \emph{Prosecutor--judge persuasion~\cite[\S I]{KamenicaGentzkow2011}:}
-          Let $\Omega = \{\mathrm{innocent}, \mathrm{guilty}\}$ with prior
-          $\mu_0(\mathrm{guilty}) = 3/10$, $A = \{\mathrm{acquit}, \mathrm{convict}\}$,
-          $u_S(\omega, \mathrm{convict}) = 1$, $u_S(\omega, \mathrm{acquit}) = 0$,
-          and $u_R(\omega, a) = \mathbf{1}_{\text{match}}$. Writing
-          $p = \mu(\mathrm{guilty})$, we have $\hat{u}(p) = \mathbf{1}_{p \ge 1/2}$
-          and $\operatorname{cav}(\hat{u})(p) = \min(2p, 1)$. At $p_0 = 3/10$,
-          no disclosure yields~$0$, full disclosure yields $3/10$, and the
-          optimal partial-disclosure experiment (splitting $3/10$ into
-          posteriors $0$ with probability $2/5$ and $1/2$ with probability
-          $3/5$) achieves $3/5$, strictly outperforming both.
+    \item \emph{Prosecutor--judge persuasion~\cite[introduction and \S I]{KamenicaGentzkow2011}:}
+          The state is innocent or guilty, with $\mu(\mathrm{guilty}) = p$. The judge acquits or
+          convicts and gets one for a correct decision. The prosecutor gets one for a conviction. Then
+          $\hat{u}(p) = \mathbf{1}_{p \ge 1/2}$, and $\operatorname{cav}(\hat{u})(p) = 2p$ for
+          $p \le 1/2$. The best investigation accuses every guilty person, and an innocent one with
+          probability $p/(1-p)$. If the truth comes out, the prosecutor gets $p$. For $p = 3/10$ the
+          values are $3/5$, $3/10$, and $0$ without an investigation.
     \item \emph{Biased finite cheap talk:} Take $\Omega = \{0, 1, 2\}$ with
           uniform prior, actions $A = \{0, 1/2, 1, 3/2, 2\}$, receiver payoff
           $u_R(\omega, a) = -(a - \omega)^2$, and biased sender payoff
-          $u_S(\omega, a) = -(a - (\omega + 3/5))^2$. Full revelation is not
-          incentive-compatible (at $\omega = 0$ the sender prefers $a = 1$ over
-          $a = 0$), whereas the two-message partition $\{0\}$ versus $\{1, 2\}$
-          induces receiver actions $0$ and $3/2$ and forms an informative
-          cheap-talk equilibrium strictly improving both players' expected
-          payoffs over babbling (receiver: $-1/6 > -2/3$; sender:
-          $-79/150 > -77/75$).
+          $u_S(\omega, a) = -(a - (\omega + 3/5))^2$. No equilibrium reveals the
+          state, with any set of messages (at $\omega = 0$ the sender prefers $a = 1$ over
+          $a = 0$). The two-message partition $\{0\}$ versus $\{1, 2\}$
+          leads to the actions $0$ and $3/2$ and is an equilibrium. Both players get more than under
+          babbling (receiver: $-1/6 > -2/3$; sender: $-79/150 > -77/75$).
+    \item \emph{News without gain:} With two equally likely states and three actions, there can be
+          information that the sender would share although no experiment gives them more than no
+          experiment. The receiver is then indifferent at the prior, which
+          \cite[Proposition~2]{KamenicaGentzkow2011} excludes.
   \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-  \uses{thm:concavification, thm:cheap-talk-babbling-and-commitment}
-  In~(1), the concavification $\min(2p, 1)$ is realized at $p_0 = 3/10$ by
-  $\pi(s_1 \mid \mathrm{guilty}) = 1$ and $\pi(s_1 \mid \mathrm{innocent}) = 3/7$,
-  giving value $3/5$ by Theorem~\ref{thm:concavification}. In~(2), checking the
-  quadratic distances at each state $\omega \in \{0, 1, 2\}$ verifies that
-  babbling ($a = 1$) and the $\{0\} \mid \{1, 2\}$ partition are both
-  cheap-talk equilibria, while full revelation fails sender optimality at
-  $\omega = 0$.
+  \leanok
+  In~(1), the linear function $2p$ lies above $\hat{u}$, and the investigation attains it. In~(2),
+  compare the squared distances in each state and after each message. In~(3), a linear function lies
+  above $\hat{u}$ and is equal to it at the prior.
 \end{proof}

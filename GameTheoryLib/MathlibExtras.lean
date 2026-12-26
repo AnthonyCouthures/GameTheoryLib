@@ -25,6 +25,7 @@ public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.SchurComplement
 public import GameTheoryLib.MathlibExtras.SimplexProjection
 public import GameTheoryLib.MathlibExtras.SimplexSlice
+public import GameTheoryLib.MathlibExtras.SmallSupport
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
 public import GameTheoryLib.MathlibExtras.StepSizes

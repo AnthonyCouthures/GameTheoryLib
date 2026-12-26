@@ -70,6 +70,12 @@ theorem iConvexComb_eq_univ_sum [Fintype ι] (p : StdSimplex R ι) (f : ι → R
     p.iConvexComb f = ∑ i, p.weights i * f i := by
   simp [Finsupp.sum_fintype]
 
+/-- The average of a function with at most one nonzero value. -/
+theorem iConvexComb_ite [DecidableEq ι] (p : StdSimplex R ι) (i : ι) (c : R) :
+    (p.iConvexComb fun j => if j = i then c else 0) = p.weights i * c := by
+  rw [iConvexComb_eq_sum]
+  simp +contextual [Finsupp.sum]
+
 /-- Averages are monotone. Only the values on the support matter. -/
 theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
     (h : ∀ i ∈ p.weights.support, f i ≤ g i) : p.iConvexComb f ≤ p.iConvexComb g := by

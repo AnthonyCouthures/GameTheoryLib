@@ -201,7 +201,11 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
     assert.equal(pillar.color, gData.arch.accents.Information)
   }
   assert.match(umbrella.summary, /Radner.*Blackwell/)
-  const groups = { Experiments: ['Defs', 'Blackwell'], Teams: ['Defs', 'Radner'] }
+  const groups = {
+    Communication: ['Persuasion', 'CheapTalk'],
+    Experiments: ['Defs', 'Posterior', 'Blackwell'],
+    Teams: ['Defs', 'Radner'],
+  }
   assert.deepEqual(arch.subgroups, Object.keys(groups))
   const labels = new Set()
   for (const [group, leaves] of Object.entries(groups)) {

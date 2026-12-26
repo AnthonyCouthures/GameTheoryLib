@@ -6,6 +6,20 @@ open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
 -- Keep sections sorted alphabetically by topic.
 
+section BiasedAdvice
+
+open GameTheoryLib.Examples.BiasedAdvice
+
+-- The best experiment gives the sender at least as much as the advice.
+example : (-79 / 150 : ℝ) ≤ concaveEnvelope game.senderValue prior := by
+  rw [← sender_payoffs.1]
+  refine le_of_eq_of_le ?_ isCheapTalkEquilibrium_advice.le_concaveEnvelope
+  refine Convexity.iConvexComb_congr fun ω _ => ?_
+  rw [Experiment.postprocess, ← Convexity.iConvexComb_assoc]
+  simp only [Experiment.deterministic, Convexity.iConvexComb_single]
+
+end BiasedAdvice
+
 section BinarySensor
 
 open GameTheoryLib.Examples.BinarySensor Experiment
@@ -50,6 +64,18 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
 
 end BinarySensor
 
+section Prosecutor
+
+open GameTheoryLib.Examples.Prosecutor
+
+-- Three of ten accused are guilty, and the judge convicts six of ten.
+example (μ : Convexity.StdSimplex ℝ (Fin 2)) (h : μ.weights 1 = 3 / 10) :
+    concaveEnvelope game.senderValue μ = 3 / 5 ∧ game.senderValue μ = 0 := by
+  rw [concaveEnvelope_eq μ (by rw [h]; norm_num), senderValue_eq, h]
+  norm_num
+
+end Prosecutor
+
 section Teams
 
 open GameTheoryLib.Examples TeamEstimation
@@ -85,3 +111,21 @@ example : ¬ ConvexOn ℝ NonconvexTeam.team.feasible NonconvexTeam.team.expecte
   NonconvexTeam.not_convexOn_expectedCost
 
 end Teams
+
+section UnsharedNews
+
+open GameTheoryLib.Examples.UnsharedNews
+
+-- Not every sender with information to share benefits from persuasion.
+example : ¬ ∀ (G : PersuasionGame (Fin 2) (Fin 3)) (μ : Convexity.StdSimplex ℝ (Fin 2)) (a : Fin 3),
+    G.IsBestResponse μ a → (μ.iConvexComb fun ω => G.senderPayoff ω a) = G.senderValue μ →
+    (∃ ν : Convexity.StdSimplex ℝ (Fin 2),
+      (ν.iConvexComb fun ω => G.senderPayoff ω a) < G.senderValue ν) →
+    ∃ P : Experiment (Fin 2) (Fin 3), G.IsOptimalRule μ P id ∧
+      G.senderValue μ < G.expectedSenderPayoff μ P id := by
+  intro H
+  obtain ⟨P, hP, h⟩ := H game prior 1 isBestResponse_prior.2
+    (by rw [senderValue_prior]; exact Convexity.iConvexComb_const prior _) exists_lt_senderValue
+  exact h.not_ge (expectedSenderPayoff_le_senderValue hP)
+
+end UnsharedNews

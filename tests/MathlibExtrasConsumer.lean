@@ -482,6 +482,17 @@ example : simplexProjection ![(2 : ℝ), 0] = .single 0 :=
 
 end SimplexProjection
 
+section SmallSupport
+
+-- A point of the plane is a combination of at most two of the given vectors.
+example {n : ℕ} (x : Fin n → ℝ × ℝ) (hx : ∀ i, 0 < (x i).1) {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i) :
+    ∃ w' : Fin n → ℝ, ∑ i, w' i • x i = ∑ i, w i • x i ∧ {i | w' i ≠ 0}.ncard ≤ 2 := by
+  obtain ⟨w', -, -, h, -, hcard⟩ :=
+    exists_ncard_support_le x (LinearMap.fst ℝ ℝ ℝ) 0 hw fun i _ => hx i
+  exact ⟨w', h, by simpa using hcard⟩
+
+end SmallSupport
+
 section StdSimplex
 
 open Convexity MeasureTheory
