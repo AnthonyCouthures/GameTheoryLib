@@ -28,6 +28,34 @@ example [AddCommGroup U] (Φ : G.Profile → U) :
         ∀ σ i, G.payoff σ i = Φ σ + Q i σ :=
   G.isExactPotential_iff_exists_dummy
 
+-- If each payoff depends only on the player's own action, there is an exact potential, also with
+-- infinitely many players.
+example {N U : Type*} [DecidableEq N] [AddCommGroup U] {S : N → Type*} (P : ∀ i, S i → U) :
+    (StrategicGame.mk S fun σ i => P i (σ i)).IsExactPotentialGame :=
+  StrategicGame.isExactPotentialGame_of_interaction
+    (G := StrategicGame.mk S fun σ i => P i (σ i)) (I := fun i => {{i}})
+    (Φ := fun T σ => ∑ i ∈ T, if T = {i} then P i (σ i) else 0)
+    (fun T σ τ h => Finset.sum_congr rfl fun i hi => by rw [h i hi])
+    (fun i T hi hT => funext fun σ => Finset.sum_eq_zero fun j _ => ite_eq_right fun hj => by
+      rw [hj, Finset.mem_singleton] at hi
+      subst hi
+      exact hT (Finset.mem_singleton.mpr hj))
+    fun σ i => by simp
+
+-- If each payoff depends only on the player's own action, the terms are easy to write down.
+example {N U : Type*} [DecidableEq N] [Fintype N] [AddCommGroup U] {S : N → Type*}
+    (P : ∀ i, S i → U) :
+    (StrategicGame.mk S fun σ i => P i (σ i)).IsExactPotentialGame :=
+  StrategicGame.isExactPotentialGame_iff_exists_interaction.mpr
+    ⟨fun T σ => ∑ i, if T = {i} then P i (σ i) else 0,
+      fun T σ τ h => Finset.sum_congr rfl fun i _ => by
+        split_ifs with hT
+        · rw [h i (by simp [hT])]
+        · rfl,
+      fun σ i => by
+        rw [Finset.sum_comm]
+        simp [Finset.sum_ite_eq']⟩
+
 end BasicAndExact
 
 section Perturbation

@@ -389,7 +389,7 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
 
--- Phase 8 · Coalitional games (8A, 8B)
+-- Phase 8 · Coalitional games (8A–8C)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
 #print axioms GameTheoryLib.CoalitionalGame.imputations_nonempty_iff
 #print axioms GameTheoryLib.CoalitionalGame.convex_core
@@ -401,6 +401,11 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.hartMasColellPotential_sub_erase_eq_shapleyValueOn
 #print axioms GameTheoryLib.CoalitionalGame.sum_shapleyValueOn
 #print axioms GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_interaction
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_of_interaction
+#print axioms GameTheoryLib.StrategicGame.isExactPotential_hartMasColellPotential
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_shapleyValue
+#print axioms GameTheoryLib.CoalitionalGame.isExactPotentialGame_participationGame_iff
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
@@ -462,6 +467,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
+#print axioms GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame
+#print axioms GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range
 
 -- Headline worked examples · Dynamic
 #print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
@@ -544,6 +551,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Undominated.undominated
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_eq
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_notMem_core
+#print axioms GameTheoryLib.Examples.Investment.isExactPotential
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

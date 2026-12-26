@@ -1414,7 +1414,36 @@ Proposition 2.4, `[MSZ20]` Theorems 19.15, 19.17 and 19.21, `[Ui00]` §4.
 
 ### 8C Shapley values and potential games
 
-- [ ] **Characterize exact potential games** by payoffs that are Shapley values.
+- [x] **Characterize exact potential games by payoffs that are Shapley values.**
+  A strategic game with finitely many players has an exact potential if and only if each profile
+  $\sigma$ has a coalitional game $v_\sigma$ such that the payoffs at $\sigma$ are its Shapley values,
+  and $v_\sigma(S)$ depends only on the actions of the members of $S$
+  ([`isExactPotentialGame_iff_exists_shapleyValue`](GameTheoryLib/Coalitional/PotentialGames.lean)).
+  The Hart–Mas-Colell potential of $v_\sigma$ at the set of all players, as a function of $\sigma$, is
+  then an exact potential.
+
+This follows from a statement [without coalitional games](GameTheoryLib/NormalForm/Potential/Interaction.lean).
+An exact potential exists if and only if $u_i=\sum_{S\ni i}\Phi_S$, where $\Phi_S$ depends only on the
+actions of the players in $S$. The sum of all $\Phi_S$ is an exact potential
+(`isExactPotentialGame_iff_exists_interaction`).
+
+In the [participation game](GameTheoryLib/Coalitional/PotentialGames.lean) of a coalitional game, each
+player joins or stays out, and those who join share their worth. For every payoff from staying out, it
+has an exact potential if and only if the members of every coalition receive their Shapley values
+(`isExactPotentialGame_participationGame_iff`).
+
+**Example.** Each player [invests](GameTheoryLib/Examples/Coalitional/Investment.lean) $a_i$ at a cost
+$c_i(a_i)$, and every pair in a coalition produces $a_ia_j$. By the Shapley value each pair divides its
+product equally. Then $\frac12\sum_{i<j}a_ia_j-\sum_ic_i(a_i)$ is an exact potential.
+
+With infinitely many players the sum of all $\Phi_S$ may not exist. If each player belongs to finitely
+many sets with $\Phi_S\neq0$, there is still an exact potential (`isExactPotentialGame_of_interaction`).
+An example has [one player for each integer](GameTheoryLib/Examples/NormalForm/InfiniteLine.lean).
+Its exact potential can be neither bounded nor continuous. This makes a remark in the 1999 version of
+`[Ui00]` precise, see the [errata and proof notes](plans/Ui00-errata.md).
+
+**Plan & Read.** [Implementation plan](plans/8.md#8c-shapley-values-and-potential-games). `[Ui00]`
+Theorems 2 and 3, `[MS96]` Theorem 6.1, `[HMC89]` Theorem A.
 
 ### 8D Convex games
 

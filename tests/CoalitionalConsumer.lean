@@ -132,3 +132,31 @@ example : ¬ CoalitionalGame.SatisfiesShapleyAxioms
   exact absurd this (by decide)
 
 end ShapleyValue
+
+section PotentialGames
+
+open CoalitionalGame StrategicGame
+
+variable {N K : Type*} [DecidableEq N] [Fintype N] [Field K] [CharZero K]
+
+-- If the members share by the Shapley value, the payoffs for staying out do not matter.
+example (G : CoalitionalGame N K) (c : N → K) :
+    (participationGame G.shapleyValueOn c).IsExactPotentialGame :=
+  (isExactPotentialGame_participationGame_iff G.sum_shapleyValueOn c).mpr fun _ _ _ => rfl
+
+-- Changing the payoffs for staying out never creates or destroys an exact potential.
+example {G : CoalitionalGame N K} {ψ : Finset N → N → K} (hψ : ∀ S, ∑ i ∈ S, ψ S i = G.worth S)
+    (c c' : N → K) (h : (participationGame ψ c).IsExactPotentialGame) :
+    (participationGame ψ c').IsExactPotentialGame :=
+  (isExactPotentialGame_participationGame_iff hψ c').mpr
+    ((isExactPotentialGame_participationGame_iff hψ c).mp h)
+
+-- A game in which all players have the same payoff has an exact potential.
+example (S : N → Type*) (u : (∀ i, S i) → K) :
+    ∃ v : (∀ i, S i) → CoalitionalGame N K,
+      (∀ T : Finset N, DependsOn (fun σ => (v σ).worth T) T) ∧
+        ∀ σ i, u σ = (v σ).shapleyValue i :=
+  isExactPotentialGame_iff_exists_shapleyValue (G := ⟨S, fun σ _ => u σ⟩).mp
+    ⟨u, fun _ _ _ => rfl⟩
+
+end PotentialGames

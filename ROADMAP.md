@@ -96,7 +96,7 @@ and references.
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F, 5G · **Planned** · 5B, 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
-| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) | **Proved** · 8A, 8B · **Planned** · 8C–8E |
+| [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean) | **Proved** · 8A–8C · **Planned** · 8D, 8E |
 
 ---
 
@@ -518,6 +518,16 @@ marginal contributions of the members add up to the worth. These contributions a
 rule that satisfies [four axioms](GameTheoryLib/Coalitional/ShapleyAxioms.lean): efficiency,
 symmetry, null players and additivity. In the glove game it is $(2/3,1/6,1/6)$, outside the core.
 
+In 8C, a strategic game with finitely many players has an exact potential if and only if its payoffs
+are the [Shapley values of coalitional games](GameTheoryLib/Coalitional/PotentialGames.lean), one for
+each profile, where a coalition's worth depends only on its members' actions. Equivalently, each
+payoff is a sum of [terms of the coalitions](GameTheoryLib/NormalForm/Potential/Interaction.lean) that
+contain the player. If players choose whether to join a coalition and its members share its worth, an
+exact potential exists exactly when they share by the Shapley value. The
+[investment game](GameTheoryLib/Examples/Coalitional/Investment.lean) is an example. With
+[infinitely many players](GameTheoryLib/Examples/NormalForm/InfiniteLine.lean), local terms still give
+an exact potential.
+
 ### How the Upcoming Tracks Connect
 
 * **Information structures.** The [5D notes](plans/5D.md) explain how 5E can
@@ -540,8 +550,8 @@ symmetry, null players and additivity. In the glove game it is $(2/3,1/6,1/6)$, 
 - **Channel capacity and jamming.** After comparison of experiments in
   [5D](PHASES.md#5d-information-theoretic-games), develop finite-channel
   relative entropy, information radius, and adversarial channel models (`[PW25]`).
-- **Coalitional games.** After [8B](PHASES.md#8b-shapley-value), link the Shapley value to exact
-  potential games (8C), then study convex games (8D) and the Bondareva–Shapley theorem (8E).
+- **Coalitional games.** After [8C](PHASES.md#8c-shapley-values-and-potential-games), study convex
+  games (8D) and the Bondareva–Shapley theorem (8E).
 
 ## Claiming an Item
 

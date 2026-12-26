@@ -1,6 +1,7 @@
 import GameTheoryLib
 import GameTheoryLib.Examples.Coalitional
 import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.Examples
@@ -22,6 +23,16 @@ example : Glove.game.shapleyValue 0 = 4 * Glove.game.shapleyValue (K := ℚ) 1 :
   norm_num
 
 end Glove
+
+section Investment
+
+-- Two players who invest one unit each, at no cost, receive one half each.
+example (i : Fin 2) :
+    (Investment.coalitionGame (fun _ _ => 0) fun _ => (1 : ℚ)).shapleyValue i = 1 / 2 := by
+  rw [Investment.shapleyValue_eq]
+  fin_cases i <;> simp [Investment.investmentGame, Finset.univ_fin2]
+
+end Investment
 
 section Majority
 

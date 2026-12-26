@@ -6,7 +6,8 @@ coalition can share its worth in any way. \leanmod{GameTheoryLib.Coalitional.Def
 model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core.
 \leanmod{GameTheoryLib.Coalitional.Domination} relates the core to domination.
 The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
-\leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}.
+\leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}, and its link to exact potential games in
+\leanmod{GameTheoryLib.Coalitional.PotentialGames}.
 
 \section{Imputations and the core}
 
@@ -224,4 +225,100 @@ The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
 \begin{proof}
   \leanok
   The game is the sum of the unanimity games of the two pairs of gloves, minus that of all players.
+\end{proof}
+
+\section{Shapley values and potential games}
+
+\begin{theorem}[Potentials from interactions]
+  \label{thm:interaction-potential}
+  \lean{GameTheoryLib.StrategicGame.isExactPotential_sum_interaction, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_interaction}
+  \leanok
+  \uses{def:potential-games, thm:potential-constructions}
+  A strategic game with finitely many players has an exact potential if and only if there are
+  functions $\Phi_S$ of the profile, one for each set of players $S$, such that $\Phi_S$ depends only on
+  the actions of the players in $S$ and $u_i = \sum_{S \ni i} \Phi_S$ for every player. Then
+  $\sum_S \Phi_S$ is an exact potential~\cite[Theorem~3]{Ui2000}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  A move of player $i$ changes only the terms with $i \in S$, so $\sum_S \Phi_S$ is an exact potential.
+  Conversely, write $u_i = V + Q_i$, where $V$ is an exact potential and $Q_i$ does not depend on the
+  action of $i$. Take $V + \sum_j Q_j$ for the set of all players, $-Q_j$ for the set of all players
+  except $j$, and $0$ otherwise.
+\end{proof}
+
+\begin{theorem}[Infinitely many players]
+  \label{thm:infinite-interaction}
+  \lean{GameTheoryLib.StrategicGame.isExactPotentialGame_of_interaction, GameTheoryLib.Examples.InfiniteLine.pairTerm_pair, GameTheoryLib.Examples.InfiniteLine.infinite_pairTerm_ne_zero, GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame, GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range, GameTheoryLib.Examples.InfiniteLine.not_continuous}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  Let $N$ be any set, and let $u_i = \sum_{S \ni i} \Phi_S$ over finite sets $S$, where $\Phi_S$ depends
+  only on the actions of the players in $S$ and each player belongs to finitely many $S$ with
+  $\Phi_S \ne 0$. Then the game has an exact potential, although $\sum_S \Phi_S$ may not exist. This
+  holds for example if there is one player for each integer and each pair of neighbours has a common
+  payoff. If neighbours receive one for choosing the same action, no exact potential is bounded or
+  continuous. The remark after Definition~2 of~\cite{Ui2000} says that such games are not potential
+  games in the usual sense.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $i$ and $j$ move in turn, and then move back. Only finitely many terms contain $i$ or $j$, and
+  the payoff changes of the movers are the changes of the sum of these terms. They cancel around the
+  cycle, so there is an exact potential. In the last example, start from a profile where all
+  neighbours differ. Each even player who switches raises the potential by $2$.
+\end{proof}
+
+\begin{theorem}[Payoffs that are Shapley values]
+  \label{thm:shapley-potential-games}
+  \lean{GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_shapleyValue, GameTheoryLib.StrategicGame.isExactPotential_hartMasColellPotential}
+  \leanok
+  \uses{thm:interaction-potential, thm:shapley-marginal}
+  A strategic game with finitely many players has an exact potential if and only if there are
+  coalitional games $v_\sigma$, one for each profile $\sigma$, such that $v_\sigma(S)$ depends only on the
+  actions of the players in $S$ and the payoffs at $\sigma$ are the Shapley values of $v_\sigma$. Let
+  $P_\sigma$ be the Hart--Mas-Colell potential of $v_\sigma$. Then $\sigma \mapsto P_\sigma(N)$ is an exact
+  potential~\cite[Theorem~2]{Ui2000}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Given the terms $\Phi_S$, let $v_\sigma(S) = \sum_{T \subseteq S} |T| \Phi_T(\sigma)$. Its dividends are
+  $|T| \Phi_T(\sigma)$, so its Shapley values are the payoffs. Conversely, let $\Phi_S(\sigma)$ be the
+  dividend of $S$ in $v_\sigma$ divided by $|S|$.
+\end{proof}
+
+\begin{theorem}[Participation games]
+  \label{thm:participation-game}
+  \lean{GameTheoryLib.CoalitionalGame.participationGame, GameTheoryLib.CoalitionalGame.isExactPotentialGame_participationGame_iff}
+  \leanok
+  \uses{def:potential-games, thm:hart-mas-colell, thm:shapley-marginal}
+  Let $v$ be a coalitional game on a finite set of players. Each player joins or stays out. If the
+  players in $S$ join, member $i$ receives $\psi_i(S)$, where $\sum_{i \in S} \psi_i(S) = v(S)$. A player
+  who stays out receives $c_i$. This strategic game has an exact potential if and only if $\psi_i(S)$ is
+  the Shapley value of $i$ in the subgame of $S$, for all $i \in S$~\cite[Theorem~6.1]{MondererShapley1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $\Phi(S)$ be the exact potential when the players in $S$ join. Then
+  $P(S) = \Phi(S) - \Phi(\emptyset) + \sum_{i \in S} c_i$ has the marginal contributions $\psi_i(S)$, which
+  add up to $v(S)$. So $P$ is the Hart--Mas-Colell potential. The converse uses the same formula.
+\end{proof}
+
+\begin{proposition}[Investments]
+  \label{prop:investment}
+  \lean{GameTheoryLib.Examples.Investment.shapleyValue_eq, GameTheoryLib.Examples.Investment.isExactPotential}
+  \leanok
+  \uses{thm:shapley-potential-games}
+  Player $i$ invests $a_i$ at the cost $c_i(a_i)$, and each pair of players in a coalition produces
+  $a_i a_j$. If the worth is shared by the Shapley value, player $i$ receives
+  $\tfrac12 a_i \sum_{j \ne i} a_j - c_i(a_i)$, and
+  $\tfrac12 \sum_{i < j} a_i a_j - \sum_i c_i(a_i)$ is an exact potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The dividend of a pair is $a_i a_j$, and that of a single player is $-c_i(a_i)$.
 \end{proof}
