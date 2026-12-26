@@ -402,6 +402,7 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.sum_shapleyValueOn
 #print axioms GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_interaction
+#print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_of_interaction
 #print axioms GameTheoryLib.StrategicGame.isExactPotential_hartMasColellPotential
 #print axioms GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_shapleyValue
 #print axioms GameTheoryLib.CoalitionalGame.isExactPotentialGame_participationGame_iff
@@ -549,6 +550,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_eq
 #print axioms GameTheoryLib.Examples.Glove.shapleyValue_notMem_core
 #print axioms GameTheoryLib.Examples.Investment.isExactPotential
+#print axioms GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

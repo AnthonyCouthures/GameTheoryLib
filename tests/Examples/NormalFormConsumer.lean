@@ -319,6 +319,16 @@ example :
 
 end Hodge
 
+section InfiniteLine
+
+-- Neighbours who prefer to agree have an exact potential, although it is not the sum over all pairs.
+example : (InfiniteLine.game fun a b : Bool => if a = b then (1 : ℤ) else 0).IsExactPotentialGame ∧
+    {S | InfiniteLine.pairTerm (fun a b : Bool => if a = b then (1 : ℤ) else 0) S
+      (fun _ => true) ≠ 0}.Infinite :=
+  ⟨InfiniteLine.isExactPotentialGame _, InfiniteLine.infinite_pairTerm_ne_zero (by simp)⟩
+
+end InfiniteLine
+
 section MatchingPennies
 
 open GameTheoryLib.Examples.MatchingPennies

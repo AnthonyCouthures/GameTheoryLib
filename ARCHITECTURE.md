@@ -344,7 +344,7 @@ Active module flow:
   Coalitional/Defs ──► Coalitional/Core ──► Coalitional/Domination
   MathlibExtras/FinsetInversion + Coalitional/Defs ──► Coalitional/Dividend ──► Coalitional/HartMasColell
   Coalitional/HartMasColell ──► Coalitional/ShapleyValue ──► Coalitional/ShapleyAxioms
-  NormalForm/Potential/Constructions ──► NormalForm/Potential/Interaction
+  NormalForm/Potential/{Constructions, Exact} ──► NormalForm/Potential/Interaction
   NormalForm/Potential/Interaction + Coalitional/ShapleyValue ──► Coalitional/PotentialGames
 ```
 

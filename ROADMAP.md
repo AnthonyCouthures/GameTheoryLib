@@ -524,7 +524,9 @@ each profile, where a coalition's worth depends only on its members' actions. Eq
 payoff is a sum of [terms of the coalitions](GameTheoryLib/NormalForm/Potential/Interaction.lean) that
 contain the player. If players choose whether to join a coalition and its members share its worth, an
 exact potential exists exactly when they share by the Shapley value. The
-[investment game](GameTheoryLib/Examples/Coalitional/Investment.lean) is an example.
+[investment game](GameTheoryLib/Examples/Coalitional/Investment.lean) is an example. With
+[infinitely many players](GameTheoryLib/Examples/NormalForm/InfiniteLine.lean), local terms still give
+an exact potential.
 
 ### How the Upcoming Tracks Connect
 

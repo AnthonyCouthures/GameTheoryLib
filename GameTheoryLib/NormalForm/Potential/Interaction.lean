@@ -6,6 +6,7 @@ public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Logic.Function.DependsOn
 
 import GameTheoryLib.NormalForm.Potential.Constructions
+import GameTheoryLib.NormalForm.Potential.Exact
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Tactic.Abel
 
@@ -15,13 +16,47 @@ import Mathlib.Tactic.Abel
 Suppose that each set of players has a term that depends only on the actions of its members, and
 that a player's payoff is the sum of the terms of the sets that contain them. Then the sum of all
 terms is an exact potential. Every exact potential game with finitely many players has this form.
+
+With infinitely many players the sum of all terms may not exist. An exact potential still exists if
+each player belongs to finitely many sets with a nonzero term.
 -/
 
 namespace GameTheoryLib.StrategicGame
 
 public section
 
-variable {N U : Type*} [DecidableEq N] [Fintype N] [AddCommGroup U] {G : StrategicGame N U}
+variable {N U : Type*} [DecidableEq N] [AddCommGroup U] {G : StrategicGame N U}
+
+/-- Let each player's payoff be a finite sum of terms, which includes every nonzero term of a set of
+players that contains them. If each term depends only on the actions of the members, then the game
+has an exact potential. There can be infinitely many players, and then the sum of all terms may not
+exist. -/
+theorem isExactPotentialGame_of_interaction {Φ : Finset N → G.Profile → U}
+    (hΦ : ∀ S : Finset N, DependsOn (Φ S) S) {I : N → Finset (Finset N)}
+    (hI : ∀ i S, i ∈ S → S ∉ I i → Φ S = 0) (h : ∀ σ i, G.payoff σ i = ∑ S ∈ I i, Φ S σ) :
+    G.IsExactPotentialGame := by
+  -- A payoff change is the change of the terms in any larger finite collection.
+  have key (T : Finset (Finset N)) (i : N) (hT : I i ⊆ T) (ρ : G.Profile) (a : G.strategy i) :
+      G.payoff (deviate ρ i a) i - G.payoff ρ i =
+        ∑ S ∈ T, Φ S (deviate ρ i a) - ∑ S ∈ T, Φ S ρ := by
+    rw [h, h, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_subset hT fun S _ hS => ?_
+    by_cases hi : i ∈ S
+    · simp [hI i S hi hS]
+    · refine sub_eq_zero.mpr (hΦ S fun j hj => deviate_of_ne ρ a ?_)
+      rintro rfl
+      exact hi hj
+  refine isExactPotentialGame_iff_four_cycle.mpr fun σ i j hij a b => ?_
+  have hi := key (I i ∪ I j) i Finset.subset_union_left
+  have hj := key (I i ∪ I j) j Finset.subset_union_right
+  have h₃ := hi (deviate σ j b) a
+  rw [show deviate (deviate σ j b) i a = deviate (deviate σ i a) j b from
+    Function.update_comm hij.symm b a σ] at h₃
+  rw [hi σ a, hj (deviate σ i a) b, ← neg_sub (G.payoff (deviate (deviate σ i a) j b) i), h₃,
+    ← neg_sub (G.payoff (deviate σ j b) j), hj σ b]
+  abel
+
+variable [Fintype N]
 
 /-- If each player's payoff adds the terms of the sets of players that contain them, and each
 term depends only on the actions of the members, then the sum of all terms is an exact potential.

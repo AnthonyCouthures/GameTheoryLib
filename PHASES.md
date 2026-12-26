@@ -1436,6 +1436,11 @@ has an exact potential if and only if the members of every coalition receive the
 $c_i(a_i)$, and every pair in a coalition produces $a_ia_j$. By the Shapley value each pair divides its
 product equally. Then $\frac12\sum_{i<j}a_ia_j-\sum_ic_i(a_i)$ is an exact potential.
 
+With infinitely many players the sum of all $\Phi_S$ may not exist. If each player belongs to finitely
+many sets with $\Phi_S\neq0$, there is still an exact potential (`isExactPotentialGame_of_interaction`).
+An example has [one player for each integer](GameTheoryLib/Examples/NormalForm/InfiniteLine.lean).
+This corrects a remark in `[Ui00]`, see the [errata and proof notes](plans/Ui00-errata.md).
+
 **Plan & Read.** [Implementation plan](plans/8.md#8c-shapley-values-and-potential-games). `[Ui00]`
 Theorems 2 and 3, `[MS96]` Theorem 6.1, `[HMC89]` Theorem A.
 
