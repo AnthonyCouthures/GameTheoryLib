@@ -35,6 +35,11 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Dimensions},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Bimatrix},
         \leanmod{GameTheoryLib.Examples.NormalForm.CMOP11}.
+  \item \textbf{Paper guide.}
+        \leanmod{GameTheoryLib.Papers.Candogan2011} follows the journal
+        numbering of~\cite{CandoganMenacheOzdaglarParrilo2011}, including
+        both appendices. Its companion collects footnote~7 and the
+        preprint's separate Pareto results.
   \item \textbf{Comparing games and Pareto optimality.}
         \leanmod{GameTheoryLib.MathlibExtras.Projection},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.ZeroSum},
@@ -1558,6 +1563,57 @@ weights are equal and cancel from the harmonicity test.
   the first pair. The two pairs sum to $(A,B)$, so uniqueness applies.
 \end{proof}
 
+\begin{proposition}[Road sharing]
+  \label{prop:cmop-roads}
+  \lean{GameTheoryLib.Examples.CMOP11.roadSharing, GameTheoryLib.Examples.CMOP11.roadPotential, GameTheoryLib.Examples.CMOP11.roadSharing_flows, GameTheoryLib.Examples.CMOP11.roadSharing_mixed_flow, GameTheoryLib.Papers.Candogan2011.example1_1}
+  \leanok
+  \uses{cor:game-helmholtz, thm:hodge-decomposition}
+  Three players $s,d_1,d_2$ each choose one of two roads.
+  Player $s$ loses two per companion. If the drivers meet, $d_1$
+  loses one and $d_2$ gains one. Otherwise both drivers receive zero.
+  Write $x,y,z$ for the agreement signs of $(s,d_1),(s,d_2),(d_1,d_2)$,
+  respectively, with $+1$ for agreement and $-1$ for disagreement.
+  The gains from switching roads split as
+  \[
+    (2(x+y),z,-z)=(x+y,x,y)+(x+y,z-x,-z-y).
+  \]
+  These are the full, gradient and harmonic flows in
+  Figure~1 of~\cite[Example~1.1]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{cor:game-helmholtz, thm:hodge-decomposition}
+  The change in minus the number of companions of $s$ gives the first
+  summand. The second sums to zero at each vertex and the cube has no
+  triangles. Thus the remainder is harmonic. Both summands are nonzero
+  at $000$. In particular a curl-free flow outside the gradient space
+  can still have nonzero divergence.
+\end{proof}
+
+\begin{proposition}[Battle of the Sexes]
+  \label{prop:cmop-battle}
+  \lean{GameTheoryLib.Examples.CMOP11.battle, GameTheoryLib.Examples.CMOP11.battle_flows, GameTheoryLib.Examples.CMOP11.battle_nash_iff, GameTheoryLib.Papers.Candogan2011.example2_1}
+  \leanok
+  \uses{def:nash-eq, def:payoff-space}
+  With actions $O,F$ in that order, the payoff pairs in
+  Figure~2 of~\cite[Example~2.1]{CandoganMenacheOzdaglarParrilo2011} are
+  \[
+    \begin{pmatrix}(4,2)&(0,0)\\(1,0)&(2,3)\end{pmatrix}.
+  \]
+  Both moves from $OF$ gain two and both from $FO$ gain three.
+  The pure Nash equilibria are exactly $OO$ and $FF$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:payoff-space}
+  Each edge changes just one coordinate. At $OF$ the two gains
+  are $2-0$ and $2-0$. At $FO$ they are $4-1$ and $3-0$.
+  Reversing the edges negates these gains, so both diagonal
+  profiles are sinks.
+\end{proof}
+
 \begin{proposition}[Generalized rock-paper-scissors]
   \label{prop:cmop-rps}
   \lean{GameTheoryLib.Examples.CMOP11.generalizedRPS, GameTheoryLib.Examples.CMOP11.generalizedRPS_nonStrategicComponent, GameTheoryLib.Examples.CMOP11.generalizedRPS_potentialComponent, GameTheoryLib.Examples.CMOP11.generalizedRPS_harmonicComponent, GameTheoryLib.Examples.CMOP11.generalizedRPS_one_third, GameTheoryLib.Examples.CMOP11.rockPaperScissors_potentialComponent}
@@ -1895,7 +1951,7 @@ weights are equal and cancel from the harmonicity test.
 
 \begin{theorem}[When pure Nash and Pareto sets can coincide]
   \label{thm:cmop-pareto}
-  \lean{GameTheoryLib.StrategicGame.exists_isParetoOptimal, GameTheoryLib.StrategicGame.isParetoOptimal_of_max_sum, GameTheoryLib.PayoffSpace.payoffDiff_eq_iff_components_eq, GameTheoryLib.PayoffSpace.negativeRegret, GameTheoryLib.PayoffSpace.payoffDiff_negativeRegret, GameTheoryLib.PayoffSpace.negativeRegret_components, GameTheoryLib.PayoffSpace.negativeRegret_eq_zero_iff, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_of_isNashEquilibrium, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_iff, GameTheoryLib.PayoffSpace.exists_pareto_iff_nash_iff, GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment}
+  \lean{GameTheoryLib.StrategicGame.exists_isParetoOptimal, GameTheoryLib.StrategicGame.isParetoOptimal_of_max_sum, GameTheoryLib.PayoffSpace.payoffDiff_eq_iff_components_eq, GameTheoryLib.PayoffSpace.negativeRegret, GameTheoryLib.PayoffSpace.payoffDiff_negativeRegret, GameTheoryLib.PayoffSpace.negativeRegret_components, GameTheoryLib.PayoffSpace.negativeRegret_eq_zero_iff, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_of_isNashEquilibrium, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_iff, GameTheoryLib.PayoffSpace.exists_pareto_iff_nash_iff, GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment, GameTheoryLib.Papers.Candogan2011.Companion.footnote7, GameTheoryLib.Papers.Candogan2011.Companion.lemma5_4, GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9}
   \leanok
   \uses{def:cmop-pareto, thm:hodge-decomposition, prop:matching-pennies-no-pure}
   In a finite game a nonstrategic shift can make every pure equilibrium

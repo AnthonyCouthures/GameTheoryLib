@@ -15,7 +15,9 @@ import vm from 'node:vm'
 import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
-import { modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { paperMaps } from './lib/papers.mjs'
+import candogan2011 from './lib/papers/candogan2011.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -41,6 +43,77 @@ function walkTex(dir) {
   }
   return out
 }
+
+test('the paper showcase covers the journal in print order and separates the preprint', () => {
+  const html = read('papers.html')
+  const maps = paperMaps(data)
+  const p = maps.find(m => m.key === 'CMOP11')
+  const journal = p.sections.flatMap(s => s.rows)
+  assert.equal(journal.length, 37)
+  for (const [kind, n] of Object.entries({ Theorem: 15, Lemma: 12, Proposition: 3, Corollary: 3, Example: 4 }))
+    assert.equal(journal.filter(r => r.label.startsWith(kind + ' ')).length, n)
+  assert.ok(journal.every((r, i) => !r.d.id.includes('.Companion.') && (!i || journal[i - 1].number <= r.number)))
+  assert.deepEqual(p.companion.rows.map(r => [r.label, r.number]),
+    [['Footnote 7', 488], ['Lemma 5.4', 31], ['Theorem 5.9', 32]])
+  assert.ok(p.companion.rows.every(r => r.d.id.startsWith(p.module + '.Companion.')))
+  assert.ok(html.includes('37 published entries'))
+  assert.ok(html.includes('https://doi.org/10.1287/moor.1110.0500'))
+  assert.ok(html.includes('@article{CMOP11,') && html.includes('474--503'))
+  for (const term of ['reciprocal', 'two distinct players', 'positive support', 'zero game',
+    'Haar-null', 'generically', 'pure Nash equilibrium exists']) assert.ok(html.includes(term), term)
+})
+
+test('each paper row links its own Lean declaration, proof graph and source notes', () => {
+  const html = read('papers.html')
+  for (const paper of paperMaps(data)) {
+    const notes = readFileSync(root + paper.notes, 'utf8')
+    const anchors = [...notes.matchAll(/^## (.+)$/gm)].map(m => m[1].toLowerCase().replaceAll(' ', '-'))
+    let pos = -1
+    const rows = paper.sections.flatMap(s => s.rows).concat(paper.companion?.rows ?? [])
+    for (const { d, label, note } of rows) {
+      const start = html.indexOf('<tr id="' + d.id + '">')
+      assert.ok(start > pos, d.id)
+      pos = start
+      const row = html.slice(start, html.indexOf('</tr>', start))
+      assert.ok(row.includes('href="' + page(d) + '"') && row.includes('href="' + graph(d) + '"'), d.id)
+      if (note) assert.ok(anchors.includes(note) && row.includes(paper.notes + '#' + note), note)
+      assert.ok(sIndex.some(([title, id]) => id === d.id && title.includes(label)), d.id)
+      assert.ok(d.dependencies.some(dep => dep.kind === 'Theorem' && dep.file.role !== 'paper'), d.id)
+    }
+  }
+})
+
+test('invalid page numbers, duplicate rows and unlisted wrappers fail the build', () => {
+  const copy = structuredClone(candogan2011)
+  const rows = copy.sections[0][2]
+  const pageNumber = rows[0][1]
+  rows[0][1] = 0
+  assert.throws(() => paperMaps(data, [copy]), /Check page/)
+  rows[0][1] = pageNumber
+  rows.push(rows[0])
+  assert.throws(() => paperMaps(data, [copy]), /duplicate paper result/)
+  rows.pop()
+  rows.pop()
+  assert.throws(() => paperMaps(data, [copy]), /Unlisted paper results/)
+})
+
+test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {
+  const progress = read('progress.html')
+  assert.ok(read('index.html').includes('href="papers.html"'))
+  assert.ok(!read('index.html').includes('pillar-Papers'))
+  assert.ok(!data.pillars.includes('Papers'))
+  assert.ok(!gData.arch.pillars.some(p => p.id === 'Papers'))
+  assert.ok(!gData.proofs.pillars.some(p => p.id === 'Papers'))
+  const papers = data.theorems.filter(d => d.file.pillar === 'Papers')
+  const examples = data.theorems.filter(d => d.file.pillar === 'Examples')
+  const core = data.theorems.length - papers.length - examples.length
+  for (const [n, label] of [[core, 'Library theorems'], [examples.length, 'Example theorems'], [papers.length, 'Paper wrappers']])
+    assert.ok(progress.includes('<strong>' + n + '</strong>' + label), label)
+  for (const d of papers) {
+    assert.equal(gData.arch.meta['module-' + d.file.name].role, 'paper')
+    assert.ok(gData.proofs.meta[d.id] && progress.includes(page(d)), d.id)
+  }
+})
 
 test('the extensive-form pillar uses its Lean umbrella and links its theory modules', () => {
   const pillar = data.files.find(m => m.name === 'GameTheoryLib.ExtensiveForm')
@@ -433,7 +506,7 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     const id = 'module-' + f.name
     const meta = gData.arch.meta[id]
     assert.ok(gData.nodes[id], 'Missing graph-data module node: ' + id)
-    assert.ok(meta && ['theory', 'example', 'umbrella'].includes(meta.role), 'Missing architecture metadata for module: ' + id)
+    assert.ok(meta && ['theory', 'example', 'paper', 'umbrella'].includes(meta.role), 'Missing architecture metadata for module: ' + id)
     if (meta.role === 'theory') assert.ok(theoryIds.has(id), 'Theory module missing from pillar layers: ' + id)
     assert.deepEqual(trace(id, m => gData.nodes[m][5]), trace(id, leanMod), id)
     assert.ok(gData.nodes[id][5].every(dep => leanMod(id).includes(dep)), id)
@@ -537,7 +610,7 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
-  for (const rel of ['', 'dependencies.html', 'examples.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
   }
 })

@@ -109,6 +109,7 @@ export function home(data) {
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">
+        <a href="papers.html">Formalized papers</a>
         <a href="${repo}/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap ${icon('north', 12)}</a>
         <a href="#cite">Cite</a>
       </div>

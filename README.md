@@ -9,6 +9,7 @@ optimization, and information theory**.
 Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
 ([API docs](https://gametheorylib.org/docs/),
 [blueprint](https://gametheorylib.org/blueprint/),
+[formalized papers](https://gametheorylib.org/papers.html),
 [dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
@@ -31,7 +32,7 @@ node check.mjs           # subsequent runs
 ```
 
 No `npm install` is needed. `node check.mjs` checks module/style conventions,
-builds the library and examples with `--wfail` and `-EhasSorry`, runs the
+builds the library, examples and papers with `--wfail` and `-EhasSorry`, runs the
 whole-package axiom sweep in [Audit.lean](Audit.lean), compiles the public-import
 quickstart [tests/Consumer.lean](tests/Consumer.lean) and pillar suites under
 `tests/`, verifies [website/catalog.json](website/catalog.json) against Lean,
@@ -46,10 +47,29 @@ place and reserve `lake update` for deliberate dependency updates.
 
 Run `node website/build.mjs --serve` (or double-click [serve.bat](serve.bat) on
 Windows) to preview the landing page, interactive pillar-filtered dependency
-graph, worked examples, and axiom audit locally. To also generate the compact
+graph, worked examples, formalized papers and axiom audit locally. To also generate the compact
 `doc-gen4` API reference (`/docs/`) and printable monograph (`blueprint.pdf`)
 locally, run `node docbuild/build.mjs` and `node blueprint/build.mjs` first.
 See [website/README.md](website/README.md) for details.
+
+## Formalized papers
+
+The [Candogan et al. (2011) map](GameTheoryLib/Papers/Candogan2011.lean)
+follows all 37 numbered results and examples in the journal. Each entry
+links to a Lean statement and its proof graph on the
+[papers page](https://gametheorylib.org/papers.html#CMOP11).
+The [source notes](plans/CMOP11-errata.md) explain the hypotheses and
+corrections. The separate companion covers footnote 7 and the preprint's
+Pareto result, where exact coincidence requires a pure equilibrium.
+
+```lean
+import GameTheoryLib.Papers
+
+#check GameTheoryLib.Papers.Candogan2011.theorem4_1
+#check GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9
+```
+
+Paper wrappers have their own theorem count and stay outside the root import.
 
 ## Library structure
 

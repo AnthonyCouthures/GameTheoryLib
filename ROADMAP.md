@@ -296,6 +296,14 @@ On a finite nonempty profile space, [a nonstrategic shift](GameTheoryLib/NormalF
 can make the pure Nash and Pareto sets coincide exactly when a pure
 equilibrium exists.
 
+Phase C4 completes the [journal map](GameTheoryLib/Papers/Candogan2011.lean).
+The [road-sharing cube](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+exhibits a curl-free flow with both gradient and harmonic components.
+The same module verifies the four improving edges and two pure equilibria
+of Battle of the Sexes. The [papers page](https://gametheorylib.org/papers.html#CMOP11)
+separates the published numbering from the Pareto companion and links the
+[edition checks](plans/CMOP11-errata.md).
+
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)

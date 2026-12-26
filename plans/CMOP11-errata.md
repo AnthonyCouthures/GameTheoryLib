@@ -14,6 +14,8 @@ means correlated equilibrium.
 
 | Finding | Journal | arXiv v2 | Status |
 |---|---|---|---|
+| [Road sharing](#road-sharing) | Fig. 1, p. 475 and §3, pp. 480–481 | Fig. 1, pp. 1–2 and §3, pp. 9–11 | Figure verified, prose needs a zero-divergence condition |
+| [Battle of the Sexes](#battle-of-the-sexes) | Example 2.1, Fig. 2, p. 479 | Examples 2.1–2.2, Table 1 and Fig. 2, pp. 6–7 | Payoffs verified, graph product terminology clarified |
 | [Player pseudoinverse](#player-pseudoinverse) | Lemma 4.4(i), pp. 484, 497 | Lemma 4.4(i), pp. 15, 42 | Correct identity proved in C1b |
 | [Mixed-strategy support](#mixed-strategy-support) | Eq. (40), p. 492 | Eq. (44), p. 26 | Confirmed typo, corrected statement proved |
 | [Two-player equilibria](#two-player-equilibria) | Table 3, p. 489, §5.2.2, pp. 491, 493 and Appendix B opening, p. 500 | Table 3, p. 22 and §5.2.2, p. 24 | Missing qualifier in summaries, generic theorems proved |
@@ -27,6 +29,52 @@ means correlated equilibrium.
 | [Pareto optimality](#pareto-optimality) | Footnote 7, p. 488 gives a weaker claim | Lemma 5.4 and Theorem 5.9, pp. 31–33 | Missing hypothesis confirmed, corrected equivalence proved |
 | [Pure equilibria](#pure-equilibria) | Proposition 5.1, p. 490 | Proposition 5.1, pp. 23–24 | Two active players suffice, properness proved at each profile |
 | [Payoff ratio](#payoff-ratio) | Proof of Theorem B.2, p. 501 | Proof of Theorem 5.7, p. 29 | Checked and correct |
+
+## Road sharing
+
+The paragraph immediately before Theorem 3.1 in both editions calls
+locally consistent but globally inconsistent flows harmonic. Read literally
+this would include every curl-free flow outside the gradient space. Such
+a flow has a **nonzero harmonic component** and can also have a nonzero
+gradient component. Harmonicity itself requires zero divergence as well
+as zero curl, as in the actual decomposition (18), preprint (17). The
+zero flow belongs to both subspaces. Theorem 3.1 stands.
+
+Example 1.1 supplies a counterexample to the literal reading. Reading the
+tuples in Figure 1 in order $(s,d_1,d_2)$, let $x,y,z$ be $+1$ for agreement
+and $-1$ otherwise, for pairs $(s,d_1),(s,d_2),(d_1,d_2)$ respectively.
+The three gains from switching roads are $(2(x+y),z,-z)$. The potential
+$-[s=d_1]-[s=d_2]$ gives gains $(x+y,x,y)$. Subtracting these leaves
+$(x+y,z-x,-z-y)$, whose entries sum to zero. This last flow has weight
+two along $000→100→110→111→011→001→000$, with opposite weights in
+reverse and zero elsewhere.
+
+The cube has no triangles, so the original flow is curl-free. Its
+circulation along that cycle is 12, whereas every gradient telescopes to
+zero. At $000$ the outgoing gains are $(4,1,-1)$, giving incoming
+divergence $-4$. The whole flow is therefore neither a gradient nor
+harmonic. See `roadSharing_flows`, `roadSharing_mixed_flow` and the
+`curl_comp_payoffDiff` check in [the example suite](../tests/ExamplesConsumer.lean).
+
+Our triangle inner product counts each triangle once. The ordered sums
+in (8), preprint (7), omit the factor $1/6$. Scaling by a positive constant
+rescales the curl adjoint and preserves its image, the curl kernel and
+the orthogonal splitting. This is a convention, with no change to the result.
+
+## Battle of the Sexes
+
+The journal combines the preprint's two examples. Its Figure 2 uses
+Table 1(b), which adds one to the row player's payoff in column $O$
+of Table 1(a). In row-major order the payoffs are $(4,2),(0,0),(1,0),(2,3)$.
+Both improving moves from $OF$ gain two and both from $FO$ gain three.
+The sinks are exactly $OO$ and $FF$. See `battle_flows` and `battle_nash_iff`
+in [the examples](../GameTheoryLib/Examples/NormalForm/CMOP11.lean).
+
+Both texts use “direct product” for the game graph. The displayed square
+agrees with unilateral deviations, which give the **Cartesian product**
+of two copies of $K_2$. Under the graph-theoretic direct (tensor) product
+convention both coordinates would change, leaving only the two diagonals.
+The figure and its payoffs need no correction.
 
 ## Player pseudoinverse
 

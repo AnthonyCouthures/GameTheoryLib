@@ -45,6 +45,10 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   games and counterexamples under `GameTheoryLib/Examples/` and re-export them
   in [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean). Leaf modules
   must import specific leaf modules rather than umbrella barrels.
+- **Papers.** Keep numbered results under the opt-in
+  [Papers umbrella](GameTheoryLib/Papers.lean). Follow the
+  [paper workflow](website/README.md#adding-a-formalized-paper) for edition
+  checks, wrapper names, the consumer suite and the website table.
 - **Lean 4 modules, linters & minimal assumptions:** Use Lean 4's `module` header
   (`module`, `public import`, `@[expose] public section`), keep declarations in
   the `GameTheoryLib` namespace, reuse Mathlib first, and prefer `Finite` over

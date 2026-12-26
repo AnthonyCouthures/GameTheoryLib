@@ -173,16 +173,13 @@ function checkConventions() {
     expectedUmbrellaImports.set(umbrella, expected)
   }
 
-  // Root umbrella GameTheoryLib.lean must export exactly the top-level theory pillar umbrellas (zero Examples).
+  // Root exports theory only. Papers can use example leaves, never the reverse.
+  const optIn = new Set(['Examples', 'Papers'])
   const expectedRoot = new Set()
   for (const entry of readdirSync(root + 'GameTheoryLib', { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (entry.name === 'Examples') continue
-      expectedRoot.add(moduleName('GameTheoryLib/' + entry.name + '.lean'))
-    } else if (entry.name.endsWith('.lean')) {
-      if (entry.name === 'Examples.lean') continue
-      expectedRoot.add(moduleName('GameTheoryLib/' + entry.name))
-    }
+    const name = entry.name.replace(/\.lean$/, '')
+    if (optIn.has(name)) continue
+    if (entry.isDirectory() || entry.name.endsWith('.lean')) expectedRoot.add('GameTheoryLib.' + name)
   }
   expectedUmbrellaImports.set('GameTheoryLib.lean', expectedRoot)
 
@@ -222,9 +219,6 @@ function checkConventions() {
           errors.push(`${file}:${num}: umbrella files may contain only \`module\`, \`public import\`, and a module docstring (found \`${line}\`)`)
           continue
         }
-        if (file === 'GameTheoryLib.lean' && (m[1] === 'GameTheoryLib.Examples' || m[1].startsWith('GameTheoryLib.Examples.'))) {
-          errors.push(`GameTheoryLib.lean:${num}: must not import example module ${m[1]}`)
-        }
         actualImports.add(m[1])
       }
       const expected = expectedUmbrellaImports.get(file)
@@ -241,6 +235,13 @@ function checkConventions() {
       const m = line.match(/^(?:public\s+)?import\s+([A-Za-z0-9_.']+)$/)
       if (m && umbrellaModules.has(m[1])) {
         errors.push(`${file}:${num}: leaf module must not import umbrella barrel \`${m[1]}\``)
+      }
+      if (m?.[1].startsWith('GameTheoryLib.')) {
+        const owner = file.split('/')[1]
+        const target = m[1].split('.')[1]
+        if (optIn.has(target) && owner !== target && owner !== 'Papers') {
+          errors.push(`${file}:${num}: cannot import ${m[1]} from ${owner}`)
+        }
       }
     }
 
@@ -266,10 +267,21 @@ function checkConventions() {
     }
   }
 
-  for (const file of walkLean('tests').sort()) {
-    if (file === 'tests/ExamplesConsumer.lean') continue
-    if (/^\s*import\s+GameTheoryLib\.Examples\b/m.test(stripLeanComments(readNormalized(file)))) {
-      errors.push(`${file}: must not import \`GameTheoryLib.Examples\` (put example checks in tests/ExamplesConsumer.lean)`)
+  const tests = walkLean('tests')
+  for (const name of optIn) {
+    if (!tests.includes(`tests/${name}Consumer.lean`)) errors.push(`Missing tests/${name}Consumer.lean`)
+  }
+  for (const file of tests) {
+    const code = stripLeanComments(readNormalized(file))
+    const imports = [...code.matchAll(/^\s*(?:public\s+)?import\s+([\w.']+)/gm)].map(m => m[1])
+    for (const name of optIn) {
+      const suite = `tests/${name}Consumer.lean`
+      const umbrella = `GameTheoryLib.${name}`
+      if (file === suite && !imports.includes(umbrella)) {
+        errors.push(`${file}: test the public import ${umbrella}`)
+      } else if (file !== suite && imports.some(m => m === umbrella || m.startsWith(umbrella + '.'))) {
+        errors.push(`${file}: put ${umbrella} checks in ${suite}`)
+      }
     }
   }
 

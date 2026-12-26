@@ -110,15 +110,17 @@ checkout):
 
 ---
 
-## Current Coverage vs. Remaining `[CMOP11]` (Published MOR 2011)
+## Coverage of `[CMOP11]` (Published MOR 2011)
 
 The [Phase 2D](2D.md) Hodge decomposition now includes the
 [C1a geometry](CMOP11-C1a.md), [C1b formulas](CMOP11-C1b.md),
-[C2 equilibrium results](CMOP11-C2.md) and
-[C3 comparisons, projections and efficiency](CMOP11-C3.md).
+[C2 equilibrium results](CMOP11-C2.md),
+[C3 comparisons, projections and efficiency](CMOP11-C3.md) and
+[C4 examples and paper map](CMOP11-C4.md).
 
 | Published `[CMOP11]` Section / Results | Status in `GameTheoryLib` | Notes |
 |---|---|---|
+| §§1–2 Ex. 1.1 and Ex. 2.1 | Proved | [Road-sharing cube](CMOP11-errata.md#road-sharing) and [Battle of the Sexes](CMOP11-errata.md#battle-of-the-sexes), including all edge weights |
 | §2.1 Lemma 2.1 ($\varepsilon$-eq perturbation) | Proved | [Player-specific and uniform bounds](../GameTheoryLib/NormalForm/Potential/Approximate.lean) for pure and mixed play |
 | §3 Curl, Laplacians and Thm. 3.1 | Proved | Abstract, finite graph and game graph Helmholtz decompositions (C1a) |
 | §§4.1–4.2 Lemmas 4.1–4.6, Thm. 4.1 | Proved | Player operators, both products, unique normalization, scalar potential and component formulas |
@@ -130,6 +132,7 @@ The [Phase 2D](2D.md) Hodge decomposition now includes the
 | §5.2.2 Prop. 5.2, Cor. 5.2, Lemma 5.2, Thm. 5.5–5.6 | Proved | Switch equations, full mixed indifference, equal opponent sums, uniform play and weighted payoffs |
 | §5.3 Lemma 5.3, Thm. 5.7, Tables 4–6 (Zero-sum & identical interest) | Proved | [Direct sum and all nine dimensions](../GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean) for $h \ge 1$ and [both examples](../GameTheoryLib/Examples/NormalForm/CMOP11.lean) |
 | §6 Thm. 6.1–6.3 (Weighted inner product, projections & $\varepsilon$-eq) | Proved | C1a orthogonality gives [unique nearest games and bidirectional transfer](../GameTheoryLib/NormalForm/Decomposition/NearPotential.lean) |
+| App. A Lemma A.1 | Proved | `sum_divergence_eq_cut` cancels internal edges for any set of profiles |
 | App. B Thm. B.1, Ex. B.1, Lemma B.1, Thm. B.2, Cor. B.1, Thm. B.3 | Proved | Adjacent basis, [Table B.1](CMOP11-errata.md#rectangular-example), [generic two-player results](CMOP11-errata.md#two-player-equilibria) and a nonproduct CE under the heterogeneous size bound |
 | *(Footnote 7 / `[CMOP11-arXiv]` §5.3)* Lemma 5.4 & corrected Thm. 5.9 | Proved | [Negative regret](../GameTheoryLib/NormalForm/Decomposition/Efficiency.lean) gives inclusion unconditionally and [exact coincidence iff a pure NE exists](CMOP11-errata.md#pareto-optimality) for finite nonempty games |
 
@@ -415,6 +418,14 @@ and the companion to footnote 7.
 ---
 
 ### Phase C4 · Remaining Examples, Paper Showcase & Website Prototype
+
+The [implementation](CMOP11-C4.md) covers the 37 journal entries in
+[Candogan2011](../GameTheoryLib/Papers/Candogan2011.lean) and keeps three
+companion declarations in their own namespace. See the [ordered inventory](../website/lib/papers/candogan2011.mjs),
+the [workflow for future papers](../website/README.md#adding-a-formalized-paper)
+and the checks on [local consistency](CMOP11-errata.md#road-sharing) and
+[graph products](CMOP11-errata.md#battle-of-the-sexes).
+
 **Goal:** Package `[CMOP11]` as the first complete formalized paper on
 `gametheorylib.org` and establish the template for future papers.
 

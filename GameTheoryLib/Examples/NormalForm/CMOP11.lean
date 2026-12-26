@@ -13,7 +13,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Analysis.Real.Cardinality
 
 /-!
-# Bimatrix examples from Candogan et al.
+# Games and flows from Candogan et al.
+
+Figures 1 and 2 give the signed gains for road sharing and Battle of the
+Sexes. The road-sharing cube has a nonzero gradient and a six-edge circulation.
 
 Rows and columns are indexed by rock, paper and scissors in that order.
 The three edge stakes are `3x`, `3y` and `3z`. The harmonic component
@@ -435,6 +438,113 @@ theorem matchingPennies_no_pareto_alignment :
   obtain ⟨⟨a, b⟩, rfl⟩ := (profileEquiv Bool Bool).surjective p
   exact MatchingPennies.no_pure_saddle ℝ
     ⟨a, b, ((MatchingPennies.game ℝ).isSaddlePoint_iff_isNashEquilibrium a b).mpr hp⟩
+
+/-! ### The road-sharing cube -/
+
+/-- The coordinates of a vertex in Figure 1 are `s`, `d₁`, `d₂`, in that order. -/
+abbrev Roads : Fin 3 → Type := fun _ => Bool
+
+/-- Player `s` loses two per companion. Driver `d₁` loses one when the two
+drivers meet, and `d₂` receives the opposite payoff.
+
+Reference: Candogan et al., *Flows and Decompositions of Games: Harmonic and
+Potential Games* (2011), Example 1.1. -/
+noncomputable def roadSharing : PayoffSpace Roads ℝ :=
+  ofFun fun p =>
+    let loss (i : Fin 3) : ℝ := if p 0 = p i then 2 else 0
+    let win : ℝ := if p 1 = p 2 then 1 else 0
+    ![-loss 1 - loss 2, -win, win]
+
+/-- Signed labels of the three outgoing edges at a vertex. -/
+noncomputable def roadGains (u : PayoffSpace Roads ℝ) (p : Fin 3 → Bool) : Fin 3 → ℝ :=
+  fun i => payoffDiff Roads u p i (!p i)
+
+/-- The gradient in panel (b) comes from minus the number of companions of `s`. -/
+noncomputable def roadPotential : PotentialSpace Roads :=
+  WithLp.toLp 2 fun p =>
+    -(if p 0 = p 1 then 1 else 0) - (if p 0 = p 2 then 1 else 0)
+
+private theorem road_gradient :
+    payoffDiff Roads (potentialComponent Roads roadSharing) = coboundary Roads roadPotential := by
+  let v := identicalInterest Roads roadPotential
+  have hp : v ∈ potentialSubspace Roads := ⟨roadPotential, by ext; rfl⟩
+  have hh : roadSharing - v ∈ harmonicSubspace Roads := by
+    rw [mem_harmonicSubspace_iff_sum_sub_eq_zero]
+    intro p
+    simp only [Fin.sum_univ_three, Roads, Fintype.sum_bool]
+    simp [v, roadSharing, roadPotential]
+    cases h₀ : p 0 <;> cases h₁ : p 1 <;> cases h₂ : p 2 <;> norm_num
+  rw [← potentialComponent_eq_zero_iff, map_sub, sub_eq_zero] at hh
+  have h := payoffDiff_strategic_eq Roads v
+  rw [(harmonicComponent_eq_zero_iff Roads v).mpr hp, add_zero] at h
+  rw [hh, h]
+  ext
+  rfl
+
+/-- Every arrow in Figure 1, including the omitted edges of weight zero.
+The three signs record agreement of the pairs `s,d₁`, `s,d₂` and `d₁,d₂`.
+
+Reference: Candogan et al., *Flows and Decompositions of Games: Harmonic and
+Potential Games* (2011), Example 1.1, Figure 1(a)–(c). -/
+theorem roadSharing_flows (p : Fin 3 → Bool) :
+    let x : ℝ := if p 0 = p 1 then 1 else -1
+    let y : ℝ := if p 0 = p 2 then 1 else -1
+    let z : ℝ := if p 1 = p 2 then 1 else -1
+    (roadGains roadSharing p, roadGains (potentialComponent Roads roadSharing) p,
+        roadGains (harmonicComponent Roads roadSharing) p) =
+      (![2 * (x + y), z, -z], ![x + y, x, y], ![x + y, z - x, -z - y]) := by
+  have h := payoffDiff_strategic_eq Roads roadSharing
+  rw [map_add, road_gradient, add_comm, ← eq_sub_iff_add_eq] at h
+  simp only [roadGains, road_gradient, h, Prod.mk.injEq, funext_iff, FlowSpace.sub_apply]
+  refine ⟨?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;>
+    simp [roadSharing, roadPotential] <;>
+    cases h₀ : p 0 <;> cases h₁ : p 1 <;> cases h₂ : p 2 <;> norm_num
+
+/-- The full road flow is locally consistent but has both a nonzero
+gradient and a nonzero harmonic part. This distinguishes the description
+before Theorem 3.1 from the kernel in the theorem itself. -/
+theorem roadSharing_mixed_flow :
+    roadSharing ∉ potentialSubspace Roads ∧ roadSharing ∉ harmonicSubspace Roads := by
+  have h := roadSharing_flows (fun _ => false)
+  simp only [Prod.mk.injEq] at h
+  constructor
+  · intro hp
+    rw [(harmonicComponent_eq_zero_iff Roads _).mpr hp] at h
+    have := congrFun h.2.2 0
+    norm_num [roadGains] at this
+  · intro hh
+    rw [(potentialComponent_eq_zero_iff Roads _).mpr hh] at h
+    have := congrFun h.2.1 0
+    norm_num [roadGains] at this
+
+/-! ### Battle of the Sexes -/
+
+/-- Journal Figure 2, with `0` for O and `1` for F. This is the modified
+matrix in Table 1(b) of the preprint.
+
+Reference: Candogan et al., *Flows and Decompositions of Games: Harmonic and
+Potential Games* (2011), Example 2.1. -/
+noncomputable def battle : TwoPlayerGame (Fin 2) (Fin 2) ℝ :=
+  ⟨![![4, 0], ![1, 2]], ![![2, 0], ![0, 3]]⟩
+
+/-- The four improvements from the off-diagonal vertices of the square,
+in the order top, left, right, bottom.
+
+Reference: Candogan et al., *Flows and Decompositions of Games: Harmonic and
+Potential Games* (2011), Example 2.1, Figure 2. -/
+theorem battle_flows :
+    let X := payoffDiff BinaryActions battle.toPayoffSpace
+    (X (battle.profile 0 1) col (0 : Fin 2), X (battle.profile 1 0) row (0 : Fin 2),
+      X (battle.profile 0 1) row (1 : Fin 2), X (battle.profile 1 0) col (1 : Fin 2)) =
+      (2, 3, 2, 3) := by
+  change ((2 : ℝ) - 0, (4 : ℝ) - 1, (2 : ℝ) - 0, (3 : ℝ) - 0) = _
+  norm_num
+
+/-- The sinks OO and FF are precisely the pure Nash equilibria. -/
+theorem battle_nash_iff (a b : Fin 2) :
+    battle.toStrategicGame.IsNashEquilibrium (battle.profile a b) ↔ a = b := by
+  rw [TwoPlayerGame.isNashEquilibrium_iff]
+  fin_cases a <;> fin_cases b <;> norm_num [Fin.forall_fin_two, battle]
 
 end
 

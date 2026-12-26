@@ -381,6 +381,40 @@ example :
 
 end Hodge
 
+section GameGraphs
+
+open CMOP11 PayoffSpace TwoPlayer
+
+-- With one companion, switching roads has zero gain for s.
+example : roadGains roadSharing ![false, true, false] 0 = 0 := by
+  have h := congrFun (Prod.mk.inj (roadSharing_flows ![false, true, false])).1 0
+  norm_num at h
+  exact h
+
+example : roadGains (harmonicComponent Roads roadSharing) ![false, false, false] 0 = 2 := by
+  have h := roadSharing_flows ![false, false, false]
+  simp only [Prod.mk.injEq] at h
+  have he := congrFun h.2.2 0
+  norm_num at he
+  exact he
+
+example : curl Roads (payoffDiff Roads roadSharing) = 0 :=
+  LinearMap.congr_fun (curl_comp_payoffDiff Roads) roadSharing
+
+example : payoffDiff Roads roadSharing ∉ (coboundary Roads).range :=
+  roadSharing_mixed_flow.1
+
+example : divergence Roads (payoffDiff Roads roadSharing) ≠ 0 :=
+  roadSharing_mixed_flow.2
+
+example : payoffDiff BinaryActions battle.toPayoffSpace (battle.profile 1 0) row (0 : Fin 2) = 3 :=
+  congrArg (fun t => t.2.1) battle_flows
+
+example : battle.toStrategicGame.IsNashEquilibrium (battle.profile 1 1) :=
+  (battle_nash_iff 1 1).mpr rfl
+
+end GameGraphs
+
 section GeneralizedRPS
 
 open CMOP11 PayoffSpace

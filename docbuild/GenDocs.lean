@@ -11,7 +11,7 @@ private def gameTheoryLibSourceLinker (repoBlobBase : String) (module : Name) :
 
 /--
 Generate `doc-gen4` HTML documentation strictly for `GameTheoryLib.*` modules
-(both core theory and `GameTheoryLib.Examples`), keeping `env.const2ModIdx` so all
+(theory, examples and paper maps), keeping `env.const2ModIdx` so all
 imported Mathlib/Init/Std/Lean identifiers remain hyperlinked while keeping the
 generated site, sidebar, and search index compact and fast.
 -/
@@ -26,7 +26,7 @@ def main (args : List String) : IO UInt32 := do
     | _ => "https://github.com/hassanmunif/GameTheoryLib/blob/main"
 
   initSearchPath (← findSysroot)
-  let env ← DocGen4.envOfImports #[`GameTheoryLib, `GameTheoryLib.Examples]
+  let env ← DocGen4.envOfImports #[`GameTheoryLib, `GameTheoryLib.Examples, `GameTheoryLib.Papers]
   let metaConfig := {
     maxHeartbeats := 100000000
     options :=

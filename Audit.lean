@@ -2,6 +2,7 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import GameTheoryLib
 import GameTheoryLib.Examples
+import GameTheoryLib.Papers
 
 /-! # Axiom audit for GameTheoryLib
 
@@ -22,7 +23,7 @@ run_cmd do
     if path.extension == some "lean" then
       let mod ← moduleNameOfFileName path none
       unless env.header.moduleNames.contains mod do
-        throwError "Missing module {mod}. Add an import to GameTheoryLib.lean, GameTheoryLib/Examples.lean, or Audit.lean."
+        throwError "Missing module {mod}. Check the theory, Examples and Papers umbrellas."
   for mod in env.header.moduleNames, data in env.header.moduleData do
     unless (`GameTheoryLib).isPrefixOf mod do continue
     for name in data.constNames do
@@ -360,6 +361,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_potentialComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_harmonicComponent
 #print axioms GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent
+#print axioms GameTheoryLib.Examples.CMOP11.roadSharing_flows
+#print axioms GameTheoryLib.Examples.CMOP11.roadSharing_mixed_flow
+#print axioms GameTheoryLib.Examples.CMOP11.battle_flows
 #print axioms GameTheoryLib.Examples.CMOP11.generalizedRPS_nonStrategicComponent
 #print axioms GameTheoryLib.Examples.CMOP11.generalizedRPS_potentialComponent
 #print axioms GameTheoryLib.Examples.CMOP11.generalizedRPS_harmonicComponent
@@ -432,3 +436,10 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero
 #print axioms GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
+
+-- Published paper maps and separately numbered companion results
+#print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1
+#print axioms GameTheoryLib.Papers.Candogan2011.theorem5_7
+#print axioms GameTheoryLib.Papers.Candogan2011.theorem6_3
+#print axioms GameTheoryLib.Papers.Candogan2011.theoremB_3
+#print axioms GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9

@@ -408,9 +408,16 @@ nonzero.
   nonstrategic shift. The [examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
   verify Tables 5–6 and the matching pennies obstruction.
 
+- [x] **C4. Check the figures and map the journal results.**
+  The [road-sharing and Battle of the Sexes examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  give every edge of Figures 1–2. The [paper module](GameTheoryLib/Papers/Candogan2011.lean)
+  groups the 37 journal entries separately from the footnote and preprint.
+  The [showcase](website/lib/papers.mjs) links each to its statement and proof.
+
 **Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md),
-[C1b](plans/CMOP11-C1b.md), [C2](plans/CMOP11-C2.md) and [C3](plans/CMOP11-C3.md).
-`[CMOP11]` §§2–6 and Appendices A–B, plus `[CMOP11-arXiv]` §5.3 with the
+[C1b](plans/CMOP11-C1b.md), [C2](plans/CMOP11-C2.md), [C3](plans/CMOP11-C3.md)
+and [C4](plans/CMOP11-C4.md).
+`[CMOP11]` §§1–6 and Appendices A–B, plus `[CMOP11-arXiv]` §5.3 with the
 [correction to Theorem 5.9](plans/CMOP11-errata.md#pareto-optimality).
 
 ### 2E Recognizing and building exact potentials

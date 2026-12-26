@@ -205,6 +205,9 @@ GameTheoryLib/
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── [planned] Coalitional/              future: characteristic-function games, Core, Shapley value
 │
+├── Papers.lean                         (opt-in umbrella) results in publication order
+├── Papers/
+│   └── Candogan2011.lean                 journal statements, then a separate Pareto companion
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
 └── Examples/                           canonical games, control/info benchmarks & counterexamples
     ├── NormalForm.lean                 (umbrella)
@@ -435,7 +438,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   core structures/definitions and trivial `rfl` lemmas, and `Basic.lean` when it
   pairs core definitions with initial API theorems.
 * **Umbrella modules are import-only (with heading + summary docstring):**
-  `GameTheoryLib.lean`, `Examples.lean`, and every directory umbrella (`D.lean`
+  `GameTheoryLib.lean`, `Examples.lean`, `Papers.lean`, and every directory umbrella (`D.lean`
   paired with subdirectory `D/`) contain only
   `module`, exact `public import` statements for their immediate children, and
   a `/-! # Title` + one-sentence body summary docstring (zero mathematical
@@ -450,9 +453,18 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   under `namespace GameTheoryLib.MathlibExtras.Trajectory`), keeping the
   `GameTheoryLib` prefix required by `website/Inspect.lean` while keeping the
   top-level `GameTheoryLib` namespace dedicated to game-theoretic concepts.
-* **`Examples/` boundary:** Worked games and counterexamples live under
-  `GameTheoryLib/Examples/` and are exported only through `GameTheoryLib/Examples.lean`,
-  never through `GameTheoryLib.lean`.
+* **Worked games and papers.** The root exports reusable theory. Worked games
+  and counterexamples use the separate `GameTheoryLib.Examples` umbrella.
+  `GameTheoryLib.Papers` is a second opt-in import. A paper may import the
+  theory and example leaves it needs. Neither layer imports papers, and
+  theory never imports examples. The repository checks enforce this order.
+* **Paper maps.** Keep proofs in the owning theory or example module. Expose
+  one thin theorem per published number under `GameTheoryLib.Papers.<Paper>`,
+  retaining the parts of a single numbered statement together. Document
+  corrected hypotheses and isolate other editions in `Companion`. Include
+  the wrappers in the axiom audit, search, API and proof graphs. Count them
+  separately from library and example theorems. See the
+  [website workflow](website/README.md#adding-a-formalized-paper).
 * **Module sizing:** Keep individual modules cohesive (typically ~50–500 lines).
   Split a module into a subfolder (`Foo/Defs.lean`, `Foo/...`) once it exceeds
   ~600 lines or introduces heavier mathematical dependencies (e.g., topology,

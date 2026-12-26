@@ -53,6 +53,7 @@ const nav = [
   ['blueprint', blueprintIndex, 'Blueprint'],
   ['dependencies', 'dependencies.html', 'Dependencies'],
   ['examples', 'examples.html', 'Examples'],
+  ['papers', 'papers.html', 'Papers'],
   ['progress', 'progress.html', 'Progress'],
   ['start', 'start.html', 'Get Started'],
 ]
@@ -112,6 +113,7 @@ ${themeButton()}
     <a href="${blueprintIndex}"${newTab('blueprint')}>Blueprint${tabArrow('blueprint')}</a>
     <a href="${blueprintPdf}">PDF</a>
     <a href="dependencies.html"${newTab('dependencies')}>Dependencies${tabArrow('dependencies')}</a>
+    <a href="papers.html">Papers</a>
     <a href="progress.html">Progress</a>
     <a href="index.html#cite">Cite</a>
     <a href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 12)}</a>
