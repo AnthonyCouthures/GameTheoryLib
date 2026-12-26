@@ -228,6 +228,8 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
+#print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
+#print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
@@ -377,3 +379,5 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero
 #print axioms GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
+#print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay
+#print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs

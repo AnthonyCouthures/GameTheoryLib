@@ -23,7 +23,7 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         \leanmod{GameTheoryLib.Repeated.NoRegret.DualAveraging} bounds the regret of
         dual averaging for any strongly convex regularizer.
         \leanmod{GameTheoryLib.Repeated.Learning} proves convergence to variationally
-        stable sets.
+        stable sets, and convergence of fictitious play in finite potential games.
 \end{itemize}
 Subphases~5D and~5E (Blackwell comparison of experiments and strategic
 communication) are planned extensions of \leanmod{GameTheoryLib.Information} in
@@ -763,4 +763,48 @@ feasible set of a game with continuous actions. All feedback is exact.
   $\langle F(x),x-y\rangle=DP(x)(y-x)$ for feasible $x$ and $y$. Concavity bounds this below
   by $P(y)-P(x)$, and first-order optimality settles the case of equality.
   Theorem~\ref{thm:concave-potential} identifies maximizers and equilibria.
+\end{proof}
+
+\begin{proposition}[Potentials of mixed extensions]
+  \label{prop:mixed-potential}
+  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension, GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension, GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension, GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension, GameTheoryLib.StrategicGame.exists_isWeightedPotential_mixedExtension_iff, GameTheoryLib.StrategicGame.isExactPotentialGame_mixedExtension_iff, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
+  \leanok
+  \uses{def:mixed-extension, def:potential-games}
+  The expected value of a weighted potential under independent mixed strategies is a
+  potential of the mixed extension with the same weights. Conversely, a weighted potential
+  of the mixed extension restricts to one of the
+  game~\cite[Lemma~2.10]{MondererShapley1996}. In the two-player coordination game, the
+  uniform profile is a mixed equilibrium that does not maximize the expected potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension, def:potential-games}
+  The payoff minus the weighted potential does not depend on the player's own action, so its
+  expected value does not depend on the player's own mixed strategy. For the converse, evaluate
+  the potential at pure actions.
+\end{proof}
+
+\begin{theorem}[Fictitious play in finite potential games]
+  \label{thm:fictitious-play}
+  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play}
+  \leanok
+  \uses{prop:mixed-potential}
+  In a \emph{fictitious play}, every action after the first round is a best response to the
+  empirical distributions of all past actions. In a finite game with a positively weighted
+  potential, these beliefs are eventually an $\varepsilon$-equilibrium, for every
+  $\varepsilon>0$~\cite[Theorem~2.4]{MondererShapley1996}. For identical payoffs this
+  is~\cite[Theorem~A]{MondererShapleyFictitious1996}. In the coordination game, alternating
+  between the two miscoordinated profiles is a fictitious play. Its beliefs converge to the
+  uniform equilibrium, and every round pays zero.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:mixed-potential, thm:dual-averaging-convergence}
+  Let $a_t\ge0$ be the sum over the players of their best gains in the expected potential
+  $U$. Beliefs move by $1/(t+2)$ toward the new actions and $U$ is affine in each player's
+  mixture, so $U$ rises by at least $a_t/(t+2)-C/(t+2)^2$. Since $U$ is bounded,
+  $\sum_ta_t/(t+2)<\infty$. Also $a_{t+1}\le a_t+C'/(t+2)$, so $a_t\to0$ by the step size
+  argument of Theorem~\ref{thm:dual-averaging-convergence}.
 \end{proof}
