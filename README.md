@@ -35,7 +35,7 @@ No `npm install` is needed. `node check.mjs` checks module/style conventions,
 builds the library, examples and papers with `--wfail` and `-EhasSorry`, runs the
 whole-package axiom sweep in [Audit.lean](Audit.lean), compiles the public-import
 quickstart [tests/Consumer.lean](tests/Consumer.lean) and pillar suites under
-`tests/`, verifies [website/catalog.json](website/catalog.json) against Lean,
+`tests/`, generates the local `website/catalog.json` snapshot from Lean,
 and runs the website test suite (use `--jobs N` to cap parallel Lean checks).
 
 The [toolchain](lean-toolchain) pins Lean `v4.36.0` and

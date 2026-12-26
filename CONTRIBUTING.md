@@ -68,28 +68,21 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   declaration across all `GameTheoryLib/**/*.lean` files against
   `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
   `Audit.lean` only for **headline / landmark theorems**.
-- **Catalog refresh & verification:** Whenever you edit Lean sources, the
-  toolchain, Lake configuration, or `website/Inspect.lean`, run:
-
-```sh
-node check.mjs --refresh
-```
-
-It builds once with `--wfail`, runs [Audit.lean](Audit.lean) and `tests/`,
-refreshes `website/catalog.json`, and runs the website tests in a single pass.
-Review `git diff -- website/catalog.json` and include it in your commit. Keep
-generated HTML under `website/dist/` out of Git.
+- **Catalog generation & verification:** `website/catalog.json` is generated
+  locally (and gitignored) whenever you run `node check.mjs` or
+  `node website/build.mjs --refresh`. Keep both `website/catalog.json` and
+  `website/dist/` out of Git.
 
 ## Verify and submit
 
 Run `node check.mjs` before opening a pull request that touches Lean, tests, or
 build configuration (or `node check.mjs --site` for website-, blueprint-, or
-docs-only changes). Plain `node check.mjs` checks module/export and statement
-conventions, builds the library and examples with `--wfail` and `-EhasSorry`,
-runs [Audit.lean](Audit.lean), compiles the consumer test suites under `tests/`
-(including [tests/Consumer.lean](tests/Consumer.lean)), confirms
-`website/catalog.json` matches Lean without modifying it, and runs all website
-tests.
+docs-only changes, once a local `website/catalog.json` exists). `node check.mjs`
+checks module/export and statement conventions, builds the library and examples
+with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean), compiles the
+consumer test suites under `tests/` (including
+[tests/Consumer.lean](tests/Consumer.lean)), regenerates `website/catalog.json`
+from Lean, and runs all website tests.
 
 ```sh
 git status --short
