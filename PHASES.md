@@ -1099,7 +1099,8 @@ converge to it although the players never coordinate.
   the best round and exact gradients. The last policy need not be close to a Nash policy.
 
 The rate is a known result: Theorem 3 of `[ZRL24]` bounds the average of the squared gains.
-The proof here uses no derivatives. It corrects the constants in `[LOPP22]`:
+The proof here uses no derivatives. It corrects the constants in `[LOPP22]`, see the
+[errata and proof notes](plans/LOPP22-errata.md):
 
 - Lemma 4.2 needs the factor $\sqrt{2|S|}$ instead of $\sqrt{|S|}$, and $D$ must cover every
   first state, not only a random one.

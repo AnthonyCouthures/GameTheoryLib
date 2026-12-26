@@ -399,7 +399,7 @@ approximate Nash policy. In a Markov potential game,
 [independent gradient play](GameTheoryLib/Repeated/Stochastic/NPlayer/GradientPlay.lean) reaches an
 $\varepsilon$-Nash policy within a number of rounds of order $1/\varepsilon^2$. This rate is known
 (`[ZRL24]`, Theorem 3). It is for the best round, not the last one. The constants of
-`[LOPP22]` are corrected, and small games show that the corrections are needed.
+`[LOPP22]` are [corrected](plans/LOPP22-errata.md), and small games show that the corrections are needed.
 
 In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses.
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)

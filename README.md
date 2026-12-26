@@ -71,6 +71,9 @@ import GameTheoryLib.Papers
 
 Paper wrappers have their own theorem count and stay outside the root import.
 
+Corrections to another paper, on Markov potential games, are in the
+[notes on Leonardos et al. (2022)](plans/LOPP22-errata.md).
+
 ## Library structure
 
 ```lean
