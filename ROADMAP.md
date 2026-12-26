@@ -177,8 +177,8 @@ On nonempty closed action sets, strong monotonicity ($m>0$) and a Lipschitz boun
 give existence and uniqueness
 via a [contracting projected step](GameTheoryLib/MathlibExtras/VariationalInequality.lean).
 The [projection characterization and nonexpansiveness](GameTheoryLib/MathlibExtras/MetricProjection.lean)
-work on nonempty complete convex sets in real inner product spaces and are available
-for [5B](PHASES.md#5b-approachability). In the
+work on nonempty complete convex sets in real inner product spaces, and
+[5B](PHASES.md#5b-approachability) uses them. In the
 [coupled quadratic game](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 On compact sets, a continuous [monotone field](GameTheoryLib/MathlibExtras/MonotoneVI.lean)
@@ -382,7 +382,7 @@ show that [stationary mixed strategies](GameTheoryLib/Repeated/Stochastic/Optima
 secure that value against every behavioral deviation. In the
 [two-state example](GameTheoryLib/Examples/Repeated/TwoState.lean), the greedy
 policy costs $1/(2(1-\beta))$ while the value is $\min(1/(2(1-\beta)),1)$.
-The [5A plan](plans/5A.md) explains how 5B can reuse the same path law.
+5B uses the same path law, as planned in [5A](plans/5A.md).
 
 In 5G, any number of players maximize their own discounted payoffs. The
 [value of stationary policies](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean)

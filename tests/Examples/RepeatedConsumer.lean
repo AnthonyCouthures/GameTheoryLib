@@ -170,7 +170,7 @@ section PlanarTargets
 
 open VectorGame
 
--- The coordinates of the average can be kept above one half in total, but not above two thirds.
+-- The average can approach the target with a sum of at least one half, but not of two thirds.
 example : PlanarTargets.game.IsApproachable (PlanarTargets.target (1 / 2)) :=
   PlanarTargets.isApproachable_target_iff.mpr le_rfl
 

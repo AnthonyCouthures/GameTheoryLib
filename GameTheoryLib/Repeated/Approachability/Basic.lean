@@ -275,8 +275,6 @@ theorem Approaches.isResponsive {σ : Strategy U W U} (h : G.Approaches S σ) (h
     field_simp
   linarith
 
-end
-
 section InnerProduct
 
 variable {U W E : Type*} [Finite U] [Finite W] [Nonempty U] [Nonempty W] [MeasurableSpace U]
@@ -289,7 +287,7 @@ In a space of finite dimension, every closed set is complete.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.24, (a) if and only if
 (c). -/
-public theorem isApproachable_iff_isResponsive (hne : S.Nonempty) (hc : IsComplete S)
+theorem isApproachable_iff_isResponsive (hne : S.Nonempty) (hc : IsComplete S)
     (hv : Convex ℝ S) : G.IsApproachable S ↔ G.IsResponsive S := by
   refine ⟨fun ⟨_, hσ⟩ => hσ.isResponsive hne hc.isClosed hv, fun h => ?_⟩
   obtain ⟨M, hM⟩ := (Set.finite_range fun s : (U × W) × U × W =>
@@ -299,5 +297,7 @@ public theorem isApproachable_iff_isResponsive (hne : S.Nonempty) (hc : IsComple
   exact ⟨σ, approaches_of_integral_sq_infDist_le hσ⟩
 
 end InnerProduct
+
+end
 
 end GameTheoryLib.VectorGame

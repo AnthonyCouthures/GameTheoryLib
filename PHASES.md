@@ -901,8 +901,8 @@ Subphases 5A–5C, 5F and 5G belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
-constructs the law of infinite sequences from finite prefixes. Its one-step
-integral rule supports vector observations for 5B.
+constructs the law of infinite sequences from finite prefixes. 5B also uses its
+one-step integral rule, for vector payoffs.
 
 ### 5A Stochastic games
 
