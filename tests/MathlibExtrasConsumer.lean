@@ -410,3 +410,26 @@ example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
   ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
 
 end StepSizes
+
+section EmpiricalLaw
+
+open Convexity
+
+-- The empirical law of three draws gives a repeated value weight two thirds.
+example : (empiricalLaw ![true, false, true]).weights true = 2 / 3 := by
+  rw [← iConvexComb_weights_single, iConvexComb_empiricalLaw, Fin.sum_univ_three]
+  norm_num [Finsupp.single_apply]
+
+-- The distance is the `ℓ¹` norm. For laws at different points it is two, not one.
+example : l1Dist (.single true : StdSimplex ℝ Bool) (.single false) = 2 := by
+  norm_num [l1Dist, Finsupp.single_apply]
+
+-- A hundred independent coins with the same bias are on average within one tenth of it.
+example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).iConvexComb fun x =>
+    l1Dist (empiricalLaw x) q) ≤ 1 / 10 := by
+  refine (iConvexComb_l1Dist_empiricalLaw_le (fun _ : Fin 100 => q) (fun _ => id) (m := q)
+    fun _ => StdSimplex.map_id q).trans ?_
+  rw [Real.sqrt_le_left (by norm_num)]
+  norm_num
+
+end EmpiricalLaw

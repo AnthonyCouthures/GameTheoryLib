@@ -86,3 +86,41 @@ example {G : MeanFieldGame 0 X A} (hG : G.IsDecoupled)
   refine h.isEquilibrium_of_forall_le hG fun π' => ?_
   rw [Fin.sum_univ_one, Fin.sum_univ_one]
   exact hmax _ (stateLaw_joint ..)
+
+-- If payoffs ignore the population, an equilibrium is an exact Nash equilibrium for any number of
+-- players, also a single one.
+example {G : MeanFieldGame T X A} (hG : G.IsDecoupled)
+    (h : ∀ t x a ν ν', G.payoff t x a ν = G.payoff t x a ν') {π : Policy T X A}
+    (hπ : G.IsEquilibrium π) (N : ℕ) [NeZero N] :
+    (G.withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium 0 fun _ => π.ignoreHistory := by
+  have hr : G.IsPayoffLipschitz (fun _ => ()) 0 := fun t x a ν ν' => by simp [h t x a ν ν']
+  simpa using hr.isApproxNashEquilibrium (ι := Fin N) le_rfl hG
+    (isApproxEquilibrium_zero_iff.mpr hπ)
+
+-- Two players who use the same policy move independently.
+example {G : MeanFieldGame T X A} (hG : G.IsDecoupled) (π : Policy T X A) (t : Fin (T + 1))
+    (z : Fin 2 → X × A) : (G.playersLaw (fun _ => π) t).weights z =
+      (G.flow π t).weights (z 0) * (G.flow π t).weights (z 1) := by
+  rw [hG.playersLaw_eq, independentProduct_weights, Fin.prod_univ_two]
+
+-- With continuous payoffs and many players, no policy that uses the player's own state gains more
+-- than `ε`.
+example [Finite X] [Finite A] {G : MeanFieldGame T X A} (hG : G.IsDecoupled)
+    (hc : ∀ t x a, Continuous (G.payoff t x a)) {π : Policy T X A} (hπ : G.IsEquilibrium π)
+    {ε : ℝ} (hε : 0 < ε) : ∃ N₀, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
+      (G.finiteGame (Fin N)).IsApproxNashEquilibrium ε fun _ => π := by
+  obtain ⟨N₀, h⟩ := hG.exists_forall_isApproxNashEquilibrium hc
+    (isApproxEquilibrium_zero_iff.mpr hπ) hε
+  exact ⟨N₀, fun N _ hN => hG.isApproxNashEquilibrium_of_withHistory (h N hN)⟩
+
+-- An affine payoff in one decision time: the error is the oscillation of the coefficients over `N`.
+example {G : MeanFieldGame 0 X A} (hG : G.IsDecoupled) (f : X × A → ℝ)
+    (hr : ∀ t x a ν, G.payoff t x a ν = ν.iConvexComb f) (hf : ∀ z, 0 ≤ f z ∧ f z ≤ 1)
+    {π : Policy 0 X A} (hπ : G.IsEquilibrium π) (N : ℕ) [NeZero N] :
+    (G.withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium (2 / N)
+      fun _ => π.ignoreHistory := by
+  have h := hG.isApproxNashEquilibrium_of_affine (ι := Fin N) (C := fun _ _ _ => f) (D := 1) hr
+    (fun _ _ _ z z' => abs_sub_le_iff.mpr
+      ⟨by linarith [(hf z).2, (hf z').1], by linarith [(hf z').2, (hf z).1]⟩)
+    (isApproxEquilibrium_zero_iff.mpr hπ)
+  simpa using h

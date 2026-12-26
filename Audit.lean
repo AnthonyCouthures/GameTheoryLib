@@ -88,6 +88,10 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection
 #print axioms GameTheoryLib.MathlibExtras.existsUnique_solvesVI
 #print axioms GameTheoryLib.MathlibExtras.SolvesVI.map_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_abs_sub_le_add_mul_l1Dist
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
 #print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner
@@ -360,7 +364,14 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.isMonotone
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq
+#print axioms GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_withHistory
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_affine
 #print axioms GameTheoryLib.Examples.TwoSites.isPotential
+#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.PushingCost.sum_potential_le
 #print axioms GameTheoryLib.Examples.PushingCost.isEquilibrium_iff
 #print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess

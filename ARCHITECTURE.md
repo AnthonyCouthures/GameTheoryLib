@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7C) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7D) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -52,6 +52,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
@@ -192,6 +193,7 @@ GameTheoryLib/
 ├── MeanField.lean                      (umbrella)
 ├── MeanField/                          large populations of identical players
 │   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
+│   ├── FinitePopulation.lean             N-player game & ε-Nash bounds against own-history deviations
 │   ├── Flow.lean                         feasible flows & the policies that generate them
 │   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
 │   ├── Potential.lean                    potentials on laws: maximizers are equilibria
@@ -237,6 +239,7 @@ Active module flow:
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
+  {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell

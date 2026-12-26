@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.MeanField.FinitePopulation
 public import GameTheoryLib.MeanField.Potential
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -23,7 +24,8 @@ because it concerns an empty site or the last action.
 The payoffs are monotone for `κ ≥ 0`. For `κ > 0` the law of the last site is unique in
 equilibrium, but the policy is not. If players like company, so that `κ < 0`, the payoffs
 are not monotone, and both sites can attract the whole population. The game has a
-potential for all `c` and `κ`.
+potential for all `c` and `κ`. With `N` players, the equilibrium policy leaves a gain of
+exactly `c (1 - c / κ) / (2 N)`.
 -/
 
 namespace GameTheoryLib.Examples.TwoSites
@@ -240,6 +242,98 @@ theorem isEquilibrium_stay_and_move (hκ : κ < 0) :
   · have h1 : share (fun _ _ => .single true) = 1 := by simp [share]
     rw [h1]
     linarith [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr (share_le_one π')) hκ.le]
+
+/-- The payoffs are Lipschitz in the law of the sites. -/
+theorem isPayoffLipschitz (hκ : 0 ≤ κ) : (game c κ).IsPayoffLipschitz Prod.fst κ := by
+  intro t x a ν ν'
+  by_cases ht : t = 0
+  · simpa [game, ht] using mul_nonneg hκ (l1Dist_nonneg _ _)
+  · simp only [game, ht, ite_false]
+    rw [← mul_sub, abs_mul, abs_neg, abs_of_nonneg hκ]
+    exact mul_le_mul_of_nonneg_left (Finset.single_le_sum
+      (f := fun y => |(stateLaw ν).weights y - (stateLaw ν').weights y|)
+      (fun _ _ => abs_nonneg _) (Finset.mem_univ x)) hκ
+
+/-- With `N` players, the equilibrium policy of the mean field game is an `ε`-Nash equilibrium
+exactly for `ε ≥ c (1 - c / κ) / (2 N)`. For `0 < c < κ` this has order `1 / N`, as in the
+general bound for affine payoffs. The best deviation is to stay, because a player who moves
+adds to the crowd at the other site. -/
+theorem isApproxNashEquilibrium_iff {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (hc : 0 ≤ c) (hcκ : c ≤ κ) (hκ : 0 < κ) {π : Policy 1 Bool Bool}
+    (hπ : (game c κ).IsEquilibrium π) {ε : ℝ} :
+    ((game c κ).withHistory.finiteGame ι).IsApproxNashEquilibrium ε (fun _ => π.ignoreHistory) ↔
+      c * ((1 - c / κ) / 2) / Fintype.card ι ≤ ε := by
+  let C (t : Fin 2) (x a : Bool) (w : Bool × Bool) : ℝ :=
+    if t = 0 then (if a then -c else 0) else if w.1 = x then -κ else 0
+  have hC (t x a ν) : (game c κ).payoff t x a ν = ν.iConvexComb (C t x a) := by
+    by_cases ht : t = 0
+    · simp only [C, game, ht, ite_true]
+      exact (iConvexComb_const ν _).symm
+    · have h (w : Bool × Bool) : C t x a w = -κ * (StdSimplex.single w.1).weights x := by
+        simp [C, ht, Finsupp.single_apply]
+      simp only [game, ht, ite_false, h]
+      rw [iConvexComb_const_mul, ← iConvexComb_weights_single, stateLaw, iConvexComb_map]
+  have hshare := (isEquilibrium_iff hc hcκ hκ π).mp hπ
+  -- The payoff against the common policy, for a deviation with the flow of `π'`.
+  have hpay (σ : ι → Policy 1 (Bool × List (Bool × Bool)) Bool) (i : ι)
+      (hσ : ∀ j ≠ i, σ j = π.ignoreHistory) (π' : Policy 1 Bool Bool)
+      (hπ' : (game c κ).occupation π' ((game c κ).flow π) =
+        fun t => ((game c κ).withHistory.flow (σ i) t).map current) :
+      ((game c κ).withHistory.finiteGame ι).payoff σ i =
+        ((game c κ).withHistory.finiteGame ι).payoff (fun _ => π.ignoreHistory) i +
+          c * (share π - share π') / Fintype.card ι := by
+    have hdiag (π' : Policy 1 Bool Bool) :
+        (∑ t, ((game c κ).occupation π' ((game c κ).flow π) t).iConvexComb
+          fun w => C t w.1 w.2 w) = -c * share π' - κ := by
+      rw [Fin.sum_univ_two, occupation_zero]
+      have h1 (m : StdSimplex ℝ (Bool × Bool)) :
+          (m.iConvexComb fun w => C 1 w.1 w.2 w) = -κ := by
+        simp only [C, one_ne_zero, ite_false, ite_true]
+        exact iConvexComb_const m _
+      rw [h1, game, iConvexComb_joint, iConvexComb_single, average]
+      simp only [C, ite_true, Bool.false_eq_true, ite_false, share]
+      ring
+    have hself : (game c κ).occupation π ((game c κ).flow π) =
+        fun t => ((game c κ).withHistory.flow π.ignoreHistory t).map current := by
+      rw [occupation_flow]
+      exact funext fun t => (flow_ignoreHistory t).symm
+    have hgain := value_sub_value (c := c) (κ := κ) π π'
+    have hzero : κ * (1 - 2 * share π) - c = 0 := by
+      rw [hshare]
+      field_simp
+      ring
+    rw [hzero, mul_zero, sub_eq_zero] at hgain
+    rw [isDecoupled.payoff_of_affine hC σ i hσ,
+      isDecoupled.payoff_of_affine hC (fun _ => π.ignoreHistory) i fun _ _ => rfl]
+    simp only [← congrFun hπ', ← congrFun hself]
+    rw [hdiag, hdiag]
+    simp only [occupation_flow]
+    rw [show (fun t => (game c κ).occupation π' ((game c κ).flow π) t) =
+      (game c κ).occupation π' ((game c κ).flow π) from rfl, hgain]
+    ring
+  have hc' (π' : Policy 1 Bool Bool) : 0 ≤ c * share π' / Fintype.card ι :=
+    div_nonneg (mul_nonneg hc (share_nonneg π')) (Nat.cast_nonneg _)
+  rw [← hshare]
+  constructor
+  · intro h
+    let i : ι := Classical.arbitrary ι
+    let stay : Policy 1 Bool Bool := fun _ _ => .single false
+    have hdev := h i stay.ignoreHistory
+    have hstay : share stay = 0 := by simp [share, stay]
+    have := hpay (Function.update (fun _ => π.ignoreHistory) i stay.ignoreHistory) i
+      (fun j hj => Function.update_of_ne hj _ _) stay (by
+        rw [Function.update_self, isDecoupled.occupation_eq]
+        exact funext fun t => (flow_ignoreHistory t).symm)
+    rw [hstay, sub_zero] at this
+    exact (add_le_add_iff_left _).mp (this.symm.trans_le hdev)
+  · intro h i (ρ : Policy 1 (Bool × List (Bool × Bool)) Bool)
+    obtain ⟨π', hπ'⟩ := mem_feasibleFlows_iff.mp
+      (isDecoupled.map_current_mem_feasibleFlows ρ ((game c κ).flow π))
+    have := hpay (Function.update (fun _ => π.ignoreHistory) i ρ) i
+      (fun j hj => Function.update_of_ne hj _ _) π' (by rw [Function.update_self]; exact hπ')
+    refine this.trans_le ((add_le_add_iff_left _).mpr (le_trans ?_ h))
+    rw [mul_sub, sub_div]
+    exact sub_le_self _ (hc' π')
 
 end
 
