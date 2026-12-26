@@ -1,5 +1,5 @@
 {
-  "digest": "7d771ef71e2b7ae5ef2d8aced5c0a950c2ecef0ce77946eda4d8e903987fdd25",
+  "digest": "ffeae3ee50cd7b1dcd7aca72822cd4034d3a6ecdfb6f39a0770807387028d3a8",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -5041,8 +5041,8 @@
     },
     {
       "name": "GameTheoryLib.Examples.Repeated",
-      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, cycling vs. Hedge no-regret\ndynamics in repeated matching pennies, the exact regret of dual averaging for\nalternating payoffs, Hedge with two actions, and dual averaging in quadratic\ngames, in a bilinear game, with two payoff scales, and in Cournot competition.\nA fictitious play of a coordination game that never coordinates.",
-      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.CournotLearning","GameTheoryLib.Examples.Repeated.FictitiousPlay","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
+      "doc": "# Repeated and stochastic game examples\n\nTwo-state discounted matching pennies with exit, two players who prefer\nopposite states, cycling vs. Hedge no-regret dynamics in repeated matching\npennies, the exact regret of dual averaging for alternating payoffs, Hedge with\ntwo actions, and dual averaging in quadratic games, in a bilinear game, with two\npayoff scales, and in Cournot competition. A fictitious play of a coordination\ngame that never coordinates.",
+      "imports": ["GameTheoryLib.Examples.Repeated.BilinearDualAveraging","GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning","GameTheoryLib.Examples.Repeated.CournotLearning","GameTheoryLib.Examples.Repeated.FictitiousPlay","GameTheoryLib.Examples.Repeated.LogisticHedge","GameTheoryLib.Examples.Repeated.NoRegret","GameTheoryLib.Examples.Repeated.OnlineLinear","GameTheoryLib.Examples.Repeated.OpposingStates","GameTheoryLib.Examples.Repeated.TwoState","GameTheoryLib.Examples.Repeated.WeightedLearning"],
       "items": []
     },
     {
@@ -5322,6 +5322,85 @@
           "line": 71,
           "doc": "The general regret bound for this sequence, which exceeds the exact regret by at most\n`1 / (2 * η)`.",
           "uses": ["GameTheoryLib.Examples.OnlineLinear.mirror_eq_self","GameTheoryLib.Examples.OnlineLinear.payoff","GameTheoryLib.MathlibExtras.IsMirrorMap","GameTheoryLib.MathlibExtras.fenchelCoupling","GameTheoryLib.MathlibExtras.strongConvexOn_half_sq_norm","GameTheoryLib.NoRegret.score","GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.Repeated.OpposingStates",
+      "doc": "# Two players who prefer opposite states\n\nPlayers and states are both `false` and `true`. Player `i` earns two in state\n`i` and nothing in the other state, whatever the actions. The state changes\nexactly when the two actions differ. A player who mixes equally in every state\nmakes the next state a fair coin flip, and the other player cannot change any value.\n\nPayoffs ignore the actions, so the game at each state has a constant potential.\nWith a positive discount factor, the players still disagree on the next state. No\ndeterministic policy is a Nash policy, so there is no Markov potential.",
+      "imports": ["GameTheoryLib.Repeated.Stochastic.NPlayer.MarkovPotential","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.game",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "Payoffs ignore the actions, which only move the state. The payoff of two is above the bound\nof one that the source sets for all payoffs.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Example 1.",
+          "uses": ["GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.stay",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "Both players always choose `false`, so the state never changes.",
+          "uses": ["GameTheoryLib.StochasticGame.Policy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.value_stay",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "If the state never changes, a player collects two forever or nothing at all.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.Examples.OpposingStates.stay","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq","GameTheoryLib.StrategicGame.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.value_of_fair",
+          "kind": "Theorem",
+          "line": 75,
+          "doc": "One player who mixes equally in every state fixes all values. Player `i` earns\nthe current payoff and then two in half of the remaining periods on average.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq","GameTheoryLib.StrategicGame.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.isNashPolicy_fair",
+          "kind": "Theorem",
+          "line": 92,
+          "doc": "If both players mix equally in every state, neither can gain.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.Examples.OpposingStates.value_of_fair","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.isExactPotential_stateGame",
+          "kind": "Theorem",
+          "line": 101,
+          "doc": "At each state, the game without continuation has a constant potential.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.isMarkovPotential_of_discount_eq_zero",
+          "kind": "Theorem",
+          "line": 108,
+          "doc": "If the discount factor is zero, only the first state counts and a constant is a Markov\npotential. The source does not exclude this case in Example 1.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.IsMarkovPotential","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.not_isNashPolicy_single",
+          "kind": "Theorem",
+          "line": 123,
+          "doc": "With a positive discount factor, no deterministic policy is a Nash policy. From any state,\neach player alone can choose the next state, and they want opposite ones.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Example 1, which\ndoes not say that the discount factor must be positive.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_single","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential",
+          "kind": "Theorem",
+          "line": 189,
+          "doc": "With a positive discount factor, the game is not a Markov potential game, although each\nstate has a potential.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Example 1.",
+          "uses": ["GameTheoryLib.Examples.OpposingStates.game","GameTheoryLib.Examples.OpposingStates.not_isNashPolicy_single","GameTheoryLib.StochasticGame.IsMarkovPotential","GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.Policy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -7230,9 +7309,222 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,\nFrank–Wolfe, standard-simplex, empirical law, entropy, exponential moment, trajectory measure,\nSchur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.EmpiricalLaw","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.FrankWolfe","GameTheoryLib.MathlibExtras.Helmholtz","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.MultiAffine","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.Pseudoinverse","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,\nFrank–Wolfe, standard-simplex, empirical law, entropy, exponential moment, trajectory measure,\ndiscounted Markov chain, Schur-complement, and quadratic-optimization lemmas with no game-theoretic\nsemantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.DiscountedChain","GameTheoryLib.MathlibExtras.DiscountedSum","GameTheoryLib.MathlibExtras.DiscountedTrajectory","GameTheoryLib.MathlibExtras.EmpiricalLaw","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.FrankWolfe","GameTheoryLib.MathlibExtras.Helmholtz","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.MultiAffine","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.Pseudoinverse","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.DiscountedChain",
+      "doc": "# Discounted sums as expectations over paths\n\nA path lists the states after the first one, which is a separate parameter.\nAveraging `n` times with the transition law is the expectation of the state at\ndate `n`. Hence the discounted sum of the averages is the expectation of the\ndiscounted sum along the random path.",
+      "imports": ["GameTheoryLib.MathlibExtras.DiscountedSum","GameTheoryLib.MathlibExtras.TrajectoryMeasure","Mathlib.Analysis.SpecificLimits.Normed","Mathlib.MeasureTheory.Integral.DominatedConvergence"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.chainState",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "State at date `n` on the path `x` that starts at `s`.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.chainLaw",
+          "kind": "Definition",
+          "line": 38,
+          "doc": "Law of the successive states of the Markov chain `P` after the first state `s`.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.law"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.instIsProbabilityMeasureForallNatChainLaw",
+          "kind": "Instance",
+          "line": 41,
+          "doc": "",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.MathlibExtras.Trajectory.law","GameTheoryLib.MathlibExtras.chainLaw"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.integral_chainState",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "The expectation of `f` at date `n` is the average of `f` after `n` steps.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.integral_step","GameTheoryLib.MathlibExtras.Trajectory.law","GameTheoryLib.MathlibExtras.Trajectory.past","GameTheoryLib.MathlibExtras.chainLaw","GameTheoryLib.MathlibExtras.chainState","GameTheoryLib.MathlibExtras.instIsProbabilityMeasureForallNatChainLaw","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.integral_tsum_chainState",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "A discounted sum of averages is the expected discounted sum along the path.",
+          "uses": ["GameTheoryLib.MathlibExtras.chainLaw","GameTheoryLib.MathlibExtras.chainState","GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.instIsProbabilityMeasureForallNatChainLaw","GameTheoryLib.MathlibExtras.integral_chainState","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.DiscountedSum",
+      "doc": "# Discounted sums along a finite Markov chain\n\nThe next state is drawn from `P s`. Averaging `f` over the state after `n`\nsteps and summing with weights `β ^ n` gives a function of the first state.\nIt is the only solution of `v s = f s + β * (P s).iConvexComb v`. The\noccupancy of a state is the discounted number of visits to it. Every\ndiscounted sum is an average of `f` against the occupancies.",
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Topology.Algebra.InfiniteSum.Defs","Mathlib.Topology.MetricSpace.Pseudo.Defs","Mathlib.Analysis.Normed.Group.Constructions","Mathlib.Analysis.SpecificLimits.Normed","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.nextMean",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "Average of `f` over the next state of the chain.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "Sum over all dates of `β ^ n` times the average of `f` after `n` steps from `s`.\nIt is meaningful for `|β| < 1` and bounded `f`.",
+          "uses": ["GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.abs_discountedSum_le",
+          "kind": "Theorem",
+          "line": 67,
+          "doc": "A function bounded by `C` has discounted sums bounded by `C / (1 - |β|)`.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.summable_discountedSum",
+          "kind": "Theorem",
+          "line": 80,
+          "doc": "The terms of a discounted sum are summable when the state space is finite.",
+          "uses": ["GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_eq",
+          "kind": "Theorem",
+          "line": 93,
+          "doc": "The first term is `f s`. The rest is the discounted average of the sum from the next state.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.nextMean","GameTheoryLib.MathlibExtras.summable_discountedSum"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.eq_discountedSum",
+          "kind": "Theorem",
+          "line": 110,
+          "doc": "The one-step equation has no other solution.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_add",
+          "kind": "Theorem",
+          "line": 129,
+          "doc": "Discounted sums add up.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.eq_discountedSum","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_smul",
+          "kind": "Theorem",
+          "line": 139,
+          "doc": "Scalars factor out of discounted sums.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.eq_discountedSum","GameTheoryLib.MathlibExtras.iConvexComb_const_mul"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_const",
+          "kind": "Theorem",
+          "line": 150,
+          "doc": "A constant received at every date is worth `c / (1 - β)`.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.eq_discountedSum"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_mono",
+          "kind": "Theorem",
+          "line": 159,
+          "doc": "For a nonnegative discount factor, larger terms give larger discounted sums.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.nextMean","GameTheoryLib.MathlibExtras.summable_discountedSum"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.le_discountedSum",
+          "kind": "Theorem",
+          "line": 167,
+          "doc": "For nonnegative terms, the first term is at most the whole sum.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_const","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.discountedSum_mono","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_sub",
+          "kind": "Theorem",
+          "line": 180,
+          "doc": "The gap between a discounted sum and any function `v` is the discounted sum of the\none-step gaps. If `v` is a discounted sum for another chain, this compares two chains.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.eq_discountedSum","GameTheoryLib.MathlibExtras.nextMean"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.occupancy",
+          "kind": "Definition",
+          "line": 196,
+          "doc": "Discounted number of visits to `y` when the chain starts at `s`. The first date counts.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy",
+          "kind": "Theorem",
+          "line": 199,
+          "doc": "A discounted sum weights each state by its occupancy.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.eq_discountedSum","GameTheoryLib.MathlibExtras.nextMean","GameTheoryLib.MathlibExtras.occupancy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.occupancy_nonneg",
+          "kind": "Theorem",
+          "line": 218,
+          "doc": "Occupancies are nonnegative.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_const","GameTheoryLib.MathlibExtras.discountedSum_mono","GameTheoryLib.MathlibExtras.occupancy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.one_le_occupancy_self",
+          "kind": "Theorem",
+          "line": 225,
+          "doc": "The first state is visited at least once.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.MathlibExtras.nextMean","GameTheoryLib.MathlibExtras.occupancy","GameTheoryLib.MathlibExtras.occupancy_nonneg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.sum_occupancy",
+          "kind": "Theorem",
+          "line": 234,
+          "doc": "The occupancies of all states add up to the total weight of all dates.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_const","GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy","GameTheoryLib.MathlibExtras.occupancy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.DiscountedTrajectory",
+      "doc": "# Discounted sums along random sequences\n\nEach new symbol brings a reward that may depend on the entire past. If a\nfunction of the past always covers the next expected reward plus its own\ndiscounted value afterwards, then its value at the start bounds the expected\ndiscounted sum of all rewards. The symbols need not form a Markov chain.",
+      "imports": ["GameTheoryLib.MathlibExtras.TrajectoryMeasure","Mathlib.Analysis.SpecificLimits.Normed","Mathlib.MeasureTheory.Integral.DominatedConvergence","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.Trajectory.hasSum_integral_discounted",
+          "kind": "Theorem",
+          "line": 36,
+          "doc": "For bounded rewards, the expectation of a discounted sum is the discounted sum of the\nexpectations.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.MathlibExtras.Trajectory.law","GameTheoryLib.MathlibExtras.Trajectory.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_le",
+          "kind": "Theorem",
+          "line": 54,
+          "doc": "If the next expected reward plus the discounted value `W` afterwards never exceeds\n`W` before, then `W` at the empty past bounds the expected discounted sum of rewards.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.hasSum_integral_discounted","GameTheoryLib.MathlibExtras.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.MathlibExtras.Trajectory.integrable_past","GameTheoryLib.MathlibExtras.Trajectory.integral_step","GameTheoryLib.MathlibExtras.Trajectory.law","GameTheoryLib.MathlibExtras.Trajectory.past"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
     },
     {
       "name": "GameTheoryLib.MathlibExtras.EmpiricalLaw",
@@ -15191,7 +15483,7 @@
     },
     {
       "name": "GameTheoryLib.Repeated",
-      "doc": "# Repeated and stochastic games\n\nStationary optimal strategies for discounted zero-sum stochastic games and\nfinite-time guarantees for learning from repeated play.",
+      "doc": "# Repeated and stochastic games\n\nStationary optimal strategies for discounted zero-sum stochastic games, values\nof stationary policies with any number of players, and finite-time guarantees\nfor learning from repeated play.",
       "imports": ["GameTheoryLib.Repeated.Learning","GameTheoryLib.Repeated.NoRegret","GameTheoryLib.Repeated.Stochastic"],
       "items": []
     },
@@ -15734,8 +16026,8 @@
     },
     {
       "name": "GameTheoryLib.Repeated.Stochastic",
-      "doc": "# Discounted zero-sum stochastic games\n\nStatewise auxiliary games, Shapley's Bellman contraction, discounted path\ncosts, and stationary mixed saddle optimality against behavioral strategies.",
-      "imports": ["GameTheoryLib.Repeated.Stochastic.Defs","GameTheoryLib.Repeated.Stochastic.Discounted","GameTheoryLib.Repeated.Stochastic.Optimality","GameTheoryLib.Repeated.Stochastic.Shapley"],
+      "doc": "# Discounted stochastic games\n\nStatewise auxiliary games, Shapley's Bellman contraction, discounted path\ncosts, and stationary mixed saddle optimality against behavioral strategies\nfor zero-sum games. Values of stationary policies for any number of players.",
+      "imports": ["GameTheoryLib.Repeated.Stochastic.Defs","GameTheoryLib.Repeated.Stochastic.Discounted","GameTheoryLib.Repeated.Stochastic.NPlayer","GameTheoryLib.Repeated.Stochastic.Optimality","GameTheoryLib.Repeated.Stochastic.Shapley"],
       "items": []
     },
     {
@@ -16084,6 +16376,487 @@
           "line": 159,
           "doc": "Any bounded terminal continuation disappears in the infinite-horizon limit.",
           "uses": ["GameTheoryLib.ZeroSumStochasticGame","GameTheoryLib.ZeroSumStochasticGame.Strategy","GameTheoryLib.ZeroSumStochasticGame.cost","GameTheoryLib.ZeroSumStochasticGame.discount","GameTheoryLib.ZeroSumStochasticGame.discount_lt_one","GameTheoryLib.ZeroSumStochasticGame.discount_nonneg","GameTheoryLib.ZeroSumStochasticGame.discountedCost","GameTheoryLib.ZeroSumStochasticGame.estimate","GameTheoryLib.ZeroSumStochasticGame.estimate_error"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Stochastic.NPlayer",
+      "doc": "# Discounted stochastic games with any number of players\n\nGeneral-sum games, the values of stationary policies, their equality with\nexpected discounted payoffs over infinite paths, best responses, Nash policies\nand Markov potential games.",
+      "imports": ["GameTheoryLib.Repeated.Stochastic.NPlayer.BestResponse","GameTheoryLib.Repeated.Stochastic.NPlayer.Defs","GameTheoryLib.Repeated.Stochastic.NPlayer.MarkovPotential","GameTheoryLib.Repeated.Stochastic.NPlayer.Paths","GameTheoryLib.Repeated.Stochastic.NPlayer.Value"],
+      "items": []
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Stochastic.NPlayer.BestResponse",
+      "doc": "# Best responses and Nash policies\n\nIn a Nash policy no player gains by changing their stationary policy, from any\nfirst state. If an action improves a player's payoff in one step at some state,\nthen always playing it there improves the value from this state and lowers no\nother value. So a deterministic policy with the largest sum of values cannot be\nimproved in one step. Such a policy is optimal against stationary opponents,\neven among strategies that depend on the whole past.",
+      "imports": ["GameTheoryLib.NormalForm.Potential.Approximate","GameTheoryLib.Repeated.Stochastic.NPlayer.Paths","GameTheoryLib.MathlibExtras.DiscountedTrajectory","Mathlib.Data.Fintype.Lattice","Mathlib.Tactic.Linarith"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.actionValue",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "Player `i`'s expected payoff from playing `a` at the first date in state `s`, when the\nother players follow `π` and everyone follows `π` afterwards.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value_eq_iConvexComb_actionValue",
+          "kind": "Theorem",
+          "line": 58,
+          "doc": "A value is the average of the action values under the player's own mixed action.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value_update_sub",
+          "kind": "Theorem",
+          "line": 69,
+          "doc": "When player `i` changes their policy from `π i` to `q`, their value changes by the\ndiscounted sum of the one-step gains, along the chain of the new policy.\n\nReference: Zhang, Ren & Li, *Gradient Play in Stochastic Games: Stationary Points, Convergence,\nand Sample Complexity* (arXiv:2106.00198v5), Lemma 2, with a normalized law of the visits.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_sub","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.expectedPayoff_auxiliary","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.iConvexComb_actionValue_le_value",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "If no state has a one-step loss from `q`, then the value of `q` is at least the payoff\nfrom playing `q` once and `π` afterwards.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.le_discountedSum","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_update_sub"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value_lt_value_update_single",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "If `a` improves on `π` in one step at `s`, then always playing `a` at `s` strictly raises\nthe value from `s` and lowers no other value.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.iConvexComb_actionValue_le_value","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_eq_iConvexComb_actionValue"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.actionValue_le_of_sum_le",
+          "kind": "Theorem",
+          "line": 111,
+          "doc": "If a deterministic policy of player `i` has the largest sum of values over all first\nstates, then no action improves on it in one step at any state.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_lt_value_update_single"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedPayoff_le",
+          "kind": "Theorem",
+          "line": 132,
+          "doc": "If player `i`'s one-step payoff followed by `v` never exceeds `v` in the current state,\nafter any history, then `v` bounds their expected discounted payoff.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_le","GameTheoryLib.MathlibExtras.iConvexComb_add_const","GameTheoryLib.MathlibExtras.iConvexComb_const_mul","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.action","GameTheoryLib.StochasticGame.Step.next","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.discountedPayoff","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.stepDist","GameTheoryLib.StochasticGame.stepDist_average","GameTheoryLib.StochasticGame.transition","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedPayoff_update_le",
+          "kind": "Theorem",
+          "line": 158,
+          "doc": "If no action improves on `π` in one step at any state, then player `i` cannot gain from\nany strategy, even one that depends on the whole past.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discountedPayoff","GameTheoryLib.StochasticGame.discountedPayoff_le","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.exists_deterministic_bestResponse",
+          "kind": "Theorem",
+          "line": 178,
+          "doc": "Against stationary opponents, one deterministic stationary policy is optimal from every\nfirst state, among all strategies. The player can observe all past actions and states.\n\nReference: Shapley, *Stochastic Games* (1953), Theorem 2, for two players with opposite\npayoffs. Leonardos, Overman, Panageas & Piliouras, *Global Convergence of Multi-Agent Policy\nGradient in Markov Potential Games* (arXiv:2106.01969v4), proof of Theorem 3.1, use this fact\nwithout proof for stationary policies.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.actionValue_le_of_sum_le","GameTheoryLib.StochasticGame.discountedPayoff","GameTheoryLib.StochasticGame.discountedPayoff_update_le","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.policyGame",
+          "kind": "Definition",
+          "line": 204,
+          "doc": "The players choose stationary policies and the game starts at `s`.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.IsApproxNashPolicy",
+          "kind": "Definition",
+          "line": 216,
+          "doc": "No player can gain more than `ε` by changing their stationary policy, from any first state.\nBy `isApproxNashPolicy_iff_forall_strategy`, strategies that depend on the past do not help.\n\nThe source adds that a random first state gives the same definition. This needs a law that is\npositive at every state, and `ε` changes.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Definition 1.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.IsNashPolicy",
+          "kind": "Definition",
+          "line": 223,
+          "doc": "No player can gain by changing their stationary policy, from any first state.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Definition 1.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StrategicGame.IsNashEquilibrium"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isApproxNashPolicy_zero_iff",
+          "kind": "Theorem",
+          "line": 230,
+          "doc": "A Nash policy is a `0`-Nash policy.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsApproxNashPolicy","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.isApproxNashEquilibrium_zero_iff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le",
+          "kind": "Theorem",
+          "line": 235,
+          "doc": "A policy is a Nash policy if and only if no action improves on it in one step, at any\nstate and for any player.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_const","GameTheoryLib.MathlibExtras.discountedSum_mono","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StochasticGame.value_lt_value_update_single","GameTheoryLib.StochasticGame.value_update_sub","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy",
+          "kind": "Theorem",
+          "line": 254,
+          "doc": "A policy is an `ε`-Nash policy if and only if no player gains more than `ε` from any\nstrategy, even one that depends on the whole past.\n\nThe source allows only stationary deviations and does not state this.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsApproxNashPolicy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.discountedPayoff","GameTheoryLib.StochasticGame.discountedPayoff_stationary","GameTheoryLib.StochasticGame.exists_deterministic_bestResponse","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isNashPolicy_iff_forall_strategy",
+          "kind": "Theorem",
+          "line": 272,
+          "doc": "In a Nash policy no player gains from any strategy, and conversely.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsApproxNashPolicy","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.discountedPayoff","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Stochastic.NPlayer.Defs",
+      "doc": "# Discounted stochastic games with any number of players\n\nAll players observe the current state and act simultaneously. Each player has\ntheir own payoff, which they maximize. The actions decide together how the\nstate moves. Everyone discounts at the same rate, and the discounted sum is\nunnormalized. The zero-sum model `ZeroSumStochasticGame` has costs instead.",
+      "imports": ["GameTheoryLib.NormalForm.MixedStrategy"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame",
+          "kind": "Type",
+          "line": 29,
+          "doc": "Payoffs, a conditional distribution of the next state and a discount factor\nin `[0, 1)`. Finiteness is imposed by the results that need it.\n\nThe source fixes a distribution of the first state and bounds payoffs by one.\nHere the first state is a parameter of each value and payoffs are arbitrary.\nA player has the same actions in every state.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), §2.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.payoff",
+          "kind": "Definition",
+          "line": 31,
+          "doc": "Payoff of each player at one stage.",
+          "uses": ["GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.transition",
+          "kind": "Definition",
+          "line": 33,
+          "doc": "State distribution given the current state and all actions.",
+          "uses": ["GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discount",
+          "kind": "Definition",
+          "line": 35,
+          "doc": "Weight applied to each successive continuation.",
+          "uses": ["GameTheoryLib.StochasticGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discount_nonneg",
+          "kind": "Theorem",
+          "line": 37,
+          "doc": "The discount preserves the direction of payoff comparisons.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discount_lt_one",
+          "kind": "Theorem",
+          "line": 39,
+          "doc": "The discount is strictly less than one.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Policy",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "One stationary policy per player: a mixed action in each state, whatever\nthe date and the past.",
+          "uses": ["GameTheoryLib.MixedStrategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stateGame",
+          "kind": "Definition",
+          "line": 52,
+          "doc": "The one-stage game played at a state, without any continuation.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.auxiliary",
+          "kind": "Definition",
+          "line": 58,
+          "doc": "One-stage game in which player `i` also receives the discounted expected\ncontinuation `v · i`. It plays the role of `ZeroSumStochasticGame.auxiliary`.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.transition","GameTheoryLib.StrategicGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.abs_discount_lt_one",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Stochastic.NPlayer.MarkovPotential",
+      "doc": "# Markov potential games\n\nFor each first state there is one function of the policies that changes exactly\nas the value of any player who changes their stationary policy. Such a game has\na Nash policy without mixing. A potential in every state is not enough, because\nthe actions also move the state. It is enough if the actions do not move the\nstate, or if the payoffs of any two players differ by a constant.",
+      "imports": ["GameTheoryLib.Repeated.Stochastic.NPlayer.BestResponse","GameTheoryLib.NormalForm.Potential.Mixed","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.IsMarkovPotential",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "When player `i` changes their stationary policy, `Φ s` changes as their value from the first\nstate `s`. There is one potential for each first state.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Definition 2.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StrategicGame.IsExactPotential"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash",
+          "kind": "Theorem",
+          "line": 44,
+          "doc": "A finite Markov potential game has a deterministic Nash policy.\n\nThe source maximizes a single potential over all mixed policies and then removes the mixing,\none player at a time. Its potential depends on the first state, so a single maximum is not\ndefined. Here the potentials of all first states are added, and only deterministic policies\nare compared. No continuity is needed.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Theorem 3.1.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsMarkovPotential","GameTheoryLib.StochasticGame.IsNashPolicy","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.actionValue","GameTheoryLib.StochasticGame.actionValue_le_of_sum_le","GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.isOrdinalPotential","GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.IsOrdinalPotential.isGeneralizedOrdinalPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq",
+          "kind": "Theorem",
+          "line": 82,
+          "doc": "Suppose that the actions do not move the state, and that the game at each state has an\nexact potential for mixed actions. Then the discounted sum of these potentials is a Markov\npotential. The state may still move at random.\n\nThe source starts from potentials for pure actions, see\n`isMarkovPotential_of_isExactPotential_stateGame`.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Proposition 3.2,\ncondition C1.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_add","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsMarkovPotential","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.transition","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame",
+          "kind": "Theorem",
+          "line": 121,
+          "doc": "If the actions do not move the state and every state game has an exact potential for pure\nactions, then the expected discounted sum of these potentials is a Markov potential.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Proposition 3.2,\ncondition C1.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsMarkovPotential","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.transition","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension","GameTheoryLib.StrategicGame.expectedValue"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.isMarkovPotential_of_payoff_eq_add",
+          "kind": "Theorem",
+          "line": 135,
+          "doc": "If the players' payoffs differ from a common payoff `r` only by constants, then the expected\ndiscounted sum of `r` is a Markov potential, whatever the transitions.\n\nThe source also has a weaker condition C2 on the differences, which is not covered here.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Remark 3, item 2.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.discountedSum_add","GameTheoryLib.MathlibExtras.discountedSum_const","GameTheoryLib.MathlibExtras.iConvexComb_add_const","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.IsMarkovPotential","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.policyGame","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Stochastic.NPlayer.Paths",
+      "doc": "# Discounted payoffs over infinite paths\n\nA path records the joint action and the next state at each date. The first\nstate is a separate parameter. A strategy may depend on the first state and\non all past actions and states. After each history the players draw their\nactions independently. Under stationary policies, the expected discounted sum\nof payoffs over paths is the value.",
+      "imports": ["GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.Repeated.Stochastic.NPlayer.Value","Mathlib.Analysis.SpecificLimits.Normed","Mathlib.MeasureTheory.Integral.DominatedConvergence"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.Step",
+          "kind": "Type",
+          "line": 28,
+          "doc": "One observation, recorded after the simultaneous moves and the transition.",
+          "uses": [],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Step.action",
+          "kind": "Definition",
+          "line": 30,
+          "doc": "Actions of all players.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Step.next",
+          "kind": "Definition",
+          "line": 32,
+          "doc": "State reached after these actions.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instFiniteStep",
+          "kind": "Instance",
+          "line": 34,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.action","GameTheoryLib.StochasticGame.Step.next"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instMeasurableSpaceStep",
+          "kind": "Instance",
+          "line": 38,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep",
+          "kind": "Instance",
+          "line": 40,
+          "doc": "",
+          "uses": ["GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.instMeasurableSpaceStep"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.History",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "First state and all completed steps before date `n`.",
+          "uses": ["GameTheoryLib.StochasticGame.Step"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.current",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "The last state in a history, which is the first state at date zero.",
+          "uses": ["GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.next"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.Strategy",
+          "kind": "Definition",
+          "line": 51,
+          "doc": "Player `i`'s mixed action after each history of joint actions and states.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.History"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stationary",
+          "kind": "Definition",
+          "line": 55,
+          "doc": "Play a fixed mixed action in each state, whatever the date and the past.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame.History","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.current"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.state",
+          "kind": "Definition",
+          "line": 59,
+          "doc": "State just before the actions at date `n` on the path `x` that starts at `s`.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.past","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.current"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stage",
+          "kind": "Definition",
+          "line": 64,
+          "doc": "Player `i`'s undiscounted payoff at date `n` along a path.",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.action","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.state"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stepDist",
+          "kind": "Definition",
+          "line": 70,
+          "doc": "Draw the actions independently and then draw the next state conditionally.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.stepDist_average",
+          "kind": "Theorem",
+          "line": 75,
+          "doc": "Test functions of one step can be averaged in sampling order.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.stepDist","GameTheoryLib.StochasticGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.pathMeasure",
+          "kind": "Definition",
+          "line": 84,
+          "doc": "Probability law of the whole play from `s` when each player follows their strategy.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.law","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.stepDist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure",
+          "kind": "Instance",
+          "line": 88,
+          "doc": "",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.instIsProbabilityMeasureForallNatLaw","GameTheoryLib.MathlibExtras.Trajectory.law","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.stepDist"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedPayoff",
+          "kind": "Definition",
+          "line": 96,
+          "doc": "Expectation of player `i`'s discounted sum of payoffs over the infinite path from `s`.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), §2, equation (1).",
+          "uses": ["GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Strategy","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.stage"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.discountedPayoff_stationary",
+          "kind": "Theorem",
+          "line": 127,
+          "doc": "Under stationary policies, the expectation over paths is the value.\n\nThe source takes the left side as the definition of the value and uses the\none-step equations without proof.",
+          "uses": ["GameTheoryLib.MathlibExtras.Trajectory.integrable_past","GameTheoryLib.MathlibExtras.Trajectory.past","GameTheoryLib.MathlibExtras.nextMean","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.Step","GameTheoryLib.StochasticGame.Step.action","GameTheoryLib.StochasticGame.current","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_lt_one","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.discountedPayoff","GameTheoryLib.StochasticGame.instFiniteStep","GameTheoryLib.StochasticGame.instIsProbabilityMeasureForallNatStepPathMeasure","GameTheoryLib.StochasticGame.instMeasurableSingletonClassStep","GameTheoryLib.StochasticGame.instMeasurableSpaceStep","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.pathMeasure","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.stage","GameTheoryLib.StochasticGame.state","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.stationary","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Repeated.Stochastic.NPlayer.Value",
+      "doc": "# Values of stationary policies\n\nStationary policies turn the state into a Markov chain. A player's value is the\ndiscounted sum of their expected stage payoffs along this chain. The values\nare the only solution of the one-step equations, so a candidate can be\nverified state by state. Action sets may be infinite.",
+      "imports": ["GameTheoryLib.MathlibExtras.DiscountedSum","GameTheoryLib.Repeated.Stochastic.NPlayer.Defs","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.StochasticGame.nextState",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "Distribution of the next state when all players draw their actions independently.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.transition"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value",
+          "kind": "Definition",
+          "line": 36,
+          "doc": "Player `i`'s expected discounted payoff from state `s` under stationary policies.\n\nThe source defines it as an expectation over paths. See `discountedPayoff_stationary`.\n\nReference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of\nMulti-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), §2, equation (1).",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StrategicGame.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.expectedPayoff_auxiliary",
+          "kind": "Theorem",
+          "line": 41,
+          "doc": "Expected payoff with a continuation: stage payoff now, discounted mean of `v` afterwards.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.transition","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.abs_value_le",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "Payoffs bounded by `R` give values bounded by `R / (1 - β)`.",
+          "uses": ["GameTheoryLib.MathlibExtras.abs_discountedSum_le","GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.iConvexComb_le_add","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.discount_nonneg","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.payoff","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value_eq",
+          "kind": "Theorem",
+          "line": 73,
+          "doc": "A player's value is their expected payoff now plus the discounted value of the next state.\n\nReference: Shapley, *Stochastic Games* (1953), for the zero-sum case.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum_eq","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.expectedPayoff_auxiliary","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq",
+          "kind": "Theorem",
+          "line": 79,
+          "doc": "To identify the values, it suffices to check the one-step equations.",
+          "uses": ["GameTheoryLib.MathlibExtras.discountedSum","GameTheoryLib.MathlibExtras.eq_discountedSum","GameTheoryLib.StochasticGame","GameTheoryLib.StochasticGame.Policy","GameTheoryLib.StochasticGame.abs_discount_lt_one","GameTheoryLib.StochasticGame.auxiliary","GameTheoryLib.StochasticGame.discount","GameTheoryLib.StochasticGame.expectedPayoff_auxiliary","GameTheoryLib.StochasticGame.nextState","GameTheoryLib.StochasticGame.stateGame","GameTheoryLib.StochasticGame.value","GameTheoryLib.StrategicGame.expectedPayoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
