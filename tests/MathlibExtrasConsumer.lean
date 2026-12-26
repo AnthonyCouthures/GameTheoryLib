@@ -256,6 +256,45 @@ example (hne : K.Nonempty) (hc : IsCompact K) (hv : Convex ℝ K) (hF : Continuo
 
 end MonotoneVI
 
+section FrankWolfe
+
+open scoped NNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E} {f : E → ℝ}
+  {x s : ℕ → E}
+
+-- A concave function with a Lipschitz derivative on a bounded convex set. The set may
+-- have empty interior, so the derivative is taken within it.
+example {D : E → E →L[ℝ] ℝ} {L : ℝ≥0} {R : ℝ} (hf : ConcaveOn ℝ K f)
+    (hd : ∀ x ∈ K, HasFDerivWithinAt f (D x) K x) (hL : LipschitzOnWith L D K)
+    (hR : ∀ x ∈ K, ∀ y ∈ K, ‖y - x‖ ≤ R)
+    (h : IsFrankWolfe K (fun x => (D x : E →ₗ[ℝ] ℝ)) (fun k => 2 / (k + 2)) x s) {y : E}
+    (hy : y ∈ K) : f y - f (x 98) ≤ L * R ^ 2 / 50 ∧ D (x 98) (y - x 98) ≤ L * R ^ 2 / 5 := by
+  have hC := hasCurvatureBound_of_lipschitzOnWith hf.1 hd hL hR
+  have hD : ∀ x ∈ K, ∀ y ∈ K, f y - f x ≤ (D x : E →ₗ[ℝ] ℝ) (y - x) :=
+    fun x hx _ hy => sub_le_fderiv_of_concaveOn hf hx (hd x hx) hy
+  have h1 := h.sub_le hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
+  have h2 := h.gain_le_of_last hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
+  have hs : √((98 : ℕ) + 2 : ℝ) = 10 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  rw [hs] at h2
+  refine ⟨h1.trans_eq ?_, h2.trans_eq ?_⟩
+  · push_cast
+    ring
+  · ring
+
+-- A linear objective has no curvature, so the gap is zero from the second step on.
+example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
+    (h : IsFrankWolfe K (fun _ => l) (fun k => 2 / (k + 2)) x s) {y : E} (hy : y ∈ K) :
+    l (y - x 2) ≤ 0 := by
+  have hC : HasCurvatureBound K l (fun _ => l) 0 := by
+    intro x _ y _ γ _
+    simp
+  simpa using h.gain_le_of_last hK hC (fun x _ y _ => (map_sub l y x).ge) (fun _ => rfl)
+    le_rfl hy
+
+end FrankWolfe
+
 -- Even at the corner of the nonnegative orthant, coordinate tests suffice.
 example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
     (hc : ConvexOn ℝ {x | ∀ i, 0 ≤ x i} f) (hd : DifferentiableAt ℝ f 0)
@@ -379,10 +418,73 @@ example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex �
 
 end Mixture
 
+section MultiAffine
+
+open Function
+
+-- For the product of two numbers in the unit interval, a joint move from `0` to `δ` has no
+-- first-order effect, because neither single move to `1` changes the product.
+example (δ : unitInterval) :
+    let U : (Fin 2 → unitInterval) → ℝ := fun x => x 0 * x 1
+    |U (fun _ => δ) - U 0| ≤ 2 * 1 * δ * 2 ∧ |U (fun _ => δ) - U 0| ≤ 4 * 1 * δ ^ 2 * 2 ^ 2 := by
+  intro U
+  have hB (x) : |U x| ≤ 1 := (abs_of_nonneg (x 0 * x 1).2.1).trans_le (x 0 * x 1).2.2
+  have hU (x : Fin 2 → unitInterval) (i) :
+      U (update x i δ) = (1 - δ) * U (update x i 0) + δ * U (update x i 1) := by
+    fin_cases i <;> simp [U, mul_comm]
+  have h₁ := abs_piecewise_sub_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+    fun _ _ => rfl
+  have h₂ := abs_piecewise_sub_sum_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+  exact ⟨by simpa using h₁, by simpa [U] using h₂⟩
+
+end MultiAffine
+
 section StepSizes
+
+open Filter Topology
+
+example {γ d : ℕ → ℝ} (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : Tendsto γ atTop (𝓝 0)) (hdiv : ¬ Summable γ)
+    (hd₀ : ∀ n, 0 ≤ d n) (hd : ∀ n, d (n + 1) ≤ d n + 3 * γ n)
+    (hs : Summable fun n => γ n * d n) : Tendsto d atTop (𝓝 0) :=
+  tendsto_zero_of_summable_mul hγ hγ₀ hdiv hd₀ hd hs
 
 example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
     Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=
   ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
 
 end StepSizes
+
+section EmpiricalLaw
+
+open Convexity
+
+-- The empirical law of three draws gives a repeated value weight two thirds.
+example : (empiricalLaw ![true, false, true]).weights true = 2 / 3 := by
+  rw [← iConvexComb_weights_single, iConvexComb_empiricalLaw, Fin.sum_univ_three]
+  norm_num [Finsupp.single_apply]
+
+-- The distance is the `ℓ¹` norm. For laws at different points it is two, not one.
+example : l1Dist (.single true : StdSimplex ℝ Bool) (.single false) = 2 := by
+  norm_num [l1Dist, Finsupp.single_apply]
+
+-- A hundred independent coins with the same bias are on average within one tenth of it.
+example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).iConvexComb fun x =>
+    l1Dist (empiricalLaw x) q) ≤ 1 / 10 := by
+  refine (iConvexComb_l1Dist_empiricalLaw_le (fun _ : Fin 100 => q) (fun _ => id) (m := q)
+    fun _ => StdSimplex.map_id q).trans ?_
+  rw [Real.sqrt_le_left (by norm_num)]
+  norm_num
+
+end EmpiricalLaw
+
+section MixturePaths
+
+open Convexity
+
+-- Halfway along the path from its midpoint, three quarters of the path are done.
+example (p q : StdSimplex ℝ Bool) : mix (mix p q (1 / 2)) q (1 / 2) = mix p q (3 / 4) := by
+  have h := mix_mix p q (s := 1 / 2) (u := 3 / 4) (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  exact h
+
+end MixturePaths

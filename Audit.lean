@@ -92,6 +92,15 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection
 #print axioms GameTheoryLib.MathlibExtras.existsUnique_solvesVI
 #print axioms GameTheoryLib.MathlibExtras.SolvesVI.map_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_abs_sub_le_add_mul_l1Dist
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.sub_le
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le_of_last
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le_of_const
+#print axioms GameTheoryLib.MathlibExtras.hasCurvatureBound_of_lipschitzOnWith
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
 #print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner
@@ -275,6 +284,8 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
+#print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
+#print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
 #print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
 #print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
@@ -352,6 +363,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff
 #print axioms GameTheoryLib.Examples.CyclicCrowding.not_exists_potential
 #print axioms GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne
+#print axioms GameTheoryLib.Examples.FrankWolfeZigzag.isFrankWolfe
+#print axioms GameTheoryLib.Examples.FrankWolfeZigzag.lt_gap
 #print axioms GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff
 #print axioms GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path
 #print axioms GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium
@@ -417,7 +430,25 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.isMonotone
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq
+#print axioms GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_withHistory
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_affine
 #print axioms GameTheoryLib.Examples.TwoSites.isPotential
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.hasCurvatureBound
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_isBestReplyRun
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isFrankWolfe
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_last
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_best
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_of_const
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_last
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
+#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.TwoSites.share_two_rounds
+#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_two_rounds_iff
 #print axioms GameTheoryLib.Examples.PushingCost.sum_potential_le
 #print axioms GameTheoryLib.Examples.PushingCost.isEquilibrium_iff
 #print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess
@@ -436,6 +467,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero
 #print axioms GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
+#print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay
+#print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

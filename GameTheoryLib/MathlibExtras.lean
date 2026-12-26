@@ -1,6 +1,8 @@
 module
 
+public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.FirstOrder
+public import GameTheoryLib.MathlibExtras.FrankWolfe
 public import GameTheoryLib.MathlibExtras.GenericMatrix
 public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
@@ -8,6 +10,7 @@ public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
 public import GameTheoryLib.MathlibExtras.Mixture
 public import GameTheoryLib.MathlibExtras.MonotoneVI
+public import GameTheoryLib.MathlibExtras.MultiAffine
 public import GameTheoryLib.MathlibExtras.NegEntropy
 public import GameTheoryLib.MathlibExtras.PiL2
 public import GameTheoryLib.MathlibExtras.Projection
@@ -26,6 +29,6 @@ public import GameTheoryLib.MathlibExtras.VariationalInequality
 # Mathlib extras
 
 Reusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,
-standard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,
-and quadratic-optimization lemmas with no game-theoretic semantics.
+Frank–Wolfe, standard-simplex, empirical law, entropy, exponential moment, trajectory measure,
+Schur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.
 -/

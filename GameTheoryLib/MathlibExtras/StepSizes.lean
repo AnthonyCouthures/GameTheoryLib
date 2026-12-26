@@ -73,6 +73,20 @@ theorem eventually_lt_of_summable_indicator (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : 
   have h₃ := mul_le_mul_of_nonneg_left h₁ hM.le
   linarith only [hbound n, h₂, h₃, hε]
 
+/-- A nonnegative sequence that moves by at most `L * γ n` per round and is summable
+against non-summable vanishing step sizes tends to zero. -/
+theorem tendsto_zero_of_summable_mul (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : Tendsto γ atTop (𝓝 0))
+    (hdiv : ¬ Summable γ) (hd₀ : ∀ n, 0 ≤ d n) (hd : ∀ n, d (n + 1) ≤ d n + L * γ n)
+    (hs : Summable fun n => γ n * d n) : Tendsto d atTop (𝓝 0) := by
+  refine tendsto_order.mpr ⟨fun a ha => Eventually.of_forall fun n => ha.trans_le (hd₀ n),
+    fun ε hε => eventually_lt_of_summable_indicator hγ hγ₀ hdiv hd (fun δ hδ => ?_) hε⟩
+  refine (hs.mul_left δ⁻¹).of_nonneg_of_le (Set.indicator_nonneg fun n _ => hγ n) fun n => ?_
+  by_cases hn : δ ≤ d n
+  · rw [Set.indicator_of_mem (show n ∈ {n | δ ≤ d n} from hn), inv_mul_eq_div, le_div_iff₀ hδ]
+    exact mul_le_mul_of_nonneg_left hn (hγ n)
+  · rw [Set.indicator_of_notMem (show n ∉ {n | δ ≤ d n} from hn)]
+    exact mul_nonneg (inv_nonneg.mpr hδ.le) (mul_nonneg (hγ n) (hd₀ n))
+
 /-- The steps `1 / (n + 1) ^ p` have infinite sum for `p ≤ 1`. -/
 theorem not_summable_one_div_add_one_rpow {p : ℝ} (hp : p ≤ 1) :
     ¬ Summable fun n : ℕ => 1 / ((n : ℝ) + 1) ^ p := by

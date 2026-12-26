@@ -41,7 +41,7 @@ Create a new top-level pillar or subdirectory **only** when landing proved,
 
 ## 2. Module Layout
 
-Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7C) and planned extensions follow
+Active modules (Phases 0–4, 5A, 5C–5D, 5F, 6A–6C, and 7A–7E) and planned extensions follow
 the tree below. Umbrella `.lean` files marked *(umbrella)* are import-only
 and own zero declarations.
 
@@ -54,6 +54,7 @@ GameTheoryLib/
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
+│   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
@@ -63,6 +64,7 @@ GameTheoryLib/
 │   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
 │   ├── MonotoneVI.lean                   Minty's lemma & monotone existence on compact sets
+│   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
@@ -70,6 +72,7 @@ GameTheoryLib/
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── StepSizes.lean                    limits along steps with infinite sum
+│   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   └── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │
 ├── NormalForm.lean                     (umbrella)
@@ -98,6 +101,7 @@ GameTheoryLib/
 │   │   ├── Congestion.lean                 unweighted congestion games & Rosenthal's potential
 │   │   ├── AffineCongestion.lean           social cost & equilibrium bounds for affine congestion games
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
+│   │   ├── Mixed.lean                      potentials of mixed extensions
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
 │   │   └── Approximate.lean                ε-improvement paths & pure and mixed equilibrium stability
 │   ├── ZeroSum.lean                    (umbrella)
@@ -181,7 +185,8 @@ GameTheoryLib/
 │   └── Learning/                         convergence of play to equilibria (Phase 5F)
 │       ├── Convergence.lean                dual averaging & variationally stable sets
 │       ├── Decentralized.lean              own gradients, unknown player weights
-│       └── Potential.lean                  equilibria of concave potential games
+│       ├── Potential.lean                  equilibria of concave potential games
+│       └── FictitiousPlay.lean             beliefs in finite potential games
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -198,7 +203,9 @@ GameTheoryLib/
 │       └── SaddlePoint.lean              pure continuation saddles & security values
 ├── MeanField.lean                      (umbrella)
 ├── MeanField/                          large populations of identical players
+│   ├── BestReplyAveraging.lean           computed policies: Frank–Wolfe on flows & N-player error
 │   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
+│   ├── FinitePopulation.lean             N-player game & ε-Nash bounds against own-history deviations
 │   ├── Flow.lean                         feasible flows & the policies that generate them
 │   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
 │   ├── Potential.lean                    potentials on laws: maximizers are equilibria
@@ -247,6 +254,8 @@ Active module flow:
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
+  {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
+  MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
@@ -274,6 +283,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
+  NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion

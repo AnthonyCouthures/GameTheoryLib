@@ -451,9 +451,11 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const html = read('dependencies.html')
   // Inspector panels and graph views are rendered dynamically from graph-data.js rather than stamped into huge HTML.
   assert.ok(!html.includes('data-detail='), 'dependencies.html should not embed hidden inspector sections')
+  const shell = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '')
+  assert.ok(shell.length < 20_000, `dependencies.html shell grew unexpectedly large (${shell.length} bytes)`)
   assert.ok(html.length < 250_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
   const fallback = html.match(/<noscript>(<ul class="refs">[\s\S]*?<\/ul>)<\/noscript>/)?.[1] ?? ''
-  assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.theorems.map(page))
+  assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.chapters.map(modulePage))
 
   assert.ok(html.includes('<div data-view="modules" class="arch-view" hidden></div>'), 'Missing modules architecture view')
   assert.ok(html.includes('<div data-view="proofs" class="proofs-shell" hidden></div>'), 'Missing proofs workbench view')

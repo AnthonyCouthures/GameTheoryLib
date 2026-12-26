@@ -18,12 +18,12 @@ players share an objective.
 [6A](#6a-game-trees-information-sets-and-normal-form-reduction),
 [6B](#6b-perfect-recall-and-kuhns-theorem),
 [6C](#6c-backward-induction-and-subgame-perfect-equilibria),
-[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games) and
-[7C](#7c-potential-games) are complete.**
+[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games),
+[7C](#7c-potential-games), [7D](#7d-finitely-many-players) and
+[7E](#7e-computing-equilibria) are complete.**
 
-The open subphases are [5B](#5b-approachability),
-[5E](#5e-strategic-communication-games) and
-[7D–7E](#7-mean-field-games).
+The open subphases are [5B](#5b-approachability) and
+[5E](#5e-strategic-communication-games).
 The [roadmap](ROADMAP.md) lists the existing Lean results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
@@ -1047,6 +1047,12 @@ biased cheap-talk example comparing babbling vs. informative equilibria.
   [need not know the weights](GameTheoryLib/Repeated/Learning/Decentralized.lean).
   The maximizers of a concave differentiable potential are stable, so players
   [learn the pure Nash equilibria](GameTheoryLib/Repeated/Learning/Potential.lean).
+- [x] **Extend potentials to mixed strategies.** The expected value of a weighted potential is a
+  [potential of the mixed extension](GameTheoryLib/NormalForm/Potential/Mixed.lean) with the
+  same weights.
+- [x] **Learn in finite potential games.** The beliefs of every
+  [fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean)
+  are eventually an $\varepsilon$-equilibrium for each $\varepsilon>0$.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
 the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
@@ -1060,10 +1066,14 @@ field is monotone but not strictly. In
 the equilibrium is stable only after weighting, and play still converges.
 Firms in [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean)
 learn the equilibrium quantities from their marginal profits.
+In a [coordination game](GameTheoryLib/Examples/NormalForm/Coordination.lean) the uniform
+equilibrium does not maximize the expected potential. The beliefs of
+[a fictitious play](GameTheoryLib/Examples/Repeated/FictitiousPlay.lean) of this game
+converge to it although the players never coordinate.
 
 **Plan and reading.** [Implementation notes](plans/5F.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.5](blueprint/src/chapters/06-stochastic.tex) ·
-`[MZ19]` §§2–4 and 6.
+`[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` Theorem A.
 
 ## 6 Extensive-form games
 
@@ -1236,11 +1246,63 @@ state. The potential is largest when everyone pushes, but in equilibrium nobody 
 
 ### 7D Finitely many players
 
-- [ ] **Bound the gain from deviating in the $N$-player game.**
+- [x] **Bound the gain from deviating in the $N$-player game.**
+  In the [$N$-player game](GameTheoryLib/MeanField/FinitePopulation.lean), the empirical law of
+  all players replaces the population law. A deviating player may use their whole own history of
+  states and actions, but does not observe the others (`withHistory`, `finiteGame`). Transitions
+  do not depend on the population.
+
+Let the payoffs be $L$-Lipschitz in the law of a statistic with $d$ values, for the $\ell^1$
+distance. This is the sum of the absolute differences, not the total variation. If all players
+use an $\varepsilon_0$-equilibrium of the mean field game, no player gains more than
+$$\varepsilon_0+(T+1)L\Bigl(2\sqrt{(d-1)/N}+2/N\Bigr)$$
+by deviating (`IsPayoffLipschitz.isApproxNashEquilibrium`). If payoffs depend on the population
+through states only, $d$ is the number of states. The proof uses the
+[expected error of an empirical law](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean). For
+continuous payoffs and finite types, the additional error tends to zero
+(`IsDecoupled.exists_forall_isApproxNashEquilibrium`).
+
+If payoffs are affine in the population law, $r_t(z,\nu)=\sum_w C_t(z,w)\nu(w)$, the additional
+error is $2(T+1)D/N$, where $D$ bounds $|C_t(z,w)-C_t(z,w')|$
+(`IsDecoupled.isApproxNashEquilibrium_of_affine`). Only the player's own weight $1/N$ in the
+empirical law matters, and the expected payoff has an exact formula.
+
+**Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) $L=\kappa$ and $d=2$.
+With $\kappa=1$ and $10{,}000$ players, the first bound is $0.0404$. The payoffs are affine, and the
+best deviation gains exactly $c(1-c/\kappa)/(2N)$. So order $1/N$ is attained for $0<c<\kappa$.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7d-finitely-many-players). `[GL26]` Theorem 2.1,
+`[MER+22]` Theorem 23 (published, discounted: `[SBR18]` Theorem 4.1).
 
 ### 7E Computing equilibria
 
-- [ ] **Bound the error of Frank–Wolfe on flows, also in the $N$-player game.**
+- [x] **Bound the error of Frank–Wolfe on flows, also in the $N$-player game.**
+  In round $k$, take a [best reply](GameTheoryLib/MeanField/BestReplyAveraging.lean) to the
+  population flow and give its flow the weight $\gamma_k$ in the next one (`IsBestReplyRun`). This
+  is [Frank–Wolfe](GameTheoryLib/MathlibExtras/FrankWolfe.lean) on the flows. Its gap in a round
+  is the most a single player can gain, so it is known during the run
+  (`IsBestReplyRun.isApproxEquilibrium_iff`).
+
+Let the transitions not depend on the population, and let states and actions be finite. All three
+bounds need a potential and payoffs that are $L$-Lipschitz in the $\ell^1$ distance. The total
+potential then has curvature at most $4L(T+1)$ (`IsPotential.hasCurvatureBound`).
+
+| Policy | Weights | Concave potential? | Error in the mean field game |
+|---|---|---|---|
+| last round $K\ge2$ | $2/(k+2)$ | yes | $8(T+1)L/\sqrt{K+2}$ |
+| round with the smallest gain among $0,\dots,K-1$, $K\ge2$ | $3/(k+3)$ | yes | $36(T+1)LK/((K+4)(K-1))$ |
+| round with the smallest gain among $0,\dots,K-1$ | $1/\sqrt K$ | no | $(\Phi(m_K)-\Phi(m_0)+2(T+1)L)/\sqrt K$ |
+
+If all $N$ players use this policy, add the error $(T+1)L(2\sqrt{(d-1)/N}+2/N)$ of 7D. These are
+known kinds of bounds. The first part is in `[GPL+22]` for discounted games, and the second part is
+in `[MER+22]` for another Lipschitz condition.
+
+**Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and
+$\kappa=1$, start from "nobody moves". After two rounds a third of the population moves, and the best
+deviation with $N$ players gains exactly $1/18+1/(9N)$.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7e-computing-equilibria). `[GPL+22]` Section 4.1 and
+Theorem 3, `[Jag13]`, `[MER+22]` Theorem 23.
 
 ---
 

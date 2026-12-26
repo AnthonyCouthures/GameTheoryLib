@@ -1107,6 +1107,51 @@ example {π : Policy 1 Bool Bool}
       ∑ t, potential 0 (-1) t ((game 0 (-1)).flow π t)) : (game 0 (-1)).IsEquilibrium π :=
   isPotential.isEquilibrium_of_forall_le isDecoupled h
 
+-- With 10,000 players, no own-history deviation gains more than 0.0404. The bound uses the two
+-- sites, not the four pairs of a site and an action.
+example {π : Policy 1 Bool Bool} (h : (game 0 1).IsEquilibrium π) :
+    ((game 0 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (404 / 10000)
+      fun _ => π.ignoreHistory := by
+  have hN := (isPayoffLipschitz zero_le_one).isApproxNashEquilibrium (ι := Fin 10000)
+    zero_le_one isDecoupled (isApproxEquilibrium_zero_iff.mpr h)
+  have hsqrt : √(((Fintype.card Bool : ℝ) - 1) / Fintype.card (Fin 10000)) = 1 / 100 := by
+    rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
+    norm_num
+  rw [hsqrt] at hN
+  norm_num at hN ⊢
+  exact hN
+
+-- With moving cost one half, the best deviation gains exactly one over eight times `N`.
+example {π : Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsEquilibrium π) (N : ℕ) [NeZero N]
+    {ε : ℝ} : ((game (1 / 2) 1).withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium ε
+      (fun _ => π.ignoreHistory) ↔ 1 / (8 * N) ≤ ε := by
+  rw [isApproxNashEquilibrium_iff (by norm_num) (by norm_num) one_pos h, Fintype.card_fin,
+    ← div_div]
+  norm_num
+
+-- After 98 rounds, 10,000 players gain at most 1.6404 by deviating. The guarantee is cautious: two
+-- rounds already leave a gain below 0.056.
+example {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool} (h : (game (1 / 2) 1).IsBestReplyRun γ π β)
+    (hγ : ∀ k, γ k = 2 / (k + 2)) (h0 : share (π 0) = 0) :
+    ((game (1 / 2) 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (16404 / 10000)
+      (fun _ => (π 98).ignoreHistory) ∧
+    ((game (1 / 2) 1).withHistory.finiteGame (Fin 10000)).IsApproxNashEquilibrium (56 / 1000)
+      (fun _ => (π 2).ignoreHistory) := by
+  constructor
+  · have hN := h.isApproxNashEquilibrium_last (ι := Fin 10000) isDecoupled isPotential
+      (isPayoffLipschitz zero_le_one) zero_le_one (isConcaveOnSimplex_potential zero_le_one) hγ
+      (K := 98) (by norm_num)
+    have h1 : √((98 : ℕ) + 2 : ℝ) = 10 :=
+      (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+    have h2 : √(((Fintype.card Bool : ℝ) - 1) / Fintype.card (Fin 10000)) = 1 / 100 := by
+      rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)]
+      norm_num
+    rw [h1, h2] at hN
+    norm_num at hN ⊢
+    exact hN
+  · rw [isApproxNashEquilibrium_two_rounds_iff h hγ h0]
+    norm_num
+
 end TwoSites
 
 section CyclicCrowding
@@ -1157,3 +1202,37 @@ example {N : Type*} [Fintype N] [DecidableEq N]
       convex_Icc 0 1 (hx i) (hy i) ha hb hab) one_pos hγ hdiv hsq
 
 end CournotLearning
+
+section FictitiousPlay
+
+open Filter
+
+example : ¬ ∃ t, Examples.FictitiousPlay.play t false = Examples.FictitiousPlay.play t true := by
+  rintro ⟨t, h⟩
+  have := Examples.FictitiousPlay.payoff_play t false
+  simp [h] at this
+
+-- The coordination game's beliefs are eventually an approximate equilibrium.
+example {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in atTop, Examples.Coordination.game.mixedExtension.IsApproxNashEquilibrium ε
+      (Examples.Coordination.game.beliefs Examples.FictitiousPlay.play t) :=
+  Examples.Coordination.isExactPotential.eventually_isApproxNashEquilibrium
+    Examples.FictitiousPlay.isFictitiousPlay hε
+
+end FictitiousPlay
+
+section FrankWolfeZigzag
+
+open GameTheoryLib.Examples.FrankWolfeZigzag
+
+-- The run never reaches the maximizer, but its value and its gap converge.
+example {k : ℕ} (hk : 2 ≤ k) : iterate k ≠ 1 / 2 ∧
+    objective (1 / 2) - objective (iterate k) ≤ 2 * 2 / (k + 2) ∧
+    slope (iterate k) (target k - iterate k) ≤ 2 * 2 / √(k + 2) :=
+  ⟨iterate_ne k,
+    isFrankWolfe.sub_le (convex_Icc 0 1) hasCurvatureBound (fun x _ y _ => sub_le_slope x y)
+      (fun _ => rfl) (by omega) (by norm_num),
+    isFrankWolfe.gain_le_of_last (convex_Icc 0 1) hasCurvatureBound
+      (fun x _ y _ => sub_le_slope x y) (fun _ => rfl) hk (isFrankWolfe.target_mem k)⟩
+
+end FrankWolfeZigzag
