@@ -97,10 +97,11 @@ GameTheoryLib/
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
 │   ├── VariationalStability.lean         stable sets, Nash equilibria & concave potentials
 │   ├── Potential.lean                  (umbrella)
-│   ├── Potential/                        potential and congestion games (Phases 2A, 2E–2H)
+│   ├── Potential/                        potential and congestion games (Phases 2A, 2E–2H, 8C)
 │   │   ├── Basic.lean                      exact / ordinal / generalized potentials & convergence
 │   │   ├── Exact.lean                      uniqueness, four-cycle & closed-path tests
 │   │   ├── Constructions.lean              dummy terms, symmetric interactions, sums & restrictions
+│   │   ├── Interaction.lean                exact potentials as sums of terms of groups of players
 │   │   ├── Weighted.lean                   one payoff scale per player, reduction to exact potentials
 │   │   ├── Ordinal.lean                    weak improvement cycles & existence of ordinal potentials
 │   │   ├── BestResponse.lean               best-response & pseudo-potentials, best-response play
@@ -233,6 +234,7 @@ GameTheoryLib/
 │   ├── Dividend.lean                     dividends & unanimity games
 │   ├── Domination.lean                   the core as the undominated imputations
 │   ├── HartMasColell.lean                Hart–Mas-Colell potential of a coalition
+│   ├── PotentialGames.lean               Shapley values & exact potential games
 │   ├── ShapleyAxioms.lean                the four axioms characterize the Shapley value
 │   └── ShapleyValue.lean                 values of a game & its subgames, efficiency
 │
@@ -267,8 +269,8 @@ Active pillars (strictly acyclic):
                          ├─────► ExtensiveForm
                          ├──► Information
                          ├──► MeanField
+                         ├──► Coalitional
                          └──► Repeated
-  Coalitional uses no other game pillar so far.
   Each game pillar also uses MathlibExtras directly.
 
 Active module flow:
@@ -342,6 +344,8 @@ Active module flow:
   Coalitional/Defs ──► Coalitional/Core ──► Coalitional/Domination
   MathlibExtras/FinsetInversion + Coalitional/Defs ──► Coalitional/Dividend ──► Coalitional/HartMasColell
   Coalitional/HartMasColell ──► Coalitional/ShapleyValue ──► Coalitional/ShapleyAxioms
+  NormalForm/Potential/Constructions ──► NormalForm/Potential/Interaction
+  NormalForm/Potential/Interaction + Coalitional/ShapleyValue ──► Coalitional/PotentialGames
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
@@ -380,7 +384,8 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
 * **Two kinds of potential.** `StrategicGame.IsExactPotential` is about a function
   of the action profile. `CoalitionalGame.hartMasColellPotential` is a function of
   the coalition, for one coalitional game. Never shorten the second name to
-  `potential`.
+  `potential`. [Phase 8C](PHASES.md#8c-shapley-values-and-potential-games)
+  relates them.
 * **`StrategicGame (N : Type*) (U : Type*)`** keeps `strategy : N → Type*` as a
   field (bundled style). This keeps signatures concise across general game
   theory.

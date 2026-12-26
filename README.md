@@ -136,8 +136,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   best-reply averaging rates.
 - **[Coalitional](GameTheoryLib/Coalitional.lean)**:
   games with transferable utility and the module they form, imputations, the
-  core, domination, and the Shapley value with its axioms and the potential of
-  Hart and Mas-Colell.
+  core, domination, the Shapley value with its axioms and the potential of Hart
+  and Mas-Colell, and exact potential games as games whose payoffs are Shapley
+  values.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
   reusable convex-simplex, Bochner-integral, Hoeffding, trajectory-measure,
   first-order, Frank–Wolfe, metric-projection, pseudoinverse, graph-flow /

@@ -9,6 +9,7 @@ public import GameTheoryLib.NormalForm.Potential.Congestion
 public import GameTheoryLib.NormalForm.Potential.Constructions
 public import GameTheoryLib.NormalForm.Potential.CrossDerivative
 public import GameTheoryLib.NormalForm.Potential.Exact
+public import GameTheoryLib.NormalForm.Potential.Interaction
 public import GameTheoryLib.NormalForm.Potential.Mixed
 public import GameTheoryLib.NormalForm.Potential.Ordinal
 public import GameTheoryLib.NormalForm.Potential.Weighted

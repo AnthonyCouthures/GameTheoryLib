@@ -28,6 +28,20 @@ example [AddCommGroup U] (Φ : G.Profile → U) :
         ∀ σ i, G.payoff σ i = Φ σ + Q i σ :=
   G.isExactPotential_iff_exists_dummy
 
+-- If each payoff depends only on the player's own action, there is an exact potential.
+example {N U : Type*} [DecidableEq N] [Fintype N] [AddCommGroup U] {S : N → Type*}
+    (P : ∀ i, S i → U) :
+    (StrategicGame.mk S fun σ i => P i (σ i)).IsExactPotentialGame :=
+  StrategicGame.isExactPotentialGame_iff_exists_interaction.mpr
+    ⟨fun T σ => ∑ i, if T = {i} then P i (σ i) else 0,
+      fun T σ τ h => Finset.sum_congr rfl fun i _ => by
+        split_ifs with hT
+        · rw [h i (by simp [hT])]
+        · rfl,
+      fun σ i => by
+        rw [Finset.sum_comm]
+        simp [Finset.sum_ite_eq']⟩
+
 end BasicAndExact
 
 section Perturbation
