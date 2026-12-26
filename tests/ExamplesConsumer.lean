@@ -1079,3 +1079,19 @@ example {ε : ℝ} (hε : 0 < ε) :
     Examples.FictitiousPlay.isFictitiousPlay hε
 
 end FictitiousPlay
+
+section FrankWolfeZigzag
+
+open GameTheoryLib.Examples.FrankWolfeZigzag
+
+-- The run never reaches the maximizer, but its value and its gap converge.
+example {k : ℕ} (hk : 2 ≤ k) : iterate k ≠ 1 / 2 ∧
+    objective (1 / 2) - objective (iterate k) ≤ 2 * 2 / (k + 2) ∧
+    slope (iterate k) (target k - iterate k) ≤ 2 * 2 / √(k + 2) :=
+  ⟨iterate_ne k,
+    isFrankWolfe.sub_le (convex_Icc 0 1) hasCurvatureBound (fun x _ y _ => sub_le_slope x y)
+      (fun _ => rfl) (by omega) (by norm_num),
+    isFrankWolfe.gain_le_of_last (convex_Icc 0 1) hasCurvatureBound
+      (fun x _ y _ => sub_le_slope x y) (fun _ => rfl) hk (isFrankWolfe.target_mem k)⟩
+
+end FrankWolfeZigzag

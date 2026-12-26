@@ -1059,6 +1059,72 @@ This chapter develops Phase~2 of GameTheoryLib:
   ahead has a payoff of at most zero and can reach any payoff below $\pi/2$.
 \end{proof}
 
+\begin{definition}[Curvature bound and Frank--Wolfe run]
+  \label{def:frank-wolfe}
+  \lean{GameTheoryLib.MathlibExtras.HasCurvatureBound, GameTheoryLib.MathlibExtras.IsFrankWolfe}
+  \leanok
+  Let $K$ be a subset of a real vector space, $f : K \to \R$, and let $D_x$ be a linear
+  form for each $x \in K$. The pair $(f, D)$ has \emph{curvature at most} $C$ if for all
+  $x, y \in K$ and $\gamma \in [0, 1]$~\cite[eq.~(3)]{Jaggi2013}
+  \[
+    f(x + \gamma (y - x)) \ge f(x) + \gamma D_x(y - x) - \tfrac{C}{2} \gamma^2 .
+  \]
+  A \emph{Frank--Wolfe run} starts at $x_0 \in K$, picks a maximizer $s_k$ of $D_{x_k}$
+  over $K$, and moves to $x_{k+1} = x_k + \gamma_k (s_k - x_k)$. The \emph{gap} at $x$ is
+  the largest value of $D_x(y - x)$ over $y \in K$.
+\end{definition}
+
+\begin{theorem}[Frank--Wolfe rates]
+  \label{thm:frank-wolfe}
+  \lean{GameTheoryLib.MathlibExtras.IsFrankWolfe.sub_le, GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le_of_last, GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le, GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le_of_const, GameTheoryLib.MathlibExtras.hasCurvatureBound_of_lipschitzOnWith}
+  \leanok
+  \uses{def:frank-wolfe}
+  Let $K$ be convex and let the curvature be at most $C$. Assume in parts~(1)--(3) that
+  $f(y) - f(x) \le D_x(y - x)$ on $K$, which holds for a concave $f$ with derivative $D$.
+  \begin{enumerate}
+    \item With $\gamma_k = 2/(k+2)$ and $n \ge 1$, every $y \in K$ satisfies
+          $f(y) - f(x_n) \le 2C/(n+2)$~\cite[Theorem~1]{Jaggi2013}.
+    \item With $\gamma_k = 2/(k+2)$ and $n \ge 2$, the gap at $x_n$ is at most
+          $2C/\sqrt{n+2}$. For a Lipschitz gradient this order is in
+          \cite[Theorem~3]{GeistEtAl2022}.
+    \item With $\gamma_k = 3/(k+3)$ and $n \ge 2$, some $x_k$ with $k < n$ has a gap of
+          at most $9Cn/((n+4)(n-1))$. Steps $2/(k+2)$ give a better constant,
+          $27C/(4(n+2))$ for some $x_k$ with $1 \le k \le n$~\cite[Theorem~2]{Jaggi2013}.
+    \item Without the supergradient assumption, $n \ge 1$ steps of size $1/\sqrt{n}$ pass
+          through a point whose gap is at most $(f(x_n) - f(x_0) + C/2)/\sqrt{n}$. For other
+          step sizes this order is in \cite[Theorem~1]{LacosteJulien2016}.
+    \item If the derivative of $f$ within $K$ is $L$-Lipschitz on $K$ and $K$ has diameter
+          at most $R$, the curvature is at most $LR^2$~\cite[\S3]{Jaggi2013}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:frank-wolfe}
+  Let $g_k$ be the gap at $x_k$. The curvature bound gives
+  $f(x_{k+1}) \ge f(x_k) + \gamma_k g_k - \tfrac{C}{2} \gamma_k^2$. Summing it
+  proves~(4). For~(1), bound $f(y) - f(x_k)$ by $g_k$ and use induction. For~(2), a trial
+  step of size $2/\sqrt{n+2}$ from $x_n$ towards $y$ gains at most the bound in~(1). For~(3),
+  bound two thirds of $g_k$ below by $f(x_n) - f(x_k)$, multiply by $(k+2)(k+3)$, and sum the
+  remaining third. For~(5), the derivative along a segment falls at rate at most $LR^2$.
+\end{proof}
+
+\begin{proposition}[A zigzagging run]
+  \label{prop:frank-wolfe-zigzag}
+  \lean{GameTheoryLib.Examples.FrankWolfeZigzag.isFrankWolfe, GameTheoryLib.Examples.FrankWolfeZigzag.iterate_ne, GameTheoryLib.Examples.FrankWolfeZigzag.lt_gap}
+  \leanok
+  \uses{def:frank-wolfe}
+  For $-(x - 1/2)^2$ on $[0, 1]$ with $x_0 = 0$ and $\gamma_k = 2/(k+2)$, the iterates are
+  $0, 1, 1/3, 2/3, 2/5, 3/5, \dots$ They never reach the maximizer, and the gap at $x_k$ is
+  larger than $1/(2(k+1))$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  For even $k$ the iterate is $k/(2(k+1)) < 1/2$ and the target is $1$. For odd $k$ it is
+  $(k+1)/(2k) > 1/2$ and the target is $0$. Substitute these values.
+\end{proof}
+
 \section{Harmonic games and Hodge decomposition}
 
 Phases~2D, C1a and C1b formalize the decomposition of finite games by Candogan,

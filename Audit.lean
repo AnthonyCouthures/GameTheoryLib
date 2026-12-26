@@ -92,6 +92,11 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_kernel
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.sub_le
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le_of_last
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le
+#print axioms GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le_of_const
+#print axioms GameTheoryLib.MathlibExtras.hasCurvatureBound_of_lipschitzOnWith
 #print axioms GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI
 #print axioms GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium
 #print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner
@@ -311,6 +316,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff
 #print axioms GameTheoryLib.Examples.CyclicCrowding.not_exists_potential
 #print axioms GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne
+#print axioms GameTheoryLib.Examples.FrankWolfeZigzag.isFrankWolfe
+#print axioms GameTheoryLib.Examples.FrankWolfeZigzag.lt_gap
 #print axioms GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff
 #print axioms GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path
 #print axioms GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium

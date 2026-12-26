@@ -1,5 +1,5 @@
 {
-  "digest": "cffaafa442eeefd3bd6717d6ff916c7f084098403271e31c667f057fb3e57115",
+  "digest": "2b20d25586dad80ba78369030bb00465759857e9007849093d9b422cc0d35b20",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3163,8 +3163,8 @@
     },
     {
       "name": "GameTheoryLib.Examples.NormalForm",
-      "doc": "# Normal-form game examples\n\nWorked normal-form games and counterexamples covering pure and mixed matching\npennies, quadratic minimax and saddle thresholds, dominance and improvement\ncycles, potential and congestion classes, a coordination game in mixed\nstrategies, the price of anarchy, Stackelberg\ncommitment, concave variational inequalities, variational stability without\nmonotonicity, and Hodge decompositions including generalized rock-paper-scissors.",
-      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.CMOP11","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.Coordination","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
+      "doc": "# Normal-form game examples\n\nWorked normal-form games and counterexamples covering pure and mixed matching\npennies, quadratic minimax and saddle thresholds, dominance and improvement\ncycles, potential and congestion classes, a coordination game in mixed\nstrategies, the price of anarchy, Stackelberg\ncommitment, concave variational inequalities, variational stability without\nmonotonicity, a Frank–Wolfe run, and Hodge decompositions including\ngeneralized rock-paper-scissors.",
+      "imports": ["GameTheoryLib.Examples.NormalForm.BilinearGame","GameTheoryLib.Examples.NormalForm.CMOP11","GameTheoryLib.Examples.NormalForm.ConcavePotentialTies","GameTheoryLib.Examples.NormalForm.Coordination","GameTheoryLib.Examples.NormalForm.CoupledQuadratic","GameTheoryLib.Examples.NormalForm.Cournot","GameTheoryLib.Examples.NormalForm.CyclicCongestion","GameTheoryLib.Examples.NormalForm.CyclicCrowding","GameTheoryLib.Examples.NormalForm.FrankWolfeZigzag","GameTheoryLib.Examples.NormalForm.HodgeDecomposition","GameTheoryLib.Examples.NormalForm.MatchingPennies","GameTheoryLib.Examples.NormalForm.MatchingPenniesExit","GameTheoryLib.Examples.NormalForm.MaxCut","GameTheoryLib.Examples.NormalForm.MixedMatchingPennies","GameTheoryLib.Examples.NormalForm.PotentialClasses","GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma","GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle","GameTheoryLib.Examples.NormalForm.QuadraticMinimax","GameTheoryLib.Examples.NormalForm.QuadraticSaddle","GameTheoryLib.Examples.NormalForm.SquareRootLoss","GameTheoryLib.Examples.NormalForm.Stackelberg","GameTheoryLib.Examples.NormalForm.TwoRoute","GameTheoryLib.Examples.NormalForm.UnboundedPotential","GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma"],
       "items": []
     },
     {
@@ -3707,6 +3707,93 @@
           "line": 101,
           "doc": "No function on the simplex has the costs as its derivative. Its value\nwould drop by one along each edge of the triangle, and so by three on a closed loop.",
           "uses": ["GameTheoryLib.Examples.CyclicCrowding.field","GameTheoryLib.MathlibExtras.convex_probabilitySimplex","GameTheoryLib.MathlibExtras.probabilitySimplex"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.Examples.NormalForm.FrankWolfeZigzag",
+      "doc": "# A Frank–Wolfe run that zigzags around the maximizer\n\nMaximize `-(x - 1/2)²` on `[0, 1]` from the point `0`. The linear model always\npoints to the far endpoint, so the iterates `0, 1, 1/3, 2/3, 2/5, 3/5, …` jump\nfrom one side of `1/2` to the other and never reach it. Every gap of this run\nis larger than `1 / (2 * (k + 1))`, so its gap decreases no faster than `1 / k`.",
+      "imports": ["GameTheoryLib.MathlibExtras.FrankWolfe","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.objective",
+          "kind": "Definition",
+          "line": 25,
+          "doc": "A concave objective with maximizer `1 / 2`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.slope",
+          "kind": "Definition",
+          "line": 28,
+          "doc": "The derivative of the objective.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.slope_apply",
+          "kind": "Theorem",
+          "line": 30,
+          "doc": "",
+          "uses": ["GameTheoryLib.Examples.FrankWolfeZigzag.slope"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.hasCurvatureBound",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "The curvature is at most `2`, the Lipschitz constant of the derivative.",
+          "uses": ["GameTheoryLib.Examples.FrankWolfeZigzag.objective","GameTheoryLib.Examples.FrankWolfeZigzag.slope","GameTheoryLib.MathlibExtras.HasCurvatureBound"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.sub_le_slope",
+          "kind": "Theorem",
+          "line": 41,
+          "doc": "The slope is a supergradient, because the objective is concave.",
+          "uses": ["GameTheoryLib.Examples.FrankWolfeZigzag.objective","GameTheoryLib.Examples.FrankWolfeZigzag.slope"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.iterate",
+          "kind": "Definition",
+          "line": 46,
+          "doc": "The points `0, 1, 1/3, 2/3, 2/5, 3/5, …`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.target",
+          "kind": "Definition",
+          "line": 50,
+          "doc": "The targets alternate between the two endpoints.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.isFrankWolfe",
+          "kind": "Theorem",
+          "line": 53,
+          "doc": "These points and targets are the Frank–Wolfe run from `0` with steps `2 / (k + 2)`.",
+          "uses": ["GameTheoryLib.Examples.FrankWolfeZigzag.iterate","GameTheoryLib.Examples.FrankWolfeZigzag.slope","GameTheoryLib.Examples.FrankWolfeZigzag.target","GameTheoryLib.MathlibExtras.IsFrankWolfe"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.iterate_ne",
+          "kind": "Theorem",
+          "line": 81,
+          "doc": "No iterate is the maximizer.",
+          "uses": ["GameTheoryLib.Examples.FrankWolfeZigzag.iterate"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.FrankWolfeZigzag.lt_gap",
+          "kind": "Theorem",
+          "line": 93,
+          "doc": "The gap of the run stays above `1 / (2 * (k + 1))`.",
+          "uses": ["GameTheoryLib.Examples.FrankWolfeZigzag.iterate","GameTheoryLib.Examples.FrankWolfeZigzag.slope","GameTheoryLib.Examples.FrankWolfeZigzag.target"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -7103,8 +7190,8 @@
     },
     {
       "name": "GameTheoryLib.MathlibExtras",
-      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,\nstandard-simplex, empirical law, entropy, exponential moment, trajectory measure,\nSchur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.EmpiricalLaw","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Helmholtz","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.MultiAffine","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.Pseudoinverse","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,\nFrank–Wolfe, standard-simplex, empirical law, entropy, exponential moment, trajectory measure,\nSchur-complement, and quadratic-optimization lemmas with no game-theoretic semantics.",
+      "imports": ["GameTheoryLib.MathlibExtras.EmpiricalLaw","GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.FrankWolfe","GameTheoryLib.MathlibExtras.Helmholtz","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.MultiAffine","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.Pseudoinverse","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -7293,6 +7380,165 @@
           "line": 62,
           "doc": "On a finite product, a convex function differentiable within the domain\nat a point attains its minimum there if no single coordinate can improve it.\nThe feasible sets may have empty interior.",
           "uses": ["GameTheoryLib.MathlibExtras.isMaxOn_iff_fderiv_nonpos"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.FrankWolfe",
+      "doc": "# Frank–Wolfe with explicit constants\n\nTo maximize `f` over a convex set, repeatedly maximize the linear model `D x` at\nthe current point and move part of the way toward its maximizer. No projection\nis needed. The largest first-order gain `D x (y - x)` over feasible `y` is the\ngap at `x`. Every bound below is stated for all feasible `y`, so it bounds the gap.\n\nThe only smoothness needed is a quadratic lower bound along feasible segments.\nSuboptimality and the gap of the last iterate need a supergradient. The gap of\nthe best iterate is of order `1 / K` with a supergradient and `1 / √K` without.\nThese are known rates. The first rate, and bounds on the smallest gap, are also\nproved in Lean 4 in Pokutta's *Lemmata* archive.",
+      "imports": ["Mathlib.Analysis.Calculus.Deriv.Basic","Mathlib.Analysis.Convex.Basic","Mathlib.Analysis.Real.Sqrt","Mathlib.Order.Filter.Extr","Mathlib.Analysis.Calculus.Deriv.Comp","Mathlib.Analysis.Calculus.Deriv.Pow","Mathlib.Analysis.Calculus.MeanValue","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Linarith","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring","Mathlib.Topology.UnitInterval"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.HasCurvatureBound",
+          "kind": "Definition",
+          "line": 45,
+          "doc": "Moving from `x` a fraction `γ` of the way to `y` loses at most `C / 2 * γ ^ 2`\ncompared with the linear model `D x`. Only feasible points and displacements matter.\n\nReference: Jaggi, *Revisiting Frank-Wolfe: Projection-Free Sparse Convex Optimization*\n(2013), equation (3).",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe",
+          "kind": "Type",
+          "line": 54,
+          "doc": "A run of Frank–Wolfe with steps `γ`: the target `s k` maximizes the linear\nmodel at `x k`, and the next point lies on the segment between them.\n\nReference: Jaggi, *Revisiting Frank-Wolfe: Projection-Free Sparse Convex Optimization*\n(2013), Algorithm 1, with steps `2 / (k + 2)`.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.start_mem",
+          "kind": "Theorem",
+          "line": 56,
+          "doc": "The starting point is feasible.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsFrankWolfe"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.target_mem",
+          "kind": "Theorem",
+          "line": 58,
+          "doc": "Every target is feasible.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsFrankWolfe"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.isMaxOn",
+          "kind": "Theorem",
+          "line": 60,
+          "doc": "The target maximizes the current linear model.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsFrankWolfe"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.step",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "Move a fraction `γ k` of the way to the target.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsFrankWolfe"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.HasCurvatureBound.nonneg",
+          "kind": "Theorem",
+          "line": 67,
+          "doc": "The curvature constant of a nonempty set cannot be negative.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.div_add_mem_Icc",
+          "kind": "Theorem",
+          "line": 74,
+          "doc": "The step sizes `c / (k + c)` lie between zero and one.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "The gain at the target is the largest first-order gain.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.isMaxOn"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.mem",
+          "kind": "Theorem",
+          "line": 94,
+          "doc": "Steps between zero and one keep every iterate feasible.",
+          "uses": ["GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.start_mem","GameTheoryLib.MathlibExtras.IsFrankWolfe.step","GameTheoryLib.MathlibExtras.IsFrankWolfe.target_mem"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.progress",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "One step gains `γ` times the gap, up to a quadratic error.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.mem","GameTheoryLib.MathlibExtras.IsFrankWolfe.step","GameTheoryLib.MathlibExtras.IsFrankWolfe.target_mem"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.sum_gain_le",
+          "kind": "Theorem",
+          "line": 112,
+          "doc": "The weighted sum of the gaps is bounded without any concavity.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.progress"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le_of_const",
+          "kind": "Theorem",
+          "line": 127,
+          "doc": "Without concavity, `n` steps of size `1 / √n` pass through a point whose gap\nis of order `1 / √n`.\n\nReference: Lacoste-Julien, *Convergence Rate of Frank-Wolfe for Non-Convex Objectives*\n(2016), Theorem 1, where the step is found by line search or is the smaller of `1` and\nthe gap divided by `C`.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le","GameTheoryLib.MathlibExtras.IsFrankWolfe.sum_gain_le"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.sub_le",
+          "kind": "Theorem",
+          "line": 161,
+          "doc": "With a supergradient and steps `2 / (k + 2)`, the last iterate is within\n`2 * C / (n + 2)` of every feasible value. The linear problems are solved exactly here.\nThe reference also allows approximate solutions, line search and corrective steps.\n\nReference: Jaggi, *Revisiting Frank-Wolfe: Projection-Free Sparse Convex Optimization*\n(2013), Theorem 1.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.HasCurvatureBound.nonneg","GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le","GameTheoryLib.MathlibExtras.IsFrankWolfe.mem","GameTheoryLib.MathlibExtras.IsFrankWolfe.progress","GameTheoryLib.MathlibExtras.div_add_mem_Icc"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le_of_last",
+          "kind": "Theorem",
+          "line": 194,
+          "doc": "With a supergradient and steps `2 / (k + 2)`, the gap of the last iterate is at\nmost `2 * C / √(n + 2)`. A trial step of size `2 / √(n + 2)` would otherwise improve\non the previous bound.\n\nReference: Geist et al., *Concave Utility Reinforcement Learning: the Mean-Field Game\nViewpoint* (2022), Theorem 3, for a Lipschitz gradient and other constants.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.mem","GameTheoryLib.MathlibExtras.IsFrankWolfe.sub_le","GameTheoryLib.MathlibExtras.div_add_mem_Icc"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le",
+          "kind": "Theorem",
+          "line": 224,
+          "doc": "With a supergradient and steps `3 / (k + 3)`, one of the first `n` iterates\n`0, …, n - 1` has a gap of order `1 / n`.\n\nThe constant is not the best known one. The reference has steps `2 / (k + 2)` and the\nbound `27 / 4 * C / (n + 2)` for one of the iterates `1, …, n`, while the bound here is\nabout `9 * C / n`.\n\nReference: Jaggi, *Revisiting Frank-Wolfe: Projection-Free Sparse Convex Optimization*\n(2013), Theorem 2.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.HasCurvatureBound.nonneg","GameTheoryLib.MathlibExtras.IsFrankWolfe","GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le","GameTheoryLib.MathlibExtras.IsFrankWolfe.mem","GameTheoryLib.MathlibExtras.IsFrankWolfe.progress","GameTheoryLib.MathlibExtras.IsFrankWolfe.start_mem","GameTheoryLib.MathlibExtras.div_add_mem_Icc"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.quadratic_le_of_deriv_right_ge",
+          "kind": "Theorem",
+          "line": 289,
+          "doc": "A one-sided derivative that falls at rate at most `C` bounds a function from\nbelow by its quadratic model.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.hasCurvatureBound_of_fderivWithin",
+          "kind": "Theorem",
+          "line": 303,
+          "doc": "If the derivative within `K` falls at rate at most `C` along feasible segments,\nthen `C` bounds the curvature. The set may have empty interior.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.quadratic_le_of_deriv_right_ge"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.hasCurvatureBound_of_lipschitzOnWith",
+          "kind": "Theorem",
+          "line": 327,
+          "doc": "An `L`-Lipschitz derivative on a set of diameter at most `R` has curvature at\nmost `L * R ^ 2`.\n\nReference: Jaggi, *Revisiting Frank-Wolfe: Projection-Free Sparse Convex Optimization*\n(2013), Section 3.",
+          "uses": ["GameTheoryLib.MathlibExtras.HasCurvatureBound","GameTheoryLib.MathlibExtras.hasCurvatureBound_of_fderivWithin"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
