@@ -3,6 +3,28 @@ import GameTheoryLib.Examples.ExtensiveForm
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
+-- Keep sections sorted alphabetically by topic.
+
+section Centipede
+
+open GameTheoryLib.Examples
+
+example : Centipede.game.toNormalForm.IsNashEquilibrium (Centipede.profile .stop .stop .pass) :=
+  Centipede.stop_stop_pass_nash
+
+example : ¬Centipede.game.IsSubgamePerfect (Centipede.profile .stop .stop .pass) :=
+  Centipede.stop_stop_pass_not_isSubgamePerfect
+
+example : Centipede.game.tree.backwardInduction = Centipede.profile .stop .stop .stop :=
+  (Centipede.isSubgamePerfect_iff _).mp Centipede.perfectInformation.isSubgamePerfect
+
+example (i : TwoPlayer) :
+    Centipede.game.toNormalForm.payoff (Centipede.profile .stop .stop .stop) i <
+    Centipede.game.toNormalForm.payoff (Centipede.profile .pass .pass .pass) i :=
+  Centipede.all_pass_strictly_better i
+
+end Centipede
+
 section Entry
 
 open GameTheoryLib.Examples.EntryDeterrence
@@ -56,26 +78,6 @@ example (i : TwoPlayer) : EntryDeterrence.game.PerfectRecall i :=
   EntryDeterrence.perfectInformation.perfectRecall i
 
 end Entry
-
-section Centipede
-
-open GameTheoryLib.Examples
-
-example : Centipede.game.toNormalForm.IsNashEquilibrium (Centipede.profile .stop .stop .pass) :=
-  Centipede.stop_stop_pass_nash
-
-example : ¬Centipede.game.IsSubgamePerfect (Centipede.profile .stop .stop .pass) :=
-  Centipede.stop_stop_pass_not_isSubgamePerfect
-
-example : Centipede.game.tree.backwardInduction = Centipede.profile .stop .stop .stop :=
-  (Centipede.isSubgamePerfect_iff _).mp Centipede.perfectInformation.isSubgamePerfect
-
-example (i : TwoPlayer) :
-    Centipede.game.toNormalForm.payoff (Centipede.profile .stop .stop .stop) i <
-    Centipede.game.toNormalForm.payoff (Centipede.profile .pass .pass .pass) i :=
-  Centipede.all_pass_strictly_better i
-
-end Centipede
 
 section Forgetful
 

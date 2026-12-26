@@ -5,6 +5,42 @@ import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples Set
 
+-- Keep sections sorted alphabetically by topic.
+
+section Backup
+
+open DynamicGame BackupPower
+
+-- The same plan passes the initial test but fails after a reachable outage.
+example : (BackupPower.game.subgame openLoop 0 start).IsNashEquilibrium plan ∧
+    ¬ (BackupPower.game.subgame openLoop 1 outage).IsNashEquilibrium plan :=
+  ⟨plan_nash, plan_not_nash_at_outage⟩
+
+example : (BackupPower.game.trajectory start.state (profileRule openLoop plan) 1).state = false :=
+  Bool.eq_false_of_ne_true outage_off_path.symm
+
+example :
+    BackupPower.game.costToGo (profileRule openLoop (Function.update plan .row (fun _ _ => true)))
+        1 outage .row < BackupPower.game.costToGo (profileRule openLoop plan) 1 outage .row := by
+  rw [repair_improves.2, repair_improves.1]
+  decide
+
+-- Evaluate the very same feedback policies in both subgames.
+example : (BackupPower.game.subgame fullHistory 0 start).IsNashEquilibrium
+    (fun i t k => feedback t k.state i) :=
+  feedback_nash 0 start
+
+example : (BackupPower.game.subgame fullHistory 1 outage).IsNashEquilibrium
+    (fun i t k => feedback t k.state i) :=
+  feedback_nash 1 outage
+
+example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row = 1 ∧
+    BackupPower.game.costToGo (fun t h => feedback t h.state) 1 outage .row = 2 := by
+  rw [feedback_cost, feedback_cost]
+  decide
+
+end Backup
+
 section Information
 
 open DynamicGame SignCancellation
@@ -52,76 +88,6 @@ example : SignCancellation.game.minimaxValue 0 none = feedbackGame.upperValue :=
 
 end Information
 
-section MoveOrder
-
-open DynamicGame Minimax OrderDual MatchingPennies
-
--- A nonzero terminal charge remains even when no stage is played.
-example : (controllerLeads 0).minimaxValue 0 7 = 7 := zero_stage 7
-
-example (x : ℕ) :
-    (controllerLeads 1).minimaxValue 0 x = 1 ∧ ofDual (disturbanceLeads.minimaxValue 0 x) = 0 :=
-  ⟨(controllerLeads_value x).trans (upperValue_eq_one ℕ),
-    (disturbanceLeads_value x).trans (lowerValue_eq_zero ℕ)⟩
-
--- No first-moving controller can secure the value available by moving second.
-example (x : ℕ) :
-    ¬ (controllerLeads 1).CanGuarantee x stateFeedback (controllerFirst stateFeedback)
-      (ofDual (disturbanceLeads.minimaxValue 0 x)) := by
-  rw [canGuarantee_iff_minimaxValue_le]
-  exact (move_order_gap x).not_ge
-
--- The two observing players can implement their preferred replies directly.
-example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
-    ((controllerLeads 1).policyGame x stateFeedback (controllerFirst stateFeedback)).cost
-      p (fun _ xu => xu.2) = 1 := by
-  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
-  change 0 + (MatchingPennies.game ℕ).cost (p 0 x) (p 0 x) = 1
-  simp [MatchingPennies.game]
-
-example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
-    ofDual ((disturbanceLeads.policyGame x stateFeedback (controllerFirst stateFeedback)).cost
-      p (fun _ xw => !xw.2)) = 0 := by
-  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
-  change 0 + (MatchingPennies.game ℕ).cost (!(p 0 x)) (p 0 x) = 0
-  simp [MatchingPennies.game]
-
-end MoveOrder
-
-section Backup
-
-open DynamicGame BackupPower
-
--- The same plan passes the initial test but fails after a reachable outage.
-example : (BackupPower.game.subgame openLoop 0 start).IsNashEquilibrium plan ∧
-    ¬ (BackupPower.game.subgame openLoop 1 outage).IsNashEquilibrium plan :=
-  ⟨plan_nash, plan_not_nash_at_outage⟩
-
-example : (BackupPower.game.trajectory start.state (profileRule openLoop plan) 1).state = false :=
-  Bool.eq_false_of_ne_true outage_off_path.symm
-
-example :
-    BackupPower.game.costToGo (profileRule openLoop (Function.update plan .row (fun _ _ => true)))
-        1 outage .row < BackupPower.game.costToGo (profileRule openLoop plan) 1 outage .row := by
-  rw [repair_improves.2, repair_improves.1]
-  decide
-
--- Evaluate the very same feedback policies in both subgames.
-example : (BackupPower.game.subgame fullHistory 0 start).IsNashEquilibrium
-    (fun i t k => feedback t k.state i) :=
-  feedback_nash 0 start
-
-example : (BackupPower.game.subgame fullHistory 1 outage).IsNashEquilibrium
-    (fun i t k => feedback t k.state i) :=
-  feedback_nash 1 outage
-
-example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row = 1 ∧
-    BackupPower.game.costToGo (fun t h => feedback t h.state) 1 outage .row = 2 := by
-  rw [feedback_cost, feedback_cost]
-  decide
-
-end Backup
-
 section Invariance
 
 open DynamicGame Invariance SignInvariance
@@ -162,6 +128,97 @@ example (n : ℕ) :
   simp [safe]
 
 end Invariance
+
+section MoveOrder
+
+open DynamicGame Minimax OrderDual MatchingPennies
+
+-- A nonzero terminal charge remains even when no stage is played.
+example : (controllerLeads 0).minimaxValue 0 7 = 7 := zero_stage 7
+
+example (x : ℕ) :
+    (controllerLeads 1).minimaxValue 0 x = 1 ∧ ofDual (disturbanceLeads.minimaxValue 0 x) = 0 :=
+  ⟨(controllerLeads_value x).trans (upperValue_eq_one ℕ),
+    (disturbanceLeads_value x).trans (lowerValue_eq_zero ℕ)⟩
+
+-- No first-moving controller can secure the value available by moving second.
+example (x : ℕ) :
+    ¬ (controllerLeads 1).CanGuarantee x stateFeedback (controllerFirst stateFeedback)
+      (ofDual (disturbanceLeads.minimaxValue 0 x)) := by
+  rw [canGuarantee_iff_minimaxValue_le]
+  exact (move_order_gap x).not_ge
+
+-- The two observing players can implement their preferred replies directly.
+example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
+    ((controllerLeads 1).policyGame x stateFeedback (controllerFirst stateFeedback)).cost
+      p (fun _ xu => xu.2) = 1 := by
+  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
+  change 0 + (MatchingPennies.game ℕ).cost (p 0 x) (p 0 x) = 1
+  simp [MatchingPennies.game]
+
+example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
+    ofDual ((disturbanceLeads.policyGame x stateFeedback (controllerFirst stateFeedback)).cost
+      p (fun _ xw => !xw.2)) = 0 := by
+  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
+  change 0 + (MatchingPennies.game ℕ).cost (!(p 0 x)) (p 0 x) = 0
+  simp [MatchingPennies.game]
+
+end MoveOrder
+
+section ScalarNash
+
+open ScalarLQNash Matrix
+
+example : ((game 1 2).responseMatrix 0 ((game 1 2).riccati (0 : Fin 1).succ)).det = 5 := by
+  rw [det_responseMatrix]
+  norm_num
+
+example : (game 1 2).WellPosed := wellPosed (by norm_num) (by norm_num)
+
+-- Free effort leaves both diagonal blocks positive but the joint matrix singular.
+example : (game 0 0).rowCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 ∧
+    (game 0 0).colCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 := by
+  rw [show (0 : Fin 1).succ = Fin.last 1 from rfl, NashLQGame.riccati_last]
+  simp [NashLQGame.rowCurvature, NashLQGame.colCurvature, ScalarLQNash.game]
+
+example : ¬ (game 0 0).WellPosed := by
+  intro h
+  have hj := h.joint 0
+  rw [isUnit_iff_isUnit_det, det_responseMatrix] at hj
+  norm_num at hj
+
+example : (game 1 2).toDynamicGame.IsFeedbackNash (game 1 2).feedback :=
+  ScalarLQNash.isFeedbackNash (by norm_num) (by norm_num)
+
+example : (game 1 2).gain 0 ((game 1 2).riccati (0 : Fin 1).succ) =
+    fromRows (of fun _ _ => 2 / 5) (of fun _ _ => 1 / 5) := asymmetric_gains
+
+example : (game 1 2).riccati 0 .row 0 0 = 8 / 25 ∧
+    (game 1 2).riccati 0 .col 0 0 = 6 / 25 := asymmetric_costs
+
+example : (game 1 2).feedback 0 (fun _ => 5) .row 0 = -2 ∧
+    (game 1 2).feedback 0 (fun _ => 5) .col 0 = -1 := by
+  have h := feedback_eq (r := 1) (s := 2) (by norm_num) (by norm_num) 5
+  norm_num at h
+  exact h
+
+-- Substitution of a zero control only changes the deviator's component.
+example (x : ℝ) : 8 / 25 * x ^ 2 ≤ (x + (game 1 2).feedback 0 (fun _ => x) .col 0) ^ 2 := by
+  simpa [Function.update, asymmetric_costs.1] using
+    cost_le_deviation (r := 1) (s := 2) (by norm_num) (by norm_num) .row x (fun _ => 0)
+
+-- Swap the prices and test each player at x = 5.
+example (u : ℝ) : 6 ≤ 2 * u ^ 2 + (5 + u - 2) ^ 2 := by
+  have h := row_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 u
+  norm_num at h
+  exact h
+
+example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
+  have h := col_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 v
+  norm_num at h
+  exact h
+
+end ScalarNash
 
 section TwoStageLQ
 
@@ -225,58 +282,3 @@ example (x : Unit → ℝ)
   not_bddAbove_of_lt (by simpa using one_lt_criticalSq) x p
 
 end TwoStageLQ
-
-section ScalarNash
-
-open ScalarLQNash Matrix
-
-example : ((game 1 2).responseMatrix 0 ((game 1 2).riccati (0 : Fin 1).succ)).det = 5 := by
-  rw [det_responseMatrix]
-  norm_num
-
-example : (game 1 2).WellPosed := wellPosed (by norm_num) (by norm_num)
-
--- Free effort leaves both diagonal blocks positive but the joint matrix singular.
-example : (game 0 0).rowCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 ∧
-    (game 0 0).colCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 := by
-  rw [show (0 : Fin 1).succ = Fin.last 1 from rfl, NashLQGame.riccati_last]
-  simp [NashLQGame.rowCurvature, NashLQGame.colCurvature, ScalarLQNash.game]
-
-example : ¬ (game 0 0).WellPosed := by
-  intro h
-  have hj := h.joint 0
-  rw [isUnit_iff_isUnit_det, det_responseMatrix] at hj
-  norm_num at hj
-
-example : (game 1 2).toDynamicGame.IsFeedbackNash (game 1 2).feedback :=
-  ScalarLQNash.isFeedbackNash (by norm_num) (by norm_num)
-
-example : (game 1 2).gain 0 ((game 1 2).riccati (0 : Fin 1).succ) =
-    fromRows (of fun _ _ => 2 / 5) (of fun _ _ => 1 / 5) := asymmetric_gains
-
-example : (game 1 2).riccati 0 .row 0 0 = 8 / 25 ∧
-    (game 1 2).riccati 0 .col 0 0 = 6 / 25 := asymmetric_costs
-
-example : (game 1 2).feedback 0 (fun _ => 5) .row 0 = -2 ∧
-    (game 1 2).feedback 0 (fun _ => 5) .col 0 = -1 := by
-  have h := feedback_eq (r := 1) (s := 2) (by norm_num) (by norm_num) 5
-  norm_num at h
-  exact h
-
--- Substitution of a zero control only changes the deviator's component.
-example (x : ℝ) : 8 / 25 * x ^ 2 ≤ (x + (game 1 2).feedback 0 (fun _ => x) .col 0) ^ 2 := by
-  simpa [Function.update, asymmetric_costs.1] using
-    cost_le_deviation (r := 1) (s := 2) (by norm_num) (by norm_num) .row x (fun _ => 0)
-
--- Swap the prices and test each player at x = 5.
-example (u : ℝ) : 6 ≤ 2 * u ^ 2 + (5 + u - 2) ^ 2 := by
-  have h := row_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 u
-  norm_num at h
-  exact h
-
-example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
-  have h := col_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 v
-  norm_num at h
-  exact h
-
-end ScalarNash

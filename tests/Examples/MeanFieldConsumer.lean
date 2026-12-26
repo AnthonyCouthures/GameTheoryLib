@@ -4,6 +4,18 @@ import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
+-- Keep sections sorted alphabetically by topic.
+
+section PushingCost
+
+open GameTheoryLib.Examples.PushingCost
+
+-- The transitions depend on the population. Otherwise the maximizer would be an equilibrium.
+example : ¬ game.IsDecoupled := fun h =>
+  not_isEquilibrium (isPotential.isEquilibrium_of_forall_le h sum_potential_le)
+
+end PushingCost
+
 section TwoSites
 
 open GameTheoryLib.Examples.TwoSites MeanFieldGame Convexity
@@ -91,13 +103,3 @@ example {γ : ℕ → ℝ} {π β : ℕ → Policy 1 Bool Bool} (h : (game (1 / 
     norm_num
 
 end TwoSites
-
-section PushingCost
-
-open GameTheoryLib.Examples.PushingCost
-
--- The transitions depend on the population. Otherwise the maximizer would be an equilibrium.
-example : ¬ game.IsDecoupled := fun h =>
-  not_isEquilibrium (isPotential.isEquilibrium_of_forall_le h sum_potential_le)
-
-end PushingCost

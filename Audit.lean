@@ -272,6 +272,19 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.iConvexComb_exp_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_le
 #print axioms GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le
+#print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
+#print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
+#print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
+#print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le
+#print axioms GameTheoryLib.ZeroSumGame.empirical_cost_errors_le
+
+-- Phase 5D · Blackwell comparison of experiments
+#print axioms GameTheoryLib.Experiment.risk_postprocess
+#print axioms GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset
+#print axioms GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le
+#print axioms GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le
+
+-- Phase 5F · Regularized learning in games
 #print axioms GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling
 #print axioms GameTheoryLib.MathlibExtras.isMirrorMap_softmax
 #print axioms GameTheoryLib.NoRegret.toLp_hedge_weights
@@ -286,17 +299,6 @@ run_cmd do
 #print axioms GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
-#print axioms GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff
-#print axioms GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le
-#print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq
-#print axioms GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le
-#print axioms GameTheoryLib.ZeroSumGame.empirical_cost_errors_le
-
--- Phase 5D · Blackwell comparison of experiments
-#print axioms GameTheoryLib.Experiment.risk_postprocess
-#print axioms GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset
-#print axioms GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le
-#print axioms GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le
 
 -- Phase 6 · Extensive games (6A)
 #print axioms GameTheoryLib.GameTree.expectedPayoff_eq
@@ -315,6 +317,8 @@ run_cmd do
 #print axioms GameTheoryLib.ExtensiveGame.kuhn
 #print axioms GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome
 #print axioms GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral
+
+-- Phase 6 · Backward induction and subgame perfection (6C)
 #print axioms GameTheoryLib.GameTree.PerfectInformation.perfectRecall
 #print axioms GameTheoryLib.GameTree.PerfectInformation.isSubgame
 #print axioms GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect

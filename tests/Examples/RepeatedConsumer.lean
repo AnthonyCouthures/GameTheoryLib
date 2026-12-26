@@ -4,6 +4,68 @@ import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
+-- Keep sections sorted alphabetically by topic.
+
+section CournotLearning
+
+open Filter Set Topology
+
+-- Identical firms with quadratic costs learn the equilibrium quantities.
+example {N : Type*} [Fintype N] [DecidableEq N]
+    {σ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).toStrategicGame.Profile}
+    (hσ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).toStrategicGame.IsNashEquilibrium σ)
+    {Q : EuclideanSpace ℝ N → EuclideanSpace ℝ N} {γ : ℕ → ℝ} {Y : ℕ → EuclideanSpace ℝ N}
+    (hY : IsDualAveraging ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).weightedGradient fun _ => 1) Q γ Y)
+    (hQ : IsMirrorMap (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).feasible
+      (fun x => ‖x‖ ^ 2 / 2) Q)
+    (hγ : ∀ n, 0 ≤ γ n) (hdiv : ¬ Summable γ) (hsq : Summable fun n => γ n ^ 2) :
+    Tendsto (fun n => Q (Y n)) atTop (𝓝 ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).profileEquiv σ)) :=
+  Examples.Cournot.tendsto_dualAveraging one_pos
+    (fun _ => (convexOn_pow 2).subset Icc_subset_Ici_self (convex_Icc 0 1))
+    (fun _ => contDiff_id.pow 2) (fun _ => zero_le_one) hσ hY hQ
+    (strongConvexOn_half_sq_norm fun _ hx _ hy _ _ ha hb hab i =>
+      convex_Icc 0 1 (hx i) (hy i) ha hb hab) one_pos hγ hdiv hsq
+
+end CournotLearning
+
+section FictitiousPlay
+
+open Filter
+
+example : ¬ ∃ t, Examples.FictitiousPlay.play t false = Examples.FictitiousPlay.play t true := by
+  rintro ⟨t, h⟩
+  have := Examples.FictitiousPlay.payoff_play t false
+  simp [h] at this
+
+-- The coordination game's beliefs are eventually an approximate equilibrium.
+example {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in atTop, Examples.Coordination.game.mixedExtension.IsApproxNashEquilibrium ε
+      (Examples.Coordination.game.beliefs Examples.FictitiousPlay.play t) :=
+  Examples.Coordination.isExactPotential.eventually_isApproxNashEquilibrium
+    Examples.FictitiousPlay.isFictitiousPlay hε
+
+end FictitiousPlay
+
+section OnlineLearning
+
+open NoRegret Set
+
+-- With unit steps the learner loses one payoff unit every two rounds.
+example {Q : ℝ → ℝ} (hQ : IsMirrorMap (Icc (-1) 1) (fun x : ℝ => ‖x‖ ^ 2 / 2) Q) (p : ℝ) :
+    ∑ k ∈ Finset.range (2 * 10), Examples.OnlineLinear.payoff k *
+      (p - Q (score (fun _ => 1) Examples.OnlineLinear.payoff 0 k)) = 10 := by
+  simpa using Examples.OnlineLinear.regret_eq hQ zero_le_one le_rfl p 10
+
+-- Equal cumulative losses give equal probabilities.
+example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weights true = 1 / 2 := by
+  rw [Examples.LogisticHedge.hedge_weights_true]
+  norm_num
+
+end OnlineLearning
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real
@@ -85,63 +147,3 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 1 / 2 < b.val)
   TwoState.optimal_first_move b hb σ h
 
 end TwoState
-
-section OnlineLearning
-
-open NoRegret Set
-
--- With unit steps the learner loses one payoff unit every two rounds.
-example {Q : ℝ → ℝ} (hQ : IsMirrorMap (Icc (-1) 1) (fun x : ℝ => ‖x‖ ^ 2 / 2) Q) (p : ℝ) :
-    ∑ k ∈ Finset.range (2 * 10), Examples.OnlineLinear.payoff k *
-      (p - Q (score (fun _ => 1) Examples.OnlineLinear.payoff 0 k)) = 10 := by
-  simpa using Examples.OnlineLinear.regret_eq hQ zero_le_one le_rfl p 10
-
--- Equal cumulative losses give equal probabilities.
-example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weights true = 1 / 2 := by
-  rw [Examples.LogisticHedge.hedge_weights_true]
-  norm_num
-
-end OnlineLearning
-
-section CournotLearning
-
-open Filter Set Topology
-
--- Identical firms with quadratic costs learn the equilibrium quantities.
-example {N : Type*} [Fintype N] [DecidableEq N]
-    {σ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).toStrategicGame.Profile}
-    (hσ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
-      fun _ => 1).toStrategicGame.IsNashEquilibrium σ)
-    {Q : EuclideanSpace ℝ N → EuclideanSpace ℝ N} {γ : ℕ → ℝ} {Y : ℕ → EuclideanSpace ℝ N}
-    (hY : IsDualAveraging ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
-      fun _ => 1).weightedGradient fun _ => 1) Q γ Y)
-    (hQ : IsMirrorMap (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).feasible
-      (fun x => ‖x‖ ^ 2 / 2) Q)
-    (hγ : ∀ n, 0 ≤ γ n) (hdiv : ¬ Summable γ) (hsq : Summable fun n => γ n ^ 2) :
-    Tendsto (fun n => Q (Y n)) atTop (𝓝 ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
-      fun _ => 1).profileEquiv σ)) :=
-  Examples.Cournot.tendsto_dualAveraging one_pos
-    (fun _ => (convexOn_pow 2).subset Icc_subset_Ici_self (convex_Icc 0 1))
-    (fun _ => contDiff_id.pow 2) (fun _ => zero_le_one) hσ hY hQ
-    (strongConvexOn_half_sq_norm fun _ hx _ hy _ _ ha hb hab i =>
-      convex_Icc 0 1 (hx i) (hy i) ha hb hab) one_pos hγ hdiv hsq
-
-end CournotLearning
-
-section FictitiousPlay
-
-open Filter
-
-example : ¬ ∃ t, Examples.FictitiousPlay.play t false = Examples.FictitiousPlay.play t true := by
-  rintro ⟨t, h⟩
-  have := Examples.FictitiousPlay.payoff_play t false
-  simp [h] at this
-
--- The coordination game's beliefs are eventually an approximate equilibrium.
-example {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ t in atTop, Examples.Coordination.game.mixedExtension.IsApproxNashEquilibrium ε
-      (Examples.Coordination.game.beliefs Examples.FictitiousPlay.play t) :=
-  Examples.Coordination.isExactPotential.eventually_isApproxNashEquilibrium
-    Examples.FictitiousPlay.isFictitiousPlay hε
-
-end FictitiousPlay

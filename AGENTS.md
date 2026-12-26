@@ -115,7 +115,8 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
   umbrella smoke test). List headline/landmark theorems in [Audit.lean](Audit.lean)
   under the matching phase or worked-example pillar subsection.
-- Keep sections in [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
+- Keep sections in `tests/Examples/<Pillar>Consumer.lean` and
+  [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
   tables in [REFERENCES.md](REFERENCES.md), and entries in
   [blueprint/src/references.bib](blueprint/src/references.bib) sorted
   alphabetically. Keep umbrella docstrings concise at the topic level rather than

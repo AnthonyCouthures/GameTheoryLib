@@ -72,9 +72,9 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 - **Consumer tests & merge-friendly organization:** Add worked-example checks
   to the matching per-pillar suite under `tests/Examples/<Pillar>Consumer.lean`
   (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
-  umbrella smoke test). Keep sections in
-  [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean), tables in
-  [REFERENCES.md](REFERENCES.md), and entries in
+  umbrella smoke test). Keep sections in `tests/Examples/<Pillar>Consumer.lean`
+  and [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
+  tables in [REFERENCES.md](REFERENCES.md), and entries in
   [blueprint/src/references.bib](blueprint/src/references.bib) sorted
   alphabetically. Keep umbrella docstrings concise at the topic level (without
   listing every leaf file), and record subphase completion in

@@ -4,41 +4,7 @@ import Mathlib.Tactic.NormNum
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
-section Teams
-
-open GameTheoryLib.Examples TeamEstimation
-
-example (γ : Bool → Bool → ℝ) : 7 ≤ binary.expectedCost γ := by
-  rw [← expectedCost_estimate]
-  exact isMinOn_iff.mp estimate_isTeamOptimal.2 γ (fun _ => Set.mem_univ _)
-
-example (γ : Bool → Bool → ℝ) (h : binary.IsTeamOptimal γ) (i : Bool) :
-    γ i true = 2 := by
-  rw [(binary_isTeamOptimal_iff γ).mp h]
-  rfl
-
--- With only the low bit observed, the very same rule remains optimal for
--- a zero target. The high-bit contribution of two is entirely unconstrained.
-example : (TeamEstimation.team (Y := fun _ => Bool) (.single ()) (fun _ _ => false)
-    (fun _ => 0) 1).IsTeamOptimal estimate := by
-  apply (TeamEstimation.isTeamOptimal_iff _ _ _ (fun _ => zero_le_one) estimate).mpr
-  intro i y hy
-  cases y
-  · simp [conditionalMean, estimate]
-  · simp [eventWeight, Set.indicator] at hy
-
-example : NonconvexTeam.team.IsPersonByPersonOptimal 0 ∧
-    ¬ NonconvexTeam.team.IsTeamOptimal 0 :=
-  ⟨NonconvexTeam.zero_isPersonByPersonOptimal, NonconvexTeam.zero_not_isTeamOptimal⟩
-
-example (γ : Bool → Unit → ℝ) (i : Bool) :
-    ConvexOn ℝ Set.univ (fun δ => NonconvexTeam.team.expectedCost (Function.update γ i δ)) :=
-  NonconvexTeam.convexOn_unilateral γ i
-
-example : ¬ ConvexOn ℝ NonconvexTeam.team.feasible NonconvexTeam.team.expectedCost :=
-  NonconvexTeam.not_convexOn_expectedCost
-
-end Teams
+-- Keep sections sorted alphabetically by topic.
 
 section BinarySensor
 
@@ -83,3 +49,39 @@ example : ((sensor ⟨0, by norm_num⟩).postprocess (sensor ⟨1 / 2, by norm_n
   norm_num [crossover]
 
 end BinarySensor
+
+section Teams
+
+open GameTheoryLib.Examples TeamEstimation
+
+example (γ : Bool → Bool → ℝ) : 7 ≤ binary.expectedCost γ := by
+  rw [← expectedCost_estimate]
+  exact isMinOn_iff.mp estimate_isTeamOptimal.2 γ (fun _ => Set.mem_univ _)
+
+example (γ : Bool → Bool → ℝ) (h : binary.IsTeamOptimal γ) (i : Bool) :
+    γ i true = 2 := by
+  rw [(binary_isTeamOptimal_iff γ).mp h]
+  rfl
+
+-- With only the low bit observed, the very same rule remains optimal for
+-- a zero target. The high-bit contribution of two is entirely unconstrained.
+example : (TeamEstimation.team (Y := fun _ => Bool) (.single ()) (fun _ _ => false)
+    (fun _ => 0) 1).IsTeamOptimal estimate := by
+  apply (TeamEstimation.isTeamOptimal_iff _ _ _ (fun _ => zero_le_one) estimate).mpr
+  intro i y hy
+  cases y
+  · simp [conditionalMean, estimate]
+  · simp [eventWeight, Set.indicator] at hy
+
+example : NonconvexTeam.team.IsPersonByPersonOptimal 0 ∧
+    ¬ NonconvexTeam.team.IsTeamOptimal 0 :=
+  ⟨NonconvexTeam.zero_isPersonByPersonOptimal, NonconvexTeam.zero_not_isTeamOptimal⟩
+
+example (γ : Bool → Unit → ℝ) (i : Bool) :
+    ConvexOn ℝ Set.univ (fun δ => NonconvexTeam.team.expectedCost (Function.update γ i δ)) :=
+  NonconvexTeam.convexOn_unilateral γ i
+
+example : ¬ ConvexOn ℝ NonconvexTeam.team.feasible NonconvexTeam.team.expectedCost :=
+  NonconvexTeam.not_convexOn_expectedCost
+
+end Teams

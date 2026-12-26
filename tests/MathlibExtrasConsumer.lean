@@ -316,7 +316,7 @@ example {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℝ} (hH : H.Pos
     c - b ⬝ᵥ H⁻¹ *ᵥ b ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
   min_le_quadratic_of_posDef hH b c u
 
-example {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℝ} (hH : H.PosDef) (b : m → ℝ) (c : ℝ) :
+example {m : Type*} [Fintype m] {H : Matrix m m ℝ} (hH : H.PosDef) (b : m → ℝ) (c : ℝ) :
     ∃! uStar : m → ℝ, ∀ u,
       uStar ⬝ᵥ H *ᵥ uStar + 2 * (b ⬝ᵥ uStar) + c ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
   existsUnique_isGlobalMin_quadratic hH b c

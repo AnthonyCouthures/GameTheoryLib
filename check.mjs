@@ -289,6 +289,50 @@ function checkConventions() {
     }
   }
 
+  // Keep reference tables and bibliography sorted alphabetically by citation key,
+  // and reject duplicate `#print axioms` lines in Audit.lean.
+  const cmpKey = (a, b) => {
+    const la = a.toLowerCase()
+    const lb = b.toLowerCase()
+    return la < lb ? -1 : la > lb ? 1 : a < b ? -1 : a > b ? 1 : 0
+  }
+
+  const bibKeys = [...readNormalized('blueprint/src/references.bib').matchAll(/^@\w+\{([^,\s]+)\s*,/gm)].map(m => m[1])
+  for (let i = 1; i < bibKeys.length; i++) {
+    const order = cmpKey(bibKeys[i - 1], bibKeys[i])
+    if (order === 0) errors.push(`blueprint/src/references.bib: duplicate citation key \`${bibKeys[i]}\``)
+    else if (order > 0) errors.push(`blueprint/src/references.bib: keep citation keys sorted alphabetically (\`${bibKeys[i - 1]}\` before \`${bibKeys[i]}\`)`)
+  }
+
+  const refLines = readNormalized('REFERENCES.md').split('\n')
+  for (let i = 0; i < refLines.length; i++) {
+    if (refLines[i].startsWith('| Key |') && refLines[i + 1]?.startsWith('|---')) {
+      let prev = null
+      for (i += 2; i < refLines.length && refLines[i].startsWith('|'); i++) {
+        const m = refLines[i].match(/^\|\s*`\[([^\]]+)\]`\s*\|/)
+        if (!m) continue
+        const key = m[1]
+        if (prev !== null) {
+          const order = cmpKey(prev, key)
+          if (order === 0) errors.push(`REFERENCES.md:${i + 1}: duplicate citation key \`[${key}]\``)
+          else if (order > 0) errors.push(`REFERENCES.md:${i + 1}: keep table sorted alphabetically by citation key (\`[${prev}]\` before \`[${key}]\`)`)
+        }
+        prev = key
+      }
+    }
+  }
+
+  const seenAxioms = new Set()
+  for (const [idx, line] of readNormalized('Audit.lean').split('\n').entries()) {
+    const m = line.match(/^#print axioms\s+(\S+)/)
+    if (!m) continue
+    if (seenAxioms.has(m[1])) {
+      errors.push(`Audit.lean:${idx + 1}: duplicate \`#print axioms ${m[1]}\``)
+    } else {
+      seenAxioms.add(m[1])
+    }
+  }
+
   if (errors.length) {
     console.error('\nConvention check failed:')
     for (const err of errors) console.error('  ' + err)
