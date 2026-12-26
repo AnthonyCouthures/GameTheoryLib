@@ -113,7 +113,8 @@ checkout):
 ## Current Coverage vs. Remaining `[CMOP11]` (Published MOR 2011)
 
 The [Phase 2D](2D.md) Hodge decomposition now includes the
-[C1a geometry](CMOP11-C1a.md) and [C1b formulas](CMOP11-C1b.md).
+[C1a geometry](CMOP11-C1a.md), [C1b formulas](CMOP11-C1b.md) and
+[C2 equilibrium results](CMOP11-C2.md).
 
 | Published `[CMOP11]` Section / Results | Status in `GameTheoryLib` | Notes |
 |---|---|---|
@@ -124,11 +125,11 @@ The [Phase 2D](2D.md) Hodge decomposition now includes the
 | §4.3 Eq. (31) and Ex. 4.1 | Proved | `TwoPlayerGame` formulas and all four panels of Table 2 |
 | §5.1 Thm. 5.1, Cor. 5.1, Thm. 5.2 | Proved | `finrank_potentialSubspace` gives the dimension in Cor. 5.1 |
 | §5.2 Thm. 5.3 | Proved | `mem_harmonicSubspace_iff_sum_sub_eq_zero` |
-| §5.2.1 Lemma 5.1, Prop. 5.1, Thm. 5.4 | Partial | Thm. 5.4 is proved. Pure equilibrium results remain for C2 |
-| §5.2.2 Prop. 5.2, Cor. 5.2, Lemma 5.2, Thm. 5.5–5.6 | Partial | Thms. 5.5 and 5.6 are proved. The remaining equilibrium results belong to C2 |
+| §5.2.1 Lemma 5.1, Prop. 5.1, Thm. 5.4 | Proved | Pure indifference, dimension, open dense complement and Haar nullity [with two active players](CMOP11-errata.md#pure-equilibria) |
+| §5.2.2 Prop. 5.2, Cor. 5.2, Lemma 5.2, Thm. 5.5–5.6 | Proved | Switch equations, full mixed indifference, equal opponent sums, uniform play and weighted payoffs |
 | §5.3 Lemma 5.3, Thm. 5.7, Tables 4–6 (Zero-sum & identical interest) | Missing | Intersection dimensions (`[Nonempty A]` / $h \ge 1$, `ℕ`-safe) + counterexamples |
 | §6 Thm. 6.1–6.3 (Weighted inner product, projections & $\varepsilon$-eq) | Partial | C1a gives the weighted orthogonality in Thm. 6.1. Thms. 6.2–6.3 remain for C3 |
-| App. B Thm. B.1, Ex. B.1, Lemma B.1, Thm. B.2, Cor. B.1, Thm. B.3 | Missing | 2-player basis, generic rank $h_2-1$, [generic 2-player CE = mixed NE](CMOP11-errata.md#two-player-equilibria), strict CE inclusion under the size bound in Thm. B.3 |
+| App. B Thm. B.1, Ex. B.1, Lemma B.1, Thm. B.2, Cor. B.1, Thm. B.3 | Proved | Adjacent basis, [Table B.1](CMOP11-errata.md#rectangular-example), [generic two-player results](CMOP11-errata.md#two-player-equilibria) and a nonproduct CE under the heterogeneous size bound |
 | *(Footnote 7 / `[CMOP11-arXiv]` §5.3)* Lemma 5.4 & corrected Thm. 5.9 | Missing | Included in C3; Thm. 5.9 coincidence requires `∃ p, IsNashEquilibrium p` |
 
 ### Inner-Product Alignment Details (Phase C1a)
@@ -190,7 +191,9 @@ GameTheoryLib/NormalForm/
     ├── Operators.lean                  [C1b] D_m, Λ_m, Δ_{0,m}, Π_m, both pseudoinverses, closed-form φ & Thm. 4.1 component identities
     ├── Dimensions.lean                 [C1b] Exact finrank formulas: Prop. 4.1, Cor. 5.1 & Thm. 5.4 (ℕ-safe + additive forms)
     ├── Bimatrix.lean                   [C1b/C2/C3] TwoPlayer bridges, §4.3 eq. (31), App. B Thm. B.1 basis, §5.3 𝒵/ℐ intersections
-    ├── HarmonicCE.lean                 [C2]  Prop. 5.2, Haar measure-zero corollaries, App. B: Lemma B.1, Thm. B.2, Cor. B.1 & Thm. B.3
+    ├── HarmonicCE.lean                 [C2]  Prop. 5.2, Haar-null pure equilibria and Thm. B.3
+    ├── BimatrixCE.lean                 [C2]  Matrix kernels, Thm. B.2 and Cor. B.1 given centered rank, rectangular continua
+    ├── GenericRank.lean                [C2]  Lemma B.1 and Haar-generic Thm. B.2 and Cor. B.1
     ├── NearPotential.lean              [C3]  Thm. 6.1–6.3 (closest potential/harmonic projections & norm-to-ε-eq transfer)
     └── Efficiency.lean                 [C3]  [CMOP11-arXiv] §5.3 (Footnote 7): Lemma 5.4 & corrected Thm. 5.9
 
@@ -332,13 +335,12 @@ pure, mixed, and correlated equilibrium results for harmonic games.
        Prop. 5.1 via Mathlib's `MeasureTheory.Measure.addHaar_submodule`.
      - **Theorem B.1:** Explicit $(h_1-1)(h_2-1)$-element basis
        $(h_2 A^{ij}, -h_1 A^{ij})$ of 2-player normalized harmonic games.
-     - **Lemma B.1:** Rigorous genericity—normalized harmonic matrices
-       $\{A \in \mathbb{R}^{h_1\times h_2} \mid e_1^\top A = 0, A e_2 = 0\}$
-       factor as $A = L M R$ with injective $L = \binom{I}{-\mathbf{1}^\top}$
-       and surjective $R = (I\; -\mathbf{1})$, giving $\operatorname{rank}(A) = \operatorname{rank}(M)$
-       directly, and monic $t \mapsto \det(M_0 + t I)$ having finitely many roots
-       gives density of the nonempty open Zariski-open subset
-       $\{\det M_0 \ne 0\} \subseteq \{\operatorname{rank}(A) = h_2 - 1\}$.
+     - **Lemma B.1:** For $h_1\ge h_2\ge 1$, match columns to distinct rows and
+       delete one matched pair to get an $(h_2-1)$-minor. A normalized harmonic
+       direction restricts to the identity there. The determinant has finitely
+       many zeros on each parallel line. Fubini gives a Haar-null exceptional
+       set, and the same construction gives an open dense set of maximal rank.
+       Centering handles the full harmonic space.
      - **Theorem B.2 & Corollary B.1:** Deterministic theorems under
        `rank A = h₂ - 1` (for $h_1 \ge h_2 \ge 1$, every CE is a mixed NE with
        Player 2 playing uniformly, affine dimension $h_1 - h_2$; unique uniform
@@ -352,7 +354,9 @@ pure, mixed, and correlated equilibrium results for harmonic games.
        $h^M - 1 - Mh(h-1)$, and (c) mixed NE affine dimension upper bound
        $\le M(h - 1)$ in the product space $\prod_m \mathbb{R}^{E_m}$.
   4. `Examples/NormalForm/CMOP11.lean`: Formalize **Example B.1** ($2 \times 3$
-     harmonic game basis and continuum of mixed Nash equilibria), and update
+     normalized harmonic game basis, full equilibrium test including the
+     [zero game](CMOP11-errata.md#rectangular-example) and continuum of mixed
+     Nash equilibria even after nonstrategic shifts), and update
      `blueprint/src/chapters/03-static.tex`.
 
 ---

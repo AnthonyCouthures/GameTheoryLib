@@ -383,8 +383,22 @@ nonzero.
   [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
   verifies all of Table 2, including the unit-stake specialization.
 
-**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md)
-and [C1b](plans/CMOP11-C1b.md). `[CMOP11]` §§2–5, §6 eq. (44) and Appendix A.
+- [x] **C2. Characterize pure, mixed and correlated harmonic equilibria.**
+  [Departure functions](GameTheoryLib/NormalForm/Correlated.lean) give the
+  pairwise switch test and recover mixed Nash equilibrium for independent
+  laws. [Harmonic indifference](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean)
+  makes the pure-equilibrium exception Haar-null with two active players.
+  [Obedience equations](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean)
+  give the affine dimension bound and a nonproduct equilibrium in Theorem B.3.
+  The [adjacent basis](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean),
+  [matrix kernel test](GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean)
+  and [generic rank](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
+  give the two-player results. The [worked examples](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+  check all panels of Table B.1 and the need for genericity in Table 3.
+
+**Plan & Read.** [Phase 2D](plans/2D.md), [C1a](plans/CMOP11-C1a.md),
+[C1b](plans/CMOP11-C1b.md) and [C2](plans/CMOP11-C2.md).
+`[CMOP11]` §§2–5, §6 eq. (44) and Appendices A–B.
 
 ### 2E Recognizing and building exact potentials
 

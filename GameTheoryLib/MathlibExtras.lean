@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.MathlibExtras.FirstOrder
+public import GameTheoryLib.MathlibExtras.GenericMatrix
 public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.MetricProjection
@@ -12,6 +13,7 @@ public import GameTheoryLib.MathlibExtras.PiL2
 public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.SchurComplement
+public import GameTheoryLib.MathlibExtras.SimplexSlice
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
 public import GameTheoryLib.MathlibExtras.StepSizes

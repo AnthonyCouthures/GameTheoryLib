@@ -51,6 +51,8 @@ GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib)
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
+│   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
@@ -76,7 +78,7 @@ GameTheoryLib/
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
-│   ├── Correlated.lean                   approximate coarse correlated equilibria (IsApproxCCE) & product laws
+│   ├── Correlated.lean                   departure functions, CE, CCE, product laws & perturbations
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
@@ -105,16 +107,19 @@ GameTheoryLib/
 │   │   ├── Quadratic.lean                  convex–concave quadratic saddles & Schur complements
 │   │   └── StateQuadratic.lean             state-parameterized feedback gains & quadratic value matrices
 │   ├── Decomposition.lean              (umbrella)
-│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1a–b)
+│   └── Decomposition/                    Candogan–Menache–Ozdaglar–Parrilo decomposition (2D, C1–2)
 │       ├── PayoffSpace.lean                fixed-action PayoffSpace A ℝ & StrategicGame.ofPayoff
 │       ├── FlowGraph.lean                  unilateral-deviation graph & coboundary operator δ₀
 │       ├── Helmholtz.lean                  game triangles, curl, Laplacians & orthogonal flow splitting
 │       ├── Subspaces.lean                  potential, harmonic & non-strategic subspaces & isometry
-│       ├── Harmonic.lean                   payoff-difference Nash invariance & uniform mixed Nash
+│       ├── Harmonic.lean                   pure & mixed Nash, indifference, cut sums & genericity
 │       ├── Hodge.lean                      unique orthogonal decomposition G = G_pot + G_harm + G_nonstrat
 │       ├── Operators.lean                  player gradients, pseudoinverses & explicit Hodge components
 │       ├── Dimensions.lean                 kernel bases, constant potentials & subspace dimensions
-│       └── Bimatrix.lean                   TwoPlayerGame bridge & normalized square bimatrix formulas
+│       ├── Bimatrix.lean                   square formulas & rectangular checkerboard basis
+│       ├── HarmonicCE.lean                 Haar-null pure equilibria, CE equations & dimension bounds
+│       ├── BimatrixCE.lean                 matrix kernels, independence & affine dimension
+│       └── GenericRank.lean                generic rank & two-player equilibrium theorems
 │
 ├── Dynamic.lean                        (umbrella)
 ├── Dynamic/                            state-space multi-stage & control games
@@ -251,6 +256,8 @@ Active module flow:
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/{MixedStrategy, Potential/Approximate} ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness
+  NormalForm/Correlated + Decomposition/Harmonic ──► Decomposition/HarmonicCE
+  Decomposition/{Bimatrix,HarmonicCE} ──► Decomposition/BimatrixCE ──► Decomposition/GenericRank
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum

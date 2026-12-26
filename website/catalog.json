@@ -1,5 +1,5 @@
 {
-  "digest": "817aadfb3c1acf3a4adcc22713279a7deb3e911445283f1d91b43b87ddc2c8c9",
+  "digest": "bfe16674a9550b0321038a373ee3775edd3cecdb17b0b3fee8b6e0d371f4fb1f",
   "files": [
     {
       "name": "GameTheoryLib",
@@ -3176,13 +3176,13 @@
     },
     {
       "name": "GameTheoryLib.Examples.NormalForm.CMOP11",
-      "doc": "# Generalized rock-paper-scissors\n\nRows and columns are indexed by rock, paper and scissors in that order.\nThe three edge stakes are `3x`, `3y` and `3z`. The harmonic component\ndepends on their average, while differences between the stakes determine\nthe other two components. These are all four panels of [CMOP11], Table 2.",
-      "imports": ["GameTheoryLib.NormalForm.Decomposition.Bimatrix","Mathlib.Data.Fin.VecNotation","Mathlib.Tactic.FinCases","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring"],
+      "doc": "# Generalized rock-paper-scissors and a rectangular harmonic game\n\nRows and columns are indexed by rock, paper and scissors in that order.\nThe three edge stakes are `3x`, `3y` and `3z`. The harmonic component\ndepends on their average, while differences between the stakes determine\nthe other two components. These are all four panels of [CMOP11], Table 2.\nTable B.1 gives a two-parameter harmonic family with a continuum of\nequilibria, including the zero game.",
+      "imports": ["GameTheoryLib.NormalForm.Decomposition.BimatrixCE","Mathlib.Data.Fin.VecNotation","Mathlib.Tactic.FinCases","Mathlib.Tactic.NormNum","Mathlib.Tactic.Ring","Mathlib.Analysis.Real.Cardinality"],
       "items": [
         {
           "id": "GameTheoryLib.Examples.CMOP11.Actions",
           "kind": "Definition",
-          "line": 26,
+          "line": 29,
           "doc": "Both players use the three actions rock, paper and scissors.",
           "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
           "axioms": []
@@ -3190,7 +3190,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.cycleGame",
           "kind": "Definition",
-          "line": 30,
+          "line": 33,
           "doc": "A zero-sum cycle with payoffs `s` for paper over rock, `t` for rock\nover scissors and `v` for scissors over paper.",
           "uses": ["GameTheoryLib.TwoPlayerGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3198,7 +3198,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.generalizedRPS",
           "kind": "Definition",
-          "line": 38,
+          "line": 41,
           "doc": "Generalized rock-paper-scissors with real parameters.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Example 4.1, Table 2(a).",
           "uses": ["GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.TwoPlayerGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3206,7 +3206,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.meanPayoff",
           "kind": "Definition",
-          "line": 41,
+          "line": 44,
           "doc": "The three own-action averages in the order rock, paper, scissors.",
           "uses": [],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3214,7 +3214,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.rpsNonStrategic",
           "kind": "Definition",
-          "line": 47,
+          "line": 50,
           "doc": "Each player receives the average indexed by the opponent's action.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Table 2(b).",
           "uses": ["GameTheoryLib.Examples.CMOP11.meanPayoff","GameTheoryLib.TwoPlayerGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3222,7 +3222,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.rpsPotential",
           "kind": "Definition",
-          "line": 54,
+          "line": 57,
           "doc": "Each player receives the negative average indexed by their own action.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Table 2(c).",
           "uses": ["GameTheoryLib.Examples.CMOP11.meanPayoff","GameTheoryLib.TwoPlayerGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3230,7 +3230,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.rpsHarmonic",
           "kind": "Definition",
-          "line": 61,
+          "line": 64,
           "doc": "The remaining game has the common stake `x + y + z`.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Table 2(d).",
           "uses": ["GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.TwoPlayerGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3238,7 +3238,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.cycleGame_mem_normalizedHarmonic",
           "kind": "Theorem",
-          "line": 91,
+          "line": 94,
           "doc": "Equal stakes give a normalized harmonic game.",
           "uses": ["GameTheoryLib.Examples.CMOP11.Actions","GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_normalizedHarmonic_iff","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_orthogonal_iff","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3246,7 +3246,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.generalizedRPS_nonStrategicComponent",
           "kind": "Theorem",
-          "line": 119,
+          "line": 122,
           "doc": "The non-strategic component of generalized rock-paper-scissors.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Example 4.1, Table 2(b).",
           "uses": ["GameTheoryLib.Examples.CMOP11.Actions","GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.Examples.CMOP11.cycleGame_mem_normalizedHarmonic","GameTheoryLib.Examples.CMOP11.generalizedRPS","GameTheoryLib.Examples.CMOP11.rpsNonStrategic","GameTheoryLib.Examples.CMOP11.rpsPotential","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.nonStrategicComponent","GameTheoryLib.PayoffSpace.nonStrategicComponent_eq_of_hodge","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3254,7 +3254,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.generalizedRPS_potentialComponent",
           "kind": "Theorem",
-          "line": 129,
+          "line": 132,
           "doc": "The potential component of generalized rock-paper-scissors.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Example 4.1, Table 2(c).",
           "uses": ["GameTheoryLib.Examples.CMOP11.Actions","GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.Examples.CMOP11.cycleGame_mem_normalizedHarmonic","GameTheoryLib.Examples.CMOP11.generalizedRPS","GameTheoryLib.Examples.CMOP11.rpsNonStrategic","GameTheoryLib.Examples.CMOP11.rpsPotential","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.potentialComponent","GameTheoryLib.PayoffSpace.potentialComponent_eq_of_hodge","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3262,7 +3262,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.generalizedRPS_harmonicComponent",
           "kind": "Theorem",
-          "line": 139,
+          "line": 142,
           "doc": "The harmonic component of generalized rock-paper-scissors.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Example 4.1, Table 2(d).",
           "uses": ["GameTheoryLib.Examples.CMOP11.Actions","GameTheoryLib.Examples.CMOP11.cycleGame_mem_normalizedHarmonic","GameTheoryLib.Examples.CMOP11.generalizedRPS","GameTheoryLib.Examples.CMOP11.rpsHarmonic","GameTheoryLib.Examples.CMOP11.rpsNonStrategic","GameTheoryLib.Examples.CMOP11.rpsPotential","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicComponent","GameTheoryLib.PayoffSpace.harmonicComponent_eq_of_hodge","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3270,7 +3270,7 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.generalizedRPS_one_third",
           "kind": "Theorem",
-          "line": 149,
+          "line": 152,
           "doc": "The specialization at one third is ordinary rock-paper-scissors with unit stakes.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Example 4.1.",
           "uses": ["GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.Examples.CMOP11.generalizedRPS","GameTheoryLib.TwoPlayerGame"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -3278,9 +3278,89 @@
         {
           "id": "GameTheoryLib.Examples.CMOP11.rockPaperScissors_potentialComponent",
           "kind": "Theorem",
-          "line": 157,
+          "line": 160,
           "doc": "Ordinary rock-paper-scissors has no potential component.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, Example 4.1.",
           "uses": ["GameTheoryLib.Examples.CMOP11.Actions","GameTheoryLib.Examples.CMOP11.cycleGame","GameTheoryLib.Examples.CMOP11.cycleGame_mem_normalizedHarmonic","GameTheoryLib.Examples.CMOP11.generalizedRPS","GameTheoryLib.Examples.CMOP11.generalizedRPS_one_third","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.potentialComponent","GameTheoryLib.PayoffSpace.potentialComponent_eq_zero_iff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.RectActions",
+          "kind": "Definition",
+          "line": 170,
+          "doc": "The two rows and three columns of Table B.1.",
+          "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.tableB",
+          "kind": "Definition",
+          "line": 176,
+          "doc": "The payoff pairs in panel (c), with columns ordered `a,b,c`.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Example B.1.",
+          "uses": ["GameTheoryLib.TwoPlayerGame"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.tableB_basis",
+          "kind": "Theorem",
+          "line": 184,
+          "doc": "The two panels (a) and (b) are precisely the two adjacent basis games.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Table B.1.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.tableB","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.adjacent","GameTheoryLib.TwoPlayerGame.adjacentGame","GameTheoryLib.TwoPlayerGame.ext","GameTheoryLib.TwoPlayerGame.harmonicBasis","GameTheoryLib.TwoPlayerGame.harmonicBasis_apply","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.tableB_expansion",
+          "kind": "Theorem",
+          "line": 197,
+          "doc": "Panel (c) has basis coefficients `α` and `β`.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Table B.1.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.tableB","GameTheoryLib.Examples.CMOP11.tableB_basis","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ext","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.harmonicBasis","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.profileEquiv","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.tableB_mem",
+          "kind": "Theorem",
+          "line": 207,
+          "doc": "The table is normalized harmonic for every parameter pair.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.RectActions","GameTheoryLib.Examples.CMOP11.tableB","GameTheoryLib.Examples.CMOP11.tableB_expansion","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.harmonicBasis","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.tableB_mixed_iff",
+          "kind": "Theorem",
+          "line": 218,
+          "doc": "The equilibrium condition of Example B.1, including the zero-game\nexception to the claim that the row strategy must be uniform.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Example B.1.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.tableB","GameTheoryLib.Examples.CMOP11.tableB_mem","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.mixedPair_isNashEquilibrium_iff","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toStrategicGame","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.rectangular_continuum",
+          "kind": "Theorem",
+          "line": 260,
+          "doc": "Even after an arbitrary nonstrategic shift, every two-by-three harmonic\ngame admits a continuum of mixed Nash equilibria. The injective parameter\nranges over the real line.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Example B.1.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.RectActions","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.exists_interval_mixedEquilibria","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.tableB_zero_all_mixed",
+          "kind": "Theorem",
+          "line": 273,
+          "doc": "At the origin, restricting the row player to the uniform strategy\nmisses even pure equilibria.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.tableB","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.toStrategicGame","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.BinaryActions",
+          "kind": "Definition",
+          "line": 278,
+          "doc": "Both players in the counterexample have two actions.",
+          "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct",
+          "kind": "Theorem",
+          "line": 286,
+          "doc": "The diagonal law of the zero game refutes an unconditional reading of\nthe two-player summary in Table 3. It satisfies obedience but is not a\nproduct of independent strategies.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5, Table 3 and Theorem B.2.",
+          "uses": ["GameTheoryLib.Examples.CMOP11.BinaryActions","GameTheoryLib.MathlibExtras.exists_weights_eq","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_nonneg","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.independentProduct_mixedPair","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.profileEquiv","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -6978,7 +7058,7 @@
     {
       "name": "GameTheoryLib.MathlibExtras",
       "doc": "# Mathlib extras\n\nReusable convex analysis, Hilbert projections, pseudoinverses, graph flows, variational inequality,\nstandard-simplex, entropy, exponential moment, trajectory measure, Schur-complement,\nand quadratic-optimization lemmas with no game-theoretic semantics.",
-      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.Helmholtz","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.Pseudoinverse","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
+      "imports": ["GameTheoryLib.MathlibExtras.FirstOrder","GameTheoryLib.MathlibExtras.GenericMatrix","GameTheoryLib.MathlibExtras.Helmholtz","GameTheoryLib.MathlibExtras.Hoeffding","GameTheoryLib.MathlibExtras.MetricProjection","GameTheoryLib.MathlibExtras.MirrorMap","GameTheoryLib.MathlibExtras.Mixture","GameTheoryLib.MathlibExtras.MonotoneVI","GameTheoryLib.MathlibExtras.NegEntropy","GameTheoryLib.MathlibExtras.PiL2","GameTheoryLib.MathlibExtras.Pseudoinverse","GameTheoryLib.MathlibExtras.QuadraticOptimization","GameTheoryLib.MathlibExtras.SchurComplement","GameTheoryLib.MathlibExtras.SimplexSlice","GameTheoryLib.MathlibExtras.StdSimplex","GameTheoryLib.MathlibExtras.StdSimplexPMF","GameTheoryLib.MathlibExtras.StepSizes","GameTheoryLib.MathlibExtras.StrongConvexity","GameTheoryLib.MathlibExtras.TrajectoryMeasure","GameTheoryLib.MathlibExtras.VariationalInequality"],
       "items": []
     },
     {
@@ -7008,6 +7088,37 @@
           "line": 62,
           "doc": "On a finite product, a convex function differentiable within the domain\nat a point attains its minimum there if no single coordinate can improve it.\nThe feasible sets may have empty interior.",
           "uses": ["GameTheoryLib.MathlibExtras.isMaxOn_iff_fderiv_nonpos"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.GenericMatrix",
+      "doc": "# Generic invertibility of a linear family of matrices\n\nIf a linear family contains the identity, the singular matrices form a\nHaar-null closed subset of parameter space. On every line parallel to\nan identity parameter the exceptions are roots of a characteristic polynomial.",
+      "imports": ["Mathlib.MeasureTheory.Measure.Haar.Basic","Mathlib.Analysis.Normed.Module.Basic","Mathlib.LinearAlgebra.FiniteDimensional.Defs","Mathlib.MeasureTheory.Measure.Lebesgue.Basic","Mathlib.LinearAlgebra.Matrix.Determinant.Basic","Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff","Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar","Mathlib.MeasureTheory.Measure.Prod","Mathlib.Topology.Instances.Matrix"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.addHaar_eq_zero_of_line_null",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "A closed set meeting each line in a fixed direction in a null set is\nHaar-null. Interchange the line and ambient parameters, then translate back.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range",
+          "kind": "Theorem",
+          "line": 47,
+          "doc": "A linear family containing the identity is invertible almost everywhere\nfor every additive Haar measure on its parameter space.",
+          "uses": ["GameTheoryLib.MathlibExtras.addHaar_eq_zero_of_line_null"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.isOpen_dense_det_ne_zero_of_one_mem_range",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "Nonsingularity on a linear family containing the identity holds on\nan open dense set.",
+          "uses": ["GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -8229,6 +8340,77 @@
           "line": 219,
           "doc": "Two symmetric matrices inducing the same quadratic form `x ↦ x ⬝ᵥ A *ᵥ x` are\nequal. Over characteristic zero with no zero divisors, polarization recovers all\nentries from the diagonal evaluations.",
           "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.MathlibExtras.SimplexSlice",
+      "doc": "# Affine dimension of linear sections of a probability simplex\n\nA linear subspace containing a strictly positive probability vector\nloses exactly one dimension on intersection with the simplex.",
+      "imports": ["GameTheoryLib.MathlibExtras.StdSimplex","Mathlib.Analysis.Normed.Module.Basic","Mathlib.Basic.Real.Basic","Mathlib.Geometry.Convex.ConvexSpace.Barycenter","Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic","Mathlib.LinearAlgebra.FiniteDimensional.Lemmas","Mathlib.Analysis.Normed.Module.FiniteDimension","Mathlib.Topology.Algebra.Order.Field"],
+      "items": [
+        {
+          "id": "GameTheoryLib.MathlibExtras.simplexSlice",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "Probability vectors in a linear subspace, in real coordinates.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.exists_weights_eq",
+          "kind": "Theorem",
+          "line": 33,
+          "doc": "Nonnegative vectors of total mass one are exactly the weights of simplex points.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.totalMass",
+          "kind": "Definition",
+          "line": 40,
+          "doc": "Total mass as a linear functional.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.totalMass_apply",
+          "kind": "Theorem",
+          "line": 45,
+          "doc": "",
+          "uses": ["GameTheoryLib.MathlibExtras.totalMass"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.eventually_mem_simplexSlice",
+          "kind": "Theorem",
+          "line": 51,
+          "doc": "A sufficiently small move along any mass-preserving direction stays\nin the slice if the initial point has full support.",
+          "uses": ["GameTheoryLib.MathlibExtras.simplexSlice"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.vectorSpan_simplexSlice",
+          "kind": "Theorem",
+          "line": 64,
+          "doc": "Differences within the slice span exactly the mass-preserving directions.",
+          "uses": ["GameTheoryLib.MathlibExtras.eventually_mem_simplexSlice","GameTheoryLib.MathlibExtras.simplexSlice","GameTheoryLib.MathlibExtras.totalMass"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.finrank_vectorSpan_simplexSlice",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "With a strictly positive point the affine dimension is exactly one\nless than the dimension of the homogeneous solution space.",
+          "uses": ["GameTheoryLib.MathlibExtras.simplexSlice","GameTheoryLib.MathlibExtras.totalMass","GameTheoryLib.MathlibExtras.vectorSpan_simplexSlice"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.MathlibExtras.finrank_ker_totalMass",
+          "kind": "Theorem",
+          "line": 106,
+          "doc": "The subspace of mass-preserving changes has codimension one on a\nnonempty type. The truncated formula also holds on an empty type.",
+          "uses": ["GameTheoryLib.MathlibExtras.totalMass"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -9688,13 +9870,13 @@
     },
     {
       "name": "GameTheoryLib.NormalForm.Correlated",
-      "doc": "# Correlated and coarse correlated equilibria\n\nA joint distribution over pure profiles is an approximate coarse correlated\nequilibrium when no player can gain more than `ε` in expectation by committing\nto a single pure action before seeing the profile. For independent mixed strategies\nthis is the same as an `ε`-equilibrium of the mixed extension.",
-      "imports": ["GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential.Approximate"],
+      "doc": "# Correlated and coarse correlated equilibria\n\nA joint distribution over pure profiles is an approximate coarse correlated\nequilibrium when no player can gain more than `ε` in expectation by committing\nto a single pure action before seeing the profile. Correlated equilibrium also\npermits a deviation depending on the recommended action. Under independent play\nboth conditions are equivalent to an `ε`-equilibrium of the mixed extension.",
+      "imports": ["GameTheoryLib.NormalForm.MixedStrategy","GameTheoryLib.NormalForm.Potential.Approximate","Mathlib.Tactic.Linarith"],
       "items": [
         {
           "id": "GameTheoryLib.StrategicGame.IsApproxCCE",
           "kind": "Definition",
-          "line": 27,
+          "line": 30,
           "doc": "No player gains more than `ε` in expectation by committing to a single\naction before seeing the profile. At zero this is the Hannan set condition.\n\nReference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9702,28 +9884,108 @@
         {
           "id": "GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff",
           "kind": "Theorem",
-          "line": 36,
+          "line": 39,
           "doc": "Independent mixed strategies form an `ε`-coarse correlated equilibrium if and only if\nthey form an `ε`-equilibrium of the mixed extension.\n\nReference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1.",
           "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.iConvexComb_le_add","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_update","GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCE",
+          "kind": "Definition",
+          "line": 53,
+          "doc": "A player can condition a deviation on their own recommendation. The\ntolerance bounds the expected gain of the entire departure function.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium",
+          "kind": "Definition",
+          "line": 62,
+          "doc": "Aumann correlated equilibrium of a finitely supported joint law.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Definition 5.1(ii).",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.Profile"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "A constant departure function ignores the recommendation.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff",
+          "kind": "Theorem",
+          "line": 71,
+          "doc": "Resampling the recommendation independently of the opponents makes\neach departure function a mixture of fixed deviations.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_resample","GameTheoryLib.MathlibExtras.iConvexComb_le_add","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff",
+          "kind": "Theorem",
+          "line": 86,
+          "doc": "A product law is correlated exactly at mixed Nash equilibrium.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Definition 5.1.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.IsApproxNashEquilibrium","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff","GameTheoryLib.StrategicGame.isApproxNashEquilibrium_zero_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 96,
+          "doc": "At zero tolerance one can test the switch from each single recommendation\nto each alternative separately. Zero-probability recommendations contribute zero.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Definition 5.1(ii).",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_indicator","GameTheoryLib.MathlibExtras.iConvexComb_sub","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCE.of_gain_le",
+          "kind": "Theorem",
+          "line": 143,
+          "doc": "An upper bound on the change of unilateral gains on the support\ntransfers the departure-function inequalities to a new payoff array.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCCE.of_gain_le",
+          "kind": "Theorem",
+          "line": 150,
+          "doc": "The same gain bound transfers coarse correlated equilibria.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCE.perturb",
+          "kind": "Theorem",
+          "line": 162,
+          "doc": "A uniform payoff perturbation of size `δ` costs at most `2δ` in CE tolerance.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.IsApproxCE.of_gain_le","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.StrategicGame.IsApproxCCE.perturb",
+          "kind": "Theorem",
+          "line": 167,
+          "doc": "A uniform payoff perturbation of size `δ` costs at most `2δ` in CCE tolerance.",
+          "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsApproxCCE","GameTheoryLib.StrategicGame.IsApproxCCE.of_gain_le","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
     },
     {
       "name": "GameTheoryLib.NormalForm.Decomposition",
-      "doc": "# Hodge decomposition of normal-form games\n\nFixed-action game geometry, Helmholtz and Hodge decompositions, explicit\nplayer operators, subspace dimensions, bimatrix formulas and uniform mixed\nNash equilibria in harmonic games.",
-      "imports": ["GameTheoryLib.NormalForm.Decomposition.Bimatrix","GameTheoryLib.NormalForm.Decomposition.Dimensions","GameTheoryLib.NormalForm.Decomposition.FlowGraph","GameTheoryLib.NormalForm.Decomposition.Harmonic","GameTheoryLib.NormalForm.Decomposition.Helmholtz","GameTheoryLib.NormalForm.Decomposition.Hodge","GameTheoryLib.NormalForm.Decomposition.Operators","GameTheoryLib.NormalForm.Decomposition.PayoffSpace","GameTheoryLib.NormalForm.Decomposition.Subspaces"],
+      "doc": "# Hodge decomposition of normal-form games\n\nFixed-action game geometry, Helmholtz and Hodge decompositions, explicit\nplayer operators, subspace dimensions, bimatrix formulas and pure, mixed\nand correlated equilibria in harmonic games.",
+      "imports": ["GameTheoryLib.NormalForm.Decomposition.Bimatrix","GameTheoryLib.NormalForm.Decomposition.BimatrixCE","GameTheoryLib.NormalForm.Decomposition.Dimensions","GameTheoryLib.NormalForm.Decomposition.FlowGraph","GameTheoryLib.NormalForm.Decomposition.GenericRank","GameTheoryLib.NormalForm.Decomposition.Harmonic","GameTheoryLib.NormalForm.Decomposition.HarmonicCE","GameTheoryLib.NormalForm.Decomposition.Helmholtz","GameTheoryLib.NormalForm.Decomposition.Hodge","GameTheoryLib.NormalForm.Decomposition.Operators","GameTheoryLib.NormalForm.Decomposition.PayoffSpace","GameTheoryLib.NormalForm.Decomposition.Subspaces"],
       "items": []
     },
     {
       "name": "GameTheoryLib.NormalForm.Decomposition.Bimatrix",
       "doc": "# Bimatrix games in payoff space\n\nA pair of payoff arrays gives a game on `TwoPlayerGame.action`. For\nnormalized games with equally many rows and columns, the mean and\nhalf-difference of the two arrays, adjusted for their marginal sums,\ngive the potential and harmonic components of [CMOP11], eq. (31).",
-      "imports": ["GameTheoryLib.NormalForm.Decomposition.Hodge","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Ring"],
+      "imports": ["GameTheoryLib.NormalForm.Decomposition.Hodge","GameTheoryLib.NormalForm.TwoPlayer","Mathlib.Tactic.FieldSimp","GameTheoryLib.NormalForm.Decomposition.Dimensions","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
       "items": [
         {
           "id": "GameTheoryLib.instFintypeTwoPlayer",
           "kind": "Instance",
-          "line": 25,
+          "line": 27,
           "doc": "",
           "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9731,7 +9993,7 @@
         {
           "id": "GameTheoryLib.TwoPlayer.sum_eq",
           "kind": "Theorem",
-          "line": 30,
+          "line": 32,
           "doc": "A sum over both players consists of the row and column terms.",
           "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9739,7 +10001,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace",
           "kind": "Definition",
-          "line": 40,
+          "line": 42,
           "doc": "View a bimatrix as a fixed-action payoff vector.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ofFun","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.toStrategicGame"],
           "axioms": []
@@ -9747,7 +10009,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace_row",
           "kind": "Theorem",
-          "line": 43,
+          "line": 45,
           "doc": "",
           "uses": ["GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.toPayoffSpace"],
           "axioms": []
@@ -9755,7 +10017,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace_col",
           "kind": "Theorem",
-          "line": 46,
+          "line": 48,
           "doc": "",
           "uses": ["GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace"],
           "axioms": []
@@ -9763,7 +10025,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.ofPayoff_toPayoffSpace",
           "kind": "Theorem",
-          "line": 49,
+          "line": 51,
           "doc": "",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toStrategicGame"],
           "axioms": []
@@ -9771,7 +10033,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.instFintypeAction",
           "kind": "Instance",
-          "line": 54,
+          "line": 56,
           "doc": "",
           "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9779,7 +10041,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_orthogonal_iff",
           "kind": "Theorem",
-          "line": 66,
+          "line": 68,
           "doc": "Normalization means zero column sums for the row player and zero\nrow sums for the column player.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, before eq. (31).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.profile","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9787,7 +10049,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_normalizedHarmonic_iff",
           "kind": "Theorem",
-          "line": 87,
+          "line": 89,
           "doc": "With equally many actions, the normalized harmonic payoffs are zero-sum.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_of_card_eq","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayer.sum_eq","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.profile","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9795,7 +10057,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.bimatrixCorrection",
           "kind": "Definition",
-          "line": 106,
+          "line": 108,
           "doc": "Marginal correction Γ in the normalized square bimatrix formula.\nIt is half the difference of the row sum of the first payoff and\nthe column sum of the second, divided by the common action count.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, eq. (31).",
           "uses": ["GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9803,7 +10065,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.bimatrixPotential",
           "kind": "Definition",
-          "line": 113,
+          "line": 115,
           "doc": "Candidate potential pair `(S + Γ, S - Γ)`, with `S` the mean of the payoffs.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, eq. (31).",
           "uses": ["GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.bimatrixCorrection","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9811,7 +10073,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.bimatrixHarmonic",
           "kind": "Definition",
-          "line": 121,
+          "line": 123,
           "doc": "Candidate harmonic pair `(D - Γ, -D + Γ)`, with `D` the half-difference.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, eq. (31).",
           "uses": ["GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.bimatrixCorrection","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9819,7 +10081,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.bimatrix_add",
           "kind": "Theorem",
-          "line": 126,
+          "line": 128,
           "doc": "The two candidate games add up to the original payoff arrays.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ext","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.bimatrixCorrection","GameTheoryLib.TwoPlayerGame.bimatrixHarmonic","GameTheoryLib.TwoPlayerGame.bimatrixPotential","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9827,7 +10089,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.bimatrixPotential_mem_potential",
           "kind": "Theorem",
-          "line": 133,
+          "line": 135,
           "doc": "The two marginal terms in Γ each depend on a single action. Adding\nboth to the mean gives a common exact potential for the corrected pair.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.mem_potentialSubspace_iff_isExactPotentialGame","GameTheoryLib.PayoffSpace.potentialSubspace","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotentialGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.bimatrixPotential","GameTheoryLib.TwoPlayerGame.ofPayoff_toPayoffSpace","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toStrategicGame","GameTheoryLib.instDecidableEqTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9835,7 +10097,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.bimatrixHarmonic_mem_normalizedHarmonic",
           "kind": "Theorem",
-          "line": 156,
+          "line": 158,
           "doc": "The correction cancels the residual row and column sums. The\nresulting pair is zero-sum, so it is normalized harmonic.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, eq. (31).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.bimatrixCorrection","GameTheoryLib.TwoPlayerGame.bimatrixHarmonic","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_normalizedHarmonic_iff","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_orthogonal_iff","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9843,7 +10105,7 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.potentialComponent_toPayoffSpace",
           "kind": "Theorem",
-          "line": 198,
+          "line": 200,
           "doc": "The normalized potential component of a square bimatrix is the mean\npair with opposite marginal corrections.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, eq. (31).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.potentialComponent","GameTheoryLib.PayoffSpace.potentialComponent_eq_of_hodge","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.bimatrixHarmonic","GameTheoryLib.TwoPlayerGame.bimatrixHarmonic_mem_normalizedHarmonic","GameTheoryLib.TwoPlayerGame.bimatrixPotential","GameTheoryLib.TwoPlayerGame.bimatrix_add","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9851,9 +10113,232 @@
         {
           "id": "GameTheoryLib.TwoPlayerGame.harmonicComponent_toPayoffSpace",
           "kind": "Theorem",
-          "line": 210,
+          "line": 212,
           "doc": "The normalized harmonic component of a square bimatrix is the corrected\nhalf-difference pair.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.3, eq. (31).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicComponent","GameTheoryLib.PayoffSpace.harmonicComponent_eq_of_hodge","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.bimatrixHarmonic","GameTheoryLib.TwoPlayerGame.bimatrixHarmonic_mem_normalizedHarmonic","GameTheoryLib.TwoPlayerGame.bimatrixPotential","GameTheoryLib.TwoPlayerGame.bimatrix_add","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_normalizedHarmonic_iff_weighted",
+          "kind": "Theorem",
+          "line": 224,
+          "doc": "Rectangular games use the two action counts as the coefficients\nof the pointwise cancellation identity.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Theorem 5.6.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayer.sum_eq","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.profile","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.instNonemptyAction",
+          "kind": "Instance",
+          "line": 234,
+          "doc": "",
+          "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": []
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.profileEquiv",
+          "kind": "Definition",
+          "line": 240,
+          "doc": "A profile of two players is equivalently a pair of actions.",
+          "uses": ["GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": ["Quot.sound"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.finrank_normalizedHarmonic",
+          "kind": "Theorem",
+          "line": 250,
+          "doc": "Two-player normalized harmonic dimension, including singleton action sets.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_normalizedHarmonicSubspace_add","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayer.sum_eq","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.instNonemptyAction","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.adjacent",
+          "kind": "Definition",
+          "line": 274,
+          "doc": "The adjacent difference of two coordinate vectors.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.adjacentGame",
+          "kind": "Definition",
+          "line": 281,
+          "doc": "The weighted checkerboard on rows `i,i+1` and columns `j,j+1`.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, eq. (B1).",
+          "uses": ["GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.adjacent"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.adjacentGame_mem",
+          "kind": "Theorem",
+          "line": 290,
+          "doc": "Every adjacent checkerboard is normalized harmonic.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.adjacent","GameTheoryLib.TwoPlayerGame.adjacentGame","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_normalizedHarmonic_iff_weighted","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_orthogonal_iff","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.harmonicBasis",
+          "kind": "Definition",
+          "line": 342,
+          "doc": "The adjacent checkerboards form a basis, with coefficients recovered\nby summing over initial rectangles and dividing by the column count.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.harmonicBasis_apply",
+          "kind": "Theorem",
+          "line": 348,
+          "doc": "",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.adjacentGame","GameTheoryLib.TwoPlayerGame.harmonicBasis","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.Decomposition.BimatrixCE",
+      "doc": "# Correlated equilibria in two-player harmonic games\n\nIn a normalized game each row of a joint probability matrix lies in the\nkernel of the first payoff matrix and each column in the kernel of the\ntranspose of the second. A one-dimensional right kernel forces independence.",
+      "imports": ["GameTheoryLib.NormalForm.Decomposition.Bimatrix","GameTheoryLib.NormalForm.Decomposition.HarmonicCE","Mathlib.LinearAlgebra.Matrix.Rank","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.ofPayoffSpace",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "The two payoff matrices, read on ordinary pairs of pure actions.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.profileEquiv"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.toPayoffSpace_ofPayoffSpace",
+          "kind": "Theorem",
+          "line": 32,
+          "doc": "",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.ext","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.ofPayoffSpace","GameTheoryLib.TwoPlayerGame.profileEquiv","GameTheoryLib.TwoPlayerGame.toPayoffSpace"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.rowMatrix",
+          "kind": "Definition",
+          "line": 39,
+          "doc": "Row player's payoff matrix, also for rectangular games.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.ofPayoffSpace","GameTheoryLib.TwoPlayerGame.payoff₁"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.colMatrix",
+          "kind": "Definition",
+          "line": 43,
+          "doc": "Column player's payoff matrix, indexed in the same order.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.ofPayoffSpace","GameTheoryLib.TwoPlayerGame.payoff₂"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.mixedPair",
+          "kind": "Definition",
+          "line": 47,
+          "doc": "Assemble a profile of independent strategies from the two individual laws.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.independentProduct_mixedPair",
+          "kind": "Theorem",
+          "line": 52,
+          "doc": "",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.weighted_rowMatrix_eq_neg_colMatrix",
+          "kind": "Theorem",
+          "line": 65,
+          "doc": "The action counts scale the two matrices to opposite values.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, proof of Theorem B.2.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.ofPayoffSpace","GameTheoryLib.TwoPlayerGame.payoff₁","GameTheoryLib.TwoPlayerGame.payoff₂","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.TwoPlayerGame.toPayoffSpace","GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_normalizedHarmonic_iff_weighted","GameTheoryLib.TwoPlayerGame.toPayoffSpace_ofPayoffSpace","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.mem_obedienceSubspace_iff_matrix",
+          "kind": "Theorem",
+          "line": 83,
+          "doc": "The homogeneous CE equations on a normalized harmonic bimatrix act\nindependently on the rows and columns of the joint array.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, eqs. (B3)–(B4).",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.PayoffSpace.switchLoss_eq_zero_iff_of_normalized","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.profileEquiv","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.mixedPair_isNashEquilibrium_iff",
+          "kind": "Theorem",
+          "line": 126,
+          "doc": "An independent mixed profile is Nash precisely when each player's\nlaw annihilates the other player's payoff matrix.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero","GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.independentProduct_mixedPair","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.mem_obedienceSubspace_iff_matrix","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.profileEquiv","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.rank_rowMatrix_eq_colMatrix",
+          "kind": "Theorem",
+          "line": 157,
+          "doc": "The nonzero scaling from Theorem 5.6 preserves rank.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.TwoPlayerGame.weighted_rowMatrix_eq_neg_colMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.one_mem_ker_rowMatrix",
+          "kind": "Theorem",
+          "line": 168,
+          "doc": "The right kernel contains the constant vectors.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.TwoPlayerGame.weighted_rowMatrix_eq_neg_colMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.rank_rowMatrix_le",
+          "kind": "Theorem",
+          "line": 182,
+          "doc": "Centering always costs at least one rank.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.one_mem_ker_rowMatrix","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.centered",
+          "kind": "Definition",
+          "line": 241,
+          "doc": "Subtract own-action averages before testing the rank of the row matrix.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.nonStrategicProj","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.instDecidableEqTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.centered_mem",
+          "kind": "Theorem",
+          "line": 246,
+          "doc": "Centering a harmonic game produces a normalized harmonic game.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.divergence","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_harmonicSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicProj","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.PayoffSpace.payoffDiff_sub_nonStrategicProj","GameTheoryLib.PayoffSpace.sub_nonStrategicProj_mem_orthogonal","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.correlatedEquilibrium_of_rank",
+          "kind": "Theorem",
+          "line": 265,
+          "doc": "At maximal centered rank, every correlated equilibrium is independent.\nThe column player uses the uniform distribution, even if some row has zero mass.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.2(i).",
+          "uses": ["GameTheoryLib.MathlibExtras.exists_weights_eq","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero","GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.centered_mem","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.independentProduct_mixedPair","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.profileEquiv","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.finrank_correlatedWeights_of_rank",
+          "kind": "Theorem",
+          "line": 303,
+          "doc": "The equilibrium affine dimension at maximal centered rank is the\ndifference between the numbers of actions.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.2(ii).",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.finrank_correlatedWeights_add_one","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.centered_mem","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.instNonemptyAction","GameTheoryLib.TwoPlayerGame.rank_rowMatrix_eq_colMatrix","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.isCorrelatedEquilibrium_iff_eq_uniform_of_rank",
+          "kind": "Theorem",
+          "line": 331,
+          "doc": "For equal action counts and maximal centered rank the uniform joint\nlaw is the unique correlated equilibrium.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Corollary B.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_uniform_of_mem_harmonic","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.finrank_correlatedWeights_of_rank","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.instNonemptyAction","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.exists_interval_mixedEquilibria",
+          "kind": "Theorem",
+          "line": 348,
+          "doc": "If the column player has more actions, there is an injective interval\nof mixed equilibria with the row player uniform. This includes rank-deficient\ngames and arbitrary nonstrategic shifts.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Example B.1.",
+          "uses": ["GameTheoryLib.MathlibExtras.eventually_mem_simplexSlice","GameTheoryLib.MathlibExtras.exists_weights_eq","GameTheoryLib.MathlibExtras.finrank_vectorSpan_simplexSlice","GameTheoryLib.MathlibExtras.simplexSlice","GameTheoryLib.MathlibExtras.totalMass","GameTheoryLib.MathlibExtras.vectorSpan_simplexSlice","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_of_payoffDiff_eq","GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic","GameTheoryLib.PayoffSpace.nonStrategicProj","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.payoffDiff_sub_nonStrategicProj","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.centered_mem","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.instNonemptyAction","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.mixedPair_isNashEquilibrium_iff","GameTheoryLib.TwoPlayerGame.rank_rowMatrix_eq_colMatrix","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -9864,17 +10349,9 @@
       "imports": ["GameTheoryLib.NormalForm.Decomposition.Operators","Mathlib.LinearAlgebra.StdBasis","GameTheoryLib.NormalForm.Potential.Exact","Mathlib.LinearAlgebra.Dimension.Constructions","Mathlib.LinearAlgebra.FiniteDimensional.Lemmas"],
       "items": [
         {
-          "id": "GameTheoryLib.PayoffSpace.OpponentProfile",
-          "kind": "Definition",
-          "line": 29,
-          "doc": "Opponents' pure actions, indexed by all players other than `i`.",
-          "uses": [],
-          "axioms": []
-        },
-        {
           "id": "GameTheoryLib.PayoffSpace.playerKernelEquiv",
           "kind": "Definition",
-          "line": 38,
+          "line": 35,
           "doc": "Pull a function of the opponents back to a profile function independent\nof player `i`'s action. A single action of `i` suffices to read it back.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.1, Lemma 4.2.",
           "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.OpponentProfile","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.playerDiff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9882,7 +10359,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.nonStrategicEquivPlayerKernels",
           "kind": "Definition",
-          "line": 66,
+          "line": 63,
           "doc": "Non-strategic games form the product of the player kernels.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.ofFun","GameTheoryLib.PayoffSpace.playerDiff","GameTheoryLib.PayoffSpace.playerPayoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9890,7 +10367,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.playerKernelBasis",
           "kind": "Definition",
-          "line": 83,
+          "line": 80,
           "doc": "The basis of the player kernel indexed by opponents' profiles.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.1, Lemma 4.2.",
           "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.OpponentProfile","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.playerDiff","GameTheoryLib.PayoffSpace.playerKernelEquiv"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9898,7 +10375,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.playerKernelBasis_apply",
           "kind": "Theorem",
-          "line": 91,
+          "line": 88,
           "doc": "The basis vector for `q` indicates the fiber of profiles with opponents `q`.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.1, eq. (27).",
           "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.OpponentProfile","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.playerDiff","GameTheoryLib.PayoffSpace.playerKernelBasis","GameTheoryLib.PayoffSpace.playerKernelEquiv"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9906,7 +10383,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.mem_ker_coboundary_iff",
           "kind": "Theorem",
-          "line": 100,
+          "line": 97,
           "doc": "Exactly the constant functions have vanishing scalar gradient.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.ext_iff","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.FlowSpace.toFun","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.coboundary","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsExactPotential","GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9914,7 +10391,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.ker_laplacian₀",
           "kind": "Theorem",
-          "line": 121,
+          "line": 118,
           "doc": "Zero-Laplacian potentials are exactly the constants.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.1, Lemma 4.3.",
           "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instFiniteDimensional","GameTheoryLib.PayoffSpace.FlowSpace.instInnerProductSpace","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.FlowSpace.instNormedAddCommGroup","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.adjoint_coboundary","GameTheoryLib.PayoffSpace.coboundary","GameTheoryLib.PayoffSpace.divergence","GameTheoryLib.PayoffSpace.laplacian₀","GameTheoryLib.PayoffSpace.laplacian₀_def"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9922,7 +10399,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.normalizedPotentialEquivRange",
           "kind": "Definition",
-          "line": 125,
+          "line": 122,
           "doc": "Normalized exact potentials correspond bijectively to gradient flows.",
           "uses": ["GameTheoryLib.MathlibExtras.pinv","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instInnerProductSpace","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.FlowSpace.instNormedAddCommGroup","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.coboundary","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.normalizedPotentialSubspace","GameTheoryLib.PayoffSpace.payoffDiff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9930,7 +10407,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_payoffSpace",
           "kind": "Theorem",
-          "line": 143,
+          "line": 140,
           "doc": "The ambient game space has one payoff for every player and profile.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.linearEquivFun"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9938,7 +10415,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_ker_playerDiff",
           "kind": "Theorem",
-          "line": 153,
+          "line": 150,
           "doc": "The player kernel has one dimension per choice of opponents' actions.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix A, eq. (A4).",
           "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.OpponentProfile","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.playerDiff","GameTheoryLib.PayoffSpace.playerKernelEquiv"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9946,7 +10423,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.ker_laplacian₀_eq_span",
           "kind": "Theorem",
-          "line": 163,
+          "line": 160,
           "doc": "The constant one function spans the zero eigenspace, including when\nthere are no profiles and the span is trivial.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.1, Lemma 4.3.",
           "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.coboundary","GameTheoryLib.PayoffSpace.ker_laplacian₀","GameTheoryLib.PayoffSpace.laplacian₀","GameTheoryLib.PayoffSpace.mem_ker_coboundary_iff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9954,7 +10431,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_ker_laplacian₀",
           "kind": "Theorem",
-          "line": 181,
+          "line": 178,
           "doc": "Zero has multiplicity one for the scalar Laplacian: its kernel is\nspanned by the constant function one.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.1, Lemma 4.3.",
           "uses": ["GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.ker_laplacian₀_eq_span","GameTheoryLib.PayoffSpace.laplacian₀"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9962,7 +10439,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_nonStrategicSubspace",
           "kind": "Theorem",
-          "line": 194,
+          "line": 191,
           "doc": "Non-strategic games have one degree of freedom per player and opponents' profile.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.2, Proposition 4.1(iii).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.finrank_ker_playerDiff","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.nonStrategicEquivPlayerKernels","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.playerDiff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9970,7 +10447,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_normalizedPotentialSubspace_add_one",
           "kind": "Theorem",
-          "line": 205,
+          "line": 202,
           "doc": "Normalization leaves one degree of freedom per profile, up to a constant\nin the potential.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.2, Proposition 4.1(i).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.coboundary","GameTheoryLib.PayoffSpace.finrank_ker_laplacian₀","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.ker_laplacian₀","GameTheoryLib.PayoffSpace.laplacian₀","GameTheoryLib.PayoffSpace.normalizedPotentialEquivRange","GameTheoryLib.PayoffSpace.normalizedPotentialSubspace"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9978,7 +10455,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_normalizedPotentialSubspace",
           "kind": "Theorem",
-          "line": 216,
+          "line": 213,
           "doc": "Dimension of the normalized potential summand.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.2, Proposition 4.1(i).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_normalizedPotentialSubspace_add_one","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedPotentialSubspace"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9986,7 +10463,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_potentialSubspace_add_one",
           "kind": "Theorem",
-          "line": 221,
+          "line": 218,
           "doc": "The non-strategic and normalized potential dimensions add without overlap.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_nonStrategicSubspace","GameTheoryLib.PayoffSpace.finrank_normalizedPotentialSubspace_add_one","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_nonStrategic","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedPotentialSubspace","GameTheoryLib.PayoffSpace.potentialSubspace","GameTheoryLib.PayoffSpace.potentialSubspace_eq_sup"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -9994,7 +10471,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_potentialSubspace",
           "kind": "Theorem",
-          "line": 234,
+          "line": 231,
           "doc": "Dimension of all exact potential games, including non-strategic payoffs.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.1, Corollary 5.1.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_potentialSubspace_add_one","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.potentialSubspace"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10002,7 +10479,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_harmonicSubspace_add_profiles",
           "kind": "Theorem",
-          "line": 244,
+          "line": 241,
           "doc": "Counting profiles on the left avoids natural-number subtraction and\nincludes the game with no players.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2, Theorem 5.4.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_normalizedPotentialSubspace_add_one","GameTheoryLib.PayoffSpace.finrank_payoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.harmonicSubspace_eq_sup","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_nonStrategic","GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_normalizedHarmonic","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.normalizedPotentialSubspace","GameTheoryLib.PayoffSpace.sup_hodge_subspaces"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10010,7 +10487,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_normalizedHarmonicSubspace_add",
           "kind": "Theorem",
-          "line": 261,
+          "line": 258,
           "doc": "Additive form of the normalized harmonic dimension for any finite player set.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.2, Proposition 4.1(ii).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_harmonicSubspace_add_profiles","GameTheoryLib.PayoffSpace.finrank_nonStrategicSubspace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.harmonicSubspace_eq_sup","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isOrtho_normalizedHarmonic_nonStrategic","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10018,7 +10495,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_harmonicSubspace",
           "kind": "Theorem",
-          "line": 277,
+          "line": 274,
           "doc": "Dimension of all harmonic games, including non-strategic payoffs.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2, Theorem 5.4.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_harmonicSubspace_add_profiles","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10026,7 +10503,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.finrank_normalizedHarmonicSubspace",
           "kind": "Theorem",
-          "line": 291,
+          "line": 288,
           "doc": "Dimension of the normalized harmonic summand. The final subtraction\ntakes place after adding one, so truncation does not affect the result.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §4.2, Proposition 4.1(ii).",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.finrank_harmonicSubspace","GameTheoryLib.PayoffSpace.finrank_harmonicSubspace_add_profiles","GameTheoryLib.PayoffSpace.finrank_normalizedHarmonicSubspace_add","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10401,14 +10878,93 @@
       ]
     },
     {
+      "name": "GameTheoryLib.NormalForm.Decomposition.GenericRank",
+      "doc": "# Generic rank and equilibria of two-player harmonic games\n\nChoose a matching of the smaller action set into the larger one. Delete\none matched pair to get a square minor. The determinant is nonzero for an\nexplicit normalized harmonic game, and its zero set is Haar-null even on\nthe full harmonic space, where nonstrategic shifts are allowed.",
+      "imports": ["GameTheoryLib.NormalForm.Decomposition.BimatrixCE","GameTheoryLib.MathlibExtras.GenericMatrix","Mathlib.Tactic.FieldSimp","Mathlib.Tactic.Positivity"],
+      "items": [
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.centerHarmonic",
+          "kind": "Definition",
+          "line": 27,
+          "doc": "Linear centering from all harmonic games onto the normalized games.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.centerHarmonic_surjective",
+          "kind": "Theorem",
+          "line": 35,
+          "doc": "Centering fixes each normalized harmonic game.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicComponent","GameTheoryLib.PayoffSpace.nonStrategicComponent_eq_nonStrategicProj","GameTheoryLib.PayoffSpace.nonStrategicComponent_eq_zero_iff","GameTheoryLib.PayoffSpace.nonStrategicProj","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centerHarmonic","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.ae_rank_normalized",
+          "kind": "Theorem",
+          "line": 97,
+          "doc": "On the normalized subspace both payoff matrices have maximal possible\nrank almost everywhere. Transposition preserves these ranks.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Lemma B.1.",
+          "uses": ["GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.colMatrix","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.rank_rowMatrix_eq_colMatrix","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.exists_isOpen_dense_rank",
+          "kind": "Theorem",
+          "line": 122,
+          "doc": "A nonvanishing minor gives an open dense set of maximal centered rank\ninside the entire harmonic space.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Lemma B.1.",
+          "uses": ["GameTheoryLib.MathlibExtras.isOpen_dense_det_ne_zero_of_one_mem_range","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centerHarmonic","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.ae_rank_centered",
+          "kind": "Theorem",
+          "line": 136,
+          "doc": "The nonstrategic parameters do not change genericity.",
+          "uses": ["GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.centerHarmonic","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.ae_correlatedEquilibrium",
+          "kind": "Theorem",
+          "line": 149,
+          "doc": "Almost surely every correlated equilibrium is a product mixed Nash\nequilibrium with uniform column strategy.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.2(i).",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.ae_rank_centered","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.correlatedEquilibrium_of_rank","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.mixedPair","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.ae_finrank_correlatedWeights",
+          "kind": "Theorem",
+          "line": 160,
+          "doc": "Generic affine dimension of the joint CE weights.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.2(ii).",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.ae_rank_centered","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.finrank_correlatedWeights_of_rank","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.TwoPlayerGame.ae_unique_uniform",
+          "kind": "Theorem",
+          "line": 169,
+          "doc": "Equal action counts give generic uniqueness of the uniform law.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Corollary B.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy","GameTheoryLib.TwoPlayer","GameTheoryLib.TwoPlayerGame.action","GameTheoryLib.TwoPlayerGame.ae_rank_centered","GameTheoryLib.TwoPlayerGame.centered","GameTheoryLib.TwoPlayerGame.instFintypeAction","GameTheoryLib.TwoPlayerGame.instNonemptyAction","GameTheoryLib.TwoPlayerGame.isCorrelatedEquilibrium_iff_eq_uniform_of_rank","GameTheoryLib.TwoPlayerGame.rowMatrix","GameTheoryLib.instDecidableEqTwoPlayer","GameTheoryLib.instFintypeTwoPlayer"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
       "name": "GameTheoryLib.NormalForm.Decomposition.Harmonic",
       "doc": "# Equilibrium invariance and uniform mixed Nash in harmonic games\n\nGames with the same unilateral payoff-difference flow share the exact same pure\nand mixed Nash equilibria. In particular, subtracting the non-strategic\nprojection preserves equilibrium, and every finite harmonic game admits the\nuniform mixed profile (`StdSimplex.barycenter`) as a mixed Nash equilibrium.\n\n### Equilibrium invariance and uniform mixed Nash in harmonic games",
-      "imports": ["GameTheoryLib.NormalForm.Decomposition.Subspaces","GameTheoryLib.NormalForm.MixedStrategy","Mathlib.Algebra.BigOperators.Ring.Finset","Mathlib.Tactic.Linarith"],
+      "imports": ["GameTheoryLib.NormalForm.Decomposition.Subspaces","GameTheoryLib.NormalForm.MixedStrategy","Mathlib.Topology.GDelta.Basic","Mathlib.Algebra.BigOperators.Ring.Finset","Mathlib.Tactic.Linarith","Mathlib.Tactic.Ring"],
       "items": [
+        {
+          "id": "GameTheoryLib.PayoffSpace.OpponentProfile",
+          "kind": "Definition",
+          "line": 29,
+          "doc": "Opponents' pure actions, indexed by all players other than `i`.",
+          "uses": [],
+          "axioms": []
+        },
         {
           "id": "GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_of_payoffDiff_eq",
           "kind": "Theorem",
-          "line": 45,
+          "line": 50,
           "doc": "Games with the same unilateral payoff-difference flow share the same pure\nNash equilibria.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10416,7 +10972,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_of_payoffDiff_eq",
           "kind": "Theorem",
-          "line": 145,
+          "line": 150,
           "doc": "Games with the same unilateral payoff-difference flow share the same mixed\nNash equilibria (on arbitrary, possibly infinite action types).",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.StrategicGame.IsBestResponse","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10424,7 +10980,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic",
           "kind": "Theorem",
-          "line": 160,
+          "line": 165,
           "doc": "In a normalized harmonic game `u ∈ ℋ_norm`, every pure action yields expected\npayoff `0` against the uniform opponent mixed profile.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero","GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.sum_update_swap","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_uniform_update_single","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10432,7 +10988,7 @@
         {
           "id": "GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic",
           "kind": "Theorem",
-          "line": 197,
+          "line": 202,
           "doc": "In any finite harmonic game `u ∈ ℋ`, every pure action of player `i` earns\nthe same expected payoff against the uniform opponent mixed profile.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.",
           "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.divergence","GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.nonStrategicProj","GameTheoryLib.PayoffSpace.nonStrategicProj_mem","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.PayoffSpace.payoffDiff_sub_nonStrategicProj","GameTheoryLib.PayoffSpace.sub_nonStrategicProj_mem_orthogonal","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -10440,9 +10996,288 @@
         {
           "id": "GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic",
           "kind": "Theorem",
-          "line": 223,
+          "line": 228,
           "doc": "The uniform mixed strategy profile is a mixed Nash equilibrium of every\nfinite harmonic game.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.",
           "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_of_const_pure","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_of_mem_harmonic",
+          "kind": "Theorem",
+          "line": 253,
+          "doc": "A pure equilibrium of a harmonic game is exactly a profile at which\nall unilateral deviations preserve the deviator's payoff.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.1, Lemma 5.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.mem_harmonicSubspace_iff_sum_sub_eq_zero","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_of_mem_harmonic",
+          "kind": "Theorem",
+          "line": 269,
+          "doc": "In a harmonic game even actions outside a mixed equilibrium's support\nearn the equilibrium payoff. Average the total loss identity before using\nnonnegativity, so that no conditional probability is needed.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Corollary 5.2.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.mem_harmonicSubspace_iff_sum_sub_eq_zero","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate","GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_of_const_pure","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.pureEquilibriumSubspace",
+          "kind": "Definition",
+          "line": 303,
+          "doc": "Harmonic games in which the profile `p` is a pure equilibrium, viewed\nas a subspace of the harmonic games including nonstrategic payoffs.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.1, Proposition 5.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.toFun"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.mem_pureEquilibriumSubspace_iff",
+          "kind": "Theorem",
+          "line": 311,
+          "doc": "Membership is exactly the original pure Nash predicate.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_of_mem_harmonic","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.pureEquilibria_eq_iUnion",
+          "kind": "Theorem",
+          "line": 316,
+          "doc": "The exceptional set is a finite union of linear subspaces.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.pureEquilibriumSubspace_ne_top",
+          "kind": "Theorem",
+          "line": 327,
+          "doc": "At each profile a two-player checkerboard gives a harmonic game with a\nnonzero unilateral difference. The weights work for unequal action counts.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.1, Proposition 5.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero","GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.ofFun","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace","GameTheoryLib.PayoffSpace.toFun"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isClosed_pureEquilibria",
+          "kind": "Theorem",
+          "line": 361,
+          "doc": "The games with a pure equilibrium form a closed subset of harmonic games.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.pureEquilibria_eq_iUnion","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isNowhereDense_pureEquilibria",
+          "kind": "Theorem",
+          "line": 372,
+          "doc": "With two active players the exceptional closed set is nowhere dense.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.1, Proposition 5.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.pureEquilibria_eq_iUnion","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace_ne_top","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isOpen_dense_no_pureEquilibrium",
+          "kind": "Theorem",
+          "line": 384,
+          "doc": "Absence of pure equilibria is open and dense in the harmonic subspace.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isClosed_pureEquilibria","GameTheoryLib.PayoffSpace.isNowhereDense_pureEquilibria","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.sum_divergence_eq_cut",
+          "kind": "Theorem",
+          "line": 408,
+          "doc": "The sum of the divergences over a set counts just the incoming flow\nacross the cut. Internal directed edges cancel in pairs.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix A, Lemma A.1.",
+          "uses": ["GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.FlowSpace.skew","GameTheoryLib.PayoffSpace.FlowSpace.toFun","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.divergence","GameTheoryLib.PayoffSpace.sum_update_swap"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.sum_opponents_sub_eq_zero_of_mem_harmonic",
+          "kind": "Theorem",
+          "line": 442,
+          "doc": "Summing over the other players makes every action equally good.\nA cut at one action expresses its total payoff as the average of these sums.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Lemma 5.2.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.FlowSpace.toFun","GameTheoryLib.PayoffSpace.OpponentProfile","GameTheoryLib.PayoffSpace.PotentialSpace","GameTheoryLib.PayoffSpace.divergence","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.mem_harmonicSubspace_iff","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.PayoffSpace.sum_divergence_eq_cut","GameTheoryLib.PayoffSpace.toFun"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        }
+      ]
+    },
+    {
+      "name": "GameTheoryLib.NormalForm.Decomposition.HarmonicCE",
+      "doc": "# Correlated equilibria of harmonic games\n\nThe expected losses from all recommendation switches sum to zero. At an\nequilibrium each loss is nonnegative, so each vanishes separately. The\nresulting homogeneous linear equations cut out the CE set in the simplex.",
+      "imports": ["GameTheoryLib.NormalForm.Correlated","GameTheoryLib.NormalForm.Decomposition.Harmonic","GameTheoryLib.MathlibExtras.SimplexSlice","Mathlib.MeasureTheory.Measure.Haar.Basic","Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar","Mathlib.Tactic.Positivity","Mathlib.Tactic.Ring"],
+      "items": [
+        {
+          "id": "GameTheoryLib.PayoffSpace.isApproxCE_iff_of_payoffDiff_eq",
+          "kind": "Theorem",
+          "line": 31,
+          "doc": "Equality of payoff differences preserves approximate correlated equilibria\nwith the same tolerance, even on infinite strategy sets.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.FlowSpace.toFun","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.IsApproxCE","GameTheoryLib.StrategicGame.IsApproxCE.of_gain_le","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq",
+          "kind": "Theorem",
+          "line": 49,
+          "doc": "Nonstrategic shifts leave the entire correlated equilibrium set unchanged.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, after Definition 5.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.FlowSpace","GameTheoryLib.PayoffSpace.FlowSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.FlowSpace.instModuleReal","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isApproxCE_iff_of_payoffDiff_eq","GameTheoryLib.PayoffSpace.payoffDiff","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.addHaar_pureEquilibria",
+          "kind": "Theorem",
+          "line": 62,
+          "doc": "Harmonic games admitting any pure equilibrium are Haar-null if two\ndistinct players can change actions.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.1, Proposition 5.1.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instFiniteDimensionalOfFinite","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.pureEquilibria_eq_iUnion","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace","GameTheoryLib.PayoffSpace.pureEquilibriumSubspace_ne_top","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.switchLoss",
+          "kind": "Definition",
+          "line": 72,
+          "doc": "The expected loss on switching from recommendation `a` to `b`, multiplied\nby the probability of receiving `a`. This is linear even for signed weights.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.toFun"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_nonneg",
+          "kind": "Theorem",
+          "line": 84,
+          "doc": "With finite action types the pairwise inequalities are linear inequalities\non the probability vector.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero",
+          "kind": "Theorem",
+          "line": 116,
+          "doc": "In a harmonic game all the CE inequalities bind. Normalization is\nunnecessary for this part.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Proposition 5.2(i–ii).",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_nonneg","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.switchLoss_eq_zero_iff_of_normalized",
+          "kind": "Theorem",
+          "line": 136,
+          "doc": "With normalization the payoff from each alternative vanishes on each\nrecommendation separately, including recommendations of mass zero.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Proposition 5.2(iii).",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.PayoffSpace.toFun"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_mem_normalizedHarmonic",
+          "kind": "Theorem",
+          "line": 173,
+          "doc": "The normalized harmonic CE test is a family of zero-payoff equations.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, Proposition 5.2.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instInnerProductSpaceReal","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.instNormedAddCommGroupReal","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero","GameTheoryLib.PayoffSpace.nonStrategicSubspace","GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.PayoffSpace.switchLoss_eq_zero_iff_of_normalized","GameTheoryLib.PayoffSpace.toFun","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.obedienceSubspace",
+          "kind": "Definition",
+          "line": 182,
+          "doc": "The subspace of signed distributions annihilating the switch losses.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.switchLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff",
+          "kind": "Theorem",
+          "line": 187,
+          "doc": "A signed vector satisfies all the homogeneous equations.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.correlatedWeights",
+          "kind": "Definition",
+          "line": 192,
+          "doc": "Joint probability vectors of correlated equilibria, in profile coordinates.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.correlatedWeights_eq_simplexSlice",
+          "kind": "Theorem",
+          "line": 197,
+          "doc": "In a harmonic game the correlated equilibrium set is a simplex slice.",
+          "uses": ["GameTheoryLib.MathlibExtras.exists_weights_eq","GameTheoryLib.MathlibExtras.simplexSlice","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero","GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.independentProduct_barycenter",
+          "kind": "Theorem",
+          "line": 213,
+          "doc": "The uniform product gives the uniform joint distribution.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_uniform_of_mem_harmonic",
+          "kind": "Theorem",
+          "line": 220,
+          "doc": "The uniform joint law is a correlated equilibrium of every harmonic game.",
+          "uses": ["GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.independentProduct_barycenter","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.uniform_mem_obedienceSubspace",
+          "kind": "Theorem",
+          "line": 227,
+          "doc": "The uniform direction belongs to the homogeneous obedience system.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero","GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_uniform_of_mem_harmonic","GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.finrank_correlatedWeights_add_one",
+          "kind": "Theorem",
+          "line": 236,
+          "doc": "The only dimension lost from the homogeneous system is total mass one.\nThe uniform equilibrium is interior relative to that affine space.",
+          "uses": ["GameTheoryLib.MathlibExtras.finrank_vectorSpan_simplexSlice","GameTheoryLib.MathlibExtras.simplexSlice","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.correlatedWeights_eq_simplexSlice","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.uniform_mem_obedienceSubspace"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.le_finrank_correlatedWeights",
+          "kind": "Theorem",
+          "line": 252,
+          "doc": "A lower bound on CE affine dimension for arbitrary finite action counts.\nOnly off-diagonal switches contribute equations.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.3.",
+          "uses": ["GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.finrank_correlatedWeights_add_one","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.mem_obedienceSubspace_iff","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.switchLoss","GameTheoryLib.PayoffSpace.toFun"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.mixedEquilibriumWeights",
+          "kind": "Definition",
+          "line": 285,
+          "doc": "Mixed equilibria in marginal coordinates, where the ambient space\nis the product of the players' vector spaces.",
+          "uses": ["GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.finrank_mixedEquilibriumWeights_le",
+          "kind": "Theorem",
+          "line": 302,
+          "doc": "Every mixed equilibrium lies in the product of the individual\nmass-one hyperplanes. No harmonicity assumption is needed.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.3.",
+          "uses": ["GameTheoryLib.MathlibExtras.totalMass","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.mixedEquilibriumWeights","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.ofPayoff"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.marginal",
+          "kind": "Definition",
+          "line": 320,
+          "doc": "Push signed profile weights forward to one player's actions.",
+          "uses": [],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.sum_marginal",
+          "kind": "Theorem",
+          "line": 327,
+          "doc": "Each marginal has the same total mass as the joint law.",
+          "uses": ["GameTheoryLib.PayoffSpace.marginal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.marginal_independentProduct",
+          "kind": "Theorem",
+          "line": 334,
+          "doc": "Taking marginals of an independent product recovers the original laws.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul","GameTheoryLib.MathlibExtras.iConvexComb_weights_single","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace.marginal"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
+          "id": "GameTheoryLib.PayoffSpace.exists_nonproduct_correlatedEquilibrium",
+          "kind": "Theorem",
+          "line": 397,
+          "doc": "Above the dimension threshold there is a CE that is not even a product\nlaw. Its marginals are uniform. The strict containment follows from the\nproduct characterization of mixed Nash equilibrium.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), Appendix B, Theorem B.3.",
+          "uses": ["GameTheoryLib.MathlibExtras.eventually_mem_simplexSlice","GameTheoryLib.MathlibExtras.independentProduct","GameTheoryLib.MathlibExtras.simplexSlice","GameTheoryLib.MixedStrategy","GameTheoryLib.PayoffSpace","GameTheoryLib.PayoffSpace.correlatedWeights","GameTheoryLib.PayoffSpace.correlatedWeights_eq_simplexSlice","GameTheoryLib.PayoffSpace.harmonicSubspace","GameTheoryLib.PayoffSpace.independentProduct_barycenter","GameTheoryLib.PayoffSpace.instAddCommGroup","GameTheoryLib.PayoffSpace.instModule","GameTheoryLib.PayoffSpace.marginal","GameTheoryLib.PayoffSpace.obedienceSubspace","GameTheoryLib.PayoffSpace.uniform_mem_obedienceSubspace","GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium","GameTheoryLib.StrategicGame.ofPayoff"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
         }
       ]
@@ -11958,9 +12793,17 @@
           "axioms": ["Classical.choice","Quot.sound","propext"]
         },
         {
+          "id": "GameTheoryLib.StrategicGame.IsNashEquilibrium.expectedPayoff_eq_of_pos",
+          "kind": "Theorem",
+          "line": 220,
+          "doc": "At a mixed equilibrium every action played with positive probability\nearns the equilibrium payoff. An unused action need only earn at most that much.\n\nReference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of\nGames: Harmonic and Potential Games* (2011), §5.2.2, eq. (40), with strict positivity.",
+          "uses": ["GameTheoryLib.MathlibExtras.iConvexComb_le_add","GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.deviate_eq_self","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_update","GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
+          "axioms": ["Classical.choice","Quot.sound","propext"]
+        },
+        {
           "id": "GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_of_const_pure",
           "kind": "Theorem",
-          "line": 217,
+          "line": 237,
           "doc": "If every pure action of every player earns the same expected payoff against the\nremaining players' mixed strategies in `μ`, then `μ` is a mixed Nash equilibrium.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.IsNashEquilibrium","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]
@@ -11968,7 +12811,7 @@
         {
           "id": "GameTheoryLib.StrategicGame.expectedPayoff_uniform_update_single",
           "kind": "Theorem",
-          "line": 228,
+          "line": 248,
           "doc": "Against uniform opponent strategies `StdSimplex.barycenter`, player `i`'s\nexpected payoff from pure action `a_i` equals the average of `G.payoff` over all\nprofiles with coordinate `i` fixed to `a_i`.",
           "uses": ["GameTheoryLib.StrategicGame","GameTheoryLib.StrategicGame.Profile","GameTheoryLib.StrategicGame.deviate","GameTheoryLib.StrategicGame.expectedPayoff","GameTheoryLib.StrategicGame.expectedPayoff_eq_sum","GameTheoryLib.StrategicGame.mixedExtension","GameTheoryLib.StrategicGame.payoff","GameTheoryLib.StrategicGame.strategy"],
           "axioms": ["Classical.choice","Quot.sound","propext"]

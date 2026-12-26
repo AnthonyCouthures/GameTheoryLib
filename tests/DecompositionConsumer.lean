@@ -309,3 +309,122 @@ example : Module.finrank ℝ (harmonicSubspace Actions) = 7 := by
   decide
 
 end Asymmetric
+
+section HarmonicEquilibria
+
+open MathlibExtras Module MeasureTheory
+
+variable {N : Type*} (A : N → Type*) [Fintype N] [DecidableEq N] [∀ i, Fintype (A i)]
+  {u : PayoffSpace A ℝ} (hu : u ∈ harmonicSubspace A)
+
+include hu in
+example {p : ∀ i, A i} (h : (StrategicGame.ofPayoff A u).IsNashEquilibrium p)
+    (i : N) (a : A i) : u p i = u (Function.update p i a) i :=
+  (isNashEquilibrium_iff_of_mem_harmonic A hu p).mp h i a
+
+include hu in
+example (i : N) (a b : A i) :
+    ∑ q : OpponentProfile A i, (u ((Equiv.piSplitAt i A).symm (a, q)) i -
+      u ((Equiv.piSplitAt i A).symm (b, q)) i) = 0 :=
+  sum_opponents_sub_eq_zero_of_mem_harmonic A hu i a b
+
+example {i j : N} (h : i ≠ j) [Nontrivial (A i)] [Nontrivial (A j)] :
+    Dense {v : harmonicSubspace A |
+      ¬ ∃ p, (StrategicGame.ofPayoff A v.val).IsNashEquilibrium p} :=
+  (isOpen_dense_no_pureEquilibrium A h).2
+
+example [MeasurableSpace (harmonicSubspace A)] [BorelSpace (harmonicSubspace A)]
+    (ν : Measure (harmonicSubspace A)) [ν.IsAddHaarMeasure]
+    {i j : N} (h : i ≠ j) [Nontrivial (A i)] [Nontrivial (A j)] :
+    ν {v : harmonicSubspace A | ∃ p, (StrategicGame.ofPayoff A v.val).IsNashEquilibrium p} = 0 :=
+  addHaar_pureEquilibria A ν h
+
+include hu in
+example {p : ∀ i, MixedStrategy (A i)}
+    (h : (StrategicGame.ofPayoff A u).mixedExtension.IsNashEquilibrium p) (i : N) (a : A i) :
+    (StrategicGame.ofPayoff A u).expectedPayoff p i =
+      (StrategicGame.ofPayoff A u).expectedPayoff (Function.update p i (.single a)) i :=
+  (isNashEquilibrium_mixedExtension_iff_of_mem_harmonic A hu p).mp h i a
+
+include hu in
+example {μ : StdSimplex ℝ (∀ i, A i)}
+    (h : (StrategicGame.ofPayoff A u).IsCorrelatedEquilibrium μ) (i : N) (a b : A i) :
+    switchLoss A u i a b μ.weights = 0 :=
+  (isCorrelatedEquilibrium_iff_switchLoss_eq_zero A hu μ).mp h i a b
+
+open Classical in
+example (hn : u ∈ normalizedHarmonicSubspace A) (μ : StdSimplex ℝ (∀ i, A i)) :
+    (StrategicGame.ofPayoff A u).IsCorrelatedEquilibrium μ ↔
+      ∀ i (a b : A i), ∑ s : ∀ j, A j, (if s i = a then
+        μ.weights s * u (Function.update s i b) i else 0) = 0 :=
+  isCorrelatedEquilibrium_iff_of_mem_normalizedHarmonic A hn μ
+
+example (μ : StdSimplex ℝ (∀ i, A i)) :
+    (StrategicGame.ofPayoff A (u - nonStrategicProj A u)).IsCorrelatedEquilibrium μ ↔
+      (StrategicGame.ofPayoff A u).IsCorrelatedEquilibrium μ :=
+  isCorrelatedEquilibrium_iff_of_payoffDiff_eq A (payoffDiff_sub_nonStrategicProj A u) μ
+
+variable [∀ i, Nonempty (A i)]
+
+include hu in
+example {h : ℕ} (hc : ∀ i, Fintype.card (A i) = h) :
+    h ^ Fintype.card N - 1 - Fintype.card N * (h * (h - 1)) ≤
+      finrank ℝ (vectorSpan ℝ (correlatedWeights A u)) := by
+  simpa [hc] using le_finrank_correlatedWeights A hu
+
+example {h : ℕ} (hc : ∀ i, Fintype.card (A i) = h) :
+    finrank ℝ (vectorSpan ℝ (mixedEquilibriumWeights A u)) ≤ Fintype.card N * (h - 1) := by
+  simpa [hc] using finrank_mixedEquilibriumWeights_le A u
+
+include hu in
+example {h : ℕ} (hc : ∀ i, Fintype.card (A i) = h)
+    (hs : Fintype.card N * (h ^ 2 - 1) + 1 < h ^ Fintype.card N) :
+    ∃ μ : StdSimplex ℝ (∀ i, A i), (StrategicGame.ofPayoff A u).IsCorrelatedEquilibrium μ ∧
+      ∀ p : ∀ i, MixedStrategy (A i), μ ≠ independentProduct p :=
+  exists_nonproduct_correlatedEquilibrium A hu (by simpa [hc, add_comm] using hs)
+
+end HarmonicEquilibria
+
+section TwoPlayerEquilibria
+
+universe u
+
+open TwoPlayerGame MeasureTheory Module
+
+example (i : Fin 1) (j : Fin 2) :
+    (harmonicBasis 1 2 (i, j)).val = (adjacentGame i j).toPayoffSpace :=
+  harmonicBasis_apply i j
+
+variable {A B : Type u} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
+  [MeasurableSpace (harmonicSubspace (action A B))]
+  [BorelSpace (harmonicSubspace (action A B))]
+  (ν : Measure (harmonicSubspace (action A B))) [ν.IsAddHaarMeasure]
+
+example (h : Fintype.card B ≤ Fintype.card A) :
+    ∀ᵐ u ∂ν, (rowMatrix (centered u.val)).rank = Fintype.card B - 1 :=
+  ae_rank_centered ν h
+
+example (h : Fintype.card B ≤ Fintype.card A) :
+    ∀ᵐ u ∂ν, ∀ μ, (StrategicGame.ofPayoff _ u.val).IsCorrelatedEquilibrium μ →
+      ∃ p : MixedStrategy A, μ = MathlibExtras.independentProduct (mixedPair p .barycenter) ∧
+        (StrategicGame.ofPayoff _ u.val).mixedExtension.IsNashEquilibrium
+          (mixedPair p .barycenter) :=
+  ae_correlatedEquilibrium ν h
+
+example (h : Fintype.card B ≤ Fintype.card A) :
+    ∀ᵐ u ∂ν, finrank ℝ (vectorSpan ℝ (correlatedWeights _ u.val)) =
+      Fintype.card A - Fintype.card B :=
+  ae_finrank_correlatedWeights ν h
+
+example (h : Fintype.card A = Fintype.card B) :
+    ∀ᵐ u ∂ν, ∀ μ, (StrategicGame.ofPayoff _ u.val).IsCorrelatedEquilibrium μ ↔ μ = .barycenter :=
+  ae_unique_uniform ν h
+
+example {u : PayoffSpace (action A B) ℝ} (hu : u ∈ harmonicSubspace (action A B))
+    (hr : (rowMatrix (centered u)).rank = Fintype.card B - 1)
+    {μ : StdSimplex ℝ (∀ i, action A B i)}
+    (hμ : (StrategicGame.ofPayoff _ u).IsCorrelatedEquilibrium μ) :
+    ∃ p : MixedStrategy A, μ = MathlibExtras.independentProduct (mixedPair p .barycenter) :=
+  (correlatedEquilibrium_of_rank hu hr hμ).imp fun _ h => h.1
+
+end TwoPlayerEquilibria

@@ -272,6 +272,18 @@ dimension $(m-1)n+1$. The [square bimatrix formulas](GameTheoryLib/NormalForm/De
 apply after own-action centering. The [generalized rock-paper-scissors example](GameTheoryLib/Examples/NormalForm/CMOP11.lean)
 computes all three components for arbitrary real stakes.
 
+Phase C2 adds [correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
+and proves that every pure or mixed Nash equilibrium of a harmonic game
+makes each player indifferent across all actions. With two active players,
+the games with a pure equilibrium form a closed, nowhere dense,
+[Haar-null set](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean).
+For two players with $m\ge n\ge 1$ actions,
+[almost every harmonic game](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
+has a correlated equilibrium set of affine dimension $m-n$ consisting of
+independent mixed equilibria. For larger games, a
+[size bound](plans/CMOP11-C2.md) guarantees a correlated equilibrium
+with uniform marginals that independent play cannot produce.
+
 In 3A, a [finite-horizon game](GameTheoryLib/Dynamic/Defs.lean)
 records past states and joint actions. When a finer signal determines a
 coarser one, [composing the policy with the decoder](GameTheoryLib/Dynamic/Observation.lean)

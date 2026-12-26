@@ -2,8 +2,8 @@
 
 These are GameTheoryLib's working notes from the [Lean formalization](CMOP11.md)
 of Candogan, Menache, Ozdaglar and Parrilo, *Flows and Decompositions of Games:
-Harmonic and Potential Games*. Only the pseudoinverse correction has a complete
-Lean proof here. The other entries give mathematical checks and source comparisons.
+Harmonic and Potential Games*. The entries separate confirmed corrections,
+proof details and statements checked as printed. The Pareto companion belongs to C3.
 
 Page numbers follow the printed pages of the [2011 journal article](https://www.jstor.org/stable/23012338)
 and [arXiv:1005.2405v2](https://arxiv.org/abs/1005.2405v2). The equation and
@@ -13,10 +13,12 @@ means correlated equilibrium.
 | Finding | Journal | arXiv v2 | Status |
 |---|---|---|---|
 | [Player pseudoinverse](#player-pseudoinverse) | Lemma 4.4(i), pp. 484, 497 | Lemma 4.4(i), pp. 15, 42 | Correct identity proved in C1b |
-| [Mixed-strategy support](#mixed-strategy-support) | Eq. (40), p. 492 | Eq. (44), p. 26 | Typo checked by example |
-| [Two-player equilibria](#two-player-equilibria) | Table 3, p. 489 and §5.2.2, p. 491 | Table 3, p. 22 and §5.2.2, p. 24 | Missing qualifier in summaries |
+| [Mixed-strategy support](#mixed-strategy-support) | Eq. (40), p. 492 | Eq. (44), p. 26 | Confirmed typo, corrected statement proved |
+| [Two-player equilibria](#two-player-equilibria) | Table 3, p. 489, §5.2.2, p. 491 and Appendix B opening, p. 500 | Table 3, p. 22 and §5.2.2, p. 24 | Missing qualifier in summaries, generic theorems proved |
+| [Rectangular example](#rectangular-example) | Example B.1, pp. 500–501 | Example 5.1, pp. 28–29 | Confirmed zero-game exception and normalization qualification |
+| [Rank and dimension arguments](#rank-and-dimension-arguments) | Lemma B.1 and Theorem B.3, pp. 501–502 | Lemma 5.3 and Theorem 5.8, pp. 30–31 | Proof details supplied, conclusions stand |
 | [Pareto optimality](#pareto-optimality) | Footnote 7, p. 488 gives a weaker claim | Theorem 5.9, pp. 32–33 | Counterexample to the preprint statement |
-| [Pure equilibria](#pure-equilibria) | Proposition 5.1, p. 490 | Proposition 5.1, pp. 23–24 | Proof clarification for C2 |
+| [Pure equilibria](#pure-equilibria) | Proposition 5.1, p. 490 | Proposition 5.1, pp. 23–24 | Two active players suffice, properness proved at each profile |
 | [Payoff ratio](#payoff-ratio) | Proof of Theorem B.2, p. 501 | Proof of Theorem 5.7, p. 29 | Checked and correct |
 
 ## Player pseudoinverse
@@ -44,8 +46,11 @@ For example, if a player's two actions always pay 1 and 0 respectively, the
 player uses only the first at equilibrium. The unused action earns strictly
 less. The second case, for probability zero, already allows this.
 
-C2 should keep the stronger conclusion of Corollary 5.2 in both editions.
-At a mixed NE of a harmonic game, indifference extends to **all** pure actions.
+The [positive-support theorem](../GameTheoryLib/NormalForm/MixedStrategy.lean)
+`IsNashEquilibrium.expectedPayoff_eq_of_pos` proves the corrected general implication.
+The [harmonic result](../GameTheoryLib/NormalForm/Decomposition/Harmonic.lean)
+`isNashEquilibrium_mixedExtension_iff_of_mem_harmonic` proves Corollary 5.2
+for **all** pure actions, including unused ones.
 
 ## Two-player equilibria
 
@@ -62,11 +67,46 @@ distribution is a CE. Putting probability $1/2$ on each diagonal outcome
 gives uniform marginals, whose product puts $1/4$ on each of the four
 outcomes. The diagonal distribution therefore cannot come from independent
 mixed strategies. Every mixed profile is also a Nash equilibrium, so the
-uniform profile is far from unique.
+uniform profile is far from unique. The [diagonal counterexample](../GameTheoryLib/Examples/NormalForm/CMOP11.lean)
+is formalized as `zeroGame_nonproduct`.
 
-For C2, prove the conclusions under $\operatorname{rank} A=h_2-1$ for
-the normalized row payoff matrix with $h_1\geq h_2\geq 1$, then establish
-that this rank is generic.
+C2 proves the [deterministic statements](../GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean)
+under $\operatorname{rank} A=h_2-1$ for the centered row payoff matrix, and
+the [almost-everywhere statements](../GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
+for $h_1\geq h_2\geq 1$. The opening paragraph of Appendix B on p. 500
+also needs the genericity qualifier.
+
+## Rectangular example
+
+**Confirmed qualifications.** The page images of journal pp. 500–501 and
+preprint pp. 28–29 agree, including all signs in Tables B.1 and 4.
+Panel (c) spans the **normalized** games. A general harmonic game has the
+same incentives as one in this family, but can also contain a nonstrategic
+summand. For example, adding 1 to the row player's payoff at every outcome
+changes the column sums, which are always zero in panel (c).
+
+The displayed family of mixed equilibria works for every $\alpha,\beta$.
+Read as a complete description, it omits equilibria at $\alpha=\beta=0$.
+The column player's indifference conditions include
+$\alpha(p_x-p_y)=\beta(p_x-p_y)=0$. These force uniform row play exactly
+when at least one parameter is nonzero. At the origin every pair is an
+equilibrium, including a pure pair. The continuum conclusion survives.
+See [`tableB_mixed_iff`, `tableB_zero_all_mixed` and `rectangular_continuum`](../GameTheoryLib/Examples/NormalForm/CMOP11.lean).
+
+## Rank and dimension arguments
+
+**Proof details.** Spanning alone does not establish generic rank. For a
+fixed matching of columns to rows, omit one matched pair. The resulting
+square minor can be the identity. Along this direction its determinant
+has finitely many roots on every line. The [Fubini argument](../GameTheoryLib/MathlibExtras/GenericMatrix.lean)
+gives Haar nullity of the singular set, including when nonstrategic parameters vary.
+
+In Theorem B.3 the dimension count uses the existence of a strictly
+positive solution. The uniform CE supplies this point. Also, the product
+map is nonlinear, so a comparison of affine dimensions in the two different
+coordinate systems alone would be insufficient. The [Lean proof](../GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean)
+finds a nonzero feasible direction with zero marginals. A small move along
+it changes the law while keeping the unique product of its marginals fixed.
 
 ## Pareto optimality
 
@@ -95,10 +135,14 @@ fixed profile being an equilibrium of every harmonic game to the same
 claim for every profile uses symmetry. Relabel each player's actions to
 send $p$ to the desired profile. Relabeling preserves harmonicity.
 
-C2 can instead fix $p$ first and construct a harmonic game with a profitable
-deviation at $p$. Require at least two players with at least two actions each.
+The [properness proof](../GameTheoryLib/NormalForm/Decomposition/Harmonic.lean)
+fixes $p$ first and constructs a weighted checkerboard with a nonzero
+deviation difference at $p$. The argument needs at least two players with
+at least two actions each. Section 2.1 (journal p. 477) only specifies finite
+action sets. The missing qualification matters if singleton sets are allowed.
 If only one player can change actions, the harmonicity test forces that
-player's payoff to be constant, so every profile is a pure NE.
+player's payoff to be constant, so every profile is a pure NE. C2 proves
+both the open dense complement and the [Haar-null exception](../GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean).
 
 ## Payoff ratio
 

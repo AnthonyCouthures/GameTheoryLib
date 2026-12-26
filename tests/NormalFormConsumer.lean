@@ -421,6 +421,41 @@ example {σ : G.Profile} (h : G.IsNashEquilibrium σ) :
   intro i a
   simpa only [iConvexComb_single, add_zero] using h i a
 
+-- A recommendation can be used without decidable equality or finite action spaces.
+example {σ : G.Profile} (h : G.IsNashEquilibrium σ) :
+    G.IsCorrelatedEquilibrium (.single σ) := by
+  intro i f
+  simpa only [iConvexComb_single, add_zero] using h i (f (σ i))
+
+example {μ : StdSimplex ℝ G.Profile} {ε : ℝ} (h : G.IsApproxCE μ ε) :
+    G.IsApproxCCE μ ε := h.isApproxCCE
+
+example {μ : StdSimplex ℝ G.Profile} (h : G.IsCorrelatedEquilibrium μ)
+    (i : N) (a b : G.strategy i) :
+    0 ≤ μ.iConvexComb ({s : G.Profile | s i = a}.indicator fun s =>
+      G.payoff s i - G.payoff (StrategicGame.deviate s i b) i) :=
+  (G.isCorrelatedEquilibrium_iff μ).mp h i a b
+
+example [Fintype N] (p : G.mixedExtension.Profile) (ε : ℝ) :
+    G.IsApproxCE (independentProduct p) ε ↔ G.IsApproxCCE (independentProduct p) ε :=
+  (G.isApproxCE_independentProduct_iff p ε).trans (G.isApproxCCE_independentProduct_iff p ε).symm
+
+example [Fintype N] {p : G.mixedExtension.Profile}
+    (hp : G.mixedExtension.IsNashEquilibrium p) {i : N} {a : G.strategy i}
+    (ha : 0 < (p i).weights a) :
+    G.expectedPayoff p i = G.expectedPayoff (StrategicGame.deviate p i (.single a)) i :=
+  StrategicGame.IsNashEquilibrium.expectedPayoff_eq_of_pos hp ha
+
+example {μ : StdSimplex ℝ G.Profile} {ε δ : ℝ} {v : G.Profile → N → ℝ}
+    (h : G.IsApproxCE μ ε) (hd : ∀ s i, |v s i - G.payoff s i| ≤ δ) :
+    (StrategicGame.mk G.strategy v).IsApproxCE μ (ε + 2 * δ) :=
+  h.perturb hd
+
+example {μ : StdSimplex ℝ G.Profile} {ε δ : ℝ} {v : G.Profile → N → ℝ}
+    (h : G.IsApproxCCE μ ε) (hd : ∀ s i, |v s i - G.payoff s i| ≤ δ) :
+    (StrategicGame.mk G.strategy v).IsApproxCCE μ (ε + 2 * δ) :=
+  h.perturb hd
+
 -- Larger tolerances relax the coarse correlated equilibrium inequalities.
 example {μ : StdSimplex ℝ G.Profile} {ε δ : ℝ} (h : G.IsApproxCCE μ ε) (hεδ : ε ≤ δ) :
     G.IsApproxCCE μ δ :=

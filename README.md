@@ -104,8 +104,12 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   [FlowGraph](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean),
   [Subspaces](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean),
   [Harmonic](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
-  [Hodge](GameTheoryLib/NormalForm/Decomposition/Hodge.lean)):
-  strategic, two-player, cost-form zero-sum, mixed, constrained, coarse correlated,
+  [Hodge](GameTheoryLib/NormalForm/Decomposition/Hodge.lean),
+  [Bimatrix](GameTheoryLib/NormalForm/Decomposition/Bimatrix.lean),
+  [HarmonicCE](GameTheoryLib/NormalForm/Decomposition/HarmonicCE.lean),
+  [BimatrixCE](GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean),
+  [GenericRank](GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)):
+  strategic, two-player, cost-form zero-sum, mixed, constrained, correlated, coarse correlated,
   and Stackelberg games; iterated strict dominance, unilateral improvement paths,
   exact / ordinal / generalized ordinal potential convergence, the four-cycle test
   for exact potentials and ways to build them, weighted potentials, the weak-cycle
@@ -114,7 +118,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`.
   games, variational-inequality existence/uniqueness on Hilbert spaces, existence for
   monotone fields on compact sets, equilibria as maximizers of concave potentials, the
   cross-derivative test, approximate equilibria, orthogonal Hodge decomposition into
-  potential, harmonic, and non-strategic subspaces, saddle-point interchangeability,
+  potential, harmonic, and non-strategic subspaces, generic equilibrium results
+  for harmonic games, saddle-point interchangeability,
   mixed best-response support criteria, convex–concave quadratic games, and Sion /
   von Neumann minimax theorems.
 - **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):

@@ -412,6 +412,34 @@ example : potentialComponent Actions (generalizedRPS (1 / 3) (1 / 3) (1 / 3)).to
 
 end GeneralizedRPS
 
+section RectangularHarmonic
+
+open CMOP11 PayoffSpace TwoPlayerGame
+
+example : (tableB 1 0).payoff₁ 0 0 = 3 := by norm_num [tableB]
+
+example : (tableB 0 1).payoff₂ 1 2 = -2 := by norm_num [tableB]
+
+example (α β : ℝ) : (tableB α β).toPayoffSpace ∈ normalizedHarmonicSubspace RectActions :=
+  tableB_mem α β
+
+example (α β : ℝ) :
+    ∃ f : ℝ → MixedStrategy (Fin 3), Function.Injective f ∧
+      ∀ t, (StrategicGame.ofPayoff RectActions (tableB α β).toPayoffSpace).mixedExtension.IsNashEquilibrium
+        (mixedPair .barycenter (f t)) :=
+  rectangular_continuum (u := (tableB α β).toPayoffSpace) (tableB_mem α β).2
+
+example : (tableB 0 0).toStrategicGame.mixedExtension.IsNashEquilibrium
+    (mixedPair (.single 0) (.single 2)) :=
+  tableB_zero_all_mixed _ _
+
+example : ∃ μ : Convexity.StdSimplex ℝ (∀ i, BinaryActions i),
+    (StrategicGame.ofPayoff BinaryActions 0).IsCorrelatedEquilibrium μ ∧
+      ∀ p : ∀ i, MixedStrategy (BinaryActions i), μ ≠ independentProduct p :=
+  zeroGame_nonproduct
+
+end RectangularHarmonic
+
 section ScalarQuadraticSaddle
 
 open QuadraticSaddle

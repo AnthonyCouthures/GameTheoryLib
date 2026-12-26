@@ -1578,6 +1578,179 @@ weights are equal and cancel from the harmonicity test.
   entries gives the original game as the sum of these three pairs.
 \end{proof}
 
+\subsection{Equilibria in harmonic games}
+
+\begin{definition}[Correlated equilibrium]
+  \label{def:cmop-ce}
+  \lean{GameTheoryLib.StrategicGame.IsApproxCE, GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium}
+  \leanok
+  \uses{def:coarse-correlated-eq}
+  Given a joint law $\mu$, let player $i$ replace a recommended action
+  $a$ by $f(a)$. An $\varepsilon$-correlated equilibrium requires
+  \[
+    \sum_s \mu(s)\bigl(u_i(f(s_i),s_{-i})-u_i(s)\bigr)\leq\varepsilon
+  \]
+  for every player and every such function $f$. At $\varepsilon=0$
+  this is a correlated equilibrium (CE). Only the support of $\mu$
+  needs to be finite.
+\end{definition}
+
+\begin{proposition}[Departure functions and product laws]
+  \label{prop:cmop-departure}
+  \lean{GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff, GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE, GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff, GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff, GameTheoryLib.StrategicGame.IsApproxCE.perturb, GameTheoryLib.StrategicGame.IsApproxCCE.perturb, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq}
+  \leanok
+  \uses{def:cmop-ce, def:mixed-extension}
+  An approximate CE is an approximate coarse CE. For a product law
+  with finitely many players, both are equivalent to approximate mixed
+  Nash equilibrium at the same
+  tolerance. A uniform payoff error $\delta$ increases either tolerance
+  by at most $2\delta$. Identical unilateral differences preserve CE.
+  Exact CE is equivalent to the nonnegativity of each loss
+  \[
+    L_{iab}(\mu)=\sum_{s:s_i=a}\mu(s)\bigl(u_i(s)-u_i(b,s_{-i})\bigr).
+  \]
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{def:cmop-ce, def:coarse-correlated-eq}
+  Constant functions ignore the recommendation. Under independence,
+  resampling the recommendation gives a mixture of fixed deviations.
+  A change in the two payoffs changes their difference by at most
+  $2\delta$. Finally, test one switch at a time and sum the resulting
+  inequalities over the recommendations in the support.
+\end{proof}
+
+\begin{theorem}[Indifference and pure equilibria]
+  \label{thm:cmop-indifference}
+  \lean{GameTheoryLib.StrategicGame.IsNashEquilibrium.expectedPayoff_eq_of_pos, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_of_mem_harmonic, GameTheoryLib.PayoffSpace.pureEquilibria_eq_iUnion, GameTheoryLib.PayoffSpace.isOpen_dense_no_pureEquilibrium, GameTheoryLib.PayoffSpace.addHaar_pureEquilibria, GameTheoryLib.PayoffSpace.sum_divergence_eq_cut, GameTheoryLib.PayoffSpace.sum_opponents_sub_eq_zero_of_mem_harmonic}
+  \leanok
+  \uses{lem:difference-isometry, thm:harmonic-uniform-nash}
+  At any pure or mixed Nash equilibrium of a finite harmonic game, every
+  pure action earns its player's equilibrium payoff. Without harmonicity
+  this equality is guaranteed only on the positive support. If two
+  different players have at least two actions each, harmonic games
+  admitting a pure equilibrium form a closed, nowhere dense, Haar-null
+  set in the harmonic subspace~\cite[Section~5.2.1]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:difference-isometry}
+  Sum all unilateral payoff losses at a profile, or take the expectation
+  of that sum under independent play. Harmonicity makes the total zero
+  and optimality makes each term nonnegative. At a fixed pure profile
+  these equalities define a linear subspace. A checkerboard through that
+  profile on two active players, with payoff multipliers $h_j,-h_i$,
+  witnesses properness. Take the finite union over profiles.
+  Summing divergence on any set cancels internal flows. For the set
+  fixing one player's action, the cut identity equates that action's
+  total over opponents to the average of all such totals.
+\end{proof}
+
+\begin{proposition}[Linear equations for harmonic CE]
+  \label{prop:cmop-ce-linear}
+  \lean{GameTheoryLib.PayoffSpace.switchLoss, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.correlatedWeights_eq_simplexSlice, GameTheoryLib.PayoffSpace.finrank_correlatedWeights_add_one}
+  \leanok
+  \uses{prop:cmop-departure, lem:difference-isometry}
+  In a harmonic game every CE inequality binds. For normalized payoffs
+  this is equivalent to $\sum_{s:s_i=a}\mu(s)u_i(b,s_{-i})=0$ for every
+  $i,a,b$~\cite[Proposition~5.2]{CandoganMenacheOzdaglarParrilo2011}.
+  For nonempty finite action sets the affine dimension of CE is one
+  less than the dimension of the homogeneous solution space.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-departure, thm:harmonic-uniform-nash}
+  Summing the nonnegative losses gives zero by harmonicity. For fixed
+  $i,a$ all alternatives then give the same conditional payoff sum,
+  whose average is zero by normalization. The uniform product law is a
+  strictly positive solution. Small moves in every zero-total direction
+  of the solution space stay feasible.
+\end{proof}
+
+\begin{theorem}[Two-player harmonic games]
+  \label{thm:cmop-two-player}
+  \lean{GameTheoryLib.TwoPlayerGame.harmonicBasis, GameTheoryLib.TwoPlayerGame.harmonicBasis_apply, GameTheoryLib.TwoPlayerGame.mem_obedienceSubspace_iff_matrix, GameTheoryLib.TwoPlayerGame.ae_rank_normalized, GameTheoryLib.TwoPlayerGame.exists_isOpen_dense_rank, GameTheoryLib.TwoPlayerGame.ae_correlatedEquilibrium, GameTheoryLib.TwoPlayerGame.ae_finrank_correlatedWeights, GameTheoryLib.TwoPlayerGame.ae_unique_uniform}
+  \leanok
+  \uses{prop:cmop-ce-linear, lem:cmop-normalization}
+  For $m$ rows and $n$ columns put
+  $D_{ij}=(e_i-e_{i+1})(e_j-e_{j+1})^\top$.
+  The $(m-1)(n-1)$ games $(nD_{ij},-mD_{ij})$ form a basis of the
+  normalized harmonic space. Suppose $m\geq n\geq1$. For almost every
+  harmonic game each CE is a product mixed Nash equilibrium with uniform
+  column law, and CE has affine dimension $m-n$. For equal sizes the
+  uniform joint law is generically unique~\cite[Appendix~B]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-ce-linear, lem:cmop-normalization}
+  Initial rectangle sums recover the coefficients of the basis.
+  After centering, a fixed $(n-1)$-minor of the row payoff matrix
+  can be the identity. Along this direction the determinant has only
+  finitely many roots on each line. Fubini and translation invariance
+  give a null exceptional set. At rank $n-1$ the right kernel consists of
+  constant vectors, so every row of a CE array is constant. Its columns
+  lie in the same $(m-n+1)$-dimensional kernel of the transposed column
+  payoff matrix. Normalizing total mass removes one dimension.
+\end{proof}
+
+\begin{proposition}[Why genericity matters]
+  \label{prop:cmop-zero-game}
+  \lean{GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct}
+  \leanok
+  \uses{prop:cmop-departure}
+  The two-by-two zero game has a correlated equilibrium that is
+  not a product distribution.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-departure}
+  Put mass $1/2$ on each diagonal outcome. Every switch has zero loss.
+  The distribution has determinant $1/4$, while the determinant of
+  every product distribution is zero.
+\end{proof}
+
+\begin{proposition}[The two-by-three example]
+  \label{prop:cmop-rectangular}
+  \lean{GameTheoryLib.Examples.CMOP11.tableB_basis, GameTheoryLib.Examples.CMOP11.tableB_expansion, GameTheoryLib.Examples.CMOP11.tableB_mixed_iff, GameTheoryLib.Examples.CMOP11.rectangular_continuum}
+  \leanok
+  \uses{thm:cmop-two-player}
+  In Table~B.1 the first row of the first payoff matrix is
+  $3(\alpha,\beta-\alpha,-\beta)$ and the second row is its negative.
+  Uniform row play and any column law orthogonal to that vector give
+  a mixed equilibrium. This describes all mixed equilibria except at
+  $\alpha=\beta=0$, where every mixed pair qualifies.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-ce-linear, thm:cmop-two-player}
+  Use the two adjacent basis vectors and apply the kernel tests to a
+  product law. The column law has at least one free direction of total
+  mass zero. Perturbing uniform play gives a continuum of equilibria
+  in every harmonic game of this size.
+\end{proof}
+
+\begin{theorem}[Correlated play beyond independent play]
+  \label{thm:cmop-strict}
+  \lean{GameTheoryLib.PayoffSpace.le_finrank_correlatedWeights, GameTheoryLib.PayoffSpace.finrank_mixedEquilibriumWeights_le, GameTheoryLib.PayoffSpace.exists_nonproduct_correlatedEquilibrium}
+  \leanok
+  \uses{prop:cmop-ce-linear, prop:cmop-departure}
+  In a harmonic game with nonempty finite action sets of sizes $h_i$, CE in joint
+  coordinates has affine dimension at least
+  $\prod_i h_i-1-\sum_i h_i(h_i-1)$. Mixed equilibria in marginal
+  coordinates have affine dimension at most $\sum_i(h_i-1)$.
+  If $\prod_i h_i>1+\sum_i(h_i^2-1)$, a harmonic game has a CE outside
+  the product laws~\cite[Theorem~B.3]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-ce-linear, prop:cmop-departure}
+  Count the switches between distinct actions. The space of changes
+  in the marginals has one mass constraint per player. Under the stated
+  inequality the marginal map on feasible directions has a nonzero
+  kernel. Move slightly from the uniform law along such a direction.
+  The new law has the same marginals and differs from their product.
+\end{proof}
+
 \section{The price of anarchy}
 
 \begin{definition}[Social cost and smooth games]
