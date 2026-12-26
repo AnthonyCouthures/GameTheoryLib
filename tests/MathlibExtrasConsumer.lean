@@ -384,11 +384,6 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*} [∀ i, Fi
   intro j _ hj
   simp [l1Dist, Function.update_of_ne hj]
 
--- Projecting the weights of a law gives the law back.
-example {X : Type*} [Fintype X] [Nonempty X] (p : StdSimplex ℝ X) :
-    simplexProjection (fun x => p.weights x) = p :=
-  (simplexProjection_eq_iff _ p).mpr fun q => by simp
-
 end ProductLaws
 
 section QuadraticAndSchur
@@ -436,6 +431,23 @@ example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
   not_bddAbove_neg_quadratic_of_exists_neg hv s c
 
 end QuadraticAndSchur
+
+section SimplexProjection
+
+open Convexity
+
+-- Projecting the weights of a law gives the law back.
+example {X : Type*} [Fintype X] [Nonempty X] (p : StdSimplex ℝ X) :
+    simplexProjection (fun x => p.weights x) = p :=
+  (simplexProjection_eq_iff _ p).mpr fun q => by simp
+
+-- The point `(2, 0)` is outside the simplex. The nearest law is the first vertex.
+example : simplexProjection ![(2 : ℝ), 0] = .single 0 :=
+  (simplexProjection_eq_iff _ _).mpr fun q => by
+    simp only [Fin.sum_univ_two, StdSimplex.weights_single, Finsupp.single_apply]
+    norm_num
+
+end SimplexProjection
 
 section StdSimplex
 

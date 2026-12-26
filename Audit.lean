@@ -494,6 +494,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential
 #print axioms GameTheoryLib.Examples.OneMistake.isUnitBallStationary
 #print axioms GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy
+#print axioms GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy_corrected
 #print axioms GameTheoryLib.Examples.CoordinationPlay.not_lower_bound
 #print axioms GameTheoryLib.Examples.CoordinationPlay.gradientPlay_uniform
 #print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap

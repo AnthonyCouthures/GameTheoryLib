@@ -12,8 +12,6 @@ public import GameTheoryLib.Repeated.Stochastic.NPlayer.Value
 /-!
 # Discounted stochastic games with any number of players
 
-General-sum games, the values of stationary policies, their equality with
-expected discounted payoffs over infinite paths, best responses, Nash policies,
-Markov potential games, policy gradients, stationary policies, a quadratic
-bound for Markov potentials and independent gradient play.
+Values of stationary policies, best responses and Nash policies in general-sum
+games, and independent gradient play in Markov potential games.
 -/

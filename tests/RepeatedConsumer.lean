@@ -157,6 +157,12 @@ example {π : StochasticGame.Policy S A} (hμ : ∀ y, 0 < μ.weights y)
     (h : ∀ i q, G.linearGain μ π i q ≤ 0) : G.IsNashPolicy π :=
   (StochasticGame.isApproxStationary_zero_iff hμ).mp h
 
+-- A policy without any linearized gain in the unit ball is a Nash policy.
+example {π : StochasticGame.Policy S A} (hμ : ∀ y, 1 / 4 ≤ μ.weights y)
+    (h : G.IsUnitBallStationary μ 0 π) : G.IsNashPolicy π := by
+  have := h.isApproxNashPolicy (G.hasMismatchBound_of_le (by norm_num) hμ)
+  rwa [mul_zero, zero_div, StochasticGame.isApproxNashPolicy_zero_iff] at this
+
 -- Every player's policy gradient is the gradient of the potential.
 example {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
     (q : S → MixedStrategy (A i)) :

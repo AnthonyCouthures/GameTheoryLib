@@ -17,7 +17,8 @@ and right at all others. They lose exactly one from `s₀`.
 This game tests the bound for stationary policies. With one state, the factor `√(2 * |S|)` in
 `IsUnitBallStationary.isApproxNashPolicy` is attained and `√|S|` is not enough. With more
 states, the linearized gain is small if `s₀` is unlikely as first state. The visits from a
-random first state do not show this, so the mismatch bound must cover every first state.
+random first state do not show this. With two equally likely states, their coefficient gives a
+false bound even with `√(2 * |S|)`, so the mismatch bound must cover every first state.
 -/
 
 namespace GameTheoryLib.Examples.OneMistake
@@ -176,6 +177,18 @@ theorem not_isApproxNashPolicy (h : √(Fintype.card S) * μ.weights s₀ < √2
   rw [isApproxNashPolicy_iff, not_le, hd, sub_zero, div_one, mul_one, ← mul_div_assoc,
     div_lt_one (by positivity)]
   exact h
+
+/-- With the coefficient one of the source, the bound is false for this policy even with the
+factor `√(2 * |S|)`, if `μ s₀ < 1 / √|S|`. This holds with two equally likely states. -/
+theorem not_isApproxNashPolicy_corrected (h : √(Fintype.card S) * μ.weights s₀ < 1) :
+    ¬ (game S).IsApproxNashPolicy
+      (√(2 * Fintype.card S) * 1 * (μ.weights s₀ / √2) / (1 - (game S).discount))
+      (mistake s₀) := by
+  have hd : (game S).discount = 0 := rfl
+  have he : √(2 * Fintype.card S) * (μ.weights s₀ / √2) = √(Fintype.card S) * μ.weights s₀ := by
+    rw [Real.sqrt_mul zero_le_two]
+    field_simp
+  rwa [isApproxNashPolicy_iff, not_le, hd, sub_zero, div_one, mul_one, he]
 
 omit [DecidableEq S] in
 /-- With one state, the factor `√(2 * |S|)` gives the exact loss, which is one. -/

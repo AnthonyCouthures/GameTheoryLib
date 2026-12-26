@@ -470,13 +470,14 @@ Chapter~\ref{chap:information}.
 
 \begin{proposition}[Both corrections are needed]
   \label{prop:one-mistake}
-  \lean{GameTheoryLib.Examples.OneMistake.isUnitBallStationary, GameTheoryLib.Examples.OneMistake.isApproxNashPolicy_iff, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy, GameTheoryLib.Examples.OneMistake.bound_eq_one}
+  \lean{GameTheoryLib.Examples.OneMistake.isUnitBallStationary, GameTheoryLib.Examples.OneMistake.isApproxNashPolicy_iff, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy_corrected, GameTheoryLib.Examples.OneMistake.bound_eq_one}
   \leanok
   \uses{def:policy-gradient}
   A policy that is wrong at one state $s_0$ loses exactly one. In the unit ball it is
   $\mu(s_0)/\sqrt 2$-stationary. The bound of the source is smaller than one if there is one
   state, or if there are two and $\mu(s_0) < 1$. With one state, the corrected
-  bound is exactly one.
+  bound is exactly one. With two equally likely states, the factor $\sqrt{2|S|}$ alone is not
+  enough: with the coefficient $D = 1$ of the source, the bound is still smaller than one.
 \end{proposition}
 
 \begin{proof}

@@ -84,6 +84,14 @@ example (μ : StdSimplex ℝ Unit) :
   rw [OneMistake.isApproxNashPolicy_iff, le_div_iff₀ (by positivity), one_mul] at h
   exact h.not_gt (Real.one_lt_sqrt_two)
 
+-- With two equally likely states, the factor `√(2 * |S|)` does not save the coefficient one.
+example {μ : StdSimplex ℝ Bool} (hμ : μ.weights true = 1 / 2) :
+    ¬ (OneMistake.game Bool).IsApproxNashPolicy (√(2 * Fintype.card Bool) * 1 *
+      (μ.weights true / √2) / (1 - (OneMistake.game Bool).discount)) (OneMistake.mistake true) := by
+  refine OneMistake.not_isApproxNashPolicy_corrected ?_
+  rw [hμ, Fintype.card_bool, Nat.cast_ofNat]
+  nlinarith only [Real.sq_sqrt (zero_le_two (α := ℝ)), Real.sqrt_nonneg 2]
+
 end OneMistake
 
 section OnlineLearning
