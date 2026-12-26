@@ -56,7 +56,7 @@ private theorem mem_normalizedHarmonic_iff_bool (u : PayoffSpace Actions ℝ) :
     u ∈ normalizedHarmonicSubspace Actions ↔
       u ∈ (nonStrategicSubspace Actions)ᗮ ∧ ∀ a : Bool → Bool, u a false + u a true = 0 := by
   rw [mem_normalizedHarmonicSubspace_iff_sum_eq_zero]
-  simp [add_comm]
+  simp [Actions, ← mul_add, add_comm]
 
 /-! ### 1. Payoff-form Matching Pennies (purely harmonic + constant shift) -/
 
