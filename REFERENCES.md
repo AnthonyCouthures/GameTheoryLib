@@ -38,6 +38,8 @@ statements, and notation in `GameTheoryLib`.
 
 ## Pillar Satellites & Papers
 
+*(Keep each table sorted alphabetically by citation key.)*
+
 ### `NormalForm/` (including `ZeroSum/` and `Decomposition/`)
 
 | Key | Role | Source | Scope |

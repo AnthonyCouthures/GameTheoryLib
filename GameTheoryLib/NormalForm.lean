@@ -20,11 +20,8 @@ public import GameTheoryLib.NormalForm.ZeroSum
 /-!
 # Normal-form games
 
-Strategic, two-player, zero-sum, mixed, and constrained normal-form games,
-including dominance elimination, improvement dynamics, exact, weighted, ordinal,
-best-response, and pseudo-potentials, the four-cycle and cross-derivative tests,
-Pareto optimality, approximate and coarse correlated equilibria, congestion games,
-smooth games and the price of anarchy, Stackelberg commitment, concave and monotone
-variational inequalities,
-concave potentials, harmonic games and Hodge decomposition, and minimax.
+Strategic, two-player, zero-sum, mixed, correlated, and constrained normal-form
+games, including dominance, improvement dynamics, potential and congestion games,
+smoothness, Stackelberg commitment, variational inequalities, Hodge decomposition,
+and minimax theory.
 -/

@@ -54,7 +54,7 @@ circulation along that cycle is 12, whereas every gradient telescopes to
 zero. At $000$ the outgoing gains are $(4,1,-1)$, giving incoming
 divergence $-4$. The whole flow is therefore neither a gradient nor
 harmonic. See `roadSharing_flows`, `roadSharing_mixed_flow` and the
-`curl_comp_payoffDiff` check in [the example suite](../tests/ExamplesConsumer.lean).
+`curl_comp_payoffDiff` check in [the example suite](../tests/Examples/NormalFormConsumer.lean).
 
 Our triangle inner product counts each triangle once. The ordered sums
 in (8), preprint (7), omit the factor $1/6$. Scaling by a positive constant
@@ -223,7 +223,7 @@ The [Lean inclusion](../GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
 with equal counts. With unequal counts the sum is weighted. For example,
 the normalized harmonic game [`tableB 1 0`](../GameTheoryLib/Examples/NormalForm/CMOP11.lean)
 has payoffs $(3,-2)$ at its first profile, with $2\cdot3+3\cdot(-2)=0$
-but $3-2=1$. The [consumer](../tests/ExamplesConsumer.lean) checks both
+but $3-2=1$. The [consumer](../tests/Examples/NormalFormConsumer.lean) checks both
 normalized harmonic membership and failure of the zero-sum test.
 Even for equal counts, adding a common positive constant
 to the zero game preserves harmonicity and breaks zero-sumness.
@@ -253,7 +253,7 @@ both proofs infer that if $p$ and $q$ are $m$-comparable and $r$
 is $m$-comparable with $p$, then $r$ is also $m$-comparable with $q$.
 Take $r=q$. In Table 6, $p=(1,0)$ and $q=(0,0)$ (zero-based indices)
 differ only in the row action, and $q$ itself is an equilibrium.
-The [example consumer](../tests/ExamplesConsumer.lean) checks this
+The [example consumer](../tests/Examples/NormalFormConsumer.lean) checks this
 witness using `IsUnilateralEdge.irrefl`.
 
 The correct inference is $r^{-m}=q^{-m}$. In (54) and the subsequent

@@ -6,25 +6,9 @@ paper references ([REFERENCES.md](REFERENCES.md)). In each model, specify the
 representation, who moves first, what each player observes, and whether the
 players share an objective.
 
-**[Phase 0 (Architecture Refactor)](#0-architecture-refactor),
-[Phase 1](#1-zero-sum-games), [Phase 2 (2A–2H)](#2-static-non-zero-sum-games),
-[Phase 3](#3-dynamic-games), [4A (quadratic games)](#4a-quadratic-games),
-[4B (zero-sum LQ games)](#4b-zero-sum-lq-games-and-disturbance-attenuation),
-[4C (non-zero-sum LQ games)](#4c-non-zero-sum-lq-games),
-[4D (decentralized teams)](#4d-decentralized-teams),
-[5A (stochastic games)](#5a-stochastic-games), [5C (no-regret learning)](#5c-no-regret-learning),
-[5D (Blackwell experiments)](#5d-information-theoretic-games),
-[5F (regularized learning)](#5f-regularized-learning-in-games),
-[6A](#6a-game-trees-information-sets-and-normal-form-reduction),
-[6B](#6b-perfect-recall-and-kuhns-theorem),
-[6C](#6c-backward-induction-and-subgame-perfect-equilibria),
-[7A](#7a-flows-and-equilibria), [7B](#7b-monotone-games),
-[7C](#7c-potential-games), [7D](#7d-finitely-many-players) and
-[7E](#7e-computing-equilibria) are complete.**
-
-The open subphases are [5B](#5b-approachability) and
-[5E](#5e-strategic-communication-games).
-The [roadmap](ROADMAP.md) lists the existing Lean results.
+Each subphase checklist below is the canonical record of completion (`[x]` vs.
+`[ ]`). See [ROADMAP.md](ROADMAP.md) for high-level milestones and summaries of
+proved results.
 
 | Milestone / Phase | Subphases | Main question | Target pillar(s) |
 |---|---|---|---|
@@ -872,7 +856,7 @@ after every history (`le_costToGo`, `isFeedbackNash`).
 with $x^+=x+u_1+u_2$ and costs $r_i u_i^2+(x^+)^2$ for $r_i>0$, the gains
 are $(r_2,r_1)/(r_1r_2+r_1+r_2)$. Both unilateral bounds are explicit
 (`row_deviation`, `col_deviation`). Prices $(1,2)$ give gains $(2/5,1/5)$
-and costs $(8/25,6/25)x^2$. The [consumer tests](tests/ExamplesConsumer.lean)
+and costs $(8/25,6/25)x^2$. The [consumer tests](tests/Examples/DynamicConsumer.lean)
 also show that at zero prices both own blocks are identities while the
 joint system is singular.
 

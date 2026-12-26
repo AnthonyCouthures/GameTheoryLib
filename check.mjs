@@ -276,11 +276,15 @@ function checkConventions() {
     const imports = [...code.matchAll(/^\s*(?:public\s+)?import\s+([\w.']+)/gm)].map(m => m[1])
     for (const name of optIn) {
       const suite = `tests/${name}Consumer.lean`
+      const suiteDir = `tests/${name}/`
       const umbrella = `GameTheoryLib.${name}`
+      const importsOptIn = imports.some(m => m === umbrella || m.startsWith(umbrella + '.'))
       if (file === suite && !imports.includes(umbrella)) {
         errors.push(`${file}: test the public import ${umbrella}`)
-      } else if (file !== suite && imports.some(m => m === umbrella || m.startsWith(umbrella + '.'))) {
-        errors.push(`${file}: put ${umbrella} checks in ${suite}`)
+      } else if (file.startsWith(suiteDir)) {
+        if (!importsOptIn) errors.push(`${file}: import ${umbrella} or a submodule under ${umbrella}.*`)
+      } else if (file !== suite && importsOptIn) {
+        errors.push(`${file}: put ${umbrella} checks in ${suite} or ${suiteDir}`)
       }
     }
   }

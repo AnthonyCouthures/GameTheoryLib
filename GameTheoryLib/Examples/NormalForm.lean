@@ -28,11 +28,7 @@ public import GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma
 /-!
 # Normal-form game examples
 
-Worked normal-form games and counterexamples covering pure and mixed matching
-pennies, quadratic minimax and saddle thresholds, dominance and improvement
-cycles, potential and congestion classes, a coordination game in mixed
-strategies, the price of anarchy, Stackelberg
-commitment, concave variational inequalities, variational stability without
-monotonicity, a Frank–Wolfe run, and Hodge decompositions including
-generalized rock-paper-scissors.
+Worked normal-form games and counterexamples covering zero-sum minimax, dominance
+and improvement cycles, potential and congestion classes, Stackelberg commitment,
+variational inequalities, and Hodge decompositions.
 -/

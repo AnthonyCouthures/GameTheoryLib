@@ -1,0 +1,282 @@
+import GameTheoryLib
+import GameTheoryLib.Examples.Dynamic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+
+open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples Set
+
+section Information
+
+open DynamicGame SignCancellation
+
+-- A single law works against both first signs. Every fixed plan can be defeated.
+example : (∀ q, feedbackGame.cost cancel q = 0) ∧
+    ∀ p, ∃ q, openLoopGame.cost p q = 1 :=
+  ⟨cancel_cost, openLoop_forced⟩
+
+example (p q : Fin 2 → Unit → Bool) (h : p 1 () ≠ q 0 ()) : openLoopGame.cost p q = 0 := by
+  rw [openLoop_cost]
+  simp [MatchingPennies.game, h]
+
+-- The cost bound transfers from state feedback to full history.
+example : SignCancellation.game.CanGuarantee none fullHistory (simultaneous openLoop) 0 :=
+  (historyRefines stateFeedback).canGuarantee
+    ((SignCancellation.game.upperValue_le_iff_canGuarantee none stateFeedback
+      (simultaneous openLoop)).mp feedback_upperValue.le)
+
+example : ¬ SignCancellation.game.CanGuarantee none openLoop (simultaneous openLoop) 0 := by
+  rw [← upperValue_le_iff_canGuarantee]
+  intro h
+  exact feedback_lt_openLoop.not_ge (h.trans (Nat.zero_le _))
+
+example : openLoopGame.upperValue = feedbackGame.upperValue + 1 := by
+  rw [openLoop_upperValue, feedback_upperValue]
+
+-- Even an observing disturbance cannot spoil cancellation. Work backward
+-- from the second move, where the controller sees the first sign.
+example : SignCancellation.game.minimaxValue 0 none = feedbackGame.upperValue := by
+  have second (b : Bool) :
+      SignCancellation.game.minimaxValue (1 : Fin 2).castSucc (some b) ≤ 0 := by
+    rw [minimaxValue_castSucc, ZeroSumGame.upperValue_le_iff]
+    refine ⟨!b, fun w => ?_⟩
+    rw [show (1 : Fin 2).succ = Fin.last 2 from rfl, minimaxValue_last]
+    cases b <;> cases w <;> decide
+  rw [feedback_upperValue]
+  apply Nat.eq_zero_of_le_zero
+  change SignCancellation.game.minimaxValue (0 : Fin 2).castSucc none ≤ 0
+  rw [minimaxValue_castSucc, ZeroSumGame.upperValue_le_iff]
+  refine ⟨false, fun w => ?_⟩
+  change 0 + SignCancellation.game.minimaxValue (1 : Fin 2).castSucc (some w) ≤ 0
+  rw [zero_add]
+  exact second w
+
+end Information
+
+section MoveOrder
+
+open DynamicGame Minimax OrderDual MatchingPennies
+
+-- A nonzero terminal charge remains even when no stage is played.
+example : (controllerLeads 0).minimaxValue 0 7 = 7 := zero_stage 7
+
+example (x : ℕ) :
+    (controllerLeads 1).minimaxValue 0 x = 1 ∧ ofDual (disturbanceLeads.minimaxValue 0 x) = 0 :=
+  ⟨(controllerLeads_value x).trans (upperValue_eq_one ℕ),
+    (disturbanceLeads_value x).trans (lowerValue_eq_zero ℕ)⟩
+
+-- No first-moving controller can secure the value available by moving second.
+example (x : ℕ) :
+    ¬ (controllerLeads 1).CanGuarantee x stateFeedback (controllerFirst stateFeedback)
+      (ofDual (disturbanceLeads.minimaxValue 0 x)) := by
+  rw [canGuarantee_iff_minimaxValue_le]
+  exact (move_order_gap x).not_ge
+
+-- The two observing players can implement their preferred replies directly.
+example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
+    ((controllerLeads 1).policyGame x stateFeedback (controllerFirst stateFeedback)).cost
+      p (fun _ xu => xu.2) = 1 := by
+  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
+  change 0 + (MatchingPennies.game ℕ).cost (p 0 x) (p 0 x) = 1
+  simp [MatchingPennies.game]
+
+example (x : ℕ) (p : Fin 1 → ℕ → Bool) :
+    ofDual ((disturbanceLeads.policyGame x stateFeedback (controllerFirst stateFeedback)).cost
+      p (fun _ xw => !xw.2)) = 0 := by
+  simp only [policyGame, totalCost_eq_sum, Fin.sum_univ_one]
+  change 0 + (MatchingPennies.game ℕ).cost (!(p 0 x)) (p 0 x) = 0
+  simp [MatchingPennies.game]
+
+end MoveOrder
+
+section Backup
+
+open DynamicGame BackupPower
+
+-- The same plan passes the initial test but fails after a reachable outage.
+example : (BackupPower.game.subgame openLoop 0 start).IsNashEquilibrium plan ∧
+    ¬ (BackupPower.game.subgame openLoop 1 outage).IsNashEquilibrium plan :=
+  ⟨plan_nash, plan_not_nash_at_outage⟩
+
+example : (BackupPower.game.trajectory start.state (profileRule openLoop plan) 1).state = false :=
+  Bool.eq_false_of_ne_true outage_off_path.symm
+
+example :
+    BackupPower.game.costToGo (profileRule openLoop (Function.update plan .row (fun _ _ => true)))
+        1 outage .row < BackupPower.game.costToGo (profileRule openLoop plan) 1 outage .row := by
+  rw [repair_improves.2, repair_improves.1]
+  decide
+
+-- Evaluate the very same feedback policies in both subgames.
+example : (BackupPower.game.subgame fullHistory 0 start).IsNashEquilibrium
+    (fun i t k => feedback t k.state i) :=
+  feedback_nash 0 start
+
+example : (BackupPower.game.subgame fullHistory 1 outage).IsNashEquilibrium
+    (fun i t k => feedback t k.state i) :=
+  feedback_nash 1 outage
+
+example : BackupPower.game.costToGo (fun t h => feedback t h.state) 0 start .row = 1 ∧
+    BackupPower.game.costToGo (fun t h => feedback t h.state) 1 outage .row = 2 := by
+  rw [feedback_cost, feedback_cost]
+  decide
+
+end Backup
+
+section Invariance
+
+open DynamicGame Invariance SignInvariance
+
+-- No fixed action can protect both states.
+example : ¬ ∃ u, safe ⊆ safeRegion transition safe u := by
+  rintro ⟨u, hu⟩
+  apply one_message_fails
+  exact (canMaintainWith_iff_cover _ _ _ Nat.zero_lt_one).mpr
+    ⟨fun _ => u, fun x hx => Set.mem_iUnion.mpr ⟨0, hu hx⟩⟩
+
+example : ∃ u : Fin 2 → safe, safe ⊆ ⋃ j, safeRegion transition safe (u j) :=
+  (canMaintainWith_iff_cover _ _ _ (by decide : 0 < 2)).mp two_messages_suffice
+
+example (j : Fin 2) : safeRegion transition safe (decode j) = {-(decode j).val} :=
+  safeRegion_eq _
+
+example (x : safe) : (decode (encode x)).val + x.val = 0 := by
+  rw [decode_encode x.property, neg_add_cancel]
+
+-- Run the same encoder and decoder on the forward trajectory at every time.
+example {T : ℕ} {C : Type*} (G : DynamicGame T ℤ (safe × safe) C)
+    (hf : ∀ t x u w, G.transition t x (u, w) = transition x u w)
+    (x : safe) (q : (t : Fin T) → History ℤ (safe × safe) t × safe → safe)
+    (s : Fin (T + 1)) :
+    (G.trajectory x (jointAction (outputFeedback (fun _ => encode))
+      (controllerFirst fullHistory) (fun _ => decode) q) s).state ∈ safe := by
+  refine G.trajectory_mem_of_invariant_code encode decode ?_ x.property
+    (controllerFirst fullHistory) q s
+  intro t y hy w
+  rw [hf, transition_encode hy]
+  exact w.property
+
+-- Safety for arbitrarily many steps does not force a visit to the other sign.
+example (n : ℕ) :
+    (-1 : ℤ) ∈ safetySet transition safe n ∧ (-1 : ℤ) ∉ reachSet transition safe {1} n := by
+  rw [safetySet_eq, reachSet_singleton]
+  simp [safe]
+
+end Invariance
+
+section TwoStageLQ
+
+open DynamicGame ScalarLQ
+
+-- At γ = 2 the continuation weight is 11/7 and the strict test succeeds.
+example : system.riccati 2 1 () () = 11 / 7 := by
+  rw [riccati_one (by norm_num)]
+  norm_num
+
+example : system.WellPosed 2 := by
+  rw [wellPosed_iff (by norm_num)]
+  unfold criticalSq
+  have hs : Real.sqrt 2 ≤ 2 := by
+    rw [Real.sqrt_le_iff]
+    norm_num
+  linarith
+
+example {γ : ℝ} (hγ : 0 < γ) (h : criticalSq < γ ^ 2)
+    (q : (t : Fin 2) → History (Unit → ℝ) ((Unit → ℝ) × (Unit → ℝ)) t → Unit → ℝ) :
+    let play := jointAction stateFeedback (simultaneous fullHistory) (system.controller γ) q
+    let k := (system.toDynamicGame γ).trajectory 0 play (Fin.last 2)
+    system.outputEnergy k ≤ γ ^ 2 * ZeroSumLQGame.disturbanceEnergy k :=
+  ScalarLQ.hinf_bound hγ h q
+
+-- The strict test fails at the sharp level, but the boundary saddle survives.
+example : (system.curvature critical 1 (system.riccati critical (Fin.last 2))).PosDef :=
+  last_curvature_iff.mpr (by rw [critical_sq]; exact one_lt_criticalSq)
+
+example : ¬system.WellPosed critical := by
+  have hc : 0 < critical := Real.sqrt_pos.mpr (zero_lt_one.trans one_lt_criticalSq)
+  rw [wellPosed_iff hc, critical_sq]
+  exact lt_irrefl _
+
+example : system.riccati critical 0 () () = 1 := riccati_zero_boundary
+
+example : system.riccati critical 1 () () = criticalSq := riccati_one_boundary
+
+example : system.curvature critical 0 (system.riccati critical 1) = 0 := curvature_boundary
+
+-- At the cancelling control the first continuation cost is independent of w.
+example (x w : Unit → ℝ) :
+    ((system.toDynamicGame critical).continuationGame 0 x (system.costToGo critical 1)).cost
+      (-x) w = x () ^ 2 := by
+  rw [boundary_affine]
+  simp
+
+example :
+    (system.toDynamicGame critical).IsFeedbackSaddle boundaryController boundaryDisturbance :=
+  boundary_saddle
+
+example : (system.toDynamicGame critical).CanGuarantee 0 stateFeedback
+    (simultaneous fullHistory) 0 :=
+  (canGuarantee_iff (Real.sqrt_pos.mpr (zero_lt_one.trans one_lt_criticalSq))).mpr le_rfl
+
+-- At γ = 1 even the last disturbance curvature is singular.
+example (x : Unit → ℝ)
+    (p : (t : Fin 2) → History (Unit → ℝ) ((Unit → ℝ) × (Unit → ℝ)) t → Unit → ℝ) :
+    ¬ BddAbove (Set.range (((system.toDynamicGame 1).policyGame x fullHistory
+      (simultaneous stateFeedback)).cost p)) :=
+  not_bddAbove_of_lt (by simpa using one_lt_criticalSq) x p
+
+end TwoStageLQ
+
+section ScalarNash
+
+open ScalarLQNash Matrix
+
+example : ((game 1 2).responseMatrix 0 ((game 1 2).riccati (0 : Fin 1).succ)).det = 5 := by
+  rw [det_responseMatrix]
+  norm_num
+
+example : (game 1 2).WellPosed := wellPosed (by norm_num) (by norm_num)
+
+-- Free effort leaves both diagonal blocks positive but the joint matrix singular.
+example : (game 0 0).rowCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 ∧
+    (game 0 0).colCurvature 0 ((game 0 0).riccati (0 : Fin 1).succ) = 1 := by
+  rw [show (0 : Fin 1).succ = Fin.last 1 from rfl, NashLQGame.riccati_last]
+  simp [NashLQGame.rowCurvature, NashLQGame.colCurvature, ScalarLQNash.game]
+
+example : ¬ (game 0 0).WellPosed := by
+  intro h
+  have hj := h.joint 0
+  rw [isUnit_iff_isUnit_det, det_responseMatrix] at hj
+  norm_num at hj
+
+example : (game 1 2).toDynamicGame.IsFeedbackNash (game 1 2).feedback :=
+  ScalarLQNash.isFeedbackNash (by norm_num) (by norm_num)
+
+example : (game 1 2).gain 0 ((game 1 2).riccati (0 : Fin 1).succ) =
+    fromRows (of fun _ _ => 2 / 5) (of fun _ _ => 1 / 5) := asymmetric_gains
+
+example : (game 1 2).riccati 0 .row 0 0 = 8 / 25 ∧
+    (game 1 2).riccati 0 .col 0 0 = 6 / 25 := asymmetric_costs
+
+example : (game 1 2).feedback 0 (fun _ => 5) .row 0 = -2 ∧
+    (game 1 2).feedback 0 (fun _ => 5) .col 0 = -1 := by
+  have h := feedback_eq (r := 1) (s := 2) (by norm_num) (by norm_num) 5
+  norm_num at h
+  exact h
+
+-- Substitution of a zero control only changes the deviator's component.
+example (x : ℝ) : 8 / 25 * x ^ 2 ≤ (x + (game 1 2).feedback 0 (fun _ => x) .col 0) ^ 2 := by
+  simpa [Function.update, asymmetric_costs.1] using
+    cost_le_deviation (r := 1) (s := 2) (by norm_num) (by norm_num) .row x (fun _ => 0)
+
+-- Swap the prices and test each player at x = 5.
+example (u : ℝ) : 6 ≤ 2 * u ^ 2 + (5 + u - 2) ^ 2 := by
+  have h := row_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 u
+  norm_num at h
+  exact h
+
+example (v : ℝ) : 8 ≤ v ^ 2 + (4 + v) ^ 2 := by
+  have h := col_deviation (r := 2) (s := 1) (by norm_num) (by norm_num) 5 v
+  norm_num at h
+  exact h
+
+end ScalarNash

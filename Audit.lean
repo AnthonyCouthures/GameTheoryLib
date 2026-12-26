@@ -327,17 +327,38 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
--- Headline worked examples
-#print axioms GameTheoryLib.Examples.TwoState.value_eq
-#print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
-#print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
+-- Phase 7 · Mean field games (7A–7E)
+#print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isEquilibrium_iff_solvesVI
+#print axioms GameTheoryLib.MeanFieldGame.eq_of_isStrictAt
+#print axioms GameTheoryLib.MeanFieldGame.policy_eq_of_isStrictAt
+#print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium_of_isMonotone
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isMonotone
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq
+#print axioms GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_withHistory
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_affine
+#print axioms GameTheoryLib.MeanFieldGame.IsPotential.hasCurvatureBound
+#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_isBestReplyRun
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isFrankWolfe
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_last
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_best
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_of_const
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_last
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
+#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
+
+-- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
-#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap
-#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_regrets
-#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_saddle
-#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_empirical_gap
-#print axioms GameTheoryLib.Examples.MatchingPennies.hedge_gap_le
 #print axioms GameTheoryLib.Examples.QuadraticMinimax.exists_saddle_iff
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.unique_nash
 #print axioms GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential
@@ -390,16 +411,18 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CMOP11.table5_not_harmonic
 #print axioms GameTheoryLib.Examples.CMOP11.table6_strict_distance
 #print axioms GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment
-#print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
-#print axioms GameTheoryLib.Examples.Minimax.move_order_gap
-#print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
-#print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
-#print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_iff_of_one_lt_sq
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.cost_saddle_of_one_lt_sq
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.isSaddlePoint_boundary
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.not_bddAbove_of_sq_lt_one
 #print axioms GameTheoryLib.Examples.QuadraticSaddle.exists_saddle_iff
+
+-- Headline worked examples · Dynamic
+#print axioms GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop
+#print axioms GameTheoryLib.Examples.Minimax.move_order_gap
+#print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
+#print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
+#print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
 #print axioms GameTheoryLib.Examples.ScalarLQ.wellPosed_iff
 #print axioms GameTheoryLib.Examples.ScalarLQ.boundary_saddle
 #print axioms GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt
@@ -409,52 +432,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQNash.row_deviation
 #print axioms GameTheoryLib.Examples.ScalarLQNash.col_deviation
-#print axioms GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff
-#print axioms GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff
-#print axioms GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate
-#print axioms GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal
-#print axioms GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal
-#print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isEquilibrium_iff_solvesVI
-#print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
-#print axioms GameTheoryLib.MeanFieldGame.eq_of_isStrictAt
-#print axioms GameTheoryLib.MeanFieldGame.policy_eq_of_isStrictAt
-#print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium_of_isMonotone
-#print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
-#print axioms GameTheoryLib.Examples.TwoSites.isStrictAt_one
-#print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move
-#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le
-#print axioms GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium
-#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff
-#print axioms GameTheoryLib.MeanFieldGame.IsPotential.isMonotone
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq
-#print axioms GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_withHistory
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_affine
-#print axioms GameTheoryLib.Examples.TwoSites.isPotential
-#print axioms GameTheoryLib.MeanFieldGame.IsPotential.hasCurvatureBound
-#print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_isBestReplyRun
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isFrankWolfe
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_last
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_best
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_of_const
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_last
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
-#print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
-#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff
-#print axioms GameTheoryLib.Examples.TwoSites.share_two_rounds
-#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_two_rounds_iff
-#print axioms GameTheoryLib.Examples.PushingCost.sum_potential_le
-#print axioms GameTheoryLib.Examples.PushingCost.isEquilibrium_iff
-#print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess
-#print axioms GameTheoryLib.Examples.BinarySensor.bayesRisk_eq
-#print axioms GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq
-#print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
+
+-- Headline worked examples · ExtensiveForm
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff
 #print axioms GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better
 #print axioms GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff
@@ -463,12 +442,45 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall
 #print axioms GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome
+
+-- Headline worked examples · Information
+#print axioms GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff
+#print axioms GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff
+#print axioms GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate
+#print axioms GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal
+#print axioms GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal
+#print axioms GameTheoryLib.Examples.BinarySensor.sensor_postprocess
+#print axioms GameTheoryLib.Examples.BinarySensor.bayesRisk_eq
+#print axioms GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq
+#print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
+
+-- Headline worked examples · Repeated
+#print axioms GameTheoryLib.Examples.TwoState.value_eq
+#print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
+#print axioms GameTheoryLib.Examples.TwoState.optimal_first_move
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_gap
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_regrets
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_saddle
+#print axioms GameTheoryLib.Examples.MatchingPennies.cycle_empirical_gap
+#print axioms GameTheoryLib.Examples.MatchingPennies.hedge_gap_le
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero
 #print axioms GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
+
+-- Headline worked examples · MeanField
+#print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
+#print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
+#print axioms GameTheoryLib.Examples.TwoSites.isStrictAt_one
+#print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move
+#print axioms GameTheoryLib.Examples.TwoSites.isPotential
+#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.TwoSites.share_two_rounds
+#print axioms GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_two_rounds_iff
+#print axioms GameTheoryLib.Examples.PushingCost.sum_potential_le
+#print axioms GameTheoryLib.Examples.PushingCost.isEquilibrium_iff
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

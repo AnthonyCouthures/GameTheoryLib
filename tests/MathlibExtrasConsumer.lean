@@ -2,6 +2,195 @@ import GameTheoryLib.MathlibExtras
 
 open GameTheoryLib.MathlibExtras
 
+-- Keep sections sorted alphabetically by topic.
+
+section EmpiricalLaw
+
+open Convexity
+
+-- The empirical law of three draws gives a repeated value weight two thirds.
+example : (empiricalLaw ![true, false, true]).weights true = 2 / 3 := by
+  rw [← iConvexComb_weights_single, iConvexComb_empiricalLaw, Fin.sum_univ_three]
+  norm_num [Finsupp.single_apply]
+
+-- The distance is the `ℓ¹` norm. For laws at different points it is two, not one.
+example : l1Dist (.single true : StdSimplex ℝ Bool) (.single false) = 2 := by
+  norm_num [l1Dist, Finsupp.single_apply]
+
+-- A hundred independent coins with the same bias are on average within one tenth of it.
+example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).iConvexComb fun x =>
+    l1Dist (empiricalLaw x) q) ≤ 1 / 10 := by
+  refine (iConvexComb_l1Dist_empiricalLaw_le (fun _ : Fin 100 => q) (fun _ => id) (m := q)
+    fun _ => StdSimplex.map_id q).trans ?_
+  rw [Real.sqrt_le_left (by norm_num)]
+  norm_num
+
+end EmpiricalLaw
+
+section FirstOrder
+
+-- Even at the corner of the nonnegative orthant, coordinate tests suffice.
+example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
+    (hc : ConvexOn ℝ {x | ∀ i, 0 ≤ x i} f) (hd : DifferentiableAt ℝ f 0)
+    (hm : ∀ i, ∀ t : ℝ, 0 ≤ t → f 0 ≤ f (Function.update 0 i t))
+    (y : ι → ℝ) (hy : ∀ i, 0 ≤ y i) : f 0 ≤ f y :=
+  isMinOn_iff.mp (isMinOn_of_coordinatewise (S := fun _ => Set.Ici (0 : ℝ))
+    hc (fun _ => show (0 : ℝ) ≤ 0 from le_rfl) hd.differentiableWithinAt hm) y hy
+
+end FirstOrder
+
+section FrankWolfe
+
+open scoped NNReal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E} {f : E → ℝ}
+  {x s : ℕ → E}
+
+-- A concave function with a Lipschitz derivative on a bounded convex set. The set may
+-- have empty interior, so the derivative is taken within it.
+example {D : E → E →L[ℝ] ℝ} {L : ℝ≥0} {R : ℝ} (hf : ConcaveOn ℝ K f)
+    (hd : ∀ x ∈ K, HasFDerivWithinAt f (D x) K x) (hL : LipschitzOnWith L D K)
+    (hR : ∀ x ∈ K, ∀ y ∈ K, ‖y - x‖ ≤ R)
+    (h : IsFrankWolfe K (fun x => (D x : E →ₗ[ℝ] ℝ)) (fun k => 2 / (k + 2)) x s) {y : E}
+    (hy : y ∈ K) : f y - f (x 98) ≤ L * R ^ 2 / 50 ∧ D (x 98) (y - x 98) ≤ L * R ^ 2 / 5 := by
+  have hC := hasCurvatureBound_of_lipschitzOnWith hf.1 hd hL hR
+  have hD : ∀ x ∈ K, ∀ y ∈ K, f y - f x ≤ (D x : E →ₗ[ℝ] ℝ) (y - x) :=
+    fun x hx _ hy => sub_le_fderiv_of_concaveOn hf hx (hd x hx) hy
+  have h1 := h.sub_le hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
+  have h2 := h.gain_le_of_last hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
+  have hs : √((98 : ℕ) + 2 : ℝ) = 10 :=
+    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
+  rw [hs] at h2
+  refine ⟨h1.trans_eq ?_, h2.trans_eq ?_⟩
+  · push_cast
+    ring
+  · ring
+
+-- A linear objective has no curvature, so the gap is zero from the second step on.
+example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
+    (h : IsFrankWolfe K (fun _ => l) (fun k => 2 / (k + 2)) x s) {y : E} (hy : y ∈ K) :
+    l (y - x 2) ≤ 0 := by
+  have hC : HasCurvatureBound K l (fun _ => l) 0 := by
+    intro x _ y _ γ _
+    simp
+  simpa using h.gain_le_of_last hK hC (fun x _ y _ => (map_sub l y x).ge) (fun _ => rfl)
+    le_rfl hy
+
+end FrankWolfe
+
+section Graph
+
+open GraphFlow
+
+variable {V : Type*} (G : SimpleGraph V)
+
+example : curl G ∘ₗ grad G = 0 := curl_comp_grad G
+
+variable [Fintype V]
+
+example (X : EdgeFlow G) (p : V) : (grad G).adjoint X p = ∑ q, X q p :=
+  adjoint_grad_apply G X p
+
+example (T : TriangleFlow G) (p q : V) : (curl G).adjoint T p q = ∑ r, T p q r :=
+  adjoint_curl_apply G T p q
+
+example : (laplacian₁ G).ker = (curl G).ker ⊓ (grad G).adjoint.ker :=
+  ker_laplacian₁ G
+
+example (X : EdgeFlow G) :
+    ∃! c : (grad G).range × (laplacian₁ G).ker × (curl G).adjoint.range,
+      (c.1 : EdgeFlow G) + c.2.1 + c.2.2 = X :=
+  (GraphFlow.helmholtz G).existsUnique X
+
+end Graph
+
+section MirrorMaps
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
+
+-- The minimizer can lie on the boundary of a set with empty interior.
+example {f : E → ℝ} {x y : E} (hf : StrongConvexOn K 2 f) (hx : x ∈ K) (hmin : IsMinOn f K x)
+    (hy : y ∈ K) (h : f y = f x) : y = x := by
+  have := add_sq_norm_sub_le_of_isMinOn hf hx hmin hy
+  exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (y - x)]))
+
+-- Euclidean projection is a mirror map, so the general Lipschitz bound applies.
+example (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) (y z : E) :
+    ‖(metricProjection hne hc hv z : E) - metricProjection hne hc hv y‖ ≤ ‖z - y‖ := by
+  simpa using (isMirrorMap_metricProjection hne hc hv).norm_sub_le
+    (strongConvexOn_half_sq_norm hv) one_pos y z
+
+-- Continuous regularizers on compact sets have mirror maps without further structure.
+example (hne : K.Nonempty) (hK : IsCompact K) (a : E) :
+    ∃ Q, IsMirrorMap K (fun x => ‖x - a‖) Q :=
+  exists_isMirrorMap hne hK
+    ((show Continuous fun x : E => ‖x - a‖ by fun_prop).lowerSemicontinuous.lowerSemicontinuousOn K)
+
+-- Strong convexity of negative entropy makes softmax nonexpansive for the Euclidean norm.
+example {A : Type*} [Fintype A] [Nonempty A] (y z : EuclideanSpace ℝ A) :
+    ‖softmax z - softmax y‖ ≤ ‖z - y‖ := by
+  simpa using isMirrorMap_softmax.norm_sub_le strongConvexOn_negEntropy one_pos y z
+
+end MirrorMaps
+
+section Mixture
+
+open Convexity
+
+-- Halfway between two points, each point has weight one half.
+example :
+    (mix (.single true) (.single false : StdSimplex ℝ Bool) (1 / 2)).weights true = 1 / 2 := by
+  rw [weights_mix _ _ (by norm_num)]
+  norm_num [Finsupp.single_apply]
+
+-- A linear function of the law is concave.
+example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex ℝ ι => p.iConvexComb f :=
+  fun p q _ hs => (iConvexComb_mix p q hs f).ge
+
+end Mixture
+
+section MixturePaths
+
+open Convexity
+
+-- Halfway along the path from its midpoint, three quarters of the path are done.
+example (p q : StdSimplex ℝ Bool) : mix (mix p q (1 / 2)) q (1 / 2) = mix p q (3 / 4) := by
+  have h := mix_mix p q (s := 1 / 2) (u := 3 / 4) (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  exact h
+
+end MixturePaths
+
+section MonotoneVI
+
+open scoped RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {F : E → E}
+
+-- The zero field is monotone, and every feasible point solves its inequality.
+example (x : K) : SolvesVI K (fun _ => 0) x := fun _ _ => by rw [inner_zero_left]
+
+-- Monotonicity makes the solution set convex: Minty's inequalities are linear in `x`.
+example (hv : Convex ℝ K) (hF : ContinuousOn F K) (hmono : StronglyMonotoneOn K F 0)
+    {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hab : a + b = 1) :
+    SolvesVI K F ⟨a • x.val + b • y.val, hv x.property y.property ha hb hab⟩ := by
+  rw [solvesVI_iff_forall_inner hv hF hmono] at hx hy ⊢
+  intro z hz
+  have h : z - (a • x.val + b • y.val) = a • (z - x.val) + b • (z - y.val) := by
+    rw [smul_sub, smul_sub, sub_add_sub_comm, ← add_smul, hab, one_smul]
+  rw [h, inner_add_right, real_inner_smul_right, real_inner_smul_right]
+  exact add_nonneg (mul_nonneg ha (hx z hz)) (mul_nonneg hb (hy z hz))
+
+-- A strongly monotone continuous field needs no Lipschitz bound on a compact set.
+example (hne : K.Nonempty) (hc : IsCompact K) (hv : Convex ℝ K) (hF : ContinuousOn F K) {m : ℝ}
+    (hm : 0 < m) (hmono : StronglyMonotoneOn K F m) : ∃! x : K, SolvesVI K F x := by
+  obtain ⟨x, hx⟩ := exists_solvesVI_of_monotone hne hc hv hF fun x hx y hy =>
+    (mul_le_mul_of_nonneg_right hm.le (sq_nonneg _)).trans (hmono x hx y hy)
+  exact ⟨x, hx, fun _ hy => hy.unique hx (hmono.strict hm)⟩
+
+end MonotoneVI
+
 section MoorePenrose
 
 variable {E F H : Type*}
@@ -30,31 +219,52 @@ example (M : F →ₗ[ℝ] H) (h : M ∘ₗ L = 0) :
 
 end MoorePenrose
 
-section Graph
+section MultiAffine
 
-open GraphFlow
+open Function
 
-variable {V : Type*} (G : SimpleGraph V)
+-- For the product of two numbers in the unit interval, a joint move from `0` to `δ` has no
+-- first-order effect, because neither single move to `1` changes the product.
+example (δ : unitInterval) :
+    let U : (Fin 2 → unitInterval) → ℝ := fun x => x 0 * x 1
+    |U (fun _ => δ) - U 0| ≤ 2 * 1 * δ * 2 ∧ |U (fun _ => δ) - U 0| ≤ 4 * 1 * δ ^ 2 * 2 ^ 2 := by
+  intro U
+  have hB (x) : |U x| ≤ 1 := (abs_of_nonneg (x 0 * x 1).2.1).trans_le (x 0 * x 1).2.2
+  have hU (x : Fin 2 → unitInterval) (i) :
+      U (update x i δ) = (1 - δ) * U (update x i 0) + δ * U (update x i 1) := by
+    fin_cases i <;> simp [U, mul_comm]
+  have h₁ := abs_piecewise_sub_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+    fun _ _ => rfl
+  have h₂ := abs_piecewise_sub_sum_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
+  exact ⟨by simpa using h₁, by simpa [U] using h₂⟩
 
-example : curl G ∘ₗ grad G = 0 := curl_comp_grad G
+end MultiAffine
 
-variable [Fintype V]
+section PartialUniqueness
 
-example (X : EdgeFlow G) (p : V) : (grad G).adjoint X p = ∑ q, X q p :=
-  adjoint_grad_apply G X p
+open scoped RealInnerProductSpace
 
-example (T : TriangleFlow G) (p q : V) : (curl G).adjoint T p q = ∑ r, T p q r :=
-  adjoint_curl_apply G T p q
+-- If the field is strict in the first coordinate only, all solutions share this coordinate.
+example {K : Set (EuclideanSpace ℝ (Fin 2))}
+    {F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (h : ∀ x ∈ K, ∀ y ∈ K, x 0 ≠ y 0 → 0 < ⟪F x - F y, x - y⟫) {x y : K} (hx : SolvesVI K F x)
+    (hy : SolvesVI K F y) : x.val 0 = y.val 0 :=
+  hx.map_eq (g := fun z => z 0) hy h
 
-example : (laplacian₁ G).ker = (curl G).ker ⊓ (grad G).adjoint.ker :=
-  ker_laplacian₁ G
+end PartialUniqueness
 
-example (X : EdgeFlow G) :
-    ∃! c : (grad G).range × (laplacian₁ G).ker × (curl G).adjoint.range,
-      (c.1 : EdgeFlow G) + c.2.1 + c.2.2 = X :=
-  (GraphFlow.helmholtz G).existsUnique X
+section PiL2
 
-end Graph
+open scoped RealInnerProductSpace
+
+example {ι : Type*} [Fintype ι] {E : ι → Type*}
+    [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
+    {s : ∀ i, Set (E i)} {x v : PiLp 2 E} (hx : ∀ i, x i ∈ s i)
+    (h : ∀ y : PiLp 2 E, (∀ i, y i ∈ s i) → 0 ≤ ⟪v, y - x⟫) (i : ι) {a : E i} (ha : a ∈ s i) :
+    0 ≤ ⟪v i, a - x i⟫ :=
+  (inner_sub_nonneg_on_pi_iff hx v).mp h i a ha
+
+end PiL2
 
 section PrefixLaws
 
@@ -87,6 +297,52 @@ example (q : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X) (h : ∀ n a, p n
   exact integral_step q n f
 
 end PrefixLaws
+
+section QuadraticAndSchur
+
+open Matrix
+
+example {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
+    {R : Matrix m m ℝ} {S : Matrix p p ℝ} (hR : R.PosDef) (hS : S.PosDef) (M : Matrix m p ℝ) :
+    (S + Mᵀ * R⁻¹ * M).PosDef ∧ IsUnit (fromBlocks R M Mᵀ (-S)) :=
+  ⟨posDef_schurComplement_right hR hS M, isUnit_fromBlocks_neg hR hS M⟩
+
+example {n : Type*} [Fintype n] {A B : Matrix n n ℝ} (hA : A.IsSymm) (hB : B.IsSymm)
+    (h : ∀ x : n → ℝ, x ⬝ᵥ A *ᵥ x = x ⬝ᵥ B *ᵥ x) : A = B :=
+  isSymm_ext_dotProduct_mulVec hA hB h
+
+example {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℝ} (hH : H.PosDef)
+    (b u : m → ℝ) (c : ℝ) :
+    c - b ⬝ᵥ H⁻¹ *ᵥ b ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
+  min_le_quadratic_of_posDef hH b c u
+
+example {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℝ} (hH : H.PosDef) (b : m → ℝ) (c : ℝ) :
+    ∃! uStar : m → ℝ, ∀ u,
+      uStar ⬝ᵥ H *ᵥ uStar + 2 * (b ⬝ᵥ uStar) + c ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
+  existsUnique_isGlobalMin_quadratic hH b c
+
+-- No individual sign conditions on the two weights are needed.
+example {m n : Type*} [Fintype m] [Fintype n] {B : Matrix n m ℝ}
+    {P : Matrix n n ℝ} {R : Matrix m m ℝ} (hP : P.IsSymm)
+    (hH : (R + Bᵀ * P * B).PosSemidef) (y : n → ℝ) (u : m → ℝ)
+    (hu : (R + Bᵀ * P * B) *ᵥ u + (Bᵀ * P) *ᵥ y = 0) (v : m → ℝ) :
+    u ⬝ᵥ R *ᵥ u + (y + B *ᵥ u) ⬝ᵥ P *ᵥ (y + B *ᵥ u) ≤
+      v ⬝ᵥ R *ᵥ v + (y + B *ᵥ v) ⬝ᵥ P *ᵥ (y + B *ᵥ v) := by
+  simpa only [zero_add] using (isGlobalMin_affine_quadratic_iff hP hH 0 y u).mpr hu v
+
+example {m : Type*} [Fintype m] [DecidableEq m] {S : Matrix m m ℝ} (hS : S.PosDef)
+    (s wStar : m → ℝ) (c : ℝ) :
+    (∀ w, -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c ≤
+        -(wStar ⬝ᵥ S *ᵥ wStar) + 2 * (s ⬝ᵥ wStar) + c) ↔
+      wStar = S⁻¹ *ᵥ s :=
+  isGlobalMax_neg_quadratic_iff_eq_inv_mulVec hS
+
+example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
+    (hv : v ⬝ᵥ S *ᵥ v < 0) (s : m → ℝ) (c : ℝ) :
+    ¬ BddAbove (Set.range fun w : m → ℝ => -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c) :=
+  not_bddAbove_neg_quadratic_of_exists_neg hv s c
+
+end QuadraticAndSchur
 
 section StdSimplex
 
@@ -161,6 +417,21 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → Type*}
 
 end StdSimplex
 
+section StepSizes
+
+open Filter Topology
+
+example {γ d : ℕ → ℝ} (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : Tendsto γ atTop (𝓝 0)) (hdiv : ¬ Summable γ)
+    (hd₀ : ∀ n, 0 ≤ d n) (hd : ∀ n, d (n + 1) ≤ d n + 3 * γ n)
+    (hs : Summable fun n => γ n * d n) : Tendsto d atTop (𝓝 0) :=
+  tendsto_zero_of_summable_mul hγ hγ₀ hdiv hd₀ hd hs
+
+example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
+    Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=
+  ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
+
+end StepSizes
+
 section VariationalInequalities
 
 open scoped NNReal RealInnerProductSpace
@@ -213,184 +484,6 @@ example (h : StronglyMonotoneOn K F m) (hlip : LipschitzOnWith L F K) (hL : 0 < 
 
 end VariationalInequalities
 
-section PartialUniqueness
-
-open scoped RealInnerProductSpace
-
--- If the field is strict in the first coordinate only, all solutions share this coordinate.
-example {K : Set (EuclideanSpace ℝ (Fin 2))}
-    {F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
-    (h : ∀ x ∈ K, ∀ y ∈ K, x 0 ≠ y 0 → 0 < ⟪F x - F y, x - y⟫) {x y : K} (hx : SolvesVI K F x)
-    (hy : SolvesVI K F y) : x.val 0 = y.val 0 :=
-  hx.map_eq (g := fun z => z 0) hy h
-
-end PartialUniqueness
-
-section MonotoneVI
-
-open scoped RealInnerProductSpace
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {F : E → E}
-
--- The zero field is monotone, and every feasible point solves its inequality.
-example (x : K) : SolvesVI K (fun _ => 0) x := fun _ _ => by rw [inner_zero_left]
-
--- Monotonicity makes the solution set convex: Minty's inequalities are linear in `x`.
-example (hv : Convex ℝ K) (hF : ContinuousOn F K) (hmono : StronglyMonotoneOn K F 0)
-    {x y : K} (hx : SolvesVI K F x) (hy : SolvesVI K F y) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hab : a + b = 1) :
-    SolvesVI K F ⟨a • x.val + b • y.val, hv x.property y.property ha hb hab⟩ := by
-  rw [solvesVI_iff_forall_inner hv hF hmono] at hx hy ⊢
-  intro z hz
-  have h : z - (a • x.val + b • y.val) = a • (z - x.val) + b • (z - y.val) := by
-    rw [smul_sub, smul_sub, sub_add_sub_comm, ← add_smul, hab, one_smul]
-  rw [h, inner_add_right, real_inner_smul_right, real_inner_smul_right]
-  exact add_nonneg (mul_nonneg ha (hx z hz)) (mul_nonneg hb (hy z hz))
-
--- A strongly monotone continuous field needs no Lipschitz bound on a compact set.
-example (hne : K.Nonempty) (hc : IsCompact K) (hv : Convex ℝ K) (hF : ContinuousOn F K) {m : ℝ}
-    (hm : 0 < m) (hmono : StronglyMonotoneOn K F m) : ∃! x : K, SolvesVI K F x := by
-  obtain ⟨x, hx⟩ := exists_solvesVI_of_monotone hne hc hv hF fun x hx y hy =>
-    (mul_le_mul_of_nonneg_right hm.le (sq_nonneg _)).trans (hmono x hx y hy)
-  exact ⟨x, hx, fun _ hy => hy.unique hx (hmono.strict hm)⟩
-
-end MonotoneVI
-
-section FrankWolfe
-
-open scoped NNReal
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K : Set E} {f : E → ℝ}
-  {x s : ℕ → E}
-
--- A concave function with a Lipschitz derivative on a bounded convex set. The set may
--- have empty interior, so the derivative is taken within it.
-example {D : E → E →L[ℝ] ℝ} {L : ℝ≥0} {R : ℝ} (hf : ConcaveOn ℝ K f)
-    (hd : ∀ x ∈ K, HasFDerivWithinAt f (D x) K x) (hL : LipschitzOnWith L D K)
-    (hR : ∀ x ∈ K, ∀ y ∈ K, ‖y - x‖ ≤ R)
-    (h : IsFrankWolfe K (fun x => (D x : E →ₗ[ℝ] ℝ)) (fun k => 2 / (k + 2)) x s) {y : E}
-    (hy : y ∈ K) : f y - f (x 98) ≤ L * R ^ 2 / 50 ∧ D (x 98) (y - x 98) ≤ L * R ^ 2 / 5 := by
-  have hC := hasCurvatureBound_of_lipschitzOnWith hf.1 hd hL hR
-  have hD : ∀ x ∈ K, ∀ y ∈ K, f y - f x ≤ (D x : E →ₗ[ℝ] ℝ) (y - x) :=
-    fun x hx _ hy => sub_le_fderiv_of_concaveOn hf hx (hd x hx) hy
-  have h1 := h.sub_le hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
-  have h2 := h.gain_le_of_last hf.1 hC hD (fun _ => rfl) (n := 98) (by norm_num) hy
-  have hs : √((98 : ℕ) + 2 : ℝ) = 10 :=
-    (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).mpr (by norm_num)
-  rw [hs] at h2
-  refine ⟨h1.trans_eq ?_, h2.trans_eq ?_⟩
-  · push_cast
-    ring
-  · ring
-
--- A linear objective has no curvature, so the gap is zero from the second step on.
-example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
-    (h : IsFrankWolfe K (fun _ => l) (fun k => 2 / (k + 2)) x s) {y : E} (hy : y ∈ K) :
-    l (y - x 2) ≤ 0 := by
-  have hC : HasCurvatureBound K l (fun _ => l) 0 := by
-    intro x _ y _ γ _
-    simp
-  simpa using h.gain_le_of_last hK hC (fun x _ y _ => (map_sub l y x).ge) (fun _ => rfl)
-    le_rfl hy
-
-end FrankWolfe
-
--- Even at the corner of the nonnegative orthant, coordinate tests suffice.
-example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
-    (hc : ConvexOn ℝ {x | ∀ i, 0 ≤ x i} f) (hd : DifferentiableAt ℝ f 0)
-    (hm : ∀ i, ∀ t : ℝ, 0 ≤ t → f 0 ≤ f (Function.update 0 i t))
-    (y : ι → ℝ) (hy : ∀ i, 0 ≤ y i) : f 0 ≤ f y :=
-  isMinOn_iff.mp (isMinOn_of_coordinatewise (S := fun _ => Set.Ici (0 : ℝ))
-    hc (fun _ => show (0 : ℝ) ≤ 0 from le_rfl) hd.differentiableWithinAt hm) y hy
-
-section PiL2
-
-open scoped RealInnerProductSpace
-
-example {ι : Type*} [Fintype ι] {E : ι → Type*}
-    [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
-    {s : ∀ i, Set (E i)} {x v : PiLp 2 E} (hx : ∀ i, x i ∈ s i)
-    (h : ∀ y : PiLp 2 E, (∀ i, y i ∈ s i) → 0 ≤ ⟪v, y - x⟫) (i : ι) {a : E i} (ha : a ∈ s i) :
-    0 ≤ ⟪v i, a - x i⟫ :=
-  (inner_sub_nonneg_on_pi_iff hx v).mp h i a ha
-
-end PiL2
-
-section QuadraticAndSchur
-
-open Matrix
-
-example {m p : Type*} [Fintype m] [Fintype p] [DecidableEq m] [DecidableEq p]
-    {R : Matrix m m ℝ} {S : Matrix p p ℝ} (hR : R.PosDef) (hS : S.PosDef) (M : Matrix m p ℝ) :
-    (S + Mᵀ * R⁻¹ * M).PosDef ∧ IsUnit (fromBlocks R M Mᵀ (-S)) :=
-  ⟨posDef_schurComplement_right hR hS M, isUnit_fromBlocks_neg hR hS M⟩
-
-example {n : Type*} [Fintype n] {A B : Matrix n n ℝ} (hA : A.IsSymm) (hB : B.IsSymm)
-    (h : ∀ x : n → ℝ, x ⬝ᵥ A *ᵥ x = x ⬝ᵥ B *ᵥ x) : A = B :=
-  isSymm_ext_dotProduct_mulVec hA hB h
-
-example {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℝ} (hH : H.PosDef)
-    (b u : m → ℝ) (c : ℝ) :
-    c - b ⬝ᵥ H⁻¹ *ᵥ b ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
-  min_le_quadratic_of_posDef hH b c u
-
-example {m : Type*} [Fintype m] {H : Matrix m m ℝ} (hH : H.PosDef) (b : m → ℝ) (c : ℝ) :
-    ∃! uStar : m → ℝ, ∀ u,
-      uStar ⬝ᵥ H *ᵥ uStar + 2 * (b ⬝ᵥ uStar) + c ≤ u ⬝ᵥ H *ᵥ u + 2 * (b ⬝ᵥ u) + c :=
-  existsUnique_isGlobalMin_quadratic hH b c
-
--- No individual sign conditions on the two weights are needed.
-example {m n : Type*} [Fintype m] [Fintype n] {B : Matrix n m ℝ}
-    {P : Matrix n n ℝ} {R : Matrix m m ℝ} (hP : P.IsSymm)
-    (hH : (R + Bᵀ * P * B).PosSemidef) (y : n → ℝ) (u : m → ℝ)
-    (hu : (R + Bᵀ * P * B) *ᵥ u + (Bᵀ * P) *ᵥ y = 0) (v : m → ℝ) :
-    u ⬝ᵥ R *ᵥ u + (y + B *ᵥ u) ⬝ᵥ P *ᵥ (y + B *ᵥ u) ≤
-      v ⬝ᵥ R *ᵥ v + (y + B *ᵥ v) ⬝ᵥ P *ᵥ (y + B *ᵥ v) := by
-  simpa only [zero_add] using (isGlobalMin_affine_quadratic_iff hP hH 0 y u).mpr hu v
-
-example {m : Type*} [Fintype m] [DecidableEq m] {S : Matrix m m ℝ} (hS : S.PosDef)
-    (s wStar : m → ℝ) (c : ℝ) :
-    (∀ w, -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c ≤
-        -(wStar ⬝ᵥ S *ᵥ wStar) + 2 * (s ⬝ᵥ wStar) + c) ↔
-      wStar = S⁻¹ *ᵥ s :=
-  isGlobalMax_neg_quadratic_iff_eq_inv_mulVec hS
-
-example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
-    (hv : v ⬝ᵥ S *ᵥ v < 0) (s : m → ℝ) (c : ℝ) :
-    ¬ BddAbove (Set.range fun w : m → ℝ => -(w ⬝ᵥ S *ᵥ w) + 2 * (s ⬝ᵥ w) + c) :=
-  not_bddAbove_neg_quadratic_of_exists_neg hv s c
-
-end QuadraticAndSchur
-
-section MirrorMaps
-
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
-
--- The minimizer can lie on the boundary of a set with empty interior.
-example {f : E → ℝ} {x y : E} (hf : StrongConvexOn K 2 f) (hx : x ∈ K) (hmin : IsMinOn f K x)
-    (hy : y ∈ K) (h : f y = f x) : y = x := by
-  have := add_sq_norm_sub_le_of_isMinOn hf hx hmin hy
-  exact sub_eq_zero.mp (norm_eq_zero.mp (by nlinarith [norm_nonneg (y - x)]))
-
--- Euclidean projection is a mirror map, so the general Lipschitz bound applies.
-example (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) (y z : E) :
-    ‖(metricProjection hne hc hv z : E) - metricProjection hne hc hv y‖ ≤ ‖z - y‖ := by
-  simpa using (isMirrorMap_metricProjection hne hc hv).norm_sub_le
-    (strongConvexOn_half_sq_norm hv) one_pos y z
-
--- Continuous regularizers on compact sets have mirror maps without further structure.
-example (hne : K.Nonempty) (hK : IsCompact K) (a : E) :
-    ∃ Q, IsMirrorMap K (fun x => ‖x - a‖) Q :=
-  exists_isMirrorMap hne hK
-    ((show Continuous fun x : E => ‖x - a‖ by fun_prop).lowerSemicontinuous.lowerSemicontinuousOn K)
-
--- Strong convexity of negative entropy makes softmax nonexpansive for the Euclidean norm.
-example {A : Type*} [Fintype A] [Nonempty A] (y z : EuclideanSpace ℝ A) :
-    ‖softmax z - softmax y‖ ≤ ‖z - y‖ := by
-  simpa using isMirrorMap_softmax.norm_sub_le strongConvexOn_negEntropy one_pos y z
-
-end MirrorMaps
-
 section VariationalStability
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K S : Set E} {F : E → E}
@@ -401,90 +494,3 @@ example (hS : IsVariationallyStable K F S) (hv : Convex ℝ K) (hF : ContinuousO
   ((hS.solvesVI_iff hv hF p).mpr hp).unique ((hS.solvesVI_iff hv hF q).mpr hq) h
 
 end VariationalStability
-
-section Mixture
-
-open Convexity
-
--- Halfway between two points, each point has weight one half.
-example :
-    (mix (.single true) (.single false : StdSimplex ℝ Bool) (1 / 2)).weights true = 1 / 2 := by
-  rw [weights_mix _ _ (by norm_num)]
-  norm_num [Finsupp.single_apply]
-
--- A linear function of the law is concave.
-example {ι : Type*} (f : ι → ℝ) : IsConcaveOnSimplex fun p : StdSimplex ℝ ι => p.iConvexComb f :=
-  fun p q _ hs => (iConvexComb_mix p q hs f).ge
-
-end Mixture
-
-section MultiAffine
-
-open Function
-
--- For the product of two numbers in the unit interval, a joint move from `0` to `δ` has no
--- first-order effect, because neither single move to `1` changes the product.
-example (δ : unitInterval) :
-    let U : (Fin 2 → unitInterval) → ℝ := fun x => x 0 * x 1
-    |U (fun _ => δ) - U 0| ≤ 2 * 1 * δ * 2 ∧ |U (fun _ => δ) - U 0| ≤ 4 * 1 * δ ^ 2 * 2 ^ 2 := by
-  intro U
-  have hB (x) : |U x| ≤ 1 := (abs_of_nonneg (x 0 * x 1).2.1).trans_le (x 0 * x 1).2.2
-  have hU (x : Fin 2 → unitInterval) (i) :
-      U (update x i δ) = (1 - δ) * U (update x i 0) + δ * U (update x i 1) := by
-    fin_cases i <;> simp [U, mul_comm]
-  have h₁ := abs_piecewise_sub_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
-    fun _ _ => rfl
-  have h₂ := abs_piecewise_sub_sum_le (μ := 0) (μ' := fun _ => δ) (ν := 1) δ.2.1 hB hU .univ
-  exact ⟨by simpa using h₁, by simpa [U] using h₂⟩
-
-end MultiAffine
-
-section StepSizes
-
-open Filter Topology
-
-example {γ d : ℕ → ℝ} (hγ : ∀ n, 0 ≤ γ n) (hγ₀ : Tendsto γ atTop (𝓝 0)) (hdiv : ¬ Summable γ)
-    (hd₀ : ∀ n, 0 ≤ d n) (hd : ∀ n, d (n + 1) ≤ d n + 3 * γ n)
-    (hs : Summable fun n => γ n * d n) : Tendsto d atTop (𝓝 0) :=
-  tendsto_zero_of_summable_mul hγ hγ₀ hdiv hd₀ hd hs
-
-example : ¬ Summable (fun n : ℕ => 1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ∧
-    Summable (fun n : ℕ => (1 / ((n : ℝ) + 1) ^ (3 / 4 : ℝ)) ^ 2) :=
-  ⟨not_summable_one_div_add_one_rpow (by norm_num), summable_one_div_add_one_rpow_sq (by norm_num)⟩
-
-end StepSizes
-
-section EmpiricalLaw
-
-open Convexity
-
--- The empirical law of three draws gives a repeated value weight two thirds.
-example : (empiricalLaw ![true, false, true]).weights true = 2 / 3 := by
-  rw [← iConvexComb_weights_single, iConvexComb_empiricalLaw, Fin.sum_univ_three]
-  norm_num [Finsupp.single_apply]
-
--- The distance is the `ℓ¹` norm. For laws at different points it is two, not one.
-example : l1Dist (.single true : StdSimplex ℝ Bool) (.single false) = 2 := by
-  norm_num [l1Dist, Finsupp.single_apply]
-
--- A hundred independent coins with the same bias are on average within one tenth of it.
-example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).iConvexComb fun x =>
-    l1Dist (empiricalLaw x) q) ≤ 1 / 10 := by
-  refine (iConvexComb_l1Dist_empiricalLaw_le (fun _ : Fin 100 => q) (fun _ => id) (m := q)
-    fun _ => StdSimplex.map_id q).trans ?_
-  rw [Real.sqrt_le_left (by norm_num)]
-  norm_num
-
-end EmpiricalLaw
-
-section MixturePaths
-
-open Convexity
-
--- Halfway along the path from its midpoint, three quarters of the path are done.
-example (p q : StdSimplex ℝ Bool) : mix (mix p q (1 / 2)) q (1 / 2) = mix p q (3 / 4) := by
-  have h := mix_mix p q (s := 1 / 2) (u := 3 / 4) (by norm_num) (by norm_num)
-  norm_num at h ⊢
-  exact h
-
-end MixturePaths

@@ -67,7 +67,19 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 - **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
   declaration across all `GameTheoryLib/**/*.lean` files against
   `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
-  `Audit.lean` only for **headline / landmark theorems**.
+  `Audit.lean` only for **headline / landmark theorems**, under the matching
+  phase or worked-example pillar subsection.
+- **Consumer tests & merge-friendly organization:** Add worked-example checks
+  to the matching per-pillar suite under `tests/Examples/<Pillar>Consumer.lean`
+  (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
+  umbrella smoke test). Keep sections in
+  [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean), tables in
+  [REFERENCES.md](REFERENCES.md), and entries in
+  [blueprint/src/references.bib](blueprint/src/references.bib) sorted
+  alphabetically. Keep umbrella docstrings concise at the topic level (without
+  listing every leaf file), and record subphase completion in
+  [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) rather than repeating
+  phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
 - **Catalog generation & verification:** `website/catalog.json` is generated
   locally (and gitignored) whenever you run `node check.mjs` or
   `node website/build.mjs --refresh`. Keep both `website/catalog.json` and
