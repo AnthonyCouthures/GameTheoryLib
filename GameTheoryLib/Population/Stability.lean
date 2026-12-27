@@ -28,7 +28,7 @@ public section
 open Convexity Filter MathlibExtras Set
 open scoped Topology
 
-variable {A : Type*} (G : PopulationGame A) (x : MixedStrategy A)
+variable {A : Type*} (G : PopulationGame A) (x : StdSimplex ℝ A)
 
 /-- In every other nearby state, `x` earns more than the average payoff.
 
@@ -62,14 +62,14 @@ matching. -/
   ∀ y, y ≠ x → ∃ ε₀ ∈ Ioc (0 : ℝ) 1, ∀ ε ∈ Ioo 0 ε₀,
     G.groupPayoff y (mix x y ε) < G.groupPayoff x (mix x y ε)
 
-variable {G x} {y : MixedStrategy A}
+variable {G x} {y : StdSimplex ℝ A}
 
 /-- A barrier that works for all mutants works for each of them. -/
 theorem HasInvasionBarrier.resistsMutants (h : G.HasInvasionBarrier x) : G.ResistsMutants x :=
   fun y hy => h.imp fun _ hε => ⟨hε.1, hε.2 y hy⟩
 
 /-- A mixture with a positive weight on `y` earns less than `x` if and only if `y` does. -/
-theorem groupPayoff_mix_lt_iff {ε : ℝ} (hε : ε ∈ Ioc (0 : ℝ) 1) (z : MixedStrategy A) :
+theorem groupPayoff_mix_lt_iff {ε : ℝ} (hε : ε ∈ Ioc (0 : ℝ) 1) (z : StdSimplex ℝ A) :
     G.groupPayoff (mix x y ε) z < G.groupPayoff x z ↔ G.groupPayoff y z < G.groupPayoff x z := by
   rw [groupPayoff, iConvexComb_mix x y (Ioc_subset_Icc_self hε)]
   change (1 - ε) * G.groupPayoff x z + ε * G.groupPayoff y z < _ ↔ _
@@ -135,7 +135,7 @@ theorem isEvolutionarilyStable_iff_hasInvasionBarrier :
     have hw₁ : ∑ a, w a = 1 := by
       simp only [w, Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_sub_distrib,
         StdSimplex.total_of_fintype, sub_self, zero_div, add_zero]
-    let z : MixedStrategy A :=
+    let z : StdSimplex ℝ A :=
       { weights := Finsupp.equivFunOnFinite.symm w
         nonneg := fun a => hw a
         total := by simpa [Finsupp.sum_fintype] using hw₁ }
@@ -163,14 +163,14 @@ variable [Fintype A] {K : ℝ}
 
 /-- The payoff of a group that replaces the actions outside `s` by the mixture `x`. -/
 private theorem groupPayoff_replace (G : PopulationGame A) (s : Set A) [DecidablePred (· ∈ s)]
-    (x y z : MixedStrategy A) :
+    (x y z : StdSimplex ℝ A) :
     G.groupPayoff (y.iConvexComb fun a => if a ∈ s then StdSimplex.single a else x) z =
       ∑ a, y.weights a * if a ∈ s then G.payoff z a else G.groupPayoff x z := by
   rw [groupPayoff, ← iConvexComb_assoc, iConvexComb_eq_univ_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
   split_ifs <;> simp [groupPayoff]
 
-private theorem abs_groupPayoff_sub_le (hK : G.IsLipschitz K) (z x y : MixedStrategy A) :
+private theorem abs_groupPayoff_sub_le (hK : G.IsLipschitz K) (z x y : StdSimplex ℝ A) :
     |G.groupPayoff z x - G.groupPayoff z y| ≤ K * l1Dist x y := by
   rw [groupPayoff, groupPayoff, ← iConvexComb_sub, abs_le]
   constructor
@@ -194,11 +194,11 @@ theorem IsLipschitz.isEvolutionarilyStable (hK : G.IsLipschitz K) (hx : G.IsNash
   wlog hK₀ : 0 ≤ K generalizing K
   · refine this (K := 0) (fun y z a => ?_) le_rfl
     exact (hK y z a).trans (mul_le_mul_of_nonneg_right (not_le.mp hK₀).le (l1Dist_nonneg y z))
-  let D (y z : MixedStrategy A) : ℝ := l1Dist y z
-  have hD (y z : MixedStrategy A) (a : A) : |y.weights a - z.weights a| ≤ D y z :=
+  let D (y z : StdSimplex ℝ A) : ℝ := l1Dist y z
+  have hD (y z : StdSimplex ℝ A) (a : A) : |y.weights a - z.weights a| ≤ D y z :=
     Finset.single_le_sum (f := fun a => |y.weights a - z.weights a|)
       (fun _ _ => abs_nonneg _) (Finset.mem_univ a)
-  have hD₀ (y z : MixedStrategy A) : 0 ≤ D y z := l1Dist_nonneg y z
+  have hD₀ (y z : StdSimplex ℝ A) : 0 ≤ D y z := l1Dist_nonneg y z
   -- The best replies to `x`, and the loss of the other actions.
   let B : Set A := {a | G.payoff x a = G.groupPayoff x x}
   have hxB {a : A} (ha : a ∉ B) : x.weights a = 0 := by
@@ -216,7 +216,7 @@ theorem IsLipschitz.isEvolutionarilyStable (hK : G.IsLipschitz K) (hx : G.IsNash
       exact absurd ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ a, ha⟩⟩ hne
   rw [eventually_nhdsWithin_iff] at h
   obtain ⟨δ₀, hδ₀, h⟩ := (nhds_basis_weights x).eventually_iff.mp h
-  have hnear {y : MixedStrategy A} (hy : D y x < δ₀) (hyx : y ≠ x)
+  have hnear {y : StdSimplex ℝ A} (hy : D y x < δ₀) (hyx : y ≠ x)
       (hyB : G.groupPayoff y x = G.groupPayoff x x) :
       G.groupPayoff y y < G.groupPayoff x y :=
     h (fun a => (hD y x a).trans_lt hy) hyx hyB
@@ -228,7 +228,7 @@ theorem IsLipschitz.isEvolutionarilyStable (hK : G.IsLipschitz K) (hx : G.IsNash
   rw [IsEvolutionarilyStable, eventually_nhdsWithin_iff]
   filter_upwards [hev] with y hy hyx
   -- Replace the actions of `y` that are not best replies by `x`.
-  let b : MixedStrategy A := y.iConvexComb fun a => if a ∈ B then StdSimplex.single a else x
+  let b : StdSimplex ℝ A := y.iConvexComb fun a => if a ∈ B then StdSimplex.single a else x
   let l : ℝ := ∑ a, if a ∈ B then 0 else y.weights a
   have hl₀ : 0 ≤ l := Finset.sum_nonneg fun a _ => by
     split_ifs
@@ -336,7 +336,7 @@ private theorem isNashEquilibrium_of_mix (hG : ∀ a, Continuous fun x => G.payo
   by_cases hy : y = x
   · rw [hy]
   · obtain ⟨ε₀, hε₀, h⟩ := h y hy
-    have hlim (z : MixedStrategy A) : Tendsto (fun ε => G.groupPayoff z (mix x y ε)) (𝓝[>] 0)
+    have hlim (z : StdSimplex ℝ A) : Tendsto (fun ε => G.groupPayoff z (mix x y ε)) (𝓝[>] 0)
         (𝓝 (G.groupPayoff z x)) :=
       (((continuous_groupPayoff hG).comp (Continuous.prodMk_right z)).tendsto x).comp
         (tendsto_mix x y)
@@ -405,7 +405,7 @@ theorem isEvolutionarilyStable_single [Finite A] (hG : ∀ a, Continuous fun x =
   let := Fintype.ofFinite A
   rw [IsEvolutionarilyStable, eventually_nhdsWithin_iff]
   -- Close to the state, `a` is still the only best reply.
-  have hev : ∀ᶠ y in 𝓝 (.single a : MixedStrategy A),
+  have hev : ∀ᶠ y in 𝓝 (.single a : StdSimplex ℝ A),
       ∀ b, b ≠ a → G.payoff y b < G.payoff y a := by
     refine eventually_all.mpr fun b => ?_
     by_cases hb : b = a
@@ -449,7 +449,7 @@ section Matching
 variable {u : A → A → ℝ}
 
 /-- Payoffs of random matching are affine along a mixture of states. -/
-theorem groupPayoff_matching_mix (z : MixedStrategy A) {ε : ℝ} (hε : ε ∈ Icc (0 : ℝ) 1) :
+theorem groupPayoff_matching_mix (z : StdSimplex ℝ A) {ε : ℝ} (hε : ε ∈ Icc (0 : ℝ) 1) :
     (matching u).groupPayoff z (mix x y ε) =
       (1 - ε) * (matching u).groupPayoff z x + ε * (matching u).groupPayoff z y := by
   have h (a : A) : (matching u).payoff (mix x y ε) a =

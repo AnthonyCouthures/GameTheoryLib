@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.StdSimplex
-public import GameTheoryLib.NormalForm.MixedStrategy
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Topology.Algebra.Ring.Real
 
@@ -30,7 +29,7 @@ Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* 
 13.2.1. There, payoffs are continuous in the state. -/
 structure PopulationGame (A : Type*) where
   /-- The payoff of an action in a population state. -/
-  payoff : MixedStrategy A → A → ℝ
+  payoff : StdSimplex ℝ A → A → ℝ
 
 namespace PopulationGame
 
@@ -38,14 +37,14 @@ variable {A : Type*}
 
 /-- The average payoff of a small group in the population state `x`, when `y` gives the shares of
 the actions in the group. -/
-noncomputable def groupPayoff (G : PopulationGame A) (y x : MixedStrategy A) : ℝ :=
+noncomputable def groupPayoff (G : PopulationGame A) (y x : StdSimplex ℝ A) : ℝ :=
   y.iConvexComb (G.payoff x)
 
 /-- A state is a Nash equilibrium if no group does better than the population.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), equations
 (13.1) and (13.2). -/
-def IsNashEquilibrium (G : PopulationGame A) (x : MixedStrategy A) : Prop :=
+def IsNashEquilibrium (G : PopulationGame A) (x : StdSimplex ℝ A) : Prop :=
   ∀ y, G.groupPayoff y x ≤ G.groupPayoff x x
 
 /-- Members of the population are matched at random to play a symmetric two-player game. Here
@@ -56,15 +55,15 @@ Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* 
 noncomputable def matching (u : A → A → ℝ) : PopulationGame A where
   payoff x a := x.iConvexComb (u a)
 
-variable (G : PopulationGame A) {x y : MixedStrategy A}
+variable (G : PopulationGame A) {x y : StdSimplex ℝ A}
 
 @[simp]
-theorem groupPayoff_single (a : A) (x : MixedStrategy A) :
+theorem groupPayoff_single (a : A) (x : StdSimplex ℝ A) :
     G.groupPayoff (.single a) x = G.payoff x a :=
   iConvexComb_single a _
 
 /-- The payoff of a group as a finite sum. -/
-theorem groupPayoff_eq_sum [Fintype A] (y x : MixedStrategy A) :
+theorem groupPayoff_eq_sum [Fintype A] (y x : StdSimplex ℝ A) :
     G.groupPayoff y x = ∑ a, y.weights a * G.payoff x a :=
   iConvexComb_eq_univ_sum y _
 
@@ -88,28 +87,6 @@ theorem IsNashEquilibrium.payoff_eq (h : G.IsNashEquilibrium x) {a : A}
   exact (iConvexComb_mono fun b _ => isNashEquilibrium_iff_forall_mem_support.mp h a ha b).trans_eq
     (iConvexComb_const x _)
 
-/-- The state `x` is a Nash equilibrium of random matching if and only if the profile in which both
-players use the mixed strategy `x` is a Nash equilibrium of the symmetric two-player game. -/
-theorem isNashEquilibrium_matching_iff {A : Type*} {u : A → A → ℝ} {x : MixedStrategy A} :
-    (matching u).IsNashEquilibrium x ↔
-      (TwoPlayerGame.mk u fun a b => u b a).toStrategicGame.mixedExtension.IsNashEquilibrium
-        (fun | .row => x | .col => x) := by
-  constructor
-  · rintro h (_ | _) p
-    · rw [StrategicGame.mixedExtension_payoff, StrategicGame.mixedExtension_payoff,
-        TwoPlayerGame.expectedPayoff_eq_iConvexComb, TwoPlayerGame.expectedPayoff_eq_iConvexComb]
-      exact h p
-    · rw [StrategicGame.mixedExtension_payoff, StrategicGame.mixedExtension_payoff,
-        TwoPlayerGame.expectedPayoff_eq_iConvexComb, TwoPlayerGame.expectedPayoff_eq_iConvexComb]
-      exact (iConvexComb_comm x p fun a b => u b a).trans_le
-        ((h p).trans_eq (iConvexComb_comm x x u))
-  · intro h y
-    have h₁ := h .row y
-    rw [StrategicGame.mixedExtension_payoff, StrategicGame.mixedExtension_payoff,
-      TwoPlayerGame.expectedPayoff_eq_iConvexComb,
-      TwoPlayerGame.expectedPayoff_eq_iConvexComb] at h₁
-    exact h₁
-
 section Topology
 
 variable [Finite A]
@@ -117,7 +94,7 @@ variable [Finite A]
 /-- If payoffs are continuous in the state, then the payoff of a group is continuous in the pair of
 the group and the state. -/
 theorem continuous_groupPayoff (hG : ∀ a, Continuous fun x => G.payoff x a) :
-    Continuous fun z : MixedStrategy A × MixedStrategy A => G.groupPayoff z.1 z.2 := by
+    Continuous fun z : StdSimplex ℝ A × StdSimplex ℝ A => G.groupPayoff z.1 z.2 := by
   let := Fintype.ofFinite A
   simp only [groupPayoff_eq_sum]
   exact continuous_finsetSum _ fun a _ =>
@@ -151,7 +128,7 @@ def IsLipschitz [Fintype A] (G : PopulationGame A) (K : ℝ) : Prop :=
 theorem IsLipschitz.continuous_payoff [Fintype A] {G : PopulationGame A} {K : ℝ}
     (hK : G.IsLipschitz K) (a : A) : Continuous fun x => G.payoff x a := by
   refine continuous_iff_continuousAt.mpr fun x => ?_
-  have hc : Continuous fun y : MixedStrategy A => K * l1Dist y x :=
+  have hc : Continuous fun y : StdSimplex ℝ A => K * l1Dist y x :=
     continuous_const.mul (continuous_l1Dist.comp (Continuous.prodMk_left x))
   refine tendsto_iff_dist_tendsto_zero.mpr (squeeze_zero (fun _ => dist_nonneg)
     (fun y => hK y x a) ?_)

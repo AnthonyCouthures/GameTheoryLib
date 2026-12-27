@@ -2,14 +2,14 @@ import GameTheoryLib
 import GameTheoryLib.Examples.Population
 import Mathlib.Tactic.NormNum
 
-open GameTheoryLib GameTheoryLib.Examples PopulationGame
+open Convexity GameTheoryLib GameTheoryLib.Examples PopulationGame
 
 -- Keep sections sorted alphabetically by topic.
 
 section HawkDove
 
 -- One dove for every four hawks is the only Nash equilibrium of the first game.
-example {x : MixedStrategy (Fin 2)} (hx : (matching HawkDove.descendants).IsNashEquilibrium x) :
+example {x : StdSimplex ℝ (Fin 2)} (hx : (matching HawkDove.descendants).IsNashEquilibrium x) :
     x = HawkDove.balance :=
   HawkDove.isGloballyEvolutionarilyStable_balance.eq_of_isNashEquilibrium hx
 
@@ -59,7 +59,7 @@ end RootPayoffs
 section TwoRounds
 
 -- The action `1` is not dominated in the whole game, but its share still converges to zero.
-example {x : ℝ → MixedStrategy (Fin 3)}
+example {x : ℝ → StdSimplex ℝ (Fin 3)}
     (hx : (matching TwoRounds.payoffs).IsReplicatorSolution x) (h₀ : ∀ a, 0 < (x 0).weights a) :
     Filter.Tendsto (fun t => (x t).weights 1) Filter.atTop (nhds 0) :=
   hx.tendsto_weights_zero_of_isEliminated (continuous_payoff_matching _) h₀

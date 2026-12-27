@@ -28,10 +28,10 @@ namespace GameTheoryLib.Examples.HawkDove
 
 open Convexity MathlibExtras PopulationGame
 
-private theorem total (x : MixedStrategy (Fin 2)) : x.weights 0 + x.weights 1 = 1 := by
+private theorem total (x : StdSimplex ℝ (Fin 2)) : x.weights 0 + x.weights 1 = 1 := by
   simp [← Fin.sum_univ_two]
 
-private theorem ext_zero {x y : MixedStrategy (Fin 2)} (h : x.weights 0 = y.weights 0) :
+private theorem ext_zero {x y : StdSimplex ℝ (Fin 2)} (h : x.weights 0 = y.weights 0) :
     x = y := by
   refine StdSimplex.weights_inj.mp (Finsupp.ext fun i => ?_)
   fin_cases i
@@ -39,7 +39,7 @@ private theorem ext_zero {x y : MixedStrategy (Fin 2)} (h : x.weights 0 = y.weig
   · change x.weights 1 = y.weights 1
     linarith [total x, total y]
 
-private theorem groupPayoff_eq (u : Fin 2 → Fin 2 → ℝ) (y x : MixedStrategy (Fin 2)) :
+private theorem groupPayoff_eq (u : Fin 2 → Fin 2 → ℝ) (y x : StdSimplex ℝ (Fin 2)) :
     (matching u).groupPayoff y x =
       y.weights 0 * (x.weights 0 * u 0 0 + x.weights 1 * u 0 1) +
         y.weights 1 * (x.weights 0 * u 1 0 + x.weights 1 * u 1 1) := by
@@ -49,7 +49,7 @@ private theorem groupPayoff_eq (u : Fin 2 → Fin 2 → ℝ) (y x : MixedStrateg
 def descendants : Fin 2 → Fin 2 → ℝ := ![![4, 2], ![8, 1]]
 
 /-- One dove for every four hawks. -/
-noncomputable def balance : MixedStrategy (Fin 2) :=
+noncomputable def balance : StdSimplex ℝ (Fin 2) :=
   .duple 0 1 (s := 1 / 5) (t := 4 / 5) (by norm_num) (by norm_num) (by norm_num)
 
 private theorem balance_weights : balance.weights 0 = 1 / 5 ∧ balance.weights 1 = 4 / 5 := by
@@ -73,7 +73,7 @@ theorem isNashEquilibrium_balance : (matching descendants).IsNashEquilibrium bal
 
 /-- If there are doves and hawks at time `0`, then the replicator dynamics lead to one dove for
 every four hawks. -/
-theorem tendsto_balance {x : ℝ → MixedStrategy (Fin 2)}
+theorem tendsto_balance {x : ℝ → StdSimplex ℝ (Fin 2)}
     (hx : (matching descendants).IsReplicatorSolution x) (h₀ : ∀ a, 0 < (x 0).weights a) :
     Filter.Tendsto x Filter.atTop (nhds balance) :=
   isGloballyEvolutionarilyStable_balance.tendsto (continuous_payoff_matching _) hx

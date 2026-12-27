@@ -24,7 +24,7 @@ public section
 open Convexity Filter MathlibExtras Set
 open scoped RealInnerProductSpace Topology
 
-variable {A : Type*} [Finite A] {G : PopulationGame A} {x y : MixedStrategy A}
+variable {A : Type*} [Finite A] {G : PopulationGame A} {x y : StdSimplex ℝ A}
 
 /-- A mixture of two Nash equilibria of a contractive game is a Nash equilibrium.
 
@@ -50,18 +50,18 @@ theorem IsContractive.exists_isNashEquilibrium [Nonempty A] (h : G.IsContractive
     (hG : ∀ a, Continuous fun x => G.payoff x a) : ∃ x, G.IsNashEquilibrium x := by
   let := Fintype.ofFinite A
   -- Represent the states as points of Euclidean space.
-  let e (x : MixedStrategy A) : EuclideanSpace ℝ A := WithLp.toLp 2 fun a => x.weights a
+  let e (x : StdSimplex ℝ A) : EuclideanSpace ℝ A := WithLp.toLp 2 fun a => x.weights a
   have he : Topology.IsInducing e :=
     (PiLp.homeomorph 2 fun _ : A => ℝ).symm.isInducing.comp
       (StdSimplex.isEmbedding_toFun_comp_weights ℝ A).isInducing
   have hinj : Function.Injective e := fun x y hxy => StdSimplex.weights_inj.mp
     (Finsupp.ext fun a => congrArg (fun v : EuclideanSpace ℝ A => v a) hxy)
-  have : Nonempty (MixedStrategy A) := ⟨.single (Classical.arbitrary A)⟩
+  have : Nonempty (StdSimplex ℝ A) := ⟨.single (Classical.arbitrary A)⟩
   let F (v : EuclideanSpace ℝ A) : EuclideanSpace ℝ A :=
     WithLp.toLp 2 fun a => -G.payoff (Function.invFun e v) a
-  have hF (x : MixedStrategy A) : F (e x) = WithLp.toLp 2 fun a => -G.payoff x a := by
+  have hF (x : StdSimplex ℝ A) : F (e x) = WithLp.toLp 2 fun a => -G.payoff x a := by
     simp only [F, Function.leftInverse_invFun hinj x]
-  have hinner (x y z : MixedStrategy A) :
+  have hinner (x y z : StdSimplex ℝ A) :
       ⟪F (e x), e y - e z⟫ = G.groupPayoff z x - G.groupPayoff y x := by
     rw [hF, groupPayoff_eq_sum, groupPayoff_eq_sum, ← Finset.sum_sub_distrib, PiLp.inner_apply]
     refine Finset.sum_congr rfl fun a _ => ?_
