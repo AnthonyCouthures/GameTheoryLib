@@ -901,8 +901,8 @@ Subphases 5A–5C, 5F and 5G belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
-constructs the law of infinite sequences from finite prefixes. Its one-step
-integral rule supports vector observations for 5B.
+constructs the law of infinite sequences from finite prefixes. 5B also uses its
+one-step integral rule, for vector payoffs.
 
 ### 5A Stochastic games
 
@@ -926,19 +926,25 @@ every optimal strategy must exit immediately in the active state.
 
 ### 5B Approachability
 
-- [ ] **Prove Blackwell's approachability criterion.** In a finite game
-  with simultaneous moves and observed vector payoffs, prove that a
-  nonempty closed convex target is approachable exactly when every
-  opponent mixture admits a response whose expected payoff lies in the
-  target. Use 1C and Euclidean projection to select a mixed action for
-  the supporting half-space. Bound the expected squared distance of the
-  average payoff by $C/T$, then establish almost sure convergence.
-  Prove the converse by separation.
+- [x] **Prove Blackwell's approachability criterion.** In a finite game with simultaneous moves and
+  observed vector payoffs, a nonempty closed convex target is
+  [approachable](GameTheoryLib/Repeated/Approachability/Basic.lean) if and only if every opponent
+  mixture has a response whose expected payoff lies in the target
+  (`isApproachable_iff_isResponsive`). In infinite dimension, the target must be complete.
 
-**Example.** Approach a target in the plane and exhibit a separating
-direction for a second, unattainable target.
+The [response condition](GameTheoryLib/Repeated/Approachability/Response.lean) holds exactly when the
+first player can keep the expected payoff in every half-space that contains the target
+(`isResponsive_iff_forall_halfspace`). In that case a
+[steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) gives
+$\mathbb E\,d(\bar g_T,S)^2\le 4M^2/T$ against every opponent, where $M$ is the diameter of the
+payoffs (`exists_forall_integral_sq_infDist_le`). The average payoff then converges to the target almost
+surely, at a speed that does not depend on the opponent (`Approaches.ae_tendsto`).
 
-**Read.** `[MSZ20]` ch. 14 (historical: `[Bla56]`).
+**Example.** In a [planar game](GameTheoryLib/Examples/Repeated/PlanarTargets.lean), the target
+$x+y\ge c$ is approachable if and only if $c\le1/2$.
+
+**Plan & Read.** [Implementation plan](plans/5B.md) and
+[notes on the textbook proof](plans/MSZ20-errata.md). `[MSZ20]` ch. 14 (historical: `[Bla56]`).
 
 ### 5C No-regret learning
 

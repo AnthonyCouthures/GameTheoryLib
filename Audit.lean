@@ -268,6 +268,16 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees
 #print axioms GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle
 
+-- Phase 5B · Approachability
+#print axioms GameTheoryLib.VectorGame.IsResponsive.exists_iConvexComb_le
+#print axioms GameTheoryLib.VectorGame.isResponsive_iff_forall_halfspace
+#print axioms GameTheoryLib.VectorGame.Steers.integral_sq_infDist_le
+#print axioms GameTheoryLib.VectorGame.IsResponsive.exists_forall_integral_sq_infDist_le
+#print axioms GameTheoryLib.VectorGame.Approaches.ae_tendsto
+#print axioms GameTheoryLib.VectorGame.approaches_of_integral_sq_infDist_le
+#print axioms GameTheoryLib.VectorGame.Approaches.isResponsive
+#print axioms GameTheoryLib.VectorGame.isApproachable_iff_isResponsive
+
 -- Phase 5G · Stochastic games with any number of players
 #print axioms GameTheoryLib.MathlibExtras.eq_discountedSum
 #print axioms GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy
@@ -518,6 +528,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
 
 -- Headline worked examples · Repeated
+#print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
 #print axioms GameTheoryLib.Examples.TwoState.value_eq
 #print axioms GameTheoryLib.Examples.TwoState.exit_beats_greedy
 #print axioms GameTheoryLib.Examples.TwoState.optimal_first_move

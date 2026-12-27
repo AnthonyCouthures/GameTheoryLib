@@ -93,7 +93,7 @@ and references.
 | [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, and the price of anarchy | **Proved** · 2A–2H |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
-| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A, 5C, 5D, 5F, 5G · **Planned** · 5B, 5E |
+| [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5D, 5F, 5G · **Planned** · 5E |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
@@ -177,8 +177,8 @@ On nonempty closed action sets, strong monotonicity ($m>0$) and a Lipschitz boun
 give existence and uniqueness
 via a [contracting projected step](GameTheoryLib/MathlibExtras/VariationalInequality.lean).
 The [projection characterization and nonexpansiveness](GameTheoryLib/MathlibExtras/MetricProjection.lean)
-work on nonempty complete convex sets in real inner product spaces and are available
-for [5B](PHASES.md#5b-approachability). In the
+work on nonempty complete convex sets in real inner product spaces, and
+[5B](PHASES.md#5b-approachability) uses them. In the
 [coupled quadratic game](GameTheoryLib/Examples/NormalForm/CoupledQuadratic.lean),
 the first player reaches the upper endpoint at the unique equilibrium $(1,1/2)$.
 On compact sets, a continuous [monotone field](GameTheoryLib/MathlibExtras/MonotoneVI.lean)
@@ -382,7 +382,7 @@ show that [stationary mixed strategies](GameTheoryLib/Repeated/Stochastic/Optima
 secure that value against every behavioral deviation. In the
 [two-state example](GameTheoryLib/Examples/Repeated/TwoState.lean), the greedy
 policy costs $1/(2(1-\beta))$ while the value is $\min(1/(2(1-\beta)),1)$.
-The [5A plan](plans/5A.md) explains how 5B can reuse the same path law.
+5B uses the same path law, as planned in [5A](plans/5A.md).
 
 In 5G, any number of players maximize their own discounted payoffs. The
 [value of stationary policies](GameTheoryLib/Repeated/Stochastic/NPlayer/Value.lean)
@@ -402,6 +402,12 @@ approximate Nash policy. In a Markov potential game,
 $\varepsilon$-Nash policy within a number of rounds of order $1/\varepsilon^2$. This rate is known
 (`[ZRL24]`, Theorem 3). It is for the best round, not the last one. The constants of
 `[LOPP22]` are [corrected](plans/LOPP22-errata.md), and small games show that the corrections are needed.
+
+In 5B, a convex target is [approachable](GameTheoryLib/Repeated/Approachability/Basic.lean) if and
+only if every opponent mixture has a
+[response in the target](GameTheoryLib/Repeated/Approachability/Response.lean). A
+[steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) then keeps the expected squared
+distance of the average vector payoff from the target below $4M^2/T$.
 
 In 5C, [Hedge](GameTheoryLib/Repeated/NoRegret/Hedge.lean) uses only past losses.
 For unit-interval losses, [Hoeffding's lemma for simplex averages](GameTheoryLib/MathlibExtras/Hoeffding.lean)

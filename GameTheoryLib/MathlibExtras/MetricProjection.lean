@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
 import Mathlib.Tactic.Linarith
@@ -37,6 +38,13 @@ theorem metricProjection_inner_le_zero (x : E) :
     ∀ y ∈ K, ⟪x - metricProjection hne hc hv x, y - metricProjection hne hc hv x⟫ ≤ 0 :=
   (norm_eq_iInf_iff_real_inner_le_zero hv (metricProjection hne hc hv x).property).mp
     (exists_norm_eq_iInf_of_complete_convex hne hc hv x).choose_spec.2
+
+/-- The projection of a point is at the distance of the point from the set. -/
+theorem norm_sub_metricProjection (x : E) :
+    ‖x - metricProjection hne hc hv x‖ = Metric.infDist x K := by
+  rw [Metric.infDist_eq_iInf]
+  simp only [dist_eq_norm]
+  exact (exists_norm_eq_iInf_of_complete_convex hne hc hv x).choose_spec.2
 
 private theorem dist_le_of_normal {x y : E} {p q : K}
     (hp : ⟪x - p, (q : E) - p⟫ ≤ 0) (hq : ⟪y - q, (p : E) - q⟫ ≤ 0) :

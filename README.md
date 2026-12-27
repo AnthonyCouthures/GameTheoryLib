@@ -71,9 +71,10 @@ import GameTheoryLib.Papers
 
 Paper wrappers have their own theorem count and stay outside the root import.
 
-Corrections to other papers are in the notes on
+Corrections to other papers and books are in the notes on
 [the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
+[Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability,
 [Monderer and Shapley (1996)](plans/MS96b-errata.md), on fictitious play,
 [the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
 [the 1971 report of Shapley](plans/Sha71-errata.md), on convex games, and
@@ -126,6 +127,7 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   with Blackwell garbling comparison for Bayes and minimax risk.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
+  [Approachability](GameTheoryLib/Repeated/Approachability.lean),
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
   discounted zero-sum stochastic games (Shapley contraction and stationary mixed
@@ -133,7 +135,8 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   deterministic Nash policies and a rate for independent gradient play in Markov
   potential games, finite-time Hedge and dual averaging regret bounds, coarse
   correlated and zero-sum empirical play, price of anarchy under no-regret play,
-  and convergence of dual averaging and fictitious play in games.
+  convergence of dual averaging and fictitious play in games, and Blackwell's
+  approachability theorem for convex targets.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, variational-inequality and potential characterizations, monotone

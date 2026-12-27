@@ -166,6 +166,20 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
 
 end OpposingStates
 
+section PlanarTargets
+
+open VectorGame
+
+-- The average can approach the target with a sum of at least one half, but not of two thirds.
+example : PlanarTargets.game.IsApproachable (PlanarTargets.target (1 / 2)) :=
+  PlanarTargets.isApproachable_target_iff.mpr le_rfl
+
+example : ¬ PlanarTargets.game.IsApproachable (PlanarTargets.target (2 / 3)) := by
+  rw [PlanarTargets.isApproachable_target_iff]
+  norm_num
+
+end PlanarTargets
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real

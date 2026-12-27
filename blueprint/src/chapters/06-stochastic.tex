@@ -2,7 +2,7 @@
 \label{chap:stochastic}
 
 This chapter develops discounted stochastic games, no-regret learning and
-regularized learning in the \texttt{Repeated/} pillar and outlines the approachability problem.
+regularized learning in the \texttt{Repeated/} pillar, together with approachability.
 \begin{itemize}
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
@@ -15,9 +15,9 @@ regularized learning in the \texttt{Repeated/} pillar and outlines the approacha
         stationary policies through one-step equations and expectations over paths. It
         finds deterministic Nash policies in Markov potential games and proves a rate for
         independent gradient play.
-  \item \textbf{Blackwell approachability (Phase~5B, planned).}
-        Half-space steering uses metric projection and finite minimax to
-        control mean-square distance and prove almost-sure convergence.
+  \item \textbf{Blackwell approachability (Phase~5B).}
+        \leanmod{GameTheoryLib.Repeated.Approachability} characterizes the convex targets that
+        the average payoff can approach, with a bound on its mean-square distance.
   \item \textbf{No-regret learning (Phase~5C).}
         \leanmod{GameTheoryLib.Repeated.NoRegret} proves finite-time Hedge
         bounds and relates external regret to coarse correlated equilibria
@@ -586,134 +586,151 @@ outlines strategic communication (Phase~5E, planned), both in
 
 \section{Blackwell approachability}
 
-\begin{definition}[Repeated vector-payoff game and approachability]
+\begin{definition}[Repeated game with vector payoffs]
+  \label{def:vector-game}
+  \lean{GameTheoryLib.VectorGame, GameTheoryLib.VectorGame.Strategy, GameTheoryLib.VectorGame.pathLaw, GameTheoryLib.VectorGame.average, GameTheoryLib.VectorGame.expectedPayoff}
+  \leanok
+  \uses{def:mixed-extension, def:trajectory-measure}
+  Two players with finite nonempty action sets $U, W$ repeatedly choose actions at the same time
+  and observe both choices. The payoff $g : U \times W \to E$ takes values in a real inner product
+  space~\cite[Definition~14.1]{MaschlerSolanZamir2020}. For $T \ge 1$, write
+  $\bar{g}_T = \frac{1}{T} \sum_{t=0}^{T-1} g(u_t, w_t)$ for the average payoff. The expected
+  payoff of independent mixtures is
+  $g(p, q) = \sum_{u \in U} \sum_{w \in W} p(u)\, q(w)\, g(u, w)$.
+\end{definition}
+
+\begin{definition}[Approachability]
   \label{def:approachable}
-  \uses{def:mixed-extension, lem:metric-projection, def:trajectory-measure}
-  \notready
-  Consider a repeated simultaneous-move game (single-state specialization of
-  Definition~\ref{def:trajectory-measure}) with finite nonempty action sets
-  $U, W$ and vector payoff function $g : U \times W \to \R^d$ equipped with
-  Euclidean norm $\|\cdot\|$. For $T \ge 1$, write
-  $\bar{g}_T = \frac{1}{T} \sum_{t=0}^{T-1} g(u_t, w_t)$ for the empirical
-  average payoff and $d(x, S) = \|x - P_S(x)\|$ (Lemma~\ref{lem:metric-projection})
-  for the Euclidean distance to a nonempty closed convex target $S \subseteq \R^d$.
-  The target $S$ is \emph{approachable} by Player~1 if there exists a
-  history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$
-  there is $T_0 \in \N$ with
+  \lean{GameTheoryLib.VectorGame.Approaches, GameTheoryLib.VectorGame.IsApproachable, GameTheoryLib.VectorGame.Approaches.ae_tendsto}
+  \leanok
+  \uses{def:vector-game}
+  Let $S \subseteq E$, and let $d(x, S)$ be the distance of $x$ from $S$. The target $S$ is
+  \emph{approachable} by Player~1 if there exists a history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$ there is
+  $T_0 \in \N$ with
   \[
-    \Prob^{\sigma, \tau}\!\left(\sup_{T \ge T_0} d(\bar{g}_T, S) \le \varepsilon\right)
-    \;\ge\; 1 - \varepsilon
+    \Prob^{\sigma, \tau}\!\left(d(\bar{g}_T, S) < \varepsilon \text{ for all } T \ge T_0\right)
+    \;>\; 1 - \varepsilon
     \qquad \text{for every strategy } \tau \text{ of Player~2}
   \]
   (in particular, $d(\bar{g}_T, S) \to 0$ almost surely under
-  $\Prob^{\sigma, \tau}$)~\cite[Ch.~14]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+  $\Prob^{\sigma, \tau}$)~\cite[Definition~14.2]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
 \end{definition}
 
 \begin{definition}[Blackwell response condition]
   \label{def:blackwell-response-set}
-  \uses{def:mixed-extension, def:approachable}
-  \notready
-  Extend $g$ bilinearly to mixed actions by
-  $g(p, q) = \sum_{u \in U} \sum_{w \in W} p(u)\, q(w)\, g(u, w) \in \R^d$.
-  A closed convex target $S \subseteq \R^d$ satisfies the \emph{Blackwell
-  response condition} if for every opponent mixture $q \in \DeltaSimp(W)$ there
-  exists a response $p \in \DeltaSimp(U)$ such that
-  $g(p, q) \in S$~\cite[Ch.~14]{MaschlerSolanZamir2020}.
+  \lean{GameTheoryLib.VectorGame.IsResponsive}
+  \leanok
+  \uses{def:vector-game}
+  A target $S \subseteq E$ satisfies the \emph{Blackwell response condition} if for every opponent
+  mixture $q \in \DeltaSimp(W)$ there exists a response $p \in \DeltaSimp(U)$ such that
+  $g(p, q) \in S$.
 \end{definition}
 
-\begin{lemma}[Supporting half-space duality for convex targets]
+\begin{lemma}[Responses and half-spaces]
   \label{lem:blackwell-halfspace-duality}
-  \uses{thm:von-neumann, lem:metric-projection, def:blackwell-response-set}
-  \notready
-  Let $S \subseteq \R^d$ be nonempty, closed, and convex. Then $S$ satisfies the
-  Blackwell response condition (Definition~\ref{def:blackwell-response-set}) if
-  and only if for every $x \in \R^d \setminus S$, setting
-  $\lambda = x - P_S(x)$, there exists $p \in \DeltaSimp(U)$ such that
-  \[
-    \langle \lambda,\, g(p, q) - P_S(x) \rangle \;\le\; 0
-    \qquad \text{for all } q \in \DeltaSimp(W).
-  \]
+  \lean{GameTheoryLib.VectorGame.IsResponsive.exists_iConvexComb_le, GameTheoryLib.VectorGame.isResponsive_iff_forall_halfspace}
+  \leanok
+  \uses{thm:von-neumann, def:blackwell-response-set}
+  Let $S$ be closed and convex. Then $S$ satisfies the Blackwell response condition if and only if
+  for every continuous linear form $f$ and every $c$ with $f \le c$ on $S$, there exists
+  $p \in \DeltaSimp(U)$ such that $f(g(p, w)) \le c$ for every action
+  $w \in W$~\cite[Theorems~14.21 and~14.24]{MaschlerSolanZamir2020}.
 \end{lemma}
 
 \begin{proof}
-  \uses{thm:von-neumann, lem:metric-projection}
-  Assume the response condition and fix $x \notin S$, $\lambda = x - P_S(x)$.
-  For every $q \in \DeltaSimp(W)$, pick $p_q \in \DeltaSimp(U)$ with
-  $g(p_q, q) \in S$; Lemma~\ref{lem:metric-projection} gives
-  $\langle \lambda, g(p_q, q) - P_S(x) \rangle \le 0$. Applying
-  Theorem~\ref{thm:von-neumann} to the scalar zero-sum game
-  $c_\lambda(u, w) = \langle \lambda, g(u, w) - P_S(x) \rangle$ produces
-  $p \in \DeltaSimp(U)$ with $\langle \lambda, g(p, q) - P_S(x) \rangle \le 0$
-  for all $q$. Conversely, if the compact convex set
-  $G_q = \{g(p, q) : p \in \DeltaSimp(U)\}$ were disjoint from $S$ for some
-  $q \in \DeltaSimp(W)$, minimizing $z \mapsto \|z - P_S(z)\|$ over $G_q$ would
-  yield $x \in G_q \setminus S$ with $\langle x - P_S(x), z - x \rangle \ge 0$
-  for all $z \in G_q$, hence
-  $\langle x - P_S(x), g(p, q) - P_S(x) \rangle \ge \|x - P_S(x)\|^2 > 0$ for
-  every $p$, contradicting the half-space condition.
+  \leanok
+  \uses{thm:von-neumann}
+  Assume the response condition. In the scalar zero-sum game with cost $f(g(u, w))$, every $q$ has
+  a response of cost at most $c$. By Theorem~\ref{thm:von-neumann} one mixture $p$ has cost at most
+  $c$ against every $w$. Conversely, let $S$ not meet the compact convex set
+  $\{g(p, q) : p \in \DeltaSimp(U)\}$ for some $q$. A continuous linear form separates the two sets
+  strictly, which contradicts the half-space condition.
+\end{proof}
+
+\begin{theorem}[Steering toward a convex target]
+  \label{thm:blackwell-steering}
+  \lean{GameTheoryLib.VectorGame.Steers, GameTheoryLib.VectorGame.IsResponsive.exists_steers, GameTheoryLib.VectorGame.Steers.integral_sq_infDist_le, GameTheoryLib.VectorGame.IsResponsive.exists_forall_integral_sq_infDist_le}
+  \leanok
+  \uses{lem:metric-projection, def:vector-game, lem:blackwell-halfspace-duality}
+  Let $S$ be nonempty, complete and convex and satisfy the Blackwell response condition, and set
+  $M = \max_{u, w, u', w'} \|g(u, w) - g(u', w')\|$. Let $\sigma^\star$ choose, after an average
+  payoff $a$, a mixture $p$ with $\langle a - P_S(a), g(p, w) - P_S(a) \rangle \le 0$ for every
+  $w$. Then, for every opponent strategy $\tau$ and every $T \ge 1$,
+  \[
+    \E^{\sigma^\star, \tau}\!\bigl[d(\bar{g}_T, S)^2\bigr]
+    \;\le\; \frac{4 M^2}{T}
+  \]
+  \cite[Lemma~14.15]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:metric-projection, lem:blackwell-halfspace-duality}
+  Lemma~\ref{lem:blackwell-halfspace-duality} for $f = \langle a - P_S(a), \cdot \rangle$ gives the
+  mixtures. Write $D_t = d(\bar{g}_t, S)$ and $y_t = P_S(\bar{g}_t)$, and let $g_{t+1}$ be the payoff
+  of the next stage. By definition of the projection,
+  \[
+    (t+1)^2 D_{t+1}^2 \le \|t (\bar{g}_t - y_t) + (g_{t+1} - y_t)\|^2 .
+  \]
+  The cross term has nonpositive conditional expectation. The target contains some $z = g(p, q)$,
+  which is within $M$ of every payoff. As $P_S$ is nonexpansive, $\|y_t - z\| \le M$, so
+  $\|g_{t+1} - y_t\| \le 2M$. Hence
+  $(t+1)^2 \E[D_{t+1}^2] \le t^2 \E[D_t^2] + 4 M^2$. For $t = 0$, use $D_1 \le M$.
 \end{proof}
 
 \begin{theorem}[Blackwell's approachability theorem]
   \label{thm:blackwell-approachability}
-  \uses{lem:metric-projection, def:approachable, def:blackwell-response-set, lem:blackwell-halfspace-duality}
-  \notready
-  Let $S \subseteq \R^d$ be a nonempty closed convex set and set
-  $M = \max_{u, w, u', w'} \|g(u, w) - g(u', w')\|$. Then $S$ is approachable by
-  Player~1 if and only if $S$ satisfies the Blackwell response condition
-  (Definition~\ref{def:blackwell-response-set})~\cite[Ch.~14]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
-  When it holds, the steering strategy $\sigma^\star$---which plays arbitrarily
-  when $\bar{g}_t \in S$ and selects $p_t \in \DeltaSimp(U)$ from
-  Lemma~\ref{lem:blackwell-halfspace-duality} for $x = \bar{g}_t$ otherwise---satisfies,
-  for every opponent strategy $\tau$ and every $T \ge 1$,
-  \[
-    \E^{\sigma^\star, \tau}\!\bigl[d(\bar{g}_T, S)^2\bigr]
-    \;\le\; \frac{4 M^2}{T},
-  \]
-  and $d(\bar{g}_T, S) \to 0$ almost surely under $\Prob^{\sigma^\star, \tau}$.
+  \lean{GameTheoryLib.VectorGame.isApproachable_iff_isResponsive, GameTheoryLib.VectorGame.approaches_of_integral_sq_infDist_le, GameTheoryLib.VectorGame.Approaches.isResponsive}
+  \leanok
+  \uses{def:approachable, def:blackwell-response-set, thm:blackwell-steering}
+  A nonempty complete convex target $S$ is approachable by Player~1 if and only if it satisfies the
+  Blackwell response condition
+  (Definition~\ref{def:blackwell-response-set})~\cite[Theorem~14.24]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+  When it holds, $d(\bar{g}_T, S) \to 0$ almost surely under $\Prob^{\sigma^\star, \tau}$ for every
+  $\tau$.
 \end{theorem}
 
 \begin{proof}
-  \uses{lem:metric-projection, lem:blackwell-halfspace-duality}
-  Write $D_t = d(\bar{g}_t, S)$ and $y_t = P_S(\bar{g}_t)$. By definition of
-  projection, $D_{t+1}^2 \le \|\bar{g}_{t+1} - y_t\|^2$; expanding
-  $\bar{g}_{t+1} - y_t = \frac{t}{t+1}(\bar{g}_t - y_t) + \frac{1}{t+1}(g_{t+1} - y_t)$
-  and taking conditional expectation given $h_t$, Lemma~\ref{lem:blackwell-halfspace-duality}
-  makes the cross term $\langle \bar{g}_t - y_t,\, \E[g_{t+1} \mid h_t] - y_t \rangle \le 0$.
-  Since $S$ intersects $\operatorname{conv}(g(U \times W))$, we have
-  $\|g_{t+1} - y_t\| \le \|g_{t+1} - \bar{g}_t\| + D_t \le 2M$, so
-  $(t+1)^2 \E[D_{t+1}^2] \le t^2 \E[D_t^2] + 4 M^2$. Telescoping yields
-  $\E[D_T^2] \le 4 M^2 / T$. Applying a maximal martingale/Borel--Cantelli bound
-  along geometric blocks upgrades the $O(1/T)$ mean-square decay to uniform
-  almost-sure approachability. Conversely, if $G_{q^\star} \cap S = \emptyset$
-  for some $q^\star$, the constant strategy $\tau^\star \equiv q^\star$ keeps
-  $\E[g_t \mid h_t]$ separated from $S$ by a strict margin $\delta > 0$ along a
-  unit normal $\lambda$, so concentration of $\langle \lambda, \bar{g}_T \rangle$
-  keeps $d(\bar{g}_T, S) \ge \delta/2$ with probability tending to~$1$.
+  \leanok
+  \uses{thm:blackwell-steering, lem:blackwell-halfspace-duality}
+  By Theorem~\ref{thm:blackwell-steering} and Markov's inequality,
+  $\Prob(d(\bar{g}_{k^2}, S) > \varepsilon) \le 4 M^2 / (k^2 \varepsilon^2)$, which is summable.
+  Between the times $k^2$ and $(k+1)^2$ the average moves by at most $2M/k$. A union bound gives a
+  time $T_0$ that does not depend on $\tau$. Conversely, if
+  $\{g(p, q^\star) : p \in \DeltaSimp(U)\}$ does not meet $S$ for some $q^\star$, let Player~2 always
+  play $q^\star$. A hyperplane separates this compact convex set strictly from $S$, and the expectation of
+  $\bar{g}_T$ stays on the wrong side. Payoffs are bounded, so approachability would make the expected
+  distance tend to zero.
 \end{proof}
 
-\begin{proposition}[Approachable and unapproachable planar targets]
-  \label{prop:planar-approachability-example}
-  \uses{thm:blackwell-approachability}
-  \notready
-  Let $U = W = \{0, 1\}$ with planar vector payoffs $g(0, 0) = (1, 0)$,
-  $g(1, 1) = (0, 1)$, and $g(0, 1) = g(1, 0) = (0, 0)$.
-  \begin{enumerate}
-    \item The closed convex target $S_1 = \{(x, y) \in [0, 1]^2 : x + y \ge 1/2\}$
-          is approachable by Player~1.
-    \item The target $S_2 = \{(x, y) \in [0, 1]^2 : x + y \ge 2/3\}$ is not
-          approachable: against $q^\star = (1/2, 1/2)$, every $p \in \DeltaSimp(U)$
-          yields $g(p, q^\star) = ((1 - p)/2, p/2)$, separated from $S_2$ by the
-          normal $\lambda = (-1, -1)$.
-  \end{enumerate}
+\begin{proposition}[Responses to planar targets]
+  \label{prop:planar-responses}
+  \lean{GameTheoryLib.Examples.PlanarTargets.isResponsive_target_iff}
+  \leanok
+  \uses{def:blackwell-response-set}
+  Let $U = W = \{0, 1\}$ with planar payoffs $g(0, 0) = (1, 0)$, $g(1, 1) = (0, 1)$, and
+  $g(0, 1) = g(1, 0) = (0, 0)$. The target $\{(x, y) : x + y \ge c\}$ satisfies the Blackwell
+  response condition if and only if $c \le 1/2$.
 \end{proposition}
 
 \begin{proof}
-  \uses{thm:blackwell-approachability}
-  Against $q = (1 - \alpha, \alpha)$, playing $u = 0$ when $\alpha \le 1/2$
-  yields $(1 - \alpha, 0) \in S_1$, and playing $u = 1$ when $\alpha > 1/2$
-  yields $(0, \alpha) \in S_1$, so Theorem~\ref{thm:blackwell-approachability}
-  certifies approachability of $S_1$. For $S_2$, every $g(p, q^\star)$ satisfies
-  $x + y = 1/2 < 2/3$, violating the Blackwell response condition.
+  \leanok
+  The coordinates of $g(p, q)$ add up to $p_0 q_0 + p_1 q_1$. Against $q = (1/2, 1/2)$ this is
+  $1/2$. In general, choosing the more likely action of the opponent gives at least $1/2$.
+\end{proof}
+
+\begin{proposition}[Approachable planar targets]
+  \label{prop:planar-approachability-example}
+  \lean{GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff}
+  \leanok
+  \uses{thm:blackwell-approachability, prop:planar-responses}
+  In the game of Proposition~\ref{prop:planar-responses}, the target $\{(x, y) : x + y \ge c\}$ is
+  approachable if and only if $c \le 1/2$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The target is a closed half-plane, so Theorem~\ref{thm:blackwell-approachability} applies.
 \end{proof}
 
 \section{No-regret learning and coarse correlated equilibria}
