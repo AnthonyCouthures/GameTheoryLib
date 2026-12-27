@@ -157,7 +157,7 @@ variable {ι : Type*} [Fintype ι] {V : ι → Type*} [∀ i, NormedAddCommGroup
   [∀ i, InnerProductSpace ℝ (V i)] {s : ∀ i, Set (V i)} {h : ∀ i, V i → ℝ}
 
 /-- Applying a mirror map in each coordinate gives the mirror map of the summed
-regularizers on the product set. Each player can therefore update on their own. -/
+regularizers on the product set. Each component can therefore be computed separately. -/
 theorem IsMirrorMap.pi {Q : ∀ i, V i → V i} (hQ : ∀ i, IsMirrorMap (s i) (h i) (Q i)) :
     IsMirrorMap {x : PiLp 2 V | ∀ i, x i ∈ s i} (fun x => ∑ i, h i (x i))
       fun y => WithLp.toLp 2 fun i => Q i (y i) := by

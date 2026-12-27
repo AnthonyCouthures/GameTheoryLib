@@ -86,7 +86,7 @@ GameTheoryLib/
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
-│   ├── SimplexProduct.lean               mutual best replies on products of simplices
+│   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema

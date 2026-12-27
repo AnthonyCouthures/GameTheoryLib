@@ -109,6 +109,7 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_convex
 #print axioms GameTheoryLib.MathlibExtras.exists_forall_nonpos_of_quasiconcaveOn
 #print axioms GameTheoryLib.MathlibExtras.exists_solvesVI_of_isCompact
+#print axioms GameTheoryLib.MathlibExtras.exists_forall_iConvexComb_le
 #print axioms GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn
 #print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
@@ -441,7 +442,6 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsMonotone.isContractive_toPopulationGame
 #print axioms GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff
 #print axioms GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff
-#print axioms GameTheoryLib.MathlibExtras.exists_forall_iConvexComb_le
 #print axioms GameTheoryLib.MeanFieldGame.value_occupation_sub
 #print axioms GameTheoryLib.MeanFieldGame.isEquilibrium_of_forall_actionValue_le
 #print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium

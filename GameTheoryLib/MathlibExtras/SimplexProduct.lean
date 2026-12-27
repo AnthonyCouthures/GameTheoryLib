@@ -8,15 +8,14 @@ import GameTheoryLib.MathlibExtras.KyFan
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 
 /-!
-# Mutual best replies on a product of simplices
+# Simultaneous maximizers on a product of simplices
 
-Consider finitely many players with finitely many actions. The payoff of an action is any
-continuous function of the mixed actions of all players. Then every player can have a best reply at
-the same time. A mixed action is a best reply if no other one has a higher average payoff, where the
-payoffs of the actions stay the same.
+Consider a point `p` of a finite product of standard simplices, and let every vertex of every
+simplex have a value that is a continuous function of `p`. For fixed values, the average value is an
+affine function on each simplex. Then for some `p`, every component of `p` maximizes the average
+value on its simplex, where the values are those at `p`.
 
-Since the payoffs can also depend on the own mixed action, this covers more than Nash equilibria of
-finite games. With one player it is the existence of equilibria in population games.
+The values on a simplex can depend on all components of `p`, also on the component in this simplex.
 -/
 
 namespace GameTheoryLib.MathlibExtras
@@ -25,9 +24,9 @@ public section
 
 open Convexity Function Set
 
-/-- If the payoffs `F p i a` of finitely many actions are continuous in the mixed actions `p` of
-finitely many players, then for some `p`, the mixed action of every player has the highest average
-payoff. The proof applies Ky Fan's inequality to the sum of the gains of all players. -/
+/-- Let the values `F p i a` of the vertices of finitely many simplices be continuous in the point
+`p` of their product. Then for some `p`, every component `p i` maximizes the average of the values
+`F p i`. The proof applies Ky Fan's inequality to the sum of the differences of these averages. -/
 theorem exists_forall_iConvexComb_le {ι : Type*} [Finite ι] {A : ι → Type*} [∀ i, Finite (A i)]
     [∀ i, Nonempty (A i)] {F : (∀ i, StdSimplex ℝ (A i)) → ∀ i, A i → ℝ}
     (hF : ∀ i a, Continuous fun p => F p i a) :
@@ -35,7 +34,7 @@ theorem exists_forall_iConvexComb_le {ι : Type*} [Finite ι] {A : ι → Type*}
   classical
   let := Fintype.ofFinite ι
   let (i : ι) := Fintype.ofFinite (A i)
-  -- Describe the mixed actions by their weights.
+  -- Describe the points by their weights.
   let e : (∀ i, StdSimplex ℝ (A i)) → ∀ i, A i → ℝ := Pi.map fun i p => ⇑p.weights
   have he : Topology.IsInducing e :=
     .piMap fun i => (StdSimplex.isEmbedding_toFun_comp_weights ℝ (A i)).isInducing
@@ -70,7 +69,7 @@ theorem exists_forall_iConvexComb_le {ι : Type*} [Finite ι] {A : ι → Type*}
       linear_combination -hab * u i c * F (invFun e u) i c)
     (fun u _ => by simp [ψ])
   refine ⟨p, fun i q => ?_⟩
-  -- Only player `i` moves.
+  -- Only component `i` changes.
   have h := hp _ ⟨update p i q, rfl⟩
   rw [hψ, Finset.sum_eq_single i (fun j _ hj => by rw [update_of_ne hj, sub_self]) (by simp),
     update_self] at h
