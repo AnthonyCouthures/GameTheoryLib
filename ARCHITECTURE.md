@@ -261,6 +261,15 @@ GameTheoryLib/
 │   ├── PotentialGames.lean               Shapley values & exact potential games
 │   ├── ShapleyAxioms.lean                the four axioms characterize the Shapley value
 │   └── ShapleyValue.lean                 values of a game & its subgames, efficiency
+├── Population.lean                     (umbrella)
+├── Population/                         games in large populations
+│   ├── Contractive.lean                  existence & uniqueness of equilibria in contractive games
+│   ├── Convergence.lean                  stable states attract the replicator dynamics
+│   ├── Defs.lean                         PopulationGame, Nash equilibrium & random matching
+│   ├── Dominance.lean                    dominated actions & iterated elimination
+│   ├── Existence.lean                    global solutions of the replicator dynamics, uniqueness
+│   ├── Replicator.lean                   replicator dynamics, rest points & limits
+│   └── Stability.lean                    evolutionary stability & contractive games
 │
 ├── Papers.lean                         (opt-in umbrella) results in publication order
 ├── Papers/
@@ -280,6 +289,8 @@ GameTheoryLib/
     ├── MeanField/                        mean field game benchmarks
     ├── Coalitional.lean                (umbrella)
     ├── Coalitional/                      coalitional benchmarks & counterexamples
+    ├── Population.lean                 (umbrella)
+    ├── Population/                       population benchmarks & counterexamples
     ├── Repeated.lean                   (umbrella)
     └── Repeated/                         stochastic & no-regret benchmarks
 ```
@@ -295,6 +306,7 @@ Active pillars (strictly acyclic):
                          ├──► Information
                          ├──► MeanField
                          ├──► Coalitional
+                         ├──► Population
                          └──► Repeated
   Each game pillar also uses MathlibExtras directly.
 
@@ -385,6 +397,11 @@ Active module flow:
   Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
   Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
+  NormalForm/TwoPlayer ──► NormalForm/MixedStrategy ──► Population/Defs ──► Population/{Stability, Replicator}
+  MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
+  MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
+  MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance
+  Population/{Contractive, Existence, Replicator, Stability} ──► Population/Convergence
 ```
 
 Three choices keep the pillar and module graphs acyclic as the library grows.
@@ -428,6 +445,11 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   the coalition, for one coalitional game. Never shorten the second name to
   `potential`. [Phase 8C](PHASES.md#8c-shapley-values-and-potential-games)
   relates them.
+* **[`PopulationGame A`](GameTheoryLib/Population/Defs.lean)** assigns a payoff to
+  every action in every population state, which is a `MixedStrategy A`. Payoffs
+  can be any function of the state. Results assume continuous or Lipschitz
+  payoffs where they need them. `PopulationGame.matching u` is random matching in
+  the symmetric two-player game with payoffs `u`.
 * **`StrategicGame (N : Type*) (U : Type*)`** keeps `strategy : N → Type*` as a
   field (bundled style). This keeps signatures concise across general game
   theory.

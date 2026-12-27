@@ -407,6 +407,12 @@ example (μ : G.mixedExtension.Profile) (i : N) (a : G.strategy i) :
       G.expectedPayoff (StrategicGame.deviate μ i (.single a)) i :=
   G.iConvexComb_independentProduct_deviate μ i a
 
+-- In a two-player game, expected payoffs average over the columns and then over the rows.
+example (u v : ℕ → ℕ → ℝ) (p q : MixedStrategy ℕ) :
+    (TwoPlayerGame.mk u v).toStrategicGame.expectedPayoff (fun | .row => p | .col => q) .col =
+      p.iConvexComb fun a => q.iConvexComb fun b => v a b :=
+  TwoPlayerGame.expectedPayoff_eq_iConvexComb _ _ _
+
 end MixedExtension
 
 section Pareto

@@ -7,6 +7,7 @@ public import GameTheoryLib.Information
 public import GameTheoryLib.MathlibExtras
 public import GameTheoryLib.MeanField
 public import GameTheoryLib.NormalForm
+public import GameTheoryLib.Population
 public import GameTheoryLib.Repeated
 
 /-!

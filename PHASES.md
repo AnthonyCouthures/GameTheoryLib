@@ -21,6 +21,7 @@ proved results.
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
+| [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
 
 ## Working one subphase at a time
 
@@ -1555,6 +1556,67 @@ if and only if $a+b+c\le2$ and $a,b,c\le1$.
 **Plan & Read.** [Implementation plan](plans/8.md#8e-balanced-games). `[MSZ20]` §18.3, Theorems 18.14
 and 18.19, `[Sha67]` §3 and Theorems 1 and 2, `[Bon63]` Theorem 2.1. Small mistakes in the last two are
 in the notes on [Shapley](plans/Sha67-errata.md) and [Bondareva](plans/Bon63-errata.md).
+
+---
+
+## 9 Population games
+
+In a [population game](GameTheoryLib/Population.lean), many agents choose actions, and payoffs depend
+on the shares of the actions. Population games are the model. Evolutionary game theory studies the
+stability of their states and how the shares change over time.
+
+### 9A Population games and evolutionary stability
+
+- [x] **Characterize evolutionarily stable states.**
+  [The model](GameTheoryLib/Population/Defs.lean) assigns a payoff $F_a(x)$ to every action $a$ in every
+  state $x$. Random matching in a symmetric two-player game is the case $F(x)=Ax$. A state $x$ is
+  [evolutionarily stable](GameTheoryLib/Population/Stability.lean) if $y\cdot F(y)<x\cdot F(y)$ for all
+  $y\ne x$ close to $x$. This holds if and only if $x$ has one invasion barrier for all mutants
+  (`isEvolutionarilyStable_iff_hasInvasionBarrier`).
+
+For Lipschitz payoffs, it is enough that $x$ is a Nash equilibrium that satisfies the inequality for the
+nearby alternative best replies (`IsLipschitz.isEvolutionarilyStable`). In random matching, stability is
+the definition of Maynard Smith and Price (`resistsMutants_matching_iff`,
+`isEvolutionarilyStable_matching_iff`). A stable state that uses all actions is then globally stable and
+the only Nash equilibrium. A [contractive game](GameTheoryLib/Population/Contractive.lean) with
+continuous payoffs has a Nash equilibrium. If it is strictly contractive, the equilibrium is unique and
+globally stable.
+
+**Examples.** One [dove for every four hawks](GameTheoryLib/Examples/Population/HawkDove.lean) is
+globally stable. With other payoffs, a population of hawks is a Nash equilibrium that is not stable. A
+game with [square roots](GameTheoryLib/Examples/Population/RootPayoffs.lean) shows that continuous
+payoffs are not enough above, so Theorem 13.8 of `[San15]` needs a stronger assumption. See the
+[errata and proof notes](plans/San15-errata.md). In a game with
+[polynomial payoffs](GameTheoryLib/Examples/Population/NoCommonBarrier.lean), every group of mutants
+fails if it is small enough, but there is no common barrier, and the state is not stable.
+
+**Plan & Read.** [Implementation plan](plans/9.md#9a-population-games-and-evolutionary-stability).
+`[San15]` §§13.2.1 and 13.7.1–13.7.4, `[MSZ20]` §5.9.
+
+### 9B Replicator dynamics
+
+- [x] **Prove that the replicator dynamics converge to evolutionarily stable states.**
+  In the [replicator dynamics](GameTheoryLib/Population/Replicator.lean), the growth rate of an action is
+  its payoff minus the average payoff. A globally stable state attracts every path that uses all of its
+  actions, and an evolutionarily stable state is
+  [asymptotically stable](GameTheoryLib/Population/Convergence.lean)
+  (`IsGloballyEvolutionarilyStable.tendsto`, `IsEvolutionarilyStable.eventually_tendsto`).
+
+For Lipschitz payoffs, exactly one path [starts at every state](GameTheoryLib/Population/Existence.lean).
+[Strictly dominated actions](GameTheoryLib/Population/Dominance.lean) vanish if the actions that
+dominate them are in use. If all actions are in use, this extends to iterated elimination. If all actions
+are in use and the state converges, the limit is a Nash equilibrium. For Lipschitz payoffs, if paths that
+start close to a state stay close to it, it is a Nash equilibrium. If matched agents always receive the same
+payoff, the average payoff never decreases.
+
+**Examples.** In [rock, paper, scissors](GameTheoryLib/Examples/Population/RockPaperScissors.lean), a win
+yields $w$ and a loss costs $l$. The dynamics converge to $(1/3,1/3,1/3)$ from every state that uses all
+actions if $w>l$. If $w\le l$, no path converges to it, except the constant one.
+In a [game with two rounds of elimination](GameTheoryLib/Examples/Population/TwoRounds.lean), everybody
+uses the same action in the long run.
+
+**Plan & Read.** [Implementation plan](plans/9.md#9b-replicator-dynamics). `[San15]` Theorems 13.3 and
+13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1.
 
 ---
 

@@ -176,6 +176,15 @@ example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
 
 end FrankWolfe
 
+section GlobalSolutions
+
+-- A Lipschitz function with values in `[-1, 1]` has an integral curve for all nonnegative times.
+example {f : ℝ → ℝ} (hf : LipschitzWith 1 f) (h : ∀ y, |f y| ≤ 1) :
+    ∃ y : ℝ → ℝ, y 0 = 2 ∧ ∀ t, 0 ≤ t → HasDerivWithinAt y (f (y t)) (Set.Ici 0) t :=
+  exists_forall_hasDerivWithinAt_Ici (L := 1) hf h 2
+
+end GlobalSolutions
+
 section Graph
 
 open GraphFlow
@@ -465,6 +474,20 @@ example {m : Type*} [Fintype m] {S : Matrix m m ℝ} {v : m → ℝ}
 
 end QuadraticAndSchur
 
+section RelativeEntropy
+
+open Convexity
+
+-- The relative entropy vanishes only if the distributions are equal.
+example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
+    (hx : ∀ i, 0 < p.weights i → 0 < x.weights i) (h : relEntropy p x = 0) (i : ι) :
+    p.weights i = x.weights i := by
+  have h₁ := sq_weights_sub_le_relEntropy hx i
+  rw [h, mul_zero] at h₁
+  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm h₁ (sq_nonneg _)))
+
+end RelativeEntropy
+
 section SimplexProjection
 
 open Convexity
@@ -481,6 +504,20 @@ example : simplexProjection ![(2 : ℝ), 0] = .single 0 :=
     norm_num
 
 end SimplexProjection
+
+section SimplexTopology
+
+open Convexity Filter
+open scoped Topology
+
+-- If all weights converge, then the distributions converge.
+example {ι : Type*} [Finite ι] {x : ℕ → StdSimplex ℝ ι} {p : StdSimplex ℝ ι}
+    (h : ∀ i, Tendsto (fun n => (x n).weights i) atTop (𝓝 (p.weights i))) :
+    Tendsto x atTop (𝓝 p) :=
+  (nhds_basis_weights p).tendsto_right_iff.mpr fun _ hδ => eventually_all.mpr fun i =>
+    (Metric.tendsto_nhds.mp (h i) _ hδ)
+
+end SimplexTopology
 
 section SmallSupport
 

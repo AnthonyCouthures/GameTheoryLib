@@ -6,6 +6,7 @@ public import GameTheoryLib.Examples.ExtensiveForm
 public import GameTheoryLib.Examples.Information
 public import GameTheoryLib.Examples.MeanField
 public import GameTheoryLib.Examples.NormalForm
+public import GameTheoryLib.Examples.Population
 public import GameTheoryLib.Examples.Repeated
 
 /-!

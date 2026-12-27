@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.NormalForm.Basic
+public import GameTheoryLib.NormalForm.TwoPlayer
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 
@@ -313,6 +314,32 @@ theorem expectedPayoff_uniform_update_single
     mul_assoc _ ((Fintype.card (G.strategy i) : ℝ)⁻¹), inv_mul_cancel₀ hcard, mul_one]
 
 end StrategicGame
+
+/-- In a two-player game, the expected payoffs average over the actions of the column player, and
+then over those of the row player. The action sets can be infinite. -/
+theorem TwoPlayerGame.expectedPayoff_eq_iConvexComb {A B : Type u} (G : TwoPlayerGame A B ℝ)
+    (μ : G.toStrategicGame.mixedExtension.Profile) (i : TwoPlayer) :
+    G.toStrategicGame.expectedPayoff μ i =
+      (μ .row : MixedStrategy A).iConvexComb fun a =>
+        (μ .col : MixedStrategy B).iConvexComb fun b =>
+          G.toStrategicGame.payoff (G.profile a b) i := by
+  -- In the game `H`, both players receive the payoff of player `i`.
+  let H : StrategicGame TwoPlayer ℝ :=
+    { strategy := action A B
+      payoff := fun σ _ => G.toStrategicGame.payoff σ i }
+  have h₁ := H.expectedPayoff_update μ .row (μ .row)
+  rw [show StrategicGame.deviate (G := H.mixedExtension) μ .row (μ .row) = μ from
+    Function.update_eq_self _ _] at h₁
+  refine h₁.trans (congrArg _ (funext fun a => ?_))
+  let ν := StrategicGame.deviate (G := H.mixedExtension) μ .row (.single a)
+  have h₂ := H.expectedPayoff_update ν .col (ν .col)
+  rw [show StrategicGame.deviate (G := H.mixedExtension) ν .col (ν .col) = ν from
+    Function.update_eq_self _ _] at h₂
+  refine h₂.trans (congrArg _ (funext fun b => ?_))
+  refine Eq.trans ?_ (H.expectedPayoff_single (G.profile a b) .col)
+  congr 1
+  funext j
+  cases j <;> rfl
 
 end
 

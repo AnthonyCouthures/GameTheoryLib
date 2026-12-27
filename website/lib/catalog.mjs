@@ -183,6 +183,7 @@ const pillarOrder = {
   Repeated: 250,
   MeanField: 260,
   Coalitional: 270,
+  Population: 280,
   MathlibExtras: 300,
   Examples: 400,
   Papers: 450,
