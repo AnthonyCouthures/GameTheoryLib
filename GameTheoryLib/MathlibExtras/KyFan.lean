@@ -85,7 +85,8 @@ theorem exists_forall_nonpos_of_quasiconcaveOn {V : Type*} [AddCommGroup V] [Mod
 variational inequality. The field does not have to be monotone.
 
 Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and Complementarity
-Problems* (2003), vol. I, Corollary 2.2.5. -/
+Problems* (2003), vol. I, Corollary 2.2.5, which also states that the set of solutions is compact.
+The proof there uses degree theory. -/
 theorem exists_solvesVI_of_isCompact {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] {K : Set E} {F : E → E} (hne : K.Nonempty) (hc : IsCompact K)
     (hv : Convex ℝ K) (hF : ContinuousOn F K) : ∃ x : K, SolvesVI K F x := by

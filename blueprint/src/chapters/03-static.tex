@@ -2220,6 +2220,7 @@ weights are equal and cancel from the harmonicity test.
 \begin{proof}
   \leanok
   \uses{lem:metric-projection}
+  The idea to compare volumes is due to Milnor and Rogers. The proof was not compared with their papers.
   Let $g$ be Lipschitz and zero outside a ball $B$. For small $t \ge 0$, the map $x \mapsto x + t g(x)$ is
   a bijection of $B$, so
   \[
@@ -2245,8 +2246,10 @@ weights are equal and cancel from the harmonicity test.
   \uses{def:vi-monotone, thm:brouwer}
   Let $C$ be a nonempty compact convex set in finite dimension. Let $\psi(x, y)$ be continuous in $x$ and
   quasiconcave in $y$, with $\psi(x, x) \le 0$. Then some $x \in C$ satisfies $\psi(x, y) \le 0$ for all
-  $y \in C$~\cite{Fan1972}. In particular, $\operatorname{VI}(C, F)$ has a solution for every continuous
-  $F$~\cite[Corollary~2.2.5]{FacchineiPang2003}.
+  $y \in C$. The original source is~\cite{Fan1972}, which was not compared with this statement. In
+  particular, $\operatorname{VI}(C, F)$ has a solution for every continuous
+  $F$~\cite[Corollary~2.2.5]{FacchineiPang2003}. The source also states that the set of solutions is
+  compact.
 \end{theorem}
 
 \begin{proof}
@@ -2267,7 +2270,7 @@ weights are equal and cancel from the harmonicity test.
   \begin{enumerate}
     \item Suppose that all action sets are nonempty, compact and convex in finite dimension, that payoffs are
           continuous, and that each $u_i$ is concave in the action of player $i$. Then a Nash equilibrium
-          exists~\cite[Theorem~1]{Rosen1965}.
+          exists~\cite[Theorem~1]{Rosen1965}. Rosen also allows constraints that couple the players.
     \item If all players have finitely many actions, and at least one, then a Nash equilibrium in mixed strategies
           exists~\cite[Theorem~5.10]{MaschlerSolanZamir2020}.
   \end{enumerate}
@@ -2276,8 +2279,9 @@ weights are equal and cancel from the harmonicity test.
 \begin{proof}
   \leanok
   \uses{thm:ky-fan}
-  Apply Theorem~\ref{thm:ky-fan} to $\psi(x, y) = \sum_i (u_i\dev{x}{i}{y_i} - u_i(x))$. If only player $i$
-  deviates, the sum is the gain of player $i$. The mixed strategies on a finite set are a simplex, and
+  Apply Theorem~\ref{thm:ky-fan} to $\psi(x, y) = \sum_i (u_i\dev{x}{i}{y_i} - u_i(x))$. This is
+  $\rho(x, y) - \rho(x, x)$ for the function $\rho$ of Rosen~\cite[(2.2)]{Rosen1965}, who applies Kakutani's
+  theorem to it. If only player $i$ deviates, the sum is the gain of player $i$. The mixed strategies on a finite set are a simplex, and
   expected payoffs are linear in the own mixed strategy.
 \end{proof}
 
@@ -2287,8 +2291,9 @@ weights are equal and cancel from the harmonicity test.
   \leanok
   \uses{def:nash-eq, def:mixed-extension}
   Two players choose natural numbers. The player with the larger number wins one unit from the other. There is
-  no Nash equilibrium in mixed strategies with finite
-  support~\cite[Example~5.12]{MaschlerSolanZamir2020}.
+  no Nash equilibrium in mixed strategies with finite support. This adapts
+  \cite[Example~5.12]{MaschlerSolanZamir2020}, where mixed strategies can have infinite support and the
+  result is that the game has no value.
 \end{proposition}
 
 \begin{proof}

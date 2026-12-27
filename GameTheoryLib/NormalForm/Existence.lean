@@ -20,7 +20,8 @@ the own mixed strategy. So every finite game has a Nash equilibrium in mixed str
 
 The first result follows from Ky Fan's inequality for the sum of the gains of all players from their
 own deviations. If this sum is at most zero for all deviations, then no player gains from deviating
-alone.
+alone. Up to a term that does not depend on the deviations, this sum is the function `ρ` of Rosen
+(1965), equation (2.2). Rosen applies Kakutani's theorem to it. Here Ky Fan's inequality is enough.
 -/
 
 namespace GameTheoryLib
@@ -35,7 +36,8 @@ namespace ConstrainedGame
 a Nash equilibrium. Payoffs only have to be concave and continuous for feasible actions.
 
 Reference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave N-Person Games*
-(1965), Theorem 1, for action sets that are independent of each other. -/
+(1965), Theorem 1, for action sets that are independent of each other. Rosen also allows constraints
+that couple the actions of the players. -/
 theorem exists_isNashEquilibrium_of_concaveOn {N : Type*} [Finite N] [DecidableEq N]
     {E : N → Type*} [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)]
     [∀ i, TopologicalSpace (E i)] [∀ i, IsTopologicalAddGroup (E i)]

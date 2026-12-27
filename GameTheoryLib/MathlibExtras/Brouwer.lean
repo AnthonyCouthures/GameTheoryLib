@@ -21,12 +21,13 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 A continuous map from a nonempty compact convex set in finite dimension to itself has a fixed
 point.
 
-The proof compares volumes, as in Milnor's proof and its simplification by Rogers. Let `g` be a
-Lipschitz map that vanishes outside a ball `B`. For small `t`, the map `x ↦ x + t • g x` is a
-bijection of `B`, so the integral of its Jacobian determinant over `B` is the volume of `B`. The
-integral is a polynomial in `t`, so the same holds for `t = 1`. If a continuous map had no fixed
-point, there would be such a `g` for which `x + g x` stays on the sphere for all `x` in `B`. Then
-the determinant is zero everywhere, which is a contradiction.
+The proof compares volumes. The idea is due to Milnor and was simplified by Rogers. The proof here
+was not compared with their papers. Let `g` be a Lipschitz map that vanishes outside a ball `B`. For
+small `t`, the map `x ↦ x + t • g x` is a bijection of `B`, so the integral of its Jacobian
+determinant over `B` is the volume of `B`. The integral is a polynomial in `t`, so the same holds
+for `t = 1`. If a continuous map had no fixed point, there would be such a `g` for which `x + g x`
+stays on the sphere for all `x` in `B`. Then the determinant is zero everywhere, which is a
+contradiction.
 -/
 
 namespace GameTheoryLib.MathlibExtras
@@ -326,8 +327,8 @@ public section
 /-- **Brouwer's fixed-point theorem.** A continuous map from a nonempty compact convex set in a
 finite-dimensional space to itself has a fixed point.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed., 2020), Theorem 5.23, where the space is
-Euclidean. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed., 2020), Theorems 5.23 and 24.30, where
+the space is Euclidean. The proof there uses Sperner's lemma. -/
 theorem exists_fixedPoint_of_isCompact_convex {V : Type*} [AddCommGroup V] [Module ℝ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V]
     [FiniteDimensional ℝ V] {C : Set V} (hne : C.Nonempty) (hc : IsCompact C) (hv : Convex ℝ C)

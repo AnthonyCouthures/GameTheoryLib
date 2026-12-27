@@ -10,10 +10,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Choosing the largest number
 
-Two players choose a natural number. The player with the smaller number pays one unit to the other.
-Mixed strategies have finite support here. Whatever mixed strategy the opponent uses, a player can
-choose a larger number than all numbers that the opponent uses. So in an equilibrium, both players
-would have to win one unit, but their payoffs sum to zero.
+Two players choose a natural number, which can be zero here. The player with the smaller number pays
+one unit to the other. Mixed strategies have finite support here. Whatever mixed strategy the
+opponent uses, a player can choose a larger number than all numbers that the opponent uses. So in an
+equilibrium, both players would have to win one unit, but their payoffs sum to zero.
 
 So Nash's theorem (`StrategicGame.exists_isNashEquilibrium_mixedExtension`) needs finitely many
 actions.

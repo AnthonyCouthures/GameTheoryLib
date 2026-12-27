@@ -588,9 +588,10 @@ differentiable, and the gradient field of 2C does not have to be monotone.
 
 The proof needs [Brouwer's fixed-point theorem](GameTheoryLib/MathlibExtras/Brouwer.lean), which compares
 the volume of a ball with the volume of its image. A corollary is
-[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean): if $\psi(x,y)$ is continuous in $x$ and
-quasiconcave in $y$, and $\psi(x,x)\le0$, then some $x$ satisfies $\psi(x,y)\le0$ for all $y$. For
-equilibria, $\psi(x,y)$ is the sum of the gains of all players from their own deviations. It also gives
+[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean) on a nonempty compact convex set in finite
+dimension: if $\psi(x,y)$ is continuous in $x$ and quasiconcave in $y$, and $\psi(x,x)\le0$, then some
+$x$ in the set satisfies $\psi(x,y)\le0$ for all $y$ in the set. For equilibria, $\psi(x,y)$ is the sum of
+the gains of all players from their own deviations, a function used by `[Ros65]`. It also gives
 solutions of variational inequalities for all continuous fields on compact convex sets
 (`exists_solvesVI_of_isCompact`).
 
@@ -599,7 +600,7 @@ larger number wins. There is no equilibrium in mixed strategies with finite supp
 finitely many actions.
 
 **Plan & Read.** [Implementation plan](plans/2I.md). `[MSZ20]` §§5.1 and 5.3, `[FP03]` §2.2,
-`[Ros65]` Theorem 1.
+`[Ros65]` Theorem 1, for independent action sets.
 
 ---
 
