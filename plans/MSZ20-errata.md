@@ -3,8 +3,9 @@
 These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
-Only §§14.1–14.6 were read with these notes in mind, for the
-[Lean formalization of approachability](5B.md).
+Only §§14.1–14.7 and Exercises 14.28–14.30 and 14.33 were read with these notes in mind, for the
+Lean formalizations of [approachability](5B.md) and of
+[repeated games with incomplete information](5H.md).
 
 Blackwell's Theorem 14.14 stands. The library proves its case of convex targets, with
 Theorem 14.24. Targets that are not convex are not in Lean.
@@ -12,7 +13,11 @@ Theorem 14.24. Targets that are not convex are not in Lean.
 | Finding | Printed book | Status |
 |---|---|---|
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, repaired below, not in Lean |
-| [Cross-references](#cross-references) | pp. 588 and 597 | Misprints |
+| [Cross-references](#cross-references) | pp. 588, 597 and 602 | Misprints |
+| [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
+| [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample and corrected set proved |
+| [Exercise 14.33 (k)](#exercise-1433-k) | p. 627 | Misprint, corrected in Lean |
+| [Exercise 14.33 (o)](#exercise-1433-o) | p. 627 | Holds up to every $\varepsilon>0$, proved |
 
 ## Target inside a ball
 
@@ -53,7 +58,44 @@ the projections of the averages are within $M$ of this point too
 ## Cross-references
 
 On p. 588, the text after Remark 14.13 refers to Figure 4.7. This is Figure 14.7. On p. 597, the example
-called 14.14 (Continued) continues Example 14.4.
+called 14.14 (Continued) continues Example 14.4. On p. 602, the proof of Theorem 14.33 exchanges two
+equations: (14.76) is the guarantee of Player 1 and gives the lower bound, and (14.77) is the
+guarantee of Player 2 and gives the upper bound.
+
+## Proposition 14.36
+
+The proposition is about a Player 2 who ignores the past actions of Player 1. The sets of strategies are
+therefore $\mathcal B_1$ and $\mathcal B_2^*$, and not $\mathcal B_1^*$ and $\mathcal B_2$. For the printed sets,
+Proposition 14.35 gives the value $1/4$. In (14.82) and (14.83), the sum over $t$ is missing in the second
+expectation.
+
+## Exercise 14.29 (d)
+
+The exercise asks to prove that Player 2 can approach the box $C$ with the corners $(0,0)$ and
+$((1-p)/2,\,p/2)$. This holds only for $p=1/2$. Let Player 1 always play $T$ with probability
+$x=(1/2+1-p)/2$. If Player 2 plays $L$ with probability $y$, the expected payoffs are $xy$ and
+$(1-x)(1-y)$. If they were at most $(1-p)/2$ and $p/2$, then $(p-1/2)^2\le0$. For $p=1/4$ and $x=5/8$, they
+need $y\le3/5$ and $y\ge2/3$.
+
+The corner $((1-p)^2,\,p^2)$ works. It gives the tangent of $p(1-p)$, and Player 2 can approach the box
+below it. Then (c) and (e) hold as printed, with the value $p(1-p)$. Both facts are proved in
+[HiddenState.lean](../GameTheoryLib/Examples/Repeated/HiddenState.lean)
+(`not_isApproachable_of_subset_below`, `isResponsive_below`).
+
+## Exercise 14.33 (k)
+
+The right-hand side of (14.137) is $\langle\hat q,z\rangle$, and not $\langle q,z\rangle$. The Lean proof of
+`isResponsive_costVector` in
+[Uninformed.lean](../GameTheoryLib/Repeated/IncompleteInformation/Uninformed.lean) uses the normalized
+weights $\hat q$.
+
+## Exercise 14.33 (o)
+
+The strategy that approaches $M_{z_0}$ guarantees $(\operatorname{cav}w)(p)+\varepsilon$ for every
+$\varepsilon>0$, so it is optimal in the sense of Definition 14.28. It need not guarantee
+$(\operatorname{cav}w)(p)$ itself, and in the game of §14.7 no strategy does. There, Player 1 can play
+$[\tfrac12(T),\tfrac12(B)]$ until the last of $n$ stages, and then $T$ if $s=1$ and $B$ if $s=2$. This
+yields $\tfrac14+\tfrac1{4n}$.
 
 ## Author follow-up
 

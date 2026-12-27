@@ -118,6 +118,36 @@ example : StrictMono Examples.FictitiousPlayTransform.transform ∧
 
 end FictitiousPlayTransform
 
+section HiddenState
+
+-- Two equally likely states: the value is one quarter of the cost, or zero if the cost is a gain.
+example : (HiddenState.game 1).IsUniformValue
+    (.duple 0 1 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)) (1 / 4) := by
+  convert HiddenState.isUniformValue_of_nonneg 1 _ zero_le_one using 1
+  simp [Convexity.StdSimplex.duple]
+  norm_num
+
+example (p : Convexity.StdSimplex ℝ (Fin 2)) : (HiddenState.game (-1)).IsUniformValue p 0 :=
+  HiddenState.isUniformValue_zero _ p (by norm_num)
+
+-- If the first state has probability `1 / 4`, the target of the textbook is not approachable.
+example (p : Convexity.StdSimplex ℝ (Fin 2)) (hp : p.weights 0 = 1 / 4) :
+    ¬ (HiddenState.game 1).costVector.IsApproachable
+      (convexHull ℝ {!₂[0, 0], !₂[p.weights 1 / 2, 0], !₂[0, p.weights 0 / 2],
+        !₂[p.weights 1 / 2, p.weights 0 / 2]}) := by
+  have h₀ := p.weights_nonneg 0
+  have h₁ := p.weights_nonneg 1
+  refine HiddenState.not_isApproachable_of_subset_below p (by rw [hp]; norm_num) ?_
+    (convexHull_nonempty_iff.mpr ⟨_, Set.mem_insert _ _⟩)
+    ((Set.toFinite _).isCompact_convexHull ℝ).isClosed (convex_convexHull ℝ _)
+  refine convexHull_min ?_ fun x hx y hy a b ha hb hab s => ?_
+  · rintro x (rfl | rfl | rfl | rfl) s <;> fin_cases s <;> simp <;> linarith
+  · calc a * x s + b * y s ≤ a * _ + b * _ :=
+          add_le_add (mul_le_mul_of_nonneg_left (hx s) ha) (mul_le_mul_of_nonneg_left (hy s) hb)
+      _ = _ := by rw [← add_mul, hab, one_mul]
+
+end HiddenState
+
 section OneMistake
 
 open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame

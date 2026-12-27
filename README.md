@@ -82,7 +82,8 @@ Paper wrappers have their own theorem count and stay outside the root import.
 Corrections to other papers and books are in the notes on
 [the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
-[Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability,
+[Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
+and incomplete information,
 [the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
 [the 1971 report of Shapley](plans/Sha71-errata.md), on convex games, and
 [the 1999 preprint of Ui (2000)](plans/Ui00-errata.md), on Shapley values and
@@ -142,8 +143,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   deterministic Nash policies and a rate for independent gradient play in Markov
   potential games, finite-time Hedge and dual averaging regret bounds, coarse
   correlated and zero-sum empirical play, price of anarchy under no-regret play,
-  convergence of dual averaging and fictitious play in games, and Blackwell's
-  approachability theorem for convex targets.
+  convergence of dual averaging and fictitious play in games, Blackwell's
+  approachability theorem for convex targets, and the theorem of Aumann and
+  Maschler on repeated games with one informed player.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, variational-inequality and potential characterizations, monotone

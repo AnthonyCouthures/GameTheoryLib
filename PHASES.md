@@ -897,7 +897,7 @@ but $(1,1)$ achieves $0$.
 
 ## 5 Stochastic and repeated games
 
-Subphases 5A–5C, 5F and 5G belong to `Repeated/`. Phase 5D lives in
+Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
 Phase 5E is planned under `Information/Communication/`.
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
@@ -1139,6 +1139,35 @@ mixing stays there, at half of the largest value.
 **Plan and reading.** [Implementation plan](plans/5G.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
 `[LOPP22]` §§2–4, `[ZRL24]` §3 and Theorem 3, and `[AKLM21]` Lemmas 4.1 and D.3.
+
+### 5H Repeated games with incomplete information
+
+- [x] **Prove the theorem of Aumann and Maschler.** A state is drawn once from a finite set. The
+  second player learns it, and the first player only knows its distribution $p$. In the
+  [repeated zero-sum game](GameTheoryLib/Repeated/IncompleteInformation/Defs.lean) of this state, both
+  players observe all actions, but the first player does not observe the costs. Let $u(p)$ be the value
+  of the one-stage game with the average cost matrix.
+  - The informed player can [guarantee](GameTheoryLib/Repeated/IncompleteInformation/Informed.lean) the
+    [concave envelope](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean) $\operatorname{cav}u(p)$ in every
+    number of stages (`concaveEnvelope_le_lowerValue`).
+  - In $T$ stages, the uninformed player can
+    [guarantee](GameTheoryLib/Repeated/IncompleteInformation/Uninformed.lean) every number above
+    $\operatorname{cav}u(p)+2M/\sqrt T$, where $M$ is the diameter of the cost vectors (`upperValue_le`).
+  - Hence the lower and upper values of the finite games
+    [converge](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) to $\operatorname{cav}u(p)$, and
+    this is the uniform value (`tendsto_upperValue`, `isUniformValue_concaveEnvelope`).
+
+The informed player draws a signal from a lottery that depends on the state. A
+[single strategy](GameTheoryLib/Repeated/IncompleteInformation/Lottery.lean) without this lottery gives
+the same law of the actions (`exists_strategy_integral_eq`).
+
+**Example.** The first player pays $c$ if [both actions match the hidden
+state](GameTheoryLib/Examples/Repeated/HiddenState.lean). For $c\ge0$ the uniform value is $c\,p_0p_1$, and
+the informed player reaches it by ignoring the state. For $c\le0$ it is zero, and they reveal the state.
+
+**Plan and reading.** [Implementation plan](plans/5H.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
+[Consumer tests](tests/RepeatedConsumer.lean) ·
+`[MSZ20]` §14.7 and Exercises 14.29, 14.30 and 14.33 (historical: `[AM95]`).
 
 ## 6 Extensive-form games
 

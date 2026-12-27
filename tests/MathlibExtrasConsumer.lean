@@ -1,8 +1,29 @@
 import GameTheoryLib.MathlibExtras
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 
 open GameTheoryLib.MathlibExtras
 
 -- Keep sections sorted alphabetically by topic.
+
+section ConcaveEnvelopes
+
+open Convexity
+
+-- The concave envelope of a linear function is the function itself.
+example {ι : Type*} [Finite ι] (a : ι → ℝ) (p : StdSimplex ℝ ι)
+    (h : Continuous fun q : StdSimplex ℝ ι => q.iConvexComb a) :
+    concaveEnvelope (fun q => q.iConvexComb a) p = p.iConvexComb a :=
+  le_antisymm (concaveEnvelope_le_iConvexComb (fun _ => le_rfl) p)
+    (le_concaveEnvelope (isCompact_range h).bddAbove p)
+
+-- The average over the outcomes is one possible splitting.
+example {ι : Type*} [Finite ι] {f : StdSimplex ℝ ι → ℝ} (hf : Continuous f)
+    (p : StdSimplex ℝ ι) : (p.iConvexComb fun i => f (.single i)) ≤ concaveEnvelope f p := by
+  have h := iConvexComb_le_concaveEnvelope (isCompact_range hf).bddAbove (p.map .single)
+  rwa [iConvexComb_map, show (p.map StdSimplex.single).sConvexComb = p from
+    StdSimplex.iConvexComb_single p] at h
+
+end ConcaveEnvelopes
 
 section DiscountedChains
 

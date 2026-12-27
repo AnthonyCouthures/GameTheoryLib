@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Repeated.Approachability
+public import GameTheoryLib.Repeated.IncompleteInformation
 public import GameTheoryLib.Repeated.Learning
 public import GameTheoryLib.Repeated.NoRegret
 public import GameTheoryLib.Repeated.Stochastic
@@ -10,5 +11,6 @@ public import GameTheoryLib.Repeated.Stochastic
 
 Stationary optimal strategies for discounted zero-sum stochastic games, values
 of stationary policies with any number of players, finite-time guarantees for
-learning from repeated play, and strategies that approach a target set.
+learning from repeated play, strategies that approach a target set, and zero-sum
+play against an opponent with private information.
 -/

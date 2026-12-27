@@ -1,4 +1,5 @@
 import GameTheoryLib.Repeated
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 import Mathlib.Tactic.NormNum
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
@@ -239,6 +240,36 @@ example [Nonempty N] [∀ i, Nonempty (A i)] {R m ε : ℝ} {Φ : S → Stochast
 end Gradient
 
 end AnyNumberOfPlayers
+
+section IncompleteInformation
+
+open Convexity IncompleteInfoGame MathlibExtras
+
+variable {S U W : Type*} [Finite S] [Finite U] [Finite W] [Nonempty U] [Nonempty W]
+  [MeasurableSpace U] [MeasurableSpace W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
+  (G : IncompleteInfoGame S U W) (p : StdSimplex ℝ S)
+
+-- The informed player never loses by knowing the state, in games of any length.
+example {n : ℕ} (hn : 0 < n) : G.averageGameValue p ≤ G.lowerValue p n :=
+  (le_concaveEnvelope (isCompact_range G.continuous_averageGameValue).bddAbove p).trans
+    (G.concaveEnvelope_le_lowerValue p hn)
+
+-- For costs between zero and one, the diameter is at most the square root of the number of states.
+example [Fintype S] (hG : ∀ s u w, G.cost s u w ∈ Set.Icc (0 : ℝ) 1) {n : ℕ} (hn : 0 < n) :
+    G.upperValue p n ≤ concaveEnvelope G.averageGameValue p +
+      2 * √(Fintype.card S) / √n := by
+  refine G.upperValue_le p (Real.sqrt_nonneg _) (fun u w u' w' => ?_) hn
+  rw [Real.sq_sqrt (Nat.cast_nonneg _), ← nsmul_one, ← Finset.card_univ]
+  refine Finset.sum_le_card_nsmul _ _ _ fun s _ => ?_
+  have h₁ := hG s u w
+  have h₂ := hG s u' w'
+  nlinarith [h₁.1, h₁.2, h₂.1, h₂.2]
+
+-- Finite games have the same limit for both players.
+example : Filter.Tendsto (fun n => G.upperValue p n - G.lowerValue p n) Filter.atTop (nhds 0) := by
+  simpa using (G.tendsto_upperValue p).sub (G.tendsto_lowerValue p)
+
+end IncompleteInformation
 
 section Learning
 
