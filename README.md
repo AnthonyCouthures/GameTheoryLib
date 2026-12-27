@@ -81,6 +81,7 @@ Paper wrappers have their own theorem count and stay outside the root import.
 
 Corrections to other papers and books are in the notes on
 [the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
+[Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
 and incomplete information,

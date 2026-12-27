@@ -17,7 +17,7 @@ proved results.
 | [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2H | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, and how costly is it? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
-| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5G | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
+| [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
@@ -899,7 +899,7 @@ but $(1,1)$ achieves $0$.
 
 Subphases 5A–5C and 5F–5H belong to `Repeated/`. Phase 5D lives in
 [`Information/Experiments/`](GameTheoryLib/Information/Experiments.lean).
-Phase 5E is planned under `Information/Communication/`.
+Phase 5E lives in [`Information/Communication/`](GameTheoryLib/Information/Communication.lean).
 The shared [Ionescu–Tulcea layer](GameTheoryLib/MathlibExtras/TrajectoryMeasure.lean)
 constructs the law of infinite sequences from finite prefixes. 5B also uses its
 one-step integral rule, for vector payoffs.
@@ -994,26 +994,33 @@ Capacity saddle points (`[PW25]` §5.2) remain a [further direction](ROADMAP.md#
 
 ### 5E Strategic communication games
 
-- [ ] **Formalize Bayesian persuasion (concavification) and finite cheap talk.**
-  Under `Information/Communication/`, bridge information experiments (5D) with
-  leader–follower commitment (2B):
-  1. **Bayesian persuasion:** Model a sender committing to a finite-signal
-     experiment $\pi : \Omega \to \mathrm{PMF}(S)$ given a common prior $\mu_0$
-     and a receiver choosing a Bayes-optimal action $a^*(s)$. Prove the
-     Bayes-plausibility characterization (distributions of posteriors averaging
-     to $\mu_0$) and the concavification value theorem: the sender's optimal
-     value equals the concave envelope $\hat{v}(\mu_0)$ of the indirect value
-     function.
-  2. **Strategic information transmission (cheap talk):** Formalize a
-     non-committing sender–receiver communication game, prove existence of the
-     babbling equilibrium, and connect commitment vs. non-commitment payoffs
-     via hierarchical Stackelberg structure.
+- [x] **Find the value of Bayesian persuasion.** A sender commits to an
+  [experiment](GameTheoryLib/Information/Experiments/Defs.lean) about the state. A receiver with the same
+  prior sees the signal and chooses a best action, and among several the best one for the sender.
+  - The [posterior beliefs](GameTheoryLib/Information/Experiments/Posterior.lean) average to the prior
+    (`IsPosterior.iConvexComb_eq`). Conversely, every way to write the prior as an average of beliefs
+    comes from an experiment (`exists_isPosterior_id`).
+  - The best payoff of the sender is the
+    [concave envelope](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean) of their
+    [payoff as a function of the belief](GameTheoryLib/Information/Communication/Persuasion.lean)
+    (`expectedSenderPayoff_le`, `exists_expectedSenderPayoff_eq`). An optimal experiment recommends an
+    action, and at most as many actions as there are states.
+- [x] **Compare with cheap talk.** Without commitment, both players choose
+  [rules](GameTheoryLib/Information/Communication/CheapTalk.lean), and in an equilibrium neither gains by
+  a change. There is always a babbling equilibrium (`IsBestResponse.isCheapTalkEquilibrium`). No
+  equilibrium gives the sender more than the best experiment
+  (`IsCheapTalkEquilibrium.le_concaveEnvelope`).
 
-**Examples.** The prosecutor–judge persuasion game (strict gain from partial
-disclosure over both full disclosure and no disclosure) and a finite-state
-biased cheap-talk example comparing babbling vs. informative equilibria.
+**Examples.** A [prosecutor](GameTheoryLib/Examples/Information/Prosecutor.lean) chooses an investigation,
+and the judge convicts if guilt is at least as likely as innocence. If the accused is guilty with
+probability $x<1/2$, the judge convicts with probability $2x$ under the best investigation, $x$ if the
+truth comes out, and $0$ without an investigation. In the example with
+[biased advice](GameTheoryLib/Examples/Information/BiasedAdvice.lean), the sender cannot reveal the state,
+but a partial message is an equilibrium and helps both players. A sender can have
+[good news](GameTheoryLib/Examples/Information/UnsharedNews.lean) to share and still gain from no experiment.
 
-**Read.** `[KG11]`, `[CS82]`, and `[ALB17]`.
+**Plan and reading.** [Implementation plan](plans/5E.md) · [Notes on the paper](plans/KG11-errata.md) ·
+[Consumer tests](tests/InformationConsumer.lean) · `[KG11]`, `[CS82]`, and `[ALB17]`.
 
 ---
 

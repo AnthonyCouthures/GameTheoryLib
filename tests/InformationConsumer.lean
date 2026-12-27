@@ -3,6 +3,38 @@ import GameTheoryLib.Dynamic.Observation
 
 open GameTheoryLib
 
+section Communication
+
+open Convexity Experiment MathlibExtras PersuasionGame
+
+variable {Ω A S M : Type*} [Finite Ω] [Finite A] [Nonempty A] (G : PersuasionGame Ω A)
+  (μ : StdSimplex ℝ Ω)
+
+-- An experiment never hurts a sender who can choose it.
+example : ∃ P : Experiment Ω A, G.IsOptimalRule μ P id ∧
+    G.senderValue μ ≤ G.expectedSenderPayoff μ P id := by
+  obtain ⟨P, hP, h, -⟩ := G.exists_expectedSenderPayoff_eq μ
+  exact ⟨P, hP, h ▸ le_concaveEnvelope G.bddAbove_range_senderValue μ⟩
+
+-- A linear function above the sender's value bounds their payoff under every experiment.
+example {P : Experiment Ω S} {δ : S → A} (hδ : G.IsOptimalRule μ P δ) {a : Ω → ℝ}
+    (ha : ∀ q, G.senderValue q ≤ q.iConvexComb a) :
+    G.expectedSenderPayoff μ P δ ≤ μ.iConvexComb a :=
+  (G.expectedSenderPayoff_le hδ).trans (concaveEnvelope_le_iConvexComb ha μ)
+
+-- Cheap talk with any nonempty set of messages has an equilibrium.
+example [Nonempty M] : ∃ (σ : Experiment Ω M) (ρ : Experiment M A),
+    G.IsCheapTalkEquilibrium μ σ ρ := by
+  obtain ⟨a, ha⟩ := G.exists_isBestResponse μ
+  exact ⟨_, _, ha.isCheapTalkEquilibrium (.single (Classical.arbitrary M))⟩
+
+-- The posterior beliefs average to the prior, for infinitely many signals too.
+example (P : Experiment Ω S) : ∃ q : S → StdSimplex ℝ Ω, (μ.iConvexComb P).iConvexComb q = μ := by
+  obtain ⟨q, hq⟩ := exists_isPosterior μ P
+  exact ⟨q, hq.iConvexComb_eq⟩
+
+end Communication
+
 section Teams
 
 variable {N Ω : Type*} {Y E : N → Type*} (T : StaticTeam N Ω Y E)

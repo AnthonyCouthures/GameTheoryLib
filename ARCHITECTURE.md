@@ -75,6 +75,7 @@ GameTheoryLib/
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
@@ -170,8 +171,12 @@ GameTheoryLib/
 │   ├── Experiments.lean                (umbrella)
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
+│   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
 │   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
-│   └── [planned] Communication/           Bayesian persuasion & cheap talk (Phase 5E)
+│   ├── Communication.lean              (umbrella)
+│   └── Communication/                    strategic communication (Phase 5E)
+│       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
+│       └── CheapTalk.lean                  equilibria without commitment & babbling
 ├── Repeated.lean                       (umbrella)
 ├── Repeated/                           stochastic games and repeated play
 │   ├── Approachability.lean            (umbrella)
@@ -306,7 +311,9 @@ Active module flow:
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
-  MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/Blackwell
+  MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
+  MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
+  Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm
   ExtensiveForm/NormalForm ──► ExtensiveForm/Behavioral ──► ExtensiveForm/Kuhn
   ExtensiveForm/Basic ──► ExtensiveForm/PerfectRecall ──► ExtensiveForm/Kuhn
@@ -504,7 +511,7 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
 * **Payoff-maximizing (higher is better):** `StrategicGame`, `StochasticGame`, `TwoPlayerGame`,
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
-  `NormalForm/Decomposition/`, `ExtensiveForm/`, and planned
+  `NormalForm/Decomposition/`, `ExtensiveForm/`, and
   `Information/Communication/`.
   The tree reduction `GameTree.toZeroSum` uses Column's expected payoff
   as Row's cost. `DynamicGame.historyTree` negates accumulated costs.

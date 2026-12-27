@@ -322,6 +322,16 @@ run_cmd do
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le
 
+-- Phase 5E · Strategic communication
+#print axioms GameTheoryLib.MathlibExtras.exists_ncard_support_le
+#print axioms GameTheoryLib.Experiment.IsPosterior.iConvexComb_eq
+#print axioms GameTheoryLib.Experiment.exists_isPosterior_id
+#print axioms GameTheoryLib.PersuasionGame.expectedSenderPayoff_le
+#print axioms GameTheoryLib.PersuasionGame.exists_expectedSenderPayoff_eq
+#print axioms GameTheoryLib.PersuasionGame.exists_senderValue_lt_iff
+#print axioms GameTheoryLib.PersuasionGame.IsBestResponse.isCheapTalkEquilibrium
+#print axioms GameTheoryLib.PersuasionGame.IsCheapTalkEquilibrium.le_concaveEnvelope
+
 -- Phase 5F · Regularized learning in games
 #print axioms GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling
 #print axioms GameTheoryLib.MathlibExtras.isMirrorMap_softmax
@@ -545,6 +555,12 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BinarySensor.bayesRisk_eq
 #print axioms GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq
 #print axioms GameTheoryLib.Examples.BinarySensor.lt_crossover
+#print axioms GameTheoryLib.Examples.Prosecutor.concaveEnvelope_eq
+#print axioms GameTheoryLib.Examples.Prosecutor.expectedSenderPayoff_investigation
+#print axioms GameTheoryLib.Examples.UnsharedNews.exists_lt_senderValue
+#print axioms GameTheoryLib.Examples.UnsharedNews.expectedSenderPayoff_le_senderValue
+#print axioms GameTheoryLib.Examples.BiasedAdvice.isCheapTalkEquilibrium_advice
+#print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
