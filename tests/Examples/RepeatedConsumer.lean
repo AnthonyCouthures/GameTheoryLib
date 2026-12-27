@@ -106,6 +106,18 @@ example {μ : Examples.FictitiousPlayStep.game.mixedExtension.Profile} (h₀ : (
 
 end FictitiousPlayStep
 
+section FictitiousPlayTransform
+
+-- A single strictly increasing utility map turns a 2×2 game without FPPS into one with FPPS.
+example : StrictMono Examples.FictitiousPlayTransform.transform ∧
+    Examples.FictitiousPlayTransform.transformed.toStrategicGame.HasFPPS ∧
+    ¬ Examples.FictitiousPlayTransform.game.toStrategicGame.HasFPPS :=
+  ⟨Examples.FictitiousPlayTransform.strictMono_transform,
+    Examples.FictitiousPlayTransform.hasFPPS_transformed,
+    Examples.FictitiousPlayTransform.not_hasFPPS_game⟩
+
+end FictitiousPlayTransform
+
 section OneMistake
 
 open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame

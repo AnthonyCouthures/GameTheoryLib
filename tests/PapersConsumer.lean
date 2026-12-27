@@ -197,3 +197,36 @@ example [Finite N] [Nonempty (∀ i, A i)] (h : ¬ ∃ q, (StrategicGame.ofPayof
   mt (Companion.theorem5_9 A u).mp h
 
 end CompanionChecks
+
+section MondererShapley1996bChecks
+
+open GameTheoryLib.Papers.MondererShapley1996b
+
+example {N : Type*} [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ)
+    [∀ i, Finite (G.strategy i)] (s : ℕ → G.Profile) :
+    G.ConvergesInBeliefs s ↔ G.ConvergesInBeliefsCesaro s :=
+  lemma1 G s
+
+example {N : Type*} [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ)
+    [∀ i, Finite (G.strategy i)] (h : G.HasIdenticalInterests) :
+    G.HasFictitiousPlayProperty :=
+  (theoremA G).2 h
+
+example (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) :
+    G.toStrategicGame.HasFictitiousPlayProperty :=
+  (remark1 G h).2
+
+example (s : ℕ → Examples.Coordination.game.Profile)
+    (hs : Examples.Coordination.game.IsFictitiousPlay s)
+    (hstay : Examples.Coordination.game.StaysOnBestResponse s)
+    (hne : s 0 true ≠ s 0 false) :
+    Filter.Tendsto (fun t => (Examples.Coordination.game.beliefs s t true).weights true)
+      Filter.atTop (nhds (1 / 2)) :=
+  remark2.1 s hs hstay hne true true
+
+example : ¬ Examples.Coordination.game.HasFPPS ∧
+    Examples.FictitiousPlayTransform.transformed.toStrategicGame.HasFPPS ∧
+    ¬ Examples.FictitiousPlayTransform.game.toStrategicGame.HasFPPS :=
+  ⟨remark3.1, remark3.2.2.2.2.1, remark3.2.2.2.2.2⟩
+
+end MondererShapley1996bChecks

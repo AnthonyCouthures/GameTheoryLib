@@ -1218,3 +1218,78 @@ feasible set of a game with continuous actions. All feedback is exact.
   Write the expected payoff as a polynomial in the three probabilities. The beliefs move from $0$
   to $1/2$ for each player.
 \end{proof}
+
+\begin{theorem}[Ces\`aro equivalence and identical-interests fictitious play]
+  \label{thm:fictitious-play-identical-interests}
+  \lean{GameTheoryLib.StrategicGame.ConvergesInBeliefs, GameTheoryLib.StrategicGame.ConvergesInBeliefsCesaro, GameTheoryLib.StrategicGame.HasFictitiousPlayProperty, GameTheoryLib.StrategicGame.IsMixedBestResponseEquiv, GameTheoryLib.StrategicGame.HasIdenticalInterests, GameTheoryLib.StrategicGame.convergesInBeliefs_iff_cesaro, GameTheoryLib.StrategicGame.IsMixedBestResponseEquiv.hasFictitiousPlayProperty_iff, GameTheoryLib.StrategicGame.HasIdenticalInterests.hasFictitiousPlayProperty}
+  \leanok
+  \uses{thm:fictitious-play}
+  In any finite strategic game, a sequence of plays converges in beliefs to equilibrium if and
+  only if the fraction of rounds whose beliefs fail to be an $\varepsilon$-equilibrium tends to
+  zero for every $\varepsilon>0$~\cite[Lemma~1]{MondererShapleyFictitious1996}. Moreover, the
+  fictitious play property is invariant under mixed-strategy best-response equivalence, so every
+  finite game with identical interests has the fictitious play
+  property~\cite[\S 1, p.~263]{MondererShapleyFictitious1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:fictitious-play}
+  Empirical beliefs change by $O(1/t)$ per round, so a violation of $\varepsilon$-equilibrium at
+  round $T$ forces a violation of $(\varepsilon/2)$-equilibrium on a window of length $\Omega(T)$,
+  giving the Ces\`aro equivalence. For mixed-strategy best-response equivalence, compactness of the
+  product of simplices transfers $\delta$-equilibria to $\varepsilon$-equilibria, reducing
+  identical-interests games to Theorem~\ref{thm:fictitious-play}.
+\end{proof}
+
+\begin{theorem}[Miyasawa's theorem for $2\times 2$ games with the diagonal property]
+  \label{thm:miyasawa-2x2}
+  \lean{GameTheoryLib.TwoPlayerGame.IsNondegenerate, GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum, GameTheoryLib.TwoPlayerGame.hasFictitiousPlayProperty_zeroSum, GameTheoryLib.TwoPlayerGame.IsNondegenerate.hasFictitiousPlayProperty}
+  \leanok
+  \uses{thm:fictitious-play-identical-interests}
+  Every $2\times 2$ game with nonzero diagonal payoff differences for both players is
+  best-response equivalent in mixed strategies either to an identical-payoff game or to a
+  zero-sum game with the same property, and therefore has the fictitious play
+  property~\cite[Remark~1]{MondererShapleyFictitious1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:fictitious-play-identical-interests}
+  Rescaling each player's payoffs by the absolute value of their diagonal difference and subtracting
+  opponent-dependent constants produces a common matrix up to sign. The identical-payoff case
+  follows from Theorem~\ref{thm:fictitious-play-identical-interests}. For the zero-sum case,
+  boundary equilibria settle directly and interior equilibria satisfy a quadratic Lyapunov bound
+  $H_{t+1}\le H_t+48$, yielding $O(1/\sqrt{t})$ belief convergence.
+\end{proof}
+
+\begin{proposition}[Tie-breaking, improvement principle, and utility transformations]
+  \label{prop:fictitious-play-fpps}
+  \lean{GameTheoryLib.StrategicGame.StaysOnBestResponse, GameTheoryLib.StrategicGame.HasFPPS, GameTheoryLib.TwoPlayerGame.payoff₁_lt_of_switch, GameTheoryLib.TwoPlayerGame.payoff₂_lt_of_switch, GameTheoryLib.TwoPlayerGame.eventually_const_of_no_simultaneous_switch, GameTheoryLib.Examples.FictitiousPlay.eq_stayPlay_of_staysOnBestResponse, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_of_staysOnBestResponse, GameTheoryLib.Examples.FictitiousPlay.not_hasFPPS, GameTheoryLib.Examples.FictitiousPlayTransform.strictMono_transform, GameTheoryLib.Examples.FictitiousPlayTransform.not_hasFPPS_game, GameTheoryLib.Examples.FictitiousPlayTransform.hasFPPS_transformed}
+  \leanok
+  \uses{thm:fictitious-play}
+  Under the tie-breaking rule of staying on the previous action whenever it remains a best
+  response~\cite[Footnote~6]{MondererShapleyFictitious1996}:
+  \begin{enumerate}
+    \item Every off-diagonal fictitious play of the $2\times 2$ coordination game follows a unique
+          period-$4$ cycle whose beliefs converge to $(1/2,1/2)$, so the coordination game lacks
+          the fictitious play property in strategies (FPPS).
+    \item In any finite two-player identical-payoff game, each switch strictly improves the
+          switching player's payoff against the opponent's last action, so avoiding simultaneous
+          switches forces eventual constancy at a pure Nash equilibrium.
+    \item Contrary to~\cite[Remark~3]{MondererShapleyFictitious1996}, FPPS is not invariant under
+          strictly increasing utility transformations: a single strictly increasing map turns a
+          symmetric $2\times 2$ game without FPPS into one where every fictitious play settles at
+          a pure Nash equilibrium by round~$2$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:fictitious-play}
+  The coordination cycle and transformation counterexample follow by induction on round counts.
+  For the improvement principle, comparing cumulative payoff sums at rounds $t-1$ and $t$ shows
+  that the newly chosen action strictly beats the previous action against the opponent's round-$t$
+  move; without simultaneous switches, the common payoff is strictly increasing at every switch
+  and therefore eventually constant on a finite game.
+\end{proof}

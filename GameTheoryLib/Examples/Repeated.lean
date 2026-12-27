@@ -6,6 +6,7 @@ public import GameTheoryLib.Examples.Repeated.CoupledQuadraticLearning
 public import GameTheoryLib.Examples.Repeated.CournotLearning
 public import GameTheoryLib.Examples.Repeated.FictitiousPlay
 public import GameTheoryLib.Examples.Repeated.FictitiousPlayStep
+public import GameTheoryLib.Examples.Repeated.FictitiousPlayTransform
 public import GameTheoryLib.Examples.Repeated.LogisticHedge
 public import GameTheoryLib.Examples.Repeated.NoRegret
 public import GameTheoryLib.Examples.Repeated.OneMistake
