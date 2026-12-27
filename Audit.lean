@@ -420,6 +420,11 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsPotential.isMonotone
+#print axioms GameTheoryLib.MeanFieldGame.isNashEquilibrium_toPopulationGame_iff
+#print axioms GameTheoryLib.MeanFieldGame.exists_planPolicy_eq
+#print axioms GameTheoryLib.MeanFieldGame.continuous_payoff_toPopulationGame
+#print axioms GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff
+#print axioms GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq
 #print axioms GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium
@@ -640,6 +645,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.FictitiousPlayTransform.hasFPPS_transformed
 
 -- Headline worked examples · MeanField
+#print axioms GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_without_roles_iff
+#print axioms GameTheoryLib.Examples.OwnersAndIntruders.isEvolutionarilyStable_of_ne
+#print axioms GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_of_ne
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
 #print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
 #print axioms GameTheoryLib.Examples.TwoSites.isStrictAt_one

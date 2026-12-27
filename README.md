@@ -159,7 +159,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, variational-inequality and potential characterizations, monotone
-  existence and uniqueness, finite-population $\varepsilon$-Nash bounds, and
+  existence and uniqueness, games with one decision time as population games,
+  finite-population $\varepsilon$-Nash bounds, and
   best-reply averaging rates.
 - **[Coalitional](GameTheoryLib/Coalitional.lean)**:
   games with transferable utility and the module they form, imputations, the

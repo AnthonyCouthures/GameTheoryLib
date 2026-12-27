@@ -19,7 +19,7 @@ proved results.
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
-| [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
+| [7. Mean field games](#7-mean-field-games) | 7A–7F | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
 
@@ -1448,6 +1448,30 @@ deviation with $N$ players gains exactly $1/18+1/(9N)$.
 **Plan & Read.** [Implementation plan](plans/7.md#7e-computing-equilibria). `[GPL+22]` Section 4.1 and
 Theorem 3 (see the [notes](plans/GPL22-errata.md)), `[Jag13]`, `[LJ16]`, and `[MER+22]` Theorem 23 (see the
 [notes](plans/MER22-errata.md)).
+
+### 7F One decision time
+
+- [x] **Show that games with one decision time are population games.**
+  A plan chooses an action for every initial state. For $T=0$, a mean field game is a
+  [population game](GameTheoryLib/MeanField/Population.lean) whose actions are the plans. A population
+  state is a Nash equilibrium if and only if its policy is an equilibrium of the mean field game
+  (`isNashEquilibrium_toPopulationGame_iff`).
+
+If there are finitely many initial states, every policy comes from a population state
+(`exists_planPolicy_eq`). With finitely many actions as well, continuous payoffs stay continuous
+(`continuous_payoff_toPopulationGame`), so the results of Phase 9 apply. Conversely, every population
+game is a mean field game with one decision time and one state
+(`isEquilibrium_toMeanFieldGame_iff`). Its payoffs are monotone in the sense of 7B if and only if the
+population game is contractive (`isMonotone_toMeanFieldGame_iff`).
+
+**Example.** In the game of [hawks and doves](GameTheoryLib/Examples/Population/HawkDove.lean), the only
+equilibrium has one dove for every four hawks, and the average payoff is $12/5$. If the animals know
+[who is the owner and who is the intruder](GameTheoryLib/Examples/MeanField/OwnersAndIntruders.lean),
+every plan in which the two roles behave differently is evolutionarily stable, and the average
+payoff is $5$.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7f-one-decision-time). The equivalence is not taken from
+a source. The example follows an idea of `[MSP76]`, which was not compared with the statements here.
 
 ---
 

@@ -409,3 +409,74 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   $q = \tfrac13$, a player who moves with probability $q'$ gains
   $(\tfrac13 - q')\bigl((1 - \tfrac1N)\tfrac16 + \tfrac1{2N}\bigr)$, which is largest for $q' = 0$.
 \end{proof}
+
+\section{One decision time}
+
+A mean field game with one decision time is a population game (Chapter~\ref{chap:population}). This is
+proved in \leanmod{GameTheoryLib.MeanField.Population}. The equivalence is not taken from a source.
+
+\begin{definition}[Plans]
+  \label{def:mean-field-plans}
+  \lean{GameTheoryLib.MeanFieldGame.planPolicy, GameTheoryLib.MeanFieldGame.toPopulationGame, GameTheoryLib.PopulationGame.toMeanFieldGame}
+  \leanok
+  \uses{def:mean-field-game, def:population-game}
+  Let $T = 0$. A \emph{plan} is a map $f : X \to A$. A law $y$ on plans defines a policy $\pi^y$,
+  which draws a plan $f$ from $y$ and uses the action $f(x)$ in the state $x$. The \emph{population
+  game of plans} has the payoffs
+  \[
+    F_f(y) = \sum_x \mu_0(x)\, r_0\bigl(x, f(x), m^{\pi^y}_0\bigr).
+  \]
+  Conversely, a population game $F$ is a mean field game with $T = 0$, one state, and the payoff
+  $F_a(\nu)$, where $\nu$ is the law of the actions.
+\end{definition}
+
+\begin{theorem}[One decision time and population games]
+  \label{thm:mean-field-population}
+  \lean{GameTheoryLib.MeanFieldGame.isNashEquilibrium_toPopulationGame_iff, GameTheoryLib.MeanFieldGame.exists_planPolicy_eq, GameTheoryLib.MeanFieldGame.continuous_payoff_toPopulationGame, GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff, GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff}
+  \leanok
+  \uses{def:mean-field-plans}
+  \begin{enumerate}
+    \item A law $y$ on plans is a Nash equilibrium of the population game of plans if and only if
+          $\pi^y$ is an equilibrium of the mean field game.
+    \item If there are finitely many states, every policy is of the form $\pi^y$. If there are also
+          finitely many actions and $r_0$ is continuous in the population law, then $F$ is
+          continuous.
+    \item A policy of the mean field game of a population game is an equilibrium if and only if its
+          mixed action is a Nash equilibrium. The payoffs of this mean field game are monotone if and
+          only if the population game is contractive.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  A group with the plans $z$ earns the value of $\pi^z$ in the environment $m^{\pi^y}$, so an equilibrium
+  gives a Nash equilibrium. Conversely, let $y$ be a Nash equilibrium and let $\pi$ be a policy. In each
+  state $x$, some action $f(x)$ earns at least as much as the mixed action $\pi(x)$. The plan $f$ earns
+  at most as much as $y$, so $\pi$ does too. For~(2), draw the actions in different states
+  independently. In~(3), both conditions compare the same averages.
+\end{proof}
+
+\begin{proposition}[Owners and intruders]
+  \label{prop:owners-and-intruders}
+  \lean{GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_without_roles_iff, GameTheoryLib.Examples.OwnersAndIntruders.groupPayoff_balance, GameTheoryLib.Examples.OwnersAndIntruders.isEvolutionarilyStable_of_ne, GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_of_ne, GameTheoryLib.Examples.OwnersAndIntruders.groupPayoff_of_ne}
+  \leanok
+  \uses{thm:mean-field-population, thm:evolutionary-stability}
+  Two animals fight over a territory. A dove earns $4$ against a dove and $2$ against a hawk. A hawk
+  earns $8$ against a dove and $1$ against a hawk.
+  \begin{enumerate}
+    \item In the only equilibrium, one animal in five is a dove. The average payoff is $\tfrac{12}5$.
+    \item Now one animal is the owner and the other is the intruder, and each animal knows its role.
+          Every plan in which the two roles behave differently is an equilibrium and evolutionarily
+          stable. The average payoff is $5$.
+  \end{enumerate}
+  The idea of~(2) is due to Maynard Smith and Parker~\cite{MaynardSmithParker1976}. We did not compare
+  the statement with their paper.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-population, thm:evolutionary-stability}
+  Let owners be hawks and intruders be doves. A hawk earns $8$ against a dove, and a dove would earn
+  $4$. A dove earns $2$ against a hawk, and a hawk would earn $1$. So the plan is the only best reply to
+  itself, and it earns $\tfrac12(8 + 2) = 5$. The opposite plan is symmetric.
+\end{proof}

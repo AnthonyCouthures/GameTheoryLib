@@ -1,4 +1,5 @@
 import GameTheoryLib.MeanField
+import GameTheoryLib.Population
 
 open GameTheoryLib GameTheoryLib.MathlibExtras MeanFieldGame Convexity
 
@@ -181,3 +182,40 @@ example [Fintype X] [Fintype A] (h : G.IsBestReplyRun γ π β) (hG : G.IsDecoup
   exact ⟨k, Finset.mem_range.mp hk, hK⟩
 
 end BestReplyAveraging
+
+section Population
+
+-- With finitely many initial states, a mean field game with one decision time has an equilibrium
+-- exactly when its population game has one.
+example [Finite X] {G : MeanFieldGame 0 X A} :
+    (∃ π, G.IsEquilibrium π) ↔ ∃ y, G.toPopulationGame.IsNashEquilibrium y := by
+  constructor
+  · rintro ⟨π, hπ⟩
+    obtain ⟨y, rfl⟩ := exists_planPolicy_eq π
+    exact ⟨y, isNashEquilibrium_toPopulationGame_iff.mpr hπ⟩
+  · rintro ⟨y, hy⟩
+    exact ⟨_, isNashEquilibrium_toPopulationGame_iff.mp hy⟩
+
+-- A contractive population game with continuous payoffs has an equilibrium as a mean field game.
+example [Finite A] [Nonempty A] {G : PopulationGame A} (h : G.IsContractive)
+    (hG : ∀ a, Continuous fun x => G.payoff x a) : ∃ π, G.toMeanFieldGame.IsEquilibrium π := by
+  obtain ⟨x, hx⟩ := h.exists_isNashEquilibrium hG
+  exact ⟨fun _ _ => x, PopulationGame.isEquilibrium_toMeanFieldGame_iff.mpr hx⟩
+
+-- The results on monotone mean field games apply to contractive population games.
+example {G : PopulationGame A} (h : G.IsContractive) {π π' : Policy 0 Unit A}
+    (hπ : G.toMeanFieldGame.IsEquilibrium π) (hπ' : G.toMeanFieldGame.IsEquilibrium π') :
+    G.toMeanFieldGame.value (G.toMeanFieldGame.flow π) (G.toMeanFieldGame.flow π') =
+      G.toMeanFieldGame.value (G.toMeanFieldGame.flow π) (G.toMeanFieldGame.flow π) :=
+  value_eq_of_isMonotone (fun t => t.elim0) (PopulationGame.isMonotone_toMeanFieldGame_iff.mpr h)
+    hπ hπ'
+
+-- With continuous payoffs, a strict best reply to itself is an evolutionarily stable plan.
+example [Finite X] [Finite A] {G : MeanFieldGame 0 X A}
+    (hG : ∀ x a, Continuous (G.payoff 0 x a)) {f : X → A}
+    (h : ∀ g, g ≠ f → G.toPopulationGame.payoff (.single f) g <
+      G.toPopulationGame.payoff (.single f) f) :
+    G.toPopulationGame.IsEvolutionarilyStable (.single f) :=
+  PopulationGame.isEvolutionarilyStable_single (continuous_payoff_toPopulationGame hG) h
+
+end Population
