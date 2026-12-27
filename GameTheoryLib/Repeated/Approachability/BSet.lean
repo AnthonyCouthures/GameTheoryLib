@@ -22,8 +22,18 @@ public section
 open Convexity MathlibExtras MeasureTheory
 open scoped RealInnerProductSpace
 
-variable {U W E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-  (G : VectorGame U W E) {S : Set E}
+variable {U W E : Type*}
+
+/-- The average payoff lies in the convex hull of the payoffs. -/
+theorem average_mem_convexHull [AddCommGroup E] [Module ℝ E] (G : VectorGame U W E) {n : ℕ}
+    (hn : 0 < n) (h : Fin n → U × W) :
+    G.average h ∈ convexHull ℝ (Set.range fun s : U × W => G.payoff s.1 s.2) := by
+  rw [average, Finset.smul_sum]
+  refine (convex_convexHull ℝ _).sum_mem (fun _ _ => by positivity) ?_ fun i _ =>
+    subset_convexHull ℝ _ ⟨h i, rfl⟩
+  simp [hn.ne']
+
+variable [NormedAddCommGroup E] [InnerProductSpace ℝ E] (G : VectorGame U W E) {S : Set E}
 
 variable (S) in
 /-- Let `x` be a point outside `S` in the convex hull of the payoffs. Then `S` has a point `y`
@@ -38,14 +48,6 @@ def IsBSet : Prop :=
   ∀ x ∈ convexHull ℝ (Set.range fun s : U × W => G.payoff s.1 s.2), x ∉ S →
     ∃ y ∈ S, (∀ z ∈ S, ‖x - y‖ ≤ ‖x - z‖) ∧
       ∃ p : MixedStrategy U, ∀ w, 0 ≤ p.iConvexComb fun u => ⟪y - x, G.payoff u w - y⟫
-
-/-- The average payoff lies in the convex hull of the payoffs. -/
-theorem average_mem_convexHull {n : ℕ} (hn : 0 < n) (h : Fin n → U × W) :
-    G.average h ∈ convexHull ℝ (Set.range fun s : U × W => G.payoff s.1 s.2) := by
-  rw [average, Finset.smul_sum]
-  refine (convex_convexHull ℝ _).sum_mem (fun _ _ => by positivity) ?_ fun i _ =>
-    subset_convexHull ℝ _ ⟨h i, rfl⟩
-  simp [hn.ne']
 
 variable {G} [Nonempty U] [Nonempty W]
 
@@ -101,7 +103,7 @@ theorem IsBSet.exists_forall_integral_sq_infDist_le (h : G.IsBSet S) {z : E} (hz
   have hdist {a : E} (ha : ‖a - z‖ ≤ M) : Metric.infDist a S ≤ M :=
     (Metric.infDist_le_dist_of_mem hz).trans ((dist_eq_norm _ _).trans_le ha)
   refine ⟨fun _ h => p (G.average h), fun τ n hn => integral_sq_infDist_le_of_closest
-    (y := fun _ h => y (G.average h)) (fun _ _ => hyS _)
+    (y := fun _ h => y (G.average h)) (fun _ _ _ => hyS _)
     (fun _ h hn => (hav hn h).1) (fun n h u w hn => ?_) (fun _ h w hn => (hav hn h).2 w) τ hn⟩
   · -- From the payoff to `z`, to the average, and to the closest point.
     have h₁ := norm_average_sub_le hM hn h

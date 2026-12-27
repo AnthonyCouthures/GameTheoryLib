@@ -110,7 +110,7 @@ target need not be convex or closed.
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Lemma 14.15. There, `K` is twice a
 bound on the norms of the payoffs and of the points of the target. -/
 theorem integral_sq_infDist_le_of_closest {σ : Strategy U W U} {y : (n : ℕ) → (Fin n → U × W) → E}
-    (hyS : ∀ n h, y n h ∈ S) {K : ℝ}
+    (hyS : ∀ n h, 0 < n → y n h ∈ S) {K : ℝ}
     (hy : ∀ n h, 0 < n → ‖G.average h - y n h‖ = Metric.infDist (G.average h) S)
     (hK : ∀ n h u w, 0 < n → ‖G.payoff u w - y n h‖ ≤ K)
     (hσ : ∀ n h w, 0 < n →
@@ -130,11 +130,11 @@ theorem integral_sq_infDist_le_of_closest {σ : Strategy U W U} {y : (n : ℕ) �
           have h₁ : G.average (Trajectory.past 1 x) = G.payoff (x 0).1 (x 0).2 := by
             simp [average, Trajectory.past]
           have h₀ : Metric.infDist (G.payoff (x 0).1 (x 0).2) S ≤ K :=
-            (Metric.infDist_le_dist_of_mem (hyS 1 fun _ => x 0)).trans
+            (Metric.infDist_le_dist_of_mem (hyS 1 (fun _ => x 0) one_pos)).trans
               ((dist_eq_norm _ _).trans_le (hK 1 _ _ _ one_pos))
           have h₂ := pow_le_pow_left₀ Metric.infDist_nonneg h₀ 2
           simpa [F, energy, h₁] using h₂
-        · exact energy_succ_le (hyS n _) n x (hy n _ hn) (hK n _ _ _ hn)
+        · exact energy_succ_le (hyS n _ hn) n x (hy n _ hn) (hK n _ _ _ hn)
       have hstep (h : Fin n → U × W) :
           (playDist σ τ n h).iConvexComb (F h) ≤ energy G S h + K ^ 2 := by
         rw [playDist_average, iConvexComb_comm]
@@ -188,7 +188,7 @@ theorem Steers.integral_sq_infDist_le {σ : Strategy U W U} (hσ : G.Steers hne 
       (2 * M) ^ 2 / n := by
   let y (n : ℕ) (h : Fin n → U × W) : E := metricProjection hne hc hv (G.average h)
   have hyS (n : ℕ) (h : Fin n → U × W) : y n h ∈ S := (metricProjection hne hc hv _).2
-  refine integral_sq_infDist_le_of_closest (y := y) hyS
+  refine integral_sq_infDist_le_of_closest (y := y) (fun n h _ => hyS n h)
     (fun _ _ _ => norm_sub_metricProjection hne hc hv _) (fun n h u w hn => ?_)
     (fun n h w _ => ?_) τ hn
   · -- The projection is nonexpansive, so the closest point is within `M` of `z` too.

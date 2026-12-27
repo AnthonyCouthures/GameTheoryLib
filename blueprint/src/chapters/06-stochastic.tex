@@ -652,7 +652,7 @@ strategic communication (Phase~5E), both in
 
 \begin{theorem}[Steering toward a convex target]
   \label{thm:blackwell-steering}
-  \lean{GameTheoryLib.VectorGame.Steers, GameTheoryLib.VectorGame.IsResponsive.exists_steers, GameTheoryLib.VectorGame.Steers.integral_sq_infDist_le, GameTheoryLib.VectorGame.IsResponsive.exists_forall_integral_sq_infDist_le}
+  \lean{GameTheoryLib.VectorGame.Steers, GameTheoryLib.VectorGame.IsResponsive.exists_steers, GameTheoryLib.VectorGame.integral_sq_infDist_le_of_closest, GameTheoryLib.VectorGame.Steers.integral_sq_infDist_le, GameTheoryLib.VectorGame.IsResponsive.exists_forall_integral_sq_infDist_le}
   \leanok
   \uses{lem:metric-projection, def:vector-game, lem:blackwell-halfspace-duality}
   Let $S$ be nonempty, complete and convex and satisfy the Blackwell response condition, and set
@@ -663,7 +663,9 @@ strategic communication (Phase~5E), both in
     \E^{\sigma^\star, \tau}\!\bigl[d(\bar{g}_T, S)^2\bigr]
     \;\le\; \frac{4 M^2}{T}
   \]
-  \cite[Lemma~14.15]{MaschlerSolanZamir2020}.
+  \cite[Lemma~14.15]{MaschlerSolanZamir2020}. More generally, let $S$ be any set, and replace $P_S(a)$
+  by a point of $S$ closest to $a$. If such mixtures exist and no payoff is farther than $K$ from
+  these points, the bound is $K^2 / T$.
 \end{theorem}
 
 \begin{proof}
@@ -708,7 +710,7 @@ strategic communication (Phase~5E), both in
 
 \begin{theorem}[B-sets are approachable]
   \label{thm:blackwell-b-set}
-  \lean{GameTheoryLib.VectorGame.IsBSet, GameTheoryLib.VectorGame.integral_sq_infDist_le_of_closest, GameTheoryLib.VectorGame.IsBSet.exists_forall_integral_sq_infDist_le, GameTheoryLib.VectorGame.IsBSet.isApproachable, GameTheoryLib.VectorGame.isApproachable_iff_isBSet}
+  \lean{GameTheoryLib.VectorGame.IsBSet, GameTheoryLib.VectorGame.IsBSet.exists_forall_integral_sq_infDist_le, GameTheoryLib.VectorGame.IsBSet.isApproachable, GameTheoryLib.VectorGame.isApproachable_iff_isBSet}
   \leanok
   \uses{def:approachable, thm:blackwell-approachability}
   A set $S$ is a \emph{B-set} if every point $x \notin S$ in the convex hull of the payoffs has a
