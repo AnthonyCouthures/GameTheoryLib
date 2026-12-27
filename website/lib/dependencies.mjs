@@ -57,6 +57,15 @@ const properWords = {
   defs: 'definitions',
   cce: 'CCE',
   hinf: 'H∞',
+  ce: 'CE',
+  pmf: 'PMF',
+  frank: 'Frank',
+  wolfe: 'Wolfe',
+  ky: 'Ky',
+  fan: 'Fan',
+  hart: 'Hart',
+  mas: 'Mas',
+  colell: 'Colell',
 }
 
 function humanizeSegment(seg) {
