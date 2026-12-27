@@ -3,6 +3,7 @@ module
 public import GameTheoryLib.Repeated.Learning.Convergence
 public import GameTheoryLib.Repeated.Learning.Decentralized
 public import GameTheoryLib.Repeated.Learning.FictitiousPlay
+public import GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer
 public import GameTheoryLib.Repeated.Learning.Potential
 
 /-!

@@ -18,6 +18,7 @@ import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
+import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -61,6 +62,20 @@ test('the paper showcase covers the journal in print order and separates the pre
   assert.ok(html.includes('@article{CMOP11,') && html.includes('474--503'))
   for (const term of ['reciprocal', 'two distinct players', 'positive support', 'zero game',
     'Haar-null', 'generically', 'pure Nash equilibrium exists']) assert.ok(html.includes(term), term)
+
+  const ms = maps.find(m => m.key === 'MS96b')
+  const msRows = ms.sections.flatMap(s => s.rows)
+  assert.equal(msRows.length, 5)
+  assert.deepEqual(msRows.map(r => [r.label, r.number]), [
+    ['Lemma 1', 262], ['Theorem A', 262],
+    ['Remark 1', 263], ['Remark 2', 264], ['Remark 3', 264],
+  ])
+  assert.ok(html.includes('href="#CMOP11"') && html.includes('href="#MS96b"'))
+  assert.ok(html.includes('5 published entries'))
+  assert.ok(html.includes('https://doi.org/10.1006/jeth.1996.0014'))
+  assert.ok(html.includes('@article{MS96b,') && html.includes('258--265'))
+  for (const term of ['Cesàro mean', 'identical interests', 'Miyasawa', 'Footnote 6',
+    'strictly increasing']) assert.ok(html.includes(term), term)
 })
 
 test('each paper row links its own Lean declaration, proof graph and source notes', () => {
@@ -88,13 +103,13 @@ test('invalid page numbers, duplicate rows and unlisted wrappers fail the build'
   const rows = copy.sections[0][2]
   const pageNumber = rows[0][1]
   rows[0][1] = 0
-  assert.throws(() => paperMaps(data, [copy]), /Check page/)
+  assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Check page/)
   rows[0][1] = pageNumber
   rows.push(rows[0])
-  assert.throws(() => paperMaps(data, [copy]), /duplicate paper result/)
+  assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /duplicate paper result/)
   rows.pop()
   rows.pop()
-  assert.throws(() => paperMaps(data, [copy]), /Unlisted paper results/)
+  assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Unlisted paper results/)
 })
 
 test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {

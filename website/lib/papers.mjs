@@ -1,7 +1,8 @@
 import { codebox, esc, formatDoc, graph, icon, layout, link, modulePage, page, repo } from './html.mjs'
 import candogan2011 from './papers/candogan2011.mjs'
+import mondererShapley1996b from './papers/mondererShapley1996b.mjs'
 
-const library = [candogan2011]
+const library = [candogan2011, mondererShapley1996b]
 
 function bibtex(p) {
   return `@article{${p.key},

@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Papers.Candogan2011
+public import GameTheoryLib.Papers.MondererShapley1996b
 
 /-!
 # Formalized papers

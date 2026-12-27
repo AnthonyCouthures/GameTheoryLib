@@ -54,19 +54,27 @@ See [website/README.md](website/README.md) for details.
 
 ## Formalized papers
 
-The [Candogan et al. (2011) map](GameTheoryLib/Papers/Candogan2011.lean)
-follows all 37 numbered results and examples in the journal. Each entry
-links to a Lean statement and its proof graph on the
-[papers page](https://gametheorylib.org/papers.html#CMOP11).
-The [source notes](plans/CMOP11-errata.md) explain the hypotheses and
-corrections. The separate companion covers footnote 7 and the preprint's
-Pareto result, where exact coincidence requires a pure equilibrium.
+- The [Candogan et al. (2011) map](GameTheoryLib/Papers/Candogan2011.lean)
+  follows all 37 numbered results and examples in the journal on the
+  [papers page](https://gametheorylib.org/papers.html#CMOP11), with
+  [source notes](plans/CMOP11-errata.md) and a companion section for footnote 7
+  and the preprint's Pareto result.
+- The [Monderer & Shapley (1996) map](GameTheoryLib/Papers/MondererShapley1996b.lean)
+  follows all 5 numbered/named results and remarks of *Fictitious Play Property
+  for Games with Identical Interests* on the
+  [papers page](https://gametheorylib.org/papers.html#MS96b), with
+  [source notes](plans/MS96b-errata.md) documenting the three-player bound
+  counterexample to eq. (1.6), the missing tie-breaking rule in Remark 2, and
+  the counterexample to FPPS invariance under increasing utility transformations
+  in Remark 3.
 
 ```lean
 import GameTheoryLib.Papers
 
 #check GameTheoryLib.Papers.Candogan2011.theorem4_1
 #check GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9
+#check GameTheoryLib.Papers.MondererShapley1996b.theoremA
+#check GameTheoryLib.Papers.MondererShapley1996b.remark1
 ```
 
 Paper wrappers have their own theorem count and stay outside the root import.
@@ -75,7 +83,6 @@ Corrections to other papers and books are in the notes on
 [the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability,
-[Monderer and Shapley (1996)](plans/MS96b-errata.md), on fictitious play,
 [the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
 [the 1971 report of Shapley](plans/Sha71-errata.md), on convex games, and
 [the 1999 preprint of Ui (2000)](plans/Ui00-errata.md), on Shapley values and

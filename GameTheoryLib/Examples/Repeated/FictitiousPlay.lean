@@ -199,6 +199,302 @@ theorem tendsto_beliefs_settle (i : Bool) :
   field_simp
   ring
 
+/-- Period-4 play starting from `(b₀, !b₀)` under Footnote 6's tie-breaking rule:
+`(b₀, !b₀), (!b₀, b₀), (!b₀, b₀), (b₀, !b₀), …`. -/
+def stayPlay (b₀ : Bool) (t : ℕ) (i : Bool) : Bool :=
+  if ((t + 1) / 2) % 2 = 0 then (if i then b₀ else !b₀) else (if i then !b₀ else b₀)
+
+private theorem sum_stayPlay (b₀ : Bool) (t : ℕ) (i : Bool) :
+    (∑ k ∈ range (t + 1), if stayPlay b₀ k i = (if i then b₀ else !b₀) then (1 : ℝ) else 0) =
+      ((t : ℝ) + 1) / 2 + (if t % 4 = 0 then 1 / 2 else if t % 4 = 2 then -1 / 2 else 0) := by
+  induction t with
+  | zero =>
+    rw [range_one, sum_singleton]
+    simp only [stayPlay, Nat.zero_add, Nat.reduceDiv, Nat.zero_mod, ite_true, Nat.cast_zero]
+    norm_num
+  | succ t ih =>
+    rw [sum_range_succ, ih]
+    have hmod : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
+    have hne : (if i then !b₀ else b₀) ≠ (if i then b₀ else !b₀) := by
+      cases i <;> cases b₀ <;> decide
+    rcases hmod with h | h | h | h
+    · have h1 : (t + 1) % 4 = 1 := by omega
+      have h2 : ((t + 1 + 1) / 2) % 2 = 1 := by omega
+      simp only [h, h1, stayPlay, h2, Nat.one_ne_zero, ite_false, ite_true, hne]
+      push_cast; ring
+    · have h1 : (t + 1) % 4 = 2 := by omega
+      have h2 : ((t + 1 + 1) / 2) % 2 = 1 := by omega
+      simp only [h, h1, stayPlay, h2, Nat.one_ne_zero, ite_false, ite_true, hne,
+        show (1 : ℕ) ≠ 2 by decide, show (2 : ℕ) ≠ 0 by decide]
+      push_cast; ring
+    · have h1 : (t + 1) % 4 = 3 := by omega
+      have h2 : ((t + 1 + 1) / 2) % 2 = 0 := by omega
+      simp only [h, h1, stayPlay, h2, ite_true, ite_false,
+        show (2 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 2 by decide]
+      push_cast; ring
+    · have h1 : (t + 1) % 4 = 0 := by omega
+      have h2 : ((t + 1 + 1) / 2) % 2 = 0 := by omega
+      simp only [h, h1, stayPlay, h2, ite_true, ite_false,
+        show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 2 by decide]
+      push_cast; ring
+
+/-- Exact belief weights of `stayPlay`: every even round yields uniform beliefs, and every
+odd round differs from `1 / 2` by `± 1 / (2 (t + 1))`. -/
+theorem weights_beliefs_stayPlay (b₀ : Bool) (t : ℕ) (i : Bool) :
+    (game.beliefs (stayPlay b₀) t i).weights (if i then b₀ else !b₀) =
+        1 / 2 + (if t % 4 = 0 then 1 / 2 else if t % 4 = 2 then -1 / 2 else 0) / ((t : ℝ) + 1) ∧
+    (game.beliefs (stayPlay b₀) t i).weights (if i then !b₀ else b₀) =
+        1 / 2 - (if t % 4 = 0 then 1 / 2 else if t % 4 = 2 then -1 / 2 else 0) / ((t : ℝ) + 1) := by
+  have hT : ((t : ℝ) + 1) ≠ 0 := by positivity
+  have h1 : (game.beliefs (stayPlay b₀) t i).weights (if i then b₀ else !b₀) =
+      1 / 2 + (if t % 4 = 0 then 1 / 2 else if t % 4 = 2 then -1 / 2 else 0) / ((t : ℝ) + 1) := by
+    rw [← iConvexComb_weights_single, beliefs, iConvexComb_empirical]
+    have hpt (k : ℕ) : (StdSimplex.single (R := ℝ) (stayPlay b₀ k i)).weights
+        (if i then b₀ else !b₀) =
+        if stayPlay b₀ k i = (if i then b₀ else !b₀) then 1 else 0 := by
+      by_cases h : stayPlay b₀ k i = (if i then b₀ else !b₀)
+      · simp [h]
+      · simp [h, StdSimplex.weights_single]
+    simp only [iConvexComb_single, hpt, sum_stayPlay]
+    push_cast
+    field_simp
+  refine ⟨h1, ?_⟩
+  have htot := (game.beliefs (stayPlay b₀) t i).total_of_fintype
+  have hsum : ∑ c : Bool, (game.beliefs (stayPlay b₀) t i).weights c =
+      (game.beliefs (stayPlay b₀) t i).weights (if i then b₀ else !b₀) +
+      (game.beliefs (stayPlay b₀) t i).weights (if i then !b₀ else b₀) := by
+    cases i <;> cases b₀ <;> simp [add_comm]
+  linarith only [htot, hsum, h1]
+
+/-- `stayPlay b₀` is a fictitious play of the coordination game. -/
+theorem isFictitiousPlay_stayPlay (b₀ : Bool) : game.IsFictitiousPlay (stayPlay b₀) := by
+  refine isFictitiousPlay_iff.mpr fun t i b => ?_
+  simp only [deviate]
+  rw [Coordination.expectedPayoff_update, Coordination.expectedPayoff_update,
+    iConvexComb_single, iConvexComb_single]
+  have hw := weights_beliefs_stayPlay b₀ t (!i)
+  have hnot1 : (if !i then b₀ else !b₀) = (if i then !b₀ else b₀) := by cases i <;> rfl
+  have hnot2 : (if !i then !b₀ else b₀) = (if i then b₀ else !b₀) := by cases i <;> rfl
+  rw [hnot1, hnot2] at hw
+  have hT : (0 : ℝ) < (t : ℝ) + 1 := by positivity
+  have hmod : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
+  have hsplit : b = (if i then b₀ else !b₀) ∨ b = (if i then !b₀ else b₀) := by
+    cases i <;> cases b₀ <;> cases b <;> simp
+  rcases hmod with h | h | h | h
+  · have hnext : ((t + 1 + 1) / 2) % 2 = 1 := by omega
+    simp only [h, ite_true] at hw
+    simp only [stayPlay, hnext, Nat.one_ne_zero, ite_false]
+    rcases hsplit with rfl | rfl
+    · rw [hw.1, hw.2]; linarith [div_pos (by norm_num : (0 : ℝ) < 1 / 2) hT]
+    · exact le_rfl
+  · have hnext : ((t + 1 + 1) / 2) % 2 = 1 := by omega
+    simp only [h, Nat.one_ne_zero, show (1 : ℕ) ≠ 2 by decide, ite_false, zero_div, add_zero,
+      sub_zero] at hw
+    simp only [stayPlay, hnext, Nat.one_ne_zero, ite_false]
+    rcases hsplit with rfl | rfl <;> linarith [hw.1, hw.2]
+  · have hnext : ((t + 1 + 1) / 2) % 2 = 0 := by omega
+    simp only [h, ite_true, ite_false, show (2 : ℕ) ≠ 0 by decide] at hw
+    simp only [stayPlay, hnext, ite_true]
+    rcases hsplit with rfl | rfl
+    · exact le_rfl
+    · rw [hw.1, hw.2]
+      have hpos : (0 : ℝ) < (1 / 2) / ((t : ℝ) + 1) := div_pos (by norm_num) hT
+      have hneg : (-1 / 2 : ℝ) / ((t : ℝ) + 1) = -((1 / 2) / ((t : ℝ) + 1)) := by ring
+      linarith
+  · have hnext : ((t + 1 + 1) / 2) % 2 = 0 := by omega
+    simp only [h, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 2 by decide, ite_false, zero_div,
+      add_zero, sub_zero] at hw
+    simp only [stayPlay, hnext, ite_true]
+    rcases hsplit with rfl | rfl <;> linarith [hw.1, hw.2]
+
+/-- `stayPlay b₀` obeys Footnote 6's tie-breaking rule. -/
+theorem staysOnBestResponse_stayPlay (b₀ : Bool) : game.StaysOnBestResponse (stayPlay b₀) := by
+  intro t i hbr
+  have hw := weights_beliefs_stayPlay b₀ t (!i)
+  have hnot1 : (if !i then b₀ else !b₀) = (if i then !b₀ else b₀) := by cases i <;> rfl
+  have hnot2 : (if !i then !b₀ else b₀) = (if i then b₀ else !b₀) := by cases i <;> rfl
+  rw [hnot1, hnot2] at hw
+  have hT : (0 : ℝ) < (t : ℝ) + 1 := by positivity
+  have hmod : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
+  rcases hmod with h | h | h | h
+  · exfalso
+    have hcur : ((t + 1) / 2) % 2 = 0 := by omega
+    have h1 := hbr (.single (if i then !b₀ else b₀))
+    simp only [deviate, Coordination.expectedPayoff_update,
+      iConvexComb_single, stayPlay, hcur, ite_true] at h1
+    simp only [h, ite_true] at hw
+    linarith [hw.1, hw.2, div_pos (by norm_num : (0 : ℝ) < 1 / 2) hT]
+  · have hcur : ((t + 1) / 2) % 2 = 1 := by omega
+    have hnext : ((t + 1 + 1) / 2) % 2 = 1 := by omega
+    simp [stayPlay, hcur, hnext]
+  · exfalso
+    have hcur : ((t + 1) / 2) % 2 = 1 := by omega
+    have h1 := hbr (.single (if i then b₀ else !b₀))
+    simp only [deviate, Coordination.expectedPayoff_update,
+      iConvexComb_single, stayPlay, hcur, Nat.one_ne_zero, ite_false] at h1
+    simp only [h, ite_true, ite_false, show (2 : ℕ) ≠ 0 by decide] at hw
+    have hpos : (0 : ℝ) < (1 / 2) / ((t : ℝ) + 1) := div_pos (by norm_num) hT
+    have hneg : (-1 / 2 : ℝ) / ((t : ℝ) + 1) = -((1 / 2) / ((t : ℝ) + 1)) := by ring
+    linarith [hw.1, hw.2]
+  · have hcur : ((t + 1) / 2) % 2 = 0 := by omega
+    have hnext : ((t + 1 + 1) / 2) % 2 = 0 := by omega
+    simp [stayPlay, hcur, hnext]
+
+/-- Under Footnote 6's tie-breaking rule, any fictitious play of the coordination game whose
+first moves differ is uniquely forced to equal `stayPlay (s 0 true)`. -/
+theorem eq_stayPlay_of_staysOnBestResponse {s : ℕ → game.Profile}
+    (hs : game.IsFictitiousPlay s) (hstay : game.StaysOnBestResponse s)
+    (hne : s 0 true ≠ s 0 false) :
+    ∀ t, s t = stayPlay (s 0 true) t := by
+  set b₀ := s 0 true
+  have h0f : s 0 false = !b₀ := by cases h1 : s 0 true <;> cases h2 : s 0 false <;> simp_all [b₀]
+  have hstrong : ∀ n, ∀ k ≤ n, s k = stayPlay b₀ k := by
+    intro n
+    induction n with
+    | zero =>
+      intro k hk
+      rw [Nat.le_zero.mp hk]
+      funext i
+      cases i
+      · simp [stayPlay, h0f]
+      · simp [stayPlay, b₀]
+    | succ n ih =>
+      intro k hk
+      rcases hk.eq_or_lt with rfl | hlt
+      · have hbel : game.beliefs s n = game.beliefs (stayPlay b₀) n :=
+          beliefs_congr fun j hj => ih j hj
+        have hsn : s n = stayPlay b₀ n := ih n le_rfl
+        funext i
+        have hw := weights_beliefs_stayPlay b₀ n (!i)
+        have hnot1 : (if !i then b₀ else !b₀) = (if i then !b₀ else b₀) := by cases i <;> rfl
+        have hnot2 : (if !i then !b₀ else b₀) = (if i then b₀ else !b₀) := by cases i <;> rfl
+        rw [hnot1, hnot2] at hw
+        have hT : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        have hmod : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
+        rcases hmod with h | h | h | h
+        · have hnext : ((n + 1 + 1) / 2) % 2 = 1 := by omega
+          simp only [h, ite_true] at hw
+          simp only [stayPlay, hnext, Nat.one_ne_zero, ite_false]
+          have hbr := isFictitiousPlay_iff.mp hs n i (if i then !b₀ else b₀)
+          rw [hbel] at hbr
+          simp only [deviate, Coordination.expectedPayoff_update, iConvexComb_single] at hbr
+          have hsplit : s (n + 1) i = (if i then b₀ else !b₀) ∨
+              s (n + 1) i = (if i then !b₀ else b₀) := by
+            cases i <;> cases b₀ <;> cases s (n + 1) _ <;> simp
+          rcases hsplit with heq | heq
+          · exfalso
+            rw [heq] at hbr
+            linarith [hw.1, hw.2, div_pos (by norm_num : (0 : ℝ) < 1 / 2) hT]
+          · exact heq
+        · have hcur : ((n + 1) / 2) % 2 = 1 := by omega
+          have hnext : ((n + 1 + 1) / 2) % 2 = 1 := by omega
+          simp only [h, Nat.one_ne_zero, show (1 : ℕ) ≠ 2 by decide, ite_false, zero_div, add_zero,
+            sub_zero] at hw
+          have hall (c : Bool) : (game.beliefs (stayPlay b₀) n !i).weights c = 1 / 2 := by
+            have hc : c = (if i then b₀ else !b₀) ∨ c = (if i then !b₀ else b₀) := by
+              cases i <;> cases b₀ <;> cases c <;> simp
+            rcases hc with rfl | rfl <;> linarith [hw.1, hw.2]
+          have hbr_prev :
+              game.mixedExtension.IsBestResponse (game.beliefs s n) i (.single (s n i)) := by
+            intro q
+            change game.expectedPayoff (deviate (game.beliefs s n) i q) i ≤
+              game.expectedPayoff (deviate (game.beliefs s n) i (.single (s n i))) i
+            rw [hbel]
+            simp only [deviate, Coordination.expectedPayoff_update, hall,
+              iConvexComb_const, le_refl]
+          rw [hstay n i hbr_prev, hsn]
+          simp [stayPlay, hcur, hnext]
+        · have hnext : ((n + 1 + 1) / 2) % 2 = 0 := by omega
+          simp only [h, ite_true, ite_false, show (2 : ℕ) ≠ 0 by decide] at hw
+          simp only [stayPlay, hnext, ite_true]
+          have hbr := isFictitiousPlay_iff.mp hs n i (if i then b₀ else !b₀)
+          rw [hbel] at hbr
+          simp only [deviate, Coordination.expectedPayoff_update, iConvexComb_single] at hbr
+          have hsplit : s (n + 1) i = (if i then b₀ else !b₀) ∨
+              s (n + 1) i = (if i then !b₀ else b₀) := by
+            cases i <;> cases b₀ <;> cases s (n + 1) _ <;> simp
+          rcases hsplit with heq | heq
+          · exact heq
+          · exfalso
+            rw [heq] at hbr
+            have hpos : (0 : ℝ) < (1 / 2) / ((n : ℝ) + 1) := div_pos (by norm_num) hT
+            have hneg : (-1 / 2 : ℝ) / ((n : ℝ) + 1) = -((1 / 2) / ((n : ℝ) + 1)) := by ring
+            linarith [hw.1, hw.2]
+        · have hcur : ((n + 1) / 2) % 2 = 0 := by omega
+          have hnext : ((n + 1 + 1) / 2) % 2 = 0 := by omega
+          simp only [h, show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 2 by decide, ite_false, zero_div,
+            add_zero, sub_zero] at hw
+          have hall (c : Bool) : (game.beliefs (stayPlay b₀) n !i).weights c = 1 / 2 := by
+            have hc : c = (if i then b₀ else !b₀) ∨ c = (if i then !b₀ else b₀) := by
+              cases i <;> cases b₀ <;> cases c <;> simp
+            rcases hc with rfl | rfl <;> linarith [hw.1, hw.2]
+          have hbr_prev :
+              game.mixedExtension.IsBestResponse (game.beliefs s n) i (.single (s n i)) := by
+            intro q
+            change game.expectedPayoff (deviate (game.beliefs s n) i q) i ≤
+              game.expectedPayoff (deviate (game.beliefs s n) i (.single (s n i))) i
+            rw [hbel]
+            simp only [deviate, Coordination.expectedPayoff_update, hall,
+              iConvexComb_const, le_refl]
+          rw [hstay n i hbr_prev, hsn]
+          simp [stayPlay, hcur, hnext]
+      · exact ih k (by omega)
+  exact fun t => hstrong t t le_rfl
+
+/-- Under Footnote 6's tie-breaking rule, any fictitious play of the coordination game whose
+first moves differ converges in beliefs to the unique purely mixed equilibrium `(1/2, 1/2)`.
+
+Reference: Monderer & Shapley, *Fictitious Play Property for Games with Identical
+Interests* (1996), §2, Remark 2 and Footnote 6. -/
+theorem tendsto_beliefs_of_staysOnBestResponse {s : ℕ → game.Profile}
+    (hs : game.IsFictitiousPlay s) (hstay : game.StaysOnBestResponse s)
+    (hne : s 0 true ≠ s 0 false) (i b : Bool) :
+    Tendsto (fun t => (game.beliefs s t i).weights b) atTop (𝓝 (1 / 2)) := by
+  set b₀ := s 0 true
+  have heq : s = stayPlay b₀ := funext (eq_stayPlay_of_staysOnBestResponse hs hstay hne)
+  rw [heq]
+  have hzero : Tendsto (fun t : ℕ =>
+      (if t % 4 = 0 then (1 / 2 : ℝ) else if t % 4 = 2 then -1 / 2 else 0) / ((t : ℝ) + 1))
+      atTop (𝓝 0) := by
+    have hhi : Tendsto (fun t : ℕ => (1 : ℝ) / ((t : ℝ) + 1)) atTop (𝓝 0) :=
+      tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+    have hlo : Tendsto (fun t : ℕ => -((1 : ℝ) / ((t : ℝ) + 1))) atTop (𝓝 0) := by
+      simpa using hhi.neg
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlo hhi (fun t => ?_) (fun t => ?_)
+    · rw [← neg_div]
+      refine div_le_div_of_nonneg_right ?_ (by positivity)
+      split_ifs <;> norm_num
+    · refine div_le_div_of_nonneg_right ?_ (by positivity)
+      split_ifs <;> norm_num
+  have hsplit : b = (if i then b₀ else !b₀) ∨
+      b = (if i then !b₀ else b₀) := by
+    cases i <;> cases b₀ <;> cases b <;> simp
+  rcases hsplit with rfl | rfl
+  · simp only [(weights_beliefs_stayPlay b₀ _ i).1]
+    have := hzero.const_add (1 / 2 : ℝ)
+    rwa [add_zero] at this
+  · simp only [(weights_beliefs_stayPlay b₀ _ i).2]
+    have := hzero.const_sub (1 / 2 : ℝ)
+    rwa [sub_zero] at this
+
+/-- The 2×2 pure-coordination game does not have the FPPS.
+
+Reference: Monderer & Shapley, *Fictitious Play Property for Games with Identical
+Interests* (1996), §2, Remark 3. -/
+theorem not_hasFPPS : ¬ game.HasFPPS := by
+  intro hfpps
+  obtain ⟨σ, _, hconst⟩ := hfpps (stayPlay true) (isFictitiousPlay_stayPlay true)
+    (staysOnBestResponse_stayPlay true)
+  obtain ⟨T, hT⟩ := eventually_atTop.mp hconst
+  have h1 := congrFun (hT (4 * T) (by omega)) true
+  have h2 := congrFun (hT (4 * T + 1) (by omega)) true
+  have hmod1 : ((4 * T + 1) / 2) % 2 = 0 := by omega
+  have hmod2 : ((4 * T + 1 + 1) / 2) % 2 = 1 := by omega
+  have h1' : true = σ true := by simpa [stayPlay, hmod1] using h1
+  have h2' : false = σ true := by simpa [stayPlay, hmod2] using h2
+  rw [← h1'] at h2'
+  exact Bool.false_ne_true h2'
+
 end
 
 end GameTheoryLib.Examples.FictitiousPlay
