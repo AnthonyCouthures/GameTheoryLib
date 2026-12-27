@@ -145,6 +145,16 @@ example {f : ℝ → ℝ} (hf : Continuous f) (hm : ∀ x ∈ Set.Icc (0 : ℝ) 
   exists_fixedPoint_of_isCompact_convex ⟨0, by simp⟩ isCompact_Icc (convex_Icc 0 1)
     hf.continuousOn hm
 
+-- Ky Fan's inequality for a function that is always quasiconcave in `y`, but not always concave.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * (y ^ 3 - x ^ 3) ≤ 0 := by
+  refine exists_forall_nonpos_of_quasiconcaveOn (ψ := fun x y => (1 - 2 * x) * (y ^ 3 - x ^ 3))
+    ⟨0, by simp⟩ isCompact_Icc (fun y _ => by fun_prop) (fun x _ => ?_) (fun x _ => by simp)
+  have hm : Monotone fun y : ℝ => y ^ 3 - x ^ 3 :=
+    fun a b h => sub_le_sub_right ((Odd.strictMono_pow (by decide)).monotone h) _
+  rcases le_total 0 (1 - 2 * x) with h | h
+  · exact (hm.const_mul h).monotoneOn _ |>.quasiconcaveOn (convex_Icc 0 1)
+  · exact (hm.const_mul_of_nonpos h).antitoneOn _ |>.quasiconcaveOn (convex_Icc 0 1)
+
 -- The field `x ↦ -x` is not monotone, but its variational inequality on an interval has a solution.
 example : ∃ x : Set.Icc (-1 : ℝ) 1, SolvesVI (Set.Icc (-1) 1) (fun x => -x) x :=
   exists_solvesVI_of_isCompact ⟨0, by simp⟩ isCompact_Icc (convex_Icc _ _)

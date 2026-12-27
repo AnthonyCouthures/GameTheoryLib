@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 import GameTheoryLib.MathlibExtras.MetricProjection
