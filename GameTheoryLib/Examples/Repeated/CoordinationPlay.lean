@@ -19,6 +19,9 @@ the potential is at least `1 / (1 - β)`, for every discount factor including ze
 
 Gradient play that starts at equal mixing stays there. This is a Nash policy with half of the
 largest value, so gradient play need not find the best Nash policy.
+
+The stage game and its three equilibria are in Zhang, Ren & Li, *Gradient Play in Stochastic Games:
+Stationary Points, Convergence, and Sample Complexity* (arXiv:2106.00198v5), Table 1.
 -/
 
 namespace GameTheoryLib.Examples.CoordinationPlay

@@ -26,8 +26,9 @@ variable {N U : Type*}
 /-- The payoff vector `x` dominates `y` if every member of some nonempty coalition receives more
 in `x` than in `y`, and the coalition is worth at least what it receives in `x`.
 
-Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
-Cooperative Games* (1963), §1. -/
+Reference: Shapley, *Cores of Convex Games* (RAND P-4620, 1971), equation (21); Bondareva, *Several
+Applications of Linear Programming Methods to the Theory of Cooperative Games* (1963), §1, for
+imputations and without the word "nonempty". -/
 @[expose]
 def Dominates [AddCommMonoid U] [Preorder U] (G : CoalitionalGame N U) (x y : N → U) : Prop :=
   ∃ S : Finset N, S.Nonempty ∧ ∑ i ∈ S, x i ≤ G.worth S ∧ ∀ i ∈ S, y i < x i

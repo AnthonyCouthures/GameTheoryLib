@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 A learner picks a point of `[-1, 1]` and the payoff per unit alternates between `1` and
 `-1`. Euclidean dual averaging with constant step `η ≤ 1` is always one round late and
 loses `η` every two rounds, while every fixed point breaks even. The general regret bound
-exceeds the exact regret by at most `1 / (2 * η)`, whatever the horizon.
+exceeds the exact regret by at most `1 / (2 * η)` after every even number of rounds.
 -/
 
 namespace GameTheoryLib.Examples.OnlineLinear

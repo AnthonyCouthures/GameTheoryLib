@@ -92,7 +92,8 @@ uniqueness theorem for a related finite-state model is Theorem 6 of Gomes, Mohr 
 
 Reference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for
 Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Theorem 3.3, for
-the joint law. -/
+the joint law. The reference adds that the policy is unique if the best reply to the flow is
+unique. This is not stated here. -/
 theorem eq_of_isStrictAt {α : Type*} {t : Fin (T + 1)} {s : StdSimplex ℝ (X × A) → α}
     (hs : G.IsStrictAt t s) : s (G.flow π t) = s (G.flow π' t) := by
   by_contra hne

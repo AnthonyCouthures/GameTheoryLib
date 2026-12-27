@@ -110,8 +110,8 @@ theorem exists_isOrdinalPotentialGame_iff :
 given nontrivial dense linear order, such as `ℚ` or `ℝ`, if and only if it has no weak
 improvement cycle.
 
-Reference: Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.5, after
-Voorneveld & Norde (1997). -/
+Reference: Voorneveld & Norde, *A Characterization of Ordinal Potential Games* (1997),
+Theorem 4.1; Lã, Chew & Soong, *Potential Game Theory* (2016), Corollary 2.5. -/
 theorem isOrdinalPotentialGame_iff_of_countable [Countable G.Profile] {V : Type*}
     [LinearOrder V] [DenselyOrdered V] [Nontrivial V] :
     G.IsOrdinalPotentialGame V ↔ G.HasNoWeakImprovementCycle := by

@@ -33,7 +33,8 @@ theorem hedgeMass_pos (t : ℕ) : 0 < hedgeMass η loss t :=
 
 /-- Exponential weights normalized over all actions, with a uniform prior.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §2.2. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §2.1, p. 14,
+and for distributions over actions §4.2, p. 72. -/
 noncomputable def hedge (t : ℕ) : MixedStrategy A where
   weights := Finsupp.equivFunOnFinite.symm fun a =>
     exp (-η * ∑ s ∈ range t, loss s a) / hedgeMass η loss t
@@ -75,7 +76,8 @@ variable {η loss} {T : ℕ}
 /-- Hedge competes with the best fixed action for every positive rate and
 every prefix of losses in the unit interval, including the empty prefix.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2, in
+the form for distributions over actions in §4.2, p. 72. -/
 theorem externalRegret_hedge_le (hη : 0 < η)
     (hl : ∀ t < T, ∀ a, loss t a ∈ Set.Icc (0 : ℝ) 1) :
     externalRegret (hedge η loss) loss T ≤ log (Fintype.card A) / η + η * T / 8 := by
@@ -97,7 +99,8 @@ theorem externalRegret_hedge_le (hη : 0 < η)
 /-- At the horizon-dependent rate the cumulative regret is at most
 `√(T log |A| / 2)`. Two or more actions ensure a positive rate.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), Theorem 2.2, in
+the form for distributions over actions in §4.2, p. 72. -/
 theorem externalRegret_hedge_tuned_le (hT : 0 < T) (hA : 1 < Fintype.card A)
     (hl : ∀ t < T, ∀ a, loss t a ∈ Set.Icc (0 : ℝ) 1) :
     externalRegret (hedge (√(8 * log (Fintype.card A) / T)) loss) loss T ≤

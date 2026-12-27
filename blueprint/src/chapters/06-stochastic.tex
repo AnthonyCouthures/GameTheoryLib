@@ -62,7 +62,7 @@ strategic communication (Phase~5E), both in
           initial state $s_0 \in S$ induces a unique probability measure
           $\Prob_{s_0}^{\sigma, \tau}$ on infinite trajectories
           $(U \times W \times S)^\N$ whose finite-horizon marginals satisfy the
-          product chain rule~\cite[Ch.~5]{Solan2022},~\cite[Ch.~14]{MaschlerSolanZamir2020}.
+          product chain rule~\cite[Ch.~5]{Solan2022},~\cite[Theorem~6.23]{MaschlerSolanZamir2020}.
   \end{enumerate}
   With $s_0$ supplied separately, coordinate $t$ is $z_t=(u_t,w_t,s_{t+1})$.
   If $K_t(h_t)$ is the distribution of $z_t$, the chain rule in Lean reads
@@ -415,8 +415,8 @@ strategic communication (Phase~5E), both in
   \uses{prop:opposing-states, def:markov-potential}
   In the game of Proposition~\ref{prop:opposing-states} the payoffs ignore the actions, so
   every state game has a constant potential. If $\beta > 0$, no deterministic policy is a
-  Nash policy and there is no Markov potential. Mixing equally is a Nash
-  policy~\cite[Example~1]{LeonardosOvermanPanageasPiliouras2022}.
+  Nash policy and there is no Markov
+  potential~\cite[Example~1]{LeonardosOvermanPanageasPiliouras2022}. Mixing equally is a Nash policy.
 \end{proposition}
 
 \begin{proof}
@@ -449,7 +449,8 @@ strategic communication (Phase~5E), both in
   \uses{def:policy-gradient}
   An $\varepsilon$-stationary policy is a $\frac{D\varepsilon}{1-\beta}$-Nash policy, in every
   stochastic game. If $\mu \ge m > 0$ at every state, then $D = 1/m$ is a mismatch bound, and the
-  Nash policies are exactly the $0$-stationary policies~\cite[Theorem~1]{ZhangRenLi2024}. If only
+  Nash policies are exactly the $0$-stationary policies. In~\cite[Theorem~1]{ZhangRenLi2024}, every
+  policy only has to visit every state, and Nash policies are for a random first state. If only
   joint changes in the Euclidean unit ball are tested, the bound is
   $\sqrt{2|S|}\,\frac{D\varepsilon}{1-\beta}$.
 \end{theorem}
@@ -561,8 +562,8 @@ strategic communication (Phase~5E), both in
 \begin{remark}[What the rate says]
   The rate is known. Theorem~3 of~\cite{ZhangRenLi2024} bounds the average of the squared gains.
   Theorem~4.5 of~\cite{LeonardosOvermanPanageasPiliouras2022} has the constants that are
-  corrected above. The result is about the best round with exact gradients. It is not convergence
-  of the last policy, and $D$ can be large.
+  corrected above. The result is about the best round with exact gradients, and $D$ can be large. The
+  former theorem also states that the gains tend to zero, without a rate. This is not proved here.
 \end{remark}
 
 \begin{proposition}[Repeated coordination]
@@ -570,7 +571,7 @@ strategic communication (Phase~5E), both in
   \lean{GameTheoryLib.Examples.CoordinationPlay.one_div_le_of_lower_bound, GameTheoryLib.Examples.CoordinationPlay.not_lower_bound, GameTheoryLib.Examples.CoordinationPlay.gradientPlay_uniform, GameTheoryLib.Examples.CoordinationPlay.value_uniform_lt}
   \leanok
   \uses{def:policy-gradient, def:markov-potential}
-  Two players repeat a game forever and earn one when their actions agree.
+  Two players repeat a game forever and earn one when their actions agree~\cite[Table~1]{ZhangRenLi2024}.
   \begin{enumerate}
     \item Every $L$ for which the bound of Theorem~\ref{thm:markov-potential-smooth} holds in this
           game is at least $1/(1-\beta)$. The constant of the source is smaller than this for
@@ -607,7 +608,7 @@ strategic communication (Phase~5E), both in
   \lean{GameTheoryLib.VectorGame.Approaches, GameTheoryLib.VectorGame.IsApproachable, GameTheoryLib.VectorGame.Approaches.ae_tendsto}
   \leanok
   \uses{def:vector-game}
-  Let $S \subseteq E$, and let $d(x, S)$ be the distance of $x$ from $S$. The target $S$ is
+  Let $S \subseteq E$ be nonempty, and let $d(x, S)$ be the distance of $x$ from $S$. The target $S$ is
   \emph{approachable} by Player~1 if there exists a history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$ there is
   $T_0 \in \N$ with
   \[
@@ -637,7 +638,7 @@ strategic communication (Phase~5E), both in
   Let $S$ be closed and convex. Then $S$ satisfies the Blackwell response condition if and only if
   for every continuous linear form $f$ and every $c$ with $f \le c$ on $S$, there exists
   $p \in \DeltaSimp(U)$ such that $f(g(p, w)) \le c$ for every action
-  $w \in W$~\cite[Theorems~14.21 and~14.24]{MaschlerSolanZamir2020}.
+  $w \in W$~\cite[Theorems~14.21 and~14.24, Exercise~14.16]{MaschlerSolanZamir2020}.
 \end{lemma}
 
 \begin{proof}
@@ -690,7 +691,8 @@ strategic communication (Phase~5E), both in
   \uses{def:approachable, def:blackwell-response-set, thm:blackwell-steering}
   A nonempty complete convex target $S$ is approachable by Player~1 if and only if it satisfies the
   Blackwell response condition
-  (Definition~\ref{def:blackwell-response-set})~\cite[Theorem~14.24]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+  (Definition~\ref{def:blackwell-response-set})~\cite[Exercise~14.16 and Theorem~14.24]{MaschlerSolanZamir2020}.
+  The original theorem is in~\cite{Blackwell1956}.
   When it holds, $d(\bar{g}_T, S) \to 0$ almost surely under $\Prob^{\sigma^\star, \tau}$ for every
   $\tau$.
 \end{theorem}
@@ -864,7 +866,8 @@ strategic communication (Phase~5E), both in
   Let $u(q) \le \langle a, q \rangle$ for all $q$, and let $M$ be the diameter of the vectors
   $(c_s(i, j))_s$. Player~1 has a strategy whose expected average cost after $T \ge 1$ stages is at most
   $a_s + 2M/\sqrt{T}$ in every state $s$, against every strategy. Hence they can guarantee every number above
-  $\operatorname{cav} u(p) + 2M/\sqrt{T}$~\cite[Exercise~14.33 (e)--(o)]{MaschlerSolanZamir2020}.
+  $\operatorname{cav} u(p) + 2M/\sqrt{T}$~\cite[Exercise~14.33 (e)--(o)]{MaschlerSolanZamir2020}. In the source,
+  one strategy works for all these numbers, and there is no rate.
 \end{proposition}
 
 \begin{proof}
@@ -883,7 +886,8 @@ strategic communication (Phase~5E), both in
   \uses{prop:informed-guarantee, prop:uninformed-guarantee}
   The best bound that each player can guarantee in $T$ stages converges to $\operatorname{cav} u(p)$, and
   $\operatorname{cav} u(p)$ is the uniform
-  value~\cite[Exercise~14.33]{MaschlerSolanZamir2020},~\cite{AumannMaschler1995}.
+  value~\cite[Exercise~14.33]{MaschlerSolanZamir2020}. The original theorem is
+  in~\cite{AumannMaschler1995}. We do not prove that the two bounds agree for a fixed $T$.
 \end{theorem}
 
 \begin{proof}
@@ -1162,6 +1166,22 @@ feasible set of a game with continuous actions. All feedback is exact.
   Apply it to each update and add up the inequalities.
 \end{proof}
 
+\begin{proposition}[Projection to a disc]
+  \label{prop:disc-projection}
+  \lean{GameTheoryLib.Examples.DiscProjection.mirror_smul_eq, GameTheoryLib.Examples.DiscProjection.exists_tendsto_one_le_fenchelCoupling}
+  \leanok
+  \uses{def:dual-averaging}
+  Let $h(x)=\|x\|^2/2$ on the unit disc and $p=(1,0)$. There are scores $y_n$ such that $Q(y_n)\to p$ and
+  $F_h(p,y_n)\ge1$ for all $n$. This contradicts what is said about condition~(H3)
+  in~\cite[p.~16]{MertikopoulosZhou2019}. The convergence theorems below do not use this condition.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Let $q_n\to p$ be unit vectors with $q_n\ne p$, and let $y_n=c_nq_n$ with $c_n\ge1$. Then $Q(y_n)=q_n$ and
+  $F_h(p,y_n)=c_n(1-\langle q_n,p\rangle)$. Choose $c_n$ large enough.
+\end{proof}
+
 \begin{proposition}[Projection and Hedge]
   \label{prop:mirror-map-examples}
   \lean{GameTheoryLib.MathlibExtras.isMirrorMap_metricProjection, GameTheoryLib.MathlibExtras.strongConvexOn_negEntropy, GameTheoryLib.MathlibExtras.isMirrorMap_softmax, GameTheoryLib.NoRegret.toLp_hedge_weights}
@@ -1189,7 +1209,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \leanok
   A nonempty set $S\subseteq K$ is \emph{variationally stable} for $F$ if
   $\langle F(x),x-p\rangle\ge0$ for all $x\in K$ and $p\in S$, with equality exactly when
-  $x\in S$~\cite[Definition~2.6]{MertikopoulosZhou2019}.
+  $x\in S$. In~\cite[Definition~2.6]{MertikopoulosZhou2019} this is global stability, and $S$ is also closed.
 \end{definition}
 
 \begin{proposition}[Stable sets and equilibria]

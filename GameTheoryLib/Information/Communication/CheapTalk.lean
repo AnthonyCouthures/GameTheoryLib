@@ -15,7 +15,8 @@ message and chooses an action. In an equilibrium, neither player gains by changi
 is always a babbling equilibrium, in which the message says nothing about the state. No equilibrium
 gives the sender more than the best experiment to which they could commit.
 
-Reference: Crawford & Sobel, *Strategic Information Transmission* (1982).
+Reference: Crawford & Sobel, *Strategic Information Transmission* (1982), for the model only. The
+paper was not compared with the statements here.
 -/
 
 namespace GameTheoryLib.PersuasionGame

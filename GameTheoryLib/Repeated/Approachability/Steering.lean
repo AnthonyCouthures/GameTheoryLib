@@ -49,7 +49,8 @@ variable {G}
 /-- If every mixture of the opponent has a response in the target, some strategy steers toward
 the target.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.24, (a) implies (b). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.16; compare Theorem
+14.24, (a) implies (b). -/
 theorem IsResponsive.exists_steers [Finite U] [Finite W] [Nonempty U] [Nonempty W]
     (h : G.IsResponsive S) : ∃ σ, G.Steers hne hc hv σ := by
   have key (a : E) : ∃ p : MixedStrategy U, ∀ w,

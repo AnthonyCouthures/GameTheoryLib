@@ -109,7 +109,8 @@ variable [Finite U] [Finite W]
 /-- The saddle gap of the time-averaged marginals is exactly the sum of
 the two average external regrets, even when one regret is negative.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Remark 7.4. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Remark 7.4.
+The book states the limit for realized play. Here the horizon is finite. -/
 theorem mixedSaddleGap_empirical_eq (hT : 0 < T) :
     G.mixedSaddleGap (empirical hT p) (empirical hT q) =
       externalRegret p (G.rowLoss q) T / T + externalRegret q (G.columnLoss p) T / T := by
@@ -130,7 +131,8 @@ theorem mixedSaddleGap_empirical_le (hT : 0 < T) {ε₁ ε₂ : ℝ}
 most the column regret below it. The minimax value is the infimum of
 row security costs.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Theorem 7.2. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Theorem 7.2.
+The book states the limit for realized play. Here the horizon is finite. -/
 theorem minimax_mem_averageCost_Icc (hT : 0 < T) :
     (⨅ x, ⨆ y, G.expectedCost x y) ∈ Set.Icc
       (G.averageCost p q T - externalRegret p (G.rowLoss q) T / T)
@@ -145,7 +147,8 @@ theorem minimax_mem_averageCost_Icc (hT : 0 < T) :
 /-- The empirical pair's cost is within the sum of the regret bounds of
 minimax. The average stage cost satisfies the sharper maximum bound.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Corollary 7.1. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.3, Corollary 7.1
+and Remark 7.4. The book states the limit for realized play. Here the horizon is finite. -/
 theorem empirical_cost_errors_le (hT : 0 < T) {ε₁ ε₂ : ℝ}
     (hp : externalRegret p (G.rowLoss q) T / T ≤ ε₁)
     (hq : externalRegret q (G.columnLoss p) T / T ≤ ε₂) :

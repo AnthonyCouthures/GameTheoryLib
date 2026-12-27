@@ -234,7 +234,8 @@ theorem concaveEnvelope_le_iConvexComb {a : ι → ℝ} (ha : ∀ q, f q ≤ q.i
 /-- If `f` is continuous and there are finitely many outcomes, some linear function above `f`
 comes arbitrarily close to the concave envelope at a given distribution.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (e). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (e), where some linear
+function attains the value. -/
 theorem exists_iConvexComb_lt (hf : Continuous f) (p : StdSimplex ℝ ι) {c : ℝ}
     (hc : concaveEnvelope f p < c) :
     ∃ a : ι → ℝ, (∀ q, f q ≤ q.iConvexComb a) ∧ p.iConvexComb a < c := by

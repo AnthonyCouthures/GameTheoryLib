@@ -47,7 +47,8 @@ variable [∀ i, Finite (G.strategy i)] {T : ℕ}
 /-- The empirical joint law satisfies exactly the fixed-deviation inequalities
 encoded by the players' average external regrets.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4. The book states
+the limit for realized play. Here the horizon is finite. -/
 theorem isApproxCCE_empirical_iff (hT : 0 < T) (p : ℕ → G.mixedExtension.Profile) (ε : ℝ) :
     G.IsApproxCCE (empirical hT fun t => independentProduct (p t)) ε ↔
       ∀ i, externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε := by
@@ -64,7 +65,8 @@ theorem isApproxCCE_empirical_iff (hT : 0 < T) (p : ℕ → G.mixedExtension.Pro
 /-- With player-specific bounds the largest average regret bound suffices
 for the whole joint distribution.
 
-Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4. -/
+Reference: Cesa-Bianchi & Lugosi, *Prediction, Learning, and Games* (2006), §7.4. The book states
+the limit for realized play. Here the horizon is finite. -/
 theorem isApproxCCE_of_externalRegret_le [Nonempty N] (hT : 0 < T)
     (p : ℕ → G.mixedExtension.Profile) (ε : N → ℝ)
     (h : ∀ i, externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε i) :

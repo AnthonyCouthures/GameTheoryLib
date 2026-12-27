@@ -130,7 +130,8 @@ omit [MeasurableSpace U] [MeasurableSpace W] [MeasurableSingletonClass U]
 /-- If every mixture of the opponent has a response in a complete convex target, then the target is
 a B-set.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.24, (a) implies (b). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.16; compare Theorem
+14.24, (a) implies (b). -/
 theorem IsResponsive.isBSet (h : G.IsResponsive S) (hc : IsComplete S) (hv : Convex ℝ S) :
     G.IsBSet S := by
   obtain ⟨p₀, hp₀⟩ := h (.single (Classical.arbitrary W))

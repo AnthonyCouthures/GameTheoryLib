@@ -157,7 +157,8 @@ theorem IsGloballyEvolutionarilyStable.tendsto (hp : G.IsGloballyEvolutionarilyS
 that use every action at time `0` converge to the same Nash equilibrium.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.7.5.1. -/
+13.7.5.1. There, it is enough that the actions of the equilibrium are in use, see
+`IsGloballyEvolutionarilyStable.tendsto`. -/
 theorem IsStrictlyContractive.exists_forall_tendsto [Nonempty A] (h : G.IsStrictlyContractive)
     (hG : ∀ a, Continuous fun x => G.payoff x a) :
     ∃ p, G.IsNashEquilibrium p ∧ ∀ x, G.IsReplicatorSolution x → (∀ a, 0 < (x 0).weights a) →
@@ -222,7 +223,7 @@ theorem IsEvolutionarilyStable.eventually_tendsto (hp : G.IsEvolutionarilyStable
 to `p`, then `p` is a Nash equilibrium.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.5.1.3. -/
+13.5.1.3, for all imitative dynamics. -/
 theorem IsLipschitz.isNashEquilibrium_of_forall_mem {A : Type*} [Fintype A] {G : PopulationGame A}
     {K : ℝ} (hK : G.IsLipschitz K) {p : MixedStrategy A}
     (h : ∀ U ∈ 𝓝 p, ∀ᶠ y in 𝓝 p, ∀ x, G.IsReplicatorSolution x → x 0 = y →

@@ -42,13 +42,14 @@ This is proved in [RootPayoffs.lean](../GameTheoryLib/Examples/Population/RootPa
 ([`IsLipschitz.isEvolutionarilyStable`](../GameTheoryLib/Population/Stability.lean)). This covers
 random matching, for which the conditions were introduced, and all payoffs that extend to a
 continuously differentiable function. The [plan](9.md#9a-population-games-and-evolutionary-stability)
-outlines the proof.
+outlines the proof. When the chapter studies dynamics, it notes that payoffs are typically assumed to be
+Lipschitz (p. 716). So the gap lies outside this setting.
 
 ## Dominated actions
 
 Theorem 13.10 says that strictly dominated actions vanish along interior solutions of imitative
 dynamics. For the replicator dynamics, it is enough that the action that dominates is in use at time
-$0$. The proof in the chapter divides only by its share. The Lean theorem
+$0$. The proof in the chapter divides only by its share, so this holds for all imitative dynamics. The Lean theorem
 `IsReplicatorSolution.tendsto_weights_zero` also allows a mixture of actions that dominates. Footnote 39
 of the chapter refers to earlier results on mixtures, which were not read.
 

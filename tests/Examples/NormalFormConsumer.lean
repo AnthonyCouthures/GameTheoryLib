@@ -392,6 +392,20 @@ example (c : Fin 5 → Fin 5 → ℤ) (hc : ∀ i j, c i j = c j i) :
 
 end MaxCut
 
+section NoBestReply
+
+-- Without best responses, a game with countably many profiles and no best-response cycle
+-- need not have a best-response potential.
+example : Countable NoBestReply.game.Profile ∧
+    (∀ σ τ, NoBestReply.game.BestResponds σ τ → ¬ Relation.ReflTransGen
+      (fun ρ ρ' => ∃ i a, ρ' = StrategicGame.deviate ρ i a ∧
+        NoBestReply.game.IsBestResponse ρ i a) τ σ) ∧
+    ¬ ∃ Φ : NoBestReply.game.Profile → ℝ, NoBestReply.game.IsBestResponsePotential Φ :=
+  ⟨NoBestReply.countable_profile, fun _ _ => NoBestReply.no_best_response_cycle,
+    fun ⟨Φ, h⟩ => NoBestReply.not_isBestResponsePotential Φ h⟩
+
+end NoBestReply
+
 section PotentialClasses
 
 open Examples.PotentialClasses

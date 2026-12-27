@@ -130,7 +130,7 @@ omit [Finite S] in
 /-- The upper value of the game with `n` stages is at most the concave envelope of the value of the
 average game plus `2 * M / √n`, where `M` bounds the distances between the vectors of costs.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33, without a rate. -/
 theorem upperValue_le [Fintype S] (p : StdSimplex ℝ S) {M : ℝ} (hM₀ : 0 ≤ M)
     (hM : ∀ u w u' w', ∑ s, (G.cost s u w - G.cost s u' w') ^ 2 ≤ M ^ 2) {n : ℕ} (hn : 0 < n) :
     G.upperValue p n ≤ concaveEnvelope G.averageGameValue p + 2 * M / √n := by

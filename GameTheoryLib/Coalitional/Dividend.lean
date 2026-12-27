@@ -30,8 +30,8 @@ section Dividend
 variable [AddCommGroup U]
 
 /-- The part of the worth of `S` that its proper subsets do not explain. The worth of every
-coalition is the sum of the dividends of its subsets (`sum_powerset_dividend`). Some authors
-instead call `dividend S` divided by the number of members the dividend of `S`.
+coalition is the sum of the dividends of its subsets (`sum_powerset_dividend`). Hart & Mas-Colell
+and Ui instead call `dividend S` divided by the number of members the dividend of `S`.
 
 Reference: Ui, *A Shapley Value Representation of Potential Games* (February 1999 version),
 Lemma 3. -/

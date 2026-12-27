@@ -119,7 +119,8 @@ balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
   \leanok
   \uses{def:coalitional-game}
   The \emph{dividend} of a coalition $S$ is
-  $d(S) = \sum_{T \subseteq S} (-1)^{|S| - |T|} v(T)$~\cite[Lemma~3]{Ui2000}. In the
+  $d(S) = \sum_{T \subseteq S} (-1)^{|S| - |T|} v(T)$~\cite[Lemma~3]{Ui2000}. The source calls $d(S)/|S|$
+  the dividend. In the
   \emph{unanimity game} of a nonempty set $R$, a coalition is worth $1$ if it contains $R$ and $0$
   otherwise~\cite[Definition~19.19]{MaschlerSolanZamir2020}.
 \end{definition}
@@ -379,7 +380,7 @@ balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
 
 \begin{theorem}[Cores of convex games]
   \label{thm:convex-core}
-  \lean{GameTheoryLib.CoalitionalGame.IsConvex.marginalVector_mem_core, GameTheoryLib.CoalitionalGame.IsConvex.core_nonempty, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_marginalVector_mem_core, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_exists_mem_core}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex.marginalVector_mem_core, GameTheoryLib.CoalitionalGame.IsConvex.core_nonempty, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_marginalVector_mem_core, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_exists_mem_core, GameTheoryLib.CoalitionalGame.isConvex_iff_core_regular}
   \leanok
   \uses{lem:convex-marginal, thm:shapley-average, def:core}
   For a game with finitely many players, the following are equivalent.
@@ -388,6 +389,8 @@ balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
     \item For every order of the players, the marginal vector is in the core.
     \item For all coalitions $S \subseteq T$, some vector in the core gives $S$ and $T$ exactly their
       worths.
+    \item The core is not empty. Every vector in the core that gives $S$ and $T$ exactly their worths does
+      the same for $S \cup T$ and $S \cap T$.
   \end{enumerate}
   In particular, the core of a convex game is not empty~\cite[Theorems~2, 4 and~5]{Shapley1971}.
 \end{theorem}
@@ -471,7 +474,7 @@ balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
   \uses{def:balanced-game}
   It is enough to consider sets of nonempty coalitions with positive
   weights~\cite[Remark~18.15]{MaschlerSolanZamir2020}. For balanced weights and every payoff vector
-  $x$, $\sum_S w_S x(S) = x(N)$~\cite[Lemma~18.16]{MaschlerSolanZamir2020}.
+  $x$, $\sum_S w_S x(S) = x(N)$. This is one direction of~\cite[Lemma~18.16]{MaschlerSolanZamir2020}.
 \end{lemma}
 
 \begin{proof}
@@ -505,7 +508,8 @@ balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
   \leanok
   \uses{def:balanced-game}
   Balanced weights $w$ are \emph{reduced} if every family of balanced weights that vanishes wherever $w$
-  does is equal to $w$~\cite[\S1]{Bondareva1963}.
+  does is equal to $w$~\cite[\S1]{Bondareva1963}. The source uses only coalitions with a positive worth and
+  those with one player.
 \end{definition}
 
 \begin{theorem}[Bondareva--Shapley, sharper form]

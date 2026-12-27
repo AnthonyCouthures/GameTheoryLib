@@ -178,6 +178,24 @@ example [DecidableEq N] [Fintype N] (h : G.IsConvex) (S : Finset N) :
     (Finset.Subset.refl S)
   ⟨x, hx, hS⟩
 
+-- In a convex game, two coalitions that receive exactly their worths leave none to be gained
+-- together.
+example {V : Type*} [AddCommGroup V] [LinearOrder V] [IsOrderedAddMonoid V] [DecidableEq N]
+    [Fintype N] {G : CoalitionalGame N V} (h : G.IsConvex) {x : N → V} (hx : x ∈ G.core)
+    {S T : Finset N} (hS : ∑ i ∈ S, x i = G.worth S) (hT : ∑ i ∈ T, x i = G.worth T) :
+    ∑ i ∈ S ∪ T, x i = G.worth (S ∪ T) :=
+  ((CoalitionalGame.isConvex_iff_core_regular.mp h).2 x hx S T hS hT).1
+
+-- If a game is not convex but has a nonempty core, some vector in the core gives two coalitions
+-- exactly their worths, but not both their union and their intersection.
+example {V : Type*} [AddCommGroup V] [LinearOrder V] [IsOrderedAddMonoid V] [DecidableEq N]
+    [Fintype N] {G : CoalitionalGame N V} (h : ¬ G.IsConvex) (hne : G.core.Nonempty) :
+    ∃ x ∈ G.core, ∃ S T, ∑ i ∈ S, x i = G.worth S ∧ ∑ i ∈ T, x i = G.worth T ∧
+      ¬ (∑ i ∈ S ∪ T, x i = G.worth (S ∪ T) ∧ ∑ i ∈ S ∩ T, x i = G.worth (S ∩ T)) := by
+  by_contra hreg
+  exact h (CoalitionalGame.isConvex_iff_core_regular.mpr ⟨hne, fun x hx S T hS hT =>
+    by_contra fun hn => hreg ⟨x, hx, S, T, hS, hT, hn⟩⟩)
+
 -- The player who enters first receives what they are worth alone.
 example [Fintype N] {e : N → ℕ} (he : Function.Injective e) {i : N} (hi : ∀ j, e i ≤ e j) :
     G.marginalVector e i = G.worth {i} := by

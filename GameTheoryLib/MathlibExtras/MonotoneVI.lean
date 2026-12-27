@@ -117,7 +117,8 @@ continuity alone is enough: see `exists_solvesVI_of_isCompact` in
 `MathlibExtras/KyFan.lean`.
 
 Reference: Minty, *On the generalization of a direct method of the calculus of
-variations* (1967), Theorem 3 with Lemma 1. -/
+variations* (1967), Theorem 3 with Lemma 1. There, continuity along segments and compactness in a
+weaker topology are enough. -/
 theorem exists_solvesVI_of_monotone (hne : K.Nonempty) (hc : IsCompact K) (hv : Convex ℝ K)
     (hF : ContinuousOn F K) (hmono : StronglyMonotoneOn K F 0) : ∃ x : K, SolvesVI K F x := by
   obtain ⟨x, hx, h⟩ := hc.inter_iInter_nonempty (fun y : K => {x | 0 ≤ ⟪F y, y - x⟫})

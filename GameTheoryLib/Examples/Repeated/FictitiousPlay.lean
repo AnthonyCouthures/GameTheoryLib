@@ -442,7 +442,7 @@ theorem eq_stayPlay_of_staysOnBestResponse {s : ℕ → game.Profile}
   exact fun t => hstrong t t le_rfl
 
 /-- Under Footnote 6's tie-breaking rule, any fictitious play of the coordination game whose
-first moves differ converges in beliefs to the unique purely mixed equilibrium `(1/2, 1/2)`.
+first moves differ converges in beliefs to the mixed equilibrium `(1/2, 1/2)`.
 
 Reference: Monderer & Shapley, *Fictitious Play Property for Games with Identical
 Interests* (1996), §2, Remark 2 and Footnote 6. -/

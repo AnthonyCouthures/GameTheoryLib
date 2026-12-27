@@ -59,7 +59,7 @@ end Defs
 
 /-- With balanced weights, the coalitions together receive what all players receive.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Lemma 18.16. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Lemma 18.16, one direction. -/
 theorem IsBalancedWeights.sum_mul_sum [CommSemiring K] [LE K] {w : Finset N → K}
     (hw : IsBalancedWeights w) (x : N → K) : ∑ S, w S * ∑ i ∈ S, x i = ∑ i, x i := by
   calc ∑ S, w S * ∑ i ∈ S, x i = ∑ S, ∑ i, if i ∈ S then w S * x i else 0 := by
@@ -124,7 +124,9 @@ same coalitions or on fewer. The empty coalition then has the weight zero.
 
 Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
 Cooperative Games* (1963), §1; Shapley, *On Balanced Sets and Cores* (RAND RM-4601-PR, 1965), §1,
-where these are the weights of the minimal balanced sets. -/
+where these are the weights of the minimal balanced sets. Shapley's sets contain only proper
+subsets, so the weight one on all players is an extra case here. Bondareva compares only weights
+that are positive on the same coalitions. -/
 structure IsReducedWeights [Semiring K] [LE K] (w : Finset N → K) : Prop where
   /-- The weights are balanced. -/
   isBalancedWeights : IsBalancedWeights w
@@ -365,7 +367,8 @@ theorem core_nonempty_iff_isBalanced {G : CoalitionalGame N ℝ} :
 
 /-- **Bondareva–Shapley theorem, sharper form.** For a game with finitely many players and real
 payoffs, the core is not empty if and only if the condition holds for reduced weights. Bondareva
-states this for normalized games.
+states this for normalized games. In her condition, only coalitions with a positive worth and
+coalitions with one player have weights.
 
 Reference: Bondareva, *Several Applications of Linear Programming Methods to the Theory of
 Cooperative Games* (1963), Theorem 2.1; Shapley, *On Balanced Sets and Cores*

@@ -7,7 +7,7 @@ statement or counterexample. All eight pages of the journal edition were checked
 
 Lemma 1, Theorem A (together with its identical-interests extension on p. 263), and Remark 1
 (Miyasawa's theorem for nondegenerate $2\times 2$ games) stand as stated and are proved in full.
-The two conjectures of Remark 3 remain open questions in the paper rather than proved theorems.
+The two conjectures of Remark 3 are not proved in the paper. We did not check later work on them.
 
 | Finding | Journal | Status |
 |---|---|---|
@@ -15,6 +15,7 @@ The two conjectures of Remark 3 remain open questions in the paper rather than p
 | [Second-order error](#second-order-error) | Eq. (1.6), p. 262 | Constant too small for three players, counterexample proved, conclusion stands |
 | [Ties in the coordination game](#ties-in-the-coordination-game) | Remark 2, p. 264 | Missing rule for ties, counterexample and Footnote 6 fix both proved |
 | [Utility transformations](#utility-transformations) | Remark 3, p. 264 | Claim that FPPS is invariant under increasing transformations is false, counterexample proved |
+| [Other misprints](#other-misprints) | pp. 262–263 | Misprints |
 
 ## Belief index
 
@@ -80,12 +81,23 @@ $(10,10)$ and leaves the other payoffs unchanged; every fictitious play of the t
 settles at a pure Nash equilibrium by round 2, so the transformed game has FPPS
 (`hasFPPS_transformed`).
 
+The first game reaches a tie at beliefs $(1/2,1/2)$. So the example refutes the claim for all games, and says
+nothing about generic games. The first conjecture of the remark is about generic games, but its
+parenthesis on transformed games uses the claim.
+
 The two-player improvement principle cited in Remark 3 and its consequence (no simultaneous
 switches in a finite identical-payoff two-player game implies eventual constancy at a pure Nash
 equilibrium) do hold and are proved in
 [FictitiousPlayTwoPlayer.lean](../GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.lean)
 (`payoff₁_lt_of_switch`, `payoff₂_lt_of_switch`, `eventually_const_of_no_simultaneous_switch`).
-The two conjectures at the end of Remark 3 are open statements and are not formalized.
+The two conjectures at the end of Remark 3 are not formalized. Neither are the statement of Deschamps that
+the FPP is not invariant, and footnote 7, that the principle holds for more players with joint beliefs.
+
+## Other misprints
+
+- In the proof of Lemma 1 on p. 262, one ball $B_\delta$ is printed without its set $K$.
+- In the proof of Theorem A on p. 262, the belief process should start at $t=1$, not at $t=0$.
+- On p. 263, $b_T=\sum_{t\ge T}a_t/t$, not $\sum_{t\ge T}a_tt$.
 
 ## Author follow-up
 

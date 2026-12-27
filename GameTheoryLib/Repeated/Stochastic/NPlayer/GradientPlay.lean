@@ -115,8 +115,9 @@ private theorem mul_sum_sq_le_linearGain (hL : 0 < L) (i : N) :
 squared length of the step.
 
 Reference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of
-Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), equation (9), with a
-corrected constant. -/
+Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), equation (9), which
+has `1 / (2 * L)` in place of `L / 2`, and another `L`. The inequality for the projected step is
+Lemma 3.6 of Bubeck, *Convex Optimization: Algorithms and Complexity* (2015). -/
 theorem IsMarkovPotential.mul_sqDist_gradientStep_le (hΦ : G.IsMarkovPotential Φ)
     (hR : ∀ s a i, |G.payoff s a i| ≤ R) (hL₀ : 0 < L) (hL : G.smoothness R ≤ L)
     (μ : StdSimplex ℝ S) (π : Policy S A) :
@@ -214,10 +215,12 @@ size is `1 / L`, where `L` is at least `G.smoothness R`. The number `C` bounds e
 the potential.
 
 The theorem is about the best round and exact gradients. It does not identify the round, and
-later rounds may be worse.
+later rounds may be worse. Theorem 3 of Zhang, Ren & Li also states that the gains tend to zero,
+without a rate. This is not proved here.
 
 This is a known result with other constants. Zhang, Ren & Li bound the average of the
-squared gains, which also bounds the best round, for a fixed law of the first state. They
+squared gains, which also bounds the best round, for a fixed law of the first state. They need only
+that every policy visits every state, while a mismatch bound here forces `μ` to be positive. They
 have `64` where `L = G.smoothness R` gives `16 * (1 + β)`. Their power of `1 - β` is lower by two,
 because their mismatch `M` compares any two policies and is at most `D / (1 - β)`.
 

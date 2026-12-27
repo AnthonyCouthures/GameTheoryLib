@@ -62,7 +62,7 @@ mixture of the second player has a response whose expected cost is at most `a s`
 `s`.
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (f) to (m),
-equations (14.134) to (14.136). -/
+equations (14.134) to (14.136). The source proves an equivalence. -/
 theorem isResponsive_costVector [Finite S] [Nonempty U] [Nonempty W] {a : S → ℝ}
     (ha : ∀ q, G.averageGameValue q ≤ q.iConvexComb a) :
     G.costVector.IsResponsive (below a) := by
@@ -152,8 +152,8 @@ strategy whose expected average cost after `n` stages is at most `a s + 2 * M / 
 `s`, against every strategy of the second player. Here `M` bounds the distances between the
 vectors of costs.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (m), without a
-rate. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (m), which says that
+the target is approachable, without a rate. -/
 theorem exists_forall_integral_average_le [Nonempty U] [Nonempty W] {a : S → ℝ}
     (ha : ∀ q, G.averageGameValue q ≤ q.iConvexComb a) {M : ℝ} (hM₀ : 0 ≤ M)
     (hM : ∀ u w u' w', ∑ s, (G.cost s u w - G.cost s u' w') ^ 2 ≤ M ^ 2) :
@@ -194,7 +194,8 @@ theorem exists_forall_integral_average_le [Nonempty U] [Nonempty W] {a : S → �
 a strategy whose expected average cost after `n` stages is at most `c + 2 * M / √n`, against every
 strategy of the informed player.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (n) and (o). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.33 (n) and (o). There, one
+strategy works for every `c`. -/
 theorem exists_forall_expectedCost_le [Nonempty U] [Nonempty W] {p : StdSimplex ℝ S} {c : ℝ}
     (hc : concaveEnvelope G.averageGameValue p < c) {M : ℝ} (hM₀ : 0 ≤ M)
     (hM : ∀ u w u' w', ∑ s, (G.cost s u w - G.cost s u' w') ^ 2 ≤ M ^ 2) :

@@ -20,7 +20,8 @@ If the investigation finds the truth, the judge convicts with probability `x`. T
 investigation accuses all the guilty and also some of the innocent. The judge then convicts with
 probability `2 * x`, although they know how the prosecutor chose the investigation.
 
-Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), introduction, for `x = 0.3`.
+Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), introduction, for `x = 0.3`. The paper
+also says that no other investigation is as good, which is not proved here.
 -/
 
 namespace GameTheoryLib.Examples.Prosecutor

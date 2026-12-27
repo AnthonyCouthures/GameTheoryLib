@@ -53,6 +53,21 @@ example {N : Type*} [Fintype N] [DecidableEq N]
 
 end CournotLearning
 
+section DiscProjection
+
+open Filter Metric Topology
+
+-- For projections to the unit disc, the played points can converge while the coupling does not.
+example {Q : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hQ : IsMirrorMap (closedBall 0 1) (fun x => ‖x‖ ^ 2 / 2) Q) :
+    ∃ y : ℕ → EuclideanSpace ℝ (Fin 2), Tendsto (fun n => Q (y n)) atTop (𝓝 DiscProjection.limit) ∧
+      ¬ Tendsto (fun n => fenchelCoupling (fun x => ‖x‖ ^ 2 / 2) Q DiscProjection.limit (y n))
+        atTop (𝓝 0) := by
+  obtain ⟨y, hy, h⟩ := DiscProjection.exists_tendsto_one_le_fenchelCoupling hQ
+  exact ⟨y, hy, fun h₀ => absurd (ge_of_tendsto' h₀ h) (by norm_num)⟩
+
+end DiscProjection
+
 section FictitiousPlay
 
 open Filter Topology

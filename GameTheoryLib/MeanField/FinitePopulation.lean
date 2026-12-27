@@ -261,7 +261,8 @@ population through the state law only, `d` is the number of states.
 
 The order `1 / √N` is known: Theorem 23 of Muller et al., *Learning Correlated Equilibria in
 Mean-Field Games* (preprint, arXiv:2208.10138, 2022), has it for (coarse) correlated
-equilibria and payoffs that are Lipschitz in the Euclidean norm. A published result for
+equilibria and payoffs that are Lipschitz in the Euclidean norm. Its constant does not depend on
+the number of states, while the factor `√(d - 1)` appears here. A published result for
 discounted games, without a rate, is Theorem 4.1 of Saldi, Başar & Raginsky, *Markov–Nash
 Equilibria in Mean-Field Games with Discounted Cost* (2018). There, transitions can also
 depend on the law of the states.

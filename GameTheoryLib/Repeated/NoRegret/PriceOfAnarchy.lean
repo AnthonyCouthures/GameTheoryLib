@@ -26,7 +26,8 @@ variable {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ} {C : 
 satisfies the price of anarchy bound up to the sum of the players' external regrets.
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Theorem 3.3
-and Remark 3.4, with an explicit error. -/
+and Remark 3.4, with an explicit error. The remark allows any law in each round, and here the
+draws of the players are independent. -/
 theorem IsSmoothAt.mul_sum_iConvexComb_le [∀ i, Finite (G.strategy i)]
     (h : G.IsSmoothAt C lam mu τ) (hC : ∀ σ, C σ ≤ G.socialCost σ)
     (p : ℕ → G.mixedExtension.Profile) (T : ℕ) :

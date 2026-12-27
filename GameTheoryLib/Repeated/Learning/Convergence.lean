@@ -139,7 +139,8 @@ variationally stable set of a continuous field on a compact set, from any initia
 
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
 unknown payoff functions* (2019), Theorem 4.7, for exact gradients. The hypotheses (H3) on
-the regularizer and (H4) on the field are not needed here. For exact gradients, Theorem 4.6
+the regularizer and (H4) on the field are not needed here. (H3) fails for projections to a disc,
+see `Examples/Repeated/DiscProjection.lean`. For exact gradients, Theorem 4.6
 allows more step sizes, namely `(∑ γ k ^ 2) / ∑ γ k → 0`, but needs (H3). -/
 theorem tendsto_infDist (hY : IsDualAveraging F Q γ Y) (hQ : IsMirrorMap K h Q)
     (hh : StrongConvexOn K m h) (hm : 0 < m) (hK : IsCompact K) (hF : ContinuousOn F K)
@@ -223,7 +224,8 @@ theorem tendsto_of_solvesVI (hY : IsDualAveraging F Q γ Y) (hQ : IsMirrorMap K 
 variational inequality. Neither stability nor strong convexity is needed.
 
 Reference: Mertikopoulos & Zhou, *Learning in games with continuous action sets and
-unknown payoff functions* (2019), Theorem 4.1, for exact gradients. -/
+unknown payoff functions* (2019), Theorem 4.1, for exact gradients. There, the
+limit is a Nash equilibrium, for games with concave payoffs. -/
 theorem solvesVI_of_tendsto (hY : IsDualAveraging F Q γ Y) (hQ : IsMirrorMap K h Q)
     (hb : BddBelow (h '' K)) (hγ : ∀ n, 0 ≤ γ n) (hdiv : ¬ Summable γ) {x : K}
     (hF : ContinuousWithinAt F K x) (hx : Tendsto (fun n => Q (Y n)) atTop (𝓝 x)) :

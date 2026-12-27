@@ -162,9 +162,9 @@ theorem isConvex_iff_forall_marginalVector_mem_core :
 some vector in the core gives both exactly their worths. In particular, in a convex game every
 coalition receives exactly its worth from some vector in the core.
 
-Reference: Shapley, *Cores of Convex Games* (RAND P-4620, 1971), Theorem 2 for two coalitions
-and Theorem 5; Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 18.60, for one
-coalition. -/
+Reference: Shapley, *Cores of Convex Games* (RAND P-4620, 1971), Theorem 2 for two coalitions;
+compare Theorem 5, which is `isConvex_iff_core_regular`; Maschler, Solan & Zamir, *Game Theory* (2nd
+ed.), Theorem 18.60, for one coalition. -/
 theorem isConvex_iff_forall_exists_mem_core :
     G.IsConvex ↔ ∀ ⦃S T : Finset N⦄, S ⊆ T →
       ∃ x ∈ G.core, ∑ i ∈ S, x i = G.worth S ∧ ∑ i ∈ T, x i = G.worth T := by
@@ -175,6 +175,122 @@ theorem isConvex_iff_forall_exists_mem_core :
   · obtain ⟨x, hx, hi, hu⟩ := h
       ((Finset.inter_subset_left (s₂ := T)).trans (Finset.subset_union_left (s₁ := S)))
     exact worth_add_worth_le_of_mem_core hx hi hu
+
+section Regular
+
+variable {V : Type*} [AddCommGroup V] [LinearOrder V] [IsOrderedAddMonoid V]
+  {G : CoalitionalGame N V}
+
+omit [DecidableEq N] in
+/-- Move as much as possible from `j` to `k` within the core. Then some coalition with `j` and
+without `k` receives exactly its worth. -/
+private theorem exists_transfer {a : N → V} (ha : a ∈ G.core) {j k : N} (hjk : j ≠ k) :
+    ∃ b ∈ G.core, ∃ R : Finset N, j ∈ R ∧ k ∉ R ∧ ∑ i ∈ R, b i = G.worth R ∧
+      (∀ i, i ≠ j → i ≠ k → b i = a i) ∧ b j + b k = a j + a k := by
+  classical
+  obtain ⟨R, hR, hmin⟩ := Finset.exists_min_image
+    (Finset.univ.filter fun R : Finset N => j ∈ R ∧ k ∉ R) (fun R => ∑ i ∈ R, a i - G.worth R)
+    ⟨{j}, by simp [hjk.symm]⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hR hmin
+  let r := ∑ i ∈ R, a i - G.worth R
+  have hr : 0 ≤ r := sub_nonneg.mpr (ha.2 R)
+  let b : N → V := fun i => a i + ((if i = k then r else 0) - if i = j then r else 0)
+  have hsum (S : Finset N) : ∑ i ∈ S, b i =
+      ∑ i ∈ S, a i + ((if k ∈ S then r else 0) - if j ∈ S then r else 0) := by
+    simp only [b, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_ite_eq']
+  refine ⟨b, ⟨by simpa [hsum] using ha.1, fun S => ?_⟩, R, hR.1, hR.2, ?_, fun i hj hk => ?_, ?_⟩
+  · rw [hsum]
+    by_cases hj : j ∈ S <;> by_cases hk : k ∈ S
+    · simpa [hj, hk] using ha.2 S
+    · simp only [hj, hk, ite_true, ite_false, zero_sub, ← sub_eq_add_neg]
+      exact le_sub_comm.mp (hmin S ⟨hj, hk⟩)
+    · simpa [hj, hk] using (ha.2 S).trans (le_add_of_nonneg_right hr)
+    · simpa [hj, hk] using ha.2 S
+  · simp [hsum, hR.1, hR.2, r]
+  · simp [b, hj, hk]
+  · simp only [b, hjk, hjk.symm, ite_true, ite_false]
+    abel
+
+variable (hreg : ∀ x ∈ G.core, ∀ S T, ∑ i ∈ S, x i = G.worth S → ∑ i ∈ T, x i = G.worth T →
+  ∑ i ∈ S ∪ T, x i = G.worth (S ∪ T) ∧ ∑ i ∈ S ∩ T, x i = G.worth (S ∩ T))
+
+include hreg
+
+/-- Shapley's Lemma 2, with a larger coalition `T` that already receives its worth. -/
+private theorem exists_insert {S : Finset N} {j : N} (hj : j ∉ S) (T : Finset N)
+    (hT : insert j S ⊆ T) {a : N → V} (ha : a ∈ G.core) (haS : ∑ i ∈ S, a i = G.worth S)
+    (haT : ∑ i ∈ T, a i = G.worth T) :
+    ∃ b ∈ G.core, (∀ i ∈ S, b i = a i) ∧ ∑ i ∈ insert j S, b i = G.worth (insert j S) := by
+  induction T using Finset.strongInduction generalizing a with
+  | H T ih =>
+    rcases hT.eq_or_ssubset with rfl | hlt
+    · exact ⟨a, ha, fun _ _ => rfl, haT⟩
+    obtain ⟨k, hkT, hk⟩ := Finset.exists_of_ssubset hlt
+    have hkj : j ≠ k := fun h => hk (h ▸ Finset.mem_insert_self j S)
+    have hkS : k ∉ S := fun h => hk (Finset.mem_insert_of_mem h)
+    have hjT := hT (Finset.mem_insert_self j S)
+    obtain ⟨b, hb, R, hjR, hkR, hbR, hba, hbjk⟩ := exists_transfer ha hkj
+    have hbS (i : N) (hi : i ∈ S) : b i = a i :=
+      hba i (fun h => hj (h ▸ hi)) fun h => hkS (h ▸ hi)
+    have hbT : ∑ i ∈ T, b i = G.worth T := by
+      have hkT' : k ∈ T.erase j := Finset.mem_erase.mpr ⟨hkj.symm, hkT⟩
+      rw [← haT, ← Finset.add_sum_erase T b hjT, ← Finset.add_sum_erase T a hjT,
+        ← Finset.add_sum_erase _ b hkT', ← Finset.add_sum_erase _ a hkT', ← add_assoc, hbjk,
+        add_assoc]
+      congr 2
+      exact Finset.sum_congr rfl fun i hi => by
+        simp only [Finset.mem_erase] at hi
+        exact hba i hi.2.1 hi.1
+    have hQ := (hreg b hb _ T (hreg b hb S R ((Finset.sum_congr rfl hbS).trans haS) hbR).1 hbT).2
+    have hsub : insert j S ⊆ (S ∪ R) ∩ T := Finset.subset_inter
+      (Finset.insert_subset (Finset.mem_union_right S hjR) Finset.subset_union_left) hT
+    have hlt' : (S ∪ R) ∩ T ⊂ T := Finset.inter_subset_right.ssubset_of_mem_notMem hkT
+      fun h => (Finset.mem_union.mp (Finset.mem_inter.mp h).1).elim hkS hkR
+    obtain ⟨c, hc, hcb, hcS⟩ := ih _ hlt' hsub hb ((Finset.sum_congr rfl hbS).trans haS) hQ
+    exact ⟨c, hc, fun i hi => (hcb i hi).trans (hbS i hi), hcS⟩
+
+/-- A core vector that gives `S` its worth can be changed outside `S` so that `S ∪ D` also
+receives its worth. -/
+private theorem exists_union {S : Finset N} (D : Finset N) {a : N → V} (ha : a ∈ G.core)
+    (haS : ∑ i ∈ S, a i = G.worth S) :
+    ∃ b ∈ G.core, (∀ i ∈ S, b i = a i) ∧ ∑ i ∈ S ∪ D, b i = G.worth (S ∪ D) := by
+  induction D using Finset.induction_on with
+  | empty => exact ⟨a, ha, fun _ _ => rfl, by simpa using haS⟩
+  | insert j D _ ih =>
+    obtain ⟨b, hb, hba, hbD⟩ := ih
+    rw [Finset.union_insert]
+    by_cases hj : j ∈ S ∪ D
+    · exact ⟨b, hb, hba, by rwa [Finset.insert_eq_self.mpr hj]⟩
+    obtain ⟨c, hc, hcb, hcD⟩ := exists_insert hreg hj Finset.univ (Finset.subset_univ _) hb hbD hb.1
+    exact ⟨c, hc, fun i hi => (hcb i (Finset.mem_union_left D hi)).trans (hba i hi), hcD⟩
+
+end Regular
+
+/-- **Shapley's theorem on regular cores.** A game with finitely many players is convex if and only
+if its core is not empty and has the following property. If a vector in the core gives two
+coalitions exactly their worths, it also gives their union and their intersection exactly their
+worths.
+
+Reference: Shapley, *Cores of Convex Games* (RAND P-4620, 1971), Theorem 5, with the definition of
+regularity in equation (13). The proof follows Lemmas 1 and 2 and Theorem 2 there. -/
+theorem isConvex_iff_core_regular {V : Type*} [AddCommGroup V] [LinearOrder V]
+    [IsOrderedAddMonoid V] {G : CoalitionalGame N V} :
+    G.IsConvex ↔ G.core.Nonempty ∧ ∀ x ∈ G.core, ∀ S T,
+      ∑ i ∈ S, x i = G.worth S → ∑ i ∈ T, x i = G.worth T →
+        ∑ i ∈ S ∪ T, x i = G.worth (S ∪ T) ∧ ∑ i ∈ S ∩ T, x i = G.worth (S ∩ T) := by
+  refine ⟨fun h => ⟨h.core_nonempty, fun x hx S T hS hT => ?_⟩, fun ⟨⟨a, ha⟩, hreg⟩ => ?_⟩
+  · have hle := h S T
+    rw [← hS, ← hT, ← Finset.sum_union_inter] at hle
+    have hu := hx.2 (S ∪ T)
+    have hi := hx.2 (S ∩ T)
+    exact ⟨le_antisymm (le_of_add_le_add_right (hle.trans (add_le_add_right hi _))) hu,
+      le_antisymm (le_of_add_le_add_left (hle.trans (add_le_add_left hu _))) hi⟩
+  · refine isConvex_iff_forall_exists_mem_core.mpr fun S T hST => ?_
+    obtain ⟨b, hb, -, hbS⟩ := exists_union hreg (S := ∅) S ha (by simp)
+    rw [Finset.empty_union] at hbS
+    obtain ⟨c, hc, hcb, hcT⟩ := exists_union hreg T hb hbS
+    rw [Finset.union_eq_right.mpr hST] at hcT
+    exact ⟨c, hc, (Finset.sum_congr rfl hcb).trans hbS, hcT⟩
 
 /-- The Shapley value of a convex game is in the core.
 

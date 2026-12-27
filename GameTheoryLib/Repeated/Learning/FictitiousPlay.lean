@@ -254,7 +254,8 @@ abbrev withPayoff {U V : Type*} (G : StrategicGame N U) (v : G.Profile → N →
 eventually an `ε`-equilibrium of the mixed extension.
 
 Reference: Monderer & Shapley, *Fictitious Play Property for Games with Identical
-Interests* (1996), §1. -/
+Interests* (1996), §1. The paper uses the distance to the set of equilibria and says
+that this is equivalent (p. 261). The equivalence is not proved here. -/
 @[expose] def ConvergesInBeliefs (G : StrategicGame N ℝ) (s : ℕ → G.Profile) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∀ᶠ t in atTop, G.mixedExtension.IsApproxNashEquilibrium ε (G.beliefs s t)
 
@@ -317,8 +318,8 @@ Interests* (1996), §1, p. 263. -/
 @[expose] def HasIdenticalInterests (G : StrategicGame N ℝ) : Prop :=
   ∃ u : G.Profile → ℝ, G.IsMixedBestResponseEquiv fun σ _ => u σ
 
-/-- In any finite strategic game, a belief path converges to equilibrium if and only if it
-converges to equilibrium in the Cesàro mean.
+/-- In any finite strategic game, the beliefs of a sequence of pure profiles converge to
+equilibrium if and only if they converge to equilibrium in the Cesàro mean.
 
 Reference: Monderer & Shapley, *Fictitious Play Property for Games with Identical
 Interests* (1996), Lemma 1. -/

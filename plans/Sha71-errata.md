@@ -7,8 +7,9 @@ pages follow the RAND report P-4620 (April 1971) and were checked visually.
 These notes are about that report only. The published version was not compared,
 and the point below may be corrected there.
 
-The theorems on the core stand. The library proves Theorems 4, 7 and 8, Theorem 2 for two nested
-coalitions of a convex game, and Theorem 5 with single vectors of the core in place of its faces.
+The theorems on the core stand. The library proves Theorems 4, 5, 7 and 8, and Theorem 2 for two nested
+coalitions of a convex game. Theorem 5 is `isConvex_iff_core_regular` in
+[Convex.lean](../GameTheoryLib/Coalitional/Convex.lean), for payoffs in any linearly ordered group.
 Theorems 1, 3 and 6 are not in Lean, and Table 1 was not checked.
 
 | Finding | RAND P-4620 | Status |

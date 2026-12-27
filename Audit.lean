@@ -457,6 +457,7 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.isConvex_iff_marginal_le
 #print axioms GameTheoryLib.CoalitionalGame.isConvex_iff_forall_marginalVector_mem_core
 #print axioms GameTheoryLib.CoalitionalGame.isConvex_iff_forall_exists_mem_core
+#print axioms GameTheoryLib.CoalitionalGame.isConvex_iff_core_regular
 #print axioms GameTheoryLib.CoalitionalGame.IsConvex.shapleyValue_mem_core
 #print axioms GameTheoryLib.CoalitionalGame.IsConvex.isStableSet_iff
 #print axioms GameTheoryLib.CoalitionalGame.isBalanced_iff_forall_collection
@@ -509,6 +510,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame
+#print axioms GameTheoryLib.Examples.NoBestReply.no_best_response_cycle
+#print axioms GameTheoryLib.Examples.NoBestReply.not_isBestResponsePotential
 #print axioms GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path
 #print axioms GameTheoryLib.Examples.PseudoPotentialCycle.not_isPseudoPotential_ncard
 #print axioms GameTheoryLib.Examples.Stackelberg.strict_advantage
@@ -622,6 +625,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.MatchingPennies.hedge_gap_le
 #print axioms GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero
+#print axioms GameTheoryLib.Examples.DiscProjection.exists_tendsto_one_le_fenchelCoupling
 #print axioms GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.Cournot.tendsto_dualAveraging
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay

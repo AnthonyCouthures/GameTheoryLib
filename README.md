@@ -81,15 +81,23 @@ Paper wrappers have their own theorem count and stay outside the root import.
 
 Corrections to other papers and books are in the notes on
 [the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
+[Christodoulou and Koutsoupias (2005)](plans/CK05-errata.md), on the price of
+anarchy,
+[Geist et al. (2022)](plans/GPL22-errata.md), on mean field games,
 [Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
 and incomplete information,
+[Mertikopoulos and Zhou (2019)](plans/MZ19-errata.md), on learning,
+[Monderer and Shapley (1996)](plans/MS96-errata.md), on potential games,
+[Muller et al. (2022)](plans/MER22-errata.md), on finitely many players,
 [Sandholm (2015)](plans/San15-errata.md), on evolutionary stability,
 [the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
-[the 1971 report of Shapley](plans/Sha71-errata.md), on convex games, and
+[the 1971 report of Shapley](plans/Sha71-errata.md), on convex games,
 [the 1999 preprint of Ui (2000)](plans/Ui00-errata.md), on Shapley values and
-potential games.
+potential games,
+[Voorneveld (2000)](plans/Voo00-errata.md), on best-response potentials, and
+[Voorneveld and Norde (1996)](plans/VN97-errata.md), on ordinal potentials.
 
 ## Library structure
 

@@ -200,7 +200,8 @@ split profiles are equilibria. In [Matching Pennies with an Exit](GameTheoryLib/
 the four-move cycle (`improvement_cycle`) rules out every strictly increasing potential
 (`no_generalizedOrdinalPotential`) despite the unique equilibrium.
 
-**Plan & Read.** [Implementation plan](plans/2A.md). `[MS96]` §2 and `[Ros73]`.
+**Plan & Read.** [Implementation plan](plans/2A.md). `[MS96]` §2, with [notes on
+misprints](plans/MS96-errata.md), and `[Ros73]`.
 
 ### 2B Stackelberg games
 
@@ -493,6 +494,9 @@ has a pseudo-potential and a cycle of four strict best responses. So Theorem 2.8
 pseudo-potential in this game, so Theorem 2.13 needs the assumption on cycles.
 
 **Plan & Read.** [Implementation plan](plans/2F.md). `[VN97]`, `[Voo00]`, `[DHZ06]` and `[LCS16]` §§2.1.5, 2.1.6, 2.3.1.
+As printed, Theorems 3.1 and 3.2 of `[Voo00]` fail for a game in which one player
+[has no best response](GameTheoryLib/Examples/NormalForm/NoBestReply.lean), see the
+[errata and proof notes](plans/Voo00-errata.md).
 
 ### 2G Potential games with continuous actions
 
@@ -573,7 +577,7 @@ their neighbours'. Both unanimous choices are equilibria. They cost $6$ and $15$
 $6$ is optimal, so $5/2$ is attained (`socialCost_neighbours_eq`).
 
 **Plan & Read.** [Implementation plan](plans/2H.md). `[Rou15]` §§2–3 and 5.1, `[CK05a]` §3.1,
-`[AAE05]` §3 and `[CK05b]` §3.
+`[AAE05]` §3 and `[CK05b]` §§3–4. See the [notes on misprints](plans/CK05-errata.md).
 
 ### 2I Existence of Nash equilibria
 
@@ -1087,7 +1091,7 @@ but a partial message is an equilibrium and helps both players. A sender can hav
   are eventually an $\varepsilon$-equilibrium for each $\varepsilon>0$.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
-the bound exceeds the exact regret by at most $1/(2\eta)$ at every horizon.
+the bound exceeds the exact regret by at most $1/(2\eta)$ after every even number of rounds.
 With [two actions](GameTheoryLib/Examples/Repeated/LogisticHedge.lean) Hedge is a logistic function.
 [A square-root loss](GameTheoryLib/Examples/NormalForm/SquareRootLoss.lean) has a stable point
 without monotonicity. Play converges in the
@@ -1114,9 +1118,11 @@ theorem for nondegenerate 2×2 games in
 are mapped in [MondererShapley1996b.lean](GameTheoryLib/Papers/MondererShapley1996b.lean); see the
 [errata and proof notes](plans/MS96b-errata.md).
 
-**Plan and reading.** [Implementation notes](plans/5F.md) ·
-[Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.6](blueprint/src/chapters/06-stochastic.tex) ·
-`[MZ19]` §§2–4 and 6, `[MS96]` Theorem 2.4 and Lemma 2.10, and `[MS96b]` (complete journal map).
+**Plan and reading.** [Implementation notes](plans/5F.md) · [Consumer
+tests](tests/RepeatedConsumer.lean) · [Blueprint §6.6](blueprint/src/chapters/06-stochastic.tex) ·
+`[MZ19]` §§2–4 and 6, with [notes on (H3)](plans/MZ19-errata.md), which fails for [projections to a
+disc](GameTheoryLib/Examples/Repeated/DiscProjection.lean), `[MS96]` Theorem 2.4 and Lemma 2.10, and
+`[MS96b]` (complete journal map).
 
 ### 5G Stochastic games with any number of players
 
@@ -1155,7 +1161,8 @@ are mapped in [MondererShapley1996b.lean](GameTheoryLib/Papers/MondererShapley19
   [projected steps](GameTheoryLib/Repeated/Stochastic/NPlayer/GradientPlay.lean) of size $1/L$
   along their own gradients, one of the first $T$ policies is $\varepsilon$-Nash, with $T$ of order
   $1/\varepsilon^2$ (`IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay`). This holds for
-  the best round and exact gradients. The last policy need not be close to a Nash policy.
+  the best round and exact gradients. Theorem 3 of `[ZRL24]` also states that the gains tend to zero,
+  without a rate. This is not proved here.
 
 The rate is a known result: Theorem 3 of `[ZRL24]` bounds the average of the squared gains.
 The proof here uses no derivatives. It corrects the constants in `[LOPP22]`, see the
@@ -1179,7 +1186,7 @@ mixing stays there, at half of the largest value.
 
 **Plan and reading.** [Implementation plan](plans/5G.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
-`[LOPP22]` §§2–4, `[ZRL24]` §3 and Theorem 3, and `[AKLM21]` Lemmas 4.1 and D.3.
+`[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
 
 ### 5H Repeated games with incomplete information
 
@@ -1429,15 +1436,18 @@ potential then has curvature at most $4L(T+1)$ (`IsPotential.hasCurvatureBound`)
 | round with the smallest gain among $0,\dots,K-1$ | $1/\sqrt K$ | no | $(\Phi(m_K)-\Phi(m_0)+2(T+1)L)/\sqrt K$ |
 
 If all $N$ players use this policy, add the error $(T+1)L(2\sqrt{(d-1)/N}+2/N)$ of 7D. These are
-known kinds of bounds. The first part is in `[GPL+22]` for discounted games, and the second part is
-in `[MER+22]` for another Lipschitz condition.
+known kinds of bounds. For the last round, a bound of this order is Theorem 3 of `[GPL+22]`, for
+discounted games. The other two rows apply known kinds of bounds for Frank–Wolfe (`[Jag13]` Theorem 2 and
+`[LJ16]` Theorem 1) with other steps and constants. The error for $N$ players is of the kind in
+`[MER+22]` Theorem 23, for (coarse) correlated equilibria and another Lipschitz condition.
 
 **Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and
 $\kappa=1$, start from "nobody moves". After two rounds a third of the population moves, and the best
 deviation with $N$ players gains exactly $1/18+1/(9N)$.
 
 **Plan & Read.** [Implementation plan](plans/7.md#7e-computing-equilibria). `[GPL+22]` Section 4.1 and
-Theorem 3, `[Jag13]`, `[MER+22]` Theorem 23.
+Theorem 3 (see the [notes](plans/GPL22-errata.md)), `[Jag13]`, `[LJ16]`, and `[MER+22]` Theorem 23 (see the
+[notes](plans/MER22-errata.md)).
 
 ---
 
@@ -1542,9 +1552,11 @@ The Shapley value is the average of the marginal vectors over all orders
 (`shapleyValue_eq_sum_marginalVector`).
 
 A game with finitely many players is convex if and only if all its marginal vectors are in the core
-(`isConvex_iff_forall_marginalVector_mem_core`). Equivalently, for any coalitions $S\subseteq T$, some
-vector in the core gives both exactly their worths (`isConvex_iff_forall_exists_mem_core`). The core of
-a convex game is therefore not empty, and it contains the Shapley value
+(`isConvex_iff_forall_marginalVector_mem_core`). Equivalently, for any coalitions $S\subseteq T$,
+some vector in the core gives both exactly their worths (`isConvex_iff_forall_exists_mem_core`).
+Also equivalently, the core is not empty, and if a vector in the core gives two coalitions exactly
+their worths, it does the same for their union and intersection (`isConvex_iff_core_regular`). The
+core of a convex game is therefore not empty, and it contains the Shapley value
 (`IsConvex.shapleyValue_mem_core`).
 
 A set of feasible vectors is [stable](GameTheoryLib/Coalitional/Domination.lean) if it consists of the
@@ -1618,7 +1630,8 @@ payoffs are not enough above, so Theorem 13.8 of `[San15]` needs a stronger assu
 fails if it is small enough, but there is no common barrier, and the state is not stable.
 
 **Plan & Read.** [Implementation plan](plans/9.md#9a-population-games-and-evolutionary-stability).
-`[San15]` §§13.2.1 and 13.7.1–13.7.4, `[MSZ20]` §5.9.
+`[San15]` §§13.2.1 and 13.7.1–13.7.4, `[MSZ20]` §5.9. Theorem 13.1 of `[San15]`, the existence of an
+equilibrium for all continuous payoffs, is not proved here.
 
 ### 9B Replicator dynamics
 
@@ -1643,7 +1656,8 @@ In a [game with two rounds of elimination](GameTheoryLib/Examples/Population/Two
 uses the same action in the long run.
 
 **Plan & Read.** [Implementation plan](plans/9.md#9b-replicator-dynamics). `[San15]` Theorems 13.3 and
-13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1.
+13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1. The source proves many of these results for
+all imitative dynamics.
 
 ---
 
