@@ -110,9 +110,8 @@ omit h h'
 /-- A decoupled monotone game with finitely many states and actions and continuous payoffs
 has an equilibrium. Our proof uses monotonicity instead of a fixed-point theorem.
 
-Existence itself does not need it: Theorem 3.2 of Guo & Laurière, *Optimization Frameworks &
-Learning Algorithms for Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026),
-uses only continuous payoffs and transitions, with Kakutani's theorem. -/
+Existence itself needs neither monotone payoffs nor decoupled transitions, see
+`MeanFieldGame.exists_isEquilibrium` in `GameTheoryLib.MeanField.Existence`. -/
 theorem exists_isEquilibrium_of_isMonotone [Finite X] [Finite A] [Nonempty A]
     (hc : ∀ t x a, Continuous (G.payoff t x a)) : ∃ π, G.IsEquilibrium π := by
   let := Fintype.ofFinite X
