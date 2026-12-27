@@ -14,13 +14,13 @@ Game theory has two orthogonal axes:
 
 1. **Mathematical representation / structural layer:** normal form (strategic
    games), state-space dynamic form, extensive form (game trees), repeated /
-   stochastic play, coalitional (characteristic-function) form, and information
-   structures.
+   stochastic play, coalitional (characteristic-function) form, population
+   games, mean field games, and information structures.
 2. **Payoff / equilibrium properties:** zero-sum vs. non-zero-sum, potential /
    harmonic, Stackelberg commitment, Nash / minimax / feedback equilibria.
 
 A directory tree is one-dimensional, so mixing both axes at the top level
-creates collisions. `GameTheoryLib` therefore follows two strict structural rules:
+creates collisions. `GameTheoryLib` therefore follows three strict structural rules:
 
 1. **Top-level pillars correspond to representations and orthogonal layers, not
    payoff properties.**
@@ -33,6 +33,17 @@ creates collisions. `GameTheoryLib` therefore follows two strict structural rule
    `Dynamic/Guarantees` or `ExtensiveGame.toNormalForm` in `ExtensiveForm/NormalForm`), that
    bridge lives in the **richer** representation's pillar and imports
    `NormalForm/`.
+3. **Leaf-only cross-pillar bridges & emergent DAG depth.**
+   Cross-pillar bridges must live in dedicated leaf modules (such as
+   `ExtensiveForm/FeedbackNash.lean`, `Population/NormalForm.lean`, or future
+   `MeanField/Population.lean` and `MeanField/LQ/`), never in a pillar's
+   `Defs.lean` or `Basic.lean`, so core definitions stay low-coupling. Pillar
+   layers (`L0`/`L1`/`L2`/`L3+` on the dependency graph) are emergent
+   longest-path depths in the acyclic import DAG, not fixed buckets: planned
+   bridges (`Information/Experiments ──► Repeated/PublicMonitoring`,
+   `Information ──► Dynamic`, `Population ──► MeanField`, and
+   `Dynamic/LQ ──► MeanField`) naturally lift richer pillars to higher layers
+   without forcing artificial dependencies.
 
 Create a new top-level pillar or subdirectory **only** when landing proved,
 `sorry`-free Lean code for it — never commit empty placeholder directories.
@@ -268,9 +279,10 @@ GameTheoryLib/
 ├── Population/                         games in large populations
 │   ├── Contractive.lean                  existence & uniqueness of equilibria in contractive games
 │   ├── Convergence.lean                  stable states attract the replicator dynamics
-│   ├── Defs.lean                         PopulationGame, Nash equilibrium & random matching
+│   ├── Defs.lean                         PopulationGame, Nash equilibrium & random-matching payoffs
 │   ├── Dominance.lean                    dominated actions & iterated elimination
 │   ├── Existence.lean                    global solutions of the replicator dynamics, uniqueness
+│   ├── NormalForm.lean                   random-matching equilibrium bridge to symmetric two-player games
 │   ├── Replicator.lean                   replicator dynamics, rest points & limits
 │   └── Stability.lean                    evolutionary stability & contractive games
 │
@@ -403,14 +415,16 @@ Active module flow:
   Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
   Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
-  NormalForm/TwoPlayer ──► NormalForm/MixedStrategy ──► Population/Defs ──► Population/{Stability, Replicator}
+  MathlibExtras/{EmpiricalLaw, StdSimplex} ──► Population/Defs ──► Population/{Stability, Replicator}
+  NormalForm/MixedStrategy + Population/Defs ──► Population/NormalForm
   MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
   MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
   MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance
   Population/{Contractive, Existence, Replicator, Stability} ──► Population/Convergence
 ```
 
-Three choices keep the pillar and module graphs acyclic as the library grows.
+Four choices keep the pillar and module graphs acyclic and low-coupling as the
+library grows.
 
 1. **`Dynamic/` owns causal observations and invariance covers.** These operate
    on `DynamicGame.History` or stationary control systems. Static teams observe
@@ -432,6 +446,17 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
    the time and history arguments of a plan. The tree from one history
    tests its reachable continuations. The family of all starting histories
    matches the quantifiers in `DynamicGame.IsFeedbackNash`.
+4. **Future `Learning/` split and higher-layer directions.** Inside `Repeated/`,
+   `NoRegret/` and `Learning/` study discrete-time adaptive dynamics on static
+   normal-form games and have zero imports to or from `{Stochastic,
+   Approachability, IncompleteInformation}`. Splitting `NoRegret/` + `Learning/`
+   into a standalone `Learning/` pillar (keeping
+   `Repeated/Stochastic/NPlayer/GradientPlay.lean` inside `Repeated/Stochastic/`)
+   is planned as a dedicated structural PR ahead of
+   `Repeated/PublicMonitoring/` importing `Information/Experiments/`, so
+   static-game learning stays at L2. Longer-term directions such as
+   `Information/Bayesian/` → `MechanismDesign/` and `Matching/` will be added to
+   the active tree only when proved code lands.
 
 ---
 
@@ -452,10 +477,11 @@ Three choices keep the pillar and module graphs acyclic as the library grows.
   `potential`. [Phase 8C](PHASES.md#8c-shapley-values-and-potential-games)
   relates them.
 * **[`PopulationGame A`](GameTheoryLib/Population/Defs.lean)** assigns a payoff to
-  every action in every population state, which is a `MixedStrategy A`. Payoffs
-  can be any function of the state. Results assume continuous or Lipschitz
-  payoffs where they need them. `PopulationGame.matching u` is random matching in
-  the symmetric two-player game with payoffs `u`.
+  every action in every population state, which is a `Convexity.StdSimplex ℝ A`.
+  Payoffs can be any function of the state. Results assume continuous or
+  Lipschitz payoffs where they need them. `PopulationGame.matching u` gives
+  random-matching payoffs, and [`Population/NormalForm.lean`](GameTheoryLib/Population/NormalForm.lean)
+  bridges its equilibria to symmetric two-player `MixedStrategy` profiles.
 * **`StrategicGame (N : Type*) (U : Type*)`** keeps `strategy : N → Type*` as a
   field (bundled style). This keeps signatures concise across general game
   theory.

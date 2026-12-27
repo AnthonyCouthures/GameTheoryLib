@@ -39,11 +39,11 @@ the payoff of its action minus the average payoff.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Example
 13.6 and equation (13.8). -/
-@[expose] def IsReplicatorSolution (G : PopulationGame A) (x : ℝ → MixedStrategy A) : Prop :=
+@[expose] def IsReplicatorSolution (G : PopulationGame A) (x : ℝ → StdSimplex ℝ A) : Prop :=
   ∀ t, 0 ≤ t → ∀ a, HasDerivWithinAt (fun s => (x s).weights a)
     ((x t).weights a * (G.payoff (x t) a - G.groupPayoff (x t) (x t))) (Ici 0) t
 
-variable {G : PopulationGame A} {x : ℝ → MixedStrategy A} {t : ℝ}
+variable {G : PopulationGame A} {x : ℝ → StdSimplex ℝ A} {t : ℝ}
 
 /-- A function on `[0, ∞)` whose derivative is never negative is monotone. -/
 private theorem monotoneOn_Ici {f f' : ℝ → ℝ}
@@ -95,7 +95,7 @@ payoff minus the payoff of `p`.
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
 13.7.5.1. -/
 theorem hasDerivWithinAt_relEntropy [Fintype A]
-    (h : G.IsReplicatorSolution x) {p : MixedStrategy A} (ht : 0 ≤ t)
+    (h : G.IsReplicatorSolution x) {p : StdSimplex ℝ A} (ht : 0 ≤ t)
     (hp : ∀ a, 0 < p.weights a → 0 < (x t).weights a) :
     HasDerivWithinAt (fun s => relEntropy p (x s))
       (G.groupPayoff (x t) (x t) - G.groupPayoff p (x t)) (Ici 0) t := by
@@ -180,7 +180,7 @@ equilibrium.
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
 13.5.1.3, for all imitative dynamics. -/
 theorem isNashEquilibrium_of_tendsto (h : G.IsReplicatorSolution x)
-    (hx : ∀ a, 0 < (x 0).weights a) {p : MixedStrategy A} (hp : Tendsto x atTop (𝓝 p)) :
+    (hx : ∀ a, 0 < (x 0).weights a) {p : StdSimplex ℝ A} (hp : Tendsto x atTop (𝓝 p)) :
     G.IsNashEquilibrium p := by
   rw [isNashEquilibrium_iff_forall_payoff_le]
   by_contra! hne
@@ -254,7 +254,7 @@ average payoff.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
 13.5.1.3, for all imitative dynamics. -/
-theorem isReplicatorSolution_const_iff {p : MixedStrategy A} :
+theorem isReplicatorSolution_const_iff {p : StdSimplex ℝ A} :
     G.IsReplicatorSolution (fun _ => p) ↔
       ∀ a ∈ p.weights.support, G.payoff p a = G.groupPayoff p p := by
   constructor
@@ -269,7 +269,7 @@ theorem isReplicatorSolution_const_iff {p : MixedStrategy A} :
     · rw [Finsupp.notMem_support_iff.mp ha, zero_mul]
 
 /-- Every Nash equilibrium is a rest point of the replicator dynamics. -/
-theorem IsNashEquilibrium.isReplicatorSolution {p : MixedStrategy A} (h : G.IsNashEquilibrium p) :
+theorem IsNashEquilibrium.isReplicatorSolution {p : StdSimplex ℝ A} (h : G.IsNashEquilibrium p) :
     G.IsReplicatorSolution fun _ => p :=
   isReplicatorSolution_const_iff.mpr fun _ ha => h.payoff_eq ha
 

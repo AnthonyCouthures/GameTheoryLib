@@ -47,14 +47,14 @@ theorem continuous_payoff (a : Fin 3) : Continuous fun x => game.payoff x a := b
   · exact (continuous_const.mul (h 2).sqrt).sub (h 1)
   · exact continuous_const
 
-private theorem groupPayoff_eq (y x : MixedStrategy (Fin 3)) : game.groupPayoff y x =
+private theorem groupPayoff_eq (y x : StdSimplex ℝ (Fin 3)) : game.groupPayoff y x =
     y.weights 1 * (3 * √(x.weights 2) - x.weights 1) - y.weights 2 := by
   rw [groupPayoff_eq_sum, Fin.sum_univ_three]
   change y.weights 0 * 0 + y.weights 1 * (3 * √(x.weights 2) - x.weights 1) + y.weights 2 * -1 = _
   ring
 
 /-- Everybody uses the action `0`. -/
-noncomputable def state : MixedStrategy (Fin 3) := .single 0
+noncomputable def state : StdSimplex ℝ (Fin 3) := .single 0
 
 private theorem state_weights : state.weights 1 = 0 ∧ state.weights 2 = 0 := by
   simp [state]
@@ -66,7 +66,7 @@ theorem isNashEquilibrium_state : game.IsNashEquilibrium state := by
   simp
 
 /-- The state beats every alternative best reply `y` in the state `y`. -/
-theorem groupPayoff_lt_of_eq {y : MixedStrategy (Fin 3)} (hy : y ≠ state)
+theorem groupPayoff_lt_of_eq {y : StdSimplex ℝ (Fin 3)} (hy : y ≠ state)
     (h : game.groupPayoff y state = game.groupPayoff state state) :
     game.groupPayoff y y < game.groupPayoff state y := by
   rw [groupPayoff_eq, groupPayoff_eq, state_weights.1, state_weights.2] at h ⊢
@@ -95,7 +95,7 @@ theorem not_isEvolutionarilyStable_state : ¬ game.IsEvolutionarilyStable state 
   have hs₁ : s ≤ 1 / 2 := min_le_right _ _
   have hs₂ : s ≤ δ / 3 := min_le_left _ _
   have hs₃ : s ^ 2 ≤ s := by nlinarith
-  let y : MixedStrategy (Fin 3) :=
+  let y : StdSimplex ℝ (Fin 3) :=
     { weights := Finsupp.equivFunOnFinite.symm ![1 - s - s ^ 2, s, s ^ 2]
       nonneg := fun i => by
         fin_cases i

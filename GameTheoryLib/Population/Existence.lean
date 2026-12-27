@@ -36,10 +36,10 @@ open scoped NNReal
 variable {A : Type*} [Fintype A] {G : PopulationGame A} {K : ℝ}
 
 /-- The normalization of the exponential weights. -/
-private noncomputable def mass (p : MixedStrategy A) (S : A → ℝ) : ℝ :=
+private noncomputable def mass (p : StdSimplex ℝ A) (S : A → ℝ) : ℝ :=
   ∑ a, p.weights a * Real.exp (S a)
 
-private theorem mass_pos (p : MixedStrategy A) (S : A → ℝ) : 0 < mass p S := by
+private theorem mass_pos (p : StdSimplex ℝ A) (S : A → ℝ) : 0 < mass p S := by
   refine (Finset.sum_nonneg fun a _ => mul_nonneg (p.weights_nonneg a)
     (Real.exp_pos _).le).lt_of_ne fun h => ?_
   have h₁ := (Finset.sum_eq_zero_iff_of_nonneg fun a _ => mul_nonneg (p.weights_nonneg a)
@@ -50,7 +50,7 @@ private theorem mass_pos (p : MixedStrategy A) (S : A → ℝ) : 0 < mass p S :=
   exact one_ne_zero h₂
 
 /-- The initial shares `p`, reweighted by the exponentials of the scores. -/
-private noncomputable def tilt (p : MixedStrategy A) (S : A → ℝ) : MixedStrategy A where
+private noncomputable def tilt (p : StdSimplex ℝ A) (S : A → ℝ) : StdSimplex ℝ A where
   weights := Finsupp.equivFunOnFinite.symm fun a => p.weights a * Real.exp (S a) / mass p S
   nonneg a := div_nonneg (mul_nonneg (p.weights_nonneg a) (Real.exp_pos _).le) (mass_pos p S).le
   total := by
@@ -59,14 +59,14 @@ private noncomputable def tilt (p : MixedStrategy A) (S : A → ℝ) : MixedStra
     rw [← Finset.sum_div]
     exact div_self (mass_pos p S).ne'
 
-private theorem tilt_weights (p : MixedStrategy A) (S : A → ℝ) (a : A) :
+private theorem tilt_weights (p : StdSimplex ℝ A) (S : A → ℝ) (a : A) :
     (tilt p S).weights a = p.weights a * Real.exp (S a) / mass p S := rfl
 
-private theorem tilt_zero (p : MixedStrategy A) : tilt p 0 = p := by
+private theorem tilt_zero (p : StdSimplex ℝ A) : tilt p 0 = p := by
   refine StdSimplex.weights_inj.mp (Finsupp.ext fun a => ?_)
   simp [tilt_weights, mass, StdSimplex.total_of_fintype]
 
-private theorem exp_mul_tilt_le (p : MixedStrategy A) (S T : A → ℝ) (a : A) :
+private theorem exp_mul_tilt_le (p : StdSimplex ℝ A) (S T : A → ℝ) (a : A) :
     Real.exp (-(2 * ‖S - T‖)) * (tilt p T).weights a ≤ (tilt p S).weights a := by
   have hd (b : A) : |S b - T b| ≤ ‖S - T‖ := norm_le_pi_norm (S - T) b
   have hmass : mass p S ≤ Real.exp ‖S - T‖ * mass p T := by
@@ -90,7 +90,7 @@ private theorem exp_mul_tilt_le (p : MixedStrategy A) (S T : A → ℝ) (a : A) 
     _ ≤ p.weights a * Real.exp (S a) := mul_le_mul_of_nonneg_left hexp (p.weights_nonneg a)
 
 /-- The shares are a Lipschitz function of the scores. -/
-private theorem l1Dist_tilt_le (p : MixedStrategy A) (S T : A → ℝ) :
+private theorem l1Dist_tilt_le (p : StdSimplex ℝ A) (S T : A → ℝ) :
     l1Dist (tilt p S) (tilt p T) ≤ 4 * ‖S - T‖ := by
   have hexp : 1 - 2 * ‖S - T‖ ≤ Real.exp (-(2 * ‖S - T‖)) := by
     linarith [Real.add_one_le_exp (-(2 * ‖S - T‖))]
@@ -113,7 +113,7 @@ private theorem l1Dist_tilt_le (p : MixedStrategy A) (S T : A → ℝ) :
   ring
 
 /-- Lipschitz payoffs are bounded, and the constant can be taken nonnegative. -/
-private theorem IsLipschitz.exists_bound (hK : G.IsLipschitz K) (p : MixedStrategy A) :
+private theorem IsLipschitz.exists_bound (hK : G.IsLipschitz K) (p : StdSimplex ℝ A) :
     ∃ L M : ℝ≥0, G.IsLipschitz L ∧ ∀ x a, |G.payoff x a| ≤ M := by
   have hL : G.IsLipschitz K.toNNReal := fun x y a => (hK x y a).trans
     (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal K) (l1Dist_nonneg x y))
@@ -132,7 +132,7 @@ exists for all nonnegative times.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Theorem
 13.3. There, for every mean dynamic with a Lipschitz vector field. -/
-theorem IsLipschitz.exists_isReplicatorSolution (hK : G.IsLipschitz K) (p : MixedStrategy A) :
+theorem IsLipschitz.exists_isReplicatorSolution (hK : G.IsLipschitz K) (p : StdSimplex ℝ A) :
     ∃ x, G.IsReplicatorSolution x ∧ x 0 = p := by
   obtain ⟨L, M, hL, hM⟩ := hK.exists_bound p
   have hlip : LipschitzWith (L * 4) fun S : A → ℝ => G.payoff (tilt p S) := by
@@ -168,20 +168,20 @@ agree at all nonnegative times.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Theorem
 13.3. There, for every mean dynamic with a Lipschitz vector field. -/
-theorem IsReplicatorSolution.eqOn (hK : G.IsLipschitz K) {x y : ℝ → MixedStrategy A}
+theorem IsReplicatorSolution.eqOn (hK : G.IsLipschitz K) {x y : ℝ → StdSimplex ℝ A}
     (hx : G.IsReplicatorSolution x) (hy : G.IsReplicatorSolution y) (h₀ : x 0 = y 0) :
     EqOn x y (Ici 0) := by
   obtain ⟨L, M, hL, hM⟩ := hK.exists_bound (x 0)
-  let e (z : MixedStrategy A) : A → ℝ := fun a => z.weights a
+  let e (z : StdSimplex ℝ A) : A → ℝ := fun a => z.weights a
   have he : Function.Injective e := fun z w h =>
     StdSimplex.weights_inj.mp (Finsupp.ext fun a => congrFun h a)
-  let g (z : MixedStrategy A) (a : A) : ℝ :=
+  let g (z : StdSimplex ℝ A) (a : A) : ℝ :=
     z.weights a * (G.payoff z a - G.groupPayoff z z)
-  have : Nonempty (MixedStrategy A) := ⟨x 0⟩
+  have : Nonempty (StdSimplex ℝ A) := ⟨x 0⟩
   let v (w : A → ℝ) : A → ℝ := g (Function.invFun e w)
-  have hv (z : MixedStrategy A) : v (e z) = g z :=
+  have hv (z : StdSimplex ℝ A) : v (e z) = g z :=
     congrArg g (Function.leftInverse_invFun he z)
-  have hgp (z : MixedStrategy A) : |G.groupPayoff z z| ≤ M := by
+  have hgp (z : StdSimplex ℝ A) : |G.groupPayoff z z| ≤ M := by
     rw [abs_le]
     constructor
     · rw [← iConvexComb_const z (-(M : ℝ))]
@@ -189,10 +189,10 @@ theorem IsReplicatorSolution.eqOn (hK : G.IsLipschitz K) {x y : ℝ → MixedStr
     · rw [← iConvexComb_const z (M : ℝ)]
       exact iConvexComb_mono fun a _ => (abs_le.mp (hM z a)).2
   let n : ℝ≥0 := Fintype.card A
-  have hsum (z w : MixedStrategy A) : l1Dist z w ≤ n * ‖e z - e w‖ := by
+  have hsum (z w : StdSimplex ℝ A) : l1Dist z w ≤ n * ‖e z - e w‖ := by
     refine (Finset.sum_le_card_nsmul _ _ _ fun a _ => norm_le_pi_norm (e z - e w) a).trans_eq ?_
     simp [n]
-  have hdiff (z w : MixedStrategy A) : |G.groupPayoff z z - G.groupPayoff w w| ≤
+  have hdiff (z w : StdSimplex ℝ A) : |G.groupPayoff z z - G.groupPayoff w w| ≤
       (L + M) * (n * ‖e z - e w‖) := by
     have h₁ : G.groupPayoff z z - G.groupPayoff w w =
         ∑ a, (z.weights a * (G.payoff z a - G.payoff w a) +
@@ -239,7 +239,7 @@ theorem IsReplicatorSolution.eqOn (hK : G.IsLipschitz K) {x y : ℝ → MixedStr
     · rw [mul_comm]
       exact mul_le_mul h₃ h₂ (abs_nonneg _) (by positivity)
     · exact (mul_le_of_le_one_left (abs_nonneg _) (w.weights_apply_le_one a)).trans h₄
-  have hd {z : ℝ → MixedStrategy A} (hz : G.IsReplicatorSolution z) (t : ℝ) (ht : 0 ≤ t) :
+  have hd {z : ℝ → StdSimplex ℝ A} (hz : G.IsReplicatorSolution z) (t : ℝ) (ht : 0 ≤ t) :
       HasDerivWithinAt (fun s => e (z s)) (v (e (z t))) (Ici 0) t := by
     rw [hv]
     exact hasDerivWithinAt_pi.mpr fun a => hz t ht a

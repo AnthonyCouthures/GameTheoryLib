@@ -34,18 +34,18 @@ open scoped Topology
 def payoffs (w l : ℝ) : Fin 3 → Fin 3 → ℝ := ![![0, -l, w], ![w, 0, -l], ![-l, w, 0]]
 
 /-- All three actions are equally frequent. -/
-noncomputable def center : MixedStrategy (Fin 3) := .barycenter
+noncomputable def center : StdSimplex ℝ (Fin 3) := .barycenter
 
 private theorem center_weights (a : Fin 3) : center.weights a = 1 / 3 := by
   simp [center, StdSimplex.weights_barycenter_apply]
 
-private theorem total (x : MixedStrategy (Fin 3)) :
+private theorem total (x : StdSimplex ℝ (Fin 3)) :
     x.weights 0 + x.weights 1 + x.weights 2 = 1 := by
   simp [← Fin.sum_univ_three]
 
 variable {w l : ℝ}
 
-private theorem groupPayoff_eq (y x : MixedStrategy (Fin 3)) :
+private theorem groupPayoff_eq (y x : StdSimplex ℝ (Fin 3)) :
     (matching (payoffs w l)).groupPayoff y x =
       y.weights 0 * (x.weights 1 * -l + x.weights 2 * w) +
         y.weights 1 * (x.weights 0 * w + x.weights 2 * -l) +
@@ -55,7 +55,7 @@ private theorem groupPayoff_eq (y x : MixedStrategy (Fin 3)) :
 
 /-- The payoff of the center minus the average payoff has the sign of `w - l`. It is proportional to
 the squared distance between the center and the state. -/
-theorem groupPayoff_center_sub (y : MixedStrategy (Fin 3)) :
+theorem groupPayoff_center_sub (y : StdSimplex ℝ (Fin 3)) :
     (matching (payoffs w l)).groupPayoff center y - (matching (payoffs w l)).groupPayoff y y =
       (w - l) / 2 * ((y.weights 0 - 1 / 3) ^ 2 + (y.weights 1 - 1 / 3) ^ 2 +
         (y.weights 2 - 1 / 3) ^ 2) := by
@@ -71,7 +71,7 @@ theorem isNashEquilibrium_center : (matching (payoffs w l)).IsNashEquilibrium ce
   simp only [center_weights]
   exact le_of_eq (by linear_combination (w - l) / 3 * total y)
 
-private theorem sq_dist_pos {y : MixedStrategy (Fin 3)} (hy : y ≠ center) :
+private theorem sq_dist_pos {y : StdSimplex ℝ (Fin 3)} (hy : y ≠ center) :
     0 < (y.weights 0 - 1 / 3) ^ 2 + (y.weights 1 - 1 / 3) ^ 2 + (y.weights 2 - 1 / 3) ^ 2 := by
   by_contra h
   refine hy (StdSimplex.weights_inj.mp (Finsupp.ext fun a => ?_))
@@ -95,7 +95,7 @@ theorem isGloballyEvolutionarilyStable_center (h : l < w) :
   rw [groupPayoff_center_sub]
   exact mul_pos (by linarith) (sq_dist_pos hy)
 
-variable {x : ℝ → MixedStrategy (Fin 3)}
+variable {x : ℝ → StdSimplex ℝ (Fin 3)}
 
 /-- If a win is worth more than a loss costs, then the replicator dynamics converge to the center
 from every state that uses all actions. -/

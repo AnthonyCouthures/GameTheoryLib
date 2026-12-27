@@ -5,6 +5,7 @@ public import GameTheoryLib.Population.Convergence
 public import GameTheoryLib.Population.Defs
 public import GameTheoryLib.Population.Dominance
 public import GameTheoryLib.Population.Existence
+public import GameTheoryLib.Population.NormalForm
 public import GameTheoryLib.Population.Replicator
 public import GameTheoryLib.Population.Stability
 

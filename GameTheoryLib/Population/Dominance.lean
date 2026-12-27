@@ -35,18 +35,18 @@ inductive IsEliminated (G : PopulationGame A) : Set A → Prop
   /-- At the start, no action is removed. -/
   | empty : G.IsEliminated ∅
   /-- Remove an action that is strictly dominated in the states without the actions in `S`. -/
-  | insert {S : Set A} {a : A} (q : MixedStrategy A) (hS : G.IsEliminated S)
-      (h : ∀ y : MixedStrategy A, (∀ b ∈ S, y.weights b = 0) →
+  | insert {S : Set A} {a : A} (q : StdSimplex ℝ A) (hS : G.IsEliminated S)
+      (h : ∀ y : StdSimplex ℝ A, (∀ b ∈ S, y.weights b = 0) →
         G.payoff y a < G.groupPayoff q y) : G.IsEliminated (insert a S)
 
-variable [Finite A] {G : PopulationGame A} {x : ℝ → MixedStrategy A}
+variable [Finite A] {G : PopulationGame A} {x : ℝ → StdSimplex ℝ A}
 
 namespace IsReplicatorSolution
 
 /-- If a mixture `q` of actions in use earns more than the action `a` by a fixed amount from some
 time on, then the share of `a` converges to zero. -/
 theorem tendsto_weights_zero_of_eventually (hG : ∀ a, Continuous fun x => G.payoff x a)
-    (h : G.IsReplicatorSolution x) {a : A} {q : MixedStrategy A}
+    (h : G.IsReplicatorSolution x) {a : A} {q : StdSimplex ℝ A}
     (hq : ∀ b, 0 < q.weights b → 0 < (x 0).weights b) {c : ℝ} (hc : 0 < c)
     (hle : ∀ᶠ t in atTop, c ≤ G.groupPayoff q (x t) - G.payoff (x t) a) :
     Tendsto (fun t => (x t).weights a) atTop (𝓝 0) := by
@@ -107,12 +107,12 @@ theorem tendsto_weights_zero_of_isEliminated (hG : ∀ a, Continuous fun x => G.
     swap
     · exact ih b hb
     -- The advantage of `q` plus the total share of `S` is at least some `c > 0`.
-    let m (y : MixedStrategy A) : ℝ := ∑ s, if s ∈ S then y.weights s else 0
-    let g (y : MixedStrategy A) : ℝ := max (G.groupPayoff q y - G.payoff y b) 0 + m y
-    have hm (y : MixedStrategy A) : 0 ≤ m y := Finset.sum_nonneg fun s _ => by
+    let m (y : StdSimplex ℝ A) : ℝ := ∑ s, if s ∈ S then y.weights s else 0
+    let g (y : StdSimplex ℝ A) : ℝ := max (G.groupPayoff q y - G.payoff y b) 0 + m y
+    have hm (y : StdSimplex ℝ A) : 0 ≤ m y := Finset.sum_nonneg fun s _ => by
       split_ifs
       exacts [y.weights_nonneg s, le_rfl]
-    have hpos (y : MixedStrategy A) : 0 < g y := by
+    have hpos (y : StdSimplex ℝ A) : 0 < g y := by
       rcases (hm y).eq_or_lt with hy | hy
       · refine add_pos_of_pos_of_nonneg (lt_max_of_lt_left (sub_pos.mpr (hq y fun s hs => ?_)))
           (hm y)
@@ -152,7 +152,7 @@ Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* 
 13.10, for all imitative dynamics. There, `q` is a single action and all actions are in use at time
 `0`. Footnote 39 there refers to results on mixtures. -/
 theorem tendsto_weights_zero (hG : ∀ a, Continuous fun x => G.payoff x a)
-    (h : G.IsReplicatorSolution x) {a : A} {q : MixedStrategy A}
+    (h : G.IsReplicatorSolution x) {a : A} {q : StdSimplex ℝ A}
     (hq : ∀ b, 0 < q.weights b → 0 < (x 0).weights b)
     (hab : ∀ y, G.payoff y a < G.groupPayoff q y) :
     Tendsto (fun t => (x t).weights a) atTop (𝓝 0) := by
@@ -185,7 +185,7 @@ theorem tendsto_single (hG : ∀ a, Continuous fun x => G.payoff x a)
   refine (nhds_basis_weights _).tendsto_right_iff.mpr fun δ hδ => ?_
   refine eventually_all.mpr fun a => ?_
   have hlim : Tendsto (fun t => (x t).weights a) atTop
-      (𝓝 ((StdSimplex.single b : MixedStrategy A).weights a)) := by
+      (𝓝 ((StdSimplex.single b : StdSimplex ℝ A).weights a)) := by
     by_cases ha : a = b
     · subst ha
       simpa using hone

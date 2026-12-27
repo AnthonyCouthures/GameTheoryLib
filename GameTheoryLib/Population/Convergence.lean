@@ -35,19 +35,19 @@ public section
 open Convexity Filter MathlibExtras Set
 open scoped Topology
 
-variable {A : Type*} {G : PopulationGame A} {x : ℝ → MixedStrategy A} {p : MixedStrategy A}
+variable {A : Type*} {G : PopulationGame A} {x : ℝ → StdSimplex ℝ A} {p : StdSimplex ℝ A}
 
 /-- Suppose that a path stays in a closed set in which `p` earns more than the average payoff in
 every other state. Then the path converges to `p`. -/
 private theorem tendsto_of_forall_mem [Finite A] (hG : ∀ a, Continuous fun x => G.payoff x a)
     (h : G.IsReplicatorSolution x) (hp : ∀ a, 0 < p.weights a → 0 < (x 0).weights a)
-    {S : Set (MixedStrategy A)} (hS : IsClosed S) (hxS : ∀ t, 0 ≤ t → x t ∈ S)
+    {S : Set (StdSimplex ℝ A)} (hS : IsClosed S) (hxS : ∀ t, 0 ≤ t → x t ∈ S)
     (hpS : ∀ y ∈ S, y ≠ p → G.groupPayoff y y < G.groupPayoff p y) :
     Tendsto x atTop (𝓝 p) := by
   let := Fintype.ofFinite A
   have hpos (t : ℝ) (ht : 0 ≤ t) (a : A) (ha : 0 < p.weights a) : 0 < (x t).weights a :=
     h.weights_pos hG (hp a ha) ht
-  have hle (y : MixedStrategy A) (hy : y ∈ S) : G.groupPayoff y y ≤ G.groupPayoff p y := by
+  have hle (y : StdSimplex ℝ A) (hy : y ∈ S) : G.groupPayoff y y ≤ G.groupPayoff p y := by
     by_cases hyp : y = p
     · rw [hyp]
     · exact (hpS y hy hyp).le
@@ -70,7 +70,7 @@ private theorem tendsto_of_forall_mem [Finite A] (hG : ∀ a, Continuous fun x =
     have hxU (t : ℝ) (ht : 0 ≤ t) : x t ∈ S ∩ Uᶜ :=
       ⟨hxS t ht, fun hxt => absurd (hU _ hxt) (not_lt.mpr (hge t ht))⟩
     have hcont : Continuous fun y => G.groupPayoff p y - G.groupPayoff y y := by
-      have hsum (y : MixedStrategy A) : G.groupPayoff p y - G.groupPayoff y y =
+      have hsum (y : StdSimplex ℝ A) : G.groupPayoff p y - G.groupPayoff y y =
           ∑ a, p.weights a * (G.payoff y a - G.groupPayoff y y) := by
         simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, StdSimplex.total_of_fintype,
           one_mul, ← groupPayoff_eq_sum]
@@ -111,7 +111,7 @@ private theorem tendsto_of_forall_mem [Finite A] (hG : ∀ a, Continuous fun x =
 the relative entropy is small at time `0`, then the path stays at distance less than `δ`. -/
 private theorem abs_sub_lt_of_relEntropy_lt [Fintype A] (hG : ∀ a, Continuous fun x => G.payoff x a)
     (h : G.IsReplicatorSolution x) (hp : ∀ a, 0 < p.weights a → 0 < (x 0).weights a) {δ : ℝ}
-    (hδ : 0 < δ) (hpδ : ∀ y : MixedStrategy A, (∀ a, |y.weights a - p.weights a| < δ) →
+    (hδ : 0 < δ) (hpδ : ∀ y : StdSimplex ℝ A, (∀ a, |y.weights a - p.weights a| < δ) →
       G.groupPayoff y y ≤ G.groupPayoff p y)
     (h₀ : relEntropy p (x 0) < δ ^ 2 / 4) {t : ℝ} (ht : 0 ≤ t) (a : A) :
     |(x t).weights a - p.weights a| < δ := by
@@ -167,7 +167,7 @@ theorem IsStrictlyContractive.exists_forall_tendsto [Nonempty A] (h : G.IsStrict
   exact ⟨p, hp, fun x hx hx₀ => (h.isGloballyEvolutionarilyStable hp).tendsto hG hx
     fun a _ => hx₀ a⟩
 
-private theorem eventually_weights_pos (p : MixedStrategy A) :
+private theorem eventually_weights_pos (p : StdSimplex ℝ A) :
     ∀ᶠ y in 𝓝 p, ∀ a, 0 < p.weights a → 0 < y.weights a := by
   refine eventually_all.mpr fun a => ?_
   by_cases ha : 0 < p.weights a
@@ -181,7 +181,7 @@ to it.
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
 13.7.5.1. -/
 theorem IsEvolutionarilyStable.eventually_forall_mem (hp : G.IsEvolutionarilyStable p)
-    (hG : ∀ a, Continuous fun x => G.payoff x a) {U : Set (MixedStrategy A)} (hU : U ∈ 𝓝 p) :
+    (hG : ∀ a, Continuous fun x => G.payoff x a) {U : Set (StdSimplex ℝ A)} (hU : U ∈ 𝓝 p) :
     ∀ᶠ y in 𝓝 p, ∀ x, G.IsReplicatorSolution x → x 0 = y → ∀ t, 0 ≤ t → x t ∈ U := by
   let := Fintype.ofFinite A
   rw [IsEvolutionarilyStable, eventually_nhdsWithin_iff] at hp
@@ -207,7 +207,7 @@ theorem IsEvolutionarilyStable.eventually_tendsto (hp : G.IsEvolutionarilyStable
   have hp' := hp
   rw [IsEvolutionarilyStable, eventually_nhdsWithin_iff] at hp'
   obtain ⟨δ, hδ, hsub⟩ := (nhds_basis_weights p).eventually_iff.mp hp'
-  let S : Set (MixedStrategy A) := {y | ∀ a, |y.weights a - p.weights a| ≤ δ / 2}
+  let S : Set (StdSimplex ℝ A) := {y | ∀ a, |y.weights a - p.weights a| ≤ δ / 2}
   have hS : IsClosed S := by
     simp only [S, ofPred_forall]
     exact isClosed_iInter fun a => isClosed_le
@@ -225,7 +225,7 @@ to `p`, then `p` is a Nash equilibrium.
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
 13.5.1.3, for all imitative dynamics. -/
 theorem IsLipschitz.isNashEquilibrium_of_forall_mem {A : Type*} [Fintype A] {G : PopulationGame A}
-    {K : ℝ} (hK : G.IsLipschitz K) {p : MixedStrategy A}
+    {K : ℝ} (hK : G.IsLipschitz K) {p : StdSimplex ℝ A}
     (h : ∀ U ∈ 𝓝 p, ∀ᶠ y in 𝓝 p, ∀ x, G.IsReplicatorSolution x → x 0 = y →
       ∀ t, 0 ≤ t → x t ∈ U) : G.IsNashEquilibrium p := by
   rw [isNashEquilibrium_iff_forall_payoff_le]

@@ -2,15 +2,15 @@ import GameTheoryLib.Population
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-open GameTheoryLib GameTheoryLib.PopulationGame Filter
+open Convexity GameTheoryLib GameTheoryLib.PopulationGame Filter
 open scoped Topology
 
-variable {A : Type*} {x p : MixedStrategy A}
+variable {A : Type*} {x p : StdSimplex ℝ A}
 
 section Equilibrium
 
 -- If all actions always earn the same, then every state is a Nash equilibrium.
-example (c : MixedStrategy A → ℝ) : IsNashEquilibrium ⟨fun x _ => c x⟩ x :=
+example (c : StdSimplex ℝ A → ℝ) : IsNashEquilibrium ⟨fun x _ => c x⟩ x :=
   isNashEquilibrium_iff_forall_mem_support.mpr fun _ _ _ => le_rfl
 
 -- In random matching, a Nash equilibrium of the population gives one in mixed strategies.
@@ -42,7 +42,7 @@ example {G : PopulationGame A} (h : G.IsStrictlyContractive) (hx : G.IsNashEquil
 -- A symmetric zero-sum game has a symmetric equilibrium in mixed strategies.
 example [Fintype A] [Nonempty A] (hu : ∀ a b, u a b = -u b a) :
     ∃ x, (matching u).IsNashEquilibrium x := by
-  have h (x y : MixedStrategy A) :
+  have h (x y : StdSimplex ℝ A) :
       (matching u).groupPayoff x y = -(matching u).groupPayoff y x := by
     simp only [groupPayoff_eq_sum, matching, MathlibExtras.iConvexComb_eq_univ_sum,
       Finset.mul_sum, ← Finset.sum_neg_distrib]
@@ -60,21 +60,21 @@ section Replicator
 variable [Fintype A] {G : PopulationGame A} {K : ℝ}
 
 -- A path that starts at a Nash equilibrium stays there.
-example (hK : G.IsLipschitz K) (hp : G.IsNashEquilibrium p) {x : ℝ → MixedStrategy A}
+example (hK : G.IsLipschitz K) (hp : G.IsNashEquilibrium p) {x : ℝ → StdSimplex ℝ A}
     (hx : G.IsReplicatorSolution x) (h₀ : x 0 = p) {t : ℝ} (ht : 0 ≤ t) : x t = p :=
   hx.eqOn hK hp.isReplicatorSolution h₀ ht
 
 -- In random matching, let a stable state use every action. A path leads there from every state that
 -- uses every action.
 example {u : A → A → ℝ} (hK : ∀ a b, |u a b| ≤ K) (h : (matching u).ResistsMutants p)
-    (hp : ∀ a, 0 < p.weights a) (y : MixedStrategy A) (hy : ∀ a, 0 < y.weights a) :
+    (hp : ∀ a, 0 < p.weights a) (y : StdSimplex ℝ A) (hy : ∀ a, 0 < y.weights a) :
     ∃ x, (matching u).IsReplicatorSolution x ∧ x 0 = y ∧ Tendsto x atTop (𝓝 p) := by
   obtain ⟨x, hx, rfl⟩ := (isLipschitz_matching hK).exists_isReplicatorSolution y
   exact ⟨x, hx, rfl, (h.isGloballyEvolutionarilyStable hp).tendsto (continuous_payoff_matching u)
     hx fun a _ => hy a⟩
 
 -- A strictly dominated action becomes rare.
-example (hG : ∀ a, Continuous fun x => G.payoff x a) {x : ℝ → MixedStrategy A}
+example (hG : ∀ a, Continuous fun x => G.payoff x a) {x : ℝ → StdSimplex ℝ A}
     (hx : G.IsReplicatorSolution x) {a b : A} (hab : ∀ y, G.payoff y a < G.payoff y b)
     (hb : 0 < (x 0).weights b) : ∀ᶠ t in atTop, (x t).weights a < 1 / 100 := by
   refine (hx.tendsto_weights_zero (q := .single b) hG (fun c hc => ?_)

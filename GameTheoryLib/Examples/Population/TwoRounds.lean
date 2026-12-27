@@ -25,12 +25,12 @@ open scoped Topology
 /-- The payoff of the first action against the second one. -/
 def payoffs : Fin 3 → Fin 3 → ℝ := ![![0, 0, 0], ![3, 1, 1], ![0, 2, 2]]
 
-private theorem payoff_eq (x : MixedStrategy (Fin 3)) (a : Fin 3) :
+private theorem payoff_eq (x : StdSimplex ℝ (Fin 3)) (a : Fin 3) :
     (matching payoffs).payoff x a = x.weights 0 * payoffs a 0 + x.weights 1 * payoffs a 1 +
       x.weights 2 * payoffs a 2 := by
   simp only [matching, iConvexComb_eq_univ_sum, Fin.sum_univ_three]
 
-private theorem total (x : MixedStrategy (Fin 3)) :
+private theorem total (x : StdSimplex ℝ (Fin 3)) :
     x.weights 0 + x.weights 1 + x.weights 2 = 1 := by
   simp [← Fin.sum_univ_three]
 
@@ -62,7 +62,7 @@ theorem payoff_lt_one (a : Fin 3) (ha : a ≠ 1) :
   · norm_num [payoffs]
 
 /-- If all actions are in use at time `0`, then in the long run everybody uses the action `2`. -/
-theorem tendsto_two {x : ℝ → MixedStrategy (Fin 3)}
+theorem tendsto_two {x : ℝ → StdSimplex ℝ (Fin 3)}
     (hx : (matching payoffs).IsReplicatorSolution x) (h₀ : ∀ a, 0 < (x 0).weights a) :
     Tendsto x atTop (𝓝 (.single 2)) :=
   hx.tendsto_single (continuous_payoff_matching _) h₀ isEliminated_compl

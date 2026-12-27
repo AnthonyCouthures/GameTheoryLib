@@ -34,9 +34,9 @@ noncomputable def game : PopulationGame (Fin 3) where
   payoff x := ![0, -4 * x.weights 1 ^ 3, 5 * x.weights 1 ^ 2 - x.weights 2]
 
 /-- Everybody uses the action `0`. -/
-noncomputable def state : MixedStrategy (Fin 3) := .single 0
+noncomputable def state : StdSimplex ℝ (Fin 3) := .single 0
 
-private theorem groupPayoff_eq (y x : MixedStrategy (Fin 3)) : game.groupPayoff y x =
+private theorem groupPayoff_eq (y x : StdSimplex ℝ (Fin 3)) : game.groupPayoff y x =
     y.weights 1 * (-4 * x.weights 1 ^ 3) + y.weights 2 * (5 * x.weights 1 ^ 2 - x.weights 2) := by
   rw [groupPayoff_eq_sum, Fin.sum_univ_three]
   change y.weights 0 * 0 + y.weights 1 * (-4 * x.weights 1 ^ 3) +
@@ -57,7 +57,7 @@ theorem resistsMutants_state : game.ResistsMutants state := by
         4 * ε ^ 2 * y.weights 1 ^ 4) := by
     rw [groupPayoff_eq, weights_mix _ _ hε, weights_mix _ _ hε, state_weights.1, state_weights.2]
     ring
-  have hzero (z : MixedStrategy (Fin 3)) : game.groupPayoff state z = 0 := by
+  have hzero (z : StdSimplex ℝ (Fin 3)) : game.groupPayoff state z = 0 := by
     rw [groupPayoff_eq, state_weights.1, state_weights.2]
     ring
   rcases hy₂.eq_or_lt with h₂ | h₂
@@ -101,7 +101,7 @@ theorem not_isEvolutionarilyStable_state : ¬ game.IsEvolutionarilyStable state 
   have hs₁ : s ≤ 1 / 4 := min_le_right _ _
   have hs₂ : s ≤ δ / 4 := min_le_left _ _
   have hs₃ : 2 * s ^ 2 ≤ s := by nlinarith
-  let y : MixedStrategy (Fin 3) :=
+  let y : StdSimplex ℝ (Fin 3) :=
     { weights := Finsupp.equivFunOnFinite.symm ![1 - s - 2 * s ^ 2, s, 2 * s ^ 2]
       nonneg := fun i => by
         fin_cases i
