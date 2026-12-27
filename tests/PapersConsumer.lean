@@ -227,6 +227,6 @@ example (s : ℕ → Examples.Coordination.game.Profile)
 example : ¬ Examples.Coordination.game.HasFPPS ∧
     Examples.FictitiousPlayTransform.transformed.toStrategicGame.HasFPPS ∧
     ¬ Examples.FictitiousPlayTransform.game.toStrategicGame.HasFPPS :=
-  ⟨remark3.1, remark3.2.2.2.1, remark3.2.2.2.2⟩
+  ⟨remark3.1, remark3.2.2.2.2.1, remark3.2.2.2.2.2⟩
 
 end MondererShapley1996bChecks

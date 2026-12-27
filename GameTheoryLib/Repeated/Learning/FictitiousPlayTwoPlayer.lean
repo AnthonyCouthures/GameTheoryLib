@@ -1007,9 +1007,9 @@ private theorem tendsto_zero_interior_twoByTwo {pStar qStar : ℝ}
     tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero (fun _ => norm_nonneg _)
       (fun t => by rw [Real.norm_eq_abs]; exact hY_abs t) hdiv)⟩
 
-/-- Helper: if a `{0, 1}` sequence is eventually constant at `c`, its Cesàro mean tends to `c`. -/
+/-- Helper: if a real sequence is eventually constant at `c`, its Cesàro mean tends to `c`. -/
 private theorem tendsto_average_of_eventually_eq {a : ℕ → ℝ} {c : ℝ}
-    (ha : ∀ t, 0 ≤ a t ∧ a t ≤ 1) (heq : ∀ᶠ t in atTop, a t = c) :
+    (heq : ∀ᶠ t in atTop, a t = c) :
     Tendsto (fun t : ℕ => (∑ k ∈ range (t + 1), a k) / ((t : ℝ) + 1)) atTop (𝓝 c) := by
   obtain ⟨T, hT⟩ := eventually_atTop.mp heq
   have hbound (t : ℕ) (ht : T ≤ t) :
@@ -1034,7 +1034,6 @@ private theorem tendsto_average_of_eventually_eq {a : ℕ → ℝ} {c : ℝ}
   have hupper : Tendsto (fun t : ℕ => (∑ k ∈ range T, |a k - c|) / ((t : ℝ) + 1)) atTop (𝓝 0) := by
     simpa [div_eq_mul_inv] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (∑ k ∈ range T, |a k - c|)
-  have _ := ha
   refine tendsto_iff_norm_sub_tendsto_zero.mpr ?_
   refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _)
     (eventually_atTop.mpr ⟨T, fun t ht => by simpa [Real.norm_eq_abs] using hbound t ht⟩) hupper
@@ -1079,7 +1078,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
         exact eventually_atTop.mpr ⟨T + 1, fun t ht => by
           obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
           exact hbrW_pos k (hT k (by omega))⟩
-      have hq0 : Tendsto q atTop (𝓝 0) := tendsto_average_of_eventually_eq hw_bounds hw_ev
+      have hq0 : Tendsto q atTop (𝓝 0) := tendsto_average_of_eventually_eq hw_ev
       have h1 : Tendsto (fun t => q t * (p t - pStar)) atTop (𝓝 0) := by
         simpa using hq0.mul (hp1.sub tendsto_const_nhds)
       have h2 : ∀ᶠ t in atTop, -(1 - q t) * (p t - pStar) ≤ 0 := by
@@ -1106,7 +1105,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
     · have hw_ev : ∀ᶠ t in atTop, w t = 1 := eventually_atTop.mpr ⟨1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrW_neg k ((hp_bounds k).2.trans_lt hgt)⟩
-      have hq1 : Tendsto q atTop (𝓝 1) := tendsto_average_of_eventually_eq hw_bounds hw_ev
+      have hq1 : Tendsto q atTop (𝓝 1) := tendsto_average_of_eventually_eq hw_ev
       have h1 : Tendsto (fun t => -(1 - q t) * (p t - pStar)) atTop (𝓝 0) := by
         simpa using ((hq1.const_sub 1).neg).mul (hp1.sub_const pStar)
       refine squeeze_zero (fun t => ?_) (fun t => ?_) h1
@@ -1125,7 +1124,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
     · have hw_ev : ∀ᶠ t in atTop, w t = 0 := eventually_atTop.mpr ⟨1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrW_pos k (hlt.trans_le (hp_bounds k).1)⟩
-      have hq0 : Tendsto q atTop (𝓝 0) := tendsto_average_of_eventually_eq hw_bounds hw_ev
+      have hq0 : Tendsto q atTop (𝓝 0) := tendsto_average_of_eventually_eq hw_ev
       have h1 : Tendsto (fun t => q t * (p t - pStar)) atTop (𝓝 0) := by
         simpa using hq0.mul (hp0.sub tendsto_const_nhds)
       refine squeeze_zero (fun t => ?_) (fun t => ?_) h1
@@ -1142,7 +1141,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
         exact eventually_atTop.mpr ⟨T + 1, fun t ht => by
           obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
           exact hbrW_neg k (hT k (by omega))⟩
-      have hq1 : Tendsto q atTop (𝓝 1) := tendsto_average_of_eventually_eq hw_bounds hw_ev
+      have hq1 : Tendsto q atTop (𝓝 1) := tendsto_average_of_eventually_eq hw_ev
       have h1 : Tendsto (fun t => -(1 - q t) * (p t - pStar)) atTop (𝓝 0) := by
         simpa using ((hq1.const_sub 1).neg).mul (hp0.sub_const pStar)
       refine squeeze_zero' (Eventually.of_forall fun t => ?_) ?_ h1
@@ -1162,7 +1161,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
         exact eventually_atTop.mpr ⟨T + 1, fun t ht => by
           obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
           exact hbrU_pos k (hT k (by omega))⟩
-      have hp1 : Tendsto p atTop (𝓝 1) := tendsto_average_of_eventually_eq hu_bounds hu_ev
+      have hp1 : Tendsto p atTop (𝓝 1) := tendsto_average_of_eventually_eq hu_ev
       have h1 : Tendsto (fun t => (1 - p t) * (q t - qStar)) atTop (𝓝 0) := by
         simpa using (hp1.const_sub 1).mul (hq1.sub_const qStar)
       refine squeeze_zero' (Eventually.of_forall fun t => ?_) ?_ h1
@@ -1188,7 +1187,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
     · have hu_ev : ∀ᶠ t in atTop, u t = 0 := eventually_atTop.mpr ⟨1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrU_neg k ((hq_bounds k).2.trans_lt hgt)⟩
-      have hp0 : Tendsto p atTop (𝓝 0) := tendsto_average_of_eventually_eq hu_bounds hu_ev
+      have hp0 : Tendsto p atTop (𝓝 0) := tendsto_average_of_eventually_eq hu_ev
       have h1 : Tendsto (fun t => -p t * (q t - qStar)) atTop (𝓝 0) := by
         simpa using hp0.neg.mul (hq1.sub tendsto_const_nhds)
       refine squeeze_zero (fun t => ?_) (fun t => ?_) h1
@@ -1202,7 +1201,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
     · have hu_ev : ∀ᶠ t in atTop, u t = 1 := eventually_atTop.mpr ⟨1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrU_pos k (hlt.trans_le (hq_bounds k).1)⟩
-      have hp1 : Tendsto p atTop (𝓝 1) := tendsto_average_of_eventually_eq hu_bounds hu_ev
+      have hp1 : Tendsto p atTop (𝓝 1) := tendsto_average_of_eventually_eq hu_ev
       have h1 : Tendsto (fun t => (1 - p t) * (q t - qStar)) atTop (𝓝 0) := by
         simpa using (hp1.const_sub 1).mul (hq0.sub_const qStar)
       refine squeeze_zero (fun t => ?_) (fun t => ?_) h1
@@ -1220,7 +1219,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
         exact eventually_atTop.mpr ⟨T + 1, fun t ht => by
           obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
           exact hbrU_neg k (hT k (by omega))⟩
-      have hp0 : Tendsto p atTop (𝓝 0) := tendsto_average_of_eventually_eq hu_bounds hu_ev
+      have hp0 : Tendsto p atTop (𝓝 0) := tendsto_average_of_eventually_eq hu_ev
       have h1 : Tendsto (fun t => -p t * (q t - qStar)) atTop (𝓝 0) := by
         simpa using hp0.neg.mul (hq0.sub tendsto_const_nhds)
       refine squeeze_zero' (Eventually.of_forall fun t => ?_) ?_ h1
@@ -1250,7 +1249,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
       have hu_ev : ∀ᶠ t in atTop, u t = 1 := eventually_atTop.mpr ⟨t₀ + 1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrU_pos k (hgt_all k (by omega))⟩
-      have hp1 : Tendsto p atTop (𝓝 1) := tendsto_average_of_eventually_eq hu_bounds hu_ev
+      have hp1 : Tendsto p atTop (𝓝 1) := tendsto_average_of_eventually_eq hu_ev
       refine ⟨?_, hcol_of_p_to_one hp1⟩
       have hgap_le (t : ℕ) : max ((1 - p t) * (q t - qStar)) (-p t * (q t - qStar)) ≤
           (1 - p t) * (1 - qStar) := by
@@ -1311,7 +1310,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
       have hu_ev : ∀ᶠ t in atTop, u t = 0 := eventually_atTop.mpr ⟨t₀ + 1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrU_neg k (hlt_all k (by omega))⟩
-      have hp0 : Tendsto p atTop (𝓝 0) := tendsto_average_of_eventually_eq hu_bounds hu_ev
+      have hp0 : Tendsto p atTop (𝓝 0) := tendsto_average_of_eventually_eq hu_ev
       refine ⟨?_, hcol_of_p_to_zero hp0⟩
       have hgap_le (t : ℕ) : max ((1 - p t) * (q t - qStar)) (-p t * (q t - qStar)) ≤
           p t * qStar := by
@@ -1362,7 +1361,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
       have hw_ev : ∀ᶠ t in atTop, w t = 0 := eventually_atTop.mpr ⟨t₀ + 1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrW_pos k (hgt_all k (by omega))⟩
-      have hq0 : Tendsto q atTop (𝓝 0) := tendsto_average_of_eventually_eq hw_bounds hw_ev
+      have hq0 : Tendsto q atTop (𝓝 0) := tendsto_average_of_eventually_eq hw_ev
       refine ⟨hrow_of_q_to_zero hq0, ?_⟩
       have hgap_le (t : ℕ) : max (q t * (p t - pStar)) (-(1 - q t) * (p t - pStar)) ≤
           q t * (1 - pStar) := by
@@ -1422,7 +1421,7 @@ private theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
       have hw_ev : ∀ᶠ t in atTop, w t = 1 := eventually_atTop.mpr ⟨t₀ + 1, fun t ht => by
         obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : t ≠ 0)
         exact hbrW_neg k (hlt_all k (by omega))⟩
-      have hq1 : Tendsto q atTop (𝓝 1) := tendsto_average_of_eventually_eq hw_bounds hw_ev
+      have hq1 : Tendsto q atTop (𝓝 1) := tendsto_average_of_eventually_eq hw_ev
       refine ⟨hrow_of_q_to_one hq1, ?_⟩
       have hgap_le (t : ℕ) : max (q t * (p t - pStar)) (-(1 - q t) * (p t - pStar)) ≤
           (1 - q t) * pStar := by

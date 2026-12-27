@@ -59,10 +59,10 @@ theorem theoremA {N : Type*} [Fintype N] [DecidableEq N]
 
 /-! ### §2 · Remarks -/
 
-/-- Every nondegenerate 2×2 game is best-response equivalent in mixed
-strategies either to an identical-payoff game or to a nondegenerate
-zero-sum game, and therefore has the fictitious play property (Miyasawa's
-theorem).
+/-- Every 2×2 game with nonzero diagonal payoff differences (the diagonal
+property) is best-response equivalent in mixed strategies either to an
+identical-payoff game or to a zero-sum game with the same property, and
+therefore has the fictitious play property (Miyasawa's theorem).
 
 Reference: Monderer & Shapley, *Fictitious Play Property for Games with
 Identical Interests* (1996), Remark 1. -/
@@ -89,10 +89,15 @@ theorem remark2 :
       s 0 true ≠ s 0 false →
       ∀ i b, Tendsto (fun t => (Examples.Coordination.game.beliefs s t i).weights b)
         atTop (𝓝 (1 / 2))) ∧
-    (Examples.Coordination.game.IsFictitiousPlay settle ∧
+    (settle 0 = stayPlay true 0 ∧ settle 1 = stayPlay true 1 ∧
+      settle 0 true ≠ settle 0 false ∧
+      Examples.Coordination.game.IsFictitiousPlay settle ∧
       ∀ i, Tendsto (fun t => (Examples.Coordination.game.beliefs settle t i).weights true)
         atTop (𝓝 1)) :=
   ⟨fun _ hs hstay hne => tendsto_beliefs_of_staysOnBestResponse hs hstay hne,
+    funext fun i => by cases i <;> rfl,
+    funext fun i => by cases i <;> rfl,
+    by decide,
     isFictitiousPlay_settle, tendsto_beliefs_settle⟩
 
 /-- The 2×2 coordination game lacks the FPPS, and in any finite two-player
@@ -114,11 +119,18 @@ theorem remark3 :
       (∀ t, s (t + 1) .row = s t .row ∨ s (t + 1) .col = s t .col) →
       ∃ σ, G.toStrategicGame.IsNashEquilibrium σ ∧ ∀ᶠ t in atTop, s t = σ) ∧
     (StrictMono transform ∧
+      (∀ a b,
+        transformed.payoff₁ a b =
+          transform (Examples.FictitiousPlayTransform.game.payoff₁ a b) ∧
+        transformed.payoff₂ a b =
+          transform (Examples.FictitiousPlayTransform.game.payoff₂ a b)) ∧
       transformed.toStrategicGame.HasFPPS ∧
       ¬ Examples.FictitiousPlayTransform.game.toStrategicGame.HasFPPS) :=
   ⟨not_hasFPPS,
     fun G => G.eventually_const_of_no_simultaneous_switch,
-    strictMono_transform, hasFPPS_transformed, not_hasFPPS_game⟩
+    strictMono_transform,
+    fun _ _ => ⟨rfl, rfl⟩,
+    hasFPPS_transformed, not_hasFPPS_game⟩
 
 end
 
