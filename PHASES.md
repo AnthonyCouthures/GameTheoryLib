@@ -1459,10 +1459,12 @@ Theorem 3 (see the [notes](plans/GPL22-errata.md)), `[Jag13]`, `[LJ16]`, and `[M
 
 If there are finitely many initial states, every policy comes from a population state
 (`exists_planPolicy_eq`). With finitely many actions as well, continuous payoffs stay continuous
-(`continuous_payoff_toPopulationGame`), so the results of Phase 9 apply. Conversely, every population
+(`continuous_payoff_toPopulationGame`), so the results of Phase 9 apply. If the payoffs are monotone
+in the sense of 7B, the population game is contractive (`IsMonotone.isContractive_toPopulationGame`).
+The converse is false, because the law of the initial state is fixed. Conversely, every population
 game is a mean field game with one decision time and one state
-(`isEquilibrium_toMeanFieldGame_iff`). Its payoffs are monotone in the sense of 7B if and only if the
-population game is contractive (`isMonotone_toMeanFieldGame_iff`).
+(`isEquilibrium_toMeanFieldGame_iff`). Then the payoffs are monotone if and only if the population
+game is contractive (`isMonotone_toMeanFieldGame_iff`).
 
 **Example.** In the game of [hawks and doves](GameTheoryLib/Examples/Population/HawkDove.lean), the only
 equilibrium has one dove for every four hawks, and the average payoff is $12/5$. If the animals know

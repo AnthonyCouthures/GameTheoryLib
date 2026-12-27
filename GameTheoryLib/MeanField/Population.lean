@@ -116,6 +116,19 @@ theorem continuous_payoff_toPopulationGame [Finite X] [Finite A]
   simp only [toPopulationGame, iConvexComb_eq_univ_sum]
   exact continuous_finsetSum _ fun x _ => continuous_const.mul ((hG x (f x)).comp hflow)
 
+/-- If the payoffs of the mean field game are monotone, then the population game is contractive. The
+converse is false. Monotonicity compares all laws of states and actions, but in the population game
+the law of the initial state is fixed. -/
+theorem IsMonotone.isContractive_toPopulationGame (h : G.IsMonotone) :
+    G.toPopulationGame.IsContractive := by
+  intro x y
+  have hG : G.IsDecoupled := fun t => t.elim0
+  have hsum := sum_crossGain (G := G) (G.flow (planPolicy y)) (G.flow (planPolicy x))
+  have hle := Finset.sum_nonpos fun t (_ : t ∈ Finset.univ) =>
+    h t (G.flow (planPolicy y) t) (G.flow (planPolicy x) t)
+  simp only [groupPayoff_toPopulationGame, hG.occupation_eq]
+  linarith
+
 end MeanFieldGame
 
 namespace PopulationGame

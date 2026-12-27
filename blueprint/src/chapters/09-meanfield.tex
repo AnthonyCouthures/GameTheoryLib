@@ -432,15 +432,17 @@ proved in \leanmod{GameTheoryLib.MeanField.Population}. The equivalence is not t
 
 \begin{theorem}[One decision time and population games]
   \label{thm:mean-field-population}
-  \lean{GameTheoryLib.MeanFieldGame.isNashEquilibrium_toPopulationGame_iff, GameTheoryLib.MeanFieldGame.exists_planPolicy_eq, GameTheoryLib.MeanFieldGame.continuous_payoff_toPopulationGame, GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff, GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff}
+  \lean{GameTheoryLib.MeanFieldGame.isNashEquilibrium_toPopulationGame_iff, GameTheoryLib.MeanFieldGame.exists_planPolicy_eq, GameTheoryLib.MeanFieldGame.continuous_payoff_toPopulationGame, GameTheoryLib.MeanFieldGame.IsMonotone.isContractive_toPopulationGame, GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff, GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff}
   \leanok
-  \uses{def:mean-field-plans}
+  \uses{def:mean-field-plans, thm:mean-field-monotone, thm:contractive-games}
   \begin{enumerate}
     \item A law $y$ on plans is a Nash equilibrium of the population game of plans if and only if
           $\pi^y$ is an equilibrium of the mean field game.
     \item If there are finitely many states, every policy is of the form $\pi^y$. If there are also
           finitely many actions and $r_0$ is continuous in the population law, then $F$ is
           continuous.
+    \item If the payoffs of the mean field game are monotone, then $F$ is contractive. The converse is
+          false, because the law $\mu_0$ is fixed in $F$.
     \item A policy of the mean field game of a population game is an equilibrium if and only if its
           mixed action is a Nash equilibrium. The payoffs of this mean field game are monotone if and
           only if the population game is contractive.
@@ -453,7 +455,8 @@ proved in \leanmod{GameTheoryLib.MeanField.Population}. The equivalence is not t
   gives a Nash equilibrium. Conversely, let $y$ be a Nash equilibrium and let $\pi$ be a policy. In each
   state $x$, some action $f(x)$ earns at least as much as the mixed action $\pi(x)$. The plan $f$ earns
   at most as much as $y$, so $\pi$ does too. For~(2), draw the actions in different states
-  independently. In~(3), both conditions compare the same averages.
+  independently. For~(3), use the condition of monotonicity for the laws $m^{\pi^y}_0$ and
+  $m^{\pi^z}_0$. In~(4), both conditions compare the same averages.
 \end{proof}
 
 \begin{proposition}[Owners and intruders]

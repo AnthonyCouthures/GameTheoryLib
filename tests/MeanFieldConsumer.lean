@@ -210,6 +210,29 @@ example {G : PopulationGame A} (h : G.IsContractive) {π π' : Policy 0 Unit A}
   value_eq_of_isMonotone (fun t => t.elim0) (PopulationGame.isMonotone_toMeanFieldGame_iff.mpr h)
     hπ hπ'
 
+-- A mean field game with one decision time and monotone, continuous payoffs has an equilibrium. This
+-- follows from the theorem on contractive population games.
+example [Finite X] [Finite A] [Nonempty A] {G : MeanFieldGame 0 X A} (h : G.IsMonotone)
+    (hG : ∀ x a, Continuous (G.payoff 0 x a)) : ∃ π, G.IsEquilibrium π := by
+  obtain ⟨y, hy⟩ := h.isContractive_toPopulationGame.exists_isNashEquilibrium
+    (continuous_payoff_toPopulationGame hG)
+  exact ⟨_, isNashEquilibrium_toPopulationGame_iff.mp hy⟩
+
+-- The population game can be contractive if the mean field game is not monotone. Everybody starts in
+-- the state `true` and has one action, so there is only one plan. But payoffs increase with the share
+-- of the player's own state.
+example : ∃ G : MeanFieldGame 0 Bool Unit, G.toPopulationGame.IsContractive ∧ ¬ G.IsMonotone := by
+  refine ⟨⟨.single true, fun t => t.elim0, fun _ x a ν => ν.weights (x, a)⟩, fun x y => ?_,
+    fun h => ?_⟩
+  · have hxy : x = y := StdSimplex.weights_inj.mp (Finsupp.ext fun f => by
+      have hx := x.total
+      have hy := y.total
+      rw [Finsupp.sum_fintype _ _ (by simp), Fintype.sum_unique] at hx hy
+      rw [Subsingleton.elim f default, hx, hy])
+    rw [hxy]
+  · have := h 0 (.single (true, ())) (.single (false, ()))
+    norm_num [crossGain] at this
+
 -- With continuous payoffs, a strict best reply to itself is an evolutionarily stable plan.
 example [Finite X] [Finite A] {G : MeanFieldGame 0 X A}
     (hG : ∀ x a, Continuous (G.payoff 0 x a)) {f : X → A}
