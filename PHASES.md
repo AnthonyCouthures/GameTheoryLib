@@ -14,7 +14,7 @@ proved results.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2H | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, and how costly is it? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -168,7 +168,7 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
 `NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Only the bound for
-repeated play in 2H uses 5C.
+repeated play in 2H uses 5C. Topic 2I needs only constrained games and mixed strategies.
 
 ### 2A Potential and congestion games
 
@@ -574,6 +574,33 @@ $6$ is optimal, so $5/2$ is attained (`socialCost_neighbours_eq`).
 
 **Plan & Read.** [Implementation plan](plans/2H.md). `[Rou15]` §§2–3 and 5.1, `[CK05a]` §3.1,
 `[AAE05]` §3 and `[CK05b]` §3.
+
+### 2I Existence of Nash equilibria
+
+- [x] **Prove Nash's theorem.** Every game with finitely many players and actions has a
+  [Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/Existence.lean)
+  (`StrategicGame.exists_isNashEquilibrium_mixedExtension`).
+
+The same file proves a more general result. Let there be finitely many players, and let the action sets be nonempty, compact and convex in finite
+dimension. If payoffs are continuous and each payoff is concave in the own action, then a Nash
+equilibrium exists (`ConstrainedGame.exists_isNashEquilibrium_of_concaveOn`). Payoffs do not have to be
+differentiable, and the gradient field of 2C does not have to be monotone.
+
+The proof needs [Brouwer's fixed-point theorem](GameTheoryLib/MathlibExtras/Brouwer.lean), which compares
+the volume of a ball with the volume of its image. A corollary is
+[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean) on a nonempty compact convex set in finite
+dimension: if $\psi(x,y)$ is continuous in $x$ and quasiconcave in $y$, and $\psi(x,x)\le0$, then some
+$x$ in the set satisfies $\psi(x,y)\le0$ for all $y$ in the set. For equilibria, $\psi(x,y)$ is the sum of
+the gains of all players from their own deviations, a function used by `[Ros65]`. It also gives
+solutions of variational inequalities for all continuous fields on compact convex sets
+(`exists_solvesVI_of_isCompact`).
+
+**Example.** Two players [choose a number](GameTheoryLib/Examples/NormalForm/LargestNumber.lean), and the
+larger number wins. There is no equilibrium in mixed strategies with finite support, so the theorem needs
+finitely many actions.
+
+**Plan & Read.** [Implementation plan](plans/2I.md). `[MSZ20]` §§5.1 and 5.3, `[FP03]` §2.2,
+`[Ros65]` Theorem 1, for independent action sets.
 
 ---
 

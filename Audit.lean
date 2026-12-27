@@ -47,7 +47,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2H)
+-- Phase 2 · Static non-zero-sum games (2A–2I)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
@@ -106,6 +106,11 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner
 #print axioms GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone
 #print axioms GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_monotone
+#print axioms GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_convex
+#print axioms GameTheoryLib.MathlibExtras.exists_forall_nonpos_of_quasiconcaveOn
+#print axioms GameTheoryLib.MathlibExtras.exists_solvesVI_of_isCompact
+#print axioms GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn
+#print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff
 #print axioms GameTheoryLib.MathlibExtras.isPenrose_pinv
@@ -496,6 +501,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies
 #print axioms GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium
 #print axioms GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.LargestNumber.not_isNashEquilibrium_mixedExtension
 #print axioms GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours
 #print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le
 #print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq

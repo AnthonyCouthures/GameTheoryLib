@@ -193,11 +193,9 @@ theorem Steers.integral_sq_infDist_le {σ : Strategy U W U} (hσ : G.Steers hne 
     (fun n h w _ => ?_) τ hn
   · -- The projection is nonexpansive, so the closest point is within `M` of `z` too.
     have h₁ : ‖y n h - z‖ ≤ M := by
-      have hPz : (metricProjection hne hc hv z : E) = z := by
-        have := (metricProjection_eq_iff hne hc hv z ⟨z, hz⟩).mpr fun w _ => by simp
-        exact congrArg Subtype.val this
       have h₂ := (lipschitzWith_metricProjection hne hc hv).dist_le_mul (G.average h) z
-      rw [Subtype.dist_eq, hPz, NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm] at h₂
+      rw [Subtype.dist_eq, metricProjection_of_mem hne hc hv hz, NNReal.coe_one, one_mul,
+        dist_eq_norm, dist_eq_norm] at h₂
       exact h₂.trans (norm_average_sub_le hM hn _)
     calc ‖G.payoff u w - y n h‖
         = ‖(G.payoff u w - z) - (y n h - z)‖ := by rw [sub_sub_sub_cancel_right]

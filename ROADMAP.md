@@ -91,7 +91,7 @@ and references.
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, and the price of anarchy | **Proved** · 2A–2H |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, and existence of Nash equilibria | **Proved** · 2A–2I |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
@@ -207,6 +207,12 @@ same constant covers [repeated play](GameTheoryLib/Repeated/NoRegret/PriceOfAnar
 the regrets of 5C. For [congestion games with nonnegative affine costs](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
 the constant is $5/2$, and the best equilibrium costs at most $8/5$ times the optimum. A
 [game with three players](GameTheoryLib/Examples/NormalForm/CyclicCongestion.lean) attains $5/2$.
+
+In 2I, every finite game has a [Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/Existence.lean).
+Games with finitely many players also have a Nash equilibrium if their action sets are nonempty, compact and
+convex in finite dimension, and payoffs are continuous and concave in the own action. The proof goes through [Brouwer's fixed-point theorem](GameTheoryLib/MathlibExtras/Brouwer.lean).
+If two players [choose the largest number](GameTheoryLib/Examples/NormalForm/LargestNumber.lean), there is
+no equilibrium in mixed strategies with finite support.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip

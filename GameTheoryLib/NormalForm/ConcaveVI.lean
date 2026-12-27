@@ -111,9 +111,10 @@ theorem existsUnique_isNashEquilibrium {m : ℝ} {L : ℝ≥0}
 
 /-- A concave game with nonempty compact action sets has an equilibrium if its
 weighted gradient field is continuous and monotone. There can be several. In finite
-dimension monotonicity is not needed: see Theorem 1 of Rosen, *Existence and Uniqueness
-of Equilibrium Points for Concave N-Person Games* (1965), or Corollary 2.2.5 of the
-reference.
+dimension monotonicity is not needed: see `exists_solvesVI_of_isCompact` in
+`MathlibExtras/KyFan.lean`. If payoffs are continuous, they do not have to be
+differentiable: see `exists_isNashEquilibrium_of_concaveOn` in
+`NormalForm/Existence.lean`.
 
 Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
 Complementarity Problems* (2003), vol. I, Proposition 1.4.2, for the variational

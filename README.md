@@ -115,7 +115,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean), and
   [Decomposition](GameTheoryLib/NormalForm/Decomposition.lean)):
   strategic, two-player, zero-sum, mixed, correlated, coarse correlated,
-  constrained, and Stackelberg games; dominance elimination, improvement
+  constrained, and Stackelberg games; Nash's existence theorem, dominance elimination, improvement
   dynamics, exact / weighted / ordinal / best-response / pseudo-potential and
   congestion games, smoothness and price of anarchy, concave and monotone
   variational inequalities, harmonic games and Hodge decomposition, quadratic

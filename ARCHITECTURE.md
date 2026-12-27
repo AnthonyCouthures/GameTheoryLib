@@ -50,6 +50,7 @@ GameTheoryLib.lean                      (umbrella) exports all reusable theory p
 GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
+│   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
@@ -61,6 +62,7 @@ GameTheoryLib/
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
@@ -92,6 +94,7 @@ GameTheoryLib/
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
 │   ├── Correlated.lean                   departure functions, CE, CCE, product laws & perturbations
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
+│   ├── Existence.lean                    Nash equilibria of concave games & finite games
 │   ├── Improvement.lean                  Improves, maximal paths, existence & Nash ↔ no improvement
 │   ├── Pareto.lean                       Pareto dominance, existence & payoff-sum maximizers
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
@@ -316,6 +319,9 @@ Active module flow:
   NormalForm/Basic ──► Dynamic/FeedbackNash
   NormalForm/Constrained ──► NormalForm/ConstrainedPiLp ──► NormalForm/{ConcaveVI, Potential/Concave}
   MathlibExtras/MonotoneVI ──► NormalForm/ConcaveVI
+  MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
+  MathlibExtras/{Brouwer, VariationalInequality} ──► MathlibExtras/KyFan
+  MathlibExtras/KyFan + NormalForm/{Constrained, MixedStrategy} ──► NormalForm/Existence
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
