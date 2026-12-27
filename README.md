@@ -85,6 +85,7 @@ Corrections to other papers and books are in the notes on
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
 and incomplete information,
+[Sandholm (2015)](plans/San15-errata.md), on evolutionary stability,
 [the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
 [the 1971 report of Shapley](plans/Sha71-errata.md), on convex games, and
 [the 1999 preprint of Ui (2000)](plans/Ui00-errata.md), on Shapley values and
@@ -104,8 +105,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
 `GameTheoryLib.NormalForm.ZeroSum`, `GameTheoryLib.Dynamic`,
 `GameTheoryLib.Information`, `GameTheoryLib.Repeated`,
 `GameTheoryLib.ExtensiveForm`, `GameTheoryLib.ExtensiveForm.ZeroSum`,
-`GameTheoryLib.MeanField`, and `GameTheoryLib.Coalitional`). Worked games and
-counterexamples live separately behind `import GameTheoryLib.Examples`. See
+`GameTheoryLib.MeanField`, `GameTheoryLib.Coalitional`, and
+`GameTheoryLib.Population`). Worked games and counterexamples live separately behind `import GameTheoryLib.Examples`. See
 [ARCHITECTURE.md](ARCHITECTURE.md) and the
 [API docs](https://gametheorylib.org/docs/) for the full module tree.
 
@@ -157,6 +158,11 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   core, domination, the Shapley value with its axioms and the potential of Hart
   and Mas-Colell, exact potential games as games whose payoffs are Shapley
   values, convex games, and the Bondareva–Shapley theorem.
+- **[Population](GameTheoryLib/Population.lean)**:
+  games in large populations, evolutionarily stable states and their
+  characterizations, equilibria of contractive games, and the replicator dynamics
+  with global solutions, iterated elimination of dominated actions and
+  convergence to stable states.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
   reusable convex-simplex, Bochner-integral, Hoeffding, trajectory-measure,
   first-order, Frank–Wolfe, metric-projection, pseudoinverse, graph-flow /
@@ -168,8 +174,9 @@ counterexamples live separately behind `import GameTheoryLib.Examples`. See
   [ExtensiveForm](GameTheoryLib/Examples/ExtensiveForm.lean),
   [Information](GameTheoryLib/Examples/Information.lean),
   [Repeated](GameTheoryLib/Examples/Repeated.lean),
-  [MeanField](GameTheoryLib/Examples/MeanField.lean), and
-  [Coalitional](GameTheoryLib/Examples/Coalitional.lean)):
+  [MeanField](GameTheoryLib/Examples/MeanField.lean),
+  [Coalitional](GameTheoryLib/Examples/Coalitional.lean), and
+  [Population](GameTheoryLib/Examples/Population.lean)):
   worked benchmarks and counterexamples paired with each research subphase;
   browse them on the [examples page](https://gametheorylib.org/examples.html).
 

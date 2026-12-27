@@ -1,0 +1,284 @@
+\chapter{Population Games}
+\label{chap:population}
+
+The \texttt{Population/} pillar studies large populations in which every agent uses an action. The
+payoff of an action depends on the shares of all actions. Evolutionary game theory asks which states
+are stable, and how the state changes if successful actions spread.
+\leanmod{GameTheoryLib.Population.Defs} contains the model and
+\leanmod{GameTheoryLib.Population.Stability} the notions of stability. Contractive games are in
+\leanmod{GameTheoryLib.Population.Contractive}. The replicator dynamics are in
+\leanmod{GameTheoryLib.Population.Replicator}, \leanmod{GameTheoryLib.Population.Existence},
+\leanmod{GameTheoryLib.Population.Dominance} and \leanmod{GameTheoryLib.Population.Convergence}.
+
+\section{States and equilibria}
+
+\begin{definition}[Population game]
+  \label{def:population-game}
+  \lean{GameTheoryLib.PopulationGame, GameTheoryLib.PopulationGame.groupPayoff, GameTheoryLib.PopulationGame.IsNashEquilibrium}
+  \leanok
+  A \emph{state} is a vector $x$ of shares of the actions. A \emph{population game} assigns a payoff
+  $F_a(x)$ to every action $a$ and state $x$. A group with the shares $y$ earns
+  $y \cdot F(x) = \sum_a y_a F_a(x)$. The state $x$ is a \emph{Nash equilibrium} if
+  $y \cdot F(x) \le x \cdot F(x)$ for every $y$~\cite[\S 13.2.1]{Sandholm2015}.
+\end{definition}
+
+\begin{theorem}[Random matching]
+  \label{thm:population-matching}
+  \lean{GameTheoryLib.PopulationGame.matching, GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff}
+  \leanok
+  \uses{def:population-game, def:mixed-extension}
+  Let agents be matched at random to play a symmetric game with the payoff $u(a, b)$ of $a$ against
+  $b$. Then $F_a(x) = \sum_b x_b\, u(a, b)$. The state $x$ is a Nash equilibrium if and only if
+  $(x, x)$ is a Nash equilibrium in mixed strategies of the two-player game.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Both statements say that no mixed strategy earns more than $x$ against $x$.
+\end{proof}
+
+\section{Evolutionary stability}
+
+\begin{definition}[Evolutionary stability]
+  \label{def:evolutionary-stability}
+  \lean{GameTheoryLib.PopulationGame.IsEvolutionarilyStable, GameTheoryLib.PopulationGame.IsGloballyEvolutionarilyStable, GameTheoryLib.PopulationGame.HasInvasionBarrier, GameTheoryLib.PopulationGame.ResistsMutants}
+  \leanok
+  \uses{def:population-game}
+  A state $x$ is \emph{evolutionarily stable} if
+  $y \cdot F(y) < x \cdot F(y)$ for all $y \ne x$ in a neighborhood of $x$, and \emph{globally}
+  evolutionarily stable if this holds for all $y \ne x$. It \emph{resists all mutants} if for every
+  $y \ne x$ there is a bound $\varepsilon_0 > 0$ with
+  \[
+    y \cdot F(\varepsilon y + (1 - \varepsilon) x) < x \cdot F(\varepsilon y + (1 - \varepsilon) x)
+    \quad \text{for } 0 < \varepsilon < \varepsilon_0.
+  \]
+  This is the definition of~\cite[Definition~5.63]{MaschlerSolanZamir2020} for random matching. If one
+  bound works for all $y$, it is an \emph{invasion barrier}. The other definitions are
+  in~\cite[\S\S 13.7.1 and~13.7.4]{Sandholm2015}.
+\end{definition}
+
+\begin{theorem}[Characterizations of stability]
+  \label{thm:evolutionary-stability}
+  \lean{GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier, GameTheoryLib.PopulationGame.IsEvolutionarilyStable.isNashEquilibrium, GameTheoryLib.PopulationGame.IsLipschitz.isEvolutionarilyStable, GameTheoryLib.PopulationGame.isEvolutionarilyStable_single, GameTheoryLib.Examples.RootPayoffs.continuous_payoff, GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state, GameTheoryLib.Examples.RootPayoffs.groupPayoff_lt_of_eq, GameTheoryLib.Examples.RootPayoffs.not_isEvolutionarilyStable_state}
+  \leanok
+  \uses{def:evolutionary-stability}
+  Let there be finitely many actions.
+  \begin{enumerate}
+    \item A state is evolutionarily stable if and only if it has an invasion barrier.
+    \item For continuous payoffs, an evolutionarily stable state is a Nash equilibrium.
+    \item Let payoffs be Lipschitz, and let $x$ be a Nash equilibrium. Suppose that
+      $y \cdot F(y) < x \cdot F(y)$ for every $y \ne x$ close to $x$ with
+      $y \cdot F(x) = x \cdot F(x)$. Then $x$ is evolutionarily stable.
+    \item For continuous payoffs, if $a$ is the only best reply when everybody uses $a$, then this
+      state is evolutionarily stable.
+  \end{enumerate}
+  Theorem~13.8 of~\cite{Sandholm2015} states the third part for continuous payoffs. This is false. For
+  $F(x) = (0,\, 3\sqrt{x_3} - x_2,\, -1)$ the state $(1, 0, 0)$ satisfies the assumptions, but it is not
+  evolutionarily stable.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For the first part, a state $z$ close to $x$ is a mixture $\varepsilon y + (1 - \varepsilon) x$ with
+  $y = x + (z - x) / \varepsilon$. For the second part, let the share of the mutants tend to zero. For
+  the third part, let $\lambda$ be the share in $y$ of the actions that are not best replies to $x$.
+  Replace them by $x$, and call the result $b$. The assumption applies to $b$ and gives
+  $(b - x) \cdot F(b) \le 0$. Since $\|b - y\| \le 2 \lambda$, the gain $(b - x) \cdot F(y)$ is at most a
+  constant times $\|y - x\|\, \lambda$, and the actions that were replaced lose at least a constant times
+  $\lambda$. In the last part, $a$ is still the only best reply close to the state. For the
+  counterexample, take the states
+  $(1 - s - s^2, s, s^2)$, which earn $s^2$ on average.
+\end{proof}
+
+\begin{theorem}[Stability in random matching]
+  \label{thm:ess-matching}
+  \lean{GameTheoryLib.PopulationGame.resistsMutants_matching_iff, GameTheoryLib.PopulationGame.isEvolutionarilyStable_matching_iff, GameTheoryLib.PopulationGame.ResistsMutants.eq_of_isNashEquilibrium, GameTheoryLib.PopulationGame.ResistsMutants.isGloballyEvolutionarilyStable}
+  \leanok
+  \uses{thm:evolutionary-stability, thm:population-matching}
+  In random matching, a state $x$ resists all mutants if and only if it is a Nash equilibrium and
+  $y \cdot F(y) < x \cdot F(y)$ for every other best reply $y$ to
+  $x$~\cite[Theorems~5.64 and~5.65]{MaschlerSolanZamir2020}. With finitely many actions, this is
+  equivalent to evolutionary stability. Then no other Nash equilibrium uses only best replies to $x$.
+  If $x$ uses every action, it is globally evolutionarily stable.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:evolutionary-stability}
+  Payoffs are affine in the state, so the condition compares
+  $(1 - \varepsilon)(y - x) \cdot F(x) + \varepsilon (y - x) \cdot F(y)$ with zero for small
+  $\varepsilon$. Payoffs are also Lipschitz.
+\end{proof}
+
+\begin{theorem}[Contractive games]
+  \label{thm:contractive-games}
+  \lean{GameTheoryLib.PopulationGame.isNashEquilibrium_of_forall_le, GameTheoryLib.PopulationGame.IsContractive.isNashEquilibrium_mix, GameTheoryLib.PopulationGame.IsContractive.exists_isNashEquilibrium, GameTheoryLib.PopulationGame.IsStrictlyContractive.existsUnique_isNashEquilibrium, GameTheoryLib.PopulationGame.IsContractive, GameTheoryLib.PopulationGame.IsStrictlyContractive, GameTheoryLib.PopulationGame.IsContractive.isNashEquilibrium_iff, GameTheoryLib.PopulationGame.IsStrictlyContractive.isGloballyEvolutionarilyStable, GameTheoryLib.PopulationGame.IsGloballyEvolutionarilyStable.eq_of_isNashEquilibrium}
+  \leanok
+  \uses{def:evolutionary-stability}
+  Let there be finitely many actions. Suppose that $(y - x) \cdot (F(y) - F(x)) \le 0$ for all states,
+  and that payoffs are continuous. Then a Nash equilibrium exists. A state $x$ is a Nash equilibrium if
+  and only if $y \cdot F(y) \le x \cdot F(y)$ for all $y$, so mixtures of equilibria are
+  equilibria~\cite[Proposition~13.3 and Theorem~13.9]{Sandholm2015}. If
+  $(y - x) \cdot (F(y) - F(x)) < 0$ for $x \ne y$, then there is exactly one Nash equilibrium, and it is globally evolutionarily
+  stable~\cite[\S 13.7.4]{Sandholm2015}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Add the two inequalities. Conversely, apply the condition to mixtures of $y$ and $x$, and let the
+  weight of $y$ tend to zero. The field $-F$ is monotone, so its variational inequality on the simplex
+  has a solution, which is a Nash equilibrium.
+\end{proof}
+
+\section{The replicator dynamics}
+
+\begin{definition}[Replicator dynamics]
+  \label{def:replicator}
+  \lean{GameTheoryLib.PopulationGame.IsReplicatorSolution}
+  \leanok
+  \uses{def:population-game}
+  A path $x(t)$ of states follows the \emph{replicator dynamics} if
+  $\dot x_a = x_a \bigl(F_a(x) - x \cdot F(x)\bigr)$ for every action $a$ and time
+  $t \ge 0$~\cite[Example~13.6]{Sandholm2015}.
+\end{definition}
+
+\begin{theorem}[Existence and uniqueness]
+  \label{thm:replicator-exists}
+  \lean{GameTheoryLib.PopulationGame.IsLipschitz.exists_isReplicatorSolution, GameTheoryLib.PopulationGame.IsReplicatorSolution.eqOn, GameTheoryLib.MathlibExtras.exists_forall_hasDerivWithinAt_Ici}
+  \leanok
+  \uses{def:replicator}
+  For Lipschitz payoffs, exactly one path of the replicator dynamics starts at every state, and it
+  exists for all $t \ge 0$~\cite[Theorem~13.3]{Sandholm2015}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Write $x_a \propto p_a e^{S_a}$, where $p$ is the state at time zero. The scores $S$ solve
+  $\dot S = F(x)$. The right-hand side is a bounded Lipschitz function of $S$ on the whole space, so
+  solutions exist on every interval $[0, n]$ and agree with each other. For uniqueness, the replicator
+  field is Lipschitz on the simplex, so Gr\"onwall's inequality applies.
+\end{proof}
+
+\begin{theorem}[Long-run behavior]
+  \label{thm:replicator-limits}
+  \lean{GameTheoryLib.PopulationGame.IsReplicatorSolution.weights_pos, GameTheoryLib.PopulationGame.IsReplicatorSolution.weights_eq_zero, GameTheoryLib.PopulationGame.isReplicatorSolution_const_iff, GameTheoryLib.PopulationGame.IsNashEquilibrium.isReplicatorSolution, GameTheoryLib.PopulationGame.IsReplicatorSolution.isNashEquilibrium_of_tendsto, GameTheoryLib.PopulationGame.IsReplicatorSolution.monotoneOn_groupPayoff_matching}
+  \leanok
+  \uses{def:replicator}
+  Let payoffs be continuous.
+  \begin{enumerate}
+    \item Actions never appear or disappear in finite time.
+    \item A state is at rest if and only if all actions in use earn the same. Nash equilibria are at
+      rest.
+    \item If all actions are in use at time zero and $x(t)$ converges, then the limit is a Nash
+      equilibrium~\cite[\S 13.5.1.3]{Sandholm2015}.
+    \item In random matching with $u(a, b) = u(b, a)$, the average payoff never
+      decreases~\cite[Lemma~13.1 and Example~13.15]{Sandholm2015}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The growth rate of each share is bounded. If the limit is not a Nash equilibrium, then the share of a better action grows exponentially from some
+  time on, which is impossible. In the last part, the derivative is
+  $2 \sum_a x_a (F_a(x) - x \cdot F(x))^2$.
+\end{proof}
+
+\begin{theorem}[Dominated actions]
+  \label{thm:replicator-dominance}
+  \lean{GameTheoryLib.PopulationGame.IsReplicatorSolution.tendsto_weights_zero, GameTheoryLib.PopulationGame.IsEliminated, GameTheoryLib.PopulationGame.IsReplicatorSolution.tendsto_weights_zero_of_isEliminated, GameTheoryLib.PopulationGame.IsReplicatorSolution.tendsto_single, GameTheoryLib.Examples.TwoRounds.tendsto_two}
+  \leanok
+  \uses{def:replicator, thm:replicator-limits}
+  Let payoffs be continuous. Suppose that a mixture $q$ satisfies $F_a(x) < q \cdot F(x)$ in every state,
+  and that all actions of $q$ are in use at time zero. Then
+  $x_a(t) \to 0$~\cite[Theorem~13.10]{Sandholm2015}. The source treats a single action $q$ and paths that
+  use all actions. If all actions are in use at time zero, the same
+  holds for all actions that are removed by iterated elimination~\cite[\S 13.8.1]{Sandholm2015}. If only
+  one action is left, then in the long run everybody uses it.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The logarithm of $x_a$ plus the relative entropy of $q$ has the derivative $F_a(x) - q \cdot F(x)$,
+  which is at most some $-c < 0$ by compactness. The relative entropy is not negative, so $x_a$ is at
+  most a constant times $e^{-ct}$. For iterated elimination, the shares that were removed before tend to
+  zero. So the derivative is at most $-c/2$ from some time on.
+\end{proof}
+
+\begin{theorem}[Convergence to stable states]
+  \label{thm:replicator-convergence}
+  \lean{GameTheoryLib.MathlibExtras.relEntropy, GameTheoryLib.PopulationGame.IsReplicatorSolution.hasDerivWithinAt_relEntropy, GameTheoryLib.PopulationGame.IsGloballyEvolutionarilyStable.tendsto, GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_forall_mem, GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto, GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto, GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem}
+  \leanok
+  \uses{def:replicator, def:evolutionary-stability, thm:contractive-games, thm:replicator-exists, thm:replicator-limits}
+  Let payoffs be continuous. A globally evolutionarily stable state $p$ attracts every path that uses
+  all actions of $p$ at time zero. An evolutionarily stable state is asymptotically stable: paths that
+  start close to it stay close to it and converge to it~\cite[\S 13.7.5.1]{Sandholm2015}. In a strictly
+  contractive game, all paths that use every action at time zero converge to the only Nash equilibrium.
+
+  Conversely, let payoffs be Lipschitz. If paths that start close to a state stay close to it, then it
+  is a Nash equilibrium~\cite[\S 13.5.1.3]{Sandholm2015}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The relative entropy $\sum_a p_a \log (p_a / x_a)$ has the derivative $(x - p) \cdot F(x)$. It is at
+  least $\sum_a (\sqrt{p_a} - \sqrt{x_a})^2$, so it is small only close to $p$. If it did not tend to
+  zero, the path would stay in a compact set without $p$, on which the derivative is at most
+  $-c < 0$. In the local case, a path with small relative entropy at time zero cannot leave the
+  neighborhood, because the relative entropy does not increase there. For the last part, suppose that
+  the action $a$ earns more than the average at the state. Take a path that starts nearby and uses $a$.
+  If it stayed nearby, the share of $a$ would grow exponentially.
+\end{proof}
+
+\section{Examples}
+
+\begin{theorem}[No common barrier]
+  \label{thm:no-common-barrier}
+  \lean{GameTheoryLib.Examples.NoCommonBarrier.resistsMutants_state, GameTheoryLib.Examples.NoCommonBarrier.not_isEvolutionarilyStable_state}
+  \leanok
+  \uses{thm:evolutionary-stability, thm:ess-matching}
+  For $F(x) = (0,\, -4 x_2^3,\, 5 x_2^2 - x_3)$, the state $(1, 0, 0)$ resists all mutants, but it is not
+  evolutionarily stable. So the two notions differ outside random matching.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Against $x = (1, 0, 0)$, we have $(y - x) \cdot F(y) = -(y_3 - y_2^2)(y_3 - 4 y_2^2)$. This is negative
+  close to $x$ on every ray from $x$, but positive on the curve $y_3 = 2 y_2^2$.
+\end{proof}
+
+\begin{theorem}[Doves and hawks]
+  \label{thm:hawk-dove}
+  \lean{GameTheoryLib.Examples.HawkDove.isGloballyEvolutionarilyStable_balance, GameTheoryLib.Examples.HawkDove.tendsto_balance, GameTheoryLib.Examples.HawkDove.isNashEquilibrium_hawks, GameTheoryLib.Examples.HawkDove.not_isEvolutionarilyStable_hawks}
+  \leanok
+  \uses{thm:ess-matching, thm:replicator-convergence}
+  A dove earns $4$ against a dove and $2$ against a hawk. A hawk earns $8$ against a dove and $1$
+  against a hawk. One dove for every four hawks is globally evolutionarily stable, and it attracts every
+  path that starts with both. If all payoffs except $4$ are equal to $2$, then a population of hawks is a
+  Nash equilibrium that is not evolutionarily
+  stable~\cite[Examples~5.61, 5.62 and~5.67]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Against the state $y$, the mixture earns $(5 y_1 - 1)^2 / 5$ more than the average, where $y_1$ is the
+  share of doves. In the second game, doves are also best replies to hawks, and they earn more against
+  each other.
+\end{proof}
+
+\begin{theorem}[Rock, paper, scissors]
+  \label{thm:rps-replicator}
+  \lean{GameTheoryLib.Examples.RockPaperScissors.isNashEquilibrium_center, GameTheoryLib.Examples.RockPaperScissors.isGloballyEvolutionarilyStable_center, GameTheoryLib.Examples.RockPaperScissors.tendsto_center, GameTheoryLib.Examples.RockPaperScissors.monotoneOn_relEntropy, GameTheoryLib.Examples.RockPaperScissors.relEntropy_eq, GameTheoryLib.Examples.RockPaperScissors.not_tendsto_center}
+  \leanok
+  \uses{thm:replicator-convergence}
+  A win yields $w$ and a loss costs $l$. The state $(1/3, 1/3, 1/3)$ is a Nash equilibrium. If $w > l$,
+  it is globally evolutionarily stable, and it attracts every path that uses all three actions. If
+  $w \le l$, no path converges to it, except the constant
+  one~\cite[Examples~13.20 and~13.26]{Sandholm2015}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  In the state $y$, the equilibrium earns $\frac{w - l}{2} \sum_a (y_a - 1/3)^2$ more than the average.
+  If $w \le l$ and all actions are in use, the relative entropy does not decrease, so it cannot tend to
+  zero. If an action is not in use at time zero, it never appears.
+\end{proof}

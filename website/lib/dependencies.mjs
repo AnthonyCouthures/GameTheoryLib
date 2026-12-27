@@ -18,6 +18,7 @@ const pillarAccents = {
   Repeated: '#321963',
   MeanField: '#1f6f43',
   Coalitional: '#8a3a1c',
+  Population: '#55651a',
   Examples: '#9a5b13',
   Papers: '#60518c',
 }
@@ -381,7 +382,7 @@ function buildProofModel(data, proofs, arch) {
     byPillar.get(d.file.pillar).push(d)
   }
 
-  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Information', 'Repeated', 'MeanField', 'Coalitional', 'MathlibExtras', 'Examples']
+  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Information', 'Repeated', 'MeanField', 'Coalitional', 'Population', 'MathlibExtras', 'Examples']
   const pillarOrder = [
     ...preferredOrder.filter(p => byPillar.has(p)),
     ...[...byPillar.keys()].filter(p => !preferredOrder.includes(p)),

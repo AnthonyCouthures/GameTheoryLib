@@ -22,7 +22,7 @@ phase status is summarized in [Milestones & Status](#milestones--status) below.
 - **Representation-first pillars:** Top-level directories represent distinct
   mathematical game representations or orthogonal structural layers
   (`NormalForm/`, `Dynamic/`, `ExtensiveForm/`, `Repeated/`,
-  `Coalitional/` and `Information/`). Each representation owns its own
+  `Coalitional/`, `Population/` and `Information/`). Each representation owns its own
   zero-sum theory (`NormalForm/ZeroSum/`, `Dynamic/Minimax` and
   `ExtensiveForm/ZeroSum/`). The tree pillar imports the state-space and
   strategic pillars. All bridges follow the [acyclic graph](ARCHITECTURE.md).
@@ -64,6 +64,7 @@ GameTheoryLib/
                   subgame perfection, pure saddle values and the feedback Nash bridge
   MeanField/      Discrete-time mean field games, population flows and equilibria
   Coalitional/    Games with transferable utility, imputations, the core and the Shapley value
+  Population/     Games in large populations, evolutionary stability and the replicator dynamics
   Examples/       Canonical games, control/info benchmarks, and counterexamples
 ```
 
@@ -97,6 +98,7 @@ and references.
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
+| [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
 
 ---
 
@@ -562,6 +564,26 @@ In 8E, the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean
 empty: for all balanced weights, the weighted sum of the worths is at most the worth of all players.
 It is enough to check finitely many weights.
 The [pair game](GameTheoryLib/Examples/Coalitional/PairGame.lean) shows the condition for three players.
+
+In 9A, a [population game](GameTheoryLib/Population/Defs.lean) gives the payoff of every action as a
+function of the population state. A state is
+[evolutionarily stable](GameTheoryLib/Population/Stability.lean) if it earns more than the average in
+every other nearby state. This holds if and only if there is one invasion barrier for all mutants. For
+Lipschitz payoffs it is enough that a Nash equilibrium beats the nearby alternative best replies. This
+is [false for continuous payoffs](GameTheoryLib/Examples/Population/RootPayoffs.lean), which corrects a
+theorem of `[San15]`. For continuous payoffs,
+[contractive games](GameTheoryLib/Population/Contractive.lean) have a Nash equilibrium, and strictly
+contractive games have exactly one.
+
+In 9B, the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) let the share of an action
+grow with its payoff. For Lipschitz payoffs, exactly one path
+[starts at every state](GameTheoryLib/Population/Existence.lean).
+[Strictly dominated actions](GameTheoryLib/Population/Dominance.lean) vanish if the actions that
+dominate them are in use. If all actions are in use, this extends to iterated elimination.
+[Evolutionarily stable states](GameTheoryLib/Population/Convergence.lean) attract all paths that start
+nearby. In a strictly contractive game with continuous payoffs, all paths that use every action converge to the only Nash
+equilibrium. In [rock, paper, scissors](GameTheoryLib/Examples/Population/RockPaperScissors.lean) the
+dynamics converge to the equilibrium only if a win is worth more than a loss costs.
 
 ### How the Upcoming Tracks Connect
 

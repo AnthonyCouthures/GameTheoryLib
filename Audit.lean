@@ -459,6 +459,32 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
 
+-- Phase 9 · Population games (9A–9B)
+#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
+#print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier
+#print axioms GameTheoryLib.PopulationGame.IsLipschitz.isEvolutionarilyStable
+#print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.isNashEquilibrium
+#print axioms GameTheoryLib.PopulationGame.resistsMutants_matching_iff
+#print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_matching_iff
+#print axioms GameTheoryLib.PopulationGame.ResistsMutants.isGloballyEvolutionarilyStable
+#print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_single
+#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_of_forall_le
+#print axioms GameTheoryLib.PopulationGame.IsContractive.isNashEquilibrium_iff
+#print axioms GameTheoryLib.PopulationGame.IsContractive.exists_isNashEquilibrium
+#print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.existsUnique_isNashEquilibrium
+#print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.isGloballyEvolutionarilyStable
+#print axioms GameTheoryLib.PopulationGame.IsLipschitz.exists_isReplicatorSolution
+#print axioms GameTheoryLib.PopulationGame.IsReplicatorSolution.eqOn
+#print axioms GameTheoryLib.PopulationGame.IsReplicatorSolution.tendsto_weights_zero
+#print axioms GameTheoryLib.PopulationGame.IsReplicatorSolution.tendsto_weights_zero_of_isEliminated
+#print axioms GameTheoryLib.PopulationGame.IsReplicatorSolution.isNashEquilibrium_of_tendsto
+#print axioms GameTheoryLib.PopulationGame.IsReplicatorSolution.monotoneOn_groupPayoff_matching
+#print axioms GameTheoryLib.PopulationGame.IsGloballyEvolutionarilyStable.tendsto
+#print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_forall_mem
+#print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto
+#print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto
+#print axioms GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -627,6 +653,19 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.PairGame.notMem_core_of_neg
 #print axioms GameTheoryLib.Examples.SquareGame.proportional_mem_core
 #print axioms GameTheoryLib.Examples.SquareGame.worth_add_worth_eq
+
+-- Headline worked examples · Population
+#print axioms GameTheoryLib.Examples.HawkDove.isGloballyEvolutionarilyStable_balance
+#print axioms GameTheoryLib.Examples.HawkDove.tendsto_balance
+#print axioms GameTheoryLib.Examples.HawkDove.not_isEvolutionarilyStable_hawks
+#print axioms GameTheoryLib.Examples.NoCommonBarrier.resistsMutants_state
+#print axioms GameTheoryLib.Examples.NoCommonBarrier.not_isEvolutionarilyStable_state
+#print axioms GameTheoryLib.Examples.RockPaperScissors.tendsto_center
+#print axioms GameTheoryLib.Examples.RockPaperScissors.not_tendsto_center
+#print axioms GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state
+#print axioms GameTheoryLib.Examples.RootPayoffs.groupPayoff_lt_of_eq
+#print axioms GameTheoryLib.Examples.RootPayoffs.not_isEvolutionarilyStable_state
+#print axioms GameTheoryLib.Examples.TwoRounds.tendsto_two
 
 -- Published paper maps and separately numbered companion results
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem4_1

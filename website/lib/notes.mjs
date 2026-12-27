@@ -78,6 +78,7 @@ export const modules = {
   'GameTheoryLib.Repeated.NoRegret.Defs': { title: 'Regret and empirical play' },
   'GameTheoryLib.MeanField.Basic': { title: 'Mean field model' },
   'GameTheoryLib.Coalitional.Defs': { title: 'Coalitional model' },
+  'GameTheoryLib.Population.Defs': { title: 'Population model' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
   'GameTheoryLib.MathlibExtras.StdSimplexPMF': { title: 'Standard simplex PMF' },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },

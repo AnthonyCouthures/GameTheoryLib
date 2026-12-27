@@ -30,7 +30,7 @@ statements, and notation in `GameTheoryLib`.
 | Key | Source | Role | Primary Coverage in `GameTheoryLib` |
 |---|---|---|---|
 | `[BO99]` | Tamer Başar & Geert Jan Olsder, *Dynamic Noncooperative Game Theory* (2nd ed., SIAM, 1999) | Primary spine (textbook) | `NormalForm/` (finite & continuous static games, zero-sum, Stackelberg), `Dynamic/` (multi-stage DP, information structures, feedback Nash, LQ/Riccati), future continuous-time games. |
-| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`. See the [errata and proof notes](plans/MSZ20-errata.md) on ch. 14. |
+| `[MSZ20]` | Michael Maschler, Eilon Solan & Shmuel Zamir, *Game Theory* (2nd ed., Cambridge University Press, 2020) | Primary spine (textbook) | `NormalForm/` (mixed Nash, correlated eq.), `ExtensiveForm/` (trees, info sets, Kuhn's theorem, SPE, sequential eq.), `Information/` (Bayesian games, signaling), `Repeated/` (approachability, repeated games), `Coalitional/`, `Population/` (evolutionarily stable strategies, §5.9). See the [errata and proof notes](plans/MSZ20-errata.md) on ch. 14. |
 
 *(Optional free online companion for concise definitions: `[OR94]` Martin J. Osborne & Ariel Rubinstein, *A Course in Game Theory*, MIT Press, 1994.)*
 
@@ -121,5 +121,11 @@ statements, and notation in `GameTheoryLib`.
 | `[Sha67]` | Working paper | Lloyd S. Shapley, *"On Balanced Sets and Cores"*, *Naval Research Logistics Quarterly* 14(4), 453–460 (1967) | Balanced sets & games with a nonempty core, §3 and Theorems 1 and 2 (`Coalitional/Balanced`, Phase 8E). Numbering of the RAND memorandum RM-4601-PR (June 1965). See the [errata and proof notes](plans/Sha67-errata.md). |
 | `[Sha71]` | Working paper | Lloyd S. Shapley, *"Cores of Convex Games"*, *Int. J. Game Theory* 1, 11–26 (1971) | Convex games, marginal vectors & the core, §2, Theorems 2, 4, 5, 7 and 8 and equation (20) (`Coalitional/MarginalVector`, `Coalitional/Convex`, Phase 8D); stable sets, §4.3 (`Coalitional/Domination`). Numbering of the RAND report P-4620 (April 1971). See the [errata and proof notes](plans/Sha71-errata.md). |
 | `[Ui00]` | Working paper | Takashi Ui, *"A Shapley Value Representation of Potential Games"*, *Games and Economic Behavior* 31(1), 121–135 (2000) | Dividends & values of subgames, §4 (`Coalitional/Dividend`, `Coalitional/ShapleyValue`, Phase 8B); exact potential games & Shapley values, Theorems 2 and 3 (`NormalForm/Potential/Interaction`, `Coalitional/PotentialGames`, Phase 8C). Numbering of the author's version of February 1999. See the [errata and proof notes](plans/Ui00-errata.md). |
+
+### `Population/` (Population Games & Evolutionary Dynamics)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[San15]` | Survey chapter | William H. Sandholm, *"Population Games and Deterministic Evolutionary Dynamics"*, *Handbook of Game Theory with Economic Applications* 4, ch. 13, 703–778 (2015) | Population games, evolutionary stability & contractive games, §§13.2.1 and 13.7 (`Population/Defs`, `Population/Stability`, `Population/Contractive`, Phase 9A); replicator dynamics, Theorems 13.3 and 13.10, Lemma 13.1 and §§13.5.1.3, 13.7.5.1 and 13.8.1 (`Population/Replicator`, `Population/Existence`, `Population/Dominance`, `Population/Convergence`, Phase 9B). See the [errata and proof notes](plans/San15-errata.md). |
 
 *(Supplementary reference used for early worked examples and intuition: `[LaV06]` Steven M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006, §9.3.)*
