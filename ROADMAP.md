@@ -96,7 +96,7 @@ and references.
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
-| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
+| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), and a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time | **Proved** · 7A–7F |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
 
@@ -532,7 +532,15 @@ is concave, suitable weights bound the error of the last of $K$ rounds by order 
 other weights bound the smallest error by order $1/K$. Without concavity, constant weights bound the
 smallest error by order $1/\sqrt K$. With $N$ players, the error from 7D is added. In the
 [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and $\kappa=1$, two
-rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$. The [notes on Phase 7](plans/7.md) explain the proofs.
+rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$.
+
+In 7F, a mean field game with one decision time is a
+[population game](GameTheoryLib/MeanField/Population.lean). Its actions are plans, which choose an
+action for every initial state. Conversely, a population game is a mean field game with one decision
+time and one state, and it is contractive exactly when the mean field game is monotone. In the
+[game of owners and intruders](GameTheoryLib/Examples/MeanField/OwnersAndIntruders.lean), hawks and doves
+who know their role earn $5$ on average instead of $12/5$. The [notes on Phase 7](plans/7.md)
+explain the proofs.
 
 In 8A, a [coalitional game](GameTheoryLib/Coalitional/Defs.lean) assigns a worth to every finite
 set of players. An [imputation](GameTheoryLib/Coalitional/Core.lean) exists exactly when the players

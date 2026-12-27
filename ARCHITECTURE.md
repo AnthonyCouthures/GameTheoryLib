@@ -35,14 +35,13 @@ creates collisions. `GameTheoryLib` therefore follows three strict structural ru
    `NormalForm/`.
 3. **Leaf-only cross-pillar bridges & emergent DAG depth.**
    Cross-pillar bridges must live in dedicated leaf modules (such as
-   `ExtensiveForm/FeedbackNash.lean`, `Population/NormalForm.lean`, or future
-   `MeanField/Population.lean` and `MeanField/LQ/`), never in a pillar's
+   `ExtensiveForm/FeedbackNash.lean`, `MeanField/Population.lean`,
+   `Population/NormalForm.lean`, or future `MeanField/LQ/`), never in a pillar's
    `Defs.lean` or `Basic.lean`, so core definitions stay low-coupling. Pillar
    layers (`L0`/`L1`/`L2`/`L3+` on the dependency graph) are emergent
    longest-path depths in the acyclic import DAG, not fixed buckets: planned
    bridges (`Information/Experiments ──► Repeated/PublicMonitoring`,
-   `Information ──► Dynamic`, `Population ──► MeanField`, and
-   `Dynamic/LQ ──► MeanField`) naturally lift richer pillars to higher layers
+   `Information ──► Dynamic`, and `Dynamic/LQ ──► MeanField`) naturally lift richer pillars to higher layers
    without forcing artificial dependencies.
 
 Create a new top-level pillar or subdirectory **only** when landing proved,
@@ -260,6 +259,7 @@ GameTheoryLib/
 │   ├── FinitePopulation.lean             N-player game & ε-Nash bounds against own-history deviations
 │   ├── Flow.lean                         feasible flows & the policies that generate them
 │   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
+│   ├── Population.lean                   one decision time: bridge to population games
 │   ├── Potential.lean                    potentials on laws: maximizers are equilibria
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── Coalitional.lean                    (umbrella)
@@ -319,11 +319,10 @@ Active pillars (strictly acyclic):
                          │            ▼
                          ├─────► ExtensiveForm
                          ├──► Information
-                         ├──► MeanField
+                         ├──► Population ──► MeanField
                          ├──► Coalitional
-                         ├──► Population
                          └──► Repeated
-  Each game pillar also uses MathlibExtras directly.
+  Each game pillar also uses MathlibExtras directly, and MeanField uses NormalForm directly.
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
@@ -338,6 +337,7 @@ Active module flow:
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
+  Population/Defs + MeanField/Monotone ──► MeanField/Population
   {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
   NormalForm/Constrained ──► Information/Teams/Defs

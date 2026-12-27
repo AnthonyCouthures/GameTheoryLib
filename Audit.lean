@@ -407,7 +407,7 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
--- Phase 7 · Mean field games (7A–7E)
+-- Phase 7 · Mean field games (7A–7F)
 #print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet
@@ -435,6 +435,12 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_last
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best
 #print axioms GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const
+#print axioms GameTheoryLib.MeanFieldGame.isNashEquilibrium_toPopulationGame_iff
+#print axioms GameTheoryLib.MeanFieldGame.exists_planPolicy_eq
+#print axioms GameTheoryLib.MeanFieldGame.continuous_payoff_toPopulationGame
+#print axioms GameTheoryLib.MeanFieldGame.IsMonotone.isContractive_toPopulationGame
+#print axioms GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff
+#print axioms GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff
 
 -- Phase 8 · Coalitional games (8A–8E)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
@@ -640,6 +646,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.FictitiousPlayTransform.hasFPPS_transformed
 
 -- Headline worked examples · MeanField
+#print axioms GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_without_roles_iff
+#print axioms GameTheoryLib.Examples.OwnersAndIntruders.isEvolutionarilyStable_of_ne
+#print axioms GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_of_ne
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
 #print axioms GameTheoryLib.Examples.TwoSites.exists_isEquilibrium
 #print axioms GameTheoryLib.Examples.TwoSites.isStrictAt_one

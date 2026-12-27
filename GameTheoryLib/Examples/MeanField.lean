@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Examples.MeanField.OwnersAndIntruders
 public import GameTheoryLib.Examples.MeanField.PushingCost
 public import GameTheoryLib.Examples.MeanField.TwoSites
 
