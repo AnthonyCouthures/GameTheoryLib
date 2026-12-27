@@ -4,7 +4,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
 import Mathlib.Analysis.ODE.ExistUnique
-import Mathlib.Tactic.Linarith
 
 /-!
 # Global solutions of bounded Lipschitz differential equations

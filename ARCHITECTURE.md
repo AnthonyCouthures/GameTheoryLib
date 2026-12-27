@@ -397,7 +397,7 @@ Active module flow:
   Coalitional/ShapleyAxioms ──► Coalitional/MarginalVector
   Coalitional/{Domination, MarginalVector} ──► Coalitional/Convex
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
-  NormalForm/TwoPlayer ──► Population/Defs ──► Population/{Stability, Replicator}
+  NormalForm/TwoPlayer ──► NormalForm/MixedStrategy ──► Population/Defs ──► Population/{Stability, Replicator}
   MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
   MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
   MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance

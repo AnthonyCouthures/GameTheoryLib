@@ -3,14 +3,11 @@ module
 public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.NormalForm.MixedStrategy
-public import GameTheoryLib.NormalForm.TwoPlayer
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Topology.Algebra.Ring.Real
 
 import GameTheoryLib.MathlibExtras.ProductLaw
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Population games
@@ -91,15 +88,27 @@ theorem IsNashEquilibrium.payoff_eq (h : G.IsNashEquilibrium x) {a : A}
   exact (iConvexComb_mono fun b _ => isNashEquilibrium_iff_forall_mem_support.mp h a ha b).trans_eq
     (iConvexComb_const x _)
 
-/-- The state `x` is a Nash equilibrium of random matching if and only if the pair `(x, x)` is a
-Nash equilibrium in mixed strategies of the symmetric two-player game. -/
+/-- The state `x` is a Nash equilibrium of random matching if and only if the profile in which both
+players use the mixed strategy `x` is a Nash equilibrium of the symmetric two-player game. -/
 theorem isNashEquilibrium_matching_iff {A : Type*} {u : A → A → ℝ} {x : MixedStrategy A} :
     (matching u).IsNashEquilibrium x ↔
-      (TwoPlayerGame.mk (fun p q : MixedStrategy A => p.iConvexComb fun a => q.iConvexComb (u a))
-        fun p q => q.iConvexComb fun b => p.iConvexComb (u b)).toStrategicGame.IsNashEquilibrium
-        (TwoPlayerGame.profile _ x x) := by
-  rw [TwoPlayerGame.isNashEquilibrium_iff]
-  exact ⟨fun h => ⟨h, h⟩, fun h => h.1⟩
+      (TwoPlayerGame.mk u fun a b => u b a).toStrategicGame.mixedExtension.IsNashEquilibrium
+        (fun | .row => x | .col => x) := by
+  constructor
+  · rintro h (_ | _) p
+    · rw [StrategicGame.mixedExtension_payoff, StrategicGame.mixedExtension_payoff,
+        TwoPlayerGame.expectedPayoff_eq_iConvexComb, TwoPlayerGame.expectedPayoff_eq_iConvexComb]
+      exact h p
+    · rw [StrategicGame.mixedExtension_payoff, StrategicGame.mixedExtension_payoff,
+        TwoPlayerGame.expectedPayoff_eq_iConvexComb, TwoPlayerGame.expectedPayoff_eq_iConvexComb]
+      exact (iConvexComb_comm x p fun a b => u b a).trans_le
+        ((h p).trans_eq (iConvexComb_comm x x u))
+  · intro h y
+    have h₁ := h .row y
+    rw [StrategicGame.mixedExtension_payoff, StrategicGame.mixedExtension_payoff,
+      TwoPlayerGame.expectedPayoff_eq_iConvexComb,
+      TwoPlayerGame.expectedPayoff_eq_iConvexComb] at h₁
+    exact h₁
 
 section Topology
 

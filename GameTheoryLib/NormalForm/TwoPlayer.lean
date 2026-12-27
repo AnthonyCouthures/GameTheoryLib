@@ -2,6 +2,8 @@ module
 
 public import GameTheoryLib.NormalForm.Basic
 public import Mathlib.Algebra.Order.Group.Unbundled.Basic
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.Fintype.Defs
 
 /-!
 # Two-player and zero-sum games
@@ -21,6 +23,10 @@ inductive TwoPlayer where
   | row
   | col
   deriving DecidableEq
+
+instance : Fintype TwoPlayer where
+  elems := {.row, .col}
+  complete i := by cases i <;> simp
 
 /-- A two-player strategic game with action types `A` and `B` and payoff scale `U`. -/
 structure TwoPlayerGame (A : Type u) (B : Type v) (U : Type w) where

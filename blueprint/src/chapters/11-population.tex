@@ -24,7 +24,7 @@ are stable, and how the state changes if successful actions spread.
 
 \begin{theorem}[Random matching]
   \label{thm:population-matching}
-  \lean{GameTheoryLib.PopulationGame.matching, GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff}
+  \lean{GameTheoryLib.PopulationGame.matching, GameTheoryLib.TwoPlayerGame.expectedPayoff_eq_iConvexComb, GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff}
   \leanok
   \uses{def:population-game, def:mixed-extension}
   Let agents be matched at random to play a symmetric game with the payoff $u(a, b)$ of $a$ against
@@ -34,7 +34,9 @@ are stable, and how the state changes if successful actions spread.
 
 \begin{proof}
   \leanok
-  Both statements say that no mixed strategy earns more than $x$ against $x$.
+  The expected payoff of a mixed strategy $y$ against $x$ is
+  $\sum_a \sum_b y_a x_b\, u(a, b) = y \cdot F(x)$. So both statements say that no mixed strategy earns
+  more than $x$ against $x$.
 \end{proof}
 
 \section{Evolutionary stability}

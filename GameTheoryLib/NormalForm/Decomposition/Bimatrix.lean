@@ -24,10 +24,6 @@ namespace GameTheoryLib
 open PayoffSpace TwoPlayer
 open scoped RealInnerProductSpace
 
-instance : Fintype TwoPlayer where
-  elems := {row, col}
-  complete i := by cases i <;> simp
-
 /-- A sum over both players consists of the row and column terms. -/
 theorem TwoPlayer.sum_eq {M : Type*} [AddCommMonoid M] (f : TwoPlayer → M) :
     ∑ i, f i = f row + f col := by

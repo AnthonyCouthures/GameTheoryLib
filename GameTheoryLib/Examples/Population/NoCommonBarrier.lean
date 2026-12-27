@@ -5,7 +5,6 @@ public import GameTheoryLib.Population.Stability
 import GameTheoryLib.MathlibExtras.SimplexTopology
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring

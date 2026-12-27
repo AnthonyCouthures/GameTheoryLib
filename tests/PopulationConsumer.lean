@@ -13,6 +13,11 @@ section Equilibrium
 example (c : MixedStrategy A → ℝ) : IsNashEquilibrium ⟨fun x _ => c x⟩ x :=
   isNashEquilibrium_iff_forall_mem_support.mpr fun _ _ _ => le_rfl
 
+-- In random matching, a Nash equilibrium of the population gives one in mixed strategies.
+example {u : A → A → ℝ} (h : (matching u).IsNashEquilibrium x) :
+    ∃ μ, (TwoPlayerGame.mk u fun a b => u b a).toStrategicGame.mixedExtension.IsNashEquilibrium μ :=
+  ⟨_, isNashEquilibrium_matching_iff.mp h⟩
+
 end Equilibrium
 
 section Stability

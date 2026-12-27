@@ -5,7 +5,6 @@ public import GameTheoryLib.Population.Convergence
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Doves and hawks

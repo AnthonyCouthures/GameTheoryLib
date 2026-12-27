@@ -13,7 +13,6 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Evolutionary stability and the replicator dynamics
