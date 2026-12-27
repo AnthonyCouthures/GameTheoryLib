@@ -222,6 +222,23 @@ example : ¬ PlanarTargets.game.IsApproachable (PlanarTargets.target (2 / 3)) :=
 
 end PlanarTargets
 
+section TruncatedTarget
+
+open TruncatedTarget VectorGame
+
+-- The part of a B-set in a ball that contains the payoffs need not be a B-set.
+example : ∃ S : Set (EuclideanSpace ℝ (Fin 2)), game.IsBSet S ∧
+    (∀ u w, game.payoff u w ∈ Metric.closedBall 0 4) ∧
+      ¬ game.IsBSet (S ∩ Metric.closedBall 0 4) :=
+  ⟨target, isBSet_target, fun u w => mem_closedBall_zero_iff.mpr (norm_payoff_le u w),
+    not_isBSet_inter_closedBall⟩
+
+-- An approachable set need not be a B-set.
+example : ∃ S : Set (EuclideanSpace ℝ (Fin 2)), game.IsApproachable S ∧ ¬ game.IsBSet S :=
+  ⟨_, isApproachable_inter_closedBall, not_isBSet_inter_closedBall⟩
+
+end TruncatedTarget
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real

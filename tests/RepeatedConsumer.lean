@@ -42,6 +42,15 @@ example {G : VectorGame U W E} (z : E) :
   isApproachable_iff_isResponsive (Set.singleton_nonempty z) isCompact_singleton.isComplete
     (convex_singleton z)
 
+-- A B-set need not be convex, and any larger target is approachable too.
+example {G : VectorGame U W E} {S T : Set E} (h : G.IsBSet S) (hST : S ⊆ T) :
+    G.IsApproachable T :=
+  h.isApproachable.mono h.nonempty hST
+
+-- The whole space is a B-set of every game.
+example {G : VectorGame U W E} : G.IsBSet Set.univ :=
+  fun x _ hx => absurd (Set.mem_univ x) hx
+
 end Approachability
 
 section ArbitraryGame

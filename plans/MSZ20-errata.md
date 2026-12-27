@@ -7,12 +7,12 @@ Only §§14.1–14.7 and Exercises 14.28–14.30 and 14.33 were read with these 
 Lean formalizations of [approachability](5B.md) and of
 [repeated games with incomplete information](5H.md).
 
-Blackwell's Theorem 14.14 stands. The library proves its case of convex targets, with
-Theorem 14.24. Targets that are not convex are not in Lean.
+Blackwell's Theorem 14.14 stands. The library proves it for every B-set, and Theorem 14.24 for convex
+targets.
 
 | Finding | Printed book | Status |
 |---|---|---|
-| [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, repaired below, not in Lean |
+| [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
 | [Cross-references](#cross-references) | pp. 588, 597 and 602 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
 | [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample and corrected set proved |
@@ -28,31 +28,38 @@ $C\cap B$ is. But the strategy in the proof needs a B-set, and $C\cap B$ need no
 Here a B-set is meant as in the printed Definition 14.12 (p. 587). Its condition is only about the points
 $x\in F\setminus C$, where $F$ is the convex hull of the payoffs. This is enough for the proof, because all
 average payoffs lie in $F$. Other texts ask for the condition at every $x\notin C$. The example below is
-not a B-set in that stronger sense: at $x=(-0.2,-0.49)$ the closest point is $z$, and both payoffs lie on
-the wrong side. So it only concerns the printed definition.
+not a B-set in that stronger sense: at $x=(-1,0)$ the closest point is $z$, and both payoffs lie on the
+wrong side. So it only concerns the printed definition.
 
-For example, let Player 1 choose between the payoffs $(-1,0)$ and $(0,1)$, whatever Player 2 does. Let
-$M=1$, and let $C$ consist of $y=(-0.9,0.9)$, $z=(-0.2,-0.5)$ and the points $(t-1,t)$ with
-$0.69\le t\le1$. The set $F$ consists of the points $x_t=(t-1,t)$ with $0\le t\le1$. Let
-$t^*=0.1322/0.76\approx0.174$.
+For example, let Player 1 choose between the payoffs $(-4,0)$ and $(0,4)$, whatever Player 2 does. Let
+$M=4$, and let $C$ consist of $y=(-3,4)$, $z=(0,-1)$ and $m=(-1,3)$. The set $F$ consists of the points
+$x_t=(t-4,t)$ with $0\le t\le4$.
 
-- For $t\le t^*$ the point $y$ is a closest point of $C$ to $x_t$. The payoff $(0,1)$ lies on the far side
-  of the hyperplane through $y$ in Definition 14.12, because
-  $\langle y-x_t,(0,1)-y\rangle=0.18-t>0$.
-- For $t^*<t<0.69$ the closest point is $x_{0.69}$, and again $(0,1)$ lies on the far side. For $t\ge0.69$
-  the point $x_t$ is in $C$. So $C$ is a B-set.
-- The norm of $y$ is larger than 1, so $C\cap B$ does not contain $y$. The closest point of $C\cap B$ to
-  $x_0=(-1,0)$ is $z$. Both payoffs lie strictly on the near side of the hyperplane through $z$, because
-  $\langle z-x_0,(0,1)-z\rangle=-0.59$ and $\langle z-x_0,(-1,0)-z\rangle=-0.89$. So $C\cap B$ is not a B-set.
+- For $t\le1/2$ the point $y$ is a closest point of $C$ to $x_t$. The payoff $(0,4)$ lies on the far
+  side of the hyperplane through $y$ in Definition 14.12, because
+  $\langle y-x_t,(0,4)-y\rangle=3(1-t)>0$.
+- For $t>1/2$ the closest point is $m$, which lies in $F$, between the two payoffs. So one of the payoffs
+  lies on the far side, and $C$ is a B-set.
+- The norm of $y$ is 5, so $C\cap B$ does not contain $y$. The closest point of $C\cap B$ to
+  $x_0=(-4,0)$ is $z$. Both payoffs lie strictly on the near side of the hyperplane through $z$, because
+  $\langle z-x_0,(0,4)-z\rangle=-5$ and $\langle z-x_0,(-4,0)-z\rangle=-17$. So $C\cap B$ is not a B-set.
 
-The repair is to choose $M$ larger. Fix $c\in C$. If the payoffs have norm at most $M_0$, the points of $C$
+The set $C\cap B$ is still approachable, because Player 1 can reach $m$ by mixing the two payoffs. So
+it also shows that an approachable set need not be a B-set, as in Exercise 14.15 (p. 618). All of this is
+proved in [TruncatedTarget.lean](../GameTheoryLib/Examples/Repeated/TruncatedTarget.lean).
+
+One repair is to choose $M$ larger. Fix $c\in C$. If the payoffs have norm at most $M_0$, the points of $C$
 closest to a point of $F$ have norm at most $2M_0+\lVert c\rVert$. With this value as $M$, or 1 if it
 is smaller, the set $C\cap B$ has the same closest points, so it is a B-set if $C$ is. Only the constant
 in Lemma 14.15 changes.
 
-The Lean proof does not need this step. If every payoff is within $M$ of one point of a convex target,
-the projections of the averages are within $M$ of this point too
-(`Steers.integral_sq_infDist_le` in
+The Lean proof works without the ball. Fix $z\in C$, and let $M$ now bound the distances from $z$ to the
+payoffs. The average payoffs are within $M$ of $z$, so their closest points in $C$ are within $M$ of them,
+and every payoff is within $3M$ of these points. The proof of Lemma 14.15 then gives
+$\mathbb E\,d_t^2\le9M^2/t$. This is `IsBSet.exists_forall_integral_sq_infDist_le` in
+[BSet.lean](../GameTheoryLib/Repeated/Approachability/BSet.lean), and Theorem 14.14 is
+`IsBSet.isApproachable`. The target need not be closed. For convex targets the constant is $4M^2$, because
+the projection does not increase distances (`Steers.integral_sq_infDist_le` in
 [Steering.lean](../GameTheoryLib/Repeated/Approachability/Steering.lean)).
 
 ## Cross-references

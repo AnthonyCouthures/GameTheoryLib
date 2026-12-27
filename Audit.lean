@@ -277,6 +277,9 @@ run_cmd do
 #print axioms GameTheoryLib.VectorGame.approaches_of_integral_sq_infDist_le
 #print axioms GameTheoryLib.VectorGame.Approaches.isResponsive
 #print axioms GameTheoryLib.VectorGame.isApproachable_iff_isResponsive
+#print axioms GameTheoryLib.VectorGame.IsBSet.exists_forall_integral_sq_infDist_le
+#print axioms GameTheoryLib.VectorGame.IsBSet.isApproachable
+#print axioms GameTheoryLib.VectorGame.isApproachable_iff_isBSet
 
 -- Phase 5G · Stochastic games with any number of players
 #print axioms GameTheoryLib.MathlibExtras.eq_discountedSum
@@ -564,6 +567,9 @@ run_cmd do
 
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
+#print axioms GameTheoryLib.Examples.TruncatedTarget.isBSet_target
+#print axioms GameTheoryLib.Examples.TruncatedTarget.not_isBSet_inter_closedBall
+#print axioms GameTheoryLib.Examples.TruncatedTarget.isApproachable_inter_closedBall
 #print axioms GameTheoryLib.Examples.HiddenState.isUniformValue_of_nonneg
 #print axioms GameTheoryLib.Examples.HiddenState.isUniformValue_zero
 #print axioms GameTheoryLib.Examples.HiddenState.not_isApproachable_of_subset_below
