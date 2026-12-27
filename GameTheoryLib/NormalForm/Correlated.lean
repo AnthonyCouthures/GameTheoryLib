@@ -35,7 +35,8 @@ def IsApproxCCE (μ : StdSimplex ℝ G.Profile) (ε : ℝ) : Prop :=
 /-- Independent mixed strategies form an `ε`-coarse correlated equilibrium if and only if
 they form an `ε`-equilibrium of the mixed extension.
 
-Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1. -/
+Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1, for correlated
+equilibria, see `isApproxCE_independentProduct_iff`. -/
 theorem isApproxCCE_independentProduct_iff [Fintype N] (p : G.mixedExtension.Profile)
     (ε : ℝ) :
     G.IsApproxCCE (independentProduct p) ε ↔ G.mixedExtension.IsApproxNashEquilibrium ε p := by
@@ -67,7 +68,9 @@ theorem IsApproxCE.isApproxCCE {G : StrategicGame N ℝ} {μ : StdSimplex ℝ G.
   fun i a => h i (fun _ => a)
 
 /-- Resampling the recommendation independently of the opponents makes
-each departure function a mixture of fixed deviations. -/
+each departure function a mixture of fixed deviations.
+
+Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1. -/
 theorem isApproxCE_independentProduct_iff [Fintype N] (p : G.mixedExtension.Profile)
     (ε : ℝ) :
     G.IsApproxCE (independentProduct p) ε ↔ G.mixedExtension.IsApproxNashEquilibrium ε p := by

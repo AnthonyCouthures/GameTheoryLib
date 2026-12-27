@@ -33,7 +33,10 @@ Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Def
   ∀ s, (G.policyGame s).IsExactPotential (Φ s)
 
 /-- A Markov potential with payoffs between `-R` and `R` increases by at most
-`2 * |N| * R / (1 - β)` between any two policies. -/
+`2 * |N| * R / (1 - β)` between any two policies.
+
+Reference: Ding, Wei, Zhang & Jovanovic, *Independent Policy Gradient for Large-Scale Markov
+Potential Games* (arXiv:2202.04129v3), Lemma 18, for payoffs between zero and one. -/
 theorem IsMarkovPotential.iConvexComb_sub_le (hΦ : G.IsMarkovPotential Φ)
     (hR : ∀ s a i, |G.payoff s a i| ≤ R) (μ : StdSimplex ℝ S) (π π' : Policy S A) :
     (μ.iConvexComb fun s => Φ s π') - (μ.iConvexComb fun s => Φ s π) ≤

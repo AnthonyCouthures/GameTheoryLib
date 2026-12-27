@@ -524,6 +524,25 @@ This chapter develops Phase~2 of GameTheoryLib:
   column player's only best response there is the first column.
 \end{proof}
 
+\begin{proposition}[A game with no best response]
+  \label{prop:no-best-reply}
+  \lean{GameTheoryLib.Examples.NoBestReply.countable_profile, GameTheoryLib.Examples.NoBestReply.not_isBestResponse_no, GameTheoryLib.Examples.NoBestReply.no_best_response_cycle, GameTheoryLib.Examples.NoBestReply.not_isBestResponsePotential}
+  \leanok
+  \uses{def:best-response-potential}
+  Player~1 chooses $n \in \N$ and Player~2 answers yes or no. Against no, Player~1 receives $n$. Against
+  yes, they receive $1$ for $n = 0$ and $0$ otherwise. Player~2 prefers no to $n = 0$ and yes to all other
+  numbers. The game has countably many profiles and no best-response cycle, but no best-response potential.
+  So the characterizations in~\cite[Theorems~3.1 and~3.2]{Voorneveld2000} need the assumption that best
+  responses exist.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Against no, Player~1 has no best response. All other moves to best responses lead from $(n, \text{no})$
+  to $(n, \text{yes})$, then to $(0, \text{yes})$ and $(0, \text{no})$. A best-response potential would
+  increase along these moves. Then $0$ would maximize it against no, but $0$ is not a best response.
+\end{proof}
+
 \section{Stackelberg games and the value of commitment}
 
 \begin{definition}[Stackelberg responses, equilibria, and leader values]
@@ -1003,7 +1022,9 @@ This chapter develops Phase~2 of GameTheoryLib:
             \qquad \text{on } K \text{ for all } i, j.
           \]
   \end{enumerate}
-  For intervals of real numbers this is~\cite[Theorem~4.5]{MondererShapley1996}.
+  For intervals of real numbers, open or not, \cite[Theorem~4.5]{MondererShapley1996} gives the
+  equivalence and writes the potential as an integral along a path. Here the converse is for open sets, and
+  the integral is not stated.
 \end{theorem}
 
 \begin{proof}
@@ -2107,8 +2128,8 @@ weights are equal and cancel from the harmonicity test.
   be the social cost of a congestion game with nondecreasing resource costs.
   \begin{enumerate}
     \item If $y\, c_r(x + 1) \le \lambda\, y\, c_r(y) + \mu\, x\, c_r(x)$ for all $r \in R$ and
-          $x, y \in \N$, the game is $(\lambda, \mu)$-smooth for
-          $C$~\cite[Proposition~5.2]{Roughgarden2015}.
+          $x, y \in \N$, the game is $(\lambda, \mu)$-smooth for $C$. This is the main step
+          of~\cite[Proposition~5.2]{Roughgarden2015}, which does not assume the inequality for $y = 0$.
     \item If $c_r(n) = a_r n + b_r$ with $a_r, b_r \ge 0$ for every $r$, the game is
           $(5/3, 1/3)$-smooth for $C$~\cite[Example~2.5]{Roughgarden2015}.
   \end{enumerate}

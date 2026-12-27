@@ -146,7 +146,7 @@ private theorem exists_abs_sub_le :
 /-- An action that is in use at time `0` never disappears.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.5.1.3. -/
+13.5.1.3, for all imitative dynamics. -/
 theorem weights_pos (h : G.IsReplicatorSolution x) {a : A} (ha : 0 < (x 0).weights a)
     (ht : 0 ≤ t) : 0 < (x t).weights a := by
   obtain ⟨C, hC⟩ := exists_abs_sub_le hG
@@ -156,7 +156,7 @@ theorem weights_pos (h : G.IsReplicatorSolution x) {a : A} (ha : 0 < (x 0).weigh
 /-- An action that is not in use at time `0` never appears.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.5.1.3. -/
+13.5.1.3, for all imitative dynamics. -/
 theorem weights_eq_zero (h : G.IsReplicatorSolution x) {a : A} (ha : (x 0).weights a = 0)
     (ht : 0 ≤ t) : (x t).weights a = 0 := by
   obtain ⟨C, hC⟩ := exists_abs_sub_le hG
@@ -178,7 +178,7 @@ theorem weights_eq_zero (h : G.IsReplicatorSolution x) {a : A} (ha : (x 0).weigh
 equilibrium.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.5.1.3. -/
+13.5.1.3, for all imitative dynamics. -/
 theorem isNashEquilibrium_of_tendsto (h : G.IsReplicatorSolution x)
     (hx : ∀ a, 0 < (x 0).weights a) {p : MixedStrategy A} (hp : Tendsto x atTop (𝓝 p)) :
     G.IsNashEquilibrium p := by
@@ -202,7 +202,8 @@ end Finite
 decreases along the replicator dynamics.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Lemma 13.1
-and Example 13.15. -/
+and Example 13.15. The lemma covers all potential games and all dynamics with positive correlation,
+and the potential increases strictly except at rest. -/
 theorem monotoneOn_groupPayoff_matching [Finite A] {u : A → A → ℝ} (hu : ∀ a b, u a b = u b a)
     (h : (matching u).IsReplicatorSolution x) :
     MonotoneOn (fun t => (matching u).groupPayoff (x t) (x t)) (Ici 0) := by
@@ -252,7 +253,7 @@ end IsReplicatorSolution
 average payoff.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.5.1.3. -/
+13.5.1.3, for all imitative dynamics. -/
 theorem isReplicatorSolution_const_iff {p : MixedStrategy A} :
     G.IsReplicatorSolution (fun _ => p) ↔
       ∀ a ∈ p.weights.support, G.payoff p a = G.groupPayoff p p := by

@@ -3,7 +3,7 @@
 These are GameTheoryLib's working notes on Maschler, Solan & Zamir, *Game
 Theory*, 2nd edition, Cambridge University Press (2020). “Proved” refers to the
 Lean statement or counterexample. Numbers and pages follow the printed book.
-Only §§14.1–14.7 and Exercises 14.28–14.30 and 14.33 were read with these notes in mind, for the
+Only §§14.1–14.7 and the exercises that these notes and the Lean files cite were read with these notes in mind, for the
 Lean formalizations of [approachability](5B.md) and of
 [repeated games with incomplete information](5H.md).
 
@@ -13,11 +13,11 @@ targets.
 | Finding | Printed book | Status |
 |---|---|---|
 | [Target inside a ball](#target-inside-a-ball) | Proof of Theorem 14.14, p. 589 | Missing step, counterexample and repaired theorem proved |
-| [Cross-references](#cross-references) | pp. 588, 597 and 602 | Misprints |
+| [Cross-references](#cross-references) | pp. 588, 597, 602 and 615–627 | Misprints |
 | [Proposition 14.36](#proposition-1436) | p. 603 | Misprints, not in Lean |
-| [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample and corrected set proved |
+| [Exercise 14.29 (d)](#exercise-1429-d) | p. 622 | False for $p\ne1/2$, counterexample proved, corrected set |
 | [Exercise 14.33 (k)](#exercise-1433-k) | p. 627 | Misprint, corrected in Lean |
-| [Exercise 14.33 (o)](#exercise-1433-o) | p. 627 | Holds up to every $\varepsilon>0$, proved |
+| [Exercise 14.33 (o)](#exercise-1433-o) | p. 627 | Holds up to every $\varepsilon>0$. Proved for a strategy that depends on $\varepsilon$ |
 
 ## Target inside a ball
 
@@ -27,7 +27,7 @@ $C\cap B$ is. But the strategy in the proof needs a B-set, and $C\cap B$ need no
 
 Here a B-set is meant as in the printed Definition 14.12 (p. 587). Its condition is only about the points
 $x\in F\setminus C$, where $F$ is the convex hull of the payoffs. This is enough for the proof, because all
-average payoffs lie in $F$. Other texts ask for the condition at every $x\notin C$. The example below is
+average payoffs lie in $F$. One could also ask for the condition at every $x\notin C$. The example below is
 not a B-set in that stronger sense: at $x=(-1,0)$ the closest point is $z$, and both payoffs lie on the
 wrong side. So it only concerns the printed definition.
 
@@ -69,6 +69,17 @@ called 14.14 (Continued) continues Example 14.4. On p. 602, the proof of Theorem
 equations: (14.76) is the guarantee of Player 1 and gives the lower bound, and (14.77) is the
 guarantee of Player 2 and gives the upper bound.
 
+There are more such misprints.
+
+- On p. 588, the conditions (a) and (b) of Definition 14.12 are the conditions 1 and 2.
+- On p. 615, the general result of Aumann and Maschler is Exercise 14.33, not 14.31.
+- In Exercise 14.5 (a) on p. 616, the set in the ball is approachable by the same player, not by the
+  other one. Compare Theorem 14.6.
+- In Exercise 14.12 on p. 617, the convex sets are $C_1$ and $C_2$, not $C_2$ and $C_2$.
+- In Exercise 14.22 on p. 620, $H_2(q)$ should be $R_2(q)$.
+- In Exercise 14.33 (f) on p. 627, Corollary 14.26 needs a compact set, but $M_z$ is unbounded. The version
+  in Exercise 14.23, with an infimum, applies.
+
 ## Proposition 14.36
 
 The proposition is about a Player 2 who ignores the past actions of Player 1. The sets of strategies are
@@ -85,9 +96,12 @@ $(1-x)(1-y)$. If they were at most $(1-p)/2$ and $p/2$, then $(p-1/2)^2\le0$. Fo
 need $y\le3/5$ and $y\ge2/3$.
 
 The corner $((1-p)^2,\,p^2)$ works. It gives the tangent of $p(1-p)$, and Player 2 can approach the box
-below it. Then (c) and (e) hold as printed, with the value $p(1-p)$. Both facts are proved in
-[HiddenState.lean](../GameTheoryLib/Examples/Repeated/HiddenState.lean)
-(`not_isApproachable_of_subset_below`, `isResponsive_below`).
+below it. Then (c) and (e) hold as printed, with the value $p(1-p)$. The corner in Exercise 14.31 is the
+tangent for its own game, so this is an isolated slip.
+
+[HiddenState.lean](../GameTheoryLib/Examples/Repeated/HiddenState.lean) proves the counterexample
+(`not_isApproachable_of_subset_below`). For the corrected corner, it proves that every mixture has a
+response among the vectors below the corner (`isResponsive_below`), so this larger set is approachable.
 
 ## Exercise 14.33 (k)
 
@@ -103,6 +117,10 @@ $\varepsilon>0$, so it is optimal in the sense of Definition 14.28. It need not 
 $(\operatorname{cav}w)(p)$ itself, and in the game of §14.7 no strategy does. There, Player 1 can play
 $[\tfrac12(T),\tfrac12(B)]$ until the last of $n$ stages, and then $T$ if $s=1$ and $B$ if $s=2$. This
 yields $\tfrac14+\tfrac1{4n}$.
+
+In Lean, `exists_forall_expectedCost_le` gives a strategy that depends on $\varepsilon$. It is not proved
+there that one strategy works for every $\varepsilon$, or that no strategy guarantees
+$(\operatorname{cav}w)(p)$.
 
 ## Author follow-up
 

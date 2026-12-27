@@ -116,7 +116,8 @@ variable {G : StrategicGame N ℝ} {C : G.Profile → ℝ} {lam mu : ℝ} {τ : 
 for each player.
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Theorem 3.2,
-with an additive error. -/
+which takes the best bound over all pairs `(lam, mu)`. Here the bound is for one pair and has an
+additive error. Theorem 4.1 there has a multiplicative one. -/
 theorem IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE (h : G.IsSmoothAt C lam mu τ)
     (hC : ∀ σ, C σ ≤ G.socialCost σ) {ν : StdSimplex ℝ G.Profile} {ε : ℝ}
     (hν : G.IsApproxCCE ν ε) :

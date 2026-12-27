@@ -17,8 +17,10 @@ uses all actions. If `w ≤ l`, no path converges to it, except the constant one
 all actions, the relative entropy of the equilibrium is constant if `w = l`, and it never decreases
 if `w < l`.
 
-Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Examples
-13.20 and 13.26.
+Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Example
+13.20 for the game, Section 13.7.5.1 for `w > l`, Section 13.5.1.4 for `w = l`, and Example 13.26
+for `w < l`. The source also says that this state is always the only Nash equilibrium, and that for
+`w < l` the paths approach a cycle along the edges. Neither is proved here.
 -/
 
 namespace GameTheoryLib.Examples.RockPaperScissors

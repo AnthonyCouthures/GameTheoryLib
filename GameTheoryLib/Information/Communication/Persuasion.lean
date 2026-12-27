@@ -15,6 +15,7 @@ A sender commits to an experiment about an unknown state. A receiver sees the si
 chooses an action. Both have the same prior and their own payoffs. The receiver chooses a best
 action after every signal and, among several, the best one for the sender. Then the sender's best
 expected payoff is the concave envelope of their payoff as a function of the receiver's belief.
+The upper bound holds for every way to break ties.
 
 Reference: Kamenica & Gentzkow, *Bayesian Persuasion* (2011), Section I.
 -/

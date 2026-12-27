@@ -26,8 +26,9 @@ curvature of the total potential is then at most `4 L (T + 1)`, whatever the
 number of states and actions. With `N` players, the error of the computed policy
 and the error of the finite population add up.
 
-These are known results for discounted games and for Frank–Wolfe. The constants
-here are explicit and for a finite horizon.
+The bound for the last round is known for discounted games, and the other two are
+known kinds of bounds for Frank–Wolfe. The constants here are explicit and for a
+finite horizon.
 -/
 
 namespace GameTheoryLib.MeanFieldGame
@@ -294,7 +295,8 @@ each payoff difference by the `ℓ¹` distance of the two laws.
 
 Reference: Geist et al., *Concave Utility Reinforcement Learning: the Mean-Field Game
 Viewpoint* (2022), Theorem 3, for discounted games, with another constant. There, the same norm
-measures the changes of the payoff vector and of the law. -/
+measures the changes of the payoff vector and of the law. The reference also bounds the gain of any
+policy in terms of the potential. This is not stated here. -/
 theorem IsBestReplyRun.isApproxEquilibrium_last (hc : ∀ t, IsConcaveOnSimplex (Φ t))
     (hγ : ∀ k, γ k = 2 / (k + 2)) {K : ℕ} (hK : 2 ≤ K) :
     G.IsApproxEquilibrium (8 * (T + 1) * L / √(K + 2)) (π K) := by

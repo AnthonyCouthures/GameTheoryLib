@@ -56,7 +56,8 @@ under every policy.
 
 The source bounds only the visits from a first state drawn from `μ`. Its Nash policies are
 defined from every first state, and then this is not enough. See
-`Examples/Repeated/OneMistake.lean`.
+`Examples/Repeated/OneMistake.lean`. It is enough for the average gain over first states drawn
+from `μ`.
 
 Reference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of
 Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Definition 3. -/
@@ -146,7 +147,8 @@ theorem HasMismatchBound.one_le [Finite S] (hD : G.HasMismatchBound μ D)
 /-- If every first state has probability at least `m`, then `1 / m` is a mismatch bound.
 
 Reference: Zhang, Ren & Li, *Gradient Play in Stochastic Games: Stationary Points, Convergence,
-and Sample Complexity* (arXiv:2106.00198v5), the text after Theorem 3. -/
+and Sample Complexity* (arXiv:2106.00198v5), the text after Theorem 3, for
+another coefficient, which is larger by the factor `1 / (1 - β)`. -/
 theorem hasMismatchBound_of_le [Finite S] (G : StochasticGame N S A) {m : ℝ} (hm : 0 < m)
     (h : ∀ y, m ≤ μ.weights y) : G.HasMismatchBound μ (1 / m) := by
   intro π s y
@@ -187,7 +189,8 @@ theorem linearGain_eq_iConvexComb (G : StochasticGame N S A) (μ : StdSimplex �
 `D * ε / (1 - β)` from any policy and any first state.
 
 Reference: Agarwal, Kakade, Lee & Mahajan, *On the Theory of Policy Gradient Methods* (2021),
-Lemma 4.1, for one player and a random first state. -/
+Lemma 4.1, for one player and a random first state. For many players, see Lemma 4.3 of Leonardos
+et al. (arXiv:2106.01969v4) and Lemma 4 of Zhang, Ren & Li (arXiv:2106.00198v5). -/
 theorem value_update_sub_le (hD : G.HasMismatchBound μ D)
     (h : ∀ q, G.linearGain μ π i q ≤ ε) (q : S → MixedStrategy (A i)) (s : S) :
     G.value (update π i q) s i - G.value π s i ≤ D * ε / (1 - G.discount) := by
@@ -231,7 +234,8 @@ theorem IsApproxStationary.isApproxNashPolicy (hD : G.HasMismatchBound μ D)
 without a positive linearized gain.
 
 Reference: Zhang, Ren & Li, *Gradient Play in Stochastic Games: Stationary Points, Convergence,
-and Sample Complexity* (arXiv:2106.00198v5), Theorem 1. -/
+and Sample Complexity* (arXiv:2106.00198v5), Theorem 1. The source assumes only
+that every policy visits every state, and its Nash policies are for a random first state. -/
 theorem isApproxStationary_zero_iff (hμ : ∀ s, 0 < μ.weights s) :
     G.IsApproxStationary μ 0 π ↔ G.IsNashPolicy π := by
   constructor
@@ -407,7 +411,8 @@ potential. The policy gradients of all players together are therefore the gradie
 function.
 
 Reference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of
-Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Proposition B.1. -/
+Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Proposition B.1,
+part P2. -/
 theorem IsMarkovPotential.hasDerivWithinAt [Fintype S] [DecidableEq S] [∀ i, Fintype (A i)]
     {Φ : S → Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ) (μ : StdSimplex ℝ S) (π : Policy S A)
     (i : N) (q : S → MixedStrategy (A i)) :

@@ -104,7 +104,8 @@ theorem sum_playerCost_update_le [AddCommMonoid C] [PartialOrder C] [IsOrderedAd
 the corresponding inequality for all loads `x` and `y`.
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015),
-Proposition 5.2. -/
+the main step of Proposition 5.2, for one pair `(lam, mu)`. The source does not assume the
+inequality for `y = 0`. -/
 theorem isSmooth_of_forall_load [Ring C] [PartialOrder C] [IsOrderedAddMonoid C]
     (G : CongestionGame N R C) (hmono : ∀ r, Monotone (G.cost r)) {lam mu : C}
     (h : ∀ r (x y : ℕ), y * G.cost r (x + 1) ≤
@@ -149,7 +150,7 @@ theorem HasAffineCosts.monotone (hG : G.HasAffineCosts) (r : R) : Monotone (G.co
 
 Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), Example 2.5,
 using Lemma 1 of Christodoulou & Koutsoupias, *The Price of Anarchy of Finite Congestion
-Games* (2005). -/
+Games* (2005). That lemma is printed with its two coefficients in the wrong order. -/
 theorem HasAffineCosts.isSmooth (hG : G.HasAffineCosts) :
     G.toStrategicGame.IsSmooth G.socialCost (5 / 3) (1 / 3) := by
   refine G.isSmooth_of_forall_load hG.monotone fun r x y => ?_

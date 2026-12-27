@@ -16,6 +16,7 @@ after the small repair below. It is not in Lean.
 | [Superadditivity](#superadditivity) | (3), p. 3 | Misprint |
 | [Games that cannot be normalized](#games-that-cannot-be-normalized) | §3, p. 6 | Incomplete exception |
 | [Two complementary coalitions](#two-complementary-coalitions) | Lemma 3, p. 13 | Missing case |
+| [A disjoint pair](#a-disjoint-pair) | Proof of Lemma 3 (c), p. 14 | Misprint |
 
 ## Core vector for three players
 
@@ -49,6 +50,12 @@ lemma promises does not exist.
 
 In this case the inequality is $v(Q)+v(R)\le v(N)$, which is superadditivity itself. So Theorem 3 is not
 affected.
+
+## A disjoint pair
+
+Part (c) of the proof compares the disjoint pairs $\{S,T\}$ of the new set with disjoint pairs of the old
+one. The pair that corresponds to $\{S,T\}$ is printed as $\{Q,T\}$. It should be $\{Q,S\}$, because $T$
+contains $Q$.
 
 ## Author follow-up
 

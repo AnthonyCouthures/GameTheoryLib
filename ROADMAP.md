@@ -408,7 +408,7 @@ have a deterministic Nash policy. In every stochastic game, a policy with small
 approximate Nash policy. In a Markov potential game,
 [independent gradient play](GameTheoryLib/Repeated/Stochastic/NPlayer/GradientPlay.lean) reaches an
 $\varepsilon$-Nash policy within a number of rounds of order $1/\varepsilon^2$. This rate is known
-(`[ZRL24]`, Theorem 3). It is for the best round, not the last one. The constants of
+(`[ZRL24]`, Theorem 3). It is for the best round. That the gains tend to zero is not proved here. The constants of
 `[LOPP22]` are [corrected](plans/LOPP22-errata.md), and small games show that the corrections are needed.
 
 In 5B, a convex target is [approachable](GameTheoryLib/Repeated/Approachability/Basic.lean) if and
@@ -418,8 +418,8 @@ only if every opponent mixture has a
 distance of the average vector payoff from the target below $4M^2/T$. Targets that are not convex
 are approachable if they are [B-sets](GameTheoryLib/Repeated/Approachability/BSet.lean).
 
-In 5H, a state is drawn once and only one player knows it. The [value of the repeated
-game](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) converges to the
+In 5H, a state is drawn once and only one player knows it. The lower and the upper [value of the repeated
+game](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) converge to the
 [concave envelope](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean) of the value of the average game. The
 uninformed player steers the costs of all states at once, by 5B. The informed player reveals part of
 their information by a [private lottery](GameTheoryLib/Repeated/IncompleteInformation/Lottery.lean). The

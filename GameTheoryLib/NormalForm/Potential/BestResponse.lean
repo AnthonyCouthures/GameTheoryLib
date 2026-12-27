@@ -155,7 +155,9 @@ theorem IsPseudoPotential.no_infinite_path [LE U] [LinearOrder V] [Finite G.Prof
 /-- In a finite game with a best-response potential, best-response play stops.
 
 Reference: Voorneveld, *Best-Response Potential Games* (2000), a consequence of
-Theorem 3.1, which excludes best-response cycles. -/
+Theorem 3.1, which excludes best-response cycles. The converse in that theorem is not proved
+here. It needs the assumption that best responses exist, see
+`Examples/NormalForm/NoBestReply.lean`. -/
 theorem IsBestResponsePotential.no_infinite_best_response_path [LE U] [LinearOrder V]
     [Finite G.Profile] (hΦ : G.IsBestResponsePotential Φ) :
     ¬ ∃ p : ℕ → G.Profile, ∀ n, G.BestResponds (p n) (p (n + 1)) := by

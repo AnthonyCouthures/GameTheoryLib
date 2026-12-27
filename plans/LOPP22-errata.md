@@ -62,7 +62,8 @@ $\sqrt{|S|}D\varepsilon/(1-\beta)$-Nash policy. Two changes are needed.
   policies of one player can be at the distance $\sqrt{2|S|}$.
 - **$D$ must cover every first state.** Definition 3 compares the visits from a random
   first state with its law $\mu$. A Nash policy must be optimal from every first state, so
-  $D$ must bound the visits from each of them. The value $D=1/\min\mu$ always works.
+  $D$ must bound the visits from each of them. The value $D=1/\min\mu$ always works. If the gains are
+  averaged over $\mu$ instead, the $D$ of the source is enough, and only the factor $\sqrt2$ is missing.
 
 The corrected statement is `IsUnitBallStationary.isApproxNashPolicy` in
 [PolicyGradient.lean](../GameTheoryLib/Repeated/Stochastic/NPlayer/PolicyGradient.lean).
@@ -88,6 +89,9 @@ For payoffs in $[-R,R]$, the constant
 $L=(1+\beta)R\sum_i|A_i|/(1-\beta)^3$ is correct
 (`IsMarkovPotential.abs_sub_sub_sum_linearGain_le` in
 [Smoothness.lean](../GameTheoryLib/Repeated/Stochastic/NPlayer/Smoothness.lean)).
+The source is close to it. For payoffs in $[0,1]$, its bounds for the four terms of (28), on pp. 36 and 37,
+add up to exactly $(1+\beta)\sqrt{|A_i||A_j|}/(1-\beta)^3$, if one reads $\sqrt{|A_i|}\sqrt{|A_j|}$ in the
+second term.
 
 ## Number of rounds
 
@@ -99,6 +103,10 @@ potential instead, which depends on an additive constant. See
 `IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay` in
 [GradientPlay.lean](../GameTheoryLib/Repeated/Stochastic/NPlayer/GradientPlay.lean).
 
+The proof on p. 14 also has two slips that cancel. For a step of length $d$, Lemma D.1 gives an increase of
+$Ld^2/2$, but (9) has $d^2/(2L)$. Then Lemma D.2 is applied to $d$ instead of $Ld$. Without these slips, the
+formula for the number of rounds in terms of $L$ is the same.
+
 ## Smaller constants
 
 These are improvements and not corrections.
@@ -108,7 +116,7 @@ These are improvements and not corrections.
 - **Not in Lean.** $R$ can be half of the range of each player's payoffs. Adding a constant
   $c_i$ to all payoffs of player $i$ adds $c_i/(1-\beta)$ to all their values. This changes no policy
   gradient and no difference of potentials. For payoffs in $[0,1]$ this gives $R=1/2$, which
-  halves $L$.
+  halves $L$ and $C$, and divides the number of rounds by four.
 
 ## Author follow-up
 

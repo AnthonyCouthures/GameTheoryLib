@@ -169,7 +169,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
     \item If states and actions are finite and each $\Phi_t$ is continuous, an equilibrium
           exists.
     \item If each $\Phi_t$ is concave, the converse of~(1) holds~\cite[Theorem~1]{GeistEtAl2022}
-          and the game is monotone. The source proves an equivalence between concavity and
+          and the game is monotone. The source is about discounted games and proves an equivalence between concavity and
           monotonicity~\cite[Property~1]{GeistEtAl2022}.
   \end{enumerate}
 \end{theorem}
@@ -332,7 +332,8 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   \uses{def:mean-field-game}
   In round $k$ the population uses $\pi_k$, and $\beta_k$ is a best reply to its flow $m_k$. The
   next population flow is $(1 - \gamma_k) m_k + \gamma_k m^{\beta_k}$
-  \cite[Algorithm~2]{GeistEtAl2022}. The \emph{gain} $g_k$ is what a single player earns more
+  \cite[\S4.1]{GeistEtAl2022}. Algorithm~2 there has the weights $\gamma_k = 1/(k+2)$ of a plain
+  average, for discounted games. The \emph{gain} $g_k$ is what a single player earns more
   with $\beta_k$ than with $\pi_k$ against $m_k$. So $\pi_k$ is an $\varepsilon$-equilibrium if
   and only if $g_k \le \varepsilon$. In a decoupled game with finitely many states and actions, a
   run exists from every starting policy.
@@ -377,7 +378,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
     \item If all $N$ players use one of these policies, this is an $\varepsilon$-Nash equilibrium
           with $\varepsilon = \varepsilon_0 + (T + 1) L (2\sqrt{(d - 1)/N} + 2/N)$, for payoffs
           that are Lipschitz in a statistic with $d$ values. Muller et al.\ give such a bound
-          under another Lipschitz condition~\cite[Theorem~23]{MullerEtAl2022}.
+          for correlated equilibria, under another Lipschitz condition~\cite[Theorem~23]{MullerEtAl2022}.
   \end{enumerate}
 \end{theorem}
 

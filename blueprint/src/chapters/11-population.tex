@@ -19,7 +19,7 @@ are stable, and how the state changes if successful actions spread.
   A \emph{state} is a vector $x$ of shares of the actions. A \emph{population game} assigns a payoff
   $F_a(x)$ to every action $a$ and state $x$. A group with the shares $y$ earns
   $y \cdot F(x) = \sum_a y_a F_a(x)$. The state $x$ is a \emph{Nash equilibrium} if
-  $y \cdot F(x) \le x \cdot F(x)$ for every $y$~\cite[\S 13.2.1]{Sandholm2015}.
+  $y \cdot F(x) \le x \cdot F(x)$ for every $y$~\cite[\S\S 13.2.1 and~13.2.3]{Sandholm2015}.
 \end{definition}
 
 \begin{theorem}[Random matching]
@@ -150,7 +150,8 @@ are stable, and how the state changes if successful actions spread.
   \leanok
   \uses{def:replicator}
   For Lipschitz payoffs, exactly one path of the replicator dynamics starts at every state, and it
-  exists for all $t \ge 0$~\cite[Theorem~13.3]{Sandholm2015}.
+  exists for all $t \ge 0$~\cite[Theorem~13.3]{Sandholm2015}. The source covers every mean dynamic with a
+  Lipschitz vector field.
 \end{theorem}
 
 \begin{proof}
@@ -176,6 +177,8 @@ are stable, and how the state changes if successful actions spread.
     \item In random matching with $u(a, b) = u(b, a)$, the average payoff never
       decreases~\cite[Lemma~13.1 and Example~13.15]{Sandholm2015}.
   \end{enumerate}
+  The source proves the first three parts for all imitative dynamics. Lemma~13.1 covers all potential games
+  and all dynamics with positive correlation, and the potential increases strictly except at rest.
 \end{theorem}
 
 \begin{proof}
@@ -192,8 +195,8 @@ are stable, and how the state changes if successful actions spread.
   \uses{def:replicator, thm:replicator-limits}
   Let payoffs be continuous. Suppose that a mixture $q$ satisfies $F_a(x) < q \cdot F(x)$ in every state,
   and that all actions of $q$ are in use at time zero. Then
-  $x_a(t) \to 0$~\cite[Theorem~13.10]{Sandholm2015}. The source treats a single action $q$ and paths that
-  use all actions. If all actions are in use at time zero, the same
+  $x_a(t) \to 0$~\cite[Theorem~13.10]{Sandholm2015}. The source treats all imitative
+  dynamics, but only a single action $q$ and paths that use all actions. If all actions are in use at time zero, the same
   holds for all actions that are removed by iterated elimination~\cite[\S 13.8.1]{Sandholm2015}. If only
   one action is left, then in the long run everybody uses it.
 \end{theorem}
@@ -257,7 +260,8 @@ are stable, and how the state changes if successful actions spread.
   against a hawk. One dove for every four hawks is globally evolutionarily stable, and it attracts every
   path that starts with both. If all payoffs except $4$ are equal to $2$, then a population of hawks is a
   Nash equilibrium that is not evolutionarily
-  stable~\cite[Examples~5.61, 5.62 and~5.67]{MaschlerSolanZamir2020}.
+  stable~\cite[Examples~5.61, 5.62 and~5.67]{MaschlerSolanZamir2020}. The source shows that the mixture is
+  an evolutionarily stable strategy. Global stability and convergence are added here.
 \end{theorem}
 
 \begin{proof}
@@ -274,8 +278,9 @@ are stable, and how the state changes if successful actions spread.
   \uses{thm:replicator-convergence}
   A win yields $w$ and a loss costs $l$. The state $(1/3, 1/3, 1/3)$ is a Nash equilibrium. If $w > l$,
   it is globally evolutionarily stable, and it attracts every path that uses all three actions. If
-  $w \le l$, no path converges to it, except the constant
-  one~\cite[Examples~13.20 and~13.26]{Sandholm2015}.
+  $w \le l$, no path converges to it, except the constant one. The game
+  is~\cite[Example~13.20]{Sandholm2015}, and the case $w < l$ is Example~13.26. There, the paths approach a
+  cycle along the edges, which is not proved here.
 \end{theorem}
 
 \begin{proof}

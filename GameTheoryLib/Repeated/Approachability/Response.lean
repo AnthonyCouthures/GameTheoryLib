@@ -82,7 +82,8 @@ theorem IsResponsive.exists_iConvexComb_le (h : G.IsResponsive S) (f : E →ₗ[
 /-- For a closed convex target, every mixture has a response in the target if and only if the
 first player can keep the expected payoff in every half-space that contains the target.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.24, condition (a). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), where the condition on half-spaces is
+(a) of Theorem 14.24 and the condition on responses is that of Exercise 14.16. -/
 theorem isResponsive_iff_forall_halfspace [TopologicalSpace E] [IsTopologicalAddGroup E]
     [ContinuousSMul ℝ E] [LocallyConvexSpace ℝ E] (hc : IsClosed S) (hv : Convex ℝ S) :
     G.IsResponsive S ↔ ∀ (f : StrongDual ℝ E) (c : ℝ), (∀ z ∈ S, f z ≤ c) →

@@ -17,7 +17,9 @@ is a Nash equilibrium, and it is globally evolutionarily stable. In the second g
 more against a dove, and all other payoffs are the same. Then a population of hawks is a Nash
 equilibrium, but it is not evolutionarily stable.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Examples 5.61, 5.62 and 5.67.
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Examples 5.61, 5.62 and 5.67. The
+source shows that the mixture is an evolutionarily stable strategy. Global stability and the
+convergence of the replicator dynamics are added here.
 -/
 
 namespace GameTheoryLib.Examples.HawkDove

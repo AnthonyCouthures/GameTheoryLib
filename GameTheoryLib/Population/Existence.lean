@@ -131,7 +131,7 @@ private theorem IsLipschitz.exists_bound (hK : G.IsLipschitz K) (p : MixedStrate
 exists for all nonnegative times.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Theorem
-13.3, for the replicator dynamics. -/
+13.3. There, for every mean dynamic with a Lipschitz vector field. -/
 theorem IsLipschitz.exists_isReplicatorSolution (hK : G.IsLipschitz K) (p : MixedStrategy A) :
     ∃ x, G.IsReplicatorSolution x ∧ x 0 = p := by
   obtain ⟨L, M, hL, hM⟩ := hK.exists_bound p
@@ -167,7 +167,7 @@ theorem IsLipschitz.exists_isReplicatorSolution (hK : G.IsLipschitz K) (p : Mixe
 agree at all nonnegative times.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Theorem
-13.3, for the replicator dynamics. -/
+13.3. There, for every mean dynamic with a Lipschitz vector field. -/
 theorem IsReplicatorSolution.eqOn (hK : G.IsLipschitz K) {x y : ℝ → MixedStrategy A}
     (hx : G.IsReplicatorSolution x) (hy : G.IsReplicatorSolution y) (h₀ : x 0 = y 0) :
     EqOn x y (Ici 0) := by

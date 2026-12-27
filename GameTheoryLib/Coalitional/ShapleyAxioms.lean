@@ -103,7 +103,8 @@ variable [Fintype N] [CharZero K]
 
 /-- The Shapley value satisfies the axioms.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Claim 19.18. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Claim 19.18, which also covers
+strategic equivalence. -/
 theorem satisfiesShapleyAxioms_shapleyValue :
     SatisfiesShapleyAxioms (shapleyValue : CoalitionalGame N K → N → K) where
   sum_eq G := G.sum_shapleyValue
@@ -113,7 +114,8 @@ theorem satisfiesShapleyAxioms_shapleyValue :
 
 /-- The axioms determine the payoffs in a multiple of a unanimity game.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 19.21. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 19.21, which does not assume
+additivity. The proof here does not use it either. -/
 theorem SatisfiesShapleyAxioms.smul_unanimityGame {φ : CoalitionalGame N K → N → K}
     (h : SatisfiesShapleyAxioms φ) (c : K) (R : Finset N) (i : N) :
     φ (c • unanimityGame R) i = if i ∈ R then c / R.card else 0 := by
@@ -138,7 +140,7 @@ theorem SatisfiesShapleyAxioms.smul_unanimityGame {φ : CoalitionalGame N K → 
   · exact hnull i hi
 
 /-- A rule satisfies the axioms if and only if it is the Shapley value. Homogeneity is not
-assumed. The result is due to Shapley (1953).
+assumed. The result is due to Shapley, *A Value for n-Person Games* (1953).
 
 Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 19.15. -/
 theorem satisfiesShapleyAxioms_iff {φ : CoalitionalGame N K → N → K} :

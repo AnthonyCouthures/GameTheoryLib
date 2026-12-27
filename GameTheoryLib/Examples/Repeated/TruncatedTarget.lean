@@ -117,7 +117,8 @@ theorem not_isBSet_inter_closedBall : ¬ game.IsBSet (target ∩ Metric.closedBa
 
 /-- The part of the target in the ball is approachable, so not every approachable set is a B-set.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.15. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.15, which has another
+example of such a set. -/
 theorem isApproachable_inter_closedBall :
     game.IsApproachable (target ∩ Metric.closedBall 0 4) := by
   rw [target_inter_closedBall]

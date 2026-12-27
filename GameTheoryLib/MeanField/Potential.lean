@@ -44,7 +44,8 @@ Mean-Field Game Viewpoint* (2022), for discounted games and a differentiable pot
 
 Reference: Guo & Laurière, *Optimization Frameworks & Learning Algorithms for
 Discrete-Time Mean Field Games* (preprint, arXiv:2611.01754, 2026), Section 2.7, for
-differentiable potentials. -/
+differentiable potentials. There, the potential is only for the part of the payoff that depends on
+the population, and transitions do not depend on the population. -/
 @[expose] def IsPotential (Φ : Fin (T + 1) → StdSimplex ℝ (X × A) → ℝ) : Prop :=
   ∀ t ν ν', HasDerivWithinAt (fun s => Φ t (mix ν ν' s)) (G.lawGain t ν ν') (Icc 0 1) 0
 

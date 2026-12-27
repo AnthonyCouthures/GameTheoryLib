@@ -16,7 +16,8 @@ in a coalition then produces the product of their investments. The players share
 Shapley value, so each pair divides its product equally. The investments form an exact potential
 game.
 
-This is a simple case of the model of Hart and Moore that Ui discusses in §6.
+This is similar to the model of Hart and Moore that Ui, *A Shapley Value Representation of Potential
+Games* (February 1999 version), discusses in §6. There, investments lie in an interval.
 -/
 
 namespace GameTheoryLib.Examples.Investment

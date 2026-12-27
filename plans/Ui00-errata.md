@@ -25,6 +25,10 @@ for the game without players, and then $P$ is unique (`existsUnique_hartMasColel
 
 Theorem 2 is not affected, because an exact potential is also determined only up to a constant.
 
+Section 4 also takes sums over all coalitions, including the empty one, and divides by the number of its
+members. These sums are over nonempty coalitions. In Lean, the unanimity game of the empty coalition is
+the zero game.
+
 ## Infinitely many players
 
 Definition 2 calls a game with infinitely many players a potential game if each payoff is

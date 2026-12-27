@@ -44,7 +44,8 @@ def Approaches (σ : Strategy U W U) : Prop :=
 variable (S) in
 /-- The first player has a strategy that approaches the target.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 14.2. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Definition 14.2, for nonempty targets.
+Here the empty target is approachable, because the distance `Metric.infDist` from it is zero. -/
 @[expose]
 def IsApproachable : Prop := ∃ σ, G.Approaches S σ
 
@@ -52,7 +53,7 @@ variable {G}
 
 /-- A target that contains a nonempty approachable set is approachable.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.7. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.7, first part. -/
 theorem IsApproachable.mono {T : Set E} (h : G.IsApproachable S) (hS : S.Nonempty) (hST : S ⊆ T) :
     G.IsApproachable T := by
   obtain ⟨σ, hσ⟩ := h
@@ -213,7 +214,8 @@ theorem approaches_of_integral_sq_infDist_le {σ : Strategy U W U} {C : ℝ}
 response in the target. Otherwise the opponent repeats a mixture without a response. The expected
 average payoff then stays on the wrong side of a hyperplane.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.24, (c) implies (a). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.16; compare Theorem
+14.24, (c) implies (a). -/
 theorem Approaches.isResponsive {σ : Strategy U W U} (h : G.Approaches S σ) (hne : S.Nonempty)
     (hc : IsClosed S) (hv : Convex ℝ S) : G.IsResponsive S := by
   intro q
@@ -294,8 +296,8 @@ variable {U W E : Type*} [Finite U] [Finite W] [Nonempty U] [Nonempty W] [Measur
 and only if every mixture of the opponent has a response whose expected payoff lies in the target.
 In a space of finite dimension, every closed set is complete.
 
-Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.24, (a) if and only if
-(c). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Exercise 14.16. Theorem 14.24 has
+an equivalent condition on half-spaces, see `isResponsive_iff_forall_halfspace`. -/
 theorem isApproachable_iff_isResponsive (hne : S.Nonempty) (hc : IsComplete S)
     (hv : Convex ℝ S) : G.IsApproachable S ↔ G.IsResponsive S := by
   refine ⟨fun ⟨_, hσ⟩ => hσ.isResponsive hne hc.isClosed hv, fun h => ?_⟩

@@ -76,7 +76,7 @@ theorem remark1 (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) 
 
 /-- In the 2×2 pure-coordination game starting from differing actions,
 every fictitious play obeying Footnote 6's tie-breaking rule converges in
-beliefs to the unique purely mixed equilibrium `(1/2, 1/2)`. Without a
+beliefs to the mixed equilibrium `(1/2, 1/2)`. Without a
 tie-breaking rule, another fictitious play with the same first two rounds
 converges to a pure equilibrium instead.
 

@@ -14,6 +14,8 @@ import Mathlib.Tactic.NormNum
 If both players choose the same action, the coordinate of this action increases by one.
 Otherwise nothing happens. The first player wants the two coordinates of the average payoff to
 add up to at least `c`. This target is approachable exactly when `c ≤ 1 / 2`.
+
+The payoffs are those of Figure 14.13 in Maschler, Solan & Zamir, *Game Theory* (2nd ed.).
 -/
 
 namespace GameTheoryLib.Examples.PlanarTargets

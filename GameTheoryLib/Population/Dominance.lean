@@ -94,7 +94,7 @@ theorem tendsto_weights_zero_of_eventually (hG : ∀ a, Continuous fun x => G.pa
 iterated elimination converge to zero.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Section
-13.8.1, where an action has to be dominated by another action. -/
+13.8.1, for all imitative dynamics. There, an action has to be dominated by another action. -/
 theorem tendsto_weights_zero_of_isEliminated (hG : ∀ a, Continuous fun x => G.payoff x a)
     (h : G.IsReplicatorSolution x) (hx : ∀ a, 0 < (x 0).weights a) {S : Set A}
     (hS : G.IsEliminated S) : ∀ a ∈ S, Tendsto (fun t => (x t).weights a) atTop (𝓝 0) := by
@@ -149,8 +149,8 @@ theorem tendsto_weights_zero_of_isEliminated (hG : ∀ a, Continuous fun x => G.
 then the share of `a` converges to zero.
 
 Reference: Sandholm, *Population Games and Deterministic Evolutionary Dynamics* (2015), Theorem
-13.10, where `q` is a single action and all actions are in use at time `0`. Footnote 39 there refers
-to results on mixtures. -/
+13.10, for all imitative dynamics. There, `q` is a single action and all actions are in use at time
+`0`. Footnote 39 there refers to results on mixtures. -/
 theorem tendsto_weights_zero (hG : ∀ a, Continuous fun x => G.payoff x a)
     (h : G.IsReplicatorSolution x) {a : A} {q : MixedStrategy A}
     (hq : ∀ b, 0 < q.weights b → 0 < (x 0).weights b)
