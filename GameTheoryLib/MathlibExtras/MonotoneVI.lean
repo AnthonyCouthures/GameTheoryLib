@@ -113,8 +113,8 @@ private theorem exists_forall_inner_of_finite (hne : K.Nonempty) (hc : IsCompact
 
 /-- A continuous monotone field on a nonempty compact convex set has a solution of
 its variational inequality. The field needs no Lipschitz bound. In finite dimension
-continuity alone is enough: see Facchinei & Pang, *Finite-Dimensional Variational
-Inequalities and Complementarity Problems* (2003), vol. I, Corollary 2.2.5.
+continuity alone is enough: see `exists_solvesVI_of_isCompact` in
+`MathlibExtras/KyFan.lean`.
 
 Reference: Minty, *On the generalization of a direct method of the calculus of
 variations* (1967), Theorem 3 with Lemma 1. -/

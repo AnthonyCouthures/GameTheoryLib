@@ -11,6 +11,7 @@ public import GameTheoryLib.Examples.NormalForm.CyclicCrowding
 public import GameTheoryLib.Examples.NormalForm.FrankWolfeZigzag
 public import GameTheoryLib.Examples.NormalForm.HodgeDecomposition
 public import GameTheoryLib.Examples.NormalForm.InfiniteLine
+public import GameTheoryLib.Examples.NormalForm.LargestNumber
 public import GameTheoryLib.Examples.NormalForm.MatchingPennies
 public import GameTheoryLib.Examples.NormalForm.MatchingPenniesExit
 public import GameTheoryLib.Examples.NormalForm.MaxCut

@@ -525,6 +525,29 @@ example : (StrategicGame.mk (fun _ : Fin 3 => ℤ) fun σ i =>
 
 end PotentialConstructions
 
+section Existence
+
+open Set
+
+variable {N : Type*} [Fintype N] [DecidableEq N]
+
+-- Every finite game has a correlated equilibrium, because it has a mixed Nash equilibrium.
+example (G : StrategicGame N ℝ) [∀ i, Finite (G.strategy i)] [∀ i, Nonempty (G.strategy i)] :
+    ∃ μ, G.IsCorrelatedEquilibrium μ := by
+  obtain ⟨p, hp⟩ := G.exists_isNashEquilibrium_mixedExtension
+  exact ⟨_, (G.isCorrelatedEquilibrium_independentProduct_iff p).mpr hp⟩
+
+-- The payoffs of a concave game do not have to be differentiable.
+example : ∃ σ, (⟨fun _ => Icc 0 1, fun x i => -|x i - x (!i)|⟩ :
+    ConstrainedGame Bool (fun _ => ℝ) ℝ).toStrategicGame.IsNashEquilibrium σ := by
+  refine ConstrainedGame.exists_isNashEquilibrium_of_concaveOn (fun _ => ⟨0, by simp⟩)
+    (fun _ => isCompact_Icc) (fun i => Continuous.continuousOn (by fun_prop)) fun x _ i => ?_
+  have h : ConcaveOn ℝ (Icc 0 1) fun a : ℝ => -|a - x (!i)| :=
+    ((convexOn_dist (x (!i)) (convex_Icc 0 1)).neg).congr fun a _ => by simp [Real.dist_eq]
+  exact h.congr fun a _ => by simp [ConstrainedGame.ownPayoff]
+
+end Existence
+
 section MonotoneVI
 
 -- A game with constant payoffs has a constant zero field.

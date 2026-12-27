@@ -333,6 +333,17 @@ example (c : ℝ) : ¬InfiniteLine.agreementGame.IsExactPotential fun _ : ℤ �
 
 end InfiniteLine
 
+section LargestNumber
+
+-- The finiteness assumption of Nash's theorem cannot be dropped.
+example : ¬ ∀ G : StrategicGame.{0, 0, 0} (Fin 2) ℝ, (∀ i, Nonempty (G.strategy i)) →
+    ∃ μ, G.mixedExtension.IsNashEquilibrium μ := by
+  intro h
+  obtain ⟨μ, hμ⟩ := h LargestNumber.game fun _ => ⟨(0 : ℕ)⟩
+  exact LargestNumber.not_isNashEquilibrium_mixedExtension μ hμ
+
+end LargestNumber
+
 section MatchingPennies
 
 open GameTheoryLib.Examples.MatchingPennies

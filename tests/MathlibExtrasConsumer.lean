@@ -137,6 +137,21 @@ example {ι : Type*} [Finite ι] [DecidableEq ι] {f : (ι → ℝ) → ℝ}
 
 end FirstOrder
 
+section FixedPoints
+
+-- Brouwer's theorem on an interval.
+example {f : ℝ → ℝ} (hf : Continuous f) (hm : ∀ x ∈ Set.Icc (0 : ℝ) 1, f x ∈ Set.Icc (0 : ℝ) 1) :
+    ∃ x ∈ Set.Icc (0 : ℝ) 1, f x = x :=
+  exists_fixedPoint_of_isCompact_convex ⟨0, by simp⟩ isCompact_Icc (convex_Icc 0 1)
+    hf.continuousOn hm
+
+-- The field `x ↦ -x` is not monotone, but its variational inequality on an interval has a solution.
+example : ∃ x : Set.Icc (-1 : ℝ) 1, SolvesVI (Set.Icc (-1) 1) (fun x => -x) x :=
+  exists_solvesVI_of_isCompact ⟨0, by simp⟩ isCompact_Icc (convex_Icc _ _)
+    continuous_neg.continuousOn
+
+end FixedPoints
+
 section FrankWolfe
 
 open scoped NNReal
@@ -637,6 +652,9 @@ example (x : K) : metricProjection hne hc hv x = x := by
   rw [metricProjection_eq_iff]
   intro y _
   simp
+
+example {x : E} (hx : x ∈ K) : (metricProjection hne hc hv x : E) = x :=
+  metricProjection_of_mem hne hc hv hx
 
 example (x : E) (y : K) :
     ⟪x - metricProjection hne hc hv x, (y : E) - metricProjection hne hc hv x⟫ ≤ 0 :=

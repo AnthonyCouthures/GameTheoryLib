@@ -55,6 +55,10 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Correlated},
         \leanmod{GameTheoryLib.NormalForm.Smoothness},
         \leanmod{GameTheoryLib.NormalForm.Potential.AffineCongestion}.
+  \item \textbf{Existence of Nash equilibria:}
+        \leanmod{GameTheoryLib.MathlibExtras.Brouwer},
+        \leanmod{GameTheoryLib.MathlibExtras.KyFan},
+        \leanmod{GameTheoryLib.NormalForm.Existence}.
 \end{itemize}
 
 \section{Potential and congestion games}
@@ -847,7 +851,7 @@ This chapter develops Phase~2 of GameTheoryLib:
           $\langle F(y), y - x \rangle \ge 0$ for all $y \in K$~\cite[Lemma~1]{Minty1967}.
     \item If $K$ is nonempty and compact, $\operatorname{VI}(K, F)$ has a
           solution~\cite[Theorem~3 with Lemma~1]{Minty1967}. In finite dimension continuity
-          alone is enough~\cite[Corollary~2.2.5]{FacchineiPang2003}.
+          alone is enough (Theorem~\ref{thm:ky-fan}).
     \item A concave game as in Theorem~\ref{thm:constrained-game-vi} with nonempty compact
           action sets has a pure Nash equilibrium if its weighted pseudogradient is
           continuous and monotone on the feasible set.
@@ -2201,4 +2205,94 @@ weights are equal and cancel from the harmonicity test.
   $3 + 2$. In the first profile each player pays $2$, and leaving it costs $2 + 2 + 2$. By
   Theorem~\ref{thm:affine-congestion-poa}, every profile costs at least
   $\frac25 \cdot 15 = 6$.
+\end{proof}
+
+\section{Existence of Nash equilibria}
+
+\begin{theorem}[Brouwer's fixed-point theorem]
+  \label{thm:brouwer}
+  \lean{GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_convex}
+  \leanok
+  Let $C$ be a nonempty compact convex set in a finite-dimensional real vector space. Every continuous map
+  from $C$ to $C$ has a fixed point~\cite[Theorem~5.23]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:metric-projection}
+  Let $g$ be Lipschitz and zero outside a ball $B$. For small $t \ge 0$, the map $x \mapsto x + t g(x)$ is
+  a bijection of $B$, so
+  \[
+    \int_B \det(I + t g'(x))\, dx = \operatorname{vol}(B).
+  \]
+  The left side is a polynomial in $t$, so this also holds for $t = 1$. Suppose that a continuously differentiable map $F$ is the
+  identity on the sphere of radius $R$ and has no zero in the ball $B$. Define $g$ in $B$ by
+  $x + g(x) = R F(x) / \lVert F(x) \rVert$. These points stay on the sphere, so the determinant is zero in
+  $B$, a contradiction. So $F$ has a zero.
+
+  Suppose that $f$ has no fixed point. Extend $f$ to the whole space by the nearest-point map to $C$. On a
+  large ball, a smooth map $k$ close to this extension has no fixed point. Let $\chi$ be smooth, with
+  $0 \le \chi \le 1$, $\chi = 1$ on a ball that contains $C$ in its interior, and $\chi = 0$ on the sphere.
+  For $k$ close to the extension, this smaller ball contains all values of $k$. Suppose that
+  $x = \chi(x) k(x)$. Then $\lVert x \rVert \le \lVert k(x) \rVert$, so $\chi(x) = 1$ and $x$ is a fixed
+  point of $k$. So $x - \chi(x) k(x)$ has no zero, a contradiction.
+\end{proof}
+
+\begin{theorem}[Ky Fan's inequality]
+  \label{thm:ky-fan}
+  \lean{GameTheoryLib.MathlibExtras.exists_forall_nonpos_of_quasiconcaveOn, GameTheoryLib.MathlibExtras.exists_solvesVI_of_isCompact}
+  \leanok
+  \uses{def:vi-monotone, thm:brouwer}
+  Let $C$ be a nonempty compact convex set in finite dimension. Let $\psi(x, y)$ be continuous in $x$ and
+  quasiconcave in $y$, with $\psi(x, x) \le 0$. Then some $x \in C$ satisfies $\psi(x, y) \le 0$ for all
+  $y \in C$~\cite{Fan1972}. In particular, $\operatorname{VI}(C, F)$ has a solution for every continuous
+  $F$~\cite[Corollary~2.2.5]{FacchineiPang2003}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:brouwer}
+  Otherwise, by compactness, there are $y_1, \dots, y_k \in C$ such that every $x$ has some $j$ with
+  $\psi(x, y_j) > 0$. Map $x$ to the average of the $y_j$ with weights proportional to
+  $\max(\psi(x, y_j), 0)$. At a fixed point $x$, quasiconcavity gives $\psi(x, x) > 0$, a contradiction. For
+  the variational inequality, take $\psi(x, y) = \langle F(x), x - y \rangle$.
+\end{proof}
+
+\begin{theorem}[Existence of Nash equilibria]
+  \label{thm:nash-existence}
+  \lean{GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn, GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension}
+  \leanok
+  \uses{def:strategic-game, def:nash-eq, def:mixed-extension, thm:ky-fan}
+  Let $N$ be finite.
+  \begin{enumerate}
+    \item Suppose that all action sets are nonempty, compact and convex in finite dimension, that payoffs are
+          continuous, and that each $u_i$ is concave in the action of player $i$. Then a Nash equilibrium
+          exists~\cite[Theorem~1]{Rosen1965}.
+    \item If all players have finitely many actions, and at least one, then a Nash equilibrium in mixed strategies
+          exists~\cite[Theorem~5.10]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Apply Theorem~\ref{thm:ky-fan} to $\psi(x, y) = \sum_i (u_i\dev{x}{i}{y_i} - u_i(x))$. If only player $i$
+  deviates, the sum is the gain of player $i$. The mixed strategies on a finite set are a simplex, and
+  expected payoffs are linear in the own mixed strategy.
+\end{proof}
+
+\begin{proposition}[Choosing the largest number]
+  \label{prop:largest-number}
+  \lean{GameTheoryLib.Examples.LargestNumber.game, GameTheoryLib.Examples.LargestNumber.exists_expectedPayoff_eq_one, GameTheoryLib.Examples.LargestNumber.expectedPayoff_add_expectedPayoff, GameTheoryLib.Examples.LargestNumber.not_isNashEquilibrium_mixedExtension}
+  \leanok
+  \uses{def:nash-eq, def:mixed-extension}
+  Two players choose natural numbers. The player with the larger number wins one unit from the other. There is
+  no Nash equilibrium in mixed strategies with finite
+  support~\cite[Example~5.12]{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Against every mixed strategy with finite support, a player can choose a larger number and win for sure. So
+  both players would win one unit in an equilibrium, but their payoffs sum to zero.
 \end{proof}
