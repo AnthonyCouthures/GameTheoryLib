@@ -504,4 +504,15 @@ example {N : Type*} [Fintype N] [DecidableEq N] {A : N → Type*} (c : N → ℝ
   isFictitiousPlay_iff.mpr fun t i b => by
     simp only [expectedPayoff_eq_expectedValue, expectedValue, Convexity.iConvexComb_const, le_refl]
 
+-- Convergence in beliefs coincides with Cesàro mean convergence (Lemma 1).
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, Finite (G.strategy i)] {s : ℕ → G.Profile} :
+    G.ConvergesInBeliefs s ↔ G.ConvergesInBeliefsCesaro s :=
+  G.convergesInBeliefs_iff_cesaro
+
+-- Every nondegenerate 2×2 game has the fictitious play property (Miyasawa's theorem).
+example (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) :
+    G.toStrategicGame.HasFictitiousPlayProperty :=
+  h.hasFictitiousPlayProperty
+
 end FictitiousPlay

@@ -338,6 +338,12 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension
 #print axioms GameTheoryLib.StrategicGame.exists_isFictitiousPlay
 #print axioms GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.convergesInBeliefs_iff_cesaro
+#print axioms GameTheoryLib.StrategicGame.HasIdenticalInterests.hasFictitiousPlayProperty
+#print axioms GameTheoryLib.TwoPlayerGame.eventually_const_of_no_simultaneous_switch
+#print axioms GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum
+#print axioms GameTheoryLib.TwoPlayerGame.hasFictitiousPlayProperty_zeroSum
+#print axioms GameTheoryLib.TwoPlayerGame.IsNondegenerate.hasFictitiousPlayProperty
 
 -- Phase 5H · Repeated games with incomplete information
 #print axioms GameTheoryLib.MathlibExtras.isCompact_convexHull
@@ -568,7 +574,12 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs
 #print axioms GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle
 #print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle
+#print axioms GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_of_staysOnBestResponse
+#print axioms GameTheoryLib.Examples.FictitiousPlay.not_hasFPPS
 #print axioms GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt
+#print axioms GameTheoryLib.Examples.FictitiousPlayTransform.strictMono_transform
+#print axioms GameTheoryLib.Examples.FictitiousPlayTransform.not_hasFPPS_game
+#print axioms GameTheoryLib.Examples.FictitiousPlayTransform.hasFPPS_transformed
 
 -- Headline worked examples · MeanField
 #print axioms GameTheoryLib.Examples.TwoSites.isEquilibrium_iff
@@ -601,3 +612,8 @@ run_cmd do
 #print axioms GameTheoryLib.Papers.Candogan2011.theorem6_3
 #print axioms GameTheoryLib.Papers.Candogan2011.theoremB_3
 #print axioms GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9
+#print axioms GameTheoryLib.Papers.MondererShapley1996b.lemma1
+#print axioms GameTheoryLib.Papers.MondererShapley1996b.theoremA
+#print axioms GameTheoryLib.Papers.MondererShapley1996b.remark1
+#print axioms GameTheoryLib.Papers.MondererShapley1996b.remark2
+#print axioms GameTheoryLib.Papers.MondererShapley1996b.remark3

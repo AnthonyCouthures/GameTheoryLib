@@ -217,7 +217,8 @@ GameTheoryLib/
 │       ├── Convergence.lean                dual averaging & variationally stable sets
 │       ├── Decentralized.lean              own gradients, unknown player weights
 │       ├── Potential.lean                  equilibria of concave potential games
-│       └── FictitiousPlay.lean             beliefs in finite potential games
+│       ├── FictitiousPlay.lean             beliefs, Cesàro equivalence & identical-interests FPP
+│       └── FictitiousPlayTwoPlayer.lean    2-player improvement principle & Miyasawa's 2×2 FPP
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -257,7 +258,8 @@ GameTheoryLib/
 │
 ├── Papers.lean                         (opt-in umbrella) results in publication order
 ├── Papers/
-│   └── Candogan2011.lean                 journal statements, then a separate Pareto companion
+│   ├── Candogan2011.lean                 journal statements, then a separate Pareto companion
+│   └── MondererShapley1996b.lean         fictitious play paper map (Lemma 1, Theorem A, Remarks 1–3)
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
 └── Examples/                           canonical games, control/info benchmarks & counterexamples
     ├── NormalForm.lean                 (umbrella)
@@ -352,6 +354,7 @@ Active module flow:
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
   NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay
+  NormalForm/Decomposition/Bimatrix + Repeated/Learning/FictitiousPlay ──► Repeated/Learning/FictitiousPlayTwoPlayer
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
