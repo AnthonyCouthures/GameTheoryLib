@@ -940,8 +940,14 @@ $\mathbb E\,d(\bar g_T,S)^2\le 4M^2/T$ against every opponent, where $M$ is the 
 payoffs (`exists_forall_integral_sq_infDist_le`). The average payoff then converges to the target almost
 surely, at a speed that does not depend on the opponent (`Approaches.ae_tendsto`).
 
-**Example.** In a [planar game](GameTheoryLib/Examples/Repeated/PlanarTargets.lean), the target
-$x+y\ge c$ is approachable if and only if $c\le1/2$.
+A target that is not convex is approachable if it is a
+[B-set](GameTheoryLib/Repeated/Approachability/BSet.lean) (`IsBSet.isApproachable`). For nonempty
+complete convex targets, the B-sets are exactly the approachable sets (`isApproachable_iff_isBSet`).
+
+**Examples.** In a [planar game](GameTheoryLib/Examples/Repeated/PlanarTargets.lean), the target
+$x+y\ge c$ is approachable if and only if $c\le1/2$. A
+[B-set of three points](GameTheoryLib/Examples/Repeated/TruncatedTarget.lean) stops being a B-set
+when it is cut to a ball that contains the payoffs, although the rest is still approachable.
 
 **Plan & Read.** [Implementation plan](plans/5B.md) and
 [notes on the textbook proof](plans/MSZ20-errata.md). `[MSZ20]` ch. 14 (historical: `[Bla56]`).

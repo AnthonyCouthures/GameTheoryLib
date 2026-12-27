@@ -184,7 +184,8 @@ GameTheoryLib/
 │   │   ├── Defs.lean                       VectorGame, strategies, path law & average payoff
 │   │   ├── Response.lean                   responses in a target & half-spaces that contain it
 │   │   ├── Steering.lean                   Blackwell's strategy & its mean-square rate
-│   │   └── Basic.lean                      approachable convex targets (Blackwell's theorem)
+│   │   ├── Basic.lean                      approachable convex targets (Blackwell's theorem)
+│   │   └── BSet.lean                       approachable targets that need not be convex
 │   ├── IncompleteInformation.lean      (umbrella)
 │   ├── IncompleteInformation/            zero-sum play with one informed player (Phase 5H)
 │   │   ├── Defs.lean                       IncompleteInfoGame, average game & expected average cost
@@ -352,7 +353,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
   NormalForm/MixedStrategy + MathlibExtras/TrajectoryMeasure ──► Repeated/Approachability/Defs
   NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/Approachability/Response
-  MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering ──► Basic
+  MathlibExtras/MetricProjection + Repeated/Approachability/Response ──► Repeated/Approachability/Steering ──► Basic ──► BSet
   MathlibExtras/ConcaveEnvelope + NormalForm/ZeroSum/Minimax + Repeated/Approachability/Defs ──► Repeated/IncompleteInformation/Defs
   Repeated/Approachability/Defs ──► Repeated/IncompleteInformation/Lottery
   Repeated/Approachability/Steering + Repeated/IncompleteInformation/Defs ──► Repeated/IncompleteInformation/Uninformed

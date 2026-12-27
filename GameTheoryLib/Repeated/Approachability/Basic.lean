@@ -50,6 +50,15 @@ def IsApproachable : Prop := ∃ σ, G.Approaches S σ
 
 variable {G}
 
+/-- A target that contains a nonempty approachable set is approachable.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Theorem 14.7. -/
+theorem IsApproachable.mono {T : Set E} (h : G.IsApproachable S) (hS : S.Nonempty) (hST : S ⊆ T) :
+    G.IsApproachable T := by
+  obtain ⟨σ, hσ⟩ := h
+  refine ⟨σ, fun ε hε => (hσ ε hε).imp fun N hN τ => (measureReal_mono ?_).trans_lt (hN τ)⟩
+  exact fun x ⟨n, hn, hx⟩ => ⟨n, hn, hx.trans (Metric.infDist_le_infDist_of_subset hST hS)⟩
+
 /-- If a strategy approaches the target, then the distance of the average payoff from the target
 converges to zero almost surely, against every opponent.
 

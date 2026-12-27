@@ -407,7 +407,8 @@ In 5B, a convex target is [approachable](GameTheoryLib/Repeated/Approachability/
 only if every opponent mixture has a
 [response in the target](GameTheoryLib/Repeated/Approachability/Response.lean). A
 [steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) then keeps the expected squared
-distance of the average vector payoff from the target below $4M^2/T$.
+distance of the average vector payoff from the target below $4M^2/T$. Targets that are not convex
+are approachable if they are [B-sets](GameTheoryLib/Repeated/Approachability/BSet.lean).
 
 In 5H, a state is drawn once and only one player knows it. The [value of the repeated
 game](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) converges to the

@@ -67,44 +67,17 @@ private noncomputable def energy (G : VectorGame U W E) (S : Set E) {n : ℕ}
     (h : Fin n → U × W) : ℝ :=
   (n * Metric.infDist (G.average h) S) ^ 2
 
-/-- The change of the energy in one stage, before taking expectations. -/
-private theorem energy_succ_le {z : E} (hz : z ∈ S) {M : ℝ}
-    (hM : ∀ u w, ‖G.payoff u w - z‖ ≤ M) (n : ℕ) (x : ℕ → U × W) :
+/-- The change of the energy in one stage, before taking expectations. Here `y` is a point of `S`
+closest to the current average. -/
+private theorem energy_succ_le {y : E} (hyS : y ∈ S) {K : ℝ} (n : ℕ) (x : ℕ → U × W)
+    (hy : ‖G.average (Trajectory.past n x) - y‖ =
+      Metric.infDist (G.average (Trajectory.past n x)) S)
+    (hg : ‖G.payoff (x n).1 (x n).2 - y‖ ≤ K) :
     energy G S (Trajectory.past (n + 1) x) ≤ energy G S (Trajectory.past n x) +
-      2 * n * (⟪G.average (Trajectory.past n x) -
-          metricProjection hne hc hv (G.average (Trajectory.past n x)),
-            G.payoff (x n).1 (x n).2⟫ -
-        ⟪G.average (Trajectory.past n x) -
-          metricProjection hne hc hv (G.average (Trajectory.past n x)),
-            metricProjection hne hc hv (G.average (Trajectory.past n x))⟫) + (2 * M) ^ 2 := by
-  have hM₀ : 0 ≤ M := (norm_nonneg _).trans (hM (x 0).1 (x 0).2)
-  rcases n.eq_zero_or_pos with rfl | hn
-  · -- The first average is a payoff, which is within `M` of the target.
-    have h₁ : Metric.infDist (G.average (Trajectory.past 1 x)) S ≤ M :=
-      (Metric.infDist_le_dist_of_mem hz).trans
-        ((dist_eq_norm _ _).trans_le (norm_average_sub_le hM one_pos _))
-    have h₂ : (0 : ℝ) ≤ Metric.infDist (G.average (Trajectory.past 1 x)) S :=
-      Metric.infDist_nonneg
-    simp only [energy, zero_add, Nat.cast_one, one_mul, Nat.cast_zero, zero_mul, mul_zero, ne_eq,
-      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
-    nlinarith
+      2 * n * ⟪G.average (Trajectory.past n x) - y, G.payoff (x n).1 (x n).2 - y⟫ + K ^ 2 := by
   set a := G.average (Trajectory.past n x)
-  set y : E := (metricProjection hne hc hv a : E) with hy
   set g := G.payoff (x n).1 (x n).2
   set a' := G.average (Trajectory.past (n + 1) x)
-  have hyS : y ∈ S := (metricProjection hne hc hv a).property
-  have hg : ‖g - y‖ ≤ 2 * M := by
-    have h₁ : ‖y - z‖ ≤ M := by
-      have hPz : (metricProjection hne hc hv z : E) = z := by
-        have := (metricProjection_eq_iff hne hc hv z ⟨z, hz⟩).mpr fun w _ => by simp
-        exact congrArg Subtype.val this
-      have h₂ := (lipschitzWith_metricProjection hne hc hv).dist_le_mul a z
-      rw [Subtype.dist_eq, hPz, NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm] at h₂
-      exact h₂.trans (norm_average_sub_le hM hn _)
-    calc ‖g - y‖ = ‖(g - z) - (y - z)‖ := by rw [sub_sub_sub_cancel_right]
-      _ ≤ ‖g - z‖ + ‖y - z‖ := norm_sub_le _ _
-      _ ≤ 2 * M := by linarith [hM (x n).1 (x n).2]
-  have ha : ‖a - y‖ = Metric.infDist a S := norm_sub_metricProjection hne hc hv a
   have hsum : ((n + 1 : ℕ) : ℝ) • (a' - y) = (n : ℝ) • (a - y) + (g - y) := by
     rw [smul_sub, G.smul_average_past_succ n x]
     push_cast
@@ -116,9 +89,9 @@ private theorem energy_succ_le {z : E} (hz : z ∈ S) {M : ℝ}
     mul_nonneg (Nat.cast_nonneg _) Metric.infDist_nonneg
   calc energy G S (Trajectory.past (n + 1) x)
       ≤ ‖(n : ℝ) • (a - y) + (g - y)‖ ^ 2 := pow_le_pow_left₀ h₀ hdist 2
-    _ = (n * Metric.infDist a S) ^ 2 + 2 * n * (⟪a - y, g⟫ - ⟪a - y, y⟫) + ‖g - y‖ ^ 2 := by
-        rw [norm_add_sq_real, norm_smul, Real.norm_of_nonneg (Nat.cast_nonneg n), ha,
-          real_inner_smul_left, inner_sub_right (a - y) g y]
+    _ = (n * Metric.infDist a S) ^ 2 + 2 * n * ⟪a - y, g - y⟫ + ‖g - y‖ ^ 2 := by
+        rw [norm_add_sq_real, norm_smul, Real.norm_of_nonneg (Nat.cast_nonneg n), hy,
+          real_inner_smul_left]
         ring
     _ ≤ _ := by
         have := pow_le_pow_left₀ (norm_nonneg _) hg 2
@@ -128,7 +101,81 @@ private theorem energy_succ_le {z : E} (hz : z ∈ S) {M : ℝ}
 variable [Finite U] [Finite W] [MeasurableSpace U] [MeasurableSpace W]
   [MeasurableSingletonClass U] [MeasurableSingletonClass W]
 
-/-- Let every payoff be within `M` of some point of the target. If the first player steers toward
+/-- Suppose that the first player always finds a point `y` of the target closest to the current
+average, and a mixture whose expected payoff lies on the side of `y` away from the average. If no
+payoff is farther than `K` from these points, then the expected squared distance of the average
+payoff from the target after `n` stages is at most `K² / n`, for every strategy of the opponent. The
+target need not be convex or closed.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), Lemma 14.15. There, `K` is twice a
+bound on the norms of the payoffs and of the points of the target. -/
+theorem integral_sq_infDist_le_of_closest {σ : Strategy U W U} {y : (n : ℕ) → (Fin n → U × W) → E}
+    (hyS : ∀ n h, 0 < n → y n h ∈ S) {K : ℝ}
+    (hy : ∀ n h, 0 < n → ‖G.average h - y n h‖ = Metric.infDist (G.average h) S)
+    (hK : ∀ n h u w, 0 < n → ‖G.payoff u w - y n h‖ ≤ K)
+    (hσ : ∀ n h w, 0 < n →
+      (σ n h).iConvexComb (fun u => ⟪G.average h - y n h, G.payoff u w - y n h⟫) ≤ 0)
+    (τ : Strategy U W W) {n : ℕ} (hn : 0 < n) :
+    ∫ x, Metric.infDist (G.average (Trajectory.past n x)) S ^ 2 ∂pathLaw σ τ ≤ K ^ 2 / n := by
+  have hE (n : ℕ) : ∫ x, energy G S (Trajectory.past n x) ∂pathLaw σ τ ≤ n * K ^ 2 := by
+    induction n with
+    | zero => simp [energy]
+    | succ n ih =>
+      let F (h : Fin n → U × W) (s : U × W) : ℝ := energy G S h +
+        2 * n * ⟪G.average h - y n h, G.payoff s.1 s.2 - y n h⟫ + K ^ 2
+      have hstage (x : ℕ → U × W) : energy G S (Trajectory.past (n + 1) x) ≤
+          F (Trajectory.past n x) (x n) := by
+        rcases n.eq_zero_or_pos with rfl | hn
+        · -- The first average is a payoff.
+          have h₁ : G.average (Trajectory.past 1 x) = G.payoff (x 0).1 (x 0).2 := by
+            simp [average, Trajectory.past]
+          have h₀ : Metric.infDist (G.payoff (x 0).1 (x 0).2) S ≤ K :=
+            (Metric.infDist_le_dist_of_mem (hyS 1 (fun _ => x 0) one_pos)).trans
+              ((dist_eq_norm _ _).trans_le (hK 1 _ _ _ one_pos))
+          have h₂ := pow_le_pow_left₀ Metric.infDist_nonneg h₀ 2
+          simpa [F, energy, h₁] using h₂
+        · exact energy_succ_le (hyS n _ hn) n x (hy n _ hn) (hK n _ _ _ hn)
+      have hstep (h : Fin n → U × W) :
+          (playDist σ τ n h).iConvexComb (F h) ≤ energy G S h + K ^ 2 := by
+        rw [playDist_average, iConvexComb_comm]
+        refine (iConvexComb_mono fun w _ => ?_).trans_eq (iConvexComb_const (τ n h) _)
+        have hF : (fun u => F h (u, w)) = fun u =>
+            2 * n * ⟪G.average h - y n h, G.payoff u w - y n h⟫ + (energy G S h + K ^ 2) := by
+          funext u
+          simp only [F]
+          ring
+        rw [hF, iConvexComb_add_const, iConvexComb_const_mul]
+        rcases n.eq_zero_or_pos with rfl | hn
+        · simp
+        · have h₁ := mul_le_mul_of_nonneg_left (hσ n h w hn) (by positivity : (0 : ℝ) ≤ 2 * n)
+          linarith
+      calc ∫ x, energy G S (Trajectory.past (n + 1) x) ∂pathLaw σ τ
+          ≤ ∫ x, F (Trajectory.past n x) (x n) ∂pathLaw σ τ :=
+            integral_mono (Trajectory.integrable_past (n + 1) fun h => energy G S h)
+              (Trajectory.integrable_past (n + 1) fun h =>
+                F (fun i => h i.castSucc) (h (Fin.last n)))
+              hstage
+        _ = ∫ x, (playDist σ τ n (Trajectory.past n x)).iConvexComb (F (Trajectory.past n x))
+              ∂pathLaw σ τ := Trajectory.integral_step (playDist σ τ) n F
+        _ ≤ ∫ x, (energy G S (Trajectory.past n x) + K ^ 2) ∂pathLaw σ τ :=
+            integral_mono (Trajectory.integrable_past n fun h =>
+              (playDist σ τ n h).iConvexComb (F h))
+              (Trajectory.integrable_past n fun h => energy G S h + K ^ 2)
+              fun x => hstep _
+        _ = ∫ x, energy G S (Trajectory.past n x) ∂pathLaw σ τ + K ^ 2 := by
+            rw [integral_add (Trajectory.integrable_past n fun h => energy G S h)
+              (integrable_const _), integral_const, probReal_univ, one_smul]
+        _ ≤ ((n + 1 : ℕ) : ℝ) * K ^ 2 := by
+            push_cast
+            linarith
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have h₁ := hE n
+  simp only [energy, mul_pow (n : ℝ), integral_const_mul] at h₁
+  rw [le_div_iff₀ hn']
+  refine le_of_mul_le_mul_left ?_ hn'
+  linarith
+
+/-- Let `z` be a point of the target within `M` of every payoff. If the first player steers toward
 the target, then the expected squared distance of the average payoff from the target after `n`
 stages is at most `4 M² / n`, for every strategy of the opponent.
 
@@ -139,53 +186,29 @@ theorem Steers.integral_sq_infDist_le {σ : Strategy U W U} (hσ : G.Steers hne 
     {n : ℕ} (hn : 0 < n) :
     ∫ x, Metric.infDist (G.average (Trajectory.past n x)) S ^ 2 ∂pathLaw σ τ ≤
       (2 * M) ^ 2 / n := by
-  have hE (n : ℕ) :
-      ∫ x, energy G S (Trajectory.past n x) ∂pathLaw σ τ ≤ n * (2 * M) ^ 2 := by
-    induction n with
-    | zero => simp [energy]
-    | succ n ih =>
-      let lam (h : Fin n → U × W) : E := G.average h - metricProjection hne hc hv (G.average h)
-      let F (h : Fin n → U × W) (s : U × W) : ℝ := energy G S h +
-        2 * n * (⟪lam h, G.payoff s.1 s.2⟫ -
-          ⟪lam h, metricProjection hne hc hv (G.average h)⟫) + (2 * M) ^ 2
-      have hstep (h : Fin n → U × W) :
-          (playDist σ τ n h).iConvexComb (F h) ≤ energy G S h + (2 * M) ^ 2 := by
-        rw [playDist_average, iConvexComb_comm]
-        refine (iConvexComb_mono fun w _ => ?_).trans_eq (iConvexComb_const (τ n h) _)
-        have hF : (fun u => F h (u, w)) = fun u => 2 * n * ⟪lam h, G.payoff u w⟫ +
-            (energy G S h - 2 * n * ⟪lam h, metricProjection hne hc hv (G.average h)⟫ +
-              (2 * M) ^ 2) := by
-          funext u
-          simp only [F]
-          ring
-        rw [hF, iConvexComb_add_const, iConvexComb_const_mul]
-        have h₁ := mul_le_mul_of_nonneg_left (hσ n h w) (by positivity : (0 : ℝ) ≤ 2 * n)
-        linarith
-      calc ∫ x, energy G S (Trajectory.past (n + 1) x) ∂pathLaw σ τ
-          ≤ ∫ x, F (Trajectory.past n x) (x n) ∂pathLaw σ τ :=
-            integral_mono (Trajectory.integrable_past (n + 1) fun h => energy G S h)
-              (Trajectory.integrable_past (n + 1) fun h =>
-                F (fun i => h i.castSucc) (h (Fin.last n)))
-              fun x => energy_succ_le hne hc hv hz hM n x
-        _ = ∫ x, (playDist σ τ n (Trajectory.past n x)).iConvexComb (F (Trajectory.past n x))
-              ∂pathLaw σ τ := Trajectory.integral_step (playDist σ τ) n F
-        _ ≤ ∫ x, (energy G S (Trajectory.past n x) + (2 * M) ^ 2) ∂pathLaw σ τ :=
-            integral_mono (Trajectory.integrable_past n fun h =>
-              (playDist σ τ n h).iConvexComb (F h))
-              (Trajectory.integrable_past n fun h => energy G S h + (2 * M) ^ 2)
-              fun x => hstep _
-        _ = ∫ x, energy G S (Trajectory.past n x) ∂pathLaw σ τ + (2 * M) ^ 2 := by
-            rw [integral_add (Trajectory.integrable_past n fun h => energy G S h)
-              (integrable_const _), integral_const, probReal_univ, one_smul]
-        _ ≤ ((n + 1 : ℕ) : ℝ) * (2 * M) ^ 2 := by
-            push_cast
-            linarith
-  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
-  have h₁ := hE n
-  simp only [energy, mul_pow (n : ℝ), integral_const_mul] at h₁
-  rw [le_div_iff₀ hn']
-  refine le_of_mul_le_mul_left ?_ hn'
-  linarith
+  let y (n : ℕ) (h : Fin n → U × W) : E := metricProjection hne hc hv (G.average h)
+  have hyS (n : ℕ) (h : Fin n → U × W) : y n h ∈ S := (metricProjection hne hc hv _).2
+  refine integral_sq_infDist_le_of_closest (y := y) (fun n h _ => hyS n h)
+    (fun _ _ _ => norm_sub_metricProjection hne hc hv _) (fun n h u w hn => ?_)
+    (fun n h w _ => ?_) τ hn
+  · -- The projection is nonexpansive, so the closest point is within `M` of `z` too.
+    have h₁ : ‖y n h - z‖ ≤ M := by
+      have hPz : (metricProjection hne hc hv z : E) = z := by
+        have := (metricProjection_eq_iff hne hc hv z ⟨z, hz⟩).mpr fun w _ => by simp
+        exact congrArg Subtype.val this
+      have h₂ := (lipschitzWith_metricProjection hne hc hv).dist_le_mul (G.average h) z
+      rw [Subtype.dist_eq, hPz, NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm] at h₂
+      exact h₂.trans (norm_average_sub_le hM hn _)
+    calc ‖G.payoff u w - y n h‖
+        = ‖(G.payoff u w - z) - (y n h - z)‖ := by rw [sub_sub_sub_cancel_right]
+      _ ≤ ‖G.payoff u w - z‖ + ‖y n h - z‖ := norm_sub_le _ _
+      _ ≤ 2 * M := by linarith [hM u w]
+  · have h₁ : (fun u => ⟪G.average h - y n h, G.payoff u w - y n h⟫) =
+        fun u => ⟪G.average h - y n h, G.payoff u w⟫ + -⟪G.average h - y n h, y n h⟫ := by
+      funext u
+      rw [inner_sub_right, sub_eq_add_neg]
+    rw [h₁, iConvexComb_add_const]
+    linarith [hσ n h w]
 
 /-- If every mixture of the opponent has a response in the target, some strategy keeps the
 expected squared distance of the average payoff from the target below `4 M² / n` after `n` stages,

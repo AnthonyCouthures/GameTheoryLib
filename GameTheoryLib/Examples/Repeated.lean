@@ -14,6 +14,7 @@ public import GameTheoryLib.Examples.Repeated.OneMistake
 public import GameTheoryLib.Examples.Repeated.OnlineLinear
 public import GameTheoryLib.Examples.Repeated.OpposingStates
 public import GameTheoryLib.Examples.Repeated.PlanarTargets
+public import GameTheoryLib.Examples.Repeated.TruncatedTarget
 public import GameTheoryLib.Examples.Repeated.TwoState
 public import GameTheoryLib.Examples.Repeated.WeightedLearning
 
