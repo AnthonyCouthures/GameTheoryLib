@@ -19,7 +19,7 @@ proved results.
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
-| [7. Mean field games](#7-mean-field-games) | 7A–7F | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
+| [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
 
@@ -1353,8 +1353,8 @@ this at the time in question. If the joint law is unique, the policies agree at 
 mass. This argument allows infinite types.
 
 For finite states and actions and continuous payoffs, the variational inequality of 7A is
-monotone, so an equilibrium exists (`exists_isEquilibrium_of_isMonotone`). Continuity alone is
-enough for existence by Kakutani's theorem (`[GL26]` Theorem 3.2), which is not formalized here.
+monotone, so an equilibrium exists (`exists_isEquilibrium_of_isMonotone`). This proof needs no
+fixed-point theorem. Continuity alone is enough for existence, see [7G](#7g-existence-for-continuous-payoffs).
 
 **Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $\kappa>0$ the
 site shares at time $1$ are unique, and the last action is arbitrary. If players like company
@@ -1474,6 +1474,28 @@ payoff is $5$.
 
 **Plan & Read.** [Implementation plan](plans/7.md#7f-one-decision-time). The equivalence is not taken from
 a source. The example follows an idea of `[MSP76]`, which was not compared with the statements here.
+
+### 7G Existence for continuous payoffs
+
+- [x] **Prove that equilibria exist if payoffs and transitions are continuous.**
+  Let states and actions be finite, and let payoffs and transitions be continuous in the population law.
+  Then the mean field game has an [equilibrium](GameTheoryLib/MeanField/Existence.lean)
+  (`MeanFieldGame.exists_isEquilibrium`). Transitions can depend on the population.
+
+The action value $Q_t(x,a)$ is the payoff from time $t$ on, if a player uses $a$ in $x$ and then follows
+the policy $\pi$. The value of another policy minus the value of $\pi$ is a sum over time of averages of
+action values (`value_occupation_sub`). So $\pi$ is an equilibrium if every mixed action $\pi_t(x)$
+maximizes $Q_t(x,\cdot)$ against the flow of $\pi$. View each pair $(t,x)$ as a player. Then all of them
+can have a [best reply at the same time](GameTheoryLib/MathlibExtras/SimplexProduct.lean)
+(`exists_forall_iConvexComb_le`), by Ky Fan's inequality from 2I.
+
+**Example.** The case of one player is a population game, so every
+[population game](GameTheoryLib/Population/Equilibrium.lean) with continuous payoffs has a Nash
+equilibrium. People who like a [bar](GameTheoryLib/Examples/Population/CrowdedBar.lean) if and only if at
+most half of the population goes there have no equilibrium. Their payoffs are not continuous.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7g-existence-for-continuous-payoffs). `[GL26]` Theorem 3.2,
+where the proof uses Kakutani's theorem.
 
 ---
 
@@ -1643,9 +1665,12 @@ For Lipschitz payoffs, it is enough that $x$ is a Nash equilibrium that satisfie
 nearby alternative best replies (`IsLipschitz.isEvolutionarilyStable`). In random matching, stability is
 the definition of Maynard Smith and Price (`resistsMutants_matching_iff`,
 `isEvolutionarilyStable_matching_iff`). A stable state that uses all actions is then globally stable and
-the only Nash equilibrium. A [contractive game](GameTheoryLib/Population/Contractive.lean) with
-continuous payoffs has a Nash equilibrium. If it is strictly contractive, the equilibrium is unique and
-globally stable.
+the only Nash equilibrium.
+
+Every population game with finitely many actions and continuous payoffs has a
+[Nash equilibrium](GameTheoryLib/Population/Equilibrium.lean) (`exists_isNashEquilibrium`). For a
+[contractive game](GameTheoryLib/Population/Contractive.lean), there is a proof without a fixed-point
+theorem. If the game is strictly contractive, the equilibrium is unique and globally stable.
 
 **Examples.** One [dove for every four hawks](GameTheoryLib/Examples/Population/HawkDove.lean) is
 globally stable. With other payoffs, a population of hawks is a Nash equilibrium that is not stable. A
@@ -1653,11 +1678,12 @@ game with [square roots](GameTheoryLib/Examples/Population/RootPayoffs.lean) sho
 payoffs are not enough above, so Theorem 13.8 of `[San15]` needs a stronger assumption. See the
 [errata and proof notes](plans/San15-errata.md). In a game with
 [polynomial payoffs](GameTheoryLib/Examples/Population/NoCommonBarrier.lean), every group of mutants
-fails if it is small enough, but there is no common barrier, and the state is not stable.
+fails if it is small enough, but there is no common barrier, and the state is not stable. The
+[crowded bar](GameTheoryLib/Examples/Population/CrowdedBar.lean) has no equilibrium, because its payoffs
+are not continuous.
 
 **Plan & Read.** [Implementation plan](plans/9.md#9a-population-games-and-evolutionary-stability).
-`[San15]` §§13.2.1 and 13.7.1–13.7.4, `[MSZ20]` §5.9. Theorem 13.1 of `[San15]`, the existence of an
-equilibrium for all continuous payoffs, is not proved here.
+`[San15]` §13.2.1 with Theorem 13.1, and §§13.7.1–13.7.4, `[MSZ20]` §5.9.
 
 ### 9B Replicator dynamics
 

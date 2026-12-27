@@ -407,7 +407,7 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
--- Phase 7 · Mean field games (7A–7F)
+-- Phase 7 · Mean field games (7A–7G)
 #print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet
@@ -441,6 +441,10 @@ run_cmd do
 #print axioms GameTheoryLib.MeanFieldGame.IsMonotone.isContractive_toPopulationGame
 #print axioms GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff
 #print axioms GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff
+#print axioms GameTheoryLib.MathlibExtras.exists_forall_iConvexComb_le
+#print axioms GameTheoryLib.MeanFieldGame.value_occupation_sub
+#print axioms GameTheoryLib.MeanFieldGame.isEquilibrium_of_forall_actionValue_le
+#print axioms GameTheoryLib.MeanFieldGame.exists_isEquilibrium
 
 -- Phase 8 · Coalitional games (8A–8E)
 #print axioms GameTheoryLib.CoalitionalGame.core_subset_imputations
@@ -473,6 +477,7 @@ run_cmd do
 
 -- Phase 9 · Population games (9A–9B)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
+#print axioms GameTheoryLib.PopulationGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier
 #print axioms GameTheoryLib.PopulationGame.IsLipschitz.isEvolutionarilyStable
 #print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.isNashEquilibrium
@@ -674,6 +679,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.SquareGame.worth_add_worth_eq
 
 -- Headline worked examples · Population
+#print axioms GameTheoryLib.Examples.CrowdedBar.not_isNashEquilibrium
 #print axioms GameTheoryLib.Examples.HawkDove.isGloballyEvolutionarilyStable_balance
 #print axioms GameTheoryLib.Examples.HawkDove.tendsto_balance
 #print axioms GameTheoryLib.Examples.HawkDove.not_isEvolutionarilyStable_hawks

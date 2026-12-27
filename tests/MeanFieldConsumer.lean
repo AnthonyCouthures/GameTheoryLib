@@ -183,6 +183,30 @@ example [Fintype X] [Fintype A] (h : G.IsBestReplyRun γ π β) (hG : G.IsDecoup
 
 end BestReplyAveraging
 
+section Existence
+
+variable [Finite X] [Finite A] [Nonempty A]
+
+-- If transitions do not depend on the population and payoffs are continuous, then many players have
+-- an approximate Nash equilibrium in which everybody uses the same policy.
+example {G : MeanFieldGame T X A} (hG : G.IsDecoupled) (hc : ∀ t x a, Continuous (G.payoff t x a))
+    {ε : ℝ} (hε : 0 < ε) : ∃ (π : Policy T X A) (N₀ : ℕ), ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
+      (G.withHistory.finiteGame (Fin N)).IsApproxNashEquilibrium ε fun _ => π.ignoreHistory := by
+  obtain ⟨π, hπ⟩ := exists_isEquilibrium (G := G)
+    (fun t x a => continuous_iff_continuousAt.mpr fun ν =>
+      continuousAt_const.congr (.of_forall fun ν' => hG t x a ν ν')) hc
+  obtain ⟨N₀, h⟩ := hG.exists_forall_isApproxNashEquilibrium hc
+    (isApproxEquilibrium_zero_iff.mpr hπ) hε
+  exact ⟨π, N₀, h⟩
+
+-- The next state can be the state of a random member of the population.
+example (μ : StdSimplex ℝ X) (r : X → A → ℝ) :
+    ∃ π, (MeanFieldGame.mk (T := T) μ (fun _ _ _ ν => stateLaw ν)
+      fun _ x a _ => r x a).IsEquilibrium π :=
+  exists_isEquilibrium (fun _ _ _ => StdSimplex.continuous_map ℝ _) fun _ _ _ => continuous_const
+
+end Existence
+
 section Population
 
 -- With finitely many initial states, a mean field game with one decision time has an equilibrium

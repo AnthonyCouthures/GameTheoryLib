@@ -158,8 +158,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   Aumann and Maschler on repeated games with one informed player.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
-  equilibria, variational-inequality and potential characterizations, monotone
-  existence and uniqueness, games with one decision time as population games,
+  equilibria, existence for continuous payoffs and transitions,
+  variational-inequality and potential characterizations, uniqueness for monotone
+  payoffs, games with one decision time as population games,
   finite-population $\varepsilon$-Nash bounds, and
   best-reply averaging rates.
 - **[Coalitional](GameTheoryLib/Coalitional.lean)**:
@@ -168,7 +169,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   and Mas-Colell, exact potential games as games whose payoffs are Shapley
   values, convex games, and the Bondareva–Shapley theorem.
 - **[Population](GameTheoryLib/Population.lean)**:
-  games in large populations, evolutionarily stable states and their
+  games in large populations, existence of Nash equilibria, evolutionarily stable states and their
   characterizations, equilibria of contractive games, and the replicator dynamics
   with global solutions, iterated elimination of dominated actions and
   convergence to stable states.

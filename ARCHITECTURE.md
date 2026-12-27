@@ -86,6 +86,7 @@ GameTheoryLib/
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
+│   ├── SimplexProduct.lean               mutual best replies on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
@@ -256,6 +257,7 @@ GameTheoryLib/
 ├── MeanField/                          large populations of identical players
 │   ├── BestReplyAveraging.lean           computed policies: Frank–Wolfe on flows & N-player error
 │   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
+│   ├── Existence.lean                    existence for continuous payoffs & transitions, action values
 │   ├── FinitePopulation.lean             N-player game & ε-Nash bounds against own-history deviations
 │   ├── Flow.lean                         feasible flows & the policies that generate them
 │   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
@@ -281,6 +283,7 @@ GameTheoryLib/
 │   ├── Convergence.lean                  stable states attract the replicator dynamics
 │   ├── Defs.lean                         PopulationGame, Nash equilibrium & random-matching payoffs
 │   ├── Dominance.lean                    dominated actions & iterated elimination
+│   ├── Equilibrium.lean                  existence of Nash equilibria for continuous payoffs
 │   ├── Existence.lean                    global solutions of the replicator dynamics, uniqueness
 │   ├── NormalForm.lean                   random-matching equilibrium bridge to symmetric two-player games
 │   ├── Replicator.lean                   replicator dynamics, rest points & limits
@@ -333,6 +336,8 @@ Active module flow:
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
   MathlibExtras/{Brouwer, VariationalInequality} ──► MathlibExtras/KyFan
   MathlibExtras/KyFan + NormalForm/{Constrained, MixedStrategy} ──► NormalForm/Existence
+  MathlibExtras/{KyFan, StdSimplex} ──► MathlibExtras/SimplexProduct
+  MathlibExtras/SimplexProduct + MeanField/Basic ──► MeanField/Existence
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
@@ -417,6 +422,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
   MathlibExtras/{EmpiricalLaw, StdSimplex} ──► Population/Defs ──► Population/{Stability, Replicator}
   NormalForm/MixedStrategy + Population/Defs ──► Population/NormalForm
+  MathlibExtras/SimplexProduct + Population/Defs ──► Population/Equilibrium
   MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
   MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
   MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance

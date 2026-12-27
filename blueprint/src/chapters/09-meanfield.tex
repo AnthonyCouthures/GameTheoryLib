@@ -115,8 +115,8 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
           a related model. If $s$ is the identity, $\pi_t$ and $\pi'_t$ agree at each state
           with mass.
     \item If states and actions are finite and payoffs are continuous in the population law, an
-          equilibrium exists. Without monotonicity this follows from Kakutani's
-          theorem~\cite[Theorem~3.2]{GuoLauriere2026}, which is not formalized here.
+          equilibrium exists. Theorem~\ref{thm:mean-field-existence} shows that monotonicity is not
+          needed for this.
   \end{enumerate}
 \end{theorem}
 
@@ -482,4 +482,54 @@ proved in \leanmod{GameTheoryLib.MeanField.Population}. The equivalence is not t
   Let owners be hawks and intruders be doves. A hawk earns $8$ against a dove, and a dove would earn
   $4$. A dove earns $2$ against a hawk, and a hawk would earn $1$. So the plan is the only best reply to
   itself, and it earns $\tfrac12(8 + 2) = 5$. The opposite plan is symmetric.
+\end{proof}
+
+\section{Existence for continuous payoffs}
+
+This section follows \leanmod{GameTheoryLib.MeanField.Existence}. Transitions can depend on the
+population.
+
+\begin{lemma}[Performance difference]
+  \label{lem:mean-field-performance}
+  \lean{GameTheoryLib.MeanFieldGame.actionValue, GameTheoryLib.MeanFieldGame.actionValue_last, GameTheoryLib.MeanFieldGame.actionValue_castSucc, GameTheoryLib.MeanFieldGame.value_occupation_sub, GameTheoryLib.MeanFieldGame.isEquilibrium_of_forall_actionValue_le}
+  \leanok
+  \uses{def:mean-field-game}
+  Fix an environment $\nu$ and a policy $\pi$. The \emph{action value} $Q_t(x, a)$ is the expected payoff
+  from time $t$ on of a player who uses $a$ in the state $x$ at time $t$ and then follows $\pi$. So
+  $Q_T = r_T$, and for $t < T$
+  \[
+    Q_t(x, a) = r_t(x, a, \nu_t) + \sum_y P_t(y \mid x, a, \nu_t) \sum_b \pi_{t+1}(b \mid y)\, Q_{t+1}(y, b).
+  \]
+  Let $\mu'_t$ be the state law of a player who uses $\pi'$. In the environment $\nu$, the value of $\pi'$
+  minus the value of $\pi$ is
+  \[
+    \sum_t \sum_x \mu'_t(x) \sum_a \bigl(\pi'_t(a \mid x) - \pi_t(a \mid x)\bigr) Q_t(x, a).
+  \]
+  In particular, let $\nu = m^\pi$. If every $\pi_t(x)$ maximizes the average of $Q_t(x, \cdot)$, then $\pi$ is an
+  equilibrium.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Let $V_t(x) = \sum_a \pi_t(a \mid x) Q_t(x, a)$. The expected payoff of $\pi'$ at time $t < T$ is the average
+  of $Q_t$ at time $t$ minus the average of $V_{t+1}$ at time $t + 1$. Take the sum over all times.
+\end{proof}
+
+\begin{theorem}[Existence of equilibria]
+  \label{thm:mean-field-existence}
+  \lean{GameTheoryLib.MeanFieldGame.continuous_flow, GameTheoryLib.MeanFieldGame.continuous_actionValue_flow, GameTheoryLib.MeanFieldGame.exists_isEquilibrium}
+  \leanok
+  \uses{def:mean-field-game}
+  Let states and actions be finite, with at least one action. If the payoffs $r_t$ and the transitions $P_t$
+  are continuous in the population law, then the mean field game has an
+  equilibrium~\cite[Theorem~3.2]{GuoLauriere2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:mean-field-performance, thm:mutual-best-replies}
+  The flow $m^\pi$ is continuous in $\pi$, and so are the action values against $m^\pi$. View every pair
+  $(t, x)$ as a player with the mixed action $\pi_t(x)$ and the payoffs $Q_t(x, \cdot)$. By
+  Theorem~\ref{thm:mutual-best-replies}, there is a policy for which all of them have a best reply, and
+  Lemma~\ref{lem:mean-field-performance} applies. Guo and Lauri\`ere use Kakutani's theorem instead.
 \end{proof}

@@ -98,9 +98,8 @@ theorem IsPotential.isEquilibrium_of_forall_le (hΦ : G.IsPotential Φ) (hG : G.
 /-- A decoupled potential game with finitely many states and actions and a continuous
 potential has an equilibrium. The proof maximizes the potential.
 
-If the payoffs are continuous, no potential is needed for existence: see Theorem 3.2 of Guo &
-Laurière, *Optimization Frameworks & Learning Algorithms for Discrete-Time Mean Field Games*
-(preprint, arXiv:2611.01754, 2026), which uses Kakutani's theorem. -/
+If the payoffs are continuous, no potential is needed for existence, see
+`MeanFieldGame.exists_isEquilibrium` in `GameTheoryLib.MeanField.Existence`. -/
 theorem IsPotential.exists_isEquilibrium [Finite X] [Finite A] [Nonempty A]
     (hΦ : G.IsPotential Φ) (hG : G.IsDecoupled) (hc : ∀ t, Continuous (Φ t)) :
     ∃ π, G.IsEquilibrium π := by
