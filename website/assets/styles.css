@@ -176,7 +176,7 @@ p a:hover, article a:hover, .guide-list a:hover, .link:hover, .meta-strip a:not(
 .skip:focus { top: 8px }
 
 /* Top navigation bar */
-header.topbar { border-bottom: 1px solid var(--line); position: relative; z-index: 4; background: var(--surface) }
+header.topbar { border-bottom: 1px solid var(--line); position: relative; z-index: 40; background: var(--surface) }
 .bar, .tools, #nav, .foot, .foot-brand, .foot-links, .actions, .section-top, .module-card > div, .map-tools {
   display: flex; align-items: center;
 }
@@ -599,7 +599,6 @@ body.canvas-page { height: 100dvh; overflow: hidden; background: var(--paper) }
 }
 .graph-bar-left, .graph-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
 .graph-bar-left { flex: 1 1 320px; min-width: 0 }
-.graph-bar .brand { font-size: .98rem; padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--line) }
 .graph-bar select {
   flex: 1 1 180px;
   min-width: 0;
@@ -608,19 +607,6 @@ body.canvas-page { height: 100dvh; overflow: hidden; background: var(--paper) }
   padding: 5px 22px 5px 9px;
   font-size: .85rem;
 }
-#search.graph-search, .graph-bar #theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-}
-#search.graph-search:hover, .graph-bar #theme:hover { border-color: var(--accent); color: var(--accent); background: var(--paper) }
 .switch { display: inline-flex; gap: 3px; padding: 3px; background: var(--paper-alt); border-color: var(--line) }
 .switch > * { white-space: nowrap; padding: 4px 11px; border-radius: 4px; font-weight: 600; font-size: .84rem; color: var(--ink) }
 .switch .active, .switch [aria-pressed=true], .switch [aria-current=page] { color: var(--accent); background: var(--surface); box-shadow: 0 1px 3px rgba(143, 24, 93, .14) }
@@ -1701,7 +1687,8 @@ input.ps-search {
 .paper-table small { display: block; font-size: .8rem; font-weight: 400 }
 .paper-table td:last-child { width: 5rem }
 .paper-table a { white-space: nowrap; font-size: .86rem; font-weight: 600 }
-.papers-switch { margin-bottom: 24px }
+.section-switch { margin-bottom: 24px }
+.section-switch a { display: inline-flex; align-items: center; gap: 3px }
 .paper-invite { margin-top: 48px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-alt) }
 .paper-invite h2 { margin: 0 0 8px; font-size: 1.25rem }
 .paper-invite p { max-width: 70ch }
@@ -1820,7 +1807,6 @@ input.ps-search {
   .stats { grid-template-columns: 1fr 1fr; row-gap: 16px }
   .stats div:nth-child(3) { border-left: 0 }
   body.canvas-page { height: auto; overflow: visible }
-  .graph-bar .brand { border-right: 0; padding-right: 0 }
   .map-area { flex-direction: column }
   .map { height: auto; overflow-x: auto; cursor: default; touch-action: auto; user-select: auto }
   .diagram { transform: none !important }

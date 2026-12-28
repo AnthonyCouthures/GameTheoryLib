@@ -112,7 +112,7 @@ function pillarRow(data, pillar, mods) {
   }).join('')
   const quickLinks = [
     umbrella ? `<a href="${modulePage(umbrella)}" target="_blank" rel="noopener">Docs${icon('north', 11)}</a>` : '',
-    `<a href="${graphHref}" target="_blank" rel="noopener">Graph${icon('north', 11)}</a>`,
+    `<a href="${graphHref}">Graph</a>`,
     pillar === 'Examples' ? `<a href="examples.html">Walkthrough</a>` : '',
   ].filter(Boolean).join('<span aria-hidden="true">·</span>')
 

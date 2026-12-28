@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import vm from 'node:vm'
-import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import { addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -137,9 +137,9 @@ test('paper wrappers are audited and individually browsable outside core counts 
 test('the Papers tab links Formalized papers and Formalize your paper with verified tutorials', () => {
   const papersHtml = read('papers.html')
   const formalizeHtml = read('formalize.html')
-  assert.ok(papersHtml.includes('class="switch papers-switch"'))
+  assert.ok(papersHtml.includes('class="switch section-switch"'))
   assert.ok(papersHtml.includes('href="formalize.html"'))
-  assert.ok(formalizeHtml.includes('class="switch papers-switch"'))
+  assert.ok(formalizeHtml.includes('class="switch section-switch"'))
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
   assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
@@ -160,6 +160,53 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   ]) {
     assert.ok(existsSync(join(root, 'tests', 'Formalize', file)), `Missing tutorial file ${file}`)
     assert.ok(formalizeHtml.includes(file) && formalizeHtml.includes(symbol), `Tutorial ${file} not embedded`)
+  }
+})
+
+test('one Library item groups the API docs, blueprint and examples, and the dependency graph keeps the menu', () => {
+  for (const file of ['index.html', 'examples.html', 'papers.html', 'dependencies.html']) {
+    const nav = read(file).match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
+    const top = [...nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
+    assert.deepEqual(top, ['Overview', 'Library', 'Dependencies', 'Papers', 'Progress', 'Get Started'], file)
+    assert.equal(nav.split('aria-current').length, 2, file)
+    for (const url of ['docs/index.html', 'blueprint/index.html', 'examples.html']) assert.ok(nav.includes(`href="${url}"`), file + ' → ' + url)
+  }
+  assert.match(read('examples.html'), /<nav class="switch section-switch"[\s\S]*?<a href="examples\.html" aria-current="page">Examples<\/a>/)
+  const graph = read('dependencies.html')
+  for (const id of ['nav', 'search', 'theme', 'menu', 'focus']) assert.equal(graph.split(`id="${id}"`).length, 2, id)
+  for (const file of [...built].filter(f => f.endsWith('.html'))) {
+    assert.doesNotMatch(read(file), /<a [^>]*href="(?:\.\.\/)?dependencies\.html[^"]*"[^>]*target="_blank"/, file)
+  }
+})
+
+test('blueprint graph statements list their sources', () => {
+  const sources = bibliography(`<dl class="bibliography">
+  <dt><a name="B2020">2</a></dt>
+  <dd><p>B. <em>Second</em>, 2020. </p>
+</dd>
+  <dt><a name="A2010">1</a></dt>
+  <dd><p>A. First, 2010. </p>
+</dd></dl>`)
+  assert.deepEqual(sources.get('B2020'), { number: '2', text: 'B. <em>Second</em>, 2020.' })
+  const docs = new Map([['Lib.a', 'Author, *Book* (2nd ed.), Theorem 1 & 2.']])
+  const tail = name => `<a class="latex_link" href="s.html#x">LaTeX</a><a href="https://x.org/docs/find/#doc/${name}" class="lean_decl">${name}</a>`
+  const cite = key => `<a href="sect9.html#${key}" >1</a>`
+  const input = { cited: cite('B2020') + cite('A2010') + cite('B2020') + tail('Lib.a'), documented: tail('Lib.a'), neither: '<a href="s.html#def:b">1</a>' + tail('Lib.b') }
+  const out = addReferences(input, sources, docs)
+  assert.equal(out.cited.split('<li>').length, 3)
+  assert.ok(out.cited.indexOf('A. First') < out.cited.indexOf('B. <em>Second') && !out.cited.includes('Author'))
+  assert.ok(out.documented.includes('<li>Author, <em>Book</em> (2nd ed.), Theorem 1 &amp; 2.</li>'))
+  assert.equal(out.neither, input.neither)
+  assert.deepEqual(addReferences(out, sources, docs), out)
+  assert.throws(() => addReferences({ x: cite('A2010') }, sources, docs), /Unexpected blueprint statement/)
+
+  const dir = dist + 'blueprint/dep_graph_data/statements/'
+  if (hasBuiltBlueprintWeb && existsSync(dir)) {
+    for (const file of readdirSync(dir)) {
+      for (const [label, html] of Object.entries(JSON.parse(readFileSync(dir + file, 'utf8')))) {
+        if (html.includes('class="cite"')) assert.ok(html.includes('class="dep-sources"'), label)
+      }
+    }
   }
 })
 

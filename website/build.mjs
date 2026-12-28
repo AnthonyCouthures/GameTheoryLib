@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, normalize, resolve } from 'node:path'
-import { finishPage } from './lib/blueprint.mjs'
+import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
@@ -59,6 +59,19 @@ function localizeSubpage(html, selfHref) {
     }
     return `${attr}="../${url}"`
   })
+}
+
+const statementsDir = 'dep_graph_data/statements/'
+let referenceData
+/** Adds the references to one file of statements for the blueprint dependency graph. */
+function finishStatements(json) {
+  if (!referenceData) {
+    const pages = readdirSync(blueprintWebOut).filter(f => f.endsWith('.html')).map(f => readFileSync(blueprintWebOut + f, 'utf8'))
+    const sources = bibliography(pages.find(html => html.includes('<dl class="bibliography">')) ?? '')
+    if (!sources.size) throw new Error('No bibliography found in the web blueprint. Update website/lib/blueprint.mjs.')
+    referenceData = [sources, new Map(data.items.filter(d => d.reference).map(d => [d.id, d.reference]))]
+  }
+  return JSON.stringify(addReferences(JSON.parse(json), ...referenceData))
 }
 
 function docsFallback() {
@@ -179,6 +192,10 @@ if (hasBuiltBlueprintWeb) {
       const page = dist + 'blueprint/' + name
       writeFileSync(page, versioned(finishPage(name, readFileSync(page, 'utf8'))))
     }
+    const statements = dist + 'blueprint/' + statementsDir
+    for (const name of existsSync(statements) ? readdirSync(statements) : []) {
+      writeFileSync(statements + name, finishStatements(readFileSync(statements + name, 'utf8')))
+    }
     injectAnalytics(dist + 'blueprint')
   }
 } else {
@@ -247,6 +264,7 @@ if (serving) {
     if (!filePath) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
     const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
+    if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/' + statementsDir)) return res.end(finishStatements(readFileSync(filePath, 'utf8')))
     res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.
