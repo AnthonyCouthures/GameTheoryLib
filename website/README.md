@@ -131,6 +131,8 @@ instead. They appear in their own section, because our build does not check them
 - **Shared links and unknown addresses:** `404.html` uses absolute links because
   GitHub Pages serves it at any depth. [social.png](assets/social.png)
   (1200 × 630) is the preview image of every page.
+- **Fresh styles after a release:** the build adds a content hash to the address of
+  each script, stylesheet and icon, so a cached copy never mixes with a new page.
 - **Markdown on GitHub:** [markdown.mjs](lib/markdown.mjs) checks the formulas,
   links and headings of every Markdown file in the repository.
 - **Project metadata & links:** [meta.mjs](lib/meta.mjs) stores the project
