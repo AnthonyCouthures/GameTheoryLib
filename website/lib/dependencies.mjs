@@ -1,5 +1,6 @@
 import { esc, layout, modulePage, page, source } from './html.mjs'
 import { descriptions, modules as moduleNotes } from './notes.mjs'
+import { readOutline } from './outline.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -366,10 +367,49 @@ function buildArchitecture(data, modules) {
   return { pillars, crossEdges, meta, accents: pillarAccents }
 }
 
+/** The headline results are those that Audit.lean checks. */
+export const headlineIds = data => new Set([...data.audit.matchAll(/^#print axioms\s+(\S+)/gm)].map(m => m[1]))
+
+const mostCommon = values => {
+  const counts = new Map()
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1])[0] ?? []
+}
+
+/**
+ * Gives every declaration outside of the papers a section of the blueprint. A declaration that the
+ * blueprint cites has the section of its statement. Any other one goes to the main chapter of its
+ * module, next to the closest cited declaration, first below it and then above it. The modules that
+ * the blueprint never cites are the sections of a last chapter.
+ */
+function placeDeclarations(data, arch) {
+  const outline = readOutline()
+  const chapters = outline.chapters.map(c => ({ ...c, sections: [...c.sections] }))
+  const other = { id: 'other', num: '', title: 'Not in the blueprint', sections: [] }
+  const sectionOf = new Map()
+  for (const file of data.files) {
+    if (file.role === 'paper') continue
+    const cited = d => outline.places.get(d.id)
+    const [main] = mostCommon(file.items.map(d => cited(d)?.chapter).filter(Boolean))
+    if (!main && file.items.some(d => d.kind === 'Theorem')) {
+      const m = arch.meta['module-' + file.name]
+      other.sections.push({ id: 'other_s_' + (other.sections.length + 1), num: '', title: m.subgroup ? `${m.subgroup} · ${m.shortLabel}` : m.shortLabel })
+    }
+    file.items.forEach((d, i) => {
+      const near = cited(d) ? d : [...file.items.slice(i), ...file.items.slice(0, i).reverse()].find(e => main && cited(e)?.chapter === main)
+      const section = near ? cited(near).section : main ? '' : other.sections.at(-1)?.id
+      if (section) sectionOf.set(d.id, section)
+    })
+  }
+  if (other.sections.length) chapters.push(other)
+  return { chapters, sectionOf, places: outline.places }
+}
+
 function buildProofModel(data, proofs, arch) {
-  const headlineSet = new Set([...data.audit.matchAll(/^#print axioms\s+(\S+)/gm)].map(m => m[1]))
+  const headlineSet = headlineIds(data)
   const meta = {}
-  const byPillar = new Map()
+  const { chapters: outline, sectionOf, places } = placeDeclarations(data, arch)
+  const bySection = new Map()
 
   for (const d of proofs) {
     const modId = 'module-' + d.file.name
@@ -385,61 +425,67 @@ function buildProofModel(data, proofs, arch) {
       headline,
       reference: d.reference ?? '',
       axiomsOk: (d.unexpected?.length ?? 0) === 0,
+      section: sectionOf.get(d.id) ?? '',
     }
     if (modMeta.role === 'paper') continue
-    if (!byPillar.has(d.file.pillar)) byPillar.set(d.file.pillar, [])
-    byPillar.get(d.file.pillar).push(d)
+    const section = sectionOf.get(d.id)
+    if (!bySection.has(section)) bySection.set(section, [])
+    bySection.get(section).push(d)
   }
 
-  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Information', 'Repeated', 'MeanField', 'Coalitional', 'Population', 'MathlibExtras', 'Examples']
-  const pillarOrder = [
-    ...preferredOrder.filter(p => byPillar.has(p)),
-    ...[...byPillar.keys()].filter(p => !preferredOrder.includes(p)),
-  ]
-
-  const pillars = pillarOrder.map(pid => {
-    const items = [...byPillar.get(pid)].sort(rankOrder)
-    const umbrella = data.files.find(f => f.label === pid)
-    const info = umbrella ?? { title: pid, summary: `Theorems in ${pid}.` }
+  // The first results to show: landmarks, then those with a chosen title, then the most connected ones
+  const known = d => landmarkOrder.includes(d.id) ? 2 : Number(Boolean(flagshipTitles[d.id] || descriptions[d.id]))
+  const feature = items => {
     const headlines = items.filter(d => meta[d.id].headline)
-    const featured = [...(headlines.length ? headlines : items)]
-      .sort((a, b) => (Boolean(flagshipTitles[b.id] || descriptions[b.id]) - Boolean(flagshipTitles[a.id] || descriptions[a.id]))
+    return [...(headlines.length ? headlines : items)]
+      .sort((a, b) => (known(b) - known(a))
         || (b.dependencies.length + b.usedBy.length) - (a.dependencies.length + a.usedBy.length))
       .slice(0, 4)
       .map(d => d.id)
-
-    const modMap = new Map()
-    for (const d of items) {
-      const mid = 'module-' + d.file.name
-      if (!modMap.has(mid)) {
-        const mm = arch.meta[mid]
-        modMap.set(mid, {
-          id: mid,
-          label: mm?.shortLabel ?? d.file.label,
-          subgroup: mm?.subgroup ?? '',
-          total: 0,
-          headlineCount: 0,
-        })
+  }
+  const chapters = outline.map(chapter => {
+    const sections = chapter.sections.map(section => {
+      const items = [...(bySection.get(section.id) ?? [])].sort(rankOrder)
+      const modules = new Map()
+      for (const d of items) {
+        const id = 'module-' + d.file.name
+        const { shortLabel, subgroup } = arch.meta[id]
+        if (!modules.has(id)) modules.set(id, { id, label: shortLabel, subgroup, total: 0 })
+        modules.get(id).total++
       }
-      const entry = modMap.get(mid)
-      entry.total++
-      if (meta[d.id].headline) entry.headlineCount++
-    }
-
+      return {
+        ...section,
+        total: items.length,
+        headlineCount: items.filter(d => meta[d.id].headline).length,
+        modules: [...modules.values()],
+        theorems: items.map(d => d.id),
+      }
+    }).filter(section => section.total)
+    const items = sections.flatMap(section => section.theorems.map(id => data.byId.get(id)))
+    const [pillar] = mostCommon(items.filter(d => d.file.role === 'theory').map(d => d.file.pillar))
     return {
-      id: pid,
-      viewId: 'pillar-' + pid,
-      title: info.title,
-      summary: info.summary,
-      isExample: pid === 'Examples',
-      color: pillarAccents[pid] ?? '#4d227a',
+      id: chapter.id,
+      num: chapter.num,
+      title: chapter.title,
+      color: chapter.num ? pillarAccents[pillar] ?? '#4d227a' : '#6c657a',
       total: items.length,
-      headlineCount: headlines.length,
-      featured,
-      modules: [...modMap.values()],
-      theorems: items.map(d => d.id),
+      headlineCount: items.filter(d => meta[d.id].headline).length,
+      featured: feature(items),
+      sections,
+      uses: sectionUses(data, sections, sectionOf),
     }
-  })
+  }).filter(chapter => chapter.total)
+
+  // The statement of the blueprint for each Lean name, theorem or not
+  const statements = {}
+  for (const d of data.items) if (places.has(d.id)) statements[d.id] = places.get(d.id).label
+
+  // Where to find the theorems of a module: the section with most of them
+  const moduleSections = {}
+  for (const file of data.files) {
+    const [section] = mostCommon(file.items.filter(d => d.kind === 'Theorem').map(d => sectionOf.get(d.id)).filter(Boolean))
+    if (section) moduleSections['module-' + file.name] = section
+  }
 
   for (const id of Object.keys(flagshipTitles)) {
     if (!meta[id]) throw new Error('Outdated flagshipTitles entry in dependencies.mjs: ' + id)
@@ -449,16 +495,41 @@ function buildProofModel(data, proofs, arch) {
   }
   const landmarks = [...landmarkOrder]
 
-  return { pillars, landmarks, meta }
+  return { chapters, landmarks, meta, statements, moduleSections }
+}
+
+/** Counts the uses between the sections of a chapter, as [from, to, count]. Two sections that use each other keep the main direction. */
+function sectionUses(data, sections, sectionOf) {
+  const counts = new Map(sections.map(s => [s.id, new Map()]))
+  for (const d of data.items) {
+    const to = sectionOf.get(d.id)
+    if (!counts.has(to)) continue
+    for (const dep of d.dependencies) {
+      const from = sectionOf.get(dep.id)
+      if (from !== to && counts.has(from)) counts.get(from).set(to, (counts.get(from).get(to) ?? 0) + 1)
+    }
+  }
+  const order = sections.map(s => s.id)
+  return order.flatMap(from => [...counts.get(from)]
+    .filter(([to, n]) => {
+      const back = counts.get(to).get(from) ?? 0
+      return n > back || (n === back && order.indexOf(from) < order.indexOf(to))
+    })
+    .map(([to, n]) => [from, to, n]))
+}
+
+/** The proof view for each pillar: its main chapter, or every chapter if the pillar is spread over many. */
+function pillarChapters(data, proofModel) {
+  const chapterOf = new Map(proofModel.chapters.flatMap(c => c.sections.flatMap(s => s.theorems.map(id => [id, c.id]))))
+  return Object.fromEntries(data.pillars.map(pillar => {
+    const owned = data.theorems.filter(d => d.file.pillar === pillar && chapterOf.has(d.id))
+    const [chapter, n] = mostCommon(owned.map(d => chapterOf.get(d.id)))
+    return ['pillar-' + pillar, chapter && n >= owned.length * 0.4 ? 'chapter=' + chapter : 'proofs']
+  }))
 }
 
 function buildGraphModel(data) {
   const proofs = data.items.filter(d => d.kind === 'Theorem')
-  const pillarViews = data.pillars.map(pillar => {
-    const owned = proofs.filter(d => d.file.pillar === pillar)
-    return { id: 'pillar-' + pillar, pillar, owned }
-  }).filter(p => p.owned.length)
-
   const modules = data.files.map(file => ({
     id: 'module-' + file.name,
     name: file.name,
@@ -474,14 +545,13 @@ function buildGraphModel(data) {
   }
   const arch = buildArchitecture(data, modules)
   const proofModel = buildProofModel(data, proofs, arch)
-  return { proofs, pillarViews, modules, arch, proofModel }
+  return { modules, arch, proofModel }
 }
 
 /** Compact JSON payload for the module architecture explorer, proof workbench, and inspector. */
 export function graphData(data) {
-  const { pillarViews, modules, arch, proofModel } = buildGraphModel(data)
-  const pillars = {}
-  for (const p of pillarViews) pillars[p.id] = [p.pillar, p.owned.length]
+  const { modules, arch, proofModel } = buildGraphModel(data)
+  const pillars = pillarChapters(data, proofModel)
   const nodes = {}
   for (const d of data.items) {
     const humanTitle = proofModel.meta[d.id]?.title ?? d.title

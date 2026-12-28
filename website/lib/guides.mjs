@@ -59,7 +59,7 @@ export function examples(data) {
   }).join('')
   return layout(data, 'examples', title, intro, `<div class="wrap page">
     ${librarySwitch('examples')}
-    <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#pillar-Examples', 'Examples graph', 'graph')}</div>
+    <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#proofs', 'Proof graphs', 'graph')}</div>
     <div class="examples-grid">${modCards}</div>
     <section class="walkthrough" id="walkthrough">
     <h2>Matching pennies with an exit</h2>
