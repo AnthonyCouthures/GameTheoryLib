@@ -1492,6 +1492,17 @@ input.ps-search {
 
 /* Distinct Pill-Rounded Theorem Nodes inside Proof DAGs */
 .proofs-dag-stage { background: var(--proof-bg) }
+@media (max-width: 820px) { .dag-legend .pan-hint { display: none } }
+/* Wide screens: the graph moves and zooms inside the stage (see "Pan and zoom" in graph.js) */
+@media (min-width: 821px) {
+  .arch-view { height: 100% }
+  .pan-stage { display: block; position: relative; flex: 1 1 0; min-height: 0; padding: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none }
+  .pan-stage > :is(.pillar-dag-viewport, .arch-overview-viewport) { position: absolute; inset: 0; width: auto; margin: 0; overflow: hidden }
+  .pan-stage :is(.pillar-dag-canvas, .arch-canvas) { position: absolute; top: 0; left: 0; transform-origin: 0 0 }
+  .pan-stage .arch-canvas { width: 1240px }
+  .pan-stage > .dag-legend { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: var(--surface); pointer-events: none }
+  .pan-stage.panning, .pan-stage.panning * { cursor: grabbing }
+}
 .thm-pill-card {
   border-radius: 16px;
   border-left-width: 1px;

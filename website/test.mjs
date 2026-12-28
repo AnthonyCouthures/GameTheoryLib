@@ -179,6 +179,13 @@ test('one Library item groups the API docs, blueprint and examples, and the depe
   }
 })
 
+test('the Lean graphs zoom with the wheel and move by dragging', () => {
+  const script = read('graph.js')
+  for (const event of ['wheel', 'pointerdown', 'dragstart', 'focusin']) assert.ok(script.includes(`mapEl.addEventListener('${event}'`), event)
+  assert.equal(script.match(/setPanZoom\(stage, \w+, canvas\)\n/g).length, 2, 'The overview and the shared graph renderer each set their stage')
+  assert.match(read('styles.css'), /@media \(min-width: 821px\) \{\n {2}\.arch-view \{ height: 100% \}\n {2}\.pan-stage /)
+})
+
 test('the blueprint graph gives each view an address, so that Back stays on the page', () => {
   const page = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
   assert.equal(page.split('id="dep-back"').length, 2)

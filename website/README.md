@@ -121,6 +121,7 @@ instead. They appear in their own section, because our build does not check them
   a module-import graph, and one focused subgraph per library pillar (with
   direct cross-pillar prerequisites). Inspector details are rendered on demand
   from compact `graph-data.js` and link directly into `/docs/` and GitHub.
+  On wide screens, scroll to zoom and drag to move; phones show a page that scrolls.
 - **Addresses in the blueprint graph:** each view and open statement has its own address,
   so Back works and links can be shared. `dep_graph_document.html#statement=thm:nash-existence` opens
   one result; use its LaTeX label.
