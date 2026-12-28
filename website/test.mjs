@@ -14,7 +14,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import vm from 'node:vm'
-import { addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import { addProofLinks, addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import { checkOutline, readOutline } from './lib/outline.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -122,7 +123,7 @@ test('paper wrappers are audited and individually browsable outside core counts 
   assert.ok(!read('index.html').includes('pillar-Papers'))
   assert.ok(!data.pillars.includes('Papers'))
   assert.ok(!gData.arch.pillars.some(p => p.id === 'Papers'))
-  assert.ok(!gData.proofs.pillars.some(p => p.id === 'Papers'))
+  assert.ok(!gData.proofs.chapters.some(c => c.sections.some(s => s.theorems.some(id => id.startsWith('GameTheoryLib.Papers.')))))
   const papers = data.theorems.filter(d => d.file.pillar === 'Papers')
   const examples = data.theorems.filter(d => d.file.pillar === 'Examples')
   const core = data.theorems.length - papers.length - examples.length
@@ -196,6 +197,44 @@ test('the blueprint graph gives each view an address, so that Back stays on the 
   assert.doesNotThrow(() => new Function(script))
 })
 
+test('the proof graphs follow the chapters and sections of the blueprint', () => {
+  const { chapters, meta, statements, moduleSections } = gData.proofs
+  const { chapters: outline, places } = readOutline()
+  assert.deepEqual(chapters.filter(c => c.num).map(c => [c.id, c.title]), outline.map(c => [c.id, c.title]))
+  const sections = new Map(chapters.flatMap(c => c.sections.map(s => [s.id, { ...s, chapter: c }])))
+  const placed = [...sections.values()].flatMap(s => s.theorems)
+  const expected = data.theorems.filter(d => d.file.role !== 'paper').map(d => d.id)
+  assert.equal(new Set(placed).size, placed.length, 'A theorem is in two sections')
+  assert.deepEqual([...placed].sort(), [...expected].sort())
+  for (const [id, s] of sections) for (const thm of s.theorems) assert.equal(meta[thm].section, id)
+  for (const id of expected) {
+    if (places.has(id)) assert.equal(meta[id].section, places.get(id).section, id)
+  }
+  for (const [id, { label }] of places) assert.equal(statements[id], label, id)
+  for (const c of chapters) {
+    assert.equal(c.total, c.sections.reduce((n, s) => n + s.total, 0))
+    for (const [from, to] of c.uses) assert.ok(sections.get(from).chapter === c && sections.get(to).chapter === c)
+  }
+  for (const section of Object.values(moduleSections)) assert.ok(sections.has(section), section)
+  for (const [view, target] of Object.entries(gData.pillars)) {
+    assert.ok(target === 'proofs' || chapters.some(c => target === 'chapter=' + c.id), view)
+  }
+  assert.equal(gData.pillars['pillar-ExtensiveForm'], 'chapter=' + chapters.find(c => c.title === 'Extensive-Form Games').id)
+  assert.throws(() => checkOutline('"ch_2"', { chapters: outline }), /has no ch_2_s_1/)
+})
+
+test('blueprint graph statements link to the proof graph of their main result', () => {
+  const byId = new Map([['L.def', 'Definition'], ['L.lemma', 'Theorem'], ['L.main', 'Theorem']].map(([id, kind]) => [id, { id, kind }]))
+  const popup = (...names) => '<a class="latex_link" href="s.html#x">LaTeX</a>' + names.map(n => `<a href="https://x.org/docs/find/#doc/${n}">${n}</a>`).join('')
+  const input = { all: popup('L.def', 'L.lemma', 'L.main'), lemma: popup('L.def', 'L.lemma'), def: popup('L.def'), none: popup('Mathlib.x') }
+  const out = addProofLinks(input, byId, new Set(['L.main']))
+  assert.ok(out.all.includes('href="../dependencies.html#L.main"'))
+  assert.ok(out.lemma.includes('href="../dependencies.html#L.lemma"'))
+  assert.ok(out.def.includes('href="../dependencies.html#L.def"'))
+  assert.equal(out.none, input.none)
+  assert.deepEqual(addProofLinks(out, byId, new Set(['L.main'])), out)
+})
+
 test('blueprint graph statements list their sources', () => {
   const sources = bibliography(`<dl class="bibliography">
   <dt><a name="B2020">2</a></dt>
@@ -222,6 +261,8 @@ test('blueprint graph statements list their sources', () => {
     for (const file of readdirSync(dir)) {
       for (const [label, html] of Object.entries(JSON.parse(readFileSync(dir + file, 'utf8')))) {
         if (html.includes('class="cite"')) assert.ok(html.includes('class="dep-sources"'), label)
+        const target = html.match(/lean-graph" href="\.\.\/dependencies\.html#([^"]+)"/)?.[1]
+        assert.ok(gData.nodes[decodeURIComponent(target ?? '')], label + ' has no link to its proof graph')
       }
     }
   }
@@ -233,10 +274,8 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
   assert.ok(html.includes(`<h3>${pillar.title}</h3>`))
   assert.ok(html.includes(pillar.summary))
   const arch = gData.arch.pillars.find(p => p.id === 'ExtensiveForm')
-  const proofs = gData.proofs.pillars.find(p => p.id === 'ExtensiveForm')
   assert.match(pillar.summary, /backward induction.*subgame perfection/)
   assert.equal(arch.summary, pillar.summary)
-  assert.equal(proofs.summary, pillar.summary)
   const labels = new Set()
   for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn',
     'Subgame', 'BackwardInduction', 'ZeroSum.SaddlePoint', 'Simultaneous', 'FeedbackNash']) {
@@ -247,7 +286,7 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
     const { shortLabel } = gData.arch.meta[id]
     assert.ok(!labels.has(shortLabel), 'Duplicate tree module label ' + shortLabel)
     labels.add(shortLabel)
-    assert.ok(proofs.modules.some(m => m.id === id && m.label === shortLabel))
+    if (leaf.items.some(d => d.kind === 'Theorem')) assert.ok(gData.proofs.chapters.some(c => c.sections.some(s => s.modules.some(m => m.id === id && m.label === shortLabel))))
   }
   assert.deepEqual(arch.subgroups, ['ZeroSum'])
   assert.ok(gData.arch.crossEdges.some(e => e.from === 'Dynamic' && e.to === 'ExtensiveForm'))
@@ -274,9 +313,7 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
 test('the module and proof views identify coupled LQ games and their scalar example', () => {
   const dynamic = data.files.find(m => m.name === 'GameTheoryLib.Dynamic')
   assert.match(dynamic.summary, /coupled LQ Riccati/)
-  for (const view of [gData.arch, gData.proofs]) {
-    assert.equal(view.pillars.find(p => p.id === 'Dynamic').summary, dynamic.summary)
-  }
+  assert.equal(gData.arch.pillars.find(p => p.id === 'Dynamic').summary, dynamic.summary)
   assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.ZeroSum.Defs'].shortLabel, 'Zero-sum LQ definitions')
   assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.ZeroSum.Verification'].shortLabel, 'Zero-sum LQ verification')
   assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.Nash.Defs'].shortLabel, 'Nash LQ definitions')
@@ -291,12 +328,10 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
   assert.ok(html.includes(`<h3>${umbrella.title}</h3>`))
   assert.ok(html.includes(umbrella.summary))
   const arch = gData.arch.pillars.find(p => p.id === 'Information')
-  const proofs = gData.proofs.pillars.find(p => p.id === 'Information')
-  for (const pillar of [arch, proofs]) {
-    assert.equal(pillar.title, umbrella.title)
-    assert.equal(pillar.summary, umbrella.summary)
-    assert.equal(pillar.color, gData.arch.accents.Information)
-  }
+  const chapter = gData.proofs.chapters.find(c => 'chapter=' + c.id === gData.pillars['pillar-Information'])
+  assert.equal(arch.title, umbrella.title)
+  assert.equal(arch.summary, umbrella.summary)
+  for (const view of [arch, chapter]) assert.equal(view.color, gData.arch.accents.Information)
   assert.match(umbrella.summary, /Radner.*Blackwell/)
   const groups = {
     Communication: ['Persuasion', 'CheapTalk'],
@@ -315,7 +350,7 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
       assert.equal(subgroup, group)
       assert.ok(!labels.has(shortLabel), `Ambiguous Information chip: ${shortLabel}`)
       labels.add(shortLabel)
-      assert.ok(proofs.modules.some(m => m.id === id && m.subgroup === group && m.label === shortLabel))
+      if (gData.arch.meta[id].theorems) assert.ok(chapter.sections.some(s => s.modules.some(m => m.id === id && m.subgroup === group && m.label === shortLabel)))
     }
   }
   for (const from of ['MathlibExtras', 'NormalForm']) {
@@ -325,14 +360,13 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
     ['GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', /Radner/],
     ['GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset', /Blackwell/],
   ]) {
-    assert.ok(proofs.featured.includes(id))
+    assert.ok(chapter.featured.includes(id))
     assert.ok(gData.proofs.landmarks.slice(0, 6).includes(id))
     assert.match(gData.proofs.meta[id].title, author)
     assert.ok(sIndex.some(([title, name]) => name === id && author.test(title)))
   }
   assert.equal(gData.arch.meta['module-GameTheoryLib.Examples.Information.BinarySensor'].role, 'example')
   assert.match(gData.proofs.meta['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq'].title, /Minimax.*binary sensor/)
-  assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
 })
 
 test('GitHub renders every formula and resolves every link in the Markdown files', () => {
@@ -707,7 +741,7 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   }
 
   // Every theorem is cataloged in graph-data.js + proof metadata and preserves exact proof-dependency closure.
-  assert.ok(gData.proofs && Array.isArray(gData.proofs.pillars) && gData.proofs.pillars.length >= 5, 'Missing proof pillars')
+  assert.ok(gData.proofs && Array.isArray(gData.proofs.chapters) && gData.proofs.chapters.length >= 5, 'Missing proof chapters')
   assert.ok(Array.isArray(gData.proofs.landmarks) && gData.proofs.landmarks.length >= 5, 'Missing landmark theorem list')
   for (const id of gData.proofs.landmarks) {
     assert.ok(gData.proofs.meta[id], 'Landmark theorem missing from proof metadata: ' + id)
@@ -723,16 +757,11 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     assert.ok(thmParents(d.id).every(id => lean(d.id).includes(id)), d.id)
   }
 
-  // Every pillar with theorems has a pillar entry in gData.pillars and gData.proofs.pillars covering all owned theorems.
-  const proofPillarById = new Map(gData.proofs.pillars.map(p => [p.id, p]))
+  // Every pillar with theorems has a view in the proof graphs.
   for (const pillar of data.pillars) {
     const owned = data.theorems.filter(d => d.file.pillar === pillar)
     if (!owned.length) continue
     assert.ok(gData.pillars['pillar-' + pillar], 'Missing pillar entry: ' + pillar)
-    const pEntry = proofPillarById.get(pillar)
-    assert.ok(pEntry, 'Missing proof pillar model: ' + pillar)
-    const pSet = new Set(pEntry.theorems)
-    for (const d of owned) assert.ok(pSet.has(d.id), `Pillar ${pillar} missing theorem ${d.id}`)
   }
 
   // Every local module appears in graph-data.js with exact local-import closure and architecture classification.

@@ -3,10 +3,11 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, normalize, resolve } from 'node:path'
-import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
+import { addProofLinks, addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
-import { dependencies, graphData } from './lib/dependencies.mjs'
+import { dependencies, graphData, headlineIds } from './lib/dependencies.mjs'
+import { checkOutline, readOutline } from './lib/outline.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
 import { formalize } from './lib/formalize.mjs'
 import { papers } from './lib/papers.mjs'
@@ -63,15 +64,16 @@ function localizeSubpage(html, selfHref) {
 
 const statementsDir = 'dep_graph_data/statements/'
 let referenceData
-/** Adds the references to one file of statements for the blueprint dependency graph. */
+/** Adds the references and the links to the proof graphs to one file of statements for the blueprint dependency graph. */
 function finishStatements(json) {
   if (!referenceData) {
     const pages = readdirSync(blueprintWebOut).filter(f => f.endsWith('.html')).map(f => readFileSync(blueprintWebOut + f, 'utf8'))
     const sources = bibliography(pages.find(html => html.includes('<dl class="bibliography">')) ?? '')
     if (!sources.size) throw new Error('No bibliography found in the web blueprint. Update website/lib/blueprint.mjs.')
+    checkOutline(readFileSync(blueprintWebOut + 'dep_graph_document.html', 'utf8'), readOutline())
     referenceData = [sources, new Map(data.items.filter(d => d.reference).map(d => [d.id, d.reference]))]
   }
-  return JSON.stringify(addReferences(JSON.parse(json), ...referenceData))
+  return JSON.stringify(addProofLinks(addReferences(JSON.parse(json), ...referenceData), data.byId, headlineIds(data)))
 }
 
 function docsFallback() {

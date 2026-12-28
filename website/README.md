@@ -116,12 +116,16 @@ instead. They appear in their own section, because our build does not check them
 - **Standard `doc-gen4` API reference (`/docs/`):** Full module pages,
   semantically hyperlinked signatures, Mathlib cross-references, structure
   fields, instances, and equations come directly from `doc-gen4`.
-- **Fast pillar-grouped dependency explorer (`dependencies.html`):**
-  [dependencies.mjs](lib/dependencies.mjs) renders an overview of all results,
-  a module-import graph, and one focused subgraph per library pillar (with
-  direct cross-pillar prerequisites). Inspector details are rendered on demand
-  from compact `graph-data.js` and link directly into `/docs/` and GitHub.
-  On wide screens, scroll to zoom and drag to move; phones show a page that scrolls.
+- **Dependency explorer (`dependencies.html`):** [dependencies.mjs](lib/dependencies.mjs)
+  renders a module-import graph for each library pillar, and the proof graphs by blueprint
+  chapter and section. Inspector details are rendered on demand from compact
+  `graph-data.js` and link directly into `/docs/` and GitHub.
+- **Chapters of the proof graphs:** [outline.mjs](lib/outline.mjs) reads them from
+  `blueprint/src/`. A theorem goes to the section whose statement cites it with `\lean`.
+  Any other theorem goes to the main chapter of its module, next to the closest cited
+  declaration. The modules that the blueprint never cites come last. The two graphs use the
+  same addresses (`#chapter=ch_4&section=ch_4_s_1`) and link to each other.
+- **Moving in the graphs:** on wide screens, scroll to zoom and drag to move; phones show a page that scrolls.
 - **Addresses in the blueprint graph:** each view and open statement has its own address,
   so Back works and links can be shared. `dep_graph_document.html#statement=thm:nash-existence` opens
   one result; use its LaTeX label.
