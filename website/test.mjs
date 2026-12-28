@@ -179,6 +179,16 @@ test('one Library item groups the API docs, blueprint and examples, and the depe
   }
 })
 
+test('the blueprint graph gives each view an address, so that Back stays on the page', () => {
+  const page = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
+  assert.equal(page.split('id="dep-back"').length, 2)
+  assert.ok(page.includes('addEventListener("popstate", restoreView)') && page.includes('history.pushState('))
+  // Closing a statement must go through the history, or Back would open it again.
+  assert.equal(page.match(/\bcloseModals\(\)/g).length, 4, 'Use dismissModal() to close a statement')
+  const script = page.slice(page.indexOf('  let renderedKey = null'), page.indexOf('  function currentViewKey()'))
+  assert.doesNotThrow(() => new Function(script))
+})
+
 test('blueprint graph statements list their sources', () => {
   const sources = bibliography(`<dl class="bibliography">
   <dt><a name="B2020">2</a></dt>

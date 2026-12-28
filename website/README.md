@@ -121,6 +121,9 @@ instead. They appear in their own section, because our build does not check them
   a module-import graph, and one focused subgraph per library pillar (with
   direct cross-pillar prerequisites). Inspector details are rendered on demand
   from compact `graph-data.js` and link directly into `/docs/` and GitHub.
+- **Addresses in the blueprint graph:** each view and open statement has its own address,
+  so Back works and links can be shared. `dep_graph_document.html#statement=thm:nash-existence` opens
+  one result; use its LaTeX label.
 - **Sources in the blueprint graph:** [blueprint.mjs](lib/blueprint.mjs) lists under each
   statement the works it cites. A statement without `\cite` shows the `Reference:` lines of
   its Lean docstrings, so add one of the two to give a result its source.
