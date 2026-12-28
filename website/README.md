@@ -108,6 +108,9 @@ The site counts paper wrappers separately. They remain searchable and
 open directly in the proof graph. Their proof dependencies lead back to
 the owning library or example module.
 
+Papers formalized in other repositories go in [external.mjs](lib/papers/external.mjs)
+instead. They appear in their own section, because our build does not check them.
+
 ## Architecture & scaling
 
 - **Standard `doc-gen4` API reference (`/docs/`):** Full module pages,

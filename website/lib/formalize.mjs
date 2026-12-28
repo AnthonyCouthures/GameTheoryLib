@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { codebox, esc, formatDoc, icon, layout, link, page, refs, repo, source } from './html.mjs'
+import { shareBox } from './share.mjs'
 
 function readTutorial(file) {
   return readFileSync(new URL(`../../tests/Formalize/${file}`, import.meta.url), 'utf8').trimEnd()
@@ -311,6 +312,7 @@ export function formalize(data) {
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
         <h2 class="paper-group">Part II · Write Lean yourself</h2>
         ${manualSteps.map(s => `<a href="#${s.id}"><span>${esc(s.num)}</span>${esc(s.navTitle)}</a>`).join('')}
+        <a class="paper-extra" href="#share">List your paper</a>
         <a class="paper-extra" href="papers.html">Published papers</a>
         <a class="paper-extra" href="start.html">Local setup</a>
       </aside>
@@ -367,6 +369,7 @@ export function formalize(data) {
             ${manualSteps.map((step, i) => renderStep(step, manualSteps[i - 1], manualSteps[i + 1])).join('')}
           </div>
         </section>
+        ${shareBox()}
       </div>
     </div>
   </div>`, ['formalize'], { path: 'formalize.html' })

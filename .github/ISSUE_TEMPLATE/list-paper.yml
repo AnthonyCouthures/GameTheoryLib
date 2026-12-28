@@ -1,0 +1,59 @@
+name: List a paper
+description: Add a paper formalized with GameTheoryLib, in your own repository, to the papers page
+title: "[Paper] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The paper is listed under "Papers using GameTheoryLib" on [the papers page](https://gametheorylib.org/papers.html). The code stays in your repository, and you maintain it. We do not build it or check its axioms.
+  - type: input
+    id: title
+    attributes:
+      label: Paper
+      description: Title, authors and year
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: DOI or arXiv link
+      placeholder: https://doi.org/...
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      description: It must be public.
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The full SHA of the version that proves the result. `git rev-parse HEAD` prints it.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Main theorem
+      description: Its Lean name, and one sentence on what it says. Mention any assumption that the paper does not state.
+    validations:
+      required: true
+  - type: textarea
+    id: axioms
+    attributes:
+      label: Axioms
+      description: Paste the output of `#print axioms` for this theorem.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: author
+    attributes:
+      label: Permission
+      options:
+        - label: I am an author of the paper or of the formalization, or an author has agreed to this listing.
+          required: true

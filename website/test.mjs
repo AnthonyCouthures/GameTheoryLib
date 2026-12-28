@@ -19,6 +19,7 @@ import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
 import { anchors, links, mathProblems } from './lib/markdown.mjs'
 import { paperMaps } from './lib/papers.mjs'
+import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 
@@ -322,6 +323,24 @@ test('the Markdown check knows how GitHub treats math', () => {
   ]
   for (const text of good) assert.deepEqual(mathProblems(text), [], text)
   assert.deepEqual([...anchors('# A `b` & c\n## A `b` & c\n### Lemma 4.4(i)')], ['a-b--c', 'a-b--c-1', 'lemma-44i'])
+})
+
+test('authors can list a paper from both pages, and outside papers stay apart from audited ones', () => {
+  const form = 'issues/new?template=list-paper.yml'
+  assert.ok(existsSync(root + '.github/ISSUE_TEMPLATE/list-paper.yml'))
+  for (const file of ['papers.html', 'formalize.html']) {
+    assert.equal(read(file).split(form).length, 2, file)
+    assert.ok(read(file).includes('CONTRIBUTING.md#contribute-results-from-a-paper'), file)
+  }
+  assert.ok(anchors(readFileSync(root + 'CONTRIBUTING.md', 'utf8')).has('contribute-results-from-a-paper'))
+
+  const entry = { title: 'A <b>', authors: ['X'], year: 2027, paper: 'https://arxiv.org/abs/1', repo: 'https://github.com/x/y/', commit: 'a'.repeat(40), result: 'R & S.' }
+  assert.equal(externalPapers([]), '')
+  const html = externalPapers([entry])
+  assert.ok(html.includes('not part of our build or axiom audit') && html.includes('A &lt;b&gt;') && html.includes('R &amp; S.'))
+  assert.ok(html.includes(`https://github.com/x/y/tree/${entry.commit}`))
+  for (const bad of [{ commit: 'main' }, { repo: 'javascript:alert(1)' }, { paper: undefined }, { year: '2027' }, { authors: [] }])
+    assert.throws(() => externalPapers([{ ...entry, ...bad }]), /Check the fields/)
 })
 
 test('the homepage lists games before support code, with counts and main results', () => {

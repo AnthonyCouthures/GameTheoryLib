@@ -1,5 +1,6 @@
 import { codebox, esc, formatDoc, graph, icon, layout, link, modulePage, page, repo } from './html.mjs'
 import { papersSwitch } from './formalize.mjs'
+import { externalPapers, shareBox } from './share.mjs'
 import candogan2011 from './papers/candogan2011.mjs'
 import mondererShapley1996b from './papers/mondererShapley1996b.mjs'
 
@@ -100,8 +101,6 @@ export function papers(data) {
   return layout(data, 'papers', 'Formalized papers',
     'Follow a paper in publication order. Open a result for the Lean statement or its graph for the proof dependencies.',
     `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}
-    <aside class="paper-invite"><h2>Add your paper</h2>
-      <p>Have you formalized a paper with GameTheoryLib? Open a pull request to list it here, with one entry per numbered result.</p>
-      <div class="paper-links">${link('formalize.html', 'Formalize your paper')}${link(`${repo}/blob/main/website/README.md#adding-a-formalized-paper`, 'How to list a paper')}</div>
-    </aside></div>`, [], { path: 'papers.html' })
+    ${externalPapers()}
+    ${shareBox()}</div>`, [], { path: 'papers.html' })
 }
