@@ -367,6 +367,24 @@ strategic communication (Phase~5E), both in
   then holds after every history, which bounds the payoff of every strategy.
 \end{proof}
 
+\begin{theorem}[Fink's theorem]
+  \label{thm:fink}
+  \lean{GameTheoryLib.StochasticGame.exists_isNashPolicy, GameTheoryLib.StochasticGame.continuous_actionValue}
+  \leanok
+  \uses{def:nash-policy}
+  Every discounted stochastic game with finitely many players and states, and finite nonempty action
+  sets, has a Nash policy~\cite{Fink1964}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response, thm:mutual-best-replies}
+  The action values $Q_i^\pi(s, a)$ are continuous in $\pi$. Apply
+  Theorem~\ref{thm:mutual-best-replies} with one simplex for each player $i$ and state $s$. For some
+  $\pi$, every $\pi_i(\cdot \mid s)$ maximizes the average of $Q_i^\pi(s, \cdot)$. Its own average is
+  $V_i^\pi(s)$, so $Q_i^\pi(s, a) \le V_i^\pi(s)$ for all $i$, $s$ and $a$.
+\end{proof}
+
 \begin{definition}[Markov potential]
   \label{def:markov-potential}
   \lean{GameTheoryLib.StochasticGame.IsMarkovPotential}

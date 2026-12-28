@@ -172,6 +172,13 @@ example [∀ i, Finite (A i)] (h : G.IsNashPolicy π) (τ : StochasticGame.Strat
       G.value π s i :=
   StochasticGame.isNashPolicy_iff_forall_strategy.mp h s i τ
 
+-- Some stationary policy is an equilibrium even if deviations can remember the whole past.
+example [∀ i, Finite (A i)] [∀ i, Nonempty (A i)] :
+    ∃ π : StochasticGame.Policy S A, ∀ s i (τ : StochasticGame.Strategy S A i),
+      G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+        G.value π s i :=
+  G.exists_isNashPolicy.imp fun _ h => StochasticGame.isNashPolicy_iff_forall_strategy.mp h
+
 -- Every player has a deterministic policy that no strategy beats.
 example [∀ i, Finite (A i)] : ∃ d : S → A i, ∀ τ : StochasticGame.Strategy S A i,
     G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤

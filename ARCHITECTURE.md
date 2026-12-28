@@ -219,6 +219,7 @@ GameTheoryLib/
 │   │       ├── Value.lean                    values and one-step equations
 │   │       ├── Paths.lean                    history-dependent strategies and path expectations
 │   │       ├── BestResponse.lean             deterministic best responses and Nash policies
+│   │       ├── Existence.lean                Nash policies of finite games (Fink's theorem)
 │   │       ├── MarkovPotential.lean          Markov potentials and deterministic Nash policies
 │   │       ├── PolicyGradient.lean           visits, policy gradients and stationary policies
 │   │       ├── Smoothness.lean               quadratic bound for Markov potentials
@@ -374,6 +375,7 @@ Active module flow:
   NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
   MathlibExtras/{Mixture, ProductLaw} + Repeated/Stochastic/NPlayer/MarkovPotential
       ──► Repeated/Stochastic/NPlayer/PolicyGradient ──► Repeated/Stochastic/NPlayer/Smoothness
+  MathlibExtras/SimplexProduct + Repeated/Stochastic/NPlayer/Smoothness ──► Repeated/Stochastic/NPlayer/Existence
   MathlibExtras/SimplexProjection + Repeated/Stochastic/NPlayer/Smoothness ──► Repeated/Stochastic/NPlayer/GradientPlay
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated

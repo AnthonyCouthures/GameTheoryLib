@@ -299,6 +299,7 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.exists_deterministic_bestResponse
 #print axioms GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le
 #print axioms GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy
+#print axioms GameTheoryLib.StochasticGame.exists_isNashPolicy
 #print axioms GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame

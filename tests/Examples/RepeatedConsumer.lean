@@ -221,6 +221,13 @@ example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
   ⟨fun s => ⟨_, OpposingStates.isExactPotential_stateGame b s⟩,
     ⟨_, OpposingStates.isNashPolicy_fair b⟩, OpposingStates.not_exists_isMarkovPotential b hb⟩
 
+-- Mixing is needed: a Nash policy exists, but never a deterministic one.
+example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
+    (∃ π, (OpposingStates.game b).IsNashPolicy π) ∧
+      ¬ ∃ d : Bool → Bool → Bool, (OpposingStates.game b).IsNashPolicy fun i s => .single (d i s) :=
+  ⟨(OpposingStates.game b).exists_isNashPolicy,
+    fun ⟨d, hd⟩ => OpposingStates.not_isNashPolicy_single b hb d hd⟩
+
 end OpposingStates
 
 section PlanarTargets

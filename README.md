@@ -151,12 +151,13 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
   discounted zero-sum stochastic games (Shapley contraction and stationary mixed
   saddles), values of stationary policies with any number of players,
-  deterministic Nash policies and a rate for independent gradient play in Markov
-  potential games, finite-time Hedge and dual averaging regret bounds, coarse
-  correlated and zero-sum empirical play, price of anarchy under no-regret play,
-  convergence of dual averaging and fictitious play in games, Blackwell's
-  approachability theorem for convex targets and for B-sets, and the theorem of
-  Aumann and Maschler on repeated games with one informed player.
+  existence of stationary Nash policies (Fink's theorem), deterministic Nash
+  policies and a rate for independent gradient play in Markov potential games,
+  finite-time Hedge and dual averaging regret bounds, coarse correlated and
+  zero-sum empirical play, price of anarchy under no-regret play, convergence of
+  dual averaging and fictitious play in games, Blackwell's approachability
+  theorem for convex targets and for B-sets, and the theorem of Aumann and
+  Maschler on repeated games with one informed player.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, existence for continuous payoffs and transitions,
