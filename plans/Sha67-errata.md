@@ -45,7 +45,7 @@ additive games. An additive game stays additive under these operations, but (4) 
 
 Lemma 3 takes two disjoint coalitions $Q$ and $R$ of a minimal balanced set and replaces them by
 $T=Q\cup R$. If $T=N$, this is not allowed, because balanced sets consist of proper subsets (§1). The set
-is then $\{Q,R\}$. For two players, $\{\{1\},\{2\}\}$ is the only balanced set, so the smaller one that the
+is then $`\{Q,R\}`$. For two players, $`\{\{1\},\{2\}\}`$ is the only balanced set, so the smaller one that the
 lemma promises does not exist.
 
 In this case the inequality is $v(Q)+v(R)\le v(N)$, which is superadditivity itself. So Theorem 3 is not
@@ -53,8 +53,8 @@ affected.
 
 ## A disjoint pair
 
-Part (c) of the proof compares the disjoint pairs $\{S,T\}$ of the new set with disjoint pairs of the old
-one. The pair that corresponds to $\{S,T\}$ is printed as $\{Q,T\}$. It should be $\{Q,S\}$, because $T$
+Part (c) of the proof compares the disjoint pairs $`\{S,T\}`$ of the new set with disjoint pairs of the old
+one. The pair that corresponds to $`\{S,T\}`$ is printed as $`\{Q,T\}`$. It should be $`\{Q,S\}`$, because $T$
 contains $Q$.
 
 ## Author follow-up

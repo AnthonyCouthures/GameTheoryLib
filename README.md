@@ -213,14 +213,14 @@ the original 2×2 subgame form a cycle of strictly improving unilateral moves:
 ## Use GameTheoryLib in another project
 
 Copy [lean-toolchain](lean-toolchain) into your downstream project and add
-`GameTheoryLib` to `lakefile.toml` (replacing `COMMIT` with a commit SHA from
-`git rev-parse HEAD`):
+`GameTheoryLib` to `lakefile.toml`. Lake records the exact commit in
+`lake-manifest.json`, so later builds do not change until you run `lake update`:
 
 ```toml
 [[require]]
 name = "GameTheoryLib"
 git = "https://github.com/hassanmunif/GameTheoryLib"
-rev = "COMMIT"
+rev = "main"
 ```
 
 See [tests/Consumer.lean](tests/Consumer.lean) for a minimal downstream usage

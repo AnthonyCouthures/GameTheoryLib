@@ -37,7 +37,7 @@ then run `node check.mjs --refresh` and `git diff --check`.
 - Reuse `PayoffSpace.laplacian₀` from the game Helmholtz module. Applying
   `MathlibExtras.pinv_adjoint_comp_self_comp_adjoint` to `coboundary A` and
   rewriting with `adjoint_coboundary` gives
-  $\delta_0^\dagger = \Delta_0^\dagger \delta_0^*$.
+  $`\delta_0^\dagger = \Delta_0^\dagger \delta_0^*`$.
 - `pinv_payoffDiff` uses the weighted payoff product (44). In §4.1 each
   player map $D_i$ starts in the ordinary profile space. Keep the factor
   $1/h_i$ when relating its adjoint to its pseudoinverse. The coordinate

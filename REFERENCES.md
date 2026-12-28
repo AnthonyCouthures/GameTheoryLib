@@ -72,7 +72,7 @@ statements, and notation in `GameTheoryLib`.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
-| `[BB95]` | Working textbook | Tamer Başar & Pierre Bernhard, *$H_\infty$-Optimal Control and Related Minimax Design Problems* (2nd ed., Birkhäuser, 1995) | Quadratic games, finite-horizon Riccati recursions & $H_\infty$ disturbance attenuation (`Dynamic/LQ/`, Phases 4A–4B). |
+| `[BB95]` | Working textbook | Tamer Başar & Pierre Bernhard, *H∞-Optimal Control and Related Minimax Design Problems* (2nd ed., Birkhäuser, 1995) | Quadratic games, finite-horizon Riccati recursions & $H_\infty$ disturbance attenuation (`Dynamic/LQ/`, Phases 4A–4B). |
 | `[Ber17]` | Working textbook | Dimitri P. Bertsekas, *Dynamic Programming and Optimal Control*, Vol. I (4th ed., Athena Scientific, 2017) | Minimax dynamic programming & imperfect state information (`Dynamic/Minimax`, `Dynamic/Observation`). |
 | `[BM15]` | Working textbook | Franco Blanchini & Stefano Miani, *Set-Theoretic Methods in Control* (2nd ed., Birkhäuser, 2015) | Controlled predecessor, controlled invariance, safety & reachability sets (`Dynamic/Invariance`, `Dynamic/Reachability`). |
 | `[Isa65]` | Working textbook | Rufus Isaacs, *Differential Games* (Wiley, 1965) | Future continuous-time differential games & Hamilton–Jacobi–Isaacs theory (alongside `[BO99]`). |

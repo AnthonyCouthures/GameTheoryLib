@@ -17,7 +17,7 @@ A best-response potential has the same maximizers as each player's payoff when t
 Theorem 3.2 says that a game with countably many profiles has one if and only if it has no best-response
 cycle. Theorem 3.1 is the version for all games, with an additional condition on an order.
 
-**Counterexample.** Player 1 chooses $n\in\{0,1,2,\dots\}$, and Player 2 answers yes or no.
+**Counterexample.** Player 1 chooses $`n\in\{0,1,2,\dots\}`$, and Player 2 answers yes or no.
 
 - Against no, Player 1 receives $n$. Against yes, they receive 1 for $n=0$ and 0 otherwise.
 - Player 2 receives 1 for no to $n=0$ and for yes to any $n\ge1$, and 0 otherwise.

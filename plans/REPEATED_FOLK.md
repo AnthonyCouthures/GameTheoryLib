@@ -109,9 +109,9 @@ deliver the first end-to-end formalized paper showcase.
 
 - **Reading:** `[MS06]` §§2.1–2.2, 2.5; `[MSZ20]` Ch. 13; `[Fri71]` §§III–IV, VI (and §V / `[Fri73]` for scope notes).
 - **Library deliverables (`Repeated/Discounted/`):**
-  1. `Defs.lean`: Discounted repeated `StrategicGame N ℝ` (supporting arbitrary action types and optionally player-specific discounts $\delta_i \in [0,1)$), finite histories, pure/behavioral strategies, outcome paths, normalized discounted payoffs $(1-\delta_i)\sum_{t=0}^\infty \delta_i^t u_i(a_t)$ under bounded stage payoffs, Bellman recursion, Nash equilibrium, and subgame-perfect equilibrium (SPE).
+  1. `Defs.lean`: Discounted repeated `StrategicGame N ℝ` (supporting arbitrary action types and optionally player-specific discounts $`\delta_i \in [0,1)`$), finite histories, pure/behavioral strategies, outcome paths, normalized discounted payoffs $(1-\delta_i)\sum_{t=0}^\infty \delta_i^t u_i(a_t)$ under bounded stage payoffs, Bellman recursion, Nash equilibrium, and subgame-perfect equilibrium (SPE).
   2. `OneShot.lean`: Continuity at infinity and the **One-Shot Deviation Principle** (SPE $\iff$ no profitable one-shot deviation after any history).
-  3. `NashReversion.lean`: Grim-trigger / Nash-reversion strategies and **Friedman's Theorem**—exact discount-factor threshold for sustaining any profile $a^*$ strictly dominating a stage Nash equilibrium $a^{\mathrm{NE}}$ (plus the convex-hull / feasible-payoff extension via public randomization or deterministic cycling, and `[Fri71]` §VI's time-varying extension if lightweight).
+  3. `NashReversion.lean`: Grim-trigger / Nash-reversion strategies and **Friedman's Theorem**—exact discount-factor threshold for sustaining any profile $`a^*`$ strictly dominating a stage Nash equilibrium $a^{\mathrm{NE}}$ (plus the convex-hull / feasible-payoff extension via public randomization or deterministic cycling, and `[Fri71]` §VI's time-varying extension if lightweight).
 - **Worked examples:**
   - Repeated Prisoner's Dilemma with the sharp threshold $\delta \ge (T-R)/(T-P)$ (both sufficiency and failure below).
   - Repeated Cournot oligopoly collusion built directly on `Examples/NormalForm/Cournot.lean` (matching `[Fri71]` §VII's motivating application).
@@ -129,7 +129,7 @@ payoffs, completing the classical perfect-monitoring Folk Theorem.
 - **Reading:** `[MS06]` §§2.5–2.7, Ch. 3 (§§3.3–3.4, 3.7–3.8); `[MSZ20]` Ch. 13.
 - **Library deliverables (`Repeated/Discounted/`):**
   1. `PenalCodes.lean`: Minmax payoffs (bridging `NormalForm/ZeroSum/Minimax`), automaton / simple strategy profiles, Abreu's **optimal penal codes**, and self-generating payoff sets under perfect monitoring.
-  2. `FolkTheorem.lean`: Finite-length punishment phases + player-specific rewards, proving the **2-player** and **$N$-player (full-dimensionality)** discounted SPE Folk Theorems (Fudenberg & Maskin 1986), plus convexification via deterministic schedules (avoiding mandatory public randomization where feasible).
+  2. `FolkTheorem.lean`: Finite-length punishment phases + player-specific rewards, proving the **2-player** and **$`N`$-player (full-dimensionality)** discounted SPE Folk Theorems (Fudenberg & Maskin 1986), plus convexification via deterministic schedules (avoiding mandatory public randomization where feasible).
 - **Worked example:** A game with feasible payoffs strictly above minimax that do *not* dominate any stage-game Nash equilibrium—separating Phase B from Phase A.
 
 ---
@@ -140,9 +140,9 @@ them directly to `GameTheoryLib`'s existing Blackwell experiments pillar.
 
 - **Reading:** `[MS06]` Ch. 7 (§§7.1–7.5); APS (1990); Kandori (1992).
 - **Library deliverables (`Repeated/PublicMonitoring/`):**
-  1. `Defs.lean`: Model a public monitoring channel directly as `Information/Experiments`'s `Experiment G.Profile Y` ($\pi : A \to \Delta(Y)$), public histories `Fin t → Y`, public strategies, path laws via `MathlibExtras/TrajectoryMeasure`, and **Perfect Public Equilibria (PPE)**. Embed perfect monitoring (`Experiment.deterministic id`) as a special case.
+  1. `Defs.lean`: Model a public monitoring channel directly as `Information/Experiments`'s `Experiment G.Profile Y` ($`\pi : A \to \Delta(Y)`$), public histories `Fin t → Y`, public strategies, path laws via `MathlibExtras/TrajectoryMeasure`, and **Perfect Public Equilibria (PPE)**. Embed perfect monitoring (`Experiment.deterministic id`) as a special case.
   2. `SelfGeneration.lean`: **Abreu–Pearce–Stacchetti (1990)**—enforceability of stage profiles via continuation promises $w : Y \to W$, the self-generation operator $B(W)$, and the theorem $W \subseteq B(W) \implies W \subseteq E(\delta)$ (with $E(\delta)$ as the largest bounded fixed point).
-  3. `BlackwellOrder.lean`: **Kandori (1992)**—connect Phase 5D's `IsGarblingOf` to APS self-generation: if channel $Q$ is a garbling of $P$, then $B_Q(W) \subseteq B_P(W)$ and **$E(\delta; Q) \subseteq E(\delta; P)$**.
+  3. `BlackwellOrder.lean`: **Kandori (1992)**—connect Phase 5D's `IsGarblingOf` to APS self-generation: if channel $Q$ is a garbling of $P$, then $B_Q(W) \subseteq B_P(W)$ and **$`E(\delta; Q) \subseteq E(\delta; P)`$**.
 - **Worked example:** Noisy-signal Repeated Prisoner's Dilemma showing how garbling the public signal raises the minimum discount factor needed for cooperation (or shrinks attainable payoffs).
 - **Paper showcases:** **APS (1990)** and **Kandori (1992)** (highlighting the cross-pillar reuse of `Information/Experiments/Blackwell.lean`).
 
@@ -154,7 +154,7 @@ under noisy public observations, and upper bounds when identifiability fails.
 
 - **Reading:** `[MS06]` Ch. 8 (§8.1) and Ch. 9 (§§9.1–9.2, 9.4); Fudenberg & Levine (1994); Fudenberg, Levine & Maskin (1994).
 - **Library deliverables (`Repeated/PublicMonitoring/`):**
-  1. Half-space decomposition & score upper bounds $k^*(\lambda)$ (Fudenberg & Levine 1994) when monitoring cannot sustain full efficiency.
+  1. Half-space decomposition & score upper bounds $`k^*(\lambda)`$ (Fudenberg & Levine 1994) when monitoring cannot sustain full efficiency.
   2. Individual and pairwise full-rank conditions (linear independence of signal distributions across deviations) and the **Imperfect Public Monitoring Folk Theorem** (FLM 1994) via APS self-generation on smooth compact convex sets.
 - **Worked example:** Contrasting a 2-signal vs. 3-signal noisy Prisoner's Dilemma (`[MS06]` §8.4), showing where pairwise full rank fails vs. succeeds.
 
