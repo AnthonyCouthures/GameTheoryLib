@@ -146,7 +146,7 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
   }
   assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX') && formalizeHtml.includes('Blind LaTeX audit'))
-  assert.equal((formalizeHtml.match(/<div class="table-wrap"><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
+  assert.equal((formalizeHtml.match(/<div class="table-wrap"[^>]*><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
   assert.ok(!formalizeHtml.includes('role="menu'), 'Site navigation should use plain links')
   assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
   for (const [file, symbol] of [
@@ -335,12 +335,16 @@ test('the homepage lists games before support code, with counts and main results
   assert.equal(html.split('class="pillar-highlights"').length - 1, data.pillars.length - 2, 'Give each game pillar a few main results in home.mjs')
 })
 
-test('the audit shows headline theorems first and all of them without JavaScript', () => {
+test('the progress page opens as one closed section per pillar and lists every theorem once', () => {
   const html = read('progress.html')
-  const rows = [...html.matchAll(/<tr data-p="[^"]+"( data-h| hidden)>/g)].map(m => m[1].trim())
-  assert.equal(rows.length, data.theorems.length)
-  assert.equal(rows.filter(r => r === 'data-h').length, data.theorems.filter(d => d.audited).length)
-  assert.match(html, /<noscript><style>[^<]*#audit-table tr\[hidden\] \{ display: table-row !important \}/)
+  const pillars = [...html.matchAll(/<details class="audit-pillar" id="audit-(\w+)">/g)].map(m => m[1])
+  assert.deepEqual([...pillars].sort(), [...data.pillars, 'Papers'].sort())
+  assert.equal(html.split('<details class="audit-module"').length - 1, data.chapters.length)
+  assert.ok(!/<details[^>]* open/.test(html), 'Sections should start closed')
+  const list = html.slice(html.indexOf('id="audit-list"'))
+  const rows = [...list.matchAll(/<tr( data-h)?><th><a href="([^"]+)"/g)]
+  assert.deepEqual(rows.map(m => m[2]).sort(), data.theorems.map(page).sort())
+  assert.equal(rows.filter(m => m[1]).length, data.theorems.filter(d => d.audited).length)
 })
 
 test('the start page separates using the library from working on it, with checked code', () => {

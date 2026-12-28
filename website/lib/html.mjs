@@ -5,6 +5,9 @@ export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<',
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const formatDoc = text => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
+/** Pillars with the games first, then the supporting mathematics and the examples. */
+export const supportPillars = ['MathlibExtras', 'Examples']
+export const orderedPillars = data => [...data.pillars.filter(p => !supportPillars.includes(p)), ...supportPillars]
 export const repo = projectMeta.repo
 export const pagesUrl = projectMeta.pagesUrl
 export const docsIndex = 'docs/index.html'

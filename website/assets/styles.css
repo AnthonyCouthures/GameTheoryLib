@@ -1651,13 +1651,20 @@ input.ps-search {
 .page p a:not([class]) { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px }
 .page p a:not([class]):hover { text-decoration-color: currentColor }
 .module-card, .module-card code { min-width: 0; overflow-wrap: anywhere }
-.table-more { margin-block: 14px 30px }
-.table-more summary { cursor: pointer; color: var(--plum); font-size: .92rem; font-weight: 600; padding-block: 6px }
 .audit-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-block: 16px 12px; font-size: .9rem }
 .audit-filter input[type=search], .audit-filter select { min-width: 0; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit }
 .audit-filter input[type=search] { flex: 1 1 200px }
 .audit-filter label { display: inline-flex; align-items: center; gap: 7px }
 .audit-filter output { color: var(--muted) }
+.audit-list summary { cursor: pointer; padding: 9px 4px; overflow-wrap: anywhere }
+.audit-list summary:hover :is(strong, code) { color: var(--accent) }
+.audit-list summary small { margin-left: .5rem; color: var(--muted); font-size: .84rem }
+.audit-list summary code { background: transparent; padding: 0 }
+.audit-pillar { border-bottom: 1px solid var(--line) }
+.audit-pillar[open] { padding-bottom: 14px }
+.audit-pillar > summary { font-size: 1.02rem; padding-block: 13px }
+.audit-module { margin-left: 1.1rem; font-size: .92rem }
+.audit-module > :not(summary) { margin-left: 1.1rem }
 .audit { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; color: var(--ink) }
 .audit td, .audit th { padding: 11px 10px; border-bottom: 1px solid var(--line) }
 .audit th { font-weight: 600 }
@@ -1720,7 +1727,7 @@ input.ps-search {
 .guide-part-head h2 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.55rem); color: var(--heading) }
 .guide-card { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 18px 20px 20px }
 .guide-card > p:first-child { margin-top: 0 }
-.guide-card h4 { margin: 20px 0 8px; font-size: .96rem; color: var(--ink) }
+.guide-card h3 { margin: 20px 0 8px; font-size: .96rem; color: var(--ink) }
 .guide-intro { margin: 6px 0 0; color: var(--muted); font-size: .95rem }
 .guide-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0 }
 .guide-step { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); scroll-margin-block-start: 18px; transition: border-color .15s ease }

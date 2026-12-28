@@ -120,7 +120,16 @@ the owning library or example module.
   from compact `graph-data.js` and link directly into `/docs/` and GitHub.
 - **Whole-package axiom sweep (`progress.html`):** `Audit.lean` verifies every
   declaration across `GameTheoryLib/**/*.lean`; `progress.html` reports both
-  whole-package status and headline `#print axioms` reports.
+  whole-package status and headline `#print axioms` reports, in one closed
+  section per pillar and module.
+- **Homepage results:** [home.mjs](lib/home.mjs) lists a few main theorems for
+  each game pillar. The build fails if one of them is renamed, and a new
+  pillar needs its own entries.
+- **Shared links and unknown addresses:** `404.html` uses absolute links because
+  GitHub Pages serves it at any depth. [social.png](assets/social.png)
+  (1200 × 630) is the preview image of every page.
+- **Markdown on GitHub:** [markdown.mjs](lib/markdown.mjs) checks the formulas,
+  links and headings of every Markdown file in the repository.
 - **Project metadata & links:** [meta.mjs](lib/meta.mjs) stores the project
   authors, release version, BibTeX citation fields, and optional external link
   placeholders (author URLs, affiliation, paper/arXiv, Zulip, DOI).

@@ -237,7 +237,7 @@ export function formalize(data) {
   const title = 'Formalize your paper'
   const intro = 'Two paths: hand your paper to a coding agent and audit the results in LaTeX, or work through the Lean 4 tutorials one step at a time.'
 
-  const modelTable = `<div class="table-wrap"><table class="audit guide-table" aria-labelledby="model-picker">
+  const modelTable = `<div class="table-wrap" tabindex="0" role="region" aria-label="Game models"><table class="audit guide-table" aria-labelledby="model-picker">
     <thead><tr><th scope="col">Paper setting</th><th scope="col">Lean structure</th><th scope="col">Sign</th><th scope="col">Ready-to-use theorems</th></tr></thead>
     <tbody>${modelRows.map(([setting, id, label, sign, summary]) => `<tr>
       <th scope="row">${esc(setting)}</th>
@@ -322,8 +322,8 @@ export function formalize(data) {
           </div>
           <div class="guide-card">
             <p>You do not need to read or write Lean 4 to start formalizing your paper. Because Lean’s kernel rejects any invalid proof step (and <code>-EhasSorry</code> forbids gaps), you can let a coding agent or theorem prover write the Lean code, translate the formalized definitions and theorems back into <strong>plain LaTeX</strong>, and review the math in LaTeX while Lean guarantees the proof.</p>
-            <h4>Pick your model or agent stack</h4>
-            <div class="table-wrap"><table class="audit guide-table">
+            <h3>Pick your model or agent stack</h3>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Agent stacks"><table class="audit guide-table">
               <thead><tr><th scope="col">Option</th><th scope="col">Examples</th><th scope="col">Best for</th></tr></thead>
               <tbody>
                 <tr>
@@ -344,7 +344,7 @@ export function formalize(data) {
               </tbody>
             </table></div>
             <p>Before choosing a prover, check which Lean versions it supports: some lag behind the Lean v${esc(data.lean)} used here.</p>
-            <h4>Point your agent at GameTheoryLib</h4>
+            <h3>Point your agent at GameTheoryLib</h3>
             <p>The repository ships with ${link(`${repo}/blob/main/AGENTS.md`, 'AGENTS.md')} documenting our pillar layout, Mathlib conventions, sign rules, and verification commands. Pair a general agent (to structure files and reuse <code>GameTheoryLib</code>) with a fast single-file check (<code>lake env lean -EhasSorry MyPaper.lean</code>) or Lean LSP diagnostics, and start with a prompt like this:</p>
             ${codebox('Starter prompt', agentPromptSnippet, '', 'plain')}
             <div class="guide-note">

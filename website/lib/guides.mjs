@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
+import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, link, modulePage, orderedPillars, page, refs, repo, source } from './html.mjs'
 import { lakeSnippet, pinNote } from './formalize.mjs'
 
 function surfaceFigure(data) {
@@ -97,40 +97,38 @@ export function progress(data) {
   const stats = [[total('theory'), 'Library theorems'], [total('example'), 'Example theorems'],
     [total('paper'), 'Paper wrappers'], [items.filter(d => d.kind === 'Definition').length, 'Definitions']]
   const headline = theorems.filter(d => d.audited).length
-  const pillars = [...new Set(chapters.map(m => m.pillar))]
-  const pillarTitle = id => data.files.find(f => f.label === id)?.title ?? id
-  const kinds = ['Theorem', 'Definition', 'Type', 'Instance']
-  const totals = list => kinds.map(kind => `<td>${list.filter(d => d.kind === kind).length}</td>`).join('')
-  const kindHead = `<th>Theorems</th><th>Definitions</th><th>Types</th><th>Instances</th>`
+  const totals = list => [['Theorem', 'theorem'], ['Definition', 'definition'], ['Type', 'type'], ['Instance', 'instance']]
+    .map(([kind, name]) => [list.filter(d => d.kind === kind).length, name]).filter(([n]) => n)
+    .map(([n, name]) => count(n, name)).join(' · ')
+  // Every pillar and module starts closed, so the page opens as a short list.
+  const module = m => {
+    const rows = m.items.filter(d => d.kind === 'Theorem').map(d => `<tr${d.audited ? ' data-h' : ''}><th><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)}</a></th>
+      <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Headline' : 'Sweep'}</td></tr>`).join('')
+    return `<details class="audit-module" data-m="${esc(m.label)}"><summary><code>${esc(m.label)}</code> <small>${totals(m.items)}</small></summary>
+      <p>${link(modulePage(m), 'Module in the API docs')}</p>
+      ${rows && `<div class="table-wrap"><table class="audit"><thead><tr><th>Theorem</th><th>Axioms</th><th>Checked by</th></tr></thead><tbody>${rows}</tbody></table></div>`}</details>`
+  }
+  const pillar = id => {
+    const mods = chapters.filter(m => m.pillar === id)
+    const title = data.files.find(f => f.label === id)?.title ?? id
+    return `<details class="audit-pillar" id="audit-${esc(id)}"><summary><strong>${esc(title)}</strong> <small>${count(mods.length, 'module')} · ${totals(mods.flatMap(m => m.items))}</small></summary>
+      ${mods.map(module).join('')}</details>`
+  }
+  const papers = chapters.some(m => m.pillar === 'Papers') ? ['Papers'] : []
   return layout(data, 'progress', title, intro, `<div class="wrap page">
     <div class="stats">${stats.map(([n, name]) => `<div><strong>${n}</strong>${name}</div>`).join('')}</div>
     <div class="columns"><article>
-    <h2>Formalization by module</h2>
-    <p>Across ${count(chapters.length, 'content module')}, the audit includes
-      <a href="papers.html">numbered paper results</a> separately from library and example theorems.</p>
-    <div class="table-wrap"><table class="audit">
-      <thead><tr><th>Pillar</th>${kindHead}</tr></thead>
-      <tbody>${pillars.map(p => `<tr><th><a href="docs/GameTheoryLib/${esc(p)}.html" target="_blank" rel="noopener">${esc(pillarTitle(p))}</a></th>${totals(items.filter(d => d.file.pillar === p))}</tr>`).join('')}</tbody></table></div>
-    <details class="table-more"><summary>Show all ${count(chapters.length, 'module')}</summary>
-    <div class="table-wrap"><table class="audit">
-      <thead><tr><th>Module</th>${kindHead}</tr></thead>
-      <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(m.label)}</a></th>
-        ${totals(m.items)}</tr>`).join('')}</tbody></table></div></details>
-    <h2 id="audit">Axiom audit</h2>
-    <p>Every declaration in <code>GameTheoryLib</code> (public and private) is automatically checked against Lean’s standard axioms by <code>Audit.lean</code>. In addition, ${headline} of ${count(theorems.length, 'theorem')} have explicit headline <code>#print axioms</code> reports.</p>
+    <h2 id="audit">Theorems and axioms by pillar</h2>
+    <p>Every declaration in <code>GameTheoryLib</code> (public and private) is automatically checked against Lean’s standard axioms by <code>Audit.lean</code>. In addition, ${headline} of ${count(theorems.length, 'theorem')} have explicit headline <code>#print axioms</code> reports. The <a href="papers.html">numbered paper results</a> are listed separately.</p>
     ${unexpected.length ? `<p class="warning">Review unexpected axioms in these declarations.</p>${refs(unexpected)}` :
     `<p class="good">${icon('shield', 20)} No sorryAx or unexpected axioms across ${count(items.length, 'declaration')}.</p>`}
-    <noscript><style>.audit-filter { display: none !important } #audit-table tr[hidden] { display: table-row !important }</style></noscript>
-    <form class="audit-filter" id="audit-filter" role="search" aria-label="Filter the audit">
-      <input type="search" name="q" aria-label="Filter theorems by name" placeholder="Filter by name…" autocomplete="off">
-      <select name="pillar" aria-label="Pillar"><option value="">All pillars</option>${pillars.map(p => `<option value="${esc(p)}">${esc(pillarTitle(p))}</option>`).join('')}</select>
-      <label><input type="checkbox" name="all"> Include auto-swept theorems</label>
-      <output aria-live="polite">${headline} of ${count(theorems.length, 'theorem')}</output>
+    <noscript><style>.audit-filter { display: none !important }</style></noscript>
+    <form class="audit-filter" id="audit-filter" role="search" aria-label="Filter the theorems">
+      <input type="search" name="q" aria-label="Filter theorems by name or module" placeholder="Filter by name or module…" autocomplete="off">
+      <label><input type="checkbox" name="headline"> Headline theorems only</label>
+      <output aria-live="polite">${count(theorems.length, 'theorem')}</output>
     </form>
-    <div class="table-wrap"><table class="audit" id="audit-table">
-    <thead><tr><th>Theorem</th><th>Axioms</th><th>Headline report</th></tr></thead>
-    <tbody>${theorems.map(d => `<tr data-p="${esc(d.file.pillar)}"${d.audited ? ' data-h' : ' hidden'}><th><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)}</a></th>
-      <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Yes' : 'Auto-swept'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="audit-list" id="audit-list">${[...orderedPillars(data), ...papers].map(pillar).join('')}</div>
     </article><aside>
     <h3>Roadmap &amp; blueprint</h3>
     <p>Planned theorems live in the curated blueprint and <code>ROADMAP.md</code> rather than as <code>sorry</code> stubs inside the library.</p>

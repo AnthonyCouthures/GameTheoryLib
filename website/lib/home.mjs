@@ -1,6 +1,6 @@
 import {
   blueprintIndex, codebox, count, docsIndex, esc, formatDoc,
-  icon, layout, link, modulePage, page, repo,
+  icon, layout, link, modulePage, orderedPillars, page, repo, supportPillars,
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
 import { paperMaps } from './papers.mjs'
@@ -133,14 +133,11 @@ function pillarRow(data, pillar, mods) {
 }
 
 export function home(data) {
-  // Games first, then the supporting mathematics and the examples.
-  const support = ['MathlibExtras', 'Examples']
-  const games = data.pillars.filter(p => !support.includes(p))
-  const grouped = [...games, ...support].map(pillar => [pillar, data.chapters.filter(m => m.pillar === pillar)])
+  const grouped = orderedPillars(data).map(pillar => [pillar, data.chapters.filter(m => m.pillar === pillar)])
     .filter(([, mods]) => mods.length)
   const own = data.chapters.filter(m => m.role !== 'paper')
   const facts = [
-    count(games.length, 'pillar'),
+    count(data.pillars.length - supportPillars.length, 'pillar'),
     count(own.length, 'module'),
     `${data.theorems.filter(d => d.file.role !== 'paper').length.toLocaleString('en-US')} theorems`,
   ]
