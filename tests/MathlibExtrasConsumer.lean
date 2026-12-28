@@ -513,6 +513,24 @@ example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
 
 end RelativeEntropy
 
+section SimplexProduct
+
+open Convexity
+
+-- Two players with the payoffs `u i a b` of `a` against `b` have mutual best replies.
+example {A : Bool → Type*} [∀ i, Finite (A i)] [∀ i, Nonempty (A i)]
+    (u : ∀ i, A i → A (!i) → ℝ) : ∃ p : ∀ i, StdSimplex ℝ (A i), ∀ i (q : StdSimplex ℝ (A i)),
+      (q.iConvexComb fun a => (p !i).iConvexComb (u i a)) ≤
+        (p i).iConvexComb fun a => (p !i).iConvexComb (u i a) := by
+  let (i : Bool) := Fintype.ofFinite (A i)
+  refine exists_forall_iConvexComb_le (F := fun p i a => (p !i).iConvexComb (u i a)) fun i a => ?_
+  have h : Continuous fun p : ∀ i, StdSimplex ℝ (A i) => p !i := continuous_apply _
+  simp only [iConvexComb_eq_univ_sum]
+  exact continuous_finsetSum _ fun b _ =>
+    ((StdSimplex.continuous_weights_apply ℝ b).comp h).mul continuous_const
+
+end SimplexProduct
+
 section SimplexProjection
 
 open Convexity

@@ -18,6 +18,7 @@ Players also act at the last time `T`. A `DynamicGame` with horizon `T` instead
 has decisions at the times `0, …, T - 1` and then a terminal cost. Here a terminal
 payoff is a payoff at time `T` that ignores the action. For `T = 0` there are no
 transitions, and the model is a one-shot game with a large population.
+`GameTheoryLib.MeanField.Population` writes it as a `PopulationGame`.
 
 The state and action types can be infinite, because every law here has finite
 support.

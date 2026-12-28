@@ -5,6 +5,7 @@ The \texttt{Population/} pillar studies large populations in which every agent u
 payoff of an action depends on the shares of all actions. Evolutionary game theory asks which states
 are stable, and how the state changes if successful actions spread.
 \leanmod{GameTheoryLib.Population.Defs} contains the model,
+\leanmod{GameTheoryLib.Population.Equilibrium} proves that equilibria exist,
 \leanmod{GameTheoryLib.Population.NormalForm} links random matching to symmetric two-player games,
 and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stability. Contractive games are in
 \leanmod{GameTheoryLib.Population.Contractive}. The replicator dynamics are in
@@ -38,6 +39,25 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   The expected payoff of a mixed strategy $y$ against $x$ is
   $\sum_a \sum_b y_a x_b\, u(a, b) = y \cdot F(x)$. So both statements say that no mixed strategy earns
   more than $x$ against $x$.
+\end{proof}
+
+\begin{theorem}[Existence of equilibria]
+  \label{thm:population-existence}
+  \lean{GameTheoryLib.PopulationGame.exists_isNashEquilibrium, GameTheoryLib.Examples.CrowdedBar.not_isNashEquilibrium}
+  \leanok
+  \uses{def:population-game}
+  A population game with finitely many actions, at least one, and continuous payoffs has a Nash
+  equilibrium~\cite[Theorem~13.1]{Sandholm2015}. Without continuity this can fail. Suppose that a bar pays
+  $1$ if at most half of the population goes there and $-1$ otherwise, and that staying at home pays $0$.
+  Then there is no equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mutual-best-replies}
+  Apply Theorem~\ref{thm:mutual-best-replies} to one player with the payoffs $F_a(x)$. In the example, if at
+  most half of the population goes to the bar, somebody stays at home and would rather go. Otherwise,
+  somebody goes and would rather stay at home.
 \end{proof}
 
 \section{Evolutionary stability}

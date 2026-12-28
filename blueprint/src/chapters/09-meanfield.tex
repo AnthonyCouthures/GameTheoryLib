@@ -115,8 +115,8 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
           a related model. If $s$ is the identity, $\pi_t$ and $\pi'_t$ agree at each state
           with mass.
     \item If states and actions are finite and payoffs are continuous in the population law, an
-          equilibrium exists. Without monotonicity this follows from Kakutani's
-          theorem~\cite[Theorem~3.2]{GuoLauriere2026}, which is not formalized here.
+          equilibrium exists. Theorem~\ref{thm:mean-field-existence} shows that monotonicity is not
+          needed for this.
   \end{enumerate}
 \end{theorem}
 
@@ -408,4 +408,128 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   move for $q = 0$ and to stay for $q = 1$, and the shares are $0, 1, \tfrac13$. With $N$ players and
   $q = \tfrac13$, a player who moves with probability $q'$ gains
   $(\tfrac13 - q')\bigl((1 - \tfrac1N)\tfrac16 + \tfrac1{2N}\bigr)$, which is largest for $q' = 0$.
+\end{proof}
+
+\section{One decision time}
+
+A mean field game with one decision time is a population game (Chapter~\ref{chap:population}). This is
+proved in \leanmod{GameTheoryLib.MeanField.Population}. The equivalence is not taken from a source.
+
+\begin{definition}[Plans]
+  \label{def:mean-field-plans}
+  \lean{GameTheoryLib.MeanFieldGame.planPolicy, GameTheoryLib.MeanFieldGame.toPopulationGame, GameTheoryLib.PopulationGame.toMeanFieldGame}
+  \leanok
+  \uses{def:mean-field-game, def:population-game}
+  Let $T = 0$. A \emph{plan} is a map $f : X \to A$. A law $y$ on plans defines a policy $\pi^y$,
+  which draws a plan $f$ from $y$ and uses the action $f(x)$ in the state $x$. The \emph{population
+  game of plans} has the payoffs
+  \[
+    F_f(y) = \sum_x \mu_0(x)\, r_0\bigl(x, f(x), m^{\pi^y}_0\bigr).
+  \]
+  Conversely, a population game $F$ is a mean field game with $T = 0$, one state, and the payoff
+  $F_a(\nu)$, where $\nu$ is the law of the actions.
+\end{definition}
+
+\begin{theorem}[One decision time and population games]
+  \label{thm:mean-field-population}
+  \lean{GameTheoryLib.MeanFieldGame.isNashEquilibrium_toPopulationGame_iff, GameTheoryLib.MeanFieldGame.exists_planPolicy_eq, GameTheoryLib.MeanFieldGame.continuous_payoff_toPopulationGame, GameTheoryLib.MeanFieldGame.IsMonotone.isContractive_toPopulationGame, GameTheoryLib.PopulationGame.isEquilibrium_toMeanFieldGame_iff, GameTheoryLib.PopulationGame.isMonotone_toMeanFieldGame_iff}
+  \leanok
+  \uses{def:mean-field-plans, thm:mean-field-monotone, thm:contractive-games}
+  \begin{enumerate}
+    \item A law $y$ on plans is a Nash equilibrium of the population game of plans if and only if
+          $\pi^y$ is an equilibrium of the mean field game.
+    \item If there are finitely many states, every policy is of the form $\pi^y$. If there are also
+          finitely many actions and $r_0$ is continuous in the population law, then $F$ is
+          continuous.
+    \item If the payoffs of the mean field game are monotone, then $F$ is contractive. The converse is
+          false, because the law $\mu_0$ is fixed in $F$.
+    \item A policy of the mean field game of a population game is an equilibrium if and only if its
+          mixed action is a Nash equilibrium. The payoffs of this mean field game are monotone if and
+          only if the population game is contractive.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  A group with the plans $z$ earns the value of $\pi^z$ in the environment $m^{\pi^y}$, so an equilibrium
+  gives a Nash equilibrium. Conversely, let $y$ be a Nash equilibrium and let $\pi$ be a policy. In each
+  state $x$, some action $f(x)$ earns at least as much as the mixed action $\pi(x)$. The plan $f$ earns
+  at most as much as $y$, so $\pi$ does too. For~(2), draw the actions in different states
+  independently. For~(3), use the condition of monotonicity for the laws $m^{\pi^y}_0$ and
+  $m^{\pi^z}_0$. In~(4), both conditions compare the same averages.
+\end{proof}
+
+\begin{proposition}[Owners and intruders]
+  \label{prop:owners-and-intruders}
+  \lean{GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_without_roles_iff, GameTheoryLib.Examples.OwnersAndIntruders.groupPayoff_balance, GameTheoryLib.Examples.OwnersAndIntruders.isEvolutionarilyStable_of_ne, GameTheoryLib.Examples.OwnersAndIntruders.isEquilibrium_of_ne, GameTheoryLib.Examples.OwnersAndIntruders.groupPayoff_of_ne}
+  \leanok
+  \uses{thm:mean-field-population, thm:evolutionary-stability}
+  Two animals fight over a territory. A dove earns $4$ against a dove and $2$ against a hawk. A hawk
+  earns $8$ against a dove and $1$ against a hawk.
+  \begin{enumerate}
+    \item In the only equilibrium, one animal in five is a dove. The average payoff is $\tfrac{12}5$.
+    \item Now one animal is the owner and the other is the intruder, and each animal knows its role.
+          Every plan in which the two roles behave differently is an equilibrium and evolutionarily
+          stable. The average payoff is $5$.
+  \end{enumerate}
+  The idea of~(2) is due to Maynard Smith and Parker~\cite{MaynardSmithParker1976}. We did not compare
+  the statement with their paper.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-population, thm:evolutionary-stability}
+  Let owners be hawks and intruders be doves. A hawk earns $8$ against a dove, and a dove would earn
+  $4$. A dove earns $2$ against a hawk, and a hawk would earn $1$. So the plan is the only best reply to
+  itself, and it earns $\tfrac12(8 + 2) = 5$. The opposite plan is symmetric.
+\end{proof}
+
+\section{Existence for continuous payoffs}
+
+This section follows \leanmod{GameTheoryLib.MeanField.Existence}. Transitions can depend on the
+population.
+
+\begin{lemma}[Performance difference]
+  \label{lem:mean-field-performance}
+  \lean{GameTheoryLib.MeanFieldGame.actionValue, GameTheoryLib.MeanFieldGame.actionValue_last, GameTheoryLib.MeanFieldGame.actionValue_castSucc, GameTheoryLib.MeanFieldGame.value_occupation_sub, GameTheoryLib.MeanFieldGame.isEquilibrium_of_forall_actionValue_le}
+  \leanok
+  \uses{def:mean-field-game}
+  Fix an environment $\nu$ and a policy $\pi$. The \emph{action value} $Q_t(x, a)$ is the expected payoff
+  from time $t$ on of a player who uses $a$ in the state $x$ at time $t$ and then follows $\pi$. So
+  $Q_T = r_T$, and for $t < T$
+  \[
+    Q_t(x, a) = r_t(x, a, \nu_t) + \sum_y P_t(y \mid x, a, \nu_t) \sum_b \pi_{t+1}(b \mid y)\, Q_{t+1}(y, b).
+  \]
+  Let $\mu'_t$ be the state law of a player who uses $\pi'$. In the environment $\nu$, the value of $\pi'$
+  minus the value of $\pi$ is
+  \[
+    \sum_t \sum_x \mu'_t(x) \sum_a \bigl(\pi'_t(a \mid x) - \pi_t(a \mid x)\bigr) Q_t(x, a).
+  \]
+  In particular, let $\nu = m^\pi$. If every $\pi_t(x)$ maximizes the average of $Q_t(x, \cdot)$, then $\pi$ is an
+  equilibrium.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Let $V_t(x) = \sum_a \pi_t(a \mid x) Q_t(x, a)$. The expected payoff of $\pi'$ at time $t < T$ is the average
+  of $Q_t$ at time $t$ minus the average of $V_{t+1}$ at time $t + 1$. Take the sum over all times.
+\end{proof}
+
+\begin{theorem}[Existence of equilibria]
+  \label{thm:mean-field-existence}
+  \lean{GameTheoryLib.MeanFieldGame.continuous_flow, GameTheoryLib.MeanFieldGame.continuous_actionValue_flow, GameTheoryLib.MeanFieldGame.exists_isEquilibrium}
+  \leanok
+  \uses{def:mean-field-game}
+  Let states and actions be finite, with at least one action. If the payoffs $r_t$ and the transitions $P_t$
+  are continuous in the population law, then the mean field game has an
+  equilibrium~\cite[Theorem~3.2]{GuoLauriere2026}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:mean-field-performance, thm:mutual-best-replies}
+  The flow $m^\pi$ is continuous in $\pi$, and so are the action values against $m^\pi$. View every pair
+  $(t, x)$ as a player with the mixed action $\pi_t(x)$ and the payoffs $Q_t(x, \cdot)$. By
+  Theorem~\ref{thm:mutual-best-replies}, there is a policy for which all of them have a best reply, and
+  Lemma~\ref{lem:mean-field-performance} applies. Guo and Lauri\`ere use Kakutani's theorem instead.
 \end{proof}

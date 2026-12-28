@@ -3,8 +3,6 @@ module
 public import GameTheoryLib.NormalForm.MixedStrategy
 public import GameTheoryLib.Population.Defs
 
-import GameTheoryLib.MathlibExtras.ProductLaw
-
 /-!
 # Random matching and symmetric two-player games
 
@@ -14,9 +12,9 @@ symmetric mixed-strategy Nash equilibrium of the underlying two-player game.
 
 namespace GameTheoryLib
 
-@[expose] public section
+public section
 
-open Convexity MathlibExtras
+open Convexity
 
 namespace PopulationGame
 

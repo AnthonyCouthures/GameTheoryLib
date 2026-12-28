@@ -2306,6 +2306,24 @@ weights are equal and cancel from the harmonicity test.
   expected payoffs are linear in the own mixed strategy.
 \end{proof}
 
+\begin{theorem}[Mutual best replies]
+  \label{thm:mutual-best-replies}
+  \lean{GameTheoryLib.MathlibExtras.exists_forall_iConvexComb_le}
+  \leanok
+  \uses{thm:ky-fan}
+  Let finitely many players have finite nonempty sets $A_i$ of actions. For every player $i$ and every
+  $a \in A_i$, let the payoff $F_{i, a}(p)$ be continuous in the mixed actions $p = (p_j)_j$ of all players.
+  Then there is some $p$ such that for every $i$ the mixed action $q = p_i$ maximizes
+  $\sum_a q(a) F_{i, a}(p)$, where $p$ is fixed.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Apply Theorem~\ref{thm:ky-fan} to $\psi(p, q) = \sum_i \sum_a (q_i(a) - p_i(a)) F_{i, a}(p)$, which is
+  affine in $q$. If only player $i$ moves, the sum is the gain of player $i$.
+\end{proof}
+
 \begin{proposition}[Choosing the largest number]
   \label{prop:largest-number}
   \lean{GameTheoryLib.Examples.LargestNumber.game, GameTheoryLib.Examples.LargestNumber.exists_expectedPayoff_eq_one, GameTheoryLib.Examples.LargestNumber.expectedPayoff_add_expectedPayoff, GameTheoryLib.Examples.LargestNumber.not_isNashEquilibrium_mixedExtension}

@@ -6,6 +6,21 @@ open Convexity GameTheoryLib GameTheoryLib.Examples PopulationGame
 
 -- Keep sections sorted alphabetically by topic.
 
+section CrowdedBar
+
+-- The payoffs are not continuous. Otherwise there would be a Nash equilibrium.
+example : ¬ ∀ a, Continuous fun x => CrowdedBar.game.payoff x a := fun h =>
+  let ⟨x, hx⟩ := CrowdedBar.game.exists_isNashEquilibrium h
+  CrowdedBar.not_isNashEquilibrium x hx
+
+-- A mean field game without continuous payoffs need not have an equilibrium either.
+example (π : MeanFieldGame.Policy 0 Unit Bool) :
+    ¬ CrowdedBar.game.toMeanFieldGame.IsEquilibrium π := by
+  rw [isEquilibrium_toMeanFieldGame_iff]
+  exact CrowdedBar.not_isNashEquilibrium _
+
+end CrowdedBar
+
 section HawkDove
 
 -- One dove for every four hawks is the only Nash equilibrium of the first game.
