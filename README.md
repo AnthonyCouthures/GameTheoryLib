@@ -212,7 +212,7 @@ the original 2×2 subgame form a cycle of strictly improving unilateral moves:
 
 Copy [lean-toolchain](lean-toolchain) into your downstream project and add
 `GameTheoryLib` to `lakefile.toml` (replacing `COMMIT` with a commit SHA from
-`git rev-parse HEAD`):
+`git rev-parse HEAD`, run in a clone of GameTheoryLib):
 
 ```toml
 [[require]]
@@ -225,7 +225,8 @@ See [tests/Consumer.lean](tests/Consumer.lean) for a minimal downstream usage
 example checked on every CI run, and the
 [Formalize your paper](https://gametheorylib.org/formalize.html) guide
 (verified under `tests/Formalize/`) for worked tutorials on custom games,
-Nash and Stackelberg equilibria, Price of Anarchy, and no-regret bounds.
+Nash and Stackelberg equilibria, Price of Anarchy, no-regret bounds, and
+dynamic feedback Nash equilibria.
 
 ## Verification
 

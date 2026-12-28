@@ -144,7 +144,8 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
   }
   assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX') && formalizeHtml.includes('Blind LaTeX audit'))
-  assert.ok(formalizeHtml.includes('DeepSeek-Prover-V2') && formalizeHtml.includes('Lean Copilot'))
+  assert.equal((formalizeHtml.match(/<div class="table-wrap"><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
+  assert.ok(!formalizeHtml.includes('role="menu'), 'Site navigation should use plain links')
   assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
   for (const [file, symbol] of [
     ['CustomGameNash.lean', 'cournot_nash_iff'],

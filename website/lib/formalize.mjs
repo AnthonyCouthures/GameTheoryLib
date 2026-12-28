@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { codebox, esc, icon, layout, link, page, refs, repo, source } from './html.mjs'
+import { codebox, esc, formatDoc, icon, layout, link, page, refs, repo, source } from './html.mjs'
 
 function readTutorial(file) {
   return readFileSync(new URL(`../../tests/Formalize/${file}`, import.meta.url), 'utf8').trimEnd()
@@ -31,11 +31,14 @@ const modelRows = [
   ['Two-player & Stackelberg', 'GameTheoryLib.TwoPlayerGame', 'TwoPlayerGame', 'Payoff (max)', 'Bimatrix/continuous games, leader–follower commitment'],
   ['Zero-sum games', 'GameTheoryLib.ZeroSumGame', 'ZeroSumGame', 'Cost (min / max)', 'Pure saddles, mixed minimax (von Neumann / Sion)'],
   ['Congestion & routing', 'GameTheoryLib.CongestionGame', 'CongestionGame', 'Cost (min)', 'Rosenthal potential, affine 5/2 PoA & 8/5 PoS'],
-  ['Coupled constraints / VIs', 'GameTheoryLib.ConstrainedGame', 'ConstrainedGame', 'Payoff (max)', 'Rosen concavity, monotone variational inequalities'],
+  ['Per-player constraints / VIs', 'GameTheoryLib.ConstrainedGame', 'ConstrainedGame', 'Payoff (max)', 'Rosen concavity, monotone variational inequalities'],
   ['Dynamic & LQ control', 'GameTheoryLib.DynamicGame', 'DynamicGame', 'Cost (min)', 'Feedback Nash, minimax DP, invariance, coupled Riccati'],
   ['Extensive-form trees', 'GameTheoryLib.ExtensiveGame', 'ExtensiveGame', 'Payoff (max)', 'Perfect recall, Kuhn’s theorem, backward induction, SPE'],
-  ['Teams & experiments', 'GameTheoryLib.StaticTeam', 'StaticTeam', 'Cost / risk (min)', 'Radner person-by-person optimality, Blackwell garbling'],
-  ['Stochastic games', 'GameTheoryLib.ZeroSumStochasticGame', 'ZeroSumStochasticGame', 'Cost (min / max)', 'Discounted Shapley contraction, stationary saddles'],
+  ['Static teams', 'GameTheoryLib.StaticTeam', 'StaticTeam', 'Cost (min)', 'Radner person-by-person optimality'],
+  ['Statistical experiments', 'GameTheoryLib.Experiment', 'Experiment', 'Risk (min)', 'Blackwell garbling, Bayes and minimax risk'],
+  ['Persuasion & cheap talk', 'GameTheoryLib.PersuasionGame', 'PersuasionGame', 'Payoff (max)', 'Value of Bayesian persuasion, cheap-talk equilibria'],
+  ['Stochastic games (N players)', 'GameTheoryLib.StochasticGame', 'StochasticGame', 'Payoff (max)', 'Markov potential games, gradient play'],
+  ['Zero-sum stochastic games', 'GameTheoryLib.ZeroSumStochasticGame', 'ZeroSumStochasticGame', 'Cost (min / max)', 'Discounted Shapley contraction, stationary saddles'],
   ['Mean field games', 'GameTheoryLib.MeanFieldGame', 'MeanFieldGame', 'Payoff (max)', 'Population flows, monotone existence, finite-N ε-Nash'],
   ['Coalitional (TU) games', 'GameTheoryLib.CoalitionalGame', 'CoalitionalGame', 'Worth (max)', 'Core, Bondareva–Shapley, Shapley value & axioms'],
   ['Population dynamics', 'GameTheoryLib.PopulationGame', 'PopulationGame', 'Payoff (max)', 'ESS, contractive games, replicator dynamics'],
@@ -54,7 +57,7 @@ const tutorials = [
     notes: [
       'Define domain-specific actions with a plain <code>inductive</code> type and <code>deriving DecidableEq</code> instead of encoding actions as integers.',
       '<code>TwoPlayerGame.isNashEquilibrium_iff</code> reduces the dependent <code>StrategicGame.IsNashEquilibrium</code> condition to two plain unilateral inequalities.',
-      'Finite games close with <code>cases</code> + <code>decide</code>; unconstrained continuous payoffs over <code>ℝ</code> close symbolically for all parameters with <code>nlinarith [sq_nonneg ...]</code> (use <code>ConstrainedGame</code> when nonnegativity or coupled constraints are needed).',
+      'Finite games close with <code>cases</code> + <code>decide</code>; unconstrained continuous payoffs over <code>ℝ</code> close symbolically for all parameters with <code>nlinarith [sq_nonneg ...]</code> (use <code>ConstrainedGame</code> when nonnegativity or other per-player constraints are needed).',
     ],
     apis: [
       'GameTheoryLib.TwoPlayerGame',
@@ -116,13 +119,13 @@ const tutorials = [
     time: '6 min',
     navTitle: 'No-regret learning',
     title: 'Prove a no-regret bound and bridge to CCE and Price of Anarchy',
-    teaser: 'Chain horizon-tuned Hedge regret into ε-CCE and time-averaged smooth PoA.',
+    teaser: 'Chain horizon-tuned Hedge regret into ε-CCE and a smooth-game cost bound.',
     file: 'NoRegretLearning.lean',
     intro: 'Normalize payoffs into `[-1, 0]` so `deviationLoss` lies in `[0, 1]`, apply horizon-tuned Hedge to bound each player’s external regret, and feed that bound into GameTheoryLib’s empirical CCE and smooth-game PoA theorems.',
     notes: [
       '<code>NoRegret.externalRegret_hedge_tuned_le</code> proves the finite-time bound <code>√(T log |Aᵢ| / 2)</code> for any loss stream in <code>[0, 1]</code>.',
       '<code>StrategicGame.isApproxCCE_of_externalRegret_le</code> lifts per-player average regret bounds straight to an <code>ε</code>-coarse correlated equilibrium of the empirical joint play.',
-      '<code>StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le</code> combines per-player regret with <code>(λ, μ)</code>-smoothness to bound the time-averaged expected social cost in three lines.',
+      '<code>StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le</code> combines per-player regret with <code>(λ, μ)</code>-smoothness to bound the total expected cost over <code>T</code> rounds; dividing by <code>T</code> bounds the time average.',
     ],
     apis: [
       'GameTheoryLib.NoRegret.hedge',
@@ -162,27 +165,34 @@ defaultTargets = ["MyPaper"]
 [[require]]
 name = "GameTheoryLib"
 git = "https://github.com/hassanmunif/GameTheoryLib"
-rev = "COMMIT"  # pin a commit SHA from \`git rev-parse HEAD\`
+rev = "COMMIT"  # a commit SHA of GameTheoryLib, not of your own repository
 
 [[lean_lib]]
 name = "MyPaper"
 moreLeanArgs = ["-EhasSorry"]`
 
-const agentPromptSnippet = `Read GameTheoryLib/AGENTS.md and formalize Theorem 1 of attached_paper.pdf
-in Lean 4 using GameTheoryLib.
+const agentPromptSnippet = `Formalize Theorem 1 of attached_paper.pdf in Lean 4 using GameTheoryLib.
+Work in a standalone file, MyPaper.lean, in my own project.
+
+First read AGENTS.md at the root of GameTheoryLib (in a project that depends
+on it: .lake/packages/GameTheoryLib/AGENTS.md) for its game models, sign
+rules and Mathlib conventions. Do not edit the library, and skip the steps
+meant for its contributors (PHASES.md, ROADMAP.md, Audit.lean, check.mjs).
 
 Workflow:
 1. Map the paper's model to the closest existing structure in GameTheoryLib
    (StrategicGame, TwoPlayerGame, CongestionGame, DynamicGame, ExtensiveGame,
-   StaticTeam, MeanFieldGame, CoalitionalGame, PopulationGame, etc. — check
-   AGENTS.md before defining any new structure).
+   StaticTeam, MeanFieldGame, CoalitionalGame, PopulationGame, etc. — search
+   the library before defining any new structure).
 2. Propose the Lean definitions and theorem statements first, AND add a
    small concrete \`example\` instantiating your definitions (non-vacuity
    sanity check) before proving anything.
 3. Record any missing or implicit paper assumptions in a short notes file
    rather than silently weakening statements.
 4. Prove with zero sorry, verify with \`lake env lean -EhasSorry\` and
-   \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.`
+   \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.
+5. Finish by applying the main theorem to the concrete example from step 2,
+   which shows that its hypotheses can hold together.`
 
 const axiomSnippet = `-- Verify your headline theorem uses only Lean's standard axioms
 -- (propext, Classical.choice, Quot.sound) and zero sorry.
@@ -217,14 +227,14 @@ export function formalize(data) {
   const title = 'Formalize your paper'
   const intro = 'Two paths: hand your paper to a coding agent and audit the results in LaTeX, or work through the Lean 4 tutorials one step at a time.'
 
-  const modelTable = `<table class="paper-table guide-table" aria-labelledby="model-picker">
+  const modelTable = `<div class="table-wrap"><table class="audit guide-table" aria-labelledby="model-picker">
     <thead><tr><th scope="col">Paper setting</th><th scope="col">Lean structure</th><th scope="col">Sign</th><th scope="col">Ready-to-use theorems</th></tr></thead>
     <tbody>${modelRows.map(([setting, id, label, sign, summary]) => `<tr>
       <th scope="row">${esc(setting)}</th>
       <td>${declLink(data, id, label)}</td>
       <td><small>${esc(sign)}</small></td>
       <td>${esc(summary)}</td>
-    </tr>`).join('')}</tbody></table>`
+    </tr>`).join('')}</tbody></table></div>`
 
   const setupStep = {
     id: 'setup',
@@ -232,14 +242,14 @@ export function formalize(data) {
     time: '5 min',
     navTitle: 'Setup & game models',
     title: 'Connect GameTheoryLib and pick your game model',
-    teaser: 'Minimal lakefile.toml setup, sign conventions, fast pillar imports, and all 12 game structures.',
-    body: `<p>Every Lean tutorial below is verified on CI with <code>lake env lean -EhasSorry</code> under <code>tests/Formalize/</code>. To start your own paper repository, copy <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}), save the <code>lakefile.toml</code> below alongside <code>MyPaper.lean</code>, and run <code>lake exe cache get</code> before <code>lake build</code>:</p>
+    teaser: 'Minimal lakefile.toml setup, sign conventions, fast pillar imports, and the core game structures.',
+    body: `<p>Every Lean tutorial below is verified on CI with <code>lake env lean -EhasSorry</code> under <code>tests/Formalize/</code>. To start your own paper repository, copy <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}), save the <code>lakefile.toml</code> below alongside <code>MyPaper.lean</code>, replace <code>COMMIT</code> with a SHA from the ${link(`${repo}/commits/main`, 'GameTheoryLib commit history')}, and run <code>lake exe cache get</code> before <code>lake build</code>:</p>
       ${codebox('lakefile.toml', lakeSnippet, '', 'plain')}
       <div class="guide-note">
-        <strong>Sign convention &amp; fast builds:</strong> <code>payoff</code> fields maximize (higher is better), while <code>cost</code>, <code>loss</code>, and <code>risk</code> fields minimize (lower is better). Note that <code>lake exe cache get</code> downloads <em>Mathlib’s</em> precompiled cache, while <code>GameTheoryLib</code> compiles locally on first build — import a single pillar umbrella (such as <code>GameTheoryLib.NormalForm</code>, <code>GameTheoryLib.Dynamic</code>, or <code>GameTheoryLib.Repeated.NoRegret</code>) instead of the full root <code>GameTheoryLib</code> to keep builds fast.
+        <strong>Sign convention &amp; fast builds:</strong> <code>payoff</code> fields maximize (higher is better), while <code>cost</code>, <code>loss</code>, and <code>risk</code> fields minimize (lower is better). Note that <code>lake exe cache get</code> downloads the precompiled files for <em>all of Mathlib</em>, which is large, while <code>GameTheoryLib</code> compiles locally on first build — import a single pillar umbrella (such as <code>GameTheoryLib.NormalForm</code>, <code>GameTheoryLib.Dynamic</code>, or <code>GameTheoryLib.Repeated.NoRegret</code>) instead of the full root <code>GameTheoryLib</code> to keep builds fast.
       </div>
       <details class="guide-sub">
-        <summary id="model-picker">Browse all 12 game models in GameTheoryLib</summary>
+        <summary id="model-picker">Core game models in GameTheoryLib</summary>
         <p>Pick the structure closest to your paper. Bridges such as <code>TwoPlayerGame.toStrategicGame</code> and <code>CongestionGame.toStrategicGame</code> connect specialized models back to general theorems.</p>
         ${modelTable}
       </details>`,
@@ -256,7 +266,7 @@ export function formalize(data) {
       navTitle: t.navTitle,
       title: t.title,
       teaser: t.teaser,
-      body: `<p>${t.intro.replace(/`([^`]+)`/g, '<code>$1</code>')}</p>
+      body: `<p>${formatDoc(t.intro)}</p>
         <ul class="guide-list">${t.notes.map(n => `<li>${n}</li>`).join('')}</ul>
         ${codebox(t.file, code, fileUrl)}
         <div class="guide-refs"><h4>Library declarations used</h4>${refs(apiItems)}</div>`,
@@ -286,7 +296,7 @@ export function formalize(data) {
   return layout(data, 'papers', title, intro, `<div class="wrap page">
     ${papersSwitch('formalize')}
     <div class="paper-layout">
-      <aside class="paper-index" aria-label="Guide sections">
+      <aside class="paper-index guide-index" aria-label="Guide sections">
         <h3>Part I · With an agent</h3>
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
         <h3 class="paper-group">Part II · Write Lean yourself</h3>
@@ -303,7 +313,7 @@ export function formalize(data) {
           <div class="guide-card">
             <p>You do not need to read or write Lean 4 to start formalizing your paper. Because Lean’s kernel rejects any invalid proof step (and <code>-EhasSorry</code> forbids gaps), you can let a coding agent or theorem prover write the Lean code, translate the formalized definitions and theorems back into <strong>plain LaTeX</strong>, and review the math in LaTeX while Lean guarantees the proof.</p>
             <h4>Pick your model or agent stack</h4>
-            <table class="paper-table guide-table">
+            <div class="table-wrap"><table class="audit guide-table">
               <thead><tr><th scope="col">Option</th><th scope="col">Examples</th><th scope="col">Best for</th></tr></thead>
               <tbody>
                 <tr>
@@ -322,12 +332,13 @@ export function formalize(data) {
                   <td>Premise selection inside Mathlib, subgoal decomposition, and discharging tricky individual tactic goals directly in Lean.</td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
+            <p>Before choosing a prover, check which Lean versions it supports: some lag behind the Lean v${esc(data.lean)} used here.</p>
             <h4>Point your agent at GameTheoryLib</h4>
             <p>The repository ships with ${link(`${repo}/blob/main/AGENTS.md`, 'AGENTS.md')} documenting our pillar layout, Mathlib conventions, sign rules, and verification commands. Pair a general agent (to structure files and reuse <code>GameTheoryLib</code>) with a fast single-file check (<code>lake env lean -EhasSorry MyPaper.lean</code>) or Lean LSP diagnostics, and start with a prompt like this:</p>
             ${codebox('Starter prompt', agentPromptSnippet, '', 'plain')}
             <div class="guide-note">
-              <strong>Blind LaTeX audit &amp; non-vacuity check (no Lean reading required):</strong> Do not rely on the same chat that read your PDF to summarize what it proved. Instead: (1) open a <em>fresh</em> agent session <strong>without</strong> your paper, pass it <em>only</em> the <code>.lean</code> file, and ask it to reconstruct the definitions and theorem statements in exact LaTeX — then diff that against your paper; (2) check that the file includes a small concrete <code>example</code> instantiating your definitions so hypotheses aren’t vacuously contradictory; (3) verify <code>lake env lean -EhasSorry</code> passes and <code>#print axioms</code> reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.
+              <strong>Blind LaTeX audit &amp; non-vacuity check (no Lean reading required):</strong> Do not rely on the same chat that read your PDF to summarize what it proved. Instead: (1) open a <em>fresh</em> agent session <strong>without</strong> your paper, pass it <em>only</em> the <code>.lean</code> file, and ask it to reconstruct the definitions and theorem statements in exact LaTeX — then diff that against your paper; (2) check that the file includes a concrete <code>example</code> that <em>applies the main theorem</em> to a specific game, since instantiating the definitions alone does not show that the theorem’s hypotheses can hold together; (3) verify <code>lake env lean -EhasSorry</code> passes and <code>#print axioms</code> reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.
             </div>
             <div class="guide-footer">
               <span></span>
