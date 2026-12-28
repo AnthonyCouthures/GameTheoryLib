@@ -43,6 +43,7 @@
     back: 'M20 12H4m7-7-7 7 7 7',
     north: 'M5 19 19 5M6 5h13v13',
     close: 'M5 5l14 14m0-14L5 19',
+    graph: 'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm15 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 8v3.5M4.5 15.5v-4h15v4',
     search: 'M16.5 16.5 21 21M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   }
 
@@ -218,6 +219,7 @@
   const state = {
     mode: 'modules',        // 'modules' | 'proofs'
     modPillar: null,
+    proofAtlas: false,
     proofChapter: null,
     proofSection: null,
     proofModule: 'ALL',
@@ -1355,10 +1357,16 @@
       return
     }
 
-    // Landmark Atlas home link
+    const homeLink = document.createElement('a')
+    homeLink.href = '#proofs'
+    homeLink.className = 'ps-atlas-link' + (!state.proofAtlas && !state.proofChapter && !state.proofConeId ? ' active' : '')
+    homeLink.append(makeIcon('graph', 15), document.createTextNode('Overview graph'))
+    body.append(homeLink)
+
+    // Landmark Atlas link
     const atlasLink = document.createElement('a')
-    atlasLink.href = '#proofs'
-    atlasLink.className = 'ps-atlas-link' + (!state.proofChapter && !state.proofConeId ? ' active' : '')
+    atlasLink.href = '#atlas'
+    atlasLink.className = 'ps-atlas-link' + (state.proofAtlas && !state.proofConeId ? ' active' : '')
     atlasLink.innerHTML = '<span class="ps-star">★</span><span>Theorem Atlas</span>'
     const badge = document.createElement('small')
     badge.textContent = String(totalTheorems)
@@ -1441,7 +1449,7 @@
     body.scrollTop = prevScroll
   }
 
-  // Level 1: Editorial Theorem Atlas (completely distinct from #modules 3-layer pyramid!)
+  // Editorial Theorem Atlas (completely distinct from #modules 3-layer pyramid!)
   function renderProofsAtlas() {
     ensureProofsShell()
     renderProofsSidebar()
@@ -1616,16 +1624,48 @@
   // Level 2: Pillar or Single-Module Proof DAG
   const blueprintLink = hash => makeLink(blueprintGraph + hash, 'Blueprint graph', 'arrow', 'arch-proof-jump', false)
 
+  // Level 1: the chapters and what they use from each other
+  function renderOverview() {
+    renderMap({
+      title: 'Overview',
+      color: '#4d227a',
+      stats: `${proofsData.chapters.filter(c => c.num).length} chapters · ${countLabel(totalTheorems, 'theorem')}`,
+      nodes: proofsData.chapters,
+      uses: proofsData.uses,
+      blueprintHash: '',
+      soloTitle: 'Chapters without links to the others',
+      hint: 'Click a chapter to open it',
+      hashOf: chapterHash,
+    })
+  }
+
   // Level 2: the sections of a chapter and what they use from each other
   function renderChapter(chapterId) {
     const c = chapterById.get(chapterId)
+    renderMap({
+      title: numbered(c),
+      color: c.color,
+      stats: `${countLabel(c.sections.length, c.num ? 'section' : 'module')} · ${countLabel(c.total, 'theorem')}`,
+      nodes: c.sections,
+      uses: c.uses,
+      blueprintHash: c.num ? chapterHash(c) : null,
+      soloTitle: c.num ? 'Sections without links to the others' : 'Modules that the blueprint does not mention yet',
+      hint: `Click a ${c.num ? 'section' : 'module'} to open it`,
+      hashOf: s => sectionHash(sectionById.get(s.id)),
+      back: true,
+    })
+  }
+
+  /** Draws chapters or sections as cards, with an arrow from each one to those that use it. */
+  function renderMap({ title: mapTitle, color, stats: mapStats, nodes, uses, blueprintHash, soloTitle, hint, hashOf, back = false }) {
+    const nodeById = new Map(nodes.map(n => [n.id, n]))
     ensureProofsShell()
     renderProofsSidebar()
     proofsMainEl.replaceChildren()
 
-    const ids = c.sections.map(s => s.id)
-    const parents = new Map(ids.map(id => [id, c.uses.filter(([, to]) => to === id).map(([from]) => from)]))
-    const children = new Map(ids.map(id => [id, c.uses.filter(([from]) => from === id).map(([, to]) => to)]))
+    const ids = nodes.map(n => n.id)
+    const parents = new Map(ids.map(id => [id, uses.filter(([, to]) => to === id).map(([from]) => from)]))
+    const children = new Map(ids.map(id => [id, uses.filter(([from]) => from === id).map(([, to]) => to)]))
     const parentFn = id => parents.get(id)
     const childFn = id => children.get(id)
     const connected = ids.filter(id => parentFn(id).length || childFn(id).length)
@@ -1638,19 +1678,29 @@
     bar.className = 'arch-bar proofs-workbench-bar'
     const left = document.createElement('div')
     left.className = 'arch-bar-left'
+    if (back) {
+      const up = document.createElement('a')
+      up.className = 'arch-back'
+      up.href = '#proofs'
+      up.append(makeIcon('back', 14), document.createTextNode(' Overview'))
+      const sep = document.createElement('span')
+      sep.className = 'arch-sep'
+      sep.textContent = '/'
+      left.append(up, sep)
+    }
     const crumb = document.createElement('span')
     crumb.className = 'arch-crumb'
-    crumb.style.setProperty('--pillar-accent', c.color)
-    crumb.textContent = numbered(c)
+    crumb.style.setProperty('--pillar-accent', color)
+    crumb.textContent = mapTitle
     const stats = document.createElement('span')
     stats.className = 'arch-stats'
-    stats.textContent = `${countLabel(ids.length, c.num ? 'section' : 'module')} · ${countLabel(c.total, 'theorem')}`
+    stats.textContent = mapStats
     left.append(crumb, stats)
     bar.append(left)
-    if (c.num) {
+    if (blueprintHash !== null) {
       const controls = document.createElement('div')
       controls.className = 'proof-controls'
-      controls.append(blueprintLink(chapterHash(c)))
+      controls.append(blueprintLink(blueprintHash))
       bar.append(controls)
     }
 
@@ -1659,20 +1709,21 @@
     proofsMainEl.append(bar, stage)
 
     renderInteractiveDag(stage, {
-      accentColor: c.color,
+      accentColor: color,
       standaloneIds: ids.filter(id => !connected.includes(id)),
       edges,
       ranks,
       canvasClass: 'proofs-dag-canvas',
-      soloTitle: c.num ? 'Sections without links to the others' : 'Modules that the blueprint does not mention yet',
-      legendHtml: '<span><i class="swatch prereq"></i>Uses</span><span><i class="swatch dep"></i>Used by</span><span class="dag-hint">Hover to trace · Click a section to open it</span>',
+      soloTitle,
+      legendHtml: `<span><i class="swatch prereq"></i>Uses</span><span><i class="swatch dep"></i>Used by</span><span class="dag-hint">Main links only · Hover to trace · ${hint}</span>`,
       reachParents: parentFn,
       reachChildren: childFn,
       makeCard: id => {
-        const s = sectionById.get(id)
+        const s = nodeById.get(id)
         const a = document.createElement('a')
         a.className = 'mod-card section-card'
-        a.href = sectionHash(s)
+        a.href = hashOf(s)
+        if (s.color) a.style.setProperty('--pillar-accent', s.color)
         const head = document.createElement('small')
         head.textContent = [s.num, `${s.headlineCount} headline`, countLabel(s.total, 'theorem')].filter(Boolean).join(' · ')
         const title = document.createElement('strong')
@@ -1937,7 +1988,7 @@
     const home = sectionById.get(pm?.section)
     const backHref = paper ? 'papers.html#' + encodeURIComponent(key)
       : home ? sectionHash(home) : '#proofs'
-    const backText = paper ? 'Paper results' : home ? `Back to ${home.num || home.title}` : 'Theorem Atlas'
+    const backText = paper ? 'Paper results' : home ? `Back to ${home.num || home.title}` : 'Overview graph'
 
     const bar = document.createElement('div')
     bar.className = 'arch-bar proofs-workbench-bar'
@@ -2197,7 +2248,7 @@
     const isNode = Boolean(graphData.nodes[id])
     const isModuleNode = isNode && graphData.nodes[id][0] === 'Module'
 
-    const inModules = id === 'modules' || isModulesSub || isModuleNode || (!chapter && id !== 'proofs' && !isNode)
+    const inModules = id === 'modules' || isModulesSub || isModuleNode || (!chapter && id !== 'proofs' && id !== 'atlas' && !isNode)
 
     // Each mode redraws its graph when it comes back, since zoom and selection follow the last graph drawn.
     const switched = state.mode !== (inModules ? 'modules' : 'proofs')
@@ -2248,17 +2299,19 @@
     }
 
     // Proofs Workbench mode
-    if (id === 'proofs') {
+    state.proofAtlas = id === 'atlas'
+    if (id === 'proofs' || id === 'atlas') {
       state.proofChapter = null
       state.proofSection = null
       state.proofModule = 'ALL'
       state.proofConeId = null
       state.proofSearch = ''
       state.selectedId = null
-      renderProofsAtlas()
+      if (state.proofAtlas) renderProofsAtlas()
+      else renderOverview()
       if (proofsMainEl) proofsMainEl.scrollTop = 0
       hideInspector()
-      if (zoomTools) zoomTools.hidden = true
+      if (zoomTools) zoomTools.hidden = small.matches || state.proofAtlas
     } else if (chapter) {
       if (!section?.modules.some(m => m.id === state.proofModule)) state.proofModule = 'ALL'
       state.proofChapter = chapter.id

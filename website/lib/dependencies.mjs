@@ -472,9 +472,12 @@ function buildProofModel(data, proofs, arch) {
       headlineCount: items.filter(d => meta[d.id].headline).length,
       featured: feature(items),
       sections,
-      uses: sectionUses(data, sections, sectionOf),
+      uses: mainLinks(data, sections.map(s => s.id), id => sectionOf.get(id)),
     }
   }).filter(chapter => chapter.total)
+
+  const chapterOf = new Map(outline.flatMap(c => c.sections.map(s => [s.id, c.id])))
+  const uses = mainLinks(data, chapters.map(c => c.id), id => chapterOf.get(sectionOf.get(id)))
 
   // The statement of the blueprint for each Lean name, theorem or not
   const statements = {}
@@ -495,27 +498,35 @@ function buildProofModel(data, proofs, arch) {
   }
   const landmarks = [...landmarkOrder]
 
-  return { chapters, landmarks, meta, statements, moduleSections }
+  return { chapters, uses, landmarks, meta, statements, moduleSections }
 }
 
-/** Counts the uses between the sections of a chapter, as [from, to, count]. Two sections that use each other keep the main direction. */
-function sectionUses(data, sections, sectionOf) {
-  const counts = new Map(sections.map(s => [s.id, new Map()]))
+/**
+ * The main links between groups of declarations (chapters, or the sections of one), as [from, to, uses].
+ * A link is a main one if it has at least a tenth of what `to` uses from the other groups. The result has
+ * no cycle: where groups use each other in a circle, the weakest links are left out.
+ */
+function mainLinks(data, order, groupOf) {
+  const counts = new Map(order.map(id => [id, new Map()]))
   for (const d of data.items) {
-    const to = sectionOf.get(d.id)
+    const to = groupOf(d.id)
     if (!counts.has(to)) continue
     for (const dep of d.dependencies) {
-      const from = sectionOf.get(dep.id)
+      const from = groupOf(dep.id)
       if (from !== to && counts.has(from)) counts.get(from).set(to, (counts.get(from).get(to) ?? 0) + 1)
     }
   }
-  const order = sections.map(s => s.id)
-  return order.flatMap(from => [...counts.get(from)]
-    .filter(([to, n]) => {
-      const back = counts.get(to).get(from) ?? 0
-      return n > back || (n === back && order.indexOf(from) < order.indexOf(to))
-    })
-    .map(([to, n]) => [from, to, n]))
+  const all = order.flatMap(from => [...counts.get(from)].map(([to, n]) => [from, to, n]))
+  const total = new Map(order.map(id => [id, all.reduce((sum, [, to, n]) => sum + (to === id ? n : 0), 0)]))
+  // Take the strongest links first, and skip those that would close a cycle.
+  const links = all.filter(([, to, n]) => n >= total.get(to) / 10).sort((a, b) => b[2] - a[2])
+  const next = new Map(order.map(id => [id, []]))
+  const reaches = (from, to) => from === to || next.get(from).some(id => reaches(id, to))
+  return links.filter(([from, to]) => {
+    if (reaches(to, from)) return false
+    next.get(from).push(to)
+    return true
+  })
 }
 
 /** The proof view for each pillar: its main chapter, or every chapter if the pillar is spread over many. */
