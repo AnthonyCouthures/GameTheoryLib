@@ -1,4 +1,5 @@
 import { codebox, esc, formatDoc, graph, icon, layout, link, modulePage, page, repo } from './html.mjs'
+import { papersSwitch } from './formalize.mjs'
 import candogan2011 from './papers/candogan2011.mjs'
 import mondererShapley1996b from './papers/mondererShapley1996b.mjs'
 
@@ -98,5 +99,5 @@ export function papers(data) {
     `<li><a href="#${p.key}">${esc(p.title)} (${p.year})</a></li>`).join('')}</ul>` : ''
   return layout(data, 'papers', 'Formalized papers',
     'Follow a paper in publication order. Open a result for the Lean statement or its graph for the proof dependencies.',
-    `<div class="wrap page">${index}${maps.map(article).join('')}</div>`, [], { path: 'papers.html' })
+    `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}</div>`, [], { path: 'papers.html' })
 }
