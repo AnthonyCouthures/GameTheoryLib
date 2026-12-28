@@ -32,6 +32,12 @@ regularized learning in the \texttt{Repeated/} pillar, together with approachabi
         dual averaging for any strongly convex regularizer.
         \leanmod{GameTheoryLib.Repeated.Learning} proves convergence to variationally
         stable sets, and convergence of fictitious play in finite potential games.
+  \item \textbf{Pure discounted repeated games and Nash reversion (Phase~10A).}
+        \leanmod{GameTheoryLib.MathlibExtras.DiscountedStream} factors normalized
+        discounted averages and Bellman telescoping for deterministic sequences.
+        \leanmod{GameTheoryLib.Repeated.Discounted} proves continuity at infinity,
+        the one-shot deviation principle and Friedman's Nash-reversion theorem on
+        arbitrary action spaces.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -1493,4 +1499,133 @@ feasible set of a game with continuous actions. All feedback is exact.
   that the newly chosen action strictly beats the previous action against the opponent's round-$t$
   move; without simultaneous switches, the common payoff is strictly increasing at every switch
   and therefore eventually constant on a finite game.
+\end{proof}
+
+\section{Pure discounted repeated games and Nash reversion}
+
+\begin{definition}[Pure discounted repeated game and subgame perfection]
+  \label{def:repeated-game}
+  \lean{GameTheoryLib.RepeatedGame, GameTheoryLib.RepeatedGame.History, GameTheoryLib.RepeatedGame.Strategy, GameTheoryLib.RepeatedGame.Profile, GameTheoryLib.RepeatedGame.continuation, GameTheoryLib.RepeatedGame.outcome, GameTheoryLib.RepeatedGame.BoundedPayoff, GameTheoryLib.RepeatedGame.pathPayoff, GameTheoryLib.RepeatedGame.payoffAt, GameTheoryLib.RepeatedGame.toStrategicGame, GameTheoryLib.RepeatedGame.IsNashEquilibrium, GameTheoryLib.RepeatedGame.IsSubgamePerfect, GameTheoryLib.RepeatedGame.IsOptimalAt}
+  \leanok
+  \uses{def:strategic-game, def:nash-eq}
+  A \emph{discounted repeated game} $G = (S, \delta)$ repeats a real-payoff
+  strategic game $S$ with player set $N$ and arbitrary action sets $A_i$ at a
+  common discount factor $\delta \in [0, 1)$~\cite[\S2.1.3]{MailathSamuelson2006}.
+  A stage-$t$ public history is $h \in A^t$, a pure strategy is
+  $\sigma_i : \bigsqcup_{t \in \N} A^t \to A_i$, and the continuation profile
+  $\sigma|_h$ prepends $h$ to future histories. Under a player's discount
+  $\beta \in [0, 1)$, an infinite outcome path $(a_t)_{t \in \N}$ yields the
+  normalized discounted payoff
+  \[
+    U_i(\beta; (a_t)) \;=\; (1 - \beta)\sum_{t=0}^{\infty} \beta^t u_i(a_t).
+  \]
+  A profile $\sigma$ is a \emph{subgame-perfect equilibrium} (SPE) if
+  $\sigma|_h$ is a Nash equilibrium of the induced strategic game after every
+  history $h$~\cite[Definitions~2.1.2--2.1.3]{MailathSamuelson2006},
+  \cite[Definition~13.22]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{theorem}[Continuity at infinity and the one-shot deviation principle]
+  \label{thm:one-shot-deviation}
+  \lean{GameTheoryLib.MathlibExtras.discountedAverage, GameTheoryLib.MathlibExtras.abs_discountedAverage_sub_le, GameTheoryLib.MathlibExtras.discounted_tsum_le, GameTheoryLib.RepeatedGame.continuousAtInfinity, GameTheoryLib.RepeatedGame.payoffAt_eq, GameTheoryLib.RepeatedGame.NoOneShotGain, GameTheoryLib.RepeatedGame.isOptimalAt_iff_noOneShotGain, GameTheoryLib.RepeatedGame.isSubgamePerfect_iff_noOneShotGain}
+  \leanok
+  \uses{def:repeated-game}
+  Fix a player $i$ with uniformly bounded stage payoffs $|u_i(a)| \le M$ and
+  any discount factor $\beta \in [0, 1)$.
+  \begin{enumerate}
+    \item \emph{Continuity at infinity:} outcome paths agreeing for the first
+          $T$ periods differ in normalized payoff by at most $2 M \beta^T$.
+    \item \emph{One-shot deviation principle:} player $i$ has no profitable
+          deviation after any history if and only if, after every history $h$,
+          changing only the current action $x \in A_i$ and following $\sigma$
+          thereafter yields at most the continuation payoff $U_i(\beta; \sigma|_h)$:
+          \[
+            (1 - \beta)\, u_i\bigl(x, \sigma_{-i}(h)\bigr)
+            + \beta\, U_i\!\left(\beta;\, \sigma|_{h \cdot (x, \sigma_{-i}(h))}\right)
+            \;\le\; U_i(\beta; \sigma|_h).
+          \]
+          When every player has bounded stage payoffs, $\sigma$ is subgame
+          perfect at $\delta$ if and only if no player has a profitable one-shot
+          deviation~\cite[Proposition~2.2.1]{MailathSamuelson2006}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:repeated-game}
+  Boundedness makes the geometric series absolutely convergent, giving the
+  one-step Bellman recursion and the $2 M \beta^T$ tail bound by induction on
+  $T$. For necessity, modify $\sigma_i|_h$ only at the empty history. For
+  sufficiency, along any deviating strategy $\tau_i$ starting from $h$, the
+  no-one-shot-gain inequality gives a Bellman step
+  $(1 - \beta) r_n + \beta w_{n+1} \le w_n$ for the bounded continuation values
+  $w_n = U_i(\beta; \sigma|_{h_n})$; telescoping over $n < T$ and letting
+  $\beta^T w_T \to 0$ bounds the deviator's normalized payoff by $w_0$.
+\end{proof}
+
+\begin{theorem}[Nash reversion and Friedman's theorem]
+  \label{thm:friedman-nash-reversion}
+  \lean{GameTheoryLib.RepeatedGame.nashReversion, GameTheoryLib.RepeatedGame.outcome_nashReversion, GameTheoryLib.RepeatedGame.isOptimalAt_nashReversion_iff_of_ne, GameTheoryLib.RepeatedGame.isOptimalAt_nashReversion_iff, GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff, GameTheoryLib.RepeatedGame.deviationPayoffs, GameTheoryLib.RepeatedGame.isOptimalAt_nashReversion_iff_threshold, GameTheoryLib.RepeatedGame.nashReversion_iff_thresholds, GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff_threshold, GameTheoryLib.RepeatedGame.friedman}
+  \leanok
+  \uses{thm:one-shot-deviation}
+  Let $p$ be a pure Nash equilibrium of the stage game and $a$ a target
+  profile. Define the \emph{Nash-reversion} (grim-trigger) profile playing $a$
+  if every past profile equals $a$ and $p$ otherwise~\cite[\S\S IV, VI]{Friedman1971},
+  \cite[Remark~2.6.1]{MailathSamuelson2006}.
+  \begin{enumerate}
+    \item For any player $i$ with bounded payoffs and $\beta_i \in [0, 1)$,
+          Nash reversion is optimal for $i$ in every subgame if and only if
+          $(1 - \beta_i) u_i(x, a_{-i}) + \beta_i u_i(p) \le u_i(a)$ for every
+          $x \neq a_i$ (and for all $x \in A_i$ when $u_i(p) \le u_i(a)$).
+    \item If $u_i(p) < u_i(a)$ and $d_i$ is the least upper bound of
+          $\{u_i(x, a_{-i}) : x \in A_i\}$ (attained or not), optimality holds
+          if and only if $(d_i - u_i(a)) / (d_i - u_i(p)) \le \beta_i$.
+    \item If $N$ is finite, every player has bounded stage payoffs, and
+          $u_i(p) < u_i(a)$ for all $i$, then there exists
+          $\delta_0 \in [0, 1)$ such that Nash reversion is a subgame-perfect
+          equilibrium sustaining $a$ for every $\delta \in [\delta_0, 1)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:one-shot-deviation}
+  Continuation play is constant at $a$ after clean histories and constant at
+  $p$ after any departure, so continuation payoffs equal $u_i(a)$ and $u_i(p)$.
+  In the punishment state, stage Nash optimality of $p$ rules out one-shot
+  gains. In the clean state, any genuine departure $x \neq a_i$ triggers
+  permanent reversion, giving part~(1) via Theorem~\ref{thm:one-shot-deviation}.
+  Part~(2) rearranges the supremum inequality using $d_i \ge u_i(a) > u_i(p)$,
+  and part~(3) takes $\delta_0$ as the maximum of $0$ and the stage-bound
+  cutoffs $(M_i - u_i(a))/(M_i - u_i(p)) < 1$ over finite $N$.
+\end{proof}
+
+\begin{proposition}[Grim trigger in the prisoners' dilemma and Cournot collusion]
+  \label{prop:nash-reversion-examples}
+  \lean{GameTheoryLib.Examples.RepeatedPrisonersDilemma.grimTrigger_iff, GameTheoryLib.Examples.CournotCollusion.collusion_iff, GameTheoryLib.Examples.CournotCollusion.duopoly_iff}
+  \leanok
+  \uses{thm:friedman-nash-reversion, prop:four-cycle-examples, prop:concave-potential-examples}
+  \begin{enumerate}
+    \item In the repeated prisoners' dilemma with payoffs $T > R > P > S$,
+          grim-trigger cooperation is a subgame-perfect equilibrium if and only
+          if $\delta \ge (T - R)/(T - P)$.
+    \item In symmetric $n$-firm Cournot competition ($n \ge 2$, $b > 0$,
+          $c < a$) with capacities at least the unconstrained best deviation
+          $q^d = (n+1)(a-c)/(4bn)$, equal-share monopoly output backed by
+          Cournot Nash reversion is a subgame-perfect equilibrium if and only
+          if $\delta \ge (n+1)^2 / ((n+1)^2 + 4n)$, specializing to $9/17$ for
+          a duopoly.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:friedman-nash-reversion, prop:four-cycle-examples, prop:concave-potential-examples}
+  Both thresholds follow from Theorem~\ref{thm:friedman-nash-reversion}(2). In
+  the prisoners' dilemma, mutual defection is the unique stage Nash equilibrium
+  and defection against cooperation attains $d_i = T$. In Cournot competition,
+  profits are bounded by compactness of the capacity box, the static Cournot
+  profile is Nash by Proposition~\ref{prop:concave-potential-examples}, and
+  completing the square shows that $q^d$ attains the maximum deviation profit
+  $b (q^d)^2$.
 \end{proof}

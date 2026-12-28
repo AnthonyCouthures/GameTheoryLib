@@ -145,18 +145,22 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   static decentralized teams with Radner optimality and statistical experiments
   with Blackwell garbling comparison for Bayes and minimax risk.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
+  [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
   [Approachability](GameTheoryLib/Repeated/Approachability.lean),
+  [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
-  discounted zero-sum stochastic games (Shapley contraction and stationary mixed
-  saddles), values of stationary policies with any number of players,
-  deterministic Nash policies and a rate for independent gradient play in Markov
-  potential games, finite-time Hedge and dual averaging regret bounds, coarse
-  correlated and zero-sum empirical play, price of anarchy under no-regret play,
-  convergence of dual averaging and fictitious play in games, Blackwell's
-  approachability theorem for convex targets and for B-sets, and the theorem of
-  Aumann and Maschler on repeated games with one informed player.
+  pure discounted repeated games (continuity at infinity, one-shot deviations,
+  and Friedman's Nash-reversion theorem), discounted zero-sum stochastic games
+  (Shapley contraction and stationary mixed saddles), values of stationary
+  policies with any number of players, deterministic Nash policies and a rate
+  for independent gradient play in Markov potential games, finite-time Hedge
+  and dual averaging regret bounds, coarse correlated and zero-sum empirical
+  play, price of anarchy under no-regret play, convergence of dual averaging
+  and fictitious play in games, Blackwell's approachability theorem for convex
+  targets and for B-sets, and the theorem of Aumann and Maschler on repeated
+  games with one informed player.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, existence for continuous payoffs and transitions,
