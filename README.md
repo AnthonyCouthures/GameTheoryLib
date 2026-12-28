@@ -171,7 +171,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   values, convex games, and the Bondareva–Shapley theorem.
 - **[Population](GameTheoryLib/Population.lean)**:
   games in large populations, existence of Nash equilibria, evolutionarily stable states and their
-  characterizations, equilibria of contractive games, and the replicator dynamics
+  characterizations, equilibria of contractive games, logit equilibria, and the replicator dynamics
   with global solutions, iterated elimination of dominated actions and
   convergence to stable states.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:

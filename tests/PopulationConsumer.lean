@@ -28,6 +28,22 @@ example [Finite A] [Nonempty A] (u : A → A → ℝ) : ∃ x : MixedStrategy A,
 
 end Equilibrium
 
+section Logit
+
+-- A game that ignores the state has exactly one logit equilibrium, also if all actions are tied.
+example [Fintype A] [Nonempty A] (c : A → ℝ) :
+    ∃! x, IsLogitEquilibrium ⟨fun _ => c⟩ 1 x :=
+  IsContractive.existsUnique_isLogitEquilibrium (fun _ _ => le_rfl) one_pos fun _ =>
+    continuous_const
+
+-- Random matching always has a logit equilibrium, and it uses all actions.
+example [Fintype A] [Nonempty A] (u : A → A → ℝ) :
+    ∃ x, (matching u).IsLogitEquilibrium 2 x ∧ ∀ a, 0 < x.weights a :=
+  (exists_isLogitEquilibrium two_pos (continuous_payoff_matching u)).imp fun _ h =>
+    ⟨h, h.weights_pos two_pos⟩
+
+end Logit
+
 section Stability
 
 variable {u : A → A → ℝ}

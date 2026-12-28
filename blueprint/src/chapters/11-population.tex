@@ -11,6 +11,7 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
 \leanmod{GameTheoryLib.Population.Contractive}. The replicator dynamics are in
 \leanmod{GameTheoryLib.Population.Replicator}, \leanmod{GameTheoryLib.Population.Existence},
 \leanmod{GameTheoryLib.Population.Dominance} and \leanmod{GameTheoryLib.Population.Convergence}.
+Equilibria with an entropy reward are in \leanmod{GameTheoryLib.Population.Logit}.
 
 \section{States and equilibria}
 
@@ -253,6 +254,40 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   neighborhood, because the relative entropy does not increase there. For the last part, suppose that
   the action $a$ earns more than the average at the state. Take a path that starts nearby and uses $a$.
   If it stayed nearby, the share of $a$ would grow exponentially.
+\end{proof}
+
+\section{Equilibria with an entropy reward}
+
+\begin{definition}[Logit equilibrium]
+  \label{def:logit-equilibrium}
+  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.MathlibExtras.gibbs, GameTheoryLib.PopulationGame.IsLogitEquilibrium}
+  \leanok
+  \uses{def:population-game}
+  Let $H(x) = -\sum_a x_a \log x_a$ and $\eta > 0$. A state $x$ is a \emph{logit equilibrium} if
+  $y \cdot F(x) + \eta H(y) \le x \cdot F(x) + \eta H(x)$ for every $y$~\cite{McKelveyPalfrey1995}.
+\end{definition}
+
+\begin{theorem}[Existence, uniqueness and limits]
+  \label{thm:logit-equilibrium}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le, GameTheoryLib.MathlibExtras.eq_gibbs_of_le, GameTheoryLib.PopulationGame.isLogitEquilibrium_iff, GameTheoryLib.PopulationGame.exists_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsLogitEquilibrium.groupPayoff_le, GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto, GameTheoryLib.Examples.NoisyThrows.isLogitEquilibrium_iff_eq_center}
+  \leanok
+  \uses{def:logit-equilibrium}
+  Let there be $n$ actions.
+  \begin{enumerate}
+    \item A state is a logit equilibrium if and only if $x_a$ is proportional to $e^{F_a(x)/\eta}$.
+    \item If payoffs are continuous, then a logit equilibrium exists. If the game is also contractive, then
+          there is exactly one.
+    \item At a logit equilibrium, $y \cdot F(x) \le x \cdot F(x) + \eta \log n$ for every $y$. For continuous
+          payoffs, limits of logit equilibria for $\eta \to 0$ are Nash equilibria.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The objective of $y$ is a constant minus $\eta$ times the relative entropy of $y$ with respect to the
+  distribution in the first part. Brouwer's theorem gives a fixed point. If there are two equilibria of a
+  contractive game, then the sum of their inequalities shows that each is a best reply to the other, and
+  best replies are unique. The last part holds because $0 \le H \le \log n$.
 \end{proof}
 
 \section{Examples}

@@ -475,7 +475,7 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
 
--- Phase 9 · Population games (9A–9B)
+-- Phase 9 · Population games (9A–9C)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
 #print axioms GameTheoryLib.PopulationGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier
@@ -501,6 +501,11 @@ run_cmd do
 #print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le
+#print axioms GameTheoryLib.MathlibExtras.eq_gibbs_of_le
+#print axioms GameTheoryLib.PopulationGame.exists_isLogitEquilibrium
+#print axioms GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium
+#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
@@ -685,6 +690,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.HawkDove.not_isEvolutionarilyStable_hawks
 #print axioms GameTheoryLib.Examples.NoCommonBarrier.resistsMutants_state
 #print axioms GameTheoryLib.Examples.NoCommonBarrier.not_isEvolutionarilyStable_state
+#print axioms GameTheoryLib.Examples.NoisyThrows.isLogitEquilibrium_iff_eq_center
 #print axioms GameTheoryLib.Examples.RockPaperScissors.tendsto_center
 #print axioms GameTheoryLib.Examples.RockPaperScissors.not_tendsto_center
 #print axioms GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state
