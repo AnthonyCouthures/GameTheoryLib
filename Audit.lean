@@ -502,6 +502,16 @@ run_cmd do
 #print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem
 
+-- Phase 10A · Pure discounted games and Nash reversion
+#print axioms GameTheoryLib.MathlibExtras.discounted_tsum_le
+#print axioms GameTheoryLib.RepeatedGame.continuousAtInfinity
+#print axioms GameTheoryLib.RepeatedGame.isOptimalAt_iff_noOneShotGain
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_iff_noOneShotGain
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff
+#print axioms GameTheoryLib.RepeatedGame.nashReversion_iff_thresholds
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff_threshold
+#print axioms GameTheoryLib.RepeatedGame.friedman
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -612,6 +622,9 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
 
 -- Headline worked examples · Repeated
+#print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff
+#print axioms GameTheoryLib.Examples.CournotCollusion.duopoly_iff
+#print axioms GameTheoryLib.Examples.RepeatedPrisonersDilemma.grimTrigger_iff
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
 #print axioms GameTheoryLib.Examples.TruncatedTarget.isBSet_target
 #print axioms GameTheoryLib.Examples.TruncatedTarget.not_isBSet_inter_closedBall

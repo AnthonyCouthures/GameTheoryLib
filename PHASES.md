@@ -22,6 +22,7 @@ proved results.
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
+| [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
 
 ## Working one subphase at a time
 
@@ -1710,6 +1711,27 @@ uses the same action in the long run.
 **Plan & Read.** [Implementation plan](plans/9.md#9b-replicator-dynamics). `[San15]` Theorems 13.3 and
 13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1. The source proves many of these results for
 all imitative dynamics.
+
+---
+
+## 10 Discounted repeated games
+
+The [Phase 10 outline](plans/REPEATED_FOLK.md) starts with perfect monitoring.
+Later subphases cover folk theorems (10B), public monitoring (10C–10D) and
+other observation structures (10E).
+
+### 10A Pure strategies and Nash reversion
+
+- [x] Define [pure play, normalized discounted payoffs and subgame perfection](GameTheoryLib/Repeated/Discounted/Defs.lean).
+- [x] Prove [continuity at infinity and the one-shot deviation principle](GameTheoryLib/Repeated/Discounted/OneShot.lean)
+  by [telescoping along a path](GameTheoryLib/MathlibExtras/DiscountedStream.lean).
+- [x] Characterize [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean)
+  and prove Friedman's patient-player theorem.
+- [x] Compute sharp thresholds for the [prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrisonersDilemma.lean)
+  and [Cournot collusion](GameTheoryLib/Examples/Repeated/CournotCollusion.lean).
+
+**Plan & Read.** [Implementation plan](plans/10A.md). `[MS06]` §§2.1–2.2, 2.6.1
+and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 ---
 

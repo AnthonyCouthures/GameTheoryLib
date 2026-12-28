@@ -525,3 +525,77 @@ example (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) :
   h.hasFictitiousPlayProperty
 
 end FictitiousPlay
+
+section Discounted
+
+variable {N : Type*} (G : RepeatedGame N) (σ : G.Profile) (i : N)
+
+-- The Bellman identity still applies after an arbitrary public history.
+example {t : ℕ} (h : G.History t) (hb : G.BoundedPayoff i) :
+    G.payoffAt G.discount (G.continuation σ h) i =
+      (1 - G.discount) * G.stage.payoff (G.action σ h) i +
+        G.discount * G.payoffAt G.discount
+          (G.continuation σ (Fin.snoc h (G.action σ h))) i := by
+  rw [G.payoffAt_eq G.discount_nonneg G.discount_lt_one hb,
+    G.outcome_zero, G.action_continuation, Fin.append_elim0, G.continuation_snoc]
+  rfl
+
+example {δ ε : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hε : 0 < ε) (hb : G.BoundedPayoff i) :
+    ∃ T : ℕ, ∀ x y : ℕ → G.stage.Profile, (∀ n < T, x n = y n) →
+      |G.pathPayoff δ x i - G.pathPayoff δ y i| < ε :=
+  G.continuousAtInfinity h₀ h₁ hb hε
+
+variable [DecidableEq N] {a p : G.stage.Profile}
+
+-- At a zero discount only the prescribed current action matters.
+example (hb : G.BoundedPayoff i) (h : G.IsOptimalAt 0 σ i) {t : ℕ} (k : G.History t)
+    (x : G.stage.strategy i) :
+    G.stage.payoff (StrategicGame.deviate (G.action σ k) i x) i ≤
+      G.stage.payoff (G.action σ k) i := by
+  have hdev := (G.isOptimalAt_iff_noOneShotGain le_rfl zero_lt_one hb σ).mp h t k x
+  rw [G.payoffAt_eq le_rfl zero_lt_one hb (G.continuation σ k)] at hdev
+  simpa [Function.comp_def] using hdev
+
+example [Finite G.stage.Profile] :
+    G.IsSubgamePerfect σ ↔ ∀ j, G.NoOneShotGain G.discount σ j :=
+  G.isSubgamePerfect_iff_noOneShotGain G.boundedPayoff_of_finite σ
+
+-- Even a departure by several players leads to the same permanent punishment.
+example {t : ℕ} (h : G.History t) (j : Fin t) (hx : h j ≠ a) (n : ℕ) :
+    G.outcome (G.continuation (G.nashReversion a p) h) n = p := by
+  have hbad : ¬ ∀ k, h k = a := fun hc => hx (hc j)
+  rw [G.outcome_continuation_nashReversion, ite_eq_right hbad]
+
+-- A player with only one action cannot trigger reversion, even if they prefer it.
+example (hb : G.BoundedPayoff i) (hp : G.stage.IsNashEquilibrium p)
+    [Subsingleton (G.stage.strategy i)] :
+    G.IsOptimalAt G.discount (G.nashReversion a p) i :=
+  (G.isOptimalAt_nashReversion_iff_of_ne G.discount_nonneg G.discount_lt_one hb hp).mpr
+    fun x hx => (hx (Subsingleton.elim x (a i))).elim
+
+example (hb : ∀ j, G.BoundedPayoff j) (hp : G.stage.IsNashEquilibrium p)
+    (hg : ∀ j, G.stage.payoff p j ≤ G.stage.payoff a j)
+    (h : ∀ j (x : G.stage.strategy j),
+      (1 - G.discount) * G.stage.payoff (StrategicGame.deviate a j x) j +
+        G.discount * G.stage.payoff p j ≤ G.stage.payoff a j) :
+    G.IsSubgamePerfect (G.nashReversion a p) :=
+  (G.isSubgamePerfect_nashReversion_iff hb hp hg).mpr h
+
+-- Player-specific thresholds require no common discount or finite player type.
+example (hb : ∀ j, G.BoundedPayoff j) (hp : G.stage.IsNashEquilibrium p)
+    (hg : ∀ j, G.stage.payoff p j < G.stage.payoff a j)
+    {β d : N → ℝ} (h₀ : ∀ j, 0 ≤ β j) (h₁ : ∀ j, β j < 1)
+    (hd : ∀ j, IsLUB (G.deviationPayoffs a j) (d j))
+    (h : ∀ j, (d j - G.stage.payoff a j) / (d j - G.stage.payoff p j) ≤ β j) :
+    G.IsOptimalAt (β i) (G.nashReversion a p) i :=
+  (G.nashReversion_iff_thresholds h₀ h₁ hb hp hg hd).mpr h i
+
+-- The cutoff works inclusively, including when there are no players.
+example [Finite N] (S : StrategicGame N ℝ) {a p : S.Profile}
+    (hb : ∀ j, ∃ M : ℝ, ∀ b, |S.payoff b j| ≤ M) (hp : S.IsNashEquilibrium p)
+    (hg : ∀ j, S.payoff p j < S.payoff a j) :
+    ∃ H : RepeatedGame N, H.stage = S ∧ ∃ τ, H.IsSubgamePerfect τ := by
+  obtain ⟨δ, hδ, h⟩ := RepeatedGame.friedman S hb hp hg
+  exact ⟨⟨S, δ, hδ.1, hδ.2⟩, rfl, _, h δ hδ.1 hδ.2 le_rfl⟩
+
+end Discounted
