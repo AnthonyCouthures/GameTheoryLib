@@ -1727,7 +1727,8 @@ all imitative dynamics.
 The set of actions is finite. Densities on a continuous set of actions are not covered.
 
 **Example.** In [rock, paper, scissors](GameTheoryLib/Examples/Population/NoisyThrows.lean), the uniform state is a
-logit equilibrium for every $\eta$. If a win is worth at least as much as a loss costs, it is the only one.
+logit equilibrium for every $\eta\ge0$. If a win is worth at least as much as a loss costs, it is the only one
+for $\eta>0$.
 
 **Plan & Read.** [Implementation notes](plans/9.md#9c-equilibria-with-an-entropy-reward) · `[MP95]`.
 

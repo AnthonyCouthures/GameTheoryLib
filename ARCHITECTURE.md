@@ -66,11 +66,12 @@ GameTheoryLib/
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
+│   ├── Entropy.lean                      Shannon entropy of finitely supported laws
 │   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
-│   ├── Gibbs.lean                        entropy & the Gibbs variational principle
+│   ├── Gibbs.lean                        Gibbs distributions & their variational principle
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
@@ -428,7 +429,7 @@ Active module flow:
   MathlibExtras/{Brouwer, Gibbs} + Population/Defs ──► Population/Logit
   MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
   MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
-  MathlibExtras/RelativeEntropy ──► MathlibExtras/Gibbs
+  MathlibExtras/{Entropy, RelativeEntropy} ──► MathlibExtras/Gibbs
   MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance
   Population/{Contractive, Existence, Replicator, Stability} ──► Population/Convergence
 ```

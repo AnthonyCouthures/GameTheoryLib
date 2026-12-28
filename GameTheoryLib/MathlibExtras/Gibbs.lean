@@ -1,7 +1,7 @@
 module
 
+public import GameTheoryLib.MathlibExtras.Entropy
 public import GameTheoryLib.MathlibExtras.RelativeEntropy
-public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 import GameTheoryLib.MathlibExtras.StdSimplex
 import Mathlib.Algebra.BigOperators.Field
@@ -26,18 +26,12 @@ open Convexity Finset Real
 
 variable {A : Type*} [Fintype A]
 
-/-- The Shannon entropy of a finite distribution, in nats. -/
-@[expose] noncomputable def entropy (p : StdSimplex ℝ A) : ℝ := ∑ a, negMulLog (p.weights a)
-
-/-- The entropy is not negative. -/
-theorem entropy_nonneg (p : StdSimplex ℝ A) : 0 ≤ entropy p :=
-  sum_nonneg fun a _ => negMulLog_nonneg (p.weights_nonneg a) (p.weights_apply_le_one a)
-
 variable [Nonempty A]
 
 /-- The normalization of the exponential weights. -/
 @[expose] noncomputable def partitionFunction (η : ℝ) (u : A → ℝ) : ℝ := ∑ a, exp (u a / η)
 
+/-- The normalization is positive. -/
 theorem partitionFunction_pos (η : ℝ) (u : A → ℝ) : 0 < partitionFunction η u :=
   sum_pos (fun _ _ => exp_pos _) univ_nonempty
 
@@ -55,6 +49,7 @@ theorem partitionFunction_pos (η : ℝ) (u : A → ℝ) : 0 < partitionFunction
 theorem gibbs_weights (η : ℝ) (u : A → ℝ) (a : A) :
     (gibbs η u).weights a = exp (u a / η) / partitionFunction η u := rfl
 
+/-- A Gibbs distribution gives every outcome a positive weight. -/
 theorem gibbs_weights_pos (η : ℝ) (u : A → ℝ) (a : A) : 0 < (gibbs η u).weights a :=
   div_pos (exp_pos _) (partitionFunction_pos η u)
 
@@ -73,7 +68,7 @@ theorem iConvexComb_add_entropy {η : ℝ} (hη : η ≠ 0) (u : A → ℝ) (p :
   have hZ := partitionFunction_pos η u
   have h1 : log (partitionFunction η u) = ∑ a, p.weights a * log (partitionFunction η u) := by
     rw [← sum_mul, p.total_of_fintype, one_mul]
-  rw [h1, iConvexComb_eq_univ_sum, entropy, relEntropy, mul_sum, mul_sum, mul_sum,
+  rw [h1, iConvexComb_eq_univ_sum, entropy_eq_univ_sum, relEntropy, mul_sum, mul_sum, mul_sum,
     ← sum_add_distrib, ← sum_sub_distrib]
   refine sum_congr rfl fun a _ => ?_
   rcases (p.weights_nonneg a).eq_or_lt with h | h
@@ -105,8 +100,10 @@ theorem eq_gibbs_of_le {η : ℝ} (hη : 0 < η) {u : A → ℝ} {p : StdSimplex
     le_antisymm (by linarith) (sq_nonneg _)
   exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
 
+omit [Nonempty A] in
 /-- The entropy is at most the logarithm of the number of outcomes. -/
 theorem entropy_le_log_card (p : StdSimplex ℝ A) : entropy p ≤ log (Fintype.card A) := by
+  have : Nonempty A := p.nonempty
   have h := iConvexComb_add_entropy one_ne_zero (fun _ => 0) p
   have hnn := relEntropy_nonneg (p := p) fun a _ => gibbs_weights_pos 1 (fun _ : A => 0) a
   rw [iConvexComb_const] at h
@@ -118,8 +115,8 @@ theorem entropy_le_log_card (p : StdSimplex ℝ A) : entropy p ≤ log (Fintype.
 theorem entropy_barycenter :
     entropy (StdSimplex.barycenter : StdSimplex ℝ A) = log (Fintype.card A) := by
   have hA : (Fintype.card A : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-  simp only [entropy, StdSimplex.weights_barycenter_apply, negMulLog, log_inv, sum_const, card_univ,
-    nsmul_eq_mul]
+  simp only [entropy_eq_univ_sum, StdSimplex.weights_barycenter_apply, negMulLog, log_inv,
+    sum_const, card_univ, nsmul_eq_mul]
   field_simp
 
 end

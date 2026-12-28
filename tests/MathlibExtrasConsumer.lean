@@ -113,6 +113,21 @@ example (q : StdSimplex ℝ Bool) : ((independentProduct fun _ : Fin 100 => q).i
 
 end EmpiricalLaw
 
+section Entropy
+
+open Convexity
+
+-- A law without randomness has no entropy.
+example {A : Type*} (a : A) : entropy (.single a : StdSimplex ℝ A) = 0 := by
+  simp [entropy]
+
+-- The entropy of a coin.
+example (p : StdSimplex ℝ Bool) :
+    entropy p = Real.negMulLog (p.weights true) + Real.negMulLog (p.weights false) := by
+  rw [entropy_eq_univ_sum, Fintype.sum_bool]
+
+end Entropy
+
 section FinsetInversion
 
 -- A function on finite sets is zero if its sums over the subsets of every finite set are zero.
@@ -200,6 +215,42 @@ example (hK : Convex ℝ K) (l : E →ₗ[ℝ] ℝ)
     le_rfl hy
 
 end FrankWolfe
+
+section Gibbs
+
+open Convexity
+
+-- For equal values, the Gibbs distribution is uniform.
+example {A : Type*} [Fintype A] [Nonempty A] (η c : ℝ) (a b : A) :
+    (gibbs η fun _ : A => c).weights a = (gibbs η fun _ : A => c).weights b := by
+  simp
+
+-- A better outcome gets a larger weight.
+example {A : Type*} [Fintype A] [Nonempty A] {η : ℝ} (hη : 0 < η) {u : A → ℝ} {a b : A}
+    (h : u a < u b) : (gibbs η u).weights a < (gibbs η u).weights b := by
+  have := partitionFunction_pos η u
+  rw [gibbs_weights, gibbs_weights]
+  gcongr
+
+-- A single outcome cannot beat the Gibbs distribution, which also collects entropy.
+example {A : Type*} [Fintype A] [Nonempty A] (u : A → ℝ) (a : A) :
+    u a ≤ (gibbs 1 u).iConvexComb u + entropy (gibbs 1 u) := by
+  have h := iConvexComb_add_entropy_le one_pos u (.single a)
+  have h₀ := entropy_nonneg (.single a : StdSimplex ℝ A)
+  rw [iConvexComb_single, one_mul, one_mul] at h
+  linarith
+
+-- Only the uniform distribution attains the largest entropy.
+example {A : Type*} [Fintype A] [Nonempty A] {p : StdSimplex ℝ A}
+    (h : Real.log (Fintype.card A) ≤ entropy p) : p = .barycenter := by
+  have h₀ (q : StdSimplex ℝ A) (hq : Real.log (Fintype.card A) ≤ entropy q) :
+      q = gibbs 1 fun _ => 0 := by
+    refine eq_gibbs_of_le one_pos ?_
+    rw [iConvexComb_const, iConvexComb_const]
+    linarith [entropy_le_log_card (gibbs 1 fun _ : A => 0)]
+  rw [h₀ p h, h₀ .barycenter entropy_barycenter.ge]
+
+end Gibbs
 
 section GlobalSolutions
 

@@ -15,7 +15,8 @@ import Mathlib.Tactic.Ring
 
 A win yields `w` and a loss costs `l`. Members of the population also value the entropy of their
 throws. The state in which all three actions are equally frequent is a logit equilibrium for all
-weights of the entropy. If a win is worth at least as much as a loss costs, then it is the only one.
+weights `η ≥ 0` of the entropy. If a win is worth at least as much as a loss costs, then it is the
+only one for `η > 0`.
 -/
 
 namespace GameTheoryLib.Examples.NoisyThrows
@@ -26,7 +27,7 @@ open Convexity MathlibExtras PopulationGame RockPaperScissors
 
 variable {w l η : ℝ}
 
-/-- The uniform state is a logit equilibrium for every weight of the entropy. -/
+/-- The uniform state is a logit equilibrium for every weight `η ≥ 0` of the entropy. -/
 theorem isLogitEquilibrium_center (hη : 0 ≤ η) :
     (matching (payoffs w l)).IsLogitEquilibrium η center := by
   intro y

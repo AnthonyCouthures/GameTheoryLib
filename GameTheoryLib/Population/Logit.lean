@@ -26,7 +26,7 @@ namespace GameTheoryLib.PopulationGame
 open Convexity Filter MathlibExtras
 open scoped Topology
 
-variable {A : Type*} [Fintype A] {G : PopulationGame A} {η : ℝ} {x y : StdSimplex ℝ A}
+variable {A : Type*} {G : PopulationGame A} {η : ℝ} {x y : StdSimplex ℝ A}
 
 /-- A state is a logit equilibrium if no group does better than the population, when `η` times the
 entropy is added to the payoffs.
@@ -42,7 +42,7 @@ theorem isLogitEquilibrium_zero : G.IsLogitEquilibrium 0 x ↔ G.IsNashEquilibri
 
 /-- A logit equilibrium gains at most `η * log n` from a change of actions, where `n` is the number
 of actions. -/
-theorem IsLogitEquilibrium.groupPayoff_le [Nonempty A] (hη : 0 ≤ η)
+theorem IsLogitEquilibrium.groupPayoff_le [Fintype A] (hη : 0 ≤ η)
     (h : G.IsLogitEquilibrium η x) (y : StdSimplex ℝ A) :
     G.groupPayoff y x ≤ G.groupPayoff x x + η * Real.log (Fintype.card A) := by
   have h₁ := mul_nonneg hη (entropy_nonneg y)
@@ -53,10 +53,11 @@ theorem IsLogitEquilibrium.groupPayoff_le [Nonempty A] (hη : 0 ≤ η)
 
 Reference: McKelvey & Palfrey, *Quantal Response Equilibria for Normal Form Games* (1995), for
 finitely many players. -/
-theorem isNashEquilibrium_of_tendsto [Nonempty A] (hG : ∀ a, Continuous fun x => G.payoff x a)
+theorem isNashEquilibrium_of_tendsto [Finite A] (hG : ∀ a, Continuous fun x => G.payoff x a)
     {ι : Type*} {l : Filter ι} [l.NeBot] {temp : ι → ℝ} {state : ι → StdSimplex ℝ A}
     (h₀ : ∀ i, 0 ≤ temp i) (h : ∀ i, G.IsLogitEquilibrium (temp i) (state i))
     (htemp : Tendsto temp l (𝓝 0)) (hstate : Tendsto state l (𝓝 x)) : G.IsNashEquilibrium x := by
+  have := Fintype.ofFinite A
   intro y
   have hc := continuous_groupPayoff hG
   have hl : Tendsto (fun i => G.groupPayoff y (state i)) l (𝓝 (G.groupPayoff y x)) :=
@@ -67,25 +68,26 @@ theorem isNashEquilibrium_of_tendsto [Nonempty A] (hG : ∀ a, Continuous fun x 
       (htemp.mul_const (Real.log (Fintype.card A)))
   exact le_of_tendsto_of_tendsto' hl hr fun i => (h i).groupPayoff_le (h₀ i) y
 
-variable [Nonempty A]
-
 /-- A state is a logit equilibrium if and only if it is the Gibbs distribution of its payoffs. -/
-theorem isLogitEquilibrium_iff (hη : 0 < η) :
+theorem isLogitEquilibrium_iff [Fintype A] [Nonempty A] (hη : 0 < η) :
     G.IsLogitEquilibrium η x ↔ x = gibbs η (G.payoff x) := by
   refine ⟨fun h => eq_gibbs_of_le hη (h _), fun h y => ?_⟩
   have := iConvexComb_add_entropy_le hη (G.payoff x) y
   rwa [← h] at this
 
 /-- All actions are in use at a logit equilibrium. -/
-theorem IsLogitEquilibrium.weights_pos (hη : 0 < η) (h : G.IsLogitEquilibrium η x) (a : A) :
-    0 < x.weights a := by
+theorem IsLogitEquilibrium.weights_pos [Finite A] (hη : 0 < η) (h : G.IsLogitEquilibrium η x)
+    (a : A) : 0 < x.weights a := by
+  have := Fintype.ofFinite A
+  have : Nonempty A := ⟨a⟩
   rw [(isLogitEquilibrium_iff hη).mp h]
   exact gibbs_weights_pos η _ a
 
 /-- Every population game with finitely many actions and continuous payoffs has a logit
 equilibrium. -/
-theorem exists_isLogitEquilibrium (hη : 0 < η) (hG : ∀ a, Continuous fun x => G.payoff x a) :
-    ∃ x, G.IsLogitEquilibrium η x := by
+theorem exists_isLogitEquilibrium [Finite A] [Nonempty A] (hη : 0 < η)
+    (hG : ∀ a, Continuous fun x => G.payoff x a) : ∃ x, G.IsLogitEquilibrium η x := by
+  have := Fintype.ofFinite A
   let e (x : StdSimplex ℝ A) : A → ℝ := ⇑x.weights
   have he : Topology.IsEmbedding e := StdSimplex.isEmbedding_toFun_comp_weights ℝ A
   have : Nonempty (StdSimplex ℝ A) := ⟨.single (Classical.arbitrary A)⟩
@@ -106,8 +108,10 @@ theorem exists_isLogitEquilibrium (hη : 0 < η) (hG : ∀ a, Continuous fun x =
   exact ⟨x, (isLogitEquilibrium_iff hη).mpr (he.injective hx).symm⟩
 
 /-- A contractive game has at most one logit equilibrium. It may have many Nash equilibria. -/
-theorem IsContractive.eq_of_isLogitEquilibrium (hG : G.IsContractive) (hη : 0 < η)
-    (hx : G.IsLogitEquilibrium η x) (hy : G.IsLogitEquilibrium η y) : x = y := by
+theorem IsContractive.eq_of_isLogitEquilibrium [Finite A] (hG : G.IsContractive)
+    (hη : 0 < η) (hx : G.IsLogitEquilibrium η x) (hy : G.IsLogitEquilibrium η y) : x = y := by
+  have := Fintype.ofFinite A
+  have : Nonempty A := x.nonempty
   have h : G.groupPayoff x x + η * entropy x ≤ G.groupPayoff y x + η * entropy y := by
     linarith [hy x, hG x y]
   have hgx := (isLogitEquilibrium_iff hη).mp hx
@@ -116,8 +120,9 @@ theorem IsContractive.eq_of_isLogitEquilibrium (hG : G.IsContractive) (hη : 0 <
   rwa [← hgx]
 
 /-- A contractive game with continuous payoffs has exactly one logit equilibrium. -/
-theorem IsContractive.existsUnique_isLogitEquilibrium (hG : G.IsContractive) (hη : 0 < η)
-    (hc : ∀ a, Continuous fun x => G.payoff x a) : ∃! x, G.IsLogitEquilibrium η x :=
+theorem IsContractive.existsUnique_isLogitEquilibrium [Finite A] [Nonempty A]
+    (hG : G.IsContractive) (hη : 0 < η) (hc : ∀ a, Continuous fun x => G.payoff x a) :
+    ∃! x, G.IsLogitEquilibrium η x :=
   (exists_isLogitEquilibrium hη hc).imp fun _ hx =>
     ⟨hx, fun _ hy => hG.eq_of_isLogitEquilibrium hη hy hx⟩
 
