@@ -136,6 +136,11 @@
   .dep-modal-breadcrumb { font: 0.78rem var(--sans); color: var(--accent); margin-bottom: 4px; }
   .node.search-match ellipse, .node.search-match polygon { stroke: #d97706 !important; stroke-width: 4px !important; }
   div.dep-modal-content a.dep-ref { color: var(--accent); text-decoration: underline dotted; cursor: pointer; }
+  /* The website build lists the sources of each statement here (website/lib/blueprint.mjs). */
+  .dep-sources { margin: 10px 0 8px; padding-top: 9px; border-top: 1px solid var(--control-hover); font: 0.84rem/1.5 var(--sans); }
+  .dep-sources ul { margin: 3px 0 0; padding: 0; list-style: none; }
+  .dep-sources li { margin: 3px 0; overflow-wrap: anywhere; }
+  div.dep-modal-content .dep-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   #dep-modal-focus { display: none; }
   .dep-modal-content #dep-modal-focus {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--control-hover);

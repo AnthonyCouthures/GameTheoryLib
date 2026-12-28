@@ -50,13 +50,25 @@ export function icon(name, size = 18) {
     ? 'fill="currentColor"' : 'stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}><path d="${paths[name]}"/></svg>`
 }
 
-const nav = [
-  ['index', 'index.html', 'Overview'],
+// The API docs and the blueprint are separate sites with their own menus, so they open in a new tab.
+const libraryPages = [
   ['docs', docsIndex, 'API Docs'],
   ['blueprint', blueprintIndex, 'Blueprint'],
-  ['dependencies', 'dependencies.html', 'Dependencies'],
   ['examples', 'examples.html', 'Examples'],
-  ['papers', 'papers.html', 'Papers'],
+]
+const isNewTab = (id, active) => ['docs', 'blueprint'].includes(id) && id !== active
+
+/** Links between the three views of the library. */
+export function librarySwitch(active) {
+  return `<nav class="switch section-switch" aria-label="Library section">${libraryPages.map(([id, href, label]) =>
+    `<a href="${href}"${id === active ? ' aria-current="page"' : ''}${isNewTab(id, active) ? ' target="_blank" rel="noopener"' : ''}>${label}${isNewTab(id, active) ? icon('north', 11) : ''}</a>`).join('')}</nav>`
+}
+
+const nav = [
+  ['index', 'index.html', 'Overview'],
+  ['library', 'examples.html', 'Library', libraryPages],
+  ['dependencies', 'dependencies.html', 'Dependencies'],
+  ['papers', 'papers.html', 'Papers', [['papers', 'papers.html', 'Formalized papers'], ['formalize', 'formalize.html', 'Formalize your paper']]],
   ['progress', 'progress.html', 'Progress'],
   ['start', 'start.html', 'Get Started'],
 ]
@@ -93,24 +105,26 @@ export function layout(data, active, title, description, body, scripts = [], opt
     ...(projectMeta.links.doi ? [`<meta name="citation_doi" content="${esc(projectMeta.links.doi)}">`] : []),
   ].join('\n') : ''
 
-  const isNewTab = id => ['docs', 'blueprint', 'dependencies'].includes(id) && id !== active
-  const newTab = id => isNewTab(id) ? ' target="_blank" rel="noopener"' : ''
-  const tabArrow = id => isNewTab(id) ? ` ${icon('north', 12)}` : ''
+  const newTab = id => isNewTab(id, active) ? ' target="_blank" rel="noopener"' : ''
+  const tabArrow = id => isNewTab(id, active) ? ` ${icon('north', 12)}` : ''
 
-  const chrome = isCanvas ? body : `${opts.missing ? '' : '<a class="skip" href="#main">Skip to content</a>'}
+  const header = `${opts.missing ? '' : '<a class="skip" href="#main">Skip to content</a>'}
 <header class="topbar"><div class="wrap bar">
 ${brand()}
-<nav id="nav" aria-label="Main">${nav.map(([id, href, name]) => {
-  const linkHtml = `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}${tabArrow(id)}</a>`
-  if (id !== 'papers') return linkHtml
-  return `<div class="nav-drop">${linkHtml}<div class="nav-menu"><a href="papers.html">Formalized papers</a><a href="formalize.html">Formalize your paper</a></div></div>`
+<nav id="nav" aria-label="Main">${nav.map(([id, href, name, children]) => {
+  const current = id === active || children?.some(([child]) => child === active)
+  const linkHtml = `<a ${current ? 'aria-current="page"' : ''} href="${href}">${name}</a>`
+  if (!children) return linkHtml
+  return `<div class="nav-drop">${linkHtml}<div class="nav-menu">${children.map(([child, url, label]) =>
+    `<a href="${url}"${newTab(child)}>${label}${tabArrow(child)}</a>`).join('')}</div></div>`
 }).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
 ${themeButton()}
 <a class="github" href="${repo}" target="_blank" rel="noopener" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
 <button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
-</div></div></header>
+</div></div></header>`
+  const chrome = isCanvas ? `${header}\n${body}` : `${header}
 <main id="main">${banner}${body}</main>
 <footer><div class="wrap foot">
   <div class="foot-brand">${brand(20)}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
@@ -118,7 +132,7 @@ ${themeButton()}
     <a href="${docsIndex}"${newTab('docs')}>API Docs${tabArrow('docs')}</a>
     <a href="${blueprintIndex}"${newTab('blueprint')}>Blueprint${tabArrow('blueprint')}</a>
     <a href="${blueprintPdf}">PDF</a>
-    <a href="dependencies.html"${newTab('dependencies')}>Dependencies${tabArrow('dependencies')}</a>
+    <a href="dependencies.html">Dependencies</a>
     <a href="examples.html">Examples</a>
     <a href="papers.html">Papers</a>
     <a href="formalize.html">Formalize</a>
@@ -165,7 +179,7 @@ ${analyticsTag()}
 </body></html>`
 }
 
-const opensNewTab = href => /^(?:https?:\/\/|(?:\.\.\/)?(?:docs\/|blueprint\/|dependencies\.html))/.test(href)
+const opensNewTab = href => /^(?:https?:\/\/|(?:\.\.\/)?(?:docs\/|blueprint\/))/.test(href)
 
 export const link = (href, label, glyph = 'arrow') => {
   const blank = opensNewTab(href)

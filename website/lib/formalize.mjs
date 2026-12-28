@@ -23,7 +23,7 @@ export function papersSwitch(active) {
     ['papers', 'papers.html', 'Formalized papers'],
     ['formalize', 'formalize.html', 'Formalize your paper'],
   ]
-  return `<nav class="switch papers-switch" aria-label="Papers section">${tabs.map(([id, href, label]) =>
+  return `<nav class="switch section-switch" aria-label="Papers section">${tabs.map(([id, href, label]) =>
     `<a href="${href}"${id === active ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>`
 }
 

@@ -121,6 +121,9 @@ instead. They appear in their own section, because our build does not check them
   a module-import graph, and one focused subgraph per library pillar (with
   direct cross-pillar prerequisites). Inspector details are rendered on demand
   from compact `graph-data.js` and link directly into `/docs/` and GitHub.
+- **Sources in the blueprint graph:** [blueprint.mjs](lib/blueprint.mjs) lists under each
+  statement the works it cites. A statement without `\cite` shows the `Reference:` lines of
+  its Lean docstrings, so add one of the two to give a result its source.
 - **Whole-package axiom sweep (`progress.html`):** `Audit.lean` verifies every
   declaration across `GameTheoryLib/**/*.lean`; `progress.html` reports both
   whole-package status and headline `#print axioms` reports, in one closed

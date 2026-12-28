@@ -56,7 +56,7 @@ function table(p, group) {
       <th scope="row"><a href="${page(d)}" target="_blank" rel="noopener">${esc(label)} ${icon('north', 12)}</a>
         <small>p. ${number}</small></th>
       <td>${formatDoc(d.summary)}${note ? ' ' + link(`${repo}/blob/main/${p.notes}#${note}`, 'Note') : ''}</td>
-      <td><a href="${graph(d)}" aria-label="Proof graph for ${esc(label)}" target="_blank" rel="noopener">Graph ${icon('north', 12)}</a></td>
+      <td><a href="${graph(d)}" aria-label="Proof graph for ${esc(label)}">Graph</a></td>
     </tr>`).join('')}</tbody></table>`
 }
 

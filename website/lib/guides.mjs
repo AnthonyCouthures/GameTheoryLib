@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, link, modulePage, orderedPillars, page, refs, repo, source } from './html.mjs'
+import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, librarySwitch, link, modulePage, orderedPillars, page, refs, repo, source } from './html.mjs'
 import { lakeSnippet, pinNote } from './formalize.mjs'
 
 function surfaceFigure(data) {
@@ -58,6 +58,7 @@ export function examples(data) {
     </a>`
   }).join('')
   return layout(data, 'examples', title, intro, `<div class="wrap page">
+    ${librarySwitch('examples')}
     <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#pillar-Examples', 'Examples graph', 'graph')}</div>
     <div class="examples-grid">${modCards}</div>
     <section class="walkthrough" id="walkthrough">

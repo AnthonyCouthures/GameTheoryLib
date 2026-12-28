@@ -1,4 +1,4 @@
-import { brand, esc, icon, layout, modulePage, page, source, themeButton } from './html.mjs'
+import { esc, layout, modulePage, page, source } from './html.mjs'
 import { descriptions, modules as moduleNotes } from './notes.mjs'
 
 function rankOrder(a, b) {
@@ -516,9 +516,8 @@ export function dependencies(data) {
   const fallback = `<ul class="refs">${data.chapters.map(m =>
     `<li><a href="${modulePage(m)}">${esc(m.label)}</a></li>`).join('')}</ul>`
 
-  return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
+  return layout(data, 'dependencies', title, intro, `<section class="graph-bar" aria-label="Graph tools">
     <div class="graph-bar-left">
-      ${brand(24)}
       <h1 class="sr-only">Dependency graph</h1>
       <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
       <select aria-label="Focus declaration" id="focus">
@@ -531,10 +530,8 @@ export function dependencies(data) {
         <button type="button" id="zoom-fit" title="Fit graph to view">Fit</button>
         <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       </div>
-      <button id="search" class="graph-search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 16)}</button>
-      ${themeButton(16)}
     </div>
-  </header>
+  </section>
   <main id="main" class="graph-stage">
     <div class="map-area">
       <div class="map">
