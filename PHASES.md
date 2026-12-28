@@ -1726,9 +1726,12 @@ For each implementation subphase, follow [ARCHITECTURE.md](ARCHITECTURE.md),
    [GameTheoryLib.lean](GameTheoryLib.lean), and examples through
    [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean). Exercise the public
    result in the matching pillar suite under `tests/` (keeping
-   [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart) and list
-   the headline theorem in [Audit.lean](Audit.lean).
+   [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart), list
+   the headline theorem in [Audit.lean](Audit.lean), and add curated landmark
+   definitions/theorems to `blueprint/src/`.
 3. After Lean changes, run `node check.mjs` and `git diff --check`.
 4. Once the checks pass, tick the subphase, link the proved result and example,
-   and update [ROADMAP.md](ROADMAP.md). Record any new dependency or assumption
-   that affects the next subphase.
+   and update [ROADMAP.md](ROADMAP.md) (plus the pillar topic summary in
+   [README.md](README.md) and module tree in [ARCHITECTURE.md](ARCHITECTURE.md)
+   when adding modules). Record any new dependency or assumption that affects
+   the next subphase.

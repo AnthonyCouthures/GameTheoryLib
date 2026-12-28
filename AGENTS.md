@@ -31,6 +31,9 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 
 ## Working on a subphase
 
+- Before starting a new subphase or branch, run `git fetch origin`, branch
+  from `origin/main`, and check the latest phase/subphase numbering in
+  [PHASES.md](PHASES.md).
 - Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
 - Before writing Lean code, inspect existing definitions, the subphase's readings,
   and pinned Mathlib `v4.36.0` under `.lake/packages/mathlib`.
@@ -129,27 +132,41 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) instead of repeating
   phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
 - Scope verification to what changed from the repository root:
-  - **Website-only (`website/` except `Inspect.lean`), `blueprint/src/`, or
-    Markdown-only changes** (~3s; skips Lean while still checking the Lean
-    catalog fingerprint, links, `doc-gen4` anchors, blueprint macros, and graph
-    invariants):
+  - **While proving inside a leaf module**, use `lean-lsp` MCP tools
+    (`lean_goal`, `lean_diagnostic_messages`, `lean_multi_attempt`,
+    `lean_hover_info`, and search tools) when available for fast feedback;
+    defer umbrella updates, [Audit.lean](Audit.lean), and docs until leaf
+    proofs stabilize.
+  - **While iterating on a module and its tests**, build only the edited leaf
+    module and its matching pillar consumer in one command
+    (`lake build --wfail GameTheoryLib.<Module> tests.<Pillar>Consumer`, or
+    `lake test --wfail` for the cached test suite).
+  - **Docs-, `plans/`-, `blueprint/src/`-, or website-only changes
+    (`website/` except `Inspect.lean`)** — and rebases where `origin/main`
+    touched no Lean, `tests/`, `Audit.lean`, or `lakefile.toml` files (~3s;
+    skips Lean while checking the catalog fingerprint, links, `doc-gen4`
+    anchors, blueprint macros, and graph invariants):
 
 ```sh
 node check.mjs --site
 git diff --check
 ```
 
-  - **While iterating on a single Lean module**, build only that module and run
-    its matching pillar consumer test (`lake build --wfail GameTheoryLib.<Module>`
-    and `lake env lean -EhasSorry tests/<Pillar>Consumer.lean`).
   - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
-    `website/Inspect.lean` change** (single-pass build, audit, consumer tests,
-    local catalog generation, and site tests):
+    `website/Inspect.lean` change** — or any rebase where `origin/main` or
+    conflict resolution touched those files (single-pass build of
+    `GameTheoryLib` and cached `tests`, audit, catalog refresh when sources
+    changed, and site tests):
 
 ```sh
 node check.mjs
 git diff --check
 ```
 
-- When a subphase passes all checks, tick it in [PHASES.md](PHASES.md), link the
-  proved result and example, and update [ROADMAP.md](ROADMAP.md).
+- For a completed subphase, add curated landmark definitions/theorems to
+  `blueprint/src/` before the final `node check.mjs` (so `\lean{...}`,
+  `\uses{...}`, and `references.bib` sorting are verified in the same pass).
+  Once checks pass, tick the subphase in [PHASES.md](PHASES.md) (linking the
+  proved result and example), update [ROADMAP.md](ROADMAP.md), and keep the
+  pillar topic summary in [README.md](README.md) and module tree in
+  [ARCHITECTURE.md](ARCHITECTURE.md) in sync.
