@@ -198,7 +198,7 @@ test('the blueprint graph gives each view an address, so that Back stays on the 
 })
 
 test('the proof graphs follow the chapters and sections of the blueprint', () => {
-  const { chapters, meta, statements, moduleSections } = gData.proofs
+  const { chapters, uses, meta, statements, moduleSections } = gData.proofs
   const { chapters: outline, places } = readOutline()
   assert.deepEqual(chapters.filter(c => c.num).map(c => [c.id, c.title]), outline.map(c => [c.id, c.title]))
   const sections = new Map(chapters.flatMap(c => c.sections.map(s => [s.id, { ...s, chapter: c }])))
@@ -215,6 +215,11 @@ test('the proof graphs follow the chapters and sections of the blueprint', () =>
     assert.equal(c.total, c.sections.reduce((n, s) => n + s.total, 0))
     for (const [from, to] of c.uses) assert.ok(sections.get(from).chapter === c && sections.get(to).chapter === c)
   }
+  // The map of the chapters has no cycle, so every arrow points down.
+  const usedBy = id => uses.filter(([from]) => from === id).map(([, to]) => to)
+  assert.equal(new Set(uses.flat().filter(x => typeof x === 'string')).size, chapters.length, 'A chapter has no link in the overview')
+  const reach = (id, seen = new Set()) => { for (const to of usedBy(id)) if (!seen.has(to)) reach(to, seen.add(to)); return seen }
+  for (const c of chapters) assert.ok(!reach(c.id).has(c.id), 'Cycle through chapter ' + c.title)
   for (const section of Object.values(moduleSections)) assert.ok(sections.has(section), section)
   for (const [view, target] of Object.entries(gData.pillars)) {
     assert.ok(target === 'proofs' || chapters.some(c => target === 'chapter=' + c.id), view)
