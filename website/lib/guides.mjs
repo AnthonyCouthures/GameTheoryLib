@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
+import { lakeSnippet } from './formalize.mjs'
 
 function surfaceFigure(data) {
   const mixed = data.byId.get('GameTheoryLib.Examples.MatchingPennies.uniform_saddle')
@@ -96,6 +97,11 @@ export function progress(data) {
   const stats = [[total('theory'), 'Library theorems'], [total('example'), 'Example theorems'],
     [total('paper'), 'Paper wrappers'], [items.filter(d => d.kind === 'Definition').length, 'Definitions']]
   const headline = theorems.filter(d => d.audited).length
+  const pillars = [...new Set(chapters.map(m => m.pillar))]
+  const pillarTitle = id => data.files.find(f => f.label === id)?.title ?? id
+  const kinds = ['Theorem', 'Definition', 'Type', 'Instance']
+  const totals = list => kinds.map(kind => `<td>${list.filter(d => d.kind === kind).length}</td>`).join('')
+  const kindHead = `<th>Theorems</th><th>Definitions</th><th>Types</th><th>Instances</th>`
   return layout(data, 'progress', title, intro, `<div class="wrap page">
     <div class="stats">${stats.map(([n, name]) => `<div><strong>${n}</strong>${name}</div>`).join('')}</div>
     <div class="columns"><article>
@@ -103,16 +109,27 @@ export function progress(data) {
     <p>Across ${count(chapters.length, 'content module')}, the audit includes
       <a href="papers.html">numbered paper results</a> separately from library and example theorems.</p>
     <div class="table-wrap"><table class="audit">
-      <thead><tr><th>Module</th><th>Theorems</th><th>Definitions</th><th>Types</th><th>Instances</th></tr></thead>
-      <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(m.label)} ${icon('north', 12)}</a></th>
-        ${['Theorem','Definition','Type','Instance'].map(kind => `<td>${m.items.filter(d => d.kind === kind).length}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <thead><tr><th>Pillar</th>${kindHead}</tr></thead>
+      <tbody>${pillars.map(p => `<tr><th><a href="docs/GameTheoryLib/${esc(p)}.html" target="_blank" rel="noopener">${esc(pillarTitle(p))}</a></th>${totals(items.filter(d => d.file.pillar === p))}</tr>`).join('')}</tbody></table></div>
+    <details class="table-more"><summary>Show all ${count(chapters.length, 'module')}</summary>
+    <div class="table-wrap"><table class="audit">
+      <thead><tr><th>Module</th>${kindHead}</tr></thead>
+      <tbody>${chapters.map(m => `<tr><th><a href="${modulePage(m)}" target="_blank" rel="noopener">${esc(m.label)}</a></th>
+        ${totals(m.items)}</tr>`).join('')}</tbody></table></div></details>
     <h2 id="audit">Axiom audit</h2>
     <p>Every declaration in <code>GameTheoryLib</code> (public and private) is automatically checked against Lean’s standard axioms by <code>Audit.lean</code>. In addition, ${headline} of ${count(theorems.length, 'theorem')} have explicit headline <code>#print axioms</code> reports.</p>
     ${unexpected.length ? `<p class="warning">Review unexpected axioms in these declarations.</p>${refs(unexpected)}` :
     `<p class="good">${icon('shield', 20)} No sorryAx or unexpected axioms across ${count(items.length, 'declaration')}.</p>`}
-    <div class="table-wrap"><table class="audit">
+    <noscript><style>.audit-filter { display: none } #audit-table tr[hidden] { display: table-row }</style></noscript>
+    <form class="audit-filter" id="audit-filter" role="search" aria-label="Filter the audit">
+      <input type="search" name="q" aria-label="Filter theorems by name" placeholder="Filter by name…" autocomplete="off">
+      <select name="pillar" aria-label="Pillar"><option value="">All pillars</option>${pillars.map(p => `<option value="${esc(p)}">${esc(pillarTitle(p))}</option>`).join('')}</select>
+      <label><input type="checkbox" name="all"> Include auto-swept theorems</label>
+      <output aria-live="polite">${headline} of ${count(theorems.length, 'theorem')}</output>
+    </form>
+    <div class="table-wrap"><table class="audit" id="audit-table">
     <thead><tr><th>Theorem</th><th>Axioms</th><th>Headline report</th></tr></thead>
-    <tbody>${theorems.map(d => `<tr><th><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)} ${icon('north', 12)}</a></th>
+    <tbody>${theorems.map(d => `<tr data-p="${esc(d.file.pillar)}"${d.audited ? ' data-h' : ' hidden'}><th><a href="${page(d)}" target="_blank" rel="noopener">${esc(d.title)}</a></th>
       <td><code>${esc(d.axioms.join(', ') || 'None')}</code></td><td>${d.audited ? 'Yes' : 'Auto-swept'}</td></tr>`).join('')}</tbody></table></div>
     </article><aside>
     <h3>Roadmap &amp; blueprint</h3>
@@ -130,24 +147,37 @@ export function progress(data) {
     <p><code>propext</code> identifies equivalent propositions.</p>
     <p><code>Classical.choice</code> selects an element of an inhabited type.</p>
     <p><code>Quot.sound</code> equates the images of related elements in a quotient.</p>
-    </aside></div></div>`, [], { path: 'progress.html' })
+    </aside></div></div>`, ['progress'], { path: 'progress.html' })
 }
 
 export function start(data) {
+  const starter = readFileSync(new URL('../../tests/Formalize/Starter.lean', import.meta.url), 'utf8').trimEnd()
   const title = 'Get started'
-  const intro = 'Build and verify GameTheoryLib locally.'
+  const intro = 'Use GameTheoryLib in your own project, or build and check the library itself.'
   return layout(data, 'start', title, intro, `<div class="wrap page">
-  <div class="columns"><article><h2>Build and verify the package</h2>
+  <nav class="tracks" aria-label="Two ways to start">
+    <a href="#use"><strong>Use it in your project</strong><span>Add GameTheoryLib as a Lean dependency. You need Git and Lean.</span></a>
+    <a href="#develop"><strong>Work on the library</strong><span>Clone the repository and run its checks. You also need Node.js.</span></a>
+  </nav>
+  <div class="columns"><article><h2 id="use">Use GameTheoryLib in your project</h2>
+  <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a> and Git. In a new folder, copy our <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}) and save this <code>lakefile.toml</code>:</p>
+  ${codebox('lakefile.toml', lakeSnippet, '', 'plain')}
+  <p>Then create <code>MyPaper.lean</code>. This one proves that matching pennies has no pure Nash equilibrium:</p>
+  ${codebox('MyPaper.lean', starter)}
+  <p>Download the compiled Mathlib files and build. GameTheoryLib itself compiles on the first build, so import one pillar, such as <code>GameTheoryLib.NormalForm</code>, to keep it short:</p>
+  ${codebox('Terminal', 'lake exe cache get\nlake build', '', 'plain')}
+  <p>Next, follow the worked tutorials in <a href="formalize.html">Formalize your paper</a>.</p>
+  <h2 id="develop">Work on the library</h2>
   <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a>, Git, and Node.js 20+. In a fresh checkout, run the verification script with <code>--cache</code> to fetch only the Mathlib modules imported by GameTheoryLib, build the library and examples, run the axiom audit, and check the site:</p>
   ${codebox('Terminal', `node check.mjs --cache`, '', 'plain')}
   <p>For subsequent runs without re-fetching cache, run <code>node check.mjs</code>. Keep the checked-in manifest to use the pinned dependencies.</p>
   <h2>Build API documentation and blueprint locally</h2>
   <p>The API reference under <code>docs/</code> is generated by <code>doc-gen4</code> from the isolated <code>docbuild/</code> subproject (keeping <code>mathlib</code> as the sole direct dependency of <code>GameTheoryLib</code>), and <code>blueprint.pdf</code> compiles from <code>blueprint/src/</code> with standard LaTeX:</p>
   ${codebox('Terminal', `node docbuild/build.mjs\nnode blueprint/build.mjs\nnode website/build.mjs --serve`, '', 'plain')}
-  <h2>Use the library</h2>
-  <p>Import the library and open the <code>GameTheoryLib</code> namespace. The quickstart consumer test below exercises dominance solvability, zero-sum saddle points, mixed minimax, and finite-horizon minimax dynamic programming:</p>
+  <h2>A tour of the API</h2>
+  <p>Import the library and open the <code>GameTheoryLib</code> namespace. The test below exercises dominance solvability, zero-sum saddle points, mixed minimax, and finite-horizon minimax dynamic programming:</p>
   ${codebox('Consumer.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
-  <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code> (pillar-specific API suites also live under <code>tests/</code>). Ready to formalize your own model, equilibrium, or Price of Anarchy / no-regret bound? Follow the worked tutorials in <a href="formalize.html">Formalize your paper</a>.</p></article>
+  <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code> (pillar-specific API suites also live under <code>tests/</code>).</p></article>
   <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','StrategicGame.isNashEquilibrium_iff_no_improvement','StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium','ZeroSumGame.mixed_minimax','DynamicGame.canGuarantee_iff_minimaxValue_le'].map(id => data.byId.get('GameTheoryLib.' + id)))}
   <h3>Documentation</h3><p>Explore every module, signature, instance, and proof cross-reference in the generated <code>doc-gen4</code> API reference.</p>${link(docsIndex, 'Open API docs')}
   <h3>Worked examples</h3><p>Use <code>import GameTheoryLib.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the games')}

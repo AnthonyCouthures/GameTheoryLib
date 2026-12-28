@@ -99,5 +99,9 @@ export function papers(data) {
     `<li><a href="#${p.key}">${esc(p.title)} (${p.year})</a></li>`).join('')}</ul>` : ''
   return layout(data, 'papers', 'Formalized papers',
     'Follow a paper in publication order. Open a result for the Lean statement or its graph for the proof dependencies.',
-    `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}</div>`, [], { path: 'papers.html' })
+    `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}
+    <aside class="paper-invite"><h2>Add your paper</h2>
+      <p>Have you formalized a paper with GameTheoryLib? Open a pull request to list it here, with one entry per numbered result.</p>
+      <div class="paper-links">${link('formalize.html', 'Formalize your paper')}${link(`${repo}/blob/main/website/README.md#adding-a-formalized-paper`, 'How to list a paper')}</div>
+    </aside></div>`, [], { path: 'papers.html' })
 }

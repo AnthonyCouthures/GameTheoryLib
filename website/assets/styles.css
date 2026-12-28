@@ -177,17 +177,17 @@ p a:hover, article a:hover, .link:hover, .meta-strip a:not(.verified-link):hover
 
 /* Top navigation bar */
 header.topbar { border-bottom: 1px solid var(--line); position: relative; z-index: 4; background: var(--surface) }
-.bar, .tools, nav, .foot, .foot-brand, .foot-links, .actions, .section-top, .module-card > div, .map-tools {
+.bar, .tools, :where(.bar) nav, .foot, .foot-brand, .foot-links, .actions, .section-top, .module-card > div, .map-tools {
   display: flex; align-items: center;
 }
 .bar { height: 56px; justify-content: space-between; gap: 16px }
 .brand { font-size: 1.08rem; font-weight: 700; letter-spacing: -.028em; gap: 8px; white-space: nowrap; color: var(--ink) }
 .brand:hover { color: var(--accent) }
-nav { align-self: stretch; align-items: stretch; gap: clamp(.85rem, 1.6vw, 1.55rem) }
-nav a { display: inline-flex; align-items: center; gap: 3px; position: relative; font-size: .89rem; font-weight: 500; color: var(--ink); white-space: nowrap }
-nav a:hover { color: var(--accent) }
-nav [aria-current] { color: var(--heading); font-weight: 600 }
-nav [aria-current]::after { content: ''; height: 2px; background: var(--grad-end); position: absolute; inset: auto 0 -1px }
+:where(.bar) nav { align-self: stretch; align-items: stretch; gap: clamp(.85rem, 1.6vw, 1.55rem) }
+:where(.bar) nav a { display: inline-flex; align-items: center; gap: 3px; position: relative; font-size: .89rem; font-weight: 500; color: var(--ink); white-space: nowrap }
+:where(.bar) nav a:hover { color: var(--accent) }
+:where(.bar) nav [aria-current] { color: var(--heading); font-weight: 600 }
+:where(.bar) nav [aria-current]::after { content: ''; height: 2px; background: var(--grad-end); position: absolute; inset: auto 0 -1px }
 .tools { gap: .85rem }
 #search { background: var(--paper-alt); border: 1px solid var(--line); border-radius: 6px; width: clamp(128px, 11vw, 156px); padding: 4px 8px 4px 9px; color: var(--muted); font-size: .84rem }
 #search:hover { border-color: var(--accent); color: var(--ink) }
@@ -401,6 +401,9 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
 .pillar-links a { display: inline-flex; align-items: center; gap: 2px; color: var(--plum) }
 .pillar-links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .pillar-body p { font-size: .93rem; line-height: 1.6; color: var(--ink) }
+.pillar-highlights { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .9rem; font-weight: 500 }
+.pillar-highlights a { color: var(--accent) }
+.pillar-highlights a:hover { text-decoration: underline; text-underline-offset: 3px }
 .pillar-details { margin-top: .42rem }
 .pillar-details summary {
   display: inline-flex;
@@ -567,6 +570,7 @@ body:has(dialog[open]) { overflow: hidden }
 .results { padding: 8px; max-height: min(58vh, 480px); overflow: auto; overscroll-behavior: contain }
 .results a { display: grid; align-items: center; grid-template-columns: 1fr auto; padding: 9px 12px; font-size: .93rem; border-radius: 6px; color: var(--ink) }
 .results a:hover, .results a:focus-visible { background: var(--wash); outline-offset: -2px }
+.results-more { padding: 12px; font-size: .85rem; color: var(--muted) }
 .results code { grid-column: 1 / -1; color: var(--muted); font-size: .81rem }
 .results small { display: inline-flex; align-items: center; gap: 3px; color: var(--heading); margin-left: .5rem; font-size: .75rem; font-weight: 600 }
 #plot { padding: 24px 28px }
@@ -1643,6 +1647,17 @@ input.ps-search {
 .good { color: var(--good); font-size: .92rem; font-weight: 500; background: var(--good-bg); border: 1px solid var(--good-line); border-radius: 7px; padding: 9px 14px }
 .warning { color: var(--warning) }
 .table-wrap { overflow-x: auto }
+/* Links inside sentences need more than their color to stand out */
+.page p a:not([class]) { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px }
+.page p a:not([class]):hover { text-decoration-color: currentColor }
+.module-card, .module-card code { min-width: 0; overflow-wrap: anywhere }
+.table-more { margin-block: 14px 30px }
+.table-more summary { cursor: pointer; color: var(--plum); font-size: .92rem; font-weight: 600; padding-block: 6px }
+.audit-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-block: 16px 12px; font-size: .9rem }
+.audit-filter input[type=search], .audit-filter select { min-width: 0; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit }
+.audit-filter input[type=search] { flex: 1 1 200px }
+.audit-filter label { display: inline-flex; align-items: center; gap: 7px }
+.audit-filter output { color: var(--muted) }
 .audit { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; color: var(--ink) }
 .audit td, .audit th { padding: 11px 10px; border-bottom: 1px solid var(--line) }
 .audit th { font-weight: 600 }
@@ -1680,6 +1695,14 @@ input.ps-search {
 .paper-table td:last-child { width: 5rem }
 .paper-table a { white-space: nowrap; font-size: .86rem; font-weight: 600 }
 .papers-switch { margin-bottom: 24px }
+.paper-invite { margin-top: 48px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-alt) }
+.paper-invite h2 { margin-top: 0; font-size: 1.25rem }
+.paper-invite p { max-width: 70ch }
+.tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 30px }
+.tracks a { display: block; padding: 15px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-alt); color: var(--ink) }
+.tracks a:hover { border-color: var(--accent); text-decoration: none }
+.tracks strong { display: block; color: var(--accent) }
+.tracks span { font-size: .92rem }
 .nav-drop { position: relative; display: flex; align-items: center }
 .nav-menu { display: none; position: absolute; top: 100%; left: -8px; min-width: 196px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); box-shadow: 0 10px 24px rgba(40, 18, 56, .14); z-index: 30 }
 .nav-drop:hover .nav-menu, .nav-drop:focus-within .nav-menu { display: grid; gap: 2px }
@@ -1732,7 +1755,7 @@ input.ps-search {
 @media (max-width: 1180px) {
   .wrap { width: 92% }
   .bar { gap: 12px }
-  nav { gap: 14px }
+  :where(.bar) nav { gap: 14px }
 }
 /* The header needs this much room for its links and tools */
 @media (max-width: 1130px) {
@@ -1740,8 +1763,8 @@ input.ps-search {
   #search kbd, #search span { display: none }
 }
 @media (max-width: 1040px) {
-  nav a { font-size: .84rem }
-  nav { gap: 11px }
+  :where(.bar) nav a { font-size: .84rem }
+  :where(.bar) nav { gap: 11px }
 }
 @media (max-width: 980px) {
   .paper-layout { display: block }
@@ -1757,10 +1780,10 @@ input.ps-search {
 @media (max-width: 950px) {
   #menu { display: inline-flex }
   .tools { gap: 14px }
-  nav { display: none; position: absolute; inset: calc(100% + 1px) 0 auto; padding: 10px 5%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 12px 26px rgba(40, 18, 56, .12) }
-  nav.open { display: grid; gap: 0 }
-  nav a { padding-block: 10px; font-size: .96rem }
-  nav [aria-current]::after { display: none }
+  :where(.bar) nav { display: none; position: absolute; inset: calc(100% + 1px) 0 auto; padding: 10px 5%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 12px 26px rgba(40, 18, 56, .12) }
+  :where(.bar) nav.open { display: grid; gap: 0 }
+  :where(.bar) nav a { padding-block: 10px; font-size: .96rem }
+  :where(.bar) nav [aria-current]::after { display: none }
   .nav-drop { display: grid }
   .nav-menu { display: grid; position: static; border: 0; border-left: 2px solid var(--line); border-radius: 0; box-shadow: none; padding: 0 0 4px 12px; margin-bottom: 4px; background: transparent }
   .nav-menu a { padding: 6px 0; font-size: .9rem }
@@ -1792,6 +1815,7 @@ input.ps-search {
   .atlas-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 580px) {
+  .tracks { grid-template-columns: 1fr }
   .paper-index { grid-template-columns: 1fr }
   .paper-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
   .paper-table tbody { display: block }

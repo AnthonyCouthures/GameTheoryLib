@@ -40,6 +40,8 @@
   const results = finder.querySelector('.results')
   const normalize = value => value.toLowerCase().replace(/[\s._-]/g, '')
   const match = (str, q) => q.trim().split(/\s+/).every(word => normalize(str).includes(normalize(word)))
+  // Showing thousands of rows freezes phones, and nobody scrolls that far.
+  const limit = 60
   function search() {
     const term = normalize(input.value)
     const matches = searchIndex.filter(([title, name, kind, , summary]) =>
@@ -50,7 +52,7 @@
     if (term) matches.sort((a, b) => rank(a) - rank(b))
     results.replaceChildren()
     if (!matches.length) results.textContent = 'No results. Try “dominance” or “Nash”.'
-    for (const [title, name, kind, url] of matches) {
+    for (const [title, name, kind, url] of matches.slice(0, limit)) {
       const a = document.createElement('a')
       const code = document.createElement('code')
       const tag = document.createElement('small')
@@ -77,6 +79,12 @@
       tag.append(arrow)
       a.append(tag, code)
       results.append(a)
+    }
+    if (matches.length > limit) {
+      const more = document.createElement('p')
+      more.className = 'results-more'
+      more.textContent = `Showing ${limit} of ${matches.length} results. Type more to narrow them.`
+      results.append(more)
     }
   }
   let ignoreSlash = false
@@ -105,10 +113,10 @@
       finder.close()
       return
     }
-    if (e.key === 'Enter' && e.target === input) results.firstElementChild?.click()
+    if (e.key === 'Enter' && e.target === input) results.querySelector('a')?.click()
     if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
       e.preventDefault()
-      const list = [input, ...results.children]
+      const list = [input, ...results.querySelectorAll('a')]
       const delta = e.key === 'ArrowDown' ? 1 : -1
       list[(list.indexOf(e.target) + delta + list.length) % list.length].focus()
     }

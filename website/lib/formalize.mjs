@@ -156,13 +156,13 @@ const tutorials = [
   },
 ]
 
-const lakeSnippet = `name = "MyPaper"
+export const lakeSnippet = `name = "MyPaper"
 defaultTargets = ["MyPaper"]
 
 [[require]]
 name = "GameTheoryLib"
 git = "https://github.com/hassanmunif/GameTheoryLib"
-rev = "COMMIT"  # pin a commit SHA from \`git rev-parse HEAD\`
+rev = "main"  # lake-manifest.json records the exact commit
 
 [[lean_lib]]
 name = "MyPaper"
@@ -287,9 +287,9 @@ export function formalize(data) {
     ${papersSwitch('formalize')}
     <div class="paper-layout">
       <aside class="paper-index" aria-label="Guide sections">
-        <h3>Part I · With an agent</h3>
+        <h2>Part I · With an agent</h2>
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
-        <h3 class="paper-group">Part II · Write Lean yourself</h3>
+        <h2 class="paper-group">Part II · Write Lean yourself</h2>
         ${manualSteps.map(s => `<a href="#${s.id}"><span>${esc(s.num)}</span>${esc(s.navTitle)}</a>`).join('')}
         <a class="paper-extra" href="papers.html">Published papers</a>
         <a class="paper-extra" href="start.html">Local setup</a>
