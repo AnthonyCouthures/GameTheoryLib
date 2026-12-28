@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   blueprintPdfOut,
   blueprintWebOut,
@@ -9,14 +10,17 @@ import {
 } from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import vm from 'node:vm'
-import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import { addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { anchors, links, mathProblems } from './lib/markdown.mjs'
 import { paperMaps } from './lib/papers.mjs'
+import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 
@@ -133,18 +137,18 @@ test('paper wrappers are audited and individually browsable outside core counts 
 test('the Papers tab links Formalized papers and Formalize your paper with verified tutorials', () => {
   const papersHtml = read('papers.html')
   const formalizeHtml = read('formalize.html')
-  assert.ok(papersHtml.includes('class="switch papers-switch"'))
+  assert.ok(papersHtml.includes('class="switch section-switch"'))
   assert.ok(papersHtml.includes('href="formalize.html"'))
-  assert.ok(formalizeHtml.includes('class="switch papers-switch"'))
+  assert.ok(formalizeHtml.includes('class="switch section-switch"'))
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
-  assert.ok(formalizeHtml.includes('<script defer src="formalize.js"></script>'))
+  assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
   for (const anchor of ['agents', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
   }
   assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX') && formalizeHtml.includes('Blind LaTeX audit'))
-  assert.equal((formalizeHtml.match(/<div class="table-wrap"><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
+  assert.equal((formalizeHtml.match(/<div class="table-wrap"[^>]*><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
   assert.ok(!formalizeHtml.includes('role="menu'), 'Site navigation should use plain links')
   assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
   for (const [file, symbol] of [
@@ -156,6 +160,70 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   ]) {
     assert.ok(existsSync(join(root, 'tests', 'Formalize', file)), `Missing tutorial file ${file}`)
     assert.ok(formalizeHtml.includes(file) && formalizeHtml.includes(symbol), `Tutorial ${file} not embedded`)
+  }
+})
+
+test('one Library item groups the API docs, blueprint and examples, and the dependency graph keeps the menu', () => {
+  for (const file of ['index.html', 'examples.html', 'papers.html', 'dependencies.html']) {
+    const nav = read(file).match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
+    const top = [...nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
+    assert.deepEqual(top, ['Overview', 'Library', 'Dependencies', 'Papers', 'Progress', 'Get Started'], file)
+    assert.equal(nav.split('aria-current').length, 2, file)
+    for (const url of ['docs/index.html', 'blueprint/index.html', 'examples.html']) assert.ok(nav.includes(`href="${url}"`), file + ' → ' + url)
+  }
+  assert.match(read('examples.html'), /<nav class="switch section-switch"[\s\S]*?<a href="examples\.html" aria-current="page">Examples<\/a>/)
+  const graph = read('dependencies.html')
+  for (const id of ['nav', 'search', 'theme', 'menu', 'focus']) assert.equal(graph.split(`id="${id}"`).length, 2, id)
+  for (const file of [...built].filter(f => f.endsWith('.html'))) {
+    assert.doesNotMatch(read(file), /<a [^>]*href="(?:\.\.\/)?dependencies\.html[^"]*"[^>]*target="_blank"/, file)
+  }
+})
+
+test('the Lean graphs zoom with the wheel and move by dragging', () => {
+  const script = read('graph.js')
+  for (const event of ['wheel', 'pointerdown', 'dragstart', 'focusin']) assert.ok(script.includes(`mapEl.addEventListener('${event}'`), event)
+  assert.equal(script.match(/setPanZoom\(stage, \w+, canvas\)\n/g).length, 2, 'The overview and the shared graph renderer each set their stage')
+  assert.match(read('styles.css'), /@media \(min-width: 821px\) \{\n {2}\.arch-view \{ height: 100% \}\n {2}\.pan-stage /)
+})
+
+test('the blueprint graph gives each view an address, so that Back stays on the page', () => {
+  const page = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
+  assert.equal(page.split('id="dep-back"').length, 2)
+  assert.ok(page.includes('addEventListener("popstate", restoreView)') && page.includes('history.pushState('))
+  // Closing a statement must go through the history, or Back would open it again.
+  assert.equal(page.match(/\bcloseModals\(\)/g).length, 4, 'Use dismissModal() to close a statement')
+  const script = page.slice(page.indexOf('  let renderedKey = null'), page.indexOf('  function currentViewKey()'))
+  assert.doesNotThrow(() => new Function(script))
+})
+
+test('blueprint graph statements list their sources', () => {
+  const sources = bibliography(`<dl class="bibliography">
+  <dt><a name="B2020">2</a></dt>
+  <dd><p>B. <em>Second</em>, 2020. </p>
+</dd>
+  <dt><a name="A2010">1</a></dt>
+  <dd><p>A. First, 2010. </p>
+</dd></dl>`)
+  assert.deepEqual(sources.get('B2020'), { number: '2', text: 'B. <em>Second</em>, 2020.' })
+  const docs = new Map([['Lib.a', 'Author, *Book* (2nd ed.), Theorem 1 & 2.']])
+  const tail = name => `<a class="latex_link" href="s.html#x">LaTeX</a><a href="https://x.org/docs/find/#doc/${name}" class="lean_decl">${name}</a>`
+  const cite = key => `<a href="sect9.html#${key}" >1</a>`
+  const input = { cited: cite('B2020') + cite('A2010') + cite('B2020') + tail('Lib.a'), documented: tail('Lib.a'), neither: '<a href="s.html#def:b">1</a>' + tail('Lib.b') }
+  const out = addReferences(input, sources, docs)
+  assert.equal(out.cited.split('<li>').length, 3)
+  assert.ok(out.cited.indexOf('A. First') < out.cited.indexOf('B. <em>Second') && !out.cited.includes('Author'))
+  assert.ok(out.documented.includes('<li>Author, <em>Book</em> (2nd ed.), Theorem 1 &amp; 2.</li>'))
+  assert.equal(out.neither, input.neither)
+  assert.deepEqual(addReferences(out, sources, docs), out)
+  assert.throws(() => addReferences({ x: cite('A2010') }, sources, docs), /Unexpected blueprint statement/)
+
+  const dir = dist + 'blueprint/dep_graph_data/statements/'
+  if (hasBuiltBlueprintWeb && existsSync(dir)) {
+    for (const file of readdirSync(dir)) {
+      for (const [label, html] of Object.entries(JSON.parse(readFileSync(dir + file, 'utf8')))) {
+        if (html.includes('class="cite"')) assert.ok(html.includes('class="dep-sources"'), label)
+      }
+    }
   }
 })
 
@@ -267,6 +335,120 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
   assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
 })
 
+test('GitHub renders every formula and resolves every link in the Markdown files', () => {
+  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).trim().split('\n')
+  const known = new Set(tracked)
+  for (const file of tracked) {
+    for (let dir = posix.dirname(file); dir !== '.'; dir = posix.dirname(dir)) known.add(dir)
+  }
+  const text = file => readFileSync(root + file, 'utf8').replaceAll('\r\n', '\n')
+  const problems = []
+  for (const file of tracked.filter(f => f.endsWith('.md') && existsSync(root + f))) {
+    for (const p of mathProblems(text(file))) problems.push(`${file}:${p.line}: ${p.why}: ${p.tex}`)
+    for (const { url, line } of links(text(file))) {
+      if (/^(?:https?:|mailto:)/.test(url)) continue
+      const [path, fragment] = url.split('#')
+      const target = path ? posix.join(posix.dirname(file), decodeURIComponent(path)).replace(/\/$/, '') : file
+      if (target !== '.' && !known.has(target)) problems.push(`${file}:${line}: missing file ${url}`)
+      else if (fragment && target.endsWith('.md') && !anchors(text(target)).has(decodeURIComponent(fragment)))
+        problems.push(`${file}:${line}: missing heading ${url}`)
+    }
+  }
+  assert.deepEqual(problems, [])
+})
+
+test('the Markdown check knows how GitHub treats math', () => {
+  const bad = [
+    '$\\operatorname{im} A$',
+    '$\\{a\\}$',
+    '$\\|x\\|$',
+    '$a\\,b$',
+    '$x^*$',
+    '$\\mathcal{P}_{n}$',
+    '[a game on $x$ here](b.md)',
+    '[$`x`$ first](b.md)',
+    '[last $`x`$](b.md)',
+    'near-$x$',
+    '($f(x)$)',
+    '$x$s',
+    'a$`x`$',
+    '$$\\{a\\}$$',
+    '| a | $`|x|`$ |',
+    '```math\n\\operatorname{im}\n```',
+  ]
+  for (const text of bad) assert.equal(mathProblems(text).length, 1, text)
+  const good = [
+    '$\\mathrm{im} A$ and ($x_i$), $y$.',
+    '$`\\{a\\}\\,\\|x^*\\|`$-close',
+    '[the $`x`$ case](b.md)',
+    '`$\\{a\\}$` in code',
+    '```math\n\\{a\\}\n```',
+    '```sh\necho $\\{A\\} $B\n```',
+    '| a | $x$ |',
+  ]
+  for (const text of good) assert.deepEqual(mathProblems(text), [], text)
+  assert.deepEqual([...anchors('# A `b` & c\n## A `b` & c\n### Lemma 4.4(i)')], ['a-b--c', 'a-b--c-1', 'lemma-44i'])
+})
+
+test('authors can list a paper from both pages, and outside papers stay apart from audited ones', () => {
+  const form = 'issues/new?template=list-paper.yml'
+  assert.ok(existsSync(root + '.github/ISSUE_TEMPLATE/list-paper.yml'))
+  for (const file of ['papers.html', 'formalize.html']) {
+    assert.equal(read(file).split(form).length, 2, file)
+    assert.ok(read(file).includes('CONTRIBUTING.md#contribute-results-from-a-paper'), file)
+  }
+  assert.ok(anchors(readFileSync(root + 'CONTRIBUTING.md', 'utf8')).has('contribute-results-from-a-paper'))
+
+  const entry = { title: 'A <b>', authors: ['X'], year: 2027, paper: 'https://arxiv.org/abs/1', repo: 'https://github.com/x/y/', commit: 'a'.repeat(40), result: 'R & S.' }
+  assert.equal(externalPapers([]), '')
+  const html = externalPapers([entry])
+  assert.ok(html.includes('not part of our build or axiom audit') && html.includes('A &lt;b&gt;') && html.includes('R &amp; S.'))
+  assert.ok(html.includes(`https://github.com/x/y/tree/${entry.commit}`))
+  for (const bad of [{ commit: 'main' }, { repo: 'javascript:alert(1)' }, { paper: undefined }, { year: '2027' }, { authors: [] }])
+    assert.throws(() => externalPapers([{ ...entry, ...bad }]), /Check the fields/)
+})
+
+test('the homepage lists games before support code, with counts and main results', () => {
+  const html = read('index.html')
+  const titles = [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1])
+  const title = id => data.files.find(f => f.name === 'GameTheoryLib.' + id).title
+  assert.deepEqual(titles.slice(-2), [title('MathlibExtras'), title('Examples')])
+  assert.equal(titles.length, data.pillars.length)
+  assert.ok(html.includes(`<strong>${data.pillars.length - 2}</strong> pillars`))
+  assert.ok(html.includes(`<strong>${data.chapters.filter(m => m.role !== 'paper').length}</strong> modules`))
+  assert.equal(html.split('class="pillar-highlights"').length - 1, data.pillars.length - 2, 'Give each game pillar a few main results in home.mjs')
+})
+
+test('the progress page opens as one closed section per pillar and lists every theorem once', () => {
+  const html = read('progress.html')
+  const pillars = [...html.matchAll(/<details class="audit-pillar" id="audit-(\w+)">/g)].map(m => m[1])
+  assert.deepEqual([...pillars].sort(), [...data.pillars, 'Papers'].sort())
+  assert.equal(html.split('<details class="audit-module"').length - 1, data.chapters.length)
+  assert.ok(!/<details[^>]* open/.test(html), 'Sections should start closed')
+  const list = html.slice(html.indexOf('id="audit-list"'))
+  const rows = [...list.matchAll(/<tr( data-h)?><th><a href="([^"]+)"/g)]
+  assert.deepEqual(rows.map(m => m[2]).sort(), data.theorems.map(page).sort())
+  assert.equal(rows.filter(m => m[1]).length, data.theorems.filter(d => d.audited).length)
+})
+
+test('the start page separates using the library from working on it, with checked code', () => {
+  const html = read('start.html')
+  assert.ok(html.indexOf('id="use"') < html.indexOf('id="develop"'))
+  assert.ok(!html.slice(html.indexOf('id="use"'), html.indexOf('id="develop"')).includes('check.mjs'))
+  assert.ok(html.includes('pennies_no_pure_nash') && existsSync(root + 'tests/Formalize/Starter.lean'))
+})
+
+test('unknown addresses get a site page, and shared links have a preview image', () => {
+  const html = read('404.html')
+  assert.ok(html.includes(`<base href="${pagesUrl}/">`) && html.includes('content="noindex"') && !html.includes('rel="canonical"'))
+  assert.ok(!read('sitemap.xml').includes('404'))
+  for (const file of ['index.html', 'papers.html', 'formalize.html']) {
+    assert.ok(read(file).includes(`<meta property="og:image" content="${pagesUrl}/social.png">`), file)
+  }
+  const png = readFileSync(dist + 'social.png')
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
+})
+
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map(
     [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f)).map(f => [f, read(f)])
@@ -284,6 +466,13 @@ test('each local page, script, image and fragment resolves', () => {
     const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
+      // Scripts, styles and icons carry the hash of the file that this build published.
+      const asset = url.match(/^(?:\.\.\/)?([\w-]+\.(?:css|js|svg))(?:\?v=(\w+))?$/)
+      if (asset) {
+        const hash = createHash('sha256').update(readFileSync(dist + asset[1])).digest('hex').slice(0, 10)
+        assert.equal(asset[2], hash, file + ' → ' + url)
+        continue
+      }
       if (isSubpage) {
         if (url.startsWith('../')) {
           const up = url.slice(3).split('#')[0]
@@ -699,7 +888,7 @@ test('blueprint reading pages get the site menu and styles, and the graph page k
   if (hasBuiltBlueprintWeb) {
     for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
       const html = read('blueprint/' + name)
-      assert.equal(html.includes('href="../blueprint.css"'), isReadingPage(name), name)
+      assert.equal(html.includes('href="../blueprint.css?v='), isReadingPage(name), name)
       assert.equal(html.split('id="theme"').length, 2, name)
     }
   }
@@ -756,7 +945,7 @@ test('every page has the theme toggle, and both palettes are complete and readab
   for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
     const html = read(file)
     assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
-    assert.ok(html.indexOf('theme.js"') > 0 && html.indexOf('theme.js"') < html.indexOf('rel="stylesheet"'),
+    assert.ok(html.indexOf('theme.js?v=') > 0 && html.indexOf('theme.js?v=') < html.indexOf('rel="stylesheet"'),
       'theme.js must load before the stylesheet in ' + file)
   }
 

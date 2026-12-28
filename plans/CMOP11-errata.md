@@ -78,16 +78,16 @@ The figure and its payoffs need no correction.
 
 ## Player pseudoinverse
 
-Both versions of Lemma 4.4(i) give $D_m^\dagger=h_m^{-1}D_m^*$. The
-Appendix A proofs conclude part (i) with $h_mD_m^*$. The reciprocal is lost
+Both versions of Lemma 4.4(i) give $`D_m^\dagger=h_m^{-1}D_m^*`$. The
+Appendix A proofs conclude part (i) with $`h_mD_m^*`$. The reciprocal is lost
 when taking the pseudoinverse of $\Delta_{0,m}=h_m\Pi_m$. For $h_m>0$ and
 an orthogonal projection $\Pi_m$, one has $(h_m\Pi_m)^\dagger=h_m^{-1}\Pi_m$.
-Since $\Pi_m$ projects onto $\operatorname{im}D_m^*$, this gives
+Since $\Pi_m$ projects onto $`\mathrm{im}\,D_m^*`$, this gives
 
-$$
+```math
 D_m^\dagger=(D_m^*D_m)^\dagger D_m^*
-  =h_m^{-1}\Pi_m D_m^*=h_m^{-1}D_m^*.
-$$
+=h_m^{-1}\Pi_m D_m^*=h_m^{-1}D_m^*.
+```
 
 Only the proof needs correction. C1b proves the stated formula in
 [`PayoffSpace.pinv_playerDiff`](../GameTheoryLib/NormalForm/Decomposition/Operators.lean)
@@ -127,7 +127,7 @@ uniform profile is far from unique. The [diagonal counterexample](../GameTheoryL
 is formalized as `zeroGame_nonproduct`.
 
 C2 proves the [deterministic statements](../GameTheoryLib/NormalForm/Decomposition/BimatrixCE.lean)
-under $\operatorname{rank} A=h_2-1$ for the centered row payoff matrix, and
+under $`\mathrm{rank}\,A=h_2-1`$ for the centered row payoff matrix, and
 the [almost-everywhere statements](../GameTheoryLib/NormalForm/Decomposition/GenericRank.lean)
 for $h_1\geq h_2\geq 1$. The opening paragraph of Appendix B on p. 500
 also needs the genericity qualifier.

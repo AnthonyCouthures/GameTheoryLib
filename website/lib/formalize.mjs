@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { codebox, esc, formatDoc, icon, layout, link, page, refs, repo, source } from './html.mjs'
+import { shareBox } from './share.mjs'
 
 function readTutorial(file) {
   return readFileSync(new URL(`../../tests/Formalize/${file}`, import.meta.url), 'utf8').trimEnd()
@@ -22,7 +23,7 @@ export function papersSwitch(active) {
     ['papers', 'papers.html', 'Formalized papers'],
     ['formalize', 'formalize.html', 'Formalize your paper'],
   ]
-  return `<nav class="switch papers-switch" aria-label="Papers section">${tabs.map(([id, href, label]) =>
+  return `<nav class="switch section-switch" aria-label="Papers section">${tabs.map(([id, href, label]) =>
     `<a href="${href}"${id === active ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>`
 }
 
@@ -159,13 +160,23 @@ const tutorials = [
   },
 ]
 
-const lakeSnippet = `name = "MyPaper"
+// The deployed site shows the commit it was built from, so that the file works when pasted.
+// Other builds keep a placeholder, because their commits may not exist in the main repository.
+const built = process.env.GITHUB_REPOSITORY === new URL(repo).pathname.slice(1) && process.env.GITHUB_REF === 'refs/heads/main'
+const commit = built ? process.env.GITHUB_SHA : 'COMMIT'
+
+const history = link(`${repo}/commits/main`, 'GameTheoryLib commit history')
+export const pinNote = built
+  ? `It pins the version shown on this site. Newer versions are in the ${history}.`
+  : `Replace <code>COMMIT</code> with a SHA from the ${history}.`
+
+export const lakeSnippet = `name = "MyPaper"
 defaultTargets = ["MyPaper"]
 
 [[require]]
 name = "GameTheoryLib"
 git = "https://github.com/hassanmunif/GameTheoryLib"
-rev = "COMMIT"  # a commit SHA of GameTheoryLib, not of your own repository
+rev = "${commit}"  # a commit SHA of GameTheoryLib, not of your own repository
 
 [[lean_lib]]
 name = "MyPaper"
@@ -227,7 +238,7 @@ export function formalize(data) {
   const title = 'Formalize your paper'
   const intro = 'Two paths: hand your paper to a coding agent and audit the results in LaTeX, or work through the Lean 4 tutorials one step at a time.'
 
-  const modelTable = `<div class="table-wrap"><table class="audit guide-table" aria-labelledby="model-picker">
+  const modelTable = `<div class="table-wrap" tabindex="0" role="region" aria-label="Game models"><table class="audit guide-table" aria-labelledby="model-picker">
     <thead><tr><th scope="col">Paper setting</th><th scope="col">Lean structure</th><th scope="col">Sign</th><th scope="col">Ready-to-use theorems</th></tr></thead>
     <tbody>${modelRows.map(([setting, id, label, sign, summary]) => `<tr>
       <th scope="row">${esc(setting)}</th>
@@ -243,7 +254,7 @@ export function formalize(data) {
     navTitle: 'Setup & game models',
     title: 'Connect GameTheoryLib and pick your game model',
     teaser: 'Minimal lakefile.toml setup, sign conventions, fast pillar imports, and the core game structures.',
-    body: `<p>Every Lean tutorial below is verified on CI with <code>lake env lean -EhasSorry</code> under <code>tests/Formalize/</code>. To start your own paper repository, copy <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}), save the <code>lakefile.toml</code> below alongside <code>MyPaper.lean</code>, replace <code>COMMIT</code> with a SHA from the ${link(`${repo}/commits/main`, 'GameTheoryLib commit history')}, and run <code>lake exe cache get</code> before <code>lake build</code>:</p>
+    body: `<p>Every Lean tutorial below is verified on CI with <code>lake env lean -EhasSorry</code> under <code>tests/Formalize/</code>. To start your own paper repository, copy <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}), save the <code>lakefile.toml</code> below alongside <code>MyPaper.lean</code>, and run <code>lake exe cache get</code> before <code>lake build</code>. ${pinNote}</p>
       ${codebox('lakefile.toml', lakeSnippet, '', 'plain')}
       <div class="guide-note">
         <strong>Sign convention &amp; fast builds:</strong> <code>payoff</code> fields maximize (higher is better), while <code>cost</code>, <code>loss</code>, and <code>risk</code> fields minimize (lower is better). Note that <code>lake exe cache get</code> downloads the precompiled files for <em>all of Mathlib</em>, which is large, while <code>GameTheoryLib</code> compiles locally on first build — import a single pillar umbrella (such as <code>GameTheoryLib.NormalForm</code>, <code>GameTheoryLib.Dynamic</code>, or <code>GameTheoryLib.Repeated.NoRegret</code>) instead of the full root <code>GameTheoryLib</code> to keep builds fast.
@@ -297,10 +308,11 @@ export function formalize(data) {
     ${papersSwitch('formalize')}
     <div class="paper-layout">
       <aside class="paper-index guide-index" aria-label="Guide sections">
-        <h3>Part I · With an agent</h3>
+        <h2>Part I · With an agent</h2>
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
-        <h3 class="paper-group">Part II · Write Lean yourself</h3>
+        <h2 class="paper-group">Part II · Write Lean yourself</h2>
         ${manualSteps.map(s => `<a href="#${s.id}"><span>${esc(s.num)}</span>${esc(s.navTitle)}</a>`).join('')}
+        <a class="paper-extra" href="#share">List your paper</a>
         <a class="paper-extra" href="papers.html">Published papers</a>
         <a class="paper-extra" href="start.html">Local setup</a>
       </aside>
@@ -312,8 +324,8 @@ export function formalize(data) {
           </div>
           <div class="guide-card">
             <p>You do not need to read or write Lean 4 to start formalizing your paper. Because Lean’s kernel rejects any invalid proof step (and <code>-EhasSorry</code> forbids gaps), you can let a coding agent or theorem prover write the Lean code, translate the formalized definitions and theorems back into <strong>plain LaTeX</strong>, and review the math in LaTeX while Lean guarantees the proof.</p>
-            <h4>Pick your model or agent stack</h4>
-            <div class="table-wrap"><table class="audit guide-table">
+            <h3>Pick your model or agent stack</h3>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Agent stacks"><table class="audit guide-table">
               <thead><tr><th scope="col">Option</th><th scope="col">Examples</th><th scope="col">Best for</th></tr></thead>
               <tbody>
                 <tr>
@@ -334,7 +346,7 @@ export function formalize(data) {
               </tbody>
             </table></div>
             <p>Before choosing a prover, check which Lean versions it supports: some lag behind the Lean v${esc(data.lean)} used here.</p>
-            <h4>Point your agent at GameTheoryLib</h4>
+            <h3>Point your agent at GameTheoryLib</h3>
             <p>The repository ships with ${link(`${repo}/blob/main/AGENTS.md`, 'AGENTS.md')} documenting our pillar layout, Mathlib conventions, sign rules, and verification commands. Pair a general agent (to structure files and reuse <code>GameTheoryLib</code>) with a fast single-file check (<code>lake env lean -EhasSorry MyPaper.lean</code>) or Lean LSP diagnostics, and start with a prompt like this:</p>
             ${codebox('Starter prompt', agentPromptSnippet, '', 'plain')}
             <div class="guide-note">
@@ -357,6 +369,7 @@ export function formalize(data) {
             ${manualSteps.map((step, i) => renderStep(step, manualSteps[i - 1], manualSteps[i + 1])).join('')}
           </div>
         </section>
+        ${shareBox()}
       </div>
     </div>
   </div>`, ['formalize'], { path: 'formalize.html' })

@@ -197,7 +197,7 @@ is strictly concave and still has many equilibria. Games with smooth payoffs on 
 convex sets have an exact potential
 [exactly when their cross-derivatives agree](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean).
 If an exact potential is bounded above,
-[$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/Potential/Approximate.lean).
+[all $`\varepsilon`$-improvements stop at an $`\varepsilon`$-equilibrium](GameTheoryLib/NormalForm/Potential/Approximate.lean).
 Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean)
 do not suffice.
 
@@ -218,7 +218,7 @@ In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
 fixed-action finite games and skew-symmetric unilateral-deviation flows with
 Hilbert-space inner products, proving adjointness between coboundary $\delta_0$
-and divergence $\delta_0^*$. In
+and divergence $`\delta_0^*`$. In
 [`Subspaces`](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean), own-action
 averaging realizes the orthogonal projection onto non-strategic games
 $\mathcal{N} = \ker D$, $D$ is an inner-product isometry on $\mathcal{N}^\perp$,
@@ -227,7 +227,7 @@ Phase C1a aligns these inner products with `[CMOP11]` (8) and (44).
 The [pseudoinverse](GameTheoryLib/MathlibExtras/Pseudoinverse.lean) and
 [Helmholtz decomposition](GameTheoryLib/MathlibExtras/Helmholtz.lean) specialize
 to the [game graph](GameTheoryLib/NormalForm/Decomposition/Helmholtz.lean),
-where $D^\dagger=D^*$ and $\delta_1 D=0$.
+where $`D^\dagger=D^*`$ and $\delta_1 D=0$.
 In [`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
 extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
 to general $N$-player mixed extensions, every finite harmonic game with nonempty
@@ -320,8 +320,8 @@ determines which starts allow [safety through the deadline (`CanStaySafe`)
 or safe arrival at a target by then (`CanReachSafely`)](GameTheoryLib/Dynamic/Reachability.lean).
 For finite $S$, at most $|S|$ rounds give its greatest controlled invariant subset.
 A memoryless encoder with $k\ge1$ messages suffices exactly when
-[the safe regions of $k$ actions cover $S$](GameTheoryLib/Dynamic/InvariantCover.lean),
-and reusing the code [keeps every trajectory in $S$](GameTheoryLib/Dynamic/Reachability.lean).
+the safe regions of $k$ actions [cover](GameTheoryLib/Dynamic/InvariantCover.lean) $S$,
+and reusing the code [keeps every trajectory](GameTheoryLib/Dynamic/Reachability.lean) in $S$.
 In the [integer sign example](GameTheoryLib/Examples/Dynamic/SignInvariance.lean),
 one message fails and two suffice.
 
@@ -355,7 +355,7 @@ concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
 [Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
-$\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0$. The
+$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The
 [two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold
@@ -516,7 +516,7 @@ monotonicity gives a unique flow. Maximizers of a
 concave. In the [pushing game](GameTheoryLib/Examples/MeanField/PushingCost.lean), transitions
 depend on the population, and the maximizer is not an equilibrium.
 
-In 7D, the empirical law of [$N$ players](GameTheoryLib/MeanField/FinitePopulation.lean) replaces
+In 7D, the empirical law [of $`N`$ players](GameTheoryLib/MeanField/FinitePopulation.lean) replaces
 the population law. If all players use a mean field equilibrium, no player gains much by
 deviating, even with their whole own history. For Lipschitz payoffs the gain is at most of order
 $1/\sqrt N$, by a bound on the [error of an empirical law](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean).

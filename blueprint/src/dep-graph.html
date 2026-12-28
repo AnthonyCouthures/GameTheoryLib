@@ -104,8 +104,21 @@
   /* Always fill the graph area, even after the toolbar wraps or the window is resized */
   div#graph > svg { display: block; width: 100%; height: 100%; }
 
+  /* Top left corner of the graph: the legend, and the way back to the previous view */
+  #dep-corner {
+    position: absolute; top: 10px; left: 12px; z-index: 20; max-width: calc(100% - 24px); max-height: calc(100% - 24px);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none;
+  }
+  #dep-corner > * { pointer-events: auto; }
+  #dep-back {
+    flex-shrink: 0; padding: 7px 14px; border: 1px solid var(--control-line); border-radius: 8px; background: var(--panel); color: var(--text);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08); font: 600 0.86rem/1.25 var(--sans); cursor: pointer;
+  }
+  #dep-back:hover { color: var(--accent); border-color: var(--accent); }
+  #dep-back[hidden] { display: none; }
+
   #Legend {
-    position: absolute; top: 10px; left: 12px; z-index: 20; max-width: 380px; max-height: calc(100% - 24px);
+    max-width: 380px; min-height: 0; box-sizing: border-box;
     overflow-y: auto; padding: 7px 12px; background: var(--panel);
     border: 1px solid var(--control-line); border-radius: 8px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
     font: 0.82rem/1.25 var(--sans);
@@ -136,6 +149,11 @@
   .dep-modal-breadcrumb { font: 0.78rem var(--sans); color: var(--accent); margin-bottom: 4px; }
   .node.search-match ellipse, .node.search-match polygon { stroke: #d97706 !important; stroke-width: 4px !important; }
   div.dep-modal-content a.dep-ref { color: var(--accent); text-decoration: underline dotted; cursor: pointer; }
+  /* The website build lists the sources of each statement here (website/lib/blueprint.mjs). */
+  .dep-sources { margin: 10px 0 8px; padding-top: 9px; border-top: 1px solid var(--control-hover); font: 0.84rem/1.5 var(--sans); }
+  .dep-sources ul { margin: 3px 0 0; padding: 0; list-style: none; }
+  .dep-sources li { margin: 3px 0; overflow-wrap: anywhere; }
+  div.dep-modal-content .dep-sources a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   #dep-modal-focus { display: none; }
   .dep-modal-content #dep-modal-focus {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--control-hover);
@@ -258,15 +276,18 @@
   <button id="zoom-in-btn" type="button" title="Zoom in">+</button>
   <button id="zoom-out-btn" type="button" title="Zoom out">&minus;</button>
   <button id="reset-zoom-btn" type="button" title="Fit graph to view">Reset view</button>
-  <button id="exit-focus-btn" type="button" title="Back to the chapter/section view" style="display: none">&larr; Exit focus</button>
+  <button id="exit-focus-btn" type="button" title="Show the whole chapter or section again" style="display: none">Exit focus</button>
   <span id="dep-stats"></span>
 </div>
 
 <div class="wrapper">
 <div class="content">
+  <div id="dep-corner">
   <div id="Legend">
     <span id="legend_title" class="title"><span>Legend</span><span id="legend_arrow">&#9662;</span></span>
     <div id="legend-body" class="legend-body"></div>
+  </div>
+  <button type="button" id="dep-back" title="Back to the previous view" hidden>&larr; Back</button>
   </div>
   <div id="dep-loading">Laying out graph&hellip;</div>
   <div id="dep-modal-focus">
@@ -768,7 +789,7 @@
   const svgCache = new Map();
   const stmtChunkCache = new Map();
   let activeZoom = null; // { svg, zb, initialTransform }
-  let modalSeq = 0;
+  let modalSeq = 0, openId = null; // openId: the statement on screen
 
   function baseBox(vb) {
     const r = graphEl.getBoundingClientRect();
@@ -809,6 +830,7 @@
 
   function closeModals() {
     modalSeq++;
+    openId = null;
     hideModals();
   }
 
@@ -842,8 +864,10 @@
     });
   }
 
-  function showModal(modalEl, nodeId) {
+  function showModal(modalEl, nodeId, restoring) {
     hideModals();
+    openId = nodeId;
+    if (!restoring) recordView();
     prepareModal(modalEl);
     $id("statements").style.display = "block";
     modalEl.style.display = "block";
@@ -855,10 +879,10 @@
     modalEl.querySelector(".dep-modal-content").appendChild(row);
   }
 
-  function openModal(nodeId) {
+  function openModal(nodeId, restoring) { // restoring: the browser history already has this statement
     const seq = ++modalSeq;
     const existing = $id(nodeId + "_modal");
-    if (existing) { showModal(existing, nodeId); return; }
+    if (existing) { showModal(existing, nodeId, restoring); return; }
     if (!PRECOMPUTED || !PRECOMPUTED.statementDir) return;
     const bucket = NODE_LOC[nodeId] ? NODE_LOC[nodeId].sectionId : "other";
     if (!stmtChunkCache.has(bucket)) {
@@ -876,7 +900,7 @@
         modalEl = tpl.content.firstElementChild;
         if (modalEl) $id("statements").appendChild(modalEl);
       }
-      if (modalEl) showModal(modalEl, nodeId);
+      if (modalEl) showModal(modalEl, nodeId, restoring);
     });
   }
 
@@ -1071,6 +1095,86 @@
 
   function exitFocus() { focusView = null; renderGraph(); }
 
+  // Every view and every open statement has its own address, such as
+  // #chapter=ch_2&section=ch_2_s_1&statement=thm:x or #focus=up:thm:x, so the browser's Back and
+  // Forward buttons move between them and a link opens the same view. An entry of the history stores
+  // how many entries of this page precede it (steps) and how many of them only opened statements (popups).
+  let renderedKey = null, dismissing = false;
+  const historyEntry = () => Object.assign({ steps: 0, popups: 0 }, history.state);
+  const isDefaultView = () => !focusView && (!hasChapters || chapterSelect.value === CONFIG.defaultView);
+
+  function viewHash() {
+    const parts = [];
+    if (hasChapters && chapterSelect.value !== CONFIG.defaultView) parts.push("chapter=" + chapterSelect.value);
+    if (!sectionSelect.disabled && sectionSelect.selectedIndex > 0) parts.push("section=" + sectionSelect.value);
+    if (focusView) parts.push("focus=" + focusView.dir + ":" + encodeURIComponent(focusView.id));
+    if (openId) parts.push("statement=" + encodeURIComponent(openId));
+    return parts.length ? "#" + parts.join("&").replace(/%3A/g, ":") : "";
+  }
+
+  function recordView(replace) {
+    const hash = viewHash();
+    if (hash !== location.hash) {
+      const { steps, popups } = historyEntry(), url = location.pathname + location.search + hash;
+      if (replace) history.replaceState({ steps, popups: 0 }, "", url);
+      else history.pushState({ steps: steps + 1, popups: openId ? popups + 1 : 0 }, "", url);
+    }
+    updateBack();
+  }
+
+  function updateBack() { $id("dep-back").hidden = historyEntry().steps === 0 && isDefaultView(); }
+
+  // Set the controls from the address. Unknown names in an old link are ignored.
+  function readAddress() {
+    const params = new Map(location.hash.slice(1).split("&").map(part => {
+      const i = part.indexOf("=");
+      try { return [part.slice(0, i), decodeURIComponent(part.slice(i + 1))]; } catch (err) { return ["", ""]; }
+    }));
+    const known = id => ALL_IDS.includes(id), has = (select, value) => [...select.options].some(o => o.value === value);
+    const [, dir, id] = /^(up|down|both):([^]+)$/.exec(params.get("focus") || "") || [];
+    const statement = known(params.get("statement")) ? params.get("statement") : null;
+    focusView = known(id) ? { id, dir } : null;
+    if (hasChapters) {
+      // A link that only names a result opens the section of this result.
+      const loc = !params.has("chapter") && NODE_LOC[focusView ? id : statement];
+      const chapter = loc ? loc.chapterId : params.get("chapter"), section = loc ? loc.sectionId : params.get("section");
+      chapterSelect.value = has(chapterSelect, chapter) ? chapter : CONFIG.defaultView;
+      populateSections();
+      if (has(sectionSelect, section)) sectionSelect.value = section;
+    }
+    return statement;
+  }
+
+  function restoreView() {
+    const focused = focusView && focusView.id, statement = readAddress();
+    if (pinnedId && pinnedId === focused) pinnedId = null;
+    if (focusView) pinnedId = focusView.id;
+    closeModals();
+    if (currentViewKey() !== renderedKey) renderGraph(true);
+    else if (hl) hl.restore();
+    if (statement && !dismissing) openModal(statement, true);
+    else if (statement) recordView(true); // the page was opened on this statement
+    dismissing = false;
+    updateBack();
+  }
+
+  // Closing a statement returns to the entry of the graph below it, so Back does not open it again.
+  function dismissModal() {
+    const { popups } = historyEntry();
+    if (openId && popups > 0) { dismissing = true; history.go(-popups); }
+    else { closeModals(); recordView(true); }
+  }
+
+  function goBack() {
+    if (historyEntry().steps > 0) { history.back(); return; }
+    // Opened from a link: there is no previous view, so go up one level.
+    if (focusView) focusView = null;
+    else if (sectionSelect.selectedIndex > 0 && sectionSelect.options[0].value === "OVERVIEW") sectionSelect.selectedIndex = 0;
+    else { chapterSelect.value = CONFIG.defaultView; populateSections(); }
+    renderGraph(true);
+    recordView(true);
+  }
+
   function currentViewKey() {
     return [focusView ? "focus:" + focusView.dir + ":" + focusView.id : "", chapterSelect.value, sectionSelect.value, statusSelect.value, clusterToggle.checked, externalToggle.checked, titlesToggle.checked].join("|");
   }
@@ -1127,11 +1231,12 @@
     }, 20);
   }
 
-  function renderGraph() {
+  function renderGraph(restoring) {
     const seq = ++renderSeq;
+    if (restoring !== true) recordView();
     hideActions();
     $id("exit-focus-btn").style.display = focusView ? "" : "none";
-    const key = currentViewKey();
+    const key = renderedKey = currentViewKey();
     const w = graphEl.clientWidth || 1000, h = graphEl.clientHeight || 650;
     const cached = svgCache.get(key);
     if (cached && mountSvg(cached.html, cached.stats, cached.vb, w, h)) return;
@@ -1174,7 +1279,7 @@
   graphEl.style.setProperty("--dep-dependent", CONFIG.highlight.dependent);
   $id("statements").addEventListener("click", e => {
     if (e.target.closest(".dep-closebtn") || e.target.classList.contains("dep-modal-container")) {
-      closeModals(); return;
+      dismissModal(); return;
     }
     const a = e.target.closest("a.dep-ref");
     if (a) { e.preventDefault(); openModal(refTarget(a)); }
@@ -1191,8 +1296,10 @@
 
   chapterSelect.addEventListener("change", () => { focusView = null; populateSections(); renderGraph(); });
   [sectionSelect, statusSelect, externalToggle].forEach(el => el.addEventListener("change", () => { focusView = null; renderGraph(); }));
-  [clusterToggle, titlesToggle].forEach(el => el.addEventListener("change", renderGraph));
+  [clusterToggle, titlesToggle].forEach(el => el.addEventListener("change", () => renderGraph()));
   $id("exit-focus-btn").addEventListener("click", exitFocus);
+  $id("dep-back").addEventListener("click", goBack);
+  window.addEventListener("popstate", restoreView);
   searchInput.addEventListener("input", () => applySearch(false));
   searchInput.addEventListener("keydown", e => { if (e.key === "Enter") applySearch(true); });
   $id("reset-zoom-btn").addEventListener("click", () => { if (activeZoom) d3.select(graphEl).transition().duration(250).call(activeZoom.zb.transform, d3.zoomIdentity); });
@@ -1201,7 +1308,7 @@
   $id("legend_title").addEventListener("click", () => { $id("legend_arrow").textContent = $id("Legend").classList.toggle("open") ? "\u25b4" : "\u25be"; });
   document.addEventListener("keydown", e => { // Escape: close the open statement, otherwise clear the pin
     if (e.key !== "Escape") return;
-    if ($id("statements").style.display === "block") closeModals();
+    if ($id("statements").style.display === "block") dismissModal();
     else { pinnedId = null; hideActions(); if (hl) hl.restore(); }
   });
   // Stop the browser from zooming/scrolling the page over the graph (also at d3's zoom limits and for Safari pinch).
@@ -1209,7 +1316,7 @@
   ["gesturestart", "gesturechange"].forEach(t => graphEl.addEventListener(t, e => e.preventDefault()));
 
   populateSections();
-  renderGraph();
+  restoreView();
 })();
 </script>
 {% for js in config.html5.get('extra-js', []) %}

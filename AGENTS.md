@@ -101,6 +101,11 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 - For textbook or paper theorems, end the docstring with:
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
   Omit `Reference:` on internal helper lemmas.
+- **Math in Markdown:** GitHub applies Markdown before it reads `$...$`, which drops
+  the backslash of `\{`, `\|` and `\,` and can turn `*` and `_` into emphasis. Write
+  such formulas as `` $`...`$ `` or in a ```` ```math ```` block. Use `\mathrm` instead of
+  `\operatorname`, which GitHub refuses. In link text, put a word before and after the
+  formula. `node check.mjs --site` reports every formula that would break.
 - `doc-gen4` (under `docbuild/`) builds the `/docs/` API reference and
   [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
   dependencies automatically; do **not** edit `website/lib/notes.mjs` unless

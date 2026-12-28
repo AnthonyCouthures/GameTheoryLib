@@ -60,7 +60,7 @@ $\sqrt{|S|}D\varepsilon/(1-\beta)$-Nash policy. Two changes are needed.
 
 - **The factor is $\sqrt{2|S|}$.** Definition 4 tests changes in the unit ball, but two
   policies of one player can be at the distance $\sqrt{2|S|}$.
-- **$D$ must cover every first state.** Definition 3 compares the visits from a random
+- **$`D`$ must cover every first state.** Definition 3 compares the visits from a random
   first state with its law $\mu$. A Nash policy must be optimal from every first state, so
   $D$ must bound the visits from each of them. The value $D=1/\min\mu$ always works. If the gains are
   averaged over $\mu$ instead, the $D$ of the source is enough, and only the factor $\sqrt2$ is missing.

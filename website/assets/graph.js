@@ -1,4 +1,7 @@
 {
+  // Links can name anything, so #constructor must not find Object.prototype.constructor.
+  for (const map of [graphData.nodes, graphData.pillars, graphData.arch.meta, graphData.proofs.meta]) Object.setPrototypeOf(map, null)
+
   const area = document.querySelector('.map-area')
   const mapEl = area.querySelector('.map')
   const inspector = area.querySelector('.inspector')
@@ -113,38 +116,89 @@
   }
 
   // =====================================================================
-  // Shared zoom state for drilled-in DAG views (modules & proofs)
+  // Pan and zoom, shared by the module overview and the graphs of modules and proofs
   // =====================================================================
+  // On wide screens the canvas moves freely inside its stage. Phones scroll the page instead.
   const dagZoom = {
+    stage: null,
     canvas: null,
     viewport: null,
-    container: null,
+    x: 0,
+    y: 0,
     scale: 1,
-    fitScale: 1,
     baseW: 0,
     baseH: 0,
   }
 
-  function applyDagZoom(nextScale) {
-    if (!dagZoom.canvas || !dagZoom.viewport) return
-    dagZoom.scale = Math.min(1.6, Math.max(0.15, nextScale))
-    dagZoom.canvas.style.transform = `scale(${dagZoom.scale.toFixed(4)})`
-    dagZoom.viewport.style.width = `${Math.ceil(dagZoom.baseW * dagZoom.scale)}px`
-    dagZoom.viewport.style.height = `${Math.ceil(dagZoom.baseH * dagZoom.scale)}px`
+  function setPanZoom(stage, viewport, canvas) {
+    Object.assign(dagZoom, { stage, viewport, canvas })
+    stage?.classList.add('pan-stage')
+  }
+
+  function showScale() {
     if (zoomFitBtn) zoomFitBtn.textContent = `${Math.round(dagZoom.scale * 100)}%`
   }
 
+  function applyPanZoom() {
+    const { stage, canvas, scale, baseW, baseH } = dagZoom
+    // Always keep a part of the graph in sight.
+    const keep = 90
+    dagZoom.x = Math.min(stage.clientWidth - keep, Math.max(keep - baseW * scale, dagZoom.x))
+    dagZoom.y = Math.min(stage.clientHeight - keep, Math.max(keep - baseH * scale, dagZoom.y))
+    canvas.style.transform = `translate(${dagZoom.x.toFixed(1)}px, ${dagZoom.y.toFixed(1)}px) scale(${scale.toFixed(4)})`
+    showScale()
+  }
+
+  /** Scales by `factor` and keeps the point of the stage at (px, py) in place, by default its center. */
+  function zoomBy(factor, px, py) {
+    if (!dagZoom.canvas || small.matches) return
+    px ??= dagZoom.stage.clientWidth / 2
+    py ??= dagZoom.stage.clientHeight / 2
+    const next = Math.min(2.5, Math.max(0.08, dagZoom.scale * factor))
+    const ratio = next / dagZoom.scale
+    dagZoom.x = px - (px - dagZoom.x) * ratio
+    dagZoom.y = py - (py - dagZoom.y) * ratio
+    dagZoom.scale = next
+    applyPanZoom()
+  }
+
   function fitDagZoom() {
-    if (!dagZoom.canvas || !dagZoom.viewport) return
-    dagZoom.canvas.style.transform = 'none'
-    dagZoom.viewport.style.width = ''
-    dagZoom.viewport.style.height = ''
-    dagZoom.baseW = dagZoom.canvas.scrollWidth
-    dagZoom.baseH = dagZoom.canvas.scrollHeight
-    const hostW = (dagZoom.container?.clientWidth || mapEl.clientWidth) - 48
-    const availW = Math.max(300, hostW)
-    dagZoom.fitScale = dagZoom.baseW > availW ? Math.max(0.18, availW / dagZoom.baseW) : 1
-    applyDagZoom(dagZoom.fitScale)
+    const { stage, canvas, viewport } = dagZoom
+    if (!canvas || !viewport) return
+    canvas.style.transform = 'none'
+    viewport.style.width = ''
+    viewport.style.height = ''
+    dagZoom.baseW = canvas.scrollWidth
+    dagZoom.baseH = canvas.scrollHeight
+    if (small.matches) {
+      const availW = Math.max(300, mapEl.clientWidth - 48)
+      dagZoom.scale = dagZoom.baseW > availW ? Math.max(0.18, availW / dagZoom.baseW) : 1
+      canvas.style.transform = `scale(${dagZoom.scale.toFixed(4)})`
+      viewport.style.width = `${Math.ceil(dagZoom.baseW * dagZoom.scale)}px`
+      viewport.style.height = `${Math.ceil(dagZoom.baseH * dagZoom.scale)}px`
+      showScale()
+      return
+    }
+    // Show the full width. Show the full height too, unless the text would become too small to read.
+    const legendH = stage.querySelector('.dag-legend')?.offsetHeight ?? 0
+    const availW = stage.clientWidth - 32
+    const availH = stage.clientHeight - 28 - (legendH ? legendH + 12 : 0)
+    dagZoom.scale = Math.max(0.08, Math.min(1, availW / dagZoom.baseW, Math.max(0.5, availH / dagZoom.baseH)))
+    dagZoom.x = (stage.clientWidth - dagZoom.baseW * dagZoom.scale) / 2
+    dagZoom.y = 14
+    applyPanZoom()
+  }
+
+  /** Moves the graph just enough to show the card `el`, beside the inspector if it is open. */
+  function revealCard(el) {
+    if (small.matches || !el || !dagZoom.canvas?.contains(el)) return
+    const box = el.getBoundingClientRect()
+    const view = dagZoom.stage.getBoundingClientRect()
+    const right = inspector.hidden ? view.right : Math.min(view.right, inspector.getBoundingClientRect().left)
+    const shift = (from, to, low, high) => from < low ? low - from : to > high ? Math.max(high - to, low - from) : 0
+    dagZoom.x += shift(box.left, box.right, view.left + 24, right - 24)
+    dagZoom.y += shift(box.top, box.bottom, view.top + 24, view.bottom - 60)
+    applyPanZoom()
   }
 
   // =====================================================================
@@ -219,21 +273,74 @@
     }
   })
 
+  const inStage = e => !small.matches && dagZoom.canvas && dagZoom.stage.contains(e.target)
+  const stagePoint = (x, y) => {
+    const box = dagZoom.stage.getBoundingClientRect()
+    return [x - box.left, y - box.top]
+  }
+
   mapEl.addEventListener('wheel', e => {
-    if (small.matches || !e.ctrlKey || !dagZoom.canvas) return
+    if (!inStage(e)) return
     e.preventDefault()
-    applyDagZoom(dagZoom.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1))
+    // Browsers report the wheel in pixels, lines or pages. A trackpad pinch arrives as Ctrl and small steps.
+    const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1
+    const delta = Math.max(-240, Math.min(240, e.deltaY * unit))
+    zoomBy(Math.exp(-delta * (e.ctrlKey && Math.abs(delta) < 50 ? 0.01 : 0.0015)), ...stagePoint(e.clientX, e.clientY))
   }, { passive: false })
 
-  zoomInBtn?.addEventListener('click', () => {
-    if (dagZoom.canvas) applyDagZoom(dagZoom.scale * 1.18)
+  // Drag with the mouse or a finger to move the graph, and pinch with two fingers to zoom.
+  const pointers = new Map()
+  let dragging = false
+  mapEl.addEventListener('pointerdown', e => {
+    if (!inStage(e) || e.button !== 0) return
+    if (!pointers.size) dragging = false
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY })
   })
-  zoomOutBtn?.addEventListener('click', () => {
-    if (dagZoom.canvas) applyDagZoom(dagZoom.scale / 1.18)
+  window.addEventListener('pointermove', e => {
+    const p = pointers.get(e.pointerId)
+    if (!p || !dagZoom.canvas) return
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endDrag(e); return }
+    // A small movement is still a click on a card.
+    if (!dragging && pointers.size === 1 && Math.hypot(e.clientX - p.startX, e.clientY - p.startY) < 5) return
+    dragging = true
+    dagZoom.stage.classList.add('panning')
+    const other = [...pointers].find(([id]) => id !== e.pointerId)?.[1]
+    if (other) {
+      const before = Math.hypot(p.x - other.x, p.y - other.y)
+      const after = Math.hypot(e.clientX - other.x, e.clientY - other.y)
+      if (before > 0) zoomBy(after / before, ...stagePoint((e.clientX + other.x) / 2, (e.clientY + other.y) / 2))
+    }
+    dagZoom.x += (e.clientX - p.x) / pointers.size
+    dagZoom.y += (e.clientY - p.y) / pointers.size
+    p.x = e.clientX
+    p.y = e.clientY
+    applyPanZoom()
   })
-  zoomFitBtn?.addEventListener('click', () => {
-    if (dagZoom.canvas) fitDagZoom()
+  function endDrag(e) {
+    if (!pointers.delete(e.pointerId) || pointers.size) return
+    dagZoom.stage?.classList.remove('panning')
+    // The browser sends a click after the drag, which must not open the card under the pointer.
+    setTimeout(() => { dragging = false })
+  }
+  window.addEventListener('pointerup', endDrag)
+  window.addEventListener('pointercancel', endDrag)
+  window.addEventListener('click', e => {
+    if (!dragging || pointers.size) return
+    e.preventDefault()
+    e.stopPropagation()
+  }, true)
+  mapEl.addEventListener('dragstart', e => { if (inStage(e)) e.preventDefault() })
+  mapEl.addEventListener('focusin', e => {
+    if (!inStage(e)) return
+    // The browser scrolls the stage to a card that gets the focus. Move the graph instead.
+    dagZoom.stage.scrollTo(0, 0)
+    dagZoom.viewport.scrollTo(0, 0)
+    if (e.target.matches(':focus-visible')) revealCard(e.target)
   })
+
+  zoomInBtn?.addEventListener('click', () => zoomBy(1.25))
+  zoomOutBtn?.addEventListener('click', () => zoomBy(1 / 1.25))
+  zoomFitBtn?.addEventListener('click', fitDagZoom)
 
   // =====================================================================
   // Shared Layered DAG Renderer (Modules, Pillar Proofs, Proof Cones)
@@ -253,7 +360,6 @@
       selectedId = null,
       reachParents,
       reachChildren,
-      scrollHost = mapEl,
       canvasClass = '',
     } = opts
 
@@ -332,12 +438,10 @@
 
     const legend = document.createElement('div')
     legend.className = 'dag-legend'
-    legend.innerHTML = legendHtml
+    legend.innerHTML = legendHtml + '<span class="dag-hint pan-hint">Scroll to zoom · Drag to move</span>'
     stage.append(viewport, legend)
 
-    dagZoom.canvas = canvas
-    dagZoom.viewport = viewport
-    dagZoom.container = scrollHost
+    setPanZoom(stage, viewport, canvas)
 
     const visSet = new Set(elById.keys())
     function collectReach(startId, nextFn) {
@@ -503,8 +607,10 @@
         })
       }
 
-      if (refit) fitDagZoom()
-      else canvas.style.transform = prevTransform
+      if (refit) {
+        fitDagZoom()
+        revealCard(elById.get(pinnedId))
+      } else canvas.style.transform = prevTransform
       applyHighlight(null)
     }
 
@@ -629,8 +735,6 @@
   function renderArchOverview() {
     modulesView.replaceChildren()
     state.applySelection = null
-    dagZoom.canvas = null
-    dagZoom.viewport = null
 
     const totalTheory = arch.pillars.reduce((n, p) => n + p.modules.length, 0)
     const totalCross = arch.crossEdges.reduce((n, e) => n + e.pairs.length, 0)
@@ -784,13 +888,11 @@
     overviewViewport.append(canvas)
     stage.append(overviewViewport)
     modulesView.append(bar, stage)
+    setPanZoom(stage, overviewViewport, canvas)
 
     function drawOverviewEdges() {
       if (modulesView.hidden || state.modPillar !== null) return
       canvas.style.transform = 'none'
-      canvas.style.width = ''
-      overviewViewport.style.width = ''
-      overviewViewport.style.height = ''
       svg.setAttribute('width', '0')
       svg.setAttribute('height', '0')
       edgeLayer.replaceChildren()
@@ -960,19 +1062,7 @@
         badgeLayer.append(badge)
       }
 
-      if (!small.matches) {
-        const barH = bar.getBoundingClientRect().height || 44
-        const availH = Math.max(320, mapEl.clientHeight - barH - 44)
-        const availW = Math.max(360, mapEl.clientWidth - 32)
-        const fit = Math.min(1, availH / natH, availW / natW)
-        if (fit < 0.995) {
-          const s = Math.max(0.65, fit)
-          canvas.style.width = `${natW}px`
-          canvas.style.transform = `scale(${s.toFixed(4)})`
-          overviewViewport.style.width = `${Math.floor(natW * s)}px`
-          overviewViewport.style.height = `${Math.floor(natH * s)}px`
-        }
-      }
+      if (!small.matches) fitDagZoom()
     }
 
     state.drawFn = drawOverviewEdges
@@ -1360,8 +1450,7 @@
     proofsMainEl.replaceChildren()
     state.applySelection = null
     state.drawFn = null
-    dagZoom.canvas = null
-    dagZoom.viewport = null
+    setPanZoom(null, null, null)
 
     const totalThms = proofsData.pillars.reduce((n, p) => n + p.total, 0)
     const totalHeadlines = proofsData.pillars.reduce((n, p) => n + p.headlineCount, 0)
@@ -1694,7 +1783,6 @@
       edges,
       ranks,
       selectedId,
-      scrollHost: proofsMainEl,
       canvasClass: 'proofs-dag-canvas',
       extTitle: modFiltered ? `Prerequisites from other modules (${sortedExt.length})` : `External theorem prerequisites (${sortedExt.length})`,
       soloTitle: `Standalone results in this view (${standalone.length} · click to trace full chain)`,
@@ -1831,7 +1919,6 @@
       edges,
       ranks,
       selectedId: key,
-      scrollHost: proofsMainEl,
       canvasClass: 'proofs-dag-canvas',
       legendHtml: '<span><i class="swatch prereq"></i>Prerequisites</span><span><i class="swatch dep"></i>Direct dependents</span><span class="dag-hint">Hover to trace · Click any node to inspect</span>',
       reachParents: parentFn,
@@ -2044,6 +2131,8 @@
 
     const inModules = id === 'modules' || isModulesSub || isModuleNode || (!isPillarProof && id !== 'proofs' && !isNode)
 
+    // Each mode redraws its graph when it comes back, since zoom and selection follow the last graph drawn.
+    const switched = state.mode !== (inModules ? 'modules' : 'proofs')
     state.mode = inModules ? 'modules' : 'proofs'
     modulesView.hidden = !inModules
     proofsView.hidden = inModules
@@ -2068,12 +2157,12 @@
         const m = arch?.meta?.[id]
         state.selectedId = id
         if (m && m.role === 'theory' && archPillarById.has(m.pillar)) {
-          const same = state.modPillar === m.pillar && modulesView.querySelector('.pillar-dag-canvas')
+          const same = !switched && state.modPillar === m.pillar && modulesView.querySelector('.pillar-dag-canvas')
           state.modPillar = m.pillar
           if (same && state.applySelection) state.applySelection(id)
           else { renderPillarModuleDag(m.pillar, id); mapEl.scrollTop = 0 }
         } else {
-          if (state.modPillar !== null || !modulesView.querySelector('.arch-canvas')) {
+          if (switched || state.modPillar !== null || !modulesView.querySelector('.arch-canvas')) {
             state.modPillar = null
             renderArchOverview()
           }
@@ -2086,7 +2175,7 @@
         mapEl.scrollTop = 0
         hideInspector()
       }
-      if (zoomTools) zoomTools.hidden = small.matches || !state.modPillar
+      if (zoomTools) zoomTools.hidden = small.matches
       return
     }
 
@@ -2119,7 +2208,9 @@
       state.selectedId = id
       const inCurrentDag = !state.proofConeId && state.proofPillar && proofsView.querySelector(`.thm-pill-card[href="#${CSS.escape(encodeURIComponent(id))}"]`)
       const sameCone = state.proofConeId === id && proofsView.querySelector('.pillar-dag-canvas')
-      if ((inCurrentDag || sameCone) && state.applySelection) {
+      if (switched && inCurrentDag) {
+        renderPillarProofDag(state.proofPillar, id)
+      } else if (!switched && (inCurrentDag || sameCone) && state.applySelection) {
         state.applySelection(id)
         renderProofsSidebar()
       } else {

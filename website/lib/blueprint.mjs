@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { root } from './catalog.mjs'
-import { themeButton } from './html.mjs'
+import { formatDoc, themeButton } from './html.mjs'
 
 /** The dependency graph page has its own template, blueprint/src/dep-graph.html. */
 export const isReadingPage = name => name.endsWith('.html') && name !== 'dep_graph_document.html'
@@ -33,6 +33,35 @@ export function addTheme(html) {
     .replace(/<\/nav>\s*<\/header>/, () => `</nav>\n${themeButton()}\n</header>`)
   if (!themed.includes('src="../theme.js"') || !themed.includes('id="theme"')) throw new Error('Unexpected blueprint page header. Update website/lib/blueprint.mjs.')
   return themed
+}
+
+/** Reads the numbered entries of the blueprint bibliography from its HTML page, by citation key. */
+export function bibliography(html) {
+  const entries = [...html.matchAll(/<dt><a name="([^"]+)">([^<]*)<\/a><\/dt>\s*<dd>\s*<p>([\s\S]*?)<\/p>\s*<\/dd>/g)]
+  return new Map(entries.map(([, key, number, text]) => [key, { number, text: text.trim() }]))
+}
+
+/**
+ * Lists the sources under each statement that the dependency graph opens. A statement shows the
+ * works that it cites. One without citations shows the references of its Lean docstrings.
+ * `statements` maps labels to HTML and `docReferences` maps Lean names to references.
+ */
+export function addReferences(statements, sources, docReferences) {
+  return Object.fromEntries(Object.entries(statements).map(([label, html]) => {
+    if (html.includes('class="dep-sources"')) return [label, html]
+    const cited = new Map([...html.matchAll(/<a href="([^"#]*#([^"]+))"\s*>[^<]*<\/a>/g)]
+      .filter(([, , key]) => sources.has(key)).map(([, href, key]) => [key, href]))
+    const items = cited.size
+      ? [...cited].sort(([a], [b]) => sources.get(a).number - sources.get(b).number).map(([key, href]) =>
+        `<li><a href="${href}">[${sources.get(key).number}]</a> ${sources.get(key).text}</li>`)
+      : [...new Set([...html.matchAll(/#doc\/([^"&]+)"/g)].map(m => docReferences.get(decodeURIComponent(m[1]))).filter(Boolean))]
+        .map(text => `<li>${formatDoc(text).replace(/\*([^*]+)\*/g, '<em>$1</em>')}</li>`)
+    if (!items.length) return [label, html]
+    const list = `<div class="dep-sources"><strong>References</strong><ul>${items.join('')}</ul></div>\n    `
+    const styled = html.replace('<a class="latex_link"', () => list + '<a class="latex_link"')
+    if (styled === html) throw new Error('Unexpected blueprint statement ' + label + '. Update website/lib/blueprint.mjs.')
+    return [label, styled]
+  }))
 }
 
 /** Prepares the page `name` for the website. */

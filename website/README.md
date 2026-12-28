@@ -108,6 +108,9 @@ The site counts paper wrappers separately. They remain searchable and
 open directly in the proof graph. Their proof dependencies lead back to
 the owning library or example module.
 
+Papers formalized in other repositories go in [external.mjs](lib/papers/external.mjs)
+instead. They appear in their own section, because our build does not check them.
+
 ## Architecture & scaling
 
 - **Standard `doc-gen4` API reference (`/docs/`):** Full module pages,
@@ -118,9 +121,27 @@ the owning library or example module.
   a module-import graph, and one focused subgraph per library pillar (with
   direct cross-pillar prerequisites). Inspector details are rendered on demand
   from compact `graph-data.js` and link directly into `/docs/` and GitHub.
+  On wide screens, scroll to zoom and drag to move; phones show a page that scrolls.
+- **Addresses in the blueprint graph:** each view and open statement has its own address,
+  so Back works and links can be shared. `dep_graph_document.html#statement=thm:nash-existence` opens
+  one result; use its LaTeX label.
+- **Sources in the blueprint graph:** [blueprint.mjs](lib/blueprint.mjs) lists under each
+  statement the works it cites. A statement without `\cite` shows the `Reference:` lines of
+  its Lean docstrings, so add one of the two to give a result its source.
 - **Whole-package axiom sweep (`progress.html`):** `Audit.lean` verifies every
   declaration across `GameTheoryLib/**/*.lean`; `progress.html` reports both
-  whole-package status and headline `#print axioms` reports.
+  whole-package status and headline `#print axioms` reports, in one closed
+  section per pillar and module.
+- **Homepage results:** [home.mjs](lib/home.mjs) lists a few main theorems for
+  each game pillar. The build fails if one of them is renamed, and a new
+  pillar needs its own entries.
+- **Shared links and unknown addresses:** `404.html` uses absolute links because
+  GitHub Pages serves it at any depth. [social.png](assets/social.png)
+  (1200 × 630) is the preview image of every page.
+- **Fresh styles after a release:** the build adds a content hash to the address of
+  each script, stylesheet and icon, so a cached copy never mixes with a new page.
+- **Markdown on GitHub:** [markdown.mjs](lib/markdown.mjs) checks the formulas,
+  links and headings of every Markdown file in the repository.
 - **Project metadata & links:** [meta.mjs](lib/meta.mjs) stores the project
   authors, release version, BibTeX citation fields, and optional external link
   placeholders (author URLs, affiliation, paper/arXiv, Zulip, DOI).

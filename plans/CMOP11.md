@@ -39,7 +39,7 @@ for the journal and preprint page references, counterexamples and Lean evidence.
 1. **Inner-product weighting (in-place `[CMOP11]` alignment):** Update Phase 2D's
    `PayoffSpace.lean` and `FlowGraph.lean` **in-place** to published `[CMOP11]`'s
    exact convention: unweighted `FlowSpace` inner product (eq. (8)) and
-   unweighted `divergence` $\delta_0^*$ (eq. (13)), paired with a dedicated
+   unweighted `divergence` $`\delta_0^*`$ (eq. (13)), paired with a dedicated
    `structure PayoffSpace (A : N → Type*) (𝕜 : Type*)` (keeping `𝕜` to minimize
    caller type-signature churn) carrying `[CMOP11]`'s $h_i$-weighted inner
    product on `ℝ` (eq. (44)). Keeping Phase 2D's $1/h_i$-weighted `FlowSpace`
@@ -143,8 +143,8 @@ $h_i = |A_i|$, giving `PayoffSpace` the unweighted `PiLp 2` inner product and
 characterizing normalized harmonic games by $\sum_i u_i(a) = 0$.
 In published `[CMOP11]` (§3 eq. (8), (13), Thm. 5.6, §6 eq. (44)):
 - `FlowSpace A` carries the **unweighted** edge inner product
-  $\langle X, Y \rangle_1 = \frac{1}{2} \sum_i \sum_{a, b} X(a,i,b)\,Y(a,i,b)$
-  and unweighted divergence $(\delta_0^* X)(a) = \sum_i \sum_b X(a[i\mapsto b], i, a_i)$
+  $`\langle X, Y \rangle_1 = \frac{1}{2} \sum_i \sum_{a, b} X(a,i,b)\,Y(a,i,b)`$
+  and unweighted divergence $`(\delta_0^* X)(a) = \sum_i \sum_b X(a[i\mapsto b], i, a_i)`$
   (dropping `[∀ i, Nonempty (A i)]` from `FlowSpace`'s `InnerProductSpace`,
   `divergence`, `adjoint_coboundary`, `orthogonal_range_coboundary`, and
   `mem_orthogonal_nonStrategicSubspace_iff`).
@@ -152,13 +152,13 @@ In published `[CMOP11]` (§3 eq. (8), (13), Thm. 5.6, §6 eq. (44)):
   `structure PayoffSpace (A : N → Type*) (𝕜 : Type*)` with `CoeFun`,
   `AddCommGroup`, `Module 𝕜`, `@[simp]` coordinate lemmas replacing
   `PiLp.add_apply` / `PiLp.sub_apply`, and an `InnerProductSpace.Core` on
-  `PayoffSpace A ℝ`, mirroring `FlowSpace`) carries the **$h_i$-weighted** inner
-  product $\langle u, v \rangle_{\mathcal{M},E} = \sum_i h_i \sum_a u_i(a)\, v_i(a)$.
+  `PayoffSpace A ℝ`, mirroring `FlowSpace`) carries the **$`h_i`$-weighted** inner
+  product $`\langle u, v \rangle_{\mathcal{M},E} = \sum_i h_i \sum_a u_i(a)\, v_i(a)`$.
   Note that `definite` holds even without `[∀ i, Nonempty (A i)]` (an element
   `a : ∀ j, A j` in `ext a i` automatically witnesses `Fintype.card (A i) > 0`).
 - Normalized games $\mathcal{N}^\perp$ and `nonStrategicProj` remain **unchanged**
   (each player block is scaled by $h_i > 0$), `payoffDiffIsometry` remains an
-  exact isometry $\mathcal{N}^\perp \hookrightarrow C_1$ (with $D^* = D^\dagger$),
+  exact isometry $\mathcal{N}^\perp \hookrightarrow C_1$ (with $`D^* = D^\dagger`$),
   and normalized harmonic games satisfy $\sum_i h_i u_i(a) = 0$ (Theorem 5.6,
   with equal-cardinality corollary $\sum_i u_i(a) = 0$).
 
@@ -244,14 +244,14 @@ all existing Phase 2D theorems and benchmarks passing.
      `C₁ = range d₀ ⊕⊥ ker (d₁* d₁ + d₀ d₀*) ⊕⊥ range d₁*`) plus finite
      `SimpleGraph V` instantiation (`EdgeFlow G`, `TriangleFlow G`, `grad`,
      `curl`, `Δ₀`, `Δ₁`) using the canonical $1/6$ weight on ordered triangles in
-     $\langle \cdot, \cdot \rangle_2$ so $(\delta_1^* \Psi)(p,q) = \sum_r \Psi(p,q,r)$
+     $\langle \cdot, \cdot \rangle_2$ so $`(\delta_1^* \Psi)(p,q) = \sum_r \Psi(p,q,r)`$
      has no spurious factor of $6$ (documenting that `[CMOP11]` eq. (8)'s
      omission of $1/6$ leaves all subspaces unchanged).
   4. `Decomposition/Helmholtz.lean`: Define `gameGraph A : SimpleGraph (∀ j, A j)`,
      characterize all 3-cliques as single-player triples, build the isometric
      equivalence `flowSpaceEquivEdgeFlow : FlowSpace A ≃ₗᵢ[ℝ] EdgeFlow (gameGraph A)`
      (avoiding a duplicate `TriangularFlowSpace` definition), transport curl
-     $\delta_1$, $\delta_1^*$, $\Delta_0$, $\Delta_1$, and **Theorem 3.1** onto
+     $\delta_1$, $`\delta_1^*`$, $\Delta_0$, $\Delta_1$, and **Theorem 3.1** onto
      `FlowSpace A`, and prove $\delta_1 \circ \delta_0 = 0$ and
      $\delta_1 \circ D = 0$ (eq. (26)).
 
@@ -265,7 +265,7 @@ harmonic utility characterizations, and §4.3 bimatrix closed forms.
   Prop. 4.1), inspecting `page_image` of Table 2 (p. 488). Both versions state
   Lemma 4.4(i) correctly but lose the reciprocal in Appendix A.
   [The Lean proof](CMOP11-errata.md#player-pseudoinverse) gives
-  $D_m^\dagger=h_m^{-1}D_m^*$.
+  $`D_m^\dagger=h_m^{-1}D_m^*`$.
 - **Deliverables:**
   1. `Subspaces.lean`: Prove **Theorem 5.3** (payoff-difference characterization
      of $\mathcal{H}\oplus\mathcal{N}$), **Theorem 5.6** ($\sum_i h_i u_i(a) = 0$
@@ -283,8 +283,8 @@ harmonic utility characterizations, and §4.3 bimatrix closed forms.
   3. `Dimensions.lean` (imports `Hodge.lean` and `Operators.lean`): Prove exact
      `Module.finrank` characterizations: **Proposition 4.1**
      ($\dim\mathcal{P}, \dim\mathcal{H}, \dim\mathcal{N}$), **Corollary 5.1**
-     ($\dim(\mathcal{P}\oplus\mathcal{N})$), and **Theorem 5.4**
-     ($\dim(\mathcal{H}\oplus\mathcal{N})$)—each with `[Nonempty N]` for the
+     ($`\dim(\mathcal{P}\oplus\mathcal{N})`$), and **Theorem 5.4**
+     ($`\dim(\mathcal{H}\oplus\mathcal{N})`$)—each with `[Nonempty N]` for the
      `ℕ`-subtraction forms (`(M - 1) * ∏ h_m + 1 - ∑ m, ∏_{k≠m} h_k` and
      `(M - 1) * ∏ h_m + 1`) alongside unconditional additive forms.
   4. `Bimatrix.lean`: Bridge `TwoPlayer` / `TwoPlayerGame.action` to
@@ -387,16 +387,16 @@ and the companion to footnote 7.
      `Decomposition/NearPotential.lean`):**
      - **Lemma 2.1** (general, in `Potential/Approximate.lean`):
        per-player $\varepsilon$-equilibrium transfer under
-       $|u_m(p) - \tilde{u}_m(p)| \le \varepsilon_0(m)$ with uniform
+       $`|u_m(p) - \tilde{u}_m(p)| \le \varepsilon_0(m)`$ with uniform
        $\varepsilon_0 : \mathbb{R}$ specialization (pure and mixed).
-     - **Theorem 6.1 & Theorem 6.2:** Orthogonality under $\|\cdot\|_{\mathcal{M},E}$
+     - **Theorem 6.1 & Theorem 6.2:** Orthogonality under $`\|\cdot\|_{\mathcal{M},E}`$
        and closed-form closest potential game ($\Pi_m \phi + (I - \Pi_m) u_m = u - u_H$)
        and closest harmonic game ($u_m - \Pi_m \phi = u - u_P$) minimizing
-       $\|\cdot\|_{\mathcal{M},E}$ distance.
-     - **Theorem 6.3:** Prove the general `PayoffSpace` norm-to-$\varepsilon$-equilibrium
-       transfer $|u_k(p) - v_k(p)| \le \|u - v\|_{\mathcal{M},E} / \sqrt{h_k}$
+       $`\|\cdot\|_{\mathcal{M},E}`$ distance.
+     - **Theorem 6.3:** Prove the general `PayoffSpace` norm-to-$`\varepsilon`$-equilibrium
+       transfer $`|u_k(p) - v_k(p)| \le \|u - v\|_{\mathcal{M},E} / \sqrt{h_k}`$
        for arbitrary $u, v$, then specialize to $\hat{\mathcal{G}} = u - u_H$
-       with $\alpha = \|\mathcal{G} - \hat{\mathcal{G}}\|_{\mathcal{M},E}$:
+       with $`\alpha = \|\mathcal{G} - \hat{\mathcal{G}}\|_{\mathcal{M},E}`$:
        every $\varepsilon_1$-equilibrium of $\hat{\mathcal{G}}$ is an
        $\varepsilon$-equilibrium of $\mathcal{G}$ with per-player bound
        $2\alpha / \sqrt{h_m} + \varepsilon_1$ and uniform bound

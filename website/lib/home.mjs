@@ -1,8 +1,63 @@
 import {
   blueprintIndex, codebox, count, docsIndex, esc, formatDoc,
-  icon, layout, link, modulePage, repo,
+  icon, layout, link, modulePage, orderedPillars, page, repo, supportPillars,
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
+import { paperMaps } from './papers.mjs'
+
+// A few well-known results per pillar. The build fails if one is renamed or removed.
+const highlights = {
+  NormalForm: [
+    ['StrategicGame.exists_isNashEquilibrium_mixedExtension', 'Nash’s theorem'],
+    ['ZeroSumGame.exists_isSaddlePointOn', 'Sion’s minimax theorem'],
+    ['PayoffSpace.existsUnique_hodgeDecomposition', 'Hodge decomposition of games'],
+    ['CongestionGame.isExactPotential_rosenthalPotential', 'Rosenthal’s potential'],
+  ],
+  Dynamic: [
+    ['DynamicGame.canGuarantee_iff_minimaxValue_le', 'Minimax dynamic programming'],
+    ['NashLQGame.WellPosed.isFeedbackNash', 'Feedback Nash from coupled Riccati equations'],
+    ['ZeroSumLQGame.WellPosed.hinf_bound', 'Finite-horizon H∞ bound'],
+    ['Invariance.isGreatest_safetySet', 'Greatest controlled safety set'],
+  ],
+  ExtensiveForm: [
+    ['ExtensiveGame.kuhn', 'Kuhn’s theorem'],
+    ['ExtensiveGame.exists_isSubgamePerfect', 'Existence of subgame-perfect equilibria'],
+    ['DynamicGame.isFeedbackNash_iff_isSubgamePerfect', 'Feedback Nash as subgame perfection'],
+  ],
+  Information: [
+    ['PersuasionGame.exists_expectedSenderPayoff_eq', 'Optimal Bayesian persuasion'],
+    ['Experiment.IsGarblingOf.riskSet_subset', 'Garbling cannot reduce risk'],
+    ['StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', 'Radner’s theorem for teams'],
+  ],
+  Repeated: [
+    ['VectorGame.IsBSet.isApproachable', 'Blackwell approachability'],
+    ['IncompleteInfoGame.isUniformValue_concaveEnvelope', 'Aumann–Maschler theorem'],
+    ['ZeroSumStochasticGame.exists_stationary_saddle', 'Shapley’s stochastic games'],
+    ['NoRegret.externalRegret_hedge_tuned_le', 'Regret bound for Hedge'],
+  ],
+  MeanField: [
+    ['MeanFieldGame.exists_isEquilibrium', 'Existence of mean field equilibria'],
+    ['MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium', 'Approximate Nash with N players'],
+  ],
+  Coalitional: [
+    ['CoalitionalGame.core_nonempty_iff_isBalanced', 'Bondareva–Shapley theorem'],
+    ['CoalitionalGame.satisfiesShapleyAxioms_iff', 'Axioms of the Shapley value'],
+    ['StrategicGame.isExactPotentialGame_iff_exists_shapleyValue', 'Potential games and Shapley values'],
+  ],
+  Population: [
+    ['PopulationGame.exists_isNashEquilibrium', 'Existence of Nash equilibria'],
+    ['PopulationGame.IsEvolutionarilyStable.eventually_tendsto', 'Evolutionarily stable states attract'],
+  ],
+}
+
+function highlightLinks(data, pillar) {
+  const items = (highlights[pillar] ?? []).map(([name, label]) => {
+    const d = data.byId.get('GameTheoryLib.' + name)
+    if (d?.kind !== 'Theorem' || d.file.pillar !== pillar) throw new Error('Missing homepage highlight ' + name)
+    return `<li><a href="${page(d)}" target="_blank" rel="noopener">${esc(label)}${icon('north', 11)}</a></li>`
+  })
+  return items.length ? `<ul class="pillar-highlights" aria-label="Main results">${items.join('')}</ul>` : ''
+}
 
 function formatAuthorList(authors) {
   const names = authors.map(fullName)
@@ -36,16 +91,16 @@ function heroBanner() {
     <p class="project-tagline">${esc(tagline)}</p>
     <p class="project-authors">${renderHeroAuthors(authors)}${affiliation}</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="${docsIndex}" target="_blank" rel="noopener">API Docs ${icon('north', 13)}</a>
-      <a class="btn" href="${blueprintIndex}" target="_blank" rel="noopener">Blueprint ${icon('north', 13)}</a>
+      <a class="btn btn-primary" href="formalize.html">Formalize your paper</a>
+      <a class="btn" href="${docsIndex}" target="_blank" rel="noopener">API Docs ${icon('north', 13)}</a>
       <a class="btn" href="start.html">Get Started</a>
       ${extraButtons}
-      <a class="btn" href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 13)}</a>
     </div>
   </div></section>`
 }
 
-function pillarRow(pillar, mods, files) {
+function pillarRow(data, pillar, mods) {
+  const { files } = data
   const umbrella = files.find(m => m.label === pillar)
   const meta = umbrella
     ?? { title: pillar, summary: `GameTheoryLib.${pillar} modules.` }
@@ -57,7 +112,7 @@ function pillarRow(pillar, mods, files) {
   }).join('')
   const quickLinks = [
     umbrella ? `<a href="${modulePage(umbrella)}" target="_blank" rel="noopener">Docs${icon('north', 11)}</a>` : '',
-    `<a href="${graphHref}" target="_blank" rel="noopener">Graph${icon('north', 11)}</a>`,
+    `<a href="${graphHref}">Graph</a>`,
     pillar === 'Examples' ? `<a href="examples.html">Walkthrough</a>` : '',
   ].filter(Boolean).join('<span aria-hidden="true">·</span>')
 
@@ -68,8 +123,9 @@ function pillarRow(pillar, mods, files) {
     </div>
     <div class="pillar-body">
       <p>${formatDoc(meta.summary)}</p>
+      ${highlightLinks(data, pillar)}
       <details class="pillar-details">
-        <summary>${count(mods.length, 'module')}${thmCount ? ` · ${count(thmCount, 'theorem')}` : ''}</summary>
+        <summary>Show ${mods.length === 1 ? '1 module' : `all ${mods.length} modules`}${thmCount ? ` · ${count(thmCount, 'theorem')}` : ''}</summary>
         <div class="pillar-mods">${modLinks}</div>
       </details>
     </div>
@@ -77,8 +133,14 @@ function pillarRow(pillar, mods, files) {
 }
 
 export function home(data) {
-  const grouped = data.pillars.map(pillar => [pillar, data.chapters.filter(m => m.pillar === pillar)])
+  const grouped = orderedPillars(data).map(pillar => [pillar, data.chapters.filter(m => m.pillar === pillar)])
     .filter(([, mods]) => mods.length)
+  const own = data.chapters.filter(m => m.role !== 'paper')
+  const facts = [
+    count(data.pillars.length - supportPillars.length, 'pillar'),
+    count(own.length, 'module'),
+    `${data.theorems.filter(d => d.file.role !== 'paper').length.toLocaleString('en-US')} theorems`,
+  ]
 
   const authorItems = projectMeta.authors.map(a => {
     const label = esc(fullName(a))
@@ -104,13 +166,12 @@ export function home(data) {
   <div class="meta-strip" aria-label="Library status">
     <div class="wrap meta-strip-inner">
       <div class="meta-facts">
-        <span><strong>Lean v${esc(data.lean)}</strong> · Mathlib</span>
-        <span class="sep" aria-hidden="true">·</span>
+        ${facts.map(f => `<span><strong>${f.split(' ')[0]}</strong> ${f.split(' ')[1]}</span>`).join('')}
+        <a href="papers.html"><strong>${paperMaps(data).length}</strong> formalized papers</a>
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">
-        <a href="papers.html">Formalized papers</a>
-        <a href="formalize.html">Formalize your paper</a>
+        <a href="${blueprintIndex}" target="_blank" rel="noopener">Blueprint ${icon('north', 12)}</a>
         <a href="${repo}/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap ${icon('north', 12)}</a>
         <a href="#cite">Cite</a>
       </div>
@@ -122,7 +183,7 @@ export function home(data) {
         <h2>Library pillars</h2>
         ${link(docsIndex, 'API reference')}
       </div>
-      <div class="pillar-list">${grouped.map(([p, mods]) => pillarRow(p, mods, data.files)).join('')}</div>
+      <div class="pillar-list">${grouped.map(([p, mods]) => pillarRow(data, p, mods)).join('')}</div>
     </section>
 
     <section class="home-section" id="contributors">

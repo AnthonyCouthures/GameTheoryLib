@@ -1,5 +1,6 @@
 import { codebox, esc, formatDoc, graph, icon, layout, link, modulePage, page, repo } from './html.mjs'
 import { papersSwitch } from './formalize.mjs'
+import { externalPapers, shareBox } from './share.mjs'
 import candogan2011 from './papers/candogan2011.mjs'
 import mondererShapley1996b from './papers/mondererShapley1996b.mjs'
 
@@ -55,7 +56,7 @@ function table(p, group) {
       <th scope="row"><a href="${page(d)}" target="_blank" rel="noopener">${esc(label)} ${icon('north', 12)}</a>
         <small>p. ${number}</small></th>
       <td>${formatDoc(d.summary)}${note ? ' ' + link(`${repo}/blob/main/${p.notes}#${note}`, 'Note') : ''}</td>
-      <td><a href="${graph(d)}" aria-label="Proof graph for ${esc(label)}" target="_blank" rel="noopener">Graph ${icon('north', 12)}</a></td>
+      <td><a href="${graph(d)}" aria-label="Proof graph for ${esc(label)}">Graph</a></td>
     </tr>`).join('')}</tbody></table>`
 }
 
@@ -99,5 +100,7 @@ export function papers(data) {
     `<li><a href="#${p.key}">${esc(p.title)} (${p.year})</a></li>`).join('')}</ul>` : ''
   return layout(data, 'papers', 'Formalized papers',
     'Follow a paper in publication order. Open a result for the Lean statement or its graph for the proof dependencies.',
-    `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}</div>`, [], { path: 'papers.html' })
+    `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}
+    ${externalPapers()}
+    ${shareBox()}</div>`, [], { path: 'papers.html' })
 }

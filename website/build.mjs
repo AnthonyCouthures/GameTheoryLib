@@ -1,8 +1,9 @@
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, normalize, resolve } from 'node:path'
-import { finishPage } from './lib/blueprint.mjs'
+import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
@@ -26,9 +27,20 @@ const copyDocs = process.argv.includes('--copy-docs')
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
 export const built = new Set()
+const versions = new Map()
+/**
+ * Adds a content hash to the address of each script, stylesheet and icon. GitHub Pages lets
+ * browsers keep files for ten minutes, so without it a new page can load with old styles.
+ */
+export function versioned(html) {
+  return html.replace(/\b(href|src)="((?:\.\.\/)?)([\w-]+\.(?:css|js|svg))"/g, (full, attr, up, name) =>
+    versions.has(name) ? `${attr}="${up}${name}?v=${versions.get(name)}"` : full)
+}
 function write(name, content) {
   if (built.has(name)) throw new Error('Duplicate output ' + name)
   built.add(name)
+  if (/^[\w-]+\.(?:css|js|svg)$/.test(name)) versions.set(name, createHash('sha256').update(content).digest('hex').slice(0, 10))
+  if (name.endsWith('.html')) content = versioned(String(content))
   const outPath = dist + name
   mkdirSync(resolve(outPath, '..'), { recursive: true })
   writeFileSync(outPath, content)
@@ -47,6 +59,19 @@ function localizeSubpage(html, selfHref) {
     }
     return `${attr}="../${url}"`
   })
+}
+
+const statementsDir = 'dep_graph_data/statements/'
+let referenceData
+/** Adds the references to one file of statements for the blueprint dependency graph. */
+function finishStatements(json) {
+  if (!referenceData) {
+    const pages = readdirSync(blueprintWebOut).filter(f => f.endsWith('.html')).map(f => readFileSync(blueprintWebOut + f, 'utf8'))
+    const sources = bibliography(pages.find(html => html.includes('<dl class="bibliography">')) ?? '')
+    if (!sources.size) throw new Error('No bibliography found in the web blueprint. Update website/lib/blueprint.mjs.')
+    referenceData = [sources, new Map(data.items.filter(d => d.reference).map(d => [d.id, d.reference]))]
+  }
+  return JSON.stringify(addReferences(JSON.parse(json), ...referenceData))
 }
 
 function docsFallback() {
@@ -91,6 +116,15 @@ function blueprintFallback() {
     </aside></div></div>`, [], { path: 'blueprint/' }), 'blueprint')
 }
 
+/** GitHub Pages serves this for every unknown address, at any depth, so its links are absolute. */
+function notFound() {
+  return layout(data, '404', 'Page not found', 'This address does not exist, or the page has moved.', `<div class="wrap page">
+    <p>Declarations and modules sometimes get new names. Search for the topic with the button above, or start from one of these pages:</p>
+    <ul class="refs">${[['index.html', 'Overview'], ['docs/index.html', 'API documentation'], ['papers.html', 'Formalized papers'],
+      ['examples.html', 'Worked examples'], ['start.html', 'Get started']].map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>
+  </div>`, [], { missing: true })
+}
+
 function sitemapXml(data) {
   const paths = [
     '',
@@ -120,6 +154,7 @@ write('papers.html', papers(data))
 write('formalize.html', formalize(data))
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('404.html', notFound())
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
 write('sitemap.xml', sitemapXml(data))
 
@@ -155,7 +190,11 @@ if (hasBuiltBlueprintWeb) {
     cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
     for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
       const page = dist + 'blueprint/' + name
-      writeFileSync(page, finishPage(name, readFileSync(page, 'utf8')))
+      writeFileSync(page, versioned(finishPage(name, readFileSync(page, 'utf8'))))
+    }
+    const statements = dist + 'blueprint/' + statementsDir
+    for (const name of existsSync(statements) ? readdirSync(statements) : []) {
+      writeFileSync(statements + name, finishStatements(readFileSync(statements + name, 'utf8')))
     }
     injectAnalytics(dist + 'blueprint')
   }
@@ -225,6 +264,7 @@ if (serving) {
     if (!filePath) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
     const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
+    if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/' + statementsDir)) return res.end(finishStatements(readFileSync(filePath, 'utf8')))
     res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.

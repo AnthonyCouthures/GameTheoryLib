@@ -56,7 +56,7 @@ in Lemma 14.15 changes.
 The Lean proof works without the ball. Fix $z\in C$, and let $M$ now bound the distances from $z$ to the
 payoffs. The average payoffs are within $M$ of $z$, so their closest points in $C$ are within $M$ of them,
 and every payoff is within $3M$ of these points. The proof of Lemma 14.15 then gives
-$\mathbb E\,d_t^2\le9M^2/t$. This is `IsBSet.exists_forall_integral_sq_infDist_le` in
+$`\mathbb E\,d_t^2\le9M^2/t`$. This is `IsBSet.exists_forall_integral_sq_infDist_le` in
 [BSet.lean](../GameTheoryLib/Repeated/Approachability/BSet.lean), and Theorem 14.14 is
 `IsBSet.isApproachable`. The target need not be closed. For convex targets the constant is $4M^2$, because
 the projection does not increase distances (`Steers.integral_sq_infDist_le` in
@@ -83,19 +83,19 @@ There are more such misprints.
 ## Proposition 14.36
 
 The proposition is about a Player 2 who ignores the past actions of Player 1. The sets of strategies are
-therefore $\mathcal B_1$ and $\mathcal B_2^*$, and not $\mathcal B_1^*$ and $\mathcal B_2$. For the printed sets,
+therefore $\mathcal B_1$ and $`\mathcal B_2^*`$, and not $`\mathcal B_1^*`$ and $\mathcal B_2$. For the printed sets,
 Proposition 14.35 gives the value $1/4$. In (14.82) and (14.83), the sum over $t$ is missing in the second
 expectation.
 
 ## Exercise 14.29 (d)
 
 The exercise asks to prove that Player 2 can approach the box $C$ with the corners $(0,0)$ and
-$((1-p)/2,\,p/2)$. This holds only for $p=1/2$. Let Player 1 always play $T$ with probability
+$`((1-p)/2,\,p/2)`$. This holds only for $p=1/2$. Let Player 1 always play $T$ with probability
 $x=(1/2+1-p)/2$. If Player 2 plays $L$ with probability $y$, the expected payoffs are $xy$ and
 $(1-x)(1-y)$. If they were at most $(1-p)/2$ and $p/2$, then $(p-1/2)^2\le0$. For $p=1/4$ and $x=5/8$, they
 need $y\le3/5$ and $y\ge2/3$.
 
-The corner $((1-p)^2,\,p^2)$ works. It gives the tangent of $p(1-p)$, and Player 2 can approach the box
+The corner $`((1-p)^2,\,p^2)`$ works. It gives the tangent of $p(1-p)$, and Player 2 can approach the box
 below it. Then (c) and (e) hold as printed, with the value $p(1-p)$. The corner in Exercise 14.31 is the
 tangent for its own game, so this is an isolated slip.
 
@@ -112,15 +112,15 @@ weights $\hat q$.
 
 ## Exercise 14.33 (o)
 
-The strategy that approaches $M_{z_0}$ guarantees $(\operatorname{cav}w)(p)+\varepsilon$ for every
+The strategy that approaches $M_{z_0}$ guarantees $`(\mathrm{cav}\,w)(p)+\varepsilon`$ for every
 $\varepsilon>0$, so it is optimal in the sense of Definition 14.28. It need not guarantee
-$(\operatorname{cav}w)(p)$ itself, and in the game of §14.7 no strategy does. There, Player 1 can play
+$`(\mathrm{cav}\,w)(p)`$ itself, and in the game of §14.7 no strategy does. There, Player 1 can play
 $[\tfrac12(T),\tfrac12(B)]$ until the last of $n$ stages, and then $T$ if $s=1$ and $B$ if $s=2$. This
 yields $\tfrac14+\tfrac1{4n}$.
 
 In Lean, `exists_forall_expectedCost_le` gives a strategy that depends on $\varepsilon$. It is not proved
 there that one strategy works for every $\varepsilon$, or that no strategy guarantees
-$(\operatorname{cav}w)(p)$.
+$`(\mathrm{cav}\,w)(p)`$.
 
 ## Author follow-up
 
