@@ -1,0 +1,337 @@
+import GameTheoryLib
+import GameTheoryLib.Examples.Repeated
+import Mathlib.Tactic.NormNum
+
+open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
+
+-- Keep sections sorted alphabetically by topic.
+
+section CoordinationPlay
+
+open GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+-- In a game played once, the potential is not affine: the constant zero is too small.
+example (μ : Convexity.StdSimplex ℝ Unit) : ¬ ∀ π π',
+    ∑ i, (CoordinationPlay.game ⟨0, by simp⟩).linearGain μ π i (π' i) - 0 / 2 * sqDist π' π ≤
+      (μ.iConvexComb fun s => (CoordinationPlay.game ⟨0, by simp⟩).value π' s false) -
+        μ.iConvexComb fun s => (CoordinationPlay.game ⟨0, by simp⟩).value π s false := fun h => by
+  have := CoordinationPlay.one_div_le_of_lower_bound _ h
+  norm_num at this
+
+-- Gradient play can stay at a Nash policy that is worse than another policy for both players.
+example (b : Set.Ico (0 : ℝ) 1) (μ : Convexity.StdSimplex ℝ Unit) (t : ℕ) :
+    (CoordinationPlay.game b).gradientPlay μ 1 CoordinationPlay.uniform t =
+      CoordinationPlay.uniform ∧ ∃ π, ∀ s i, (CoordinationPlay.game b).value
+        CoordinationPlay.uniform s i < (CoordinationPlay.game b).value π s i :=
+  ⟨CoordinationPlay.gradientPlay_uniform b μ one_pos t, _,
+    CoordinationPlay.value_uniform_lt b true⟩
+
+end CoordinationPlay
+
+section CournotLearning
+
+open Filter Set Topology
+
+-- Identical firms with quadratic costs learn the equilibrium quantities.
+example {N : Type*} [Fintype N] [DecidableEq N]
+    {σ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).toStrategicGame.Profile}
+    (hσ : (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).toStrategicGame.IsNashEquilibrium σ)
+    {Q : EuclideanSpace ℝ N → EuclideanSpace ℝ N} {γ : ℕ → ℝ} {Y : ℕ → EuclideanSpace ℝ N}
+    (hY : IsDualAveraging ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).weightedGradient fun _ => 1) Q γ Y)
+    (hQ : IsMirrorMap (Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2) fun _ => 1).feasible
+      (fun x => ‖x‖ ^ 2 / 2) Q)
+    (hγ : ∀ n, 0 ≤ γ n) (hdiv : ¬ Summable γ) (hsq : Summable fun n => γ n ^ 2) :
+    Tendsto (fun n => Q (Y n)) atTop (𝓝 ((Examples.Cournot.game 1 1 (fun (_ : N) t => t ^ 2)
+      fun _ => 1).profileEquiv σ)) :=
+  Examples.Cournot.tendsto_dualAveraging one_pos
+    (fun _ => (convexOn_pow 2).subset Icc_subset_Ici_self (convex_Icc 0 1))
+    (fun _ => contDiff_id.pow 2) (fun _ => zero_le_one) hσ hY hQ
+    (strongConvexOn_half_sq_norm fun _ hx _ hy _ _ ha hb hab i =>
+      convex_Icc 0 1 (hx i) (hy i) ha hb hab) one_pos hγ hdiv hsq
+
+end CournotLearning
+
+section DiscProjection
+
+open Filter Metric Topology
+
+-- For projections to the unit disc, the played points can converge while the coupling does not.
+example {Q : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    (hQ : IsMirrorMap (closedBall 0 1) (fun x => ‖x‖ ^ 2 / 2) Q) :
+    ∃ y : ℕ → EuclideanSpace ℝ (Fin 2), Tendsto (fun n => Q (y n)) atTop (𝓝 DiscProjection.limit) ∧
+      ¬ Tendsto (fun n => fenchelCoupling (fun x => ‖x‖ ^ 2 / 2) Q DiscProjection.limit (y n))
+        atTop (𝓝 0) := by
+  obtain ⟨y, hy, h⟩ := DiscProjection.exists_tendsto_one_le_fenchelCoupling hQ
+  exact ⟨y, hy, fun h₀ => absurd (ge_of_tendsto' h₀ h) (by norm_num)⟩
+
+end DiscProjection
+
+section FictitiousPlay
+
+open Filter Topology
+
+example : ¬ ∃ t, Examples.FictitiousPlay.play t false = Examples.FictitiousPlay.play t true := by
+  rintro ⟨t, h⟩
+  have := Examples.FictitiousPlay.payoff_play t false
+  simp [h] at this
+
+-- The coordination game's beliefs are eventually an approximate equilibrium.
+example {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ t in atTop, Examples.Coordination.game.mixedExtension.IsApproxNashEquilibrium ε
+      (Examples.Coordination.game.beliefs Examples.FictitiousPlay.play t) :=
+  Examples.Coordination.isExactPotential.eventually_isApproxNashEquilibrium
+    Examples.FictitiousPlay.isFictitiousPlay hε
+
+-- Two fictitious plays with the same first two rounds can have different limits.
+example : (∀ t < 2, Examples.FictitiousPlay.settle t = Examples.FictitiousPlay.play t) ∧
+    Tendsto (fun t => (Examples.Coordination.game.beliefs
+      Examples.FictitiousPlay.settle t true).weights true) atTop (𝓝 1) ∧
+    Tendsto (fun t => (Examples.Coordination.game.beliefs
+      Examples.FictitiousPlay.play t true).weights true) atTop (𝓝 (1 / 2)) := by
+  refine ⟨fun t ht => funext fun i => ?_, Examples.FictitiousPlay.tendsto_beliefs_settle true,
+    Examples.FictitiousPlay.tendsto_beliefs true true⟩
+  obtain rfl | rfl : t = 0 ∨ t = 1 := by omega
+  all_goals simp [Examples.FictitiousPlay.settle, Examples.FictitiousPlay.play]
+
+end FictitiousPlay
+
+section FictitiousPlayStep
+
+-- The bound (1.6) of Monderer & Shapley (1996) does not hold for all fictitious plays.
+example : ¬ ∀ s, Examples.FictitiousPlayStep.game.IsFictitiousPlay s →
+    1 / 2 * ∑ j, (Examples.FictitiousPlayStep.game.expectedPayoff
+        (StrategicGame.deviate (Examples.FictitiousPlayStep.game.beliefs s 0) j (.single (s 1 j))) j -
+      Examples.FictitiousPlayStep.game.expectedPayoff
+        (Examples.FictitiousPlayStep.game.beliefs s 0) j) - (1 / 2) ^ 2 ≤
+      Examples.FictitiousPlayStep.game.expectedPayoff
+          (Examples.FictitiousPlayStep.game.beliefs s 1) 0 -
+        Examples.FictitiousPlayStep.game.expectedPayoff
+          (Examples.FictitiousPlayStep.game.beliefs s 0) 0 := by
+  obtain ⟨s, hs, h⟩ := Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt
+  exact fun H => (H s hs).not_gt (h 0)
+
+-- If two of three players mix equally and one never chooses `true`, the common payoff is zero.
+example {μ : Examples.FictitiousPlayStep.game.mixedExtension.Profile} (h₀ : (μ 0).weights true = 0)
+    (h₁ : (μ 1).weights true = 1 / 2) (h₂ : (μ 2).weights true = 1 / 2) :
+    Examples.FictitiousPlayStep.game.expectedPayoff μ 0 = 0 := by
+  rw [Examples.FictitiousPlayStep.expectedPayoff_eq, h₀, h₁, h₂]
+  norm_num
+
+end FictitiousPlayStep
+
+section FictitiousPlayTransform
+
+-- A single strictly increasing utility map turns a 2×2 game without FPPS into one with FPPS.
+example : StrictMono Examples.FictitiousPlayTransform.transform ∧
+    Examples.FictitiousPlayTransform.transformed.toStrategicGame.HasFPPS ∧
+    ¬ Examples.FictitiousPlayTransform.game.toStrategicGame.HasFPPS :=
+  ⟨Examples.FictitiousPlayTransform.strictMono_transform,
+    Examples.FictitiousPlayTransform.hasFPPS_transformed,
+    Examples.FictitiousPlayTransform.not_hasFPPS_game⟩
+
+end FictitiousPlayTransform
+
+section HiddenState
+
+-- Two equally likely states: the value is one quarter of the cost, or zero if the cost is a gain.
+example : (HiddenState.game 1).IsUniformValue
+    (.duple 0 1 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)) (1 / 4) := by
+  convert HiddenState.isUniformValue_of_nonneg 1 _ zero_le_one using 1
+  simp [Convexity.StdSimplex.duple]
+  norm_num
+
+example (p : Convexity.StdSimplex ℝ (Fin 2)) : (HiddenState.game (-1)).IsUniformValue p 0 :=
+  HiddenState.isUniformValue_zero _ p (by norm_num)
+
+-- If the first state has probability `1 / 4`, the target of the textbook is not approachable.
+example (p : Convexity.StdSimplex ℝ (Fin 2)) (hp : p.weights 0 = 1 / 4) :
+    ¬ (HiddenState.game 1).costVector.IsApproachable
+      (convexHull ℝ {!₂[0, 0], !₂[p.weights 1 / 2, 0], !₂[0, p.weights 0 / 2],
+        !₂[p.weights 1 / 2, p.weights 0 / 2]}) := by
+  have h₀ := p.weights_nonneg 0
+  have h₁ := p.weights_nonneg 1
+  refine HiddenState.not_isApproachable_of_subset_below p (by rw [hp]; norm_num) ?_
+    (convexHull_nonempty_iff.mpr ⟨_, Set.mem_insert _ _⟩)
+    ((Set.toFinite _).isCompact_convexHull ℝ).isClosed (convex_convexHull ℝ _)
+  refine convexHull_min ?_ fun x hx y hy a b ha hb hab s => ?_
+  · rintro x (rfl | rfl | rfl | rfl) s <;> fin_cases s <;> simp <;> linarith
+  · calc a * x s + b * y s ≤ a * _ + b * _ :=
+          add_le_add (mul_le_mul_of_nonneg_left (hx s) ha) (mul_le_mul_of_nonneg_left (hy s) hb)
+      _ = _ := by rw [← add_mul, hab, one_mul]
+
+end HiddenState
+
+section OneMistake
+
+open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame
+
+-- With one state, the loss is one, but the bound with `√|S|` is only `1 / √2`.
+example (μ : StdSimplex ℝ Unit) :
+    (OneMistake.game Unit).IsUnitBallStationary μ (1 / √2) (OneMistake.mistake ()) ∧
+      ¬ (OneMistake.game Unit).IsApproxNashPolicy (1 / √2) (OneMistake.mistake ()) := by
+  have hμ : μ.weights () = 1 := by simp
+  refine ⟨hμ ▸ OneMistake.isUnitBallStationary, fun h => ?_⟩
+  rw [OneMistake.isApproxNashPolicy_iff, le_div_iff₀ (by positivity), one_mul] at h
+  exact h.not_gt (Real.one_lt_sqrt_two)
+
+-- With two equally likely states, the factor `√(2 * |S|)` does not save the coefficient one.
+example {μ : StdSimplex ℝ Bool} (hμ : μ.weights true = 1 / 2) :
+    ¬ (OneMistake.game Bool).IsApproxNashPolicy (√(2 * Fintype.card Bool) * 1 *
+      (μ.weights true / √2) / (1 - (OneMistake.game Bool).discount)) (OneMistake.mistake true) := by
+  refine OneMistake.not_isApproxNashPolicy_corrected ?_
+  rw [hμ, Fintype.card_bool, Nat.cast_ofNat]
+  nlinarith only [Real.sq_sqrt (zero_le_two (α := ℝ)), Real.sqrt_nonneg 2]
+
+end OneMistake
+
+section OnlineLearning
+
+open NoRegret Set
+
+-- With unit steps the learner loses one payoff unit every two rounds.
+example {Q : ℝ → ℝ} (hQ : IsMirrorMap (Icc (-1) 1) (fun x : ℝ => ‖x‖ ^ 2 / 2) Q) (p : ℝ) :
+    ∑ k ∈ Finset.range (2 * 10), Examples.OnlineLinear.payoff k *
+      (p - Q (score (fun _ => 1) Examples.OnlineLinear.payoff 0 k)) = 10 := by
+  simpa using Examples.OnlineLinear.regret_eq hQ zero_le_one le_rfl p 10
+
+-- Equal cumulative losses give equal probabilities.
+example (η : ℝ) (t : ℕ) : (hedge η (fun _ (_ : Bool) => (1 : ℝ)) t).weights true = 1 / 2 := by
+  rw [Examples.LogisticHedge.hedge_weights_true]
+  norm_num
+
+end OnlineLearning
+
+section OpposingStates
+
+open GameTheoryLib.Examples
+
+-- At discount one half, moving to a fair coin costs the player who likes the current state one.
+example : (OpposingStates.game ⟨1 / 2, by norm_num⟩).value OpposingStates.stay true true = 4 ∧
+    (OpposingStates.game ⟨1 / 2, by norm_num⟩).value (fun _ _ => .barycenter) true true = 3 := by
+  rw [OpposingStates.value_stay, OpposingStates.value_of_fair _ (k := true) fun _ => rfl]
+  norm_num
+
+-- Every state has a potential and a Nash policy exists, but there is no Markov potential.
+example (b : Set.Ico (0 : ℝ) 1) (hb : 0 < b.val) :
+    (∀ s, ((OpposingStates.game b).stateGame s).IsExactPotentialGame) ∧
+      (∃ π, (OpposingStates.game b).IsNashPolicy π) ∧
+        ¬ ∃ Φ, (OpposingStates.game b).IsMarkovPotential Φ :=
+  ⟨fun s => ⟨_, OpposingStates.isExactPotential_stateGame b s⟩,
+    ⟨_, OpposingStates.isNashPolicy_fair b⟩, OpposingStates.not_exists_isMarkovPotential b hb⟩
+
+end OpposingStates
+
+section PlanarTargets
+
+open VectorGame
+
+-- The average can approach the target with a sum of at least one half, but not of two thirds.
+example : PlanarTargets.game.IsApproachable (PlanarTargets.target (1 / 2)) :=
+  PlanarTargets.isApproachable_target_iff.mpr le_rfl
+
+example : ¬ PlanarTargets.game.IsApproachable (PlanarTargets.target (2 / 3)) := by
+  rw [PlanarTargets.isApproachable_target_iff]
+  norm_num
+
+end PlanarTargets
+
+section RepeatedMatchingPennies
+
+open MatchingPennies NoRegret Real
+
+example (k : ℕ) :
+    externalRegret cycleRow ((game ℝ).rowLoss cycleColumn) (4 * k) = 0 ∧
+      externalRegret cycleColumn ((game ℝ).columnLoss cycleRow) (4 * k) = 0 :=
+  cycle_regrets k
+
+example {k : ℕ} (h : 0 < 4 * k) :
+    (game ℝ).mixedSaddleGap (empirical h cycleRow) (empirical h cycleColumn) <
+      (game ℝ).mixedSaddleGap (cycleRow (4 * k - 1)) (cycleColumn (4 * k - 1)) := by
+  rw [cycle_empirical_gap, cycle_gap]
+  exact zero_lt_one
+
+example : (game ℝ).mixedExtension.IsSaddlePoint
+    (empirical (T := 8) (by decide) cycleRow) (empirical (T := 8) (by decide) cycleColumn) :=
+  cycle_saddle (k := 2) (by decide)
+
+-- A concrete simultaneous Hedge path. Both signs tie against a fair opponent.
+open Convexity in
+example (η : ℝ) (t : ℕ) :
+    let fair : ℕ → MixedStrategy Bool := fun _ => .barycenter
+    hedge η ((game ℝ).rowLoss fair) t = fair t ∧
+      hedge η ((game ℝ).columnLoss fair) t = fair t := by
+  intro fair
+  have tied (loss : ℕ → Bool → ℝ) (h : ∀ s b, loss s b = 1 / 2) :
+      hedge η loss t = StdSimplex.barycenter := by
+    ext b
+    rw [hedge_weights, StdSimplex.weights_barycenter_apply]
+    simp only [h, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    rw [div_mul_eq_div_div_swap, div_self (Real.exp_pos _).ne', one_div]
+  constructor
+  · apply tied
+    intro s b
+    simpa only [ZeroSumGame.rowLoss, fair, ZeroSumGame.expectedCost, iConvexComb_single] using
+      expectedCost_uniform_right (.single b)
+  · apply tied
+    intro s b
+    have h := expectedCost_uniform_left (.single b)
+    rw [ZeroSumGame.expectedCost_eq_iConvexComb_right, iConvexComb_single] at h
+    change 1 - (StdSimplex.barycenter (K := ℝ)).iConvexComb (fun u => (game ℝ).cost u b) = 1 / 2
+    rw [h]
+    norm_num
+
+example {T : ℕ} (hT : 0 < T) (p q : ℕ → MixedStrategy Bool)
+    (hp : ∀ t < T, p t = hedge (√(8 * log 2 / T)) ((game ℝ).rowLoss q) t)
+    (hq : ∀ t < T, q t = hedge (√(8 * log 2 / T)) ((game ℝ).columnLoss p) t) :
+    (game ℝ).mixedSaddleGap (empirical hT p) (empirical hT q) ≤ √(2 * log 2 / T) :=
+  hedge_gap_le hT p q hp hq
+
+end RepeatedMatchingPennies
+
+section TruncatedTarget
+
+open TruncatedTarget VectorGame
+
+-- The part of a closed B-set in a ball that contains the payoffs need not be a B-set.
+example : ∃ S : Set (EuclideanSpace ℝ (Fin 2)), IsClosed S ∧ game.IsBSet S ∧
+    (∀ u w, game.payoff u w ∈ Metric.closedBall 0 4) ∧
+      ¬ game.IsBSet (S ∩ Metric.closedBall 0 4) :=
+  ⟨target, (((Set.finite_singleton _).insert _).insert _).isClosed, isBSet_target,
+    fun u w => mem_closedBall_zero_iff.mpr (norm_payoff_le u w), not_isBSet_inter_closedBall⟩
+
+-- An approachable set need not be a B-set.
+example : ∃ S : Set (EuclideanSpace ℝ (Fin 2)), game.IsApproachable S ∧ ¬ game.IsBSet S :=
+  ⟨_, isApproachable_inter_closedBall, not_isBSet_inter_closedBall⟩
+
+end TruncatedTarget
+
+section TwoState
+
+open GameTheoryLib.Examples GameTheoryLib.ZeroSumStochasticGame
+
+variable (τ : Strategy Bool (Option Bool) Bool Bool)
+
+-- At the threshold the two policies tie, including against behavioral deviations.
+example : (TwoState.game ⟨1 / 2, by norm_num⟩).discountedCost false
+    (stationary fun _ => TwoState.greedy) τ =
+    (TwoState.game ⟨1 / 2, by norm_num⟩).discountedCost false
+      (stationary fun _ => .single none) τ := by
+  rw [TwoState.greedy_cost, TwoState.exit_cost]
+  norm_num [TwoState.playCost]
+
+-- At discount 3/4 the value is one while greedy play costs two.
+example : (TwoState.game ⟨3 / 4, by norm_num⟩).value false = 1 ∧
+    (TwoState.game ⟨3 / 4, by norm_num⟩).discountedCost false
+      (stationary fun _ => TwoState.greedy) τ = 2 := by
+  rw [TwoState.value_eq, TwoState.greedy_cost]
+  norm_num [TwoState.playCost]
+
+example (b : Set.Ico (0 : ℝ) 1) (hb : 1 / 2 < b.val)
+    (σ : Strategy Bool (Option Bool) Bool (Option Bool))
+    (h : ∀ τ, (TwoState.game b).discountedCost false σ τ ≤ (TwoState.game b).value false) :
+    σ 0 (false, Fin.elim0) = .single none :=
+  TwoState.optimal_first_move b hb σ h
+
+end TwoState

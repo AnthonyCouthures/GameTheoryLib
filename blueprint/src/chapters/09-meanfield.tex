@@ -1,0 +1,411 @@
+\chapter{Mean Field Games}
+\label{chap:meanfield}
+
+The \texttt{MeanField/} pillar studies a large population of identical players. One player
+does not change the law of the population. The finite-horizon model
+\leanmod{GameTheoryLib.MeanField.Basic} follows the preprint of Guo and
+Lauri\`ere~\cite[Ch.~2]{GuoLauriere2026}. Saldi, Ba\c{s}ar and Raginsky published a related
+discounted model, where players interact only through the law of the
+states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
+
+\section{Flows and equilibria}
+
+\begin{definition}[Mean field game and equilibrium]
+  \label{def:mean-field-game}
+  \lean{GameTheoryLib.MeanFieldGame, GameTheoryLib.MeanFieldGame.occupation, GameTheoryLib.MeanFieldGame.flow, GameTheoryLib.MeanFieldGame.value, GameTheoryLib.MeanFieldGame.IsEquilibrium, GameTheoryLib.MeanFieldGame.IsApproxEquilibrium, GameTheoryLib.MeanFieldGame.IsDecoupled}
+  \leanok
+  Fix decision times $t = 0, \dots, T$, a law $\mu_0$ on states, payoffs $r_t(x, a, \nu)$ and
+  transitions $P_t(\cdot \mid x, a, \nu)$, where $\nu$ is a law on $X \times A$. A
+  \emph{policy} $\pi$ chooses a mixed action from the time and the state. A \emph{flow} is a
+  sequence $m = (m_0, \dots, m_T)$ of laws on $X \times A$.
+  \begin{enumerate}
+    \item The flow of a player who uses $\pi$ in the environment $\nu = (\nu_t)$ starts from
+          $\mu_0$ and moves with $P_t(\cdot \mid x, a, \nu_t)$. The flow $m^\pi$ of the
+          population is the one that is its own environment.
+    \item The value of $m$ in the environment $\nu$ is
+          $\sum_t \sum_{x, a} m_t(x, a)\, r_t(x, a, \nu_t)$.
+    \item A policy $\pi$ is an \emph{equilibrium} if no policy has a larger value than $\pi$
+          in the environment $m^\pi$~\cite[Definition~2.1]{GuoLauriere2026}, and an
+          \emph{$\varepsilon$-equilibrium} if none has a value larger by more than
+          $\varepsilon$.
+    \item The game is \emph{decoupled} if $P_t$ does not depend on $\nu$.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Flows and policies]
+  \label{thm:mean-field-flows}
+  \lean{GameTheoryLib.MeanFieldGame.feasibleFlows, GameTheoryLib.MeanFieldGame.occupation_condAction, GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff, GameTheoryLib.MeanFieldGame.isEquilibrium_iff_flow}
+  \leanok
+  \uses{def:mean-field-game}
+  Call $m$ \emph{feasible} in the environment $\nu$ if $m_0$ has state law $\mu_0$ and
+  $\sum_a m_{t+1}(y, a) = \sum_{x, a} m_t(x, a) P_t(y \mid x, a, \nu_t)$ for $t < T$
+  \cite[eqs.~(3.3)--(3.4)]{GuoLauriere2026}. The feasible flows are exactly the flows of policies.
+  Hence $\pi$ is an equilibrium if and only if $m^\pi$ has the largest value among the flows
+  that are feasible in the environment $m^\pi$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:mean-field-game}
+  The flow of a policy is feasible by construction. Conversely, let $\pi_t(\cdot \mid x)$ be the
+  law of the action under $m_t$ given the state $x$, and any law if $x$ has no mass. The state
+  law of $m_t$ and $\pi_t$ determine $m_t$, so induction on $t$ shows that $\pi$ generates $m$.
+\end{proof}
+
+\begin{theorem}[Mean field equilibria as a variational inequality]
+  \label{thm:mean-field-vi}
+  \lean{GameTheoryLib.MeanFieldGame.flowSet, GameTheoryLib.MeanFieldGame.costField, GameTheoryLib.MeanFieldGame.flowSet_nonempty, GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff, GameTheoryLib.MeanFieldGame.IsDecoupled.convex_flowSet, GameTheoryLib.MeanFieldGame.IsDecoupled.isCompact_flowSet, GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxEquilibrium_iff_inner, GameTheoryLib.MeanFieldGame.IsDecoupled.isEquilibrium_iff_solvesVI}
+  \leanok
+  \uses{def:mean-field-game, def:vi-monotone, thm:mean-field-flows}
+  Let states and actions be finite and let the game be decoupled. Let $K$ be the set of
+  population flows, seen as vectors indexed by $(t, x, a)$.
+  \begin{enumerate}
+    \item $K$ is convex and compact, and nonempty if there is an action.
+    \item Let $F(m)_{t, x, a} = -r_t(x, a, m_t)$. A policy $\pi$ is an equilibrium if and only
+          if $m^\pi$ solves $\operatorname{VI}(K, F)$. It is an $\varepsilon$-equilibrium if and
+          only if $\langle F(m^\pi), v - m^\pi \rangle \ge -\varepsilon$ for all $v \in K$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-flows}
+  By Theorem~\ref{thm:mean-field-flows}, $K$ is the set of nonnegative vectors that solve the
+  linear equations for the state laws. These equations also give each $m_t$ total mass one, so
+  $K$ is closed and bounded. The value of $m$ in the environment $\nu$ is
+  $-\langle F(\nu), m \rangle$, which turns the equilibrium condition into the inequality. In a
+  decoupled game, the feasible flows are the same in every environment.
+\end{proof}
+
+\begin{proposition}[Two sites]
+  \label{prop:two-sites}
+  \lean{GameTheoryLib.Examples.TwoSites.game, GameTheoryLib.Examples.TwoSites.isEquilibrium_iff, GameTheoryLib.Examples.TwoSites.exists_isEquilibrium}
+  \leanok
+  \uses{def:mean-field-game}
+  Everyone starts at the first of two sites and can move at cost $c$. The last payoff is
+  $-\kappa$ times the share of people at the player's site. If $0 \le c \le \kappa$ and
+  $\kappa > 0$, a policy is an equilibrium if and only if a share $(1 - c/\kappa)/2$ moves.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:mean-field-game}
+  If a share $q$ of the population moves, a player who moves with probability $q'$ gains
+  $(q' - q)(\kappa(1 - 2q) - c)$ over the common policy. If the second factor is negative,
+  staying is a better reply unless $q = 0$, which would need $c > \kappa$. If it is positive,
+  moving is better unless $q = 1$, which would need $\kappa + c < 0$. So it is zero.
+\end{proof}
+
+\section{Monotone payoffs}
+
+\begin{theorem}[Uniqueness and existence for monotone payoffs]
+  \label{thm:mean-field-monotone}
+  \lean{GameTheoryLib.MeanFieldGame.IsMonotone, GameTheoryLib.MeanFieldGame.IsStrictAt, GameTheoryLib.MeanFieldGame.value_eq_of_isMonotone, GameTheoryLib.MeanFieldGame.eq_of_isStrictAt, GameTheoryLib.MeanFieldGame.policy_eq_of_isStrictAt, GameTheoryLib.MeanFieldGame.exists_isEquilibrium_of_isMonotone}
+  \leanok
+  \uses{def:mean-field-game, thm:mean-field-vi, thm:monotone-vi}
+  For laws $\nu, \nu'$ on $X \times A$ let
+  $D_t(\nu, \nu') = \sum_{x, a} (r_t(x, a, \nu) - r_t(x, a, \nu'))(\nu(x, a) - \nu'(x, a))$.
+  Let the game be decoupled and \emph{monotone}, that is, $D_t \le 0$ for all $t$.
+  \begin{enumerate}
+    \item Two equilibria are best replies to each other, and $D_t(m^\pi_t, m^{\pi'}_t) = 0$ for
+          all $t$.
+    \item Let $s$ be a function of laws with $D_t(\nu, \nu') < 0$ if $s(\nu) \ne s(\nu')$, for
+          one time $t$. Then $s(m^\pi_t) = s(m^{\pi'}_t)$. For the joint law
+          see~\cite[Theorem~3.3]{GuoLauriere2026}, and~\cite[Theorem~6]{GomesMohrSouza2010} for
+          a related model. If $s$ is the identity, $\pi_t$ and $\pi'_t$ agree at each state
+          with mass.
+    \item If states and actions are finite and payoffs are continuous in the population law, an
+          equilibrium exists. Without monotonicity this follows from Kakutani's
+          theorem~\cite[Theorem~3.2]{GuoLauriere2026}, which is not formalized here.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-vi, thm:monotone-vi}
+  Write $V(\nu, m)$ for the value of $m$ in the environment $\nu$. For flows $m, m'$,
+  \[
+    \sum_t D_t(m_t, m'_t) = \bigl(V(m, m) - V(m, m')\bigr) + \bigl(V(m', m') - V(m', m)\bigr).
+  \]
+  At two equilibria both brackets are nonnegative and no term on the left is positive, so all
+  are zero. This gives~(1) and~(2). For~(3), the left side is
+  $-\langle F(m) - F(m'), m - m' \rangle$ for the field $F$ of Theorem~\ref{thm:mean-field-vi},
+  so $F$ is monotone and Theorem~\ref{thm:monotone-vi} applies.
+\end{proof}
+
+\begin{proposition}[Two sites and the taste for company]
+  \label{prop:two-sites-monotone}
+  \lean{GameTheoryLib.Examples.TwoSites.crossGain_one, GameTheoryLib.Examples.TwoSites.isMonotone, GameTheoryLib.Examples.TwoSites.isStrictAt_one, GameTheoryLib.Examples.TwoSites.isEquilibrium_stay_and_move}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-monotone}
+  In the two-site game, $D_1(\nu, \nu') = -2\kappa (p - p')^2$ for the shares $p, p'$ of $\nu$
+  and $\nu'$ at the second site, and $D_0 = 0$. So the game is monotone for $\kappa \ge 0$, and
+  strictly at time $1$ in the state law for $\kappa > 0$. If $\kappa < 0$ and $c = 0$, it is an
+  equilibrium that everyone stays, and also that everyone moves.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:two-sites}
+  The formula is a direct computation. For the last claim, use the gain
+  $(q' - q)\kappa(1 - 2q)$ from the proof of Proposition~\ref{prop:two-sites} with $q = 0$ and
+  $q = 1$.
+\end{proof}
+
+\section{Potential games}
+
+\begin{theorem}[Potentials and equilibria]
+  \label{thm:mean-field-potential}
+  \lean{GameTheoryLib.MathlibExtras.mix, GameTheoryLib.MeanFieldGame.IsPotential, GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_of_forall_le, GameTheoryLib.MeanFieldGame.IsPotential.exists_isEquilibrium, GameTheoryLib.MeanFieldGame.IsPotential.isEquilibrium_iff, GameTheoryLib.MeanFieldGame.IsPotential.isMonotone}
+  \leanok
+  \uses{def:mean-field-game, thm:mean-field-flows, thm:mean-field-vi, thm:mean-field-monotone}
+  A \emph{potential} is a family of functions $\Phi_t$ of laws on $X \times A$ such that, for all
+  laws $\nu, \nu'$, the right derivative of $s \mapsto \Phi_t((1 - s)\nu + s\nu')$ at $0$ is
+  $\sum_{x, a} r_t(x, a, \nu)(\nu'(x, a) - \nu(x, a))$. For differentiable potentials
+  see~\cite[\S2.7]{GuoLauriere2026}. Let the game be decoupled.
+  \begin{enumerate}
+    \item If $m^\pi$ maximizes $\sum_t \Phi_t(m_t)$ over the population flows, $\pi$ is an
+          equilibrium.
+    \item If states and actions are finite and each $\Phi_t$ is continuous, an equilibrium
+          exists.
+    \item If each $\Phi_t$ is concave, the converse of~(1) holds~\cite[Theorem~1]{GeistEtAl2022}
+          and the game is monotone. The source is about discounted games and proves an equivalence between concavity and
+          monotonicity~\cite[Property~1]{GeistEtAl2022}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-flows, thm:mean-field-vi}
+  Let $m$ be a feasible flow. Mixtures of $m^\pi$ and $m$ are feasible, hence population flows by
+  Theorem~\ref{thm:mean-field-flows}. At a maximizer the derivative towards $m$ is at most zero,
+  and it equals the gain from $m^\pi$ to $m$ in the environment $m^\pi$. Part~(2) follows by
+  compactness. A concave function lies below its tangents, so
+  $\sum_t (\Phi_t(m_t) - \Phi_t(m^\pi_t))$ is at most this gain, which is nonpositive in
+  equilibrium. Adding the tangent inequalities at $\nu$ and $\nu'$ gives monotonicity.
+\end{proof}
+
+\begin{proposition}[Two sites with a potential, and pushing]
+  \label{prop:pushing-cost}
+  \lean{GameTheoryLib.Examples.TwoSites.isPotential, GameTheoryLib.Examples.PushingCost.isPotential, GameTheoryLib.Examples.PushingCost.sum_potential_le, GameTheoryLib.Examples.PushingCost.isEquilibrium_iff}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-potential}
+  \begin{enumerate}
+    \item The two-site game has the potential $\Phi_0(\nu) = -c\,\nu(\text{move})$ and
+          $\Phi_1(\nu) = -\tfrac{\kappa}{2}\sum_x \nu(x)^2$.
+    \item Pushing costs $2/5$ at time $0$. The state at time $1$ is good with probability equal
+          to the share of players who push, and a good state pays $1$. This game has a potential
+          that is largest when everyone pushes, but a policy is an equilibrium if and only if
+          nobody pushes. So decoupled transitions are needed in
+          Theorem~\ref{thm:mean-field-potential}.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Both derivatives are direct computations. If a share $q$ pushes, the value of a player who
+  pushes with probability $q'$ is $q - \tfrac25 q'$, which is largest for $q' = 0$. With $q' = q$
+  the value is $\tfrac35 q$, which is largest for $q = 1$.
+\end{proof}
+
+\section{Finitely many players}
+
+\begin{lemma}[Empirical law of independent draws]
+  \label{lem:empirical-law}
+  \lean{GameTheoryLib.MathlibExtras.empiricalLaw, GameTheoryLib.MathlibExtras.l1Dist, GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le, GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne}
+  \leanok
+  Let $Y_1, \dots, Y_N$ be independent with values in a set of $d$ points, let
+  $\hat\nu = \frac1N \sum_j \delta_{Y_j}$, and let $m$ be a law on this set.
+  \begin{enumerate}
+    \item If each $Y_j$ has law $m$, then
+          $\mathbb{E}\,\lVert \hat\nu - m \rVert_1 \le \sqrt{(d - 1)/N}$.
+    \item If each $Y_j$ except one has law $m$, then
+          $\mathbb{E}\,\lVert \hat\nu - m \rVert_1 \le \sqrt{(d - 1)/N} + 2/N$.
+  \end{enumerate}
+  Here $\lVert \cdot \rVert_1$ is the sum of the absolute differences, which is twice the total
+  variation distance.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  The number of draws at $y$, minus its mean, has variance $N m(y)(1 - m(y))$. By the
+  Cauchy--Schwarz inequality, the squared expected $\ell^1$ norm of these deviations is at most
+  $d N (1 - \sum_y m(y)^2) \le (d - 1) N$. Divide by $N^2$ and take the root. In~(2), the
+  exceptional draw changes the empirical law by at most $2/N$.
+\end{proof}
+
+\begin{definition}[Game with finitely many players]
+  \label{def:mean-field-finite}
+  \lean{GameTheoryLib.MeanFieldGame.playersLaw, GameTheoryLib.MeanFieldGame.finiteGame, GameTheoryLib.MeanFieldGame.withHistory, GameTheoryLib.MeanFieldGame.IsPayoffLipschitz}
+  \leanok
+  \uses{def:mean-field-game, lem:empirical-law}
+  In the $N$-player game, the empirical law $\hat\nu_t$ of the states and actions of all players
+  replaces $\nu_t$ in payoffs and transitions. Given the present, the next states and actions of
+  the players are independent. A player's strategy chooses a mixed action from the time and the
+  player's \emph{whole own history} of states and actions. The payoffs are \emph{$L$-Lipschitz}
+  in a statistic $s$ of states and actions if
+  $\lvert r_t(x, a, \nu) - r_t(x, a, \nu') \rvert \le L \lVert s_*\nu - s_*\nu' \rVert_1$.
+\end{definition}
+
+\begin{theorem}[Mean field equilibria with finitely many players]
+  \label{thm:mean-field-finite}
+  \lean{GameTheoryLib.MeanFieldGame.IsDecoupled.playersLaw_eq, GameTheoryLib.MeanFieldGame.IsDecoupled.map_current_mem_feasibleFlows, GameTheoryLib.MeanFieldGame.IsPayoffLipschitz.isApproxNashEquilibrium, GameTheoryLib.MeanFieldGame.IsDecoupled.exists_forall_isApproxNashEquilibrium, GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_withHistory}
+  \leanok
+  \uses{def:mean-field-finite, lem:empirical-law, thm:mean-field-flows}
+  Let the game be decoupled and let $\pi$ be an $\varepsilon_0$-equilibrium.
+  \begin{enumerate}
+    \item If payoffs are $L$-Lipschitz in a statistic with $d$ values, the profile in which all
+          $N$ players use $\pi$ is an $\varepsilon$-Nash equilibrium with
+          \[
+            \varepsilon = \varepsilon_0
+              + (T + 1) L \Bigl( 2 \sqrt{(d - 1)/N} + 2/N \Bigr).
+          \]
+          Muller et al.\ prove the same order in $N$ for correlated equilibria and another
+          Lipschitz condition~\cite[Theorem~23]{MullerEtAl2022}.
+    \item If states and actions are finite and payoffs are continuous, then for each
+          $\varepsilon > \varepsilon_0$ this profile is an $\varepsilon$-Nash equilibrium for all
+          large $N$ \cite[Theorem~2.1]{GuoLauriere2026}. Saldi, Ba\c{s}ar and Raginsky prove a
+          discounted version~\cite[Theorem~4.1]{SaldiBasarRaginsky2018}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:empirical-law, thm:mean-field-flows}
+  The players are independent, and each player other than the deviating one has law $m^\pi_t$ at
+  time $t$. Replacing $\hat\nu_t$ by $m^\pi_t$ in the payoff of a player costs at most $L$ times
+  the expected $\ell^1$ distance, which Lemma~\ref{lem:empirical-law} bounds by
+  $\sqrt{(d - 1)/N}$ if all players use $\pi$ and by $\sqrt{(d - 1)/N} + 2/N$ after a deviation.
+  Averaging out the history, the flow of the deviating player is feasible, so the deviation
+  gains at most $\varepsilon_0$ against $m^\pi$. For~(2), a continuous function on the simplex is
+  Lipschitz up to any positive error.
+\end{proof}
+
+\begin{theorem}[Payoffs that are affine in the population law]
+  \label{thm:mean-field-affine}
+  \lean{GameTheoryLib.MeanFieldGame.IsDecoupled.payoff_of_affine, GameTheoryLib.MeanFieldGame.IsDecoupled.isApproxNashEquilibrium_of_affine}
+  \leanok
+  \uses{def:mean-field-finite, thm:mean-field-finite}
+  Let the game be decoupled with $r_t(z, \nu) = \sum_w C_t(z, w)\, \nu(w)$ and
+  $\lvert C_t(z, w) - C_t(z, w') \rvert \le D$. If $\pi$ is an $\varepsilon_0$-equilibrium, all
+  $N$ players using $\pi$ is an $\varepsilon$-Nash equilibrium with
+  $\varepsilon = \varepsilon_0 + 2 (T + 1) D / N$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mean-field-finite}
+  Let the others use $\pi$ and let the player have flow $m$. By independence, the player's
+  expected payoff at time $t$ is
+  \[
+    \frac1N \sum_z m_t(z)\, C_t(z, z)
+      + \Bigl(1 - \frac1N\Bigr) \sum_z m_t(z)\, r_t(z, m^\pi_t).
+  \]
+  It differs from $\sum_z m_t(z)\, r_t(z, m^\pi_t)$ by at most $D/N$. Use this for the common
+  policy and for the deviation.
+\end{proof}
+
+\begin{proposition}[Two sites with finitely many players]
+  \label{prop:two-sites-finite}
+  \lean{GameTheoryLib.Examples.TwoSites.isPayoffLipschitz, GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-affine}
+  Let $0 \le c \le \kappa$ and $\kappa > 0$, and let all $N$ players use an equilibrium policy of
+  the two-site game. This is an $\varepsilon$-Nash equilibrium if and only if
+  $\varepsilon \ge c (1 - c/\kappa) / (2N)$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:two-sites, thm:mean-field-affine}
+  Let $q$ be the share that moves. Against the population flow, all policies earn the same. By the
+  exact formula, a player who moves with probability $q'$ then gains $c (q - q')/N$. This is
+  largest for $q' = 0$, and $q = (1 - c/\kappa)/2$.
+\end{proof}
+
+\section{Computing equilibria}
+
+\begin{definition}[Best-reply averaging]
+  \label{def:best-reply-averaging}
+  \lean{GameTheoryLib.MeanFieldGame.IsBestReplyRun, GameTheoryLib.MeanFieldGame.replyGain, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_iff, GameTheoryLib.MeanFieldGame.IsDecoupled.exists_isBestReplyRun}
+  \leanok
+  \uses{def:mean-field-game}
+  In round $k$ the population uses $\pi_k$, and $\beta_k$ is a best reply to its flow $m_k$. The
+  next population flow is $(1 - \gamma_k) m_k + \gamma_k m^{\beta_k}$
+  \cite[\S4.1]{GeistEtAl2022}. Algorithm~2 there has the weights $\gamma_k = 1/(k+2)$ of a plain
+  average, for discounted games. The \emph{gain} $g_k$ is what a single player earns more
+  with $\beta_k$ than with $\pi_k$ against $m_k$. So $\pi_k$ is an $\varepsilon$-equilibrium if
+  and only if $g_k \le \varepsilon$. In a decoupled game with finitely many states and actions, a
+  run exists from every starting policy.
+\end{definition}
+
+\begin{lemma}[Curvature of the total potential]
+  \label{lem:potential-curvature}
+  \lean{GameTheoryLib.MeanFieldGame.IsPotential.hasDerivWithinAt_mix, GameTheoryLib.MeanFieldGame.IsPotential.continuousOn_mix, GameTheoryLib.MeanFieldGame.IsPotential.add_mul_lawGain_le, GameTheoryLib.MeanFieldGame.IsPotential.hasCurvatureBound}
+  \leanok
+  \uses{thm:mean-field-potential, def:mean-field-finite, def:frank-wolfe}
+  If $\Phi$ is a potential and the payoffs are $L$-Lipschitz, $\sum_t \Phi_t(m_t)$ has curvature
+  at most $4 L (T + 1)$ on the population flows.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Let $\nu_u = (1 - u)\nu + u\nu'$. Applying the definition of a potential at $\nu_u$ towards both
+  ends shows that $u \mapsto \Phi_t(\nu_u)$ is continuous with right derivative
+  $\sum_z r_t(z, \nu_u)(\nu'(z) - \nu(z))$. Since $\lVert \nu_u - \nu \rVert_1 \le 2u$, each payoff
+  changes by at most $2Lu$ between $\nu$ and $\nu_u$. So the derivative falls by at most $4Lu$, and
+  integration gives a loss of at most $2Lu^2$ for each time.
+\end{proof}
+
+\begin{theorem}[Error of computed policies]
+  \label{thm:best-reply-averaging}
+  \lean{GameTheoryLib.MeanFieldGame.IsBestReplyRun.isFrankWolfe, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_last, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_best, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxEquilibrium_of_const, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_last, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_best, GameTheoryLib.MeanFieldGame.IsBestReplyRun.isApproxNashEquilibrium_of_const}
+  \leanok
+  \uses{def:best-reply-averaging, lem:potential-curvature, thm:frank-wolfe, thm:mean-field-finite}
+  Let the game be decoupled with finitely many states and actions, a potential $\Phi$ and
+  $L$-Lipschitz payoffs. Let $\Phi$ be concave in~(1) and~(2).
+  \begin{enumerate}
+    \item With $\gamma_k = 2/(k+2)$ and $K \ge 2$, the policy of round $K$ is an
+          $\varepsilon_0$-equilibrium for $\varepsilon_0 = 8 (T + 1) L / \sqrt{K + 2}$. For
+          discounted games this order is in~\cite[Theorem~3]{GeistEtAl2022}.
+    \item With $\gamma_k = 3/(k+3)$ and $K \ge 2$, the policy of the round with the smallest gain
+          among the rounds $0, \dots, K - 1$ is an $\varepsilon_0$-equilibrium for
+          $\varepsilon_0 = 36 (T + 1) L K / ((K + 4)(K - 1))$.
+    \item With $\gamma_k = 1/\sqrt{K}$ and $K \ge 1$, the policy of the round with the smallest
+          gain among the rounds $0, \dots, K - 1$ is an $\varepsilon_0$-equilibrium for
+          $\varepsilon_0 = \bigl(\sum_t \Phi_t(m_{K,t}) - \sum_t \Phi_t(m_{0,t})
+          + 2 (T + 1) L\bigr)/\sqrt{K}$.
+    \item If all $N$ players use one of these policies, this is an $\varepsilon$-Nash equilibrium
+          with $\varepsilon = \varepsilon_0 + (T + 1) L (2\sqrt{(d - 1)/N} + 2/N)$, for payoffs
+          that are Lipschitz in a statistic with $d$ values. Muller et al.\ give such a bound
+          for correlated equilibria, under another Lipschitz condition~\cite[Theorem~23]{MullerEtAl2022}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:potential-curvature, thm:frank-wolfe, thm:mean-field-finite}
+  The value against $m_k$ is the linear model of the total potential at $m_k$. So the run is a
+  Frank--Wolfe run on the set of flows, and its gap is $g_k$. Theorem~\ref{thm:frank-wolfe} with
+  $C = 4L(T + 1)$ gives~(1)--(3), and Theorem~\ref{thm:mean-field-finite} gives~(4).
+\end{proof}
+
+\begin{proposition}[Two rounds on two sites]
+  \label{prop:two-sites-rounds}
+  \lean{GameTheoryLib.Examples.TwoSites.isConcaveOnSimplex_potential, GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff_of_nonpos, GameTheoryLib.Examples.TwoSites.share_two_rounds, GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_two_rounds_iff}
+  \leanok
+  \uses{prop:two-sites-finite, def:best-reply-averaging}
+  In the two-site game with $c = \tfrac12$ and $\kappa = 1$, let nobody move at the start and let
+  $\gamma_k = 2/(k+2)$. After two rounds a share $\tfrac13$ moves. If all $N$ players use this
+  policy, it is an $\varepsilon$-Nash equilibrium if and only if
+  $\varepsilon \ge \tfrac1{18} + \tfrac1{9N}$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:two-sites-finite}
+  Against a share $q$, moving instead of staying gains $\tfrac12 - 2q$. So the best replies are to
+  move for $q = 0$ and to stay for $q = 1$, and the shares are $0, 1, \tfrac13$. With $N$ players and
+  $q = \tfrac13$, a player who moves with probability $q'$ gains
+  $(\tfrac13 - q')\bigl((1 - \tfrac1N)\tfrac16 + \tfrac1{2N}\bigr)$, which is largest for $q' = 0$.
+\end{proof}

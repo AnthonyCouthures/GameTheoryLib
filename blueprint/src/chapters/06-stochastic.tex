@@ -1,30 +1,47 @@
 \chapter{Stochastic and Repeated Games}
 \label{chap:stochastic}
 
-This chapter develops discounted stochastic games and describes the next
-two milestones for the \texttt{Repeated/} pillar.
+This chapter develops discounted stochastic games, no-regret learning and
+regularized learning in the \texttt{Repeated/} pillar, together with approachability.
 \begin{itemize}
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
   \item \textbf{Discounted stochastic games (Phase~5A).}
-        \leanmod{GameTheoryLib.Repeated.Shapley} proves the Bellman contraction.
-        \leanmod{GameTheoryLib.Repeated.Optimality} verifies stationary play
+        \leanmod{GameTheoryLib.Repeated.Stochastic.Shapley} proves the Bellman contraction.
+        \leanmod{GameTheoryLib.Repeated.Stochastic.Optimality} verifies stationary play
         against all behavioral opponents.
-  \item \textbf{Blackwell approachability (Phase~5B, planned).}
-        Half-space steering uses metric projection and finite minimax to
-        control mean-square distance and prove almost-sure convergence.
-  \item \textbf{No-regret learning (Phase~5C, planned):} finite-time Hedge bounds,
-        coarse correlated equilibria, and empirical zero-sum saddles.
+  \item \textbf{Any number of players (Phase~5G).}
+        \leanmod{GameTheoryLib.Repeated.Stochastic.NPlayer} defines values of
+        stationary policies through one-step equations and expectations over paths. It
+        finds deterministic Nash policies in Markov potential games and proves a rate for
+        independent gradient play.
+  \item \textbf{Blackwell approachability (Phase~5B).}
+        \leanmod{GameTheoryLib.Repeated.Approachability} characterizes the convex targets that
+        the average payoff can approach, with a bound on its mean-square distance.
+  \item \textbf{Repeated games with incomplete information (Phase~5H).}
+        \leanmod{GameTheoryLib.Repeated.IncompleteInformation} proves the theorem of Aumann and
+        Maschler on the value of zero-sum games with one informed player.
+  \item \textbf{No-regret learning (Phase~5C).}
+        \leanmod{GameTheoryLib.Repeated.NoRegret} proves finite-time Hedge
+        bounds and relates external regret to coarse correlated equilibria
+        and empirical zero-sum saddles.
+        \leanmod{GameTheoryLib.Repeated.NoRegret.PriceOfAnarchy} extends the price
+        of anarchy bounds of Phase~2H to repeated play.
+  \item \textbf{Regularized learning in games (Phase~5F).}
+        \leanmod{GameTheoryLib.Repeated.NoRegret.DualAveraging} bounds the regret of
+        dual averaging for any strongly convex regularizer.
+        \leanmod{GameTheoryLib.Repeated.Learning} proves convergence to variationally
+        stable sets, and convergence of fictitious play in finite potential games.
 \end{itemize}
-Subphases~5D and~5E (Blackwell comparison of experiments and strategic
-communication) belong to the planned \texttt{Information/} pillar and appear in
-Chapter~\ref{chap:information}.
+Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
+strategic communication (Phase~5E), both in
+\leanmod{GameTheoryLib.Information}.
 
 \section{Trajectory measures for repeated play}
 
 \begin{definition}[History-dependent mixed strategies and trajectory measure]
   \label{def:trajectory-measure}
-  \lean{GameTheoryLib.StochasticGame.History, GameTheoryLib.StochasticGame.Strategy, GameTheoryLib.StochasticGame.stationary, GameTheoryLib.StochasticGame.stepDist, GameTheoryLib.StochasticGame.pathMeasure, GameTheoryLib.Trajectory.law, GameTheoryLib.Trajectory.integral_step, GameTheoryLib.Trajectory.cylinder_step, GameTheoryLib.Trajectory.law_unique}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.History, GameTheoryLib.ZeroSumStochasticGame.Strategy, GameTheoryLib.ZeroSumStochasticGame.stationary, GameTheoryLib.ZeroSumStochasticGame.stepDist, GameTheoryLib.ZeroSumStochasticGame.pathMeasure, GameTheoryLib.MathlibExtras.Trajectory.law, GameTheoryLib.MathlibExtras.Trajectory.integral_step, GameTheoryLib.MathlibExtras.Trajectory.cylinder_step, GameTheoryLib.MathlibExtras.Trajectory.law_unique}
   \leanok
   \uses{def:mixed-extension}
   Fix finite nonempty state and action types $S, U, W$ and a transition kernel
@@ -45,7 +62,7 @@ Chapter~\ref{chap:information}.
           initial state $s_0 \in S$ induces a unique probability measure
           $\Prob_{s_0}^{\sigma, \tau}$ on infinite trajectories
           $(U \times W \times S)^\N$ whose finite-horizon marginals satisfy the
-          product chain rule~\cite[Ch.~5]{Solan2022},~\cite[Ch.~14]{MaschlerSolanZamir2020}.
+          product chain rule~\cite[Ch.~5]{Solan2022},~\cite[Theorem~6.23]{MaschlerSolanZamir2020}.
   \end{enumerate}
   With $s_0$ supplied separately, coordinate $t$ is $z_t=(u_t,w_t,s_{t+1})$.
   If $K_t(h_t)$ is the distribution of $z_t$, the chain rule in Lean reads
@@ -60,7 +77,7 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[Discounted zero-sum stochastic game and Shapley operator]
   \label{def:stochastic-game}
-  \lean{GameTheoryLib.StochasticGame, GameTheoryLib.StochasticGame.discountedCost, GameTheoryLib.StochasticGame.auxiliary, GameTheoryLib.StochasticGame.shapley}
+  \lean{GameTheoryLib.ZeroSumStochasticGame, GameTheoryLib.ZeroSumStochasticGame.discountedCost, GameTheoryLib.ZeroSumStochasticGame.auxiliary, GameTheoryLib.ZeroSumStochasticGame.shapley}
   \leanok
   \uses{def:saddle-point, def:mixed-extension, thm:von-neumann, def:trajectory-measure}
   A \emph{finite discounted zero-sum stochastic game} consists of finite
@@ -93,7 +110,7 @@ Chapter~\ref{chap:information}.
 
 \begin{lemma}[Supremum-norm contraction of the Shapley operator]
   \label{lem:shapley-contraction}
-  \lean{GameTheoryLib.StochasticGame.norm_shapley_sub_le, GameTheoryLib.StochasticGame.contracting_shapley, GameTheoryLib.StochasticGame.existsUnique_fixedPoint}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.norm_shapley_sub_le, GameTheoryLib.ZeroSumStochasticGame.contracting_shapley, GameTheoryLib.ZeroSumStochasticGame.existsUnique_fixedPoint}
   \leanok
   \uses{thm:von-neumann, def:stochastic-game}
   Equipping $\R^S$ with the supremum norm $\|v\|_{\infty} = \max_{s \in S} |v(s)|$,
@@ -127,7 +144,7 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Value and stationary saddle of discounted zero-sum stochastic games]
   \label{thm:shapley-value}
-  \lean{GameTheoryLib.StochasticGame.estimate_succ_sub, GameTheoryLib.StochasticGame.truncated_error, GameTheoryLib.StochasticGame.estimate_error, GameTheoryLib.StochasticGame.stationary_guarantees, GameTheoryLib.StochasticGame.exists_stationary_saddle}
+  \lean{GameTheoryLib.ZeroSumStochasticGame.estimate_succ_sub, GameTheoryLib.ZeroSumStochasticGame.truncated_error, GameTheoryLib.ZeroSumStochasticGame.estimate_error, GameTheoryLib.ZeroSumStochasticGame.stationary_guarantees, GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle}
   \leanok
   \uses{thm:von-neumann, def:stochastic-game, lem:shapley-contraction}
   Let $v^\star \in \R^S$ be the unique fixed point of the Shapley operator
@@ -203,146 +220,711 @@ Chapter~\ref{chap:information}.
   absorbing state do not affect the cost.
 \end{proof}
 
-\section{Blackwell approachability}
+\section{Stochastic games with any number of players}
 
-\begin{definition}[Repeated vector-payoff game and approachability]
-  \label{def:approachable}
-  \uses{def:mixed-extension, lem:metric-projection, def:trajectory-measure}
-  \notready
-  Consider a repeated simultaneous-move game (single-state specialization of
-  Definition~\ref{def:trajectory-measure}) with finite nonempty action sets
-  $U, W$ and vector payoff function $g : U \times W \to \R^d$ equipped with
-  Euclidean norm $\|\cdot\|$. For $T \ge 1$, write
-  $\bar{g}_T = \frac{1}{T} \sum_{t=0}^{T-1} g(u_t, w_t)$ for the empirical
-  average payoff and $d(x, S) = \|x - P_S(x)\|$ (Lemma~\ref{lem:metric-projection})
-  for the Euclidean distance to a nonempty closed convex target $S \subseteq \R^d$.
-  The target $S$ is \emph{approachable} by Player~1 if there exists a
-  history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$
-  there is $T_0 \in \N$ with
+\begin{definition}[Discounted sum along a finite Markov chain]
+  \label{def:discounted-sum}
+  \lean{GameTheoryLib.MathlibExtras.nextMean, GameTheoryLib.MathlibExtras.discountedSum, GameTheoryLib.MathlibExtras.occupancy}
+  \leanok
+  Let $P : S \to \DeltaSimp(S)$ be a transition law on a finite set and let
+  $|\beta| < 1$. For $f : S \to \R$ write $(Pf)(s) = \sum_{y} P(y \mid s)\, f(y)$ and
   \[
-    \Prob^{\sigma, \tau}\!\left(\sup_{T \ge T_0} d(\bar{g}_T, S) \le \varepsilon\right)
-    \;\ge\; 1 - \varepsilon
-    \qquad \text{for every strategy } \tau \text{ of Player~2}
+    D_\beta f \;=\; \sum_{n=0}^{\infty} \beta^n P^n f .
   \]
-  (in particular, $d(\bar{g}_T, S) \to 0$ almost surely under
-  $\Prob^{\sigma, \tau}$)~\cite[Ch.~14]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+  The \emph{discounted occupancy} of $y$ from $s$ is $(D_\beta \mathbf{1}_{y})(s)$.
 \end{definition}
 
-\begin{definition}[Blackwell response condition]
-  \label{def:blackwell-response-set}
-  \uses{def:mixed-extension, def:approachable}
-  \notready
-  Extend $g$ bilinearly to mixed actions by
-  $g(p, q) = \sum_{u \in U} \sum_{w \in W} p(u)\, q(w)\, g(u, w) \in \R^d$.
-  A closed convex target $S \subseteq \R^d$ satisfies the \emph{Blackwell
-  response condition} if for every opponent mixture $q \in \DeltaSimp(W)$ there
-  exists a response $p \in \DeltaSimp(U)$ such that
-  $g(p, q) \in S$~\cite[Ch.~14]{MaschlerSolanZamir2020}.
-\end{definition}
-
-\begin{lemma}[Supporting half-space duality for convex targets]
-  \label{lem:blackwell-halfspace-duality}
-  \uses{thm:von-neumann, lem:metric-projection, def:blackwell-response-set}
-  \notready
-  Let $S \subseteq \R^d$ be nonempty, closed, and convex. Then $S$ satisfies the
-  Blackwell response condition (Definition~\ref{def:blackwell-response-set}) if
-  and only if for every $x \in \R^d \setminus S$, setting
-  $\lambda = x - P_S(x)$, there exists $p \in \DeltaSimp(U)$ such that
-  \[
-    \langle \lambda,\, g(p, q) - P_S(x) \rangle \;\le\; 0
-    \qquad \text{for all } q \in \DeltaSimp(W).
-  \]
+\begin{lemma}[One-step equation of a discounted sum]
+  \label{lem:discounted-sum}
+  \lean{GameTheoryLib.MathlibExtras.discountedSum_eq, GameTheoryLib.MathlibExtras.eq_discountedSum, GameTheoryLib.MathlibExtras.discountedSum_eq_sum_occupancy, GameTheoryLib.MathlibExtras.sum_occupancy}
+  \leanok
+  \uses{def:discounted-sum}
+  $D_\beta f$ is the unique $v : S \to \R$ with $v = f + \beta P v$. It is linear in
+  $f$ and equals the sum of $f$ weighted by the occupancies, which add up to $1/(1-\beta)$.
 \end{lemma}
 
 \begin{proof}
-  \uses{thm:von-neumann, lem:metric-projection}
-  Assume the response condition and fix $x \notin S$, $\lambda = x - P_S(x)$.
-  For every $q \in \DeltaSimp(W)$, pick $p_q \in \DeltaSimp(U)$ with
-  $g(p_q, q) \in S$; Lemma~\ref{lem:metric-projection} gives
-  $\langle \lambda, g(p_q, q) - P_S(x) \rangle \le 0$. Applying
-  Theorem~\ref{thm:von-neumann} to the scalar zero-sum game
-  $c_\lambda(u, w) = \langle \lambda, g(u, w) - P_S(x) \rangle$ produces
-  $p \in \DeltaSimp(U)$ with $\langle \lambda, g(p, q) - P_S(x) \rangle \le 0$
-  for all $q$. Conversely, if the compact convex set
-  $G_q = \{g(p, q) : p \in \DeltaSimp(U)\}$ were disjoint from $S$ for some
-  $q \in \DeltaSimp(W)$, minimizing $z \mapsto \|z - P_S(z)\|$ over $G_q$ would
-  yield $x \in G_q \setminus S$ with $\langle x - P_S(x), z - x \rangle \ge 0$
-  for all $z \in G_q$, hence
-  $\langle x - P_S(x), g(p, q) - P_S(x) \rangle \ge \|x - P_S(x)\|^2 > 0$ for
-  every $p$, contradicting the half-space condition.
+  \leanok
+  \uses{def:discounted-sum}
+  On a finite set $f$ is bounded, so the series converges absolutely. Splitting off
+  its first term gives the equation. The difference $w$ of two solutions satisfies
+  $w = \beta P w$, so $\max |w| \le |\beta| \max |w|$ and $w = 0$.
 \end{proof}
 
-\begin{theorem}[Blackwell's approachability theorem]
-  \label{thm:blackwell-approachability}
-  \uses{lem:metric-projection, def:approachable, def:blackwell-response-set, lem:blackwell-halfspace-duality}
-  \notready
-  Let $S \subseteq \R^d$ be a nonempty closed convex set and set
-  $M = \max_{u, w, u', w'} \|g(u, w) - g(u', w')\|$. Then $S$ is approachable by
-  Player~1 if and only if $S$ satisfies the Blackwell response condition
-  (Definition~\ref{def:blackwell-response-set})~\cite[Ch.~14]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
-  When it holds, the steering strategy $\sigma^\star$---which plays arbitrarily
-  when $\bar{g}_t \in S$ and selects $p_t \in \DeltaSimp(U)$ from
-  Lemma~\ref{lem:blackwell-halfspace-duality} for $x = \bar{g}_t$ otherwise---satisfies,
-  for every opponent strategy $\tau$ and every $T \ge 1$,
-  \[
-    \E^{\sigma^\star, \tau}\!\bigl[d(\bar{g}_T, S)^2\bigr]
-    \;\le\; \frac{4 M^2}{T},
-  \]
-  and $d(\bar{g}_T, S) \to 0$ almost surely under $\Prob^{\sigma^\star, \tau}$.
+\begin{theorem}[Discounted sums as path expectations]
+  \label{thm:discounted-chain}
+  \lean{GameTheoryLib.MathlibExtras.chainLaw, GameTheoryLib.MathlibExtras.integral_chainState, GameTheoryLib.MathlibExtras.integral_tsum_chainState}
+  \leanok
+  \uses{def:discounted-sum, def:trajectory-measure}
+  If $(s_n)$ is the Markov chain with law $P$ started at $s$, then
+  $(D_\beta f)(s) = \E_s\bigl[\sum_{n=0}^{\infty} \beta^n f(s_n)\bigr]$.
 \end{theorem}
 
 \begin{proof}
-  \uses{lem:metric-projection, lem:blackwell-halfspace-duality}
-  Write $D_t = d(\bar{g}_t, S)$ and $y_t = P_S(\bar{g}_t)$. By definition of
-  projection, $D_{t+1}^2 \le \|\bar{g}_{t+1} - y_t\|^2$; expanding
-  $\bar{g}_{t+1} - y_t = \frac{t}{t+1}(\bar{g}_t - y_t) + \frac{1}{t+1}(g_{t+1} - y_t)$
-  and taking conditional expectation given $h_t$, Lemma~\ref{lem:blackwell-halfspace-duality}
-  makes the cross term $\langle \bar{g}_t - y_t,\, \E[g_{t+1} \mid h_t] - y_t \rangle \le 0$.
-  Since $S$ intersects $\operatorname{conv}(g(U \times W))$, we have
-  $\|g_{t+1} - y_t\| \le \|g_{t+1} - \bar{g}_t\| + D_t \le 2M$, so
-  $(t+1)^2 \E[D_{t+1}^2] \le t^2 \E[D_t^2] + 4 M^2$. Telescoping yields
-  $\E[D_T^2] \le 4 M^2 / T$. Applying a maximal martingale/Borel--Cantelli bound
-  along geometric blocks upgrades the $O(1/T)$ mean-square decay to uniform
-  almost-sure approachability. Conversely, if $G_{q^\star} \cap S = \emptyset$
-  for some $q^\star$, the constant strategy $\tau^\star \equiv q^\star$ keeps
-  $\E[g_t \mid h_t]$ separated from $S$ by a strict margin $\delta > 0$ along a
-  unit normal $\lambda$, so concentration of $\langle \lambda, \bar{g}_T \rangle$
-  keeps $d(\bar{g}_T, S) \ge \delta/2$ with probability tending to~$1$.
+  \leanok
+  \uses{def:trajectory-measure}
+  By induction, $\E_s[f(s_n)] = (P^n f)(s)$. Exchange the sum and the expectation,
+  which is allowed because the terms are bounded by a geometric series.
 \end{proof}
 
-\begin{proposition}[Approachable and unapproachable planar targets]
-  \label{prop:planar-approachability-example}
-  \uses{thm:blackwell-approachability}
-  \notready
-  Let $U = W = \{0, 1\}$ with planar vector payoffs $g(0, 0) = (1, 0)$,
-  $g(1, 1) = (0, 1)$, and $g(0, 1) = g(1, 0) = (0, 0)$.
+\begin{definition}[Discounted stochastic game with any number of players]
+  \label{def:n-player-stochastic-game}
+  \lean{GameTheoryLib.StochasticGame, GameTheoryLib.StochasticGame.Policy, GameTheoryLib.StochasticGame.auxiliary, GameTheoryLib.StochasticGame.value, GameTheoryLib.StochasticGame.Strategy, GameTheoryLib.StochasticGame.pathMeasure, GameTheoryLib.StochasticGame.discountedPayoff}
+  \leanok
+  \uses{def:mixed-extension, def:discounted-sum, def:trajectory-measure}
+  Finitely many players observe a state in a finite set $S$ and choose actions
+  $a_i \in A_i$ simultaneously. Player $i$ receives $r_i(s, a)$, the next state has
+  law $P(\cdot \mid s, a)$, and all players discount by
+  $\beta \in [0, 1)$~\cite[\S 2]{LeonardosOvermanPanageasPiliouras2022}.
+  A \emph{stationary policy} $\pi_i : S \to \DeltaSimp(A_i)$ depends only on the
+  current state. The players draw independently, so $\pi$ makes the state a Markov
+  chain, and the \emph{value} $V_i^{\pi}(s)$ is the discounted sum of player $i$'s
+  expected stage payoffs along this chain. More generally, a strategy may depend
+  on all past states and actions. The sequence of joint actions and next states
+  then has a law built as in Definition~\ref{def:trajectory-measure}.
+\end{definition}
+
+\begin{theorem}[Values of stationary policies]
+  \label{thm:stationary-policy-value}
+  \lean{GameTheoryLib.StochasticGame.value_eq, GameTheoryLib.StochasticGame.value_eq_of_auxiliary_eq, GameTheoryLib.StochasticGame.discountedPayoff_stationary}
+  \leanok
+  \uses{def:n-player-stochastic-game}
+  $V^{\pi}$ is the unique solution of
+  \[
+    v_i(s) \;=\; \E_{a \sim \pi(s)}\Bigl[r_i(s, a) + \beta \sum_{y \in S} P(y \mid s, a)\, v_i(y)\Bigr].
+  \]
+  When the action sets are finite, it is also the expected discounted sum of
+  payoffs over infinite paths.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum, def:trajectory-measure}
+  The first part is Lemma~\ref{lem:discounted-sum} for the chain induced by $\pi$.
+  For the second, induction shows that the expected payoff at date $n$ over paths
+  is its average after $n$ steps of this chain. Exchange the sum and the
+  expectation, which is allowed because the terms are bounded by a geometric series.
+\end{proof}
+
+\begin{proposition}[Two players who prefer opposite states]
+  \label{prop:opposing-states}
+  \lean{GameTheoryLib.Examples.OpposingStates.game, GameTheoryLib.Examples.OpposingStates.value_stay, GameTheoryLib.Examples.OpposingStates.value_of_fair}
+  \leanok
+  \uses{thm:stationary-policy-value}
+  Two players each have a favorite state among two and earn two there and zero
+  elsewhere. The state changes exactly when their binary actions
+  differ~\cite[Example~1]{LeonardosOvermanPanageasPiliouras2022}.
   \begin{enumerate}
-    \item The closed convex target $S_1 = \{(x, y) \in [0, 1]^2 : x + y \ge 1/2\}$
-          is approachable by Player~1.
-    \item The target $S_2 = \{(x, y) \in [0, 1]^2 : x + y \ge 2/3\}$ is not
-          approachable: against $q^\star = (1/2, 1/2)$, every $p \in \DeltaSimp(U)$
-          yields $g(p, q^\star) = ((1 - p)/2, p/2)$, separated from $S_2$ by the
-          normal $\lambda = (-1, -1)$.
+    \item If both always choose the first action, the player whose favorite is the
+          first state gets $2/(1-\beta)$ and the other gets zero.
+    \item If one player mixes equally in every state, then whatever the other
+          policy is, a player's value is their current payoff plus $\beta/(1-\beta)$.
   \end{enumerate}
 \end{proposition}
 
 \begin{proof}
+  \leanok
+  \uses{thm:stationary-policy-value}
+  Both follow by checking the one-step equations. In the second case the next
+  state is a fair coin flip.
+\end{proof}
+
+\begin{definition}[Nash policies]
+  \label{def:nash-policy}
+  \lean{GameTheoryLib.StochasticGame.actionValue, GameTheoryLib.StochasticGame.policyGame, GameTheoryLib.StochasticGame.IsApproxNashPolicy, GameTheoryLib.StochasticGame.IsNashPolicy}
+  \leanok
+  \uses{def:nash-eq, def:n-player-stochastic-game}
+  The \emph{action value} $Q_i^\pi(s, a)$ is player $i$'s expected payoff from playing $a$
+  first in state $s$, when the others follow $\pi$ and everyone follows $\pi$ afterwards. A
+  policy $\pi$ is an \emph{$\varepsilon$-Nash policy} if from every first state no player gains
+  more than $\varepsilon$ by changing their stationary policy~\cite[Definition~1]{LeonardosOvermanPanageasPiliouras2022}.
+\end{definition}
+
+\begin{theorem}[Deterministic best responses]
+  \label{thm:policy-best-response}
+  \lean{GameTheoryLib.StochasticGame.value_update_sub, GameTheoryLib.StochasticGame.exists_deterministic_bestResponse, GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le, GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy, GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_le}
+  \leanok
+  \uses{def:nash-policy}
+  Let the state space and the action sets be finite.
+  \begin{enumerate}
+    \item Against stationary opponents, player $i$ has a deterministic stationary policy that
+          is optimal from every first state, among all strategies that depend on the past.
+    \item $\pi$ is a Nash policy if and only if $Q_i^\pi(s, a) \le V_i^\pi(s)$ for all $i$, $s$ and $a$.
+    \item Strategies that depend on the past give the same $\varepsilon$-Nash policies.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum, thm:stationary-policy-value, def:trajectory-measure}
+  If player $i$ changes from $\pi_i$ to $q$, the uniqueness in Lemma~\ref{lem:discounted-sum}
+  shows that their value changes by the discounted sum of $\sum_a q(a \mid s)Q_i^\pi(s, a) -
+  V_i^\pi(s)$ along the new chain. So an action that improves on $\pi_i$ in one step at some
+  state gives a policy that is better there and nowhere worse. The deterministic policy
+  with the largest sum of values cannot be improved in this way. The one-step inequality
+  then holds after every history, which bounds the payoff of every strategy.
+\end{proof}
+
+\begin{definition}[Markov potential]
+  \label{def:markov-potential}
+  \lean{GameTheoryLib.StochasticGame.IsMarkovPotential}
+  \leanok
+  \uses{def:potential-games, def:nash-policy}
+  A \emph{Markov potential} is a function $\Phi_s(\pi)$ for each first state $s$ such that, if
+  player $i$ alone changes their policy, $\Phi_s$ changes exactly as
+  $V_i(s)$~\cite[Definition~2]{LeonardosOvermanPanageasPiliouras2022}.
+\end{definition}
+
+\begin{theorem}[Nash policies without mixing]
+  \label{thm:markov-potential-nash}
+  \lean{GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash}
+  \leanok
+  \uses{def:markov-potential}
+  A Markov potential game with finitely many states and actions has a deterministic Nash
+  policy~\cite[Theorem~3.1]{LeonardosOvermanPanageasPiliouras2022}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response}
+  Let the players choose deterministic policies and earn the sum of their values over all
+  first states. This finite game has the exact potential $\sum_s \Phi_s$ and hence a
+  pure equilibrium. By the previous proof no action improves on it in one step.
+\end{proof}
+
+\begin{proposition}[Sufficient conditions]
+  \label{prop:markov-potential-conditions}
+  \lean{GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq, GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame, GameTheoryLib.StochasticGame.isMarkovPotential_of_payoff_eq_add}
+  \leanok
+  \uses{def:markov-potential}
+  A Markov potential exists if the actions do not move the state and every state game has
+  an exact potential, or if the players' payoffs differ only by
+  constants~\cite[\S 3]{LeonardosOvermanPanageasPiliouras2022}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum}
+  Take the discounted sum of the expected potentials, or of the expected common payoff.
+\end{proof}
+
+\begin{proposition}[Potentials in all states are not enough]
+  \label{prop:opposing-states-potential}
+  \lean{GameTheoryLib.Examples.OpposingStates.isExactPotential_stateGame, GameTheoryLib.Examples.OpposingStates.isNashPolicy_fair, GameTheoryLib.Examples.OpposingStates.not_isNashPolicy_single, GameTheoryLib.Examples.OpposingStates.not_exists_isMarkovPotential}
+  \leanok
+  \uses{prop:opposing-states, def:markov-potential}
+  In the game of Proposition~\ref{prop:opposing-states} the payoffs ignore the actions, so
+  every state game has a constant potential. If $\beta > 0$, no deterministic policy is a
+  Nash policy and there is no Markov
+  potential~\cite[Example~1]{LeonardosOvermanPanageasPiliouras2022}. Mixing equally is a Nash policy.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:markov-potential-nash, thm:policy-best-response}
+  Against a deterministic opponent each player can choose the next state, and the players
+  want different ones. Theorem~\ref{thm:markov-potential-nash} then excludes a Markov potential.
+\end{proof}
+
+\begin{definition}[Policy gradient and stationary policies]
+  \label{def:policy-gradient}
+  \lean{GameTheoryLib.StochasticGame.visits, GameTheoryLib.StochasticGame.policyGradient, GameTheoryLib.StochasticGame.linearGain, GameTheoryLib.StochasticGame.HasMismatchBound, GameTheoryLib.StochasticGame.IsApproxStationary, GameTheoryLib.StochasticGame.IsUnitBallStationary}
+  \leanok
+  \uses{def:nash-policy, def:discounted-sum}
+  Let the first state have law $\mu$, and let $\nu^\pi(s)$ be the expected discounted number of
+  visits to $s$. The \emph{policy gradient} of player $i$ is $\nu^\pi(s)\,Q_i^\pi(s, a)$. The
+  \emph{linearized gain} from $\pi_i$ to $q$ is
+  \[
+    g_i^\pi(q) \;=\; \sum_{s, a} \nu^\pi(s)\, Q_i^\pi(s, a)\,\bigl(q(a \mid s) - \pi_i(a \mid s)\bigr).
+  \]
+  A policy is \emph{$\varepsilon$-stationary} if $g_i^\pi(q) \le \varepsilon$ for all $i$ and $q$. A
+  number $D$ is a \emph{mismatch bound} if under every policy, from every first state,
+  $1 - \beta$ times the expected discounted visits to $y$ is at most $D\mu(y)$.
+\end{definition}
+
+\begin{theorem}[Stationary policies are approximate Nash policies]
+  \label{thm:stationary-nash}
+  \lean{GameTheoryLib.StochasticGame.IsApproxStationary.isApproxNashPolicy, GameTheoryLib.StochasticGame.IsUnitBallStationary.isApproxNashPolicy, GameTheoryLib.StochasticGame.isApproxStationary_zero_iff, GameTheoryLib.StochasticGame.hasMismatchBound_of_le}
+  \leanok
+  \uses{def:policy-gradient}
+  An $\varepsilon$-stationary policy is a $\frac{D\varepsilon}{1-\beta}$-Nash policy, in every
+  stochastic game. If $\mu \ge m > 0$ at every state, then $D = 1/m$ is a mismatch bound, and the
+  Nash policies are exactly the $0$-stationary policies. In~\cite[Theorem~1]{ZhangRenLi2024}, every
+  policy only has to visit every state, and Nash policies are for a random first state. If only
+  joint changes in the Euclidean unit ball are tested, the bound is
+  $\sqrt{2|S|}\,\frac{D\varepsilon}{1-\beta}$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response, lem:discounted-sum}
+  The exact gain of $q$ is a sum of one-step gains weighted by the visits under the new
+  policy. Replace the one-step gains by those of the best actions, which are nonnegative.
+  Bound the visits by $D\mu/(1-\beta)$ and use $\mu \le \nu^\pi$. The case of one player is
+  in~\cite[Lemma~4.1]{AgarwalKakadeLeeMahajan2021}. For the unit ball, move the fraction
+  $1/\sqrt{2|S|}$ of the way to $q$.
+\end{proof}
+
+\begin{remark}[Two corrections]
+  The source has the factor $\sqrt{|S|}$, but two policies of one player can be at the distance
+  $\sqrt{2|S|}$. Its coefficient $D$ covers only the visits from a random first state, while
+  Nash policies are defined from every first
+  state~\cite[Lemma~4.2 and Definition~3]{LeonardosOvermanPanageasPiliouras2022}.
+\end{remark}
+
+\begin{proposition}[Both corrections are needed]
+  \label{prop:one-mistake}
+  \lean{GameTheoryLib.Examples.OneMistake.isUnitBallStationary, GameTheoryLib.Examples.OneMistake.isApproxNashPolicy_iff, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy, GameTheoryLib.Examples.OneMistake.not_isApproxNashPolicy_corrected, GameTheoryLib.Examples.OneMistake.bound_eq_one}
+  \leanok
+  \uses{def:policy-gradient}
+  A policy that is wrong at one state $s_0$ loses exactly one. In the unit ball it is
+  $\mu(s_0)/\sqrt 2$-stationary. The bound of the source is smaller than one if there is one
+  state, or if there are two and $\mu(s_0) < 1$. With one state, the corrected
+  bound is exactly one. With two equally likely states, the factor $\sqrt{2|S|}$ alone is not
+  enough: with the coefficient $D = 1$ of the source, the bound is still smaller than one.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the unit ball the probability of the right action at $s_0$ is at most $1/\sqrt 2$.
+\end{proof}
+
+\begin{theorem}[The policy gradient as a derivative]
+  \label{thm:policy-gradient-derivative}
+  \lean{GameTheoryLib.StochasticGame.hasDerivWithinAt_value, GameTheoryLib.StochasticGame.IsMarkovPotential.hasDerivWithinAt}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  $g_i^\pi(q)$ is the derivative at $t = 0$ of player $i$'s value, averaged over $\mu$, when they
+  play $(1-t)\pi_i + tq$~\cite[Lemma~3]{ZhangRenLi2024}. It is also the derivative of every Markov
+  potential.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response}
+  The exact gain is $t$ times a discounted sum along the new chain. This sum
+  converges to the one along the old chain, because the chains differ by a multiple of $t$.
+\end{proof}
+
+\begin{theorem}[Quadratic bound for a Markov potential]
+  \label{thm:markov-potential-smooth}
+  \lean{GameTheoryLib.StochasticGame.smoothness, GameTheoryLib.StochasticGame.sqDist, GameTheoryLib.StochasticGame.IsMarkovPotential.abs_sub_sub_sum_linearGain_le, GameTheoryLib.MathlibExtras.l1Dist_independentProduct_le}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  Let the payoffs lie in $[-R, R]$ and $L = (1+\beta)R\sum_i |A_i| / (1-\beta)^3$. For all
+  policies $\pi$ and $\pi'$, the potential $\Phi_\mu = \sum_s \mu(s)\Phi_s$ satisfies
+  \[
+    \Bigl| \Phi_\mu(\pi') - \Phi_\mu(\pi) - \sum_i g_i^\pi(\pi_i') \Bigr|
+      \;\le\; \frac{L}{2}\, \|\pi' - \pi\|^2 .
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:policy-best-response, lem:discounted-sum}
+  Let the players change one after the other. Each change is given exactly by the one-step
+  gains. The players who moved before change the action values and the chain by at most a
+  multiple of their $\ell^1$ changes $\delta_j$. The errors add up to at most
+  $\frac{(1+\beta)R}{2(1-\beta)^3}\bigl(\sum_i \delta_i\bigr)^2$. Apply the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{remark}[Known constants]
+  The bound with $2$ in place of $1 + \beta$ follows from the Lipschitz bound for the gradient
+  in~\cite[Lemma~18]{ZhangRenLi2024}, and~\cite[Lemma~D.3]{AgarwalKakadeLeeMahajan2021} treats one
+  player. The constant $2n\beta\max_i|A_i|/(1-\beta)^3$ of~\cite[Lemma~4.4]{LeonardosOvermanPanageasPiliouras2022}
+  has a factor $\beta$ that should not be there.
+\end{remark}
+
+\begin{theorem}[Rate of independent gradient play]
+  \label{thm:gradient-play-rate}
+  \lean{GameTheoryLib.MathlibExtras.simplexProjection, GameTheoryLib.StochasticGame.gradientStep, GameTheoryLib.StochasticGame.gradientPlay, GameTheoryLib.StochasticGame.gradientStep_eq_self_iff, GameTheoryLib.StochasticGame.IsMarkovPotential.mul_sqDist_gradientStep_le, GameTheoryLib.StochasticGame.IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay, GameTheoryLib.StochasticGame.IsMarkovPotential.exists_isApproxNashPolicy_gradientPlay_of_le}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  In each round every player adds $1/L$ times their policy gradient to their policy and projects
+  onto the mixed actions in each state. Let $\Phi_\mu$ increase by at most $C$ between any two
+  policies, and let $D$ be a mismatch bound. If
+  \[
+    T \;\ge\; \frac{16\,|S|\,L\,C\,D^2}{(1-\beta)^2\varepsilon^2},
+  \]
+  one of the first $T$ policies is an $\varepsilon$-Nash policy. One can always take
+  $C = 2nR/(1-\beta)$ and $D = 1/\min_s \mu(s)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:markov-potential-smooth, thm:stationary-nash}
+  By the inequality for the projection and Theorem~\ref{thm:markov-potential-smooth}, a round of
+  length $d$ raises $\Phi_\mu$ by at least $\frac L2 d^2$. So one of the first $T$ rounds has
+  $d^2 \le 2C/(LT)$. The policy before this round is $2\sqrt{2|S|}\,Ld$-stationary. Apply
+  Theorem~\ref{thm:stationary-nash}.
+\end{proof}
+
+\begin{remark}[What the rate says]
+  The rate is known. Theorem~3 of~\cite{ZhangRenLi2024} bounds the average of the squared gains.
+  Theorem~4.5 of~\cite{LeonardosOvermanPanageasPiliouras2022} has the constants that are
+  corrected above. The result is about the best round with exact gradients, and $D$ can be large. The
+  former theorem also states that the gains tend to zero, without a rate. This is not proved here.
+\end{remark}
+
+\begin{proposition}[Repeated coordination]
+  \label{prop:coordination-play}
+  \lean{GameTheoryLib.Examples.CoordinationPlay.one_div_le_of_lower_bound, GameTheoryLib.Examples.CoordinationPlay.not_lower_bound, GameTheoryLib.Examples.CoordinationPlay.gradientPlay_uniform, GameTheoryLib.Examples.CoordinationPlay.value_uniform_lt}
+  \leanok
+  \uses{def:policy-gradient, def:markov-potential}
+  Two players repeat a game forever and earn one when their actions agree~\cite[Table~1]{ZhangRenLi2024}.
+  \begin{enumerate}
+    \item Every $L$ for which the bound of Theorem~\ref{thm:markov-potential-smooth} holds in this
+          game is at least $1/(1-\beta)$. The constant of the source is smaller than this for
+          $\beta \le 1/10$.
+    \item Gradient play that starts at equal mixing stays there. This Nash policy has half of
+          the largest value.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:gradient-play-rate}
+  At equal mixing all linearized gains are zero. If both players then change so that they
+  never agree, the value falls by $1/(2(1-\beta))$, and the squared distance is one.
+\end{proof}
+
+\section{Blackwell approachability}
+
+\begin{definition}[Repeated game with vector payoffs]
+  \label{def:vector-game}
+  \lean{GameTheoryLib.VectorGame, GameTheoryLib.VectorGame.Strategy, GameTheoryLib.VectorGame.pathLaw, GameTheoryLib.VectorGame.average, GameTheoryLib.VectorGame.expectedPayoff}
+  \leanok
+  \uses{def:mixed-extension, def:trajectory-measure}
+  Two players with finite nonempty action sets $U, W$ repeatedly choose actions at the same time
+  and observe both choices. The payoff $g : U \times W \to E$ takes values in a real inner product
+  space~\cite[Definition~14.1]{MaschlerSolanZamir2020}. For $T \ge 1$, write
+  $\bar{g}_T = \frac{1}{T} \sum_{t=0}^{T-1} g(u_t, w_t)$ for the average payoff. The expected
+  payoff of independent mixtures is
+  $g(p, q) = \sum_{u \in U} \sum_{w \in W} p(u)\, q(w)\, g(u, w)$.
+\end{definition}
+
+\begin{definition}[Approachability]
+  \label{def:approachable}
+  \lean{GameTheoryLib.VectorGame.Approaches, GameTheoryLib.VectorGame.IsApproachable, GameTheoryLib.VectorGame.Approaches.ae_tendsto}
+  \leanok
+  \uses{def:vector-game}
+  Let $S \subseteq E$ be nonempty, and let $d(x, S)$ be the distance of $x$ from $S$. The target $S$ is
+  \emph{approachable} by Player~1 if there exists a history-dependent strategy $\sigma$ such that for every $\varepsilon > 0$ there is
+  $T_0 \in \N$ with
+  \[
+    \Prob^{\sigma, \tau}\!\left(d(\bar{g}_T, S) < \varepsilon \text{ for all } T \ge T_0\right)
+    \;>\; 1 - \varepsilon
+    \qquad \text{for every strategy } \tau \text{ of Player~2}
+  \]
+  (in particular, $d(\bar{g}_T, S) \to 0$ almost surely under
+  $\Prob^{\sigma, \tau}$)~\cite[Definition~14.2]{MaschlerSolanZamir2020},~\cite{Blackwell1956}.
+\end{definition}
+
+\begin{definition}[Blackwell response condition]
+  \label{def:blackwell-response-set}
+  \lean{GameTheoryLib.VectorGame.IsResponsive}
+  \leanok
+  \uses{def:vector-game}
+  A target $S \subseteq E$ satisfies the \emph{Blackwell response condition} if for every opponent
+  mixture $q \in \DeltaSimp(W)$ there exists a response $p \in \DeltaSimp(U)$ such that
+  $g(p, q) \in S$.
+\end{definition}
+
+\begin{lemma}[Responses and half-spaces]
+  \label{lem:blackwell-halfspace-duality}
+  \lean{GameTheoryLib.VectorGame.IsResponsive.exists_iConvexComb_le, GameTheoryLib.VectorGame.isResponsive_iff_forall_halfspace}
+  \leanok
+  \uses{thm:von-neumann, def:blackwell-response-set}
+  Let $S$ be closed and convex. Then $S$ satisfies the Blackwell response condition if and only if
+  for every continuous linear form $f$ and every $c$ with $f \le c$ on $S$, there exists
+  $p \in \DeltaSimp(U)$ such that $f(g(p, w)) \le c$ for every action
+  $w \in W$~\cite[Theorems~14.21 and~14.24, Exercise~14.16]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:von-neumann}
+  Assume the response condition. In the scalar zero-sum game with cost $f(g(u, w))$, every $q$ has
+  a response of cost at most $c$. By Theorem~\ref{thm:von-neumann} one mixture $p$ has cost at most
+  $c$ against every $w$. Conversely, let $S$ not meet the compact convex set
+  $\{g(p, q) : p \in \DeltaSimp(U)\}$ for some $q$. A continuous linear form separates the two sets
+  strictly, which contradicts the half-space condition.
+\end{proof}
+
+\begin{theorem}[Steering toward a convex target]
+  \label{thm:blackwell-steering}
+  \lean{GameTheoryLib.VectorGame.Steers, GameTheoryLib.VectorGame.IsResponsive.exists_steers, GameTheoryLib.VectorGame.integral_sq_infDist_le_of_closest, GameTheoryLib.VectorGame.Steers.integral_sq_infDist_le, GameTheoryLib.VectorGame.IsResponsive.exists_forall_integral_sq_infDist_le}
+  \leanok
+  \uses{lem:metric-projection, def:vector-game, lem:blackwell-halfspace-duality}
+  Let $S$ be nonempty, complete and convex and satisfy the Blackwell response condition, and set
+  $M = \max_{u, w, u', w'} \|g(u, w) - g(u', w')\|$. Let $\sigma^\star$ choose, after an average
+  payoff $a$, a mixture $p$ with $\langle a - P_S(a), g(p, w) - P_S(a) \rangle \le 0$ for every
+  $w$. Then, for every opponent strategy $\tau$ and every $T \ge 1$,
+  \[
+    \E^{\sigma^\star, \tau}\!\bigl[d(\bar{g}_T, S)^2\bigr]
+    \;\le\; \frac{4 M^2}{T}
+  \]
+  \cite[Lemma~14.15]{MaschlerSolanZamir2020}. More generally, let $S$ be any set, and replace $P_S(a)$
+  by a point of $S$ closest to $a$. If such mixtures exist and no payoff is farther than $K$ from
+  these points, the bound is $K^2 / T$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:metric-projection, lem:blackwell-halfspace-duality}
+  Lemma~\ref{lem:blackwell-halfspace-duality} for $f = \langle a - P_S(a), \cdot \rangle$ gives the
+  mixtures. Write $D_t = d(\bar{g}_t, S)$ and $y_t = P_S(\bar{g}_t)$, and let $g_{t+1}$ be the payoff
+  of the next stage. By definition of the projection,
+  \[
+    (t+1)^2 D_{t+1}^2 \le \|t (\bar{g}_t - y_t) + (g_{t+1} - y_t)\|^2 .
+  \]
+  The cross term has nonpositive conditional expectation. The target contains some $z = g(p, q)$,
+  which is within $M$ of every payoff. As $P_S$ is nonexpansive, $\|y_t - z\| \le M$, so
+  $\|g_{t+1} - y_t\| \le 2M$. Hence
+  $(t+1)^2 \E[D_{t+1}^2] \le t^2 \E[D_t^2] + 4 M^2$. For $t = 0$, use $D_1 \le M$.
+\end{proof}
+
+\begin{theorem}[Blackwell's approachability theorem]
+  \label{thm:blackwell-approachability}
+  \lean{GameTheoryLib.VectorGame.isApproachable_iff_isResponsive, GameTheoryLib.VectorGame.approaches_of_integral_sq_infDist_le, GameTheoryLib.VectorGame.Approaches.isResponsive}
+  \leanok
+  \uses{def:approachable, def:blackwell-response-set, thm:blackwell-steering}
+  A nonempty complete convex target $S$ is approachable by Player~1 if and only if it satisfies the
+  Blackwell response condition
+  (Definition~\ref{def:blackwell-response-set})~\cite[Exercise~14.16 and Theorem~14.24]{MaschlerSolanZamir2020}.
+  The original theorem is in~\cite{Blackwell1956}.
+  When it holds, $d(\bar{g}_T, S) \to 0$ almost surely under $\Prob^{\sigma^\star, \tau}$ for every
+  $\tau$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blackwell-steering, lem:blackwell-halfspace-duality}
+  By Theorem~\ref{thm:blackwell-steering} and Markov's inequality,
+  $\Prob(d(\bar{g}_{k^2}, S) > \varepsilon) \le 4 M^2 / (k^2 \varepsilon^2)$, which is summable.
+  Between the times $k^2$ and $(k+1)^2$ the average moves by at most $2M/k$. A union bound gives a
+  time $T_0$ that does not depend on $\tau$. Conversely, if
+  $\{g(p, q^\star) : p \in \DeltaSimp(U)\}$ does not meet $S$ for some $q^\star$, let Player~2 always
+  play $q^\star$. A hyperplane separates this compact convex set strictly from $S$, and the expectation of
+  $\bar{g}_T$ stays on the wrong side. Payoffs are bounded, so approachability would make the expected
+  distance tend to zero.
+\end{proof}
+
+\begin{theorem}[B-sets are approachable]
+  \label{thm:blackwell-b-set}
+  \lean{GameTheoryLib.VectorGame.IsBSet, GameTheoryLib.VectorGame.IsBSet.exists_forall_integral_sq_infDist_le, GameTheoryLib.VectorGame.IsBSet.isApproachable, GameTheoryLib.VectorGame.isApproachable_iff_isBSet}
+  \leanok
+  \uses{def:approachable, thm:blackwell-approachability}
+  A set $S$ is a \emph{B-set} if every point $x \notin S$ in the convex hull of the payoffs has a
+  closest point $y$ in $S$ and a mixture $p$ with $\langle y - x, g(p, w) - y \rangle \ge 0$ for
+  every $w$. Every B-set is approachable by Player~1. If $M$ bounds the distances from a point of $S$ to
+  the payoffs, some strategy keeps the expected squared distance of the average payoff after $T$ stages
+  at most $9 M^2 / T$. A nonempty complete convex set is approachable
+  if and only if it is a B-set~\cite[Theorems~14.14 and~14.24]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blackwell-steering, thm:blackwell-approachability}
+  Let $z \in S$, and let $M$ bound the distances from $z$ to the payoffs. The averages are within $M$
+  of $z$, so their closest points are within $M$ of them, and all payoffs are within $3M$ of these
+  points. As in Theorem~\ref{thm:blackwell-steering}, this gives the bound $9 M^2 / T$, and
+  approachability follows as in Theorem~\ref{thm:blackwell-approachability}. For
+  the converse with a convex $S$, the mixtures of Theorem~\ref{thm:blackwell-steering} show that $S$
+  is a B-set.
+\end{proof}
+
+\begin{proposition}[A B-set cut to a ball]
+  \label{prop:truncated-b-set}
+  \lean{GameTheoryLib.Examples.TruncatedTarget.isBSet_target, GameTheoryLib.Examples.TruncatedTarget.not_isBSet_inter_closedBall, GameTheoryLib.Examples.TruncatedTarget.isApproachable_inter_closedBall}
+  \leanok
+  \uses{thm:blackwell-b-set}
+  Let Player~1 choose between the payoffs $(-4, 0)$ and $(0, 4)$. The set
+  $\{(-3, 4), (0, -1), (-1, 3)\}$ is a B-set. Its part in the ball of radius $4$ around $0$, which
+  contains the payoffs, is approachable but is not a B-set.
+\end{proposition}
+
+\begin{proof}
+  \leanok
   \uses{thm:blackwell-approachability}
-  Against $q = (1 - \alpha, \alpha)$, playing $u = 0$ when $\alpha \le 1/2$
-  yields $(1 - \alpha, 0) \in S_1$, and playing $u = 1$ when $\alpha > 1/2$
-  yields $(0, \alpha) \in S_1$, so Theorem~\ref{thm:blackwell-approachability}
-  certifies approachability of $S_1$. For $S_2$, every $g(p, q^\star)$ satisfies
-  $x + y = 1/2 < 2/3$, violating the Blackwell response condition.
+  From the point $(t - 4, t)$ with $0 \le t \le 4$, a closest point of the set is $(-3, 4)$ if
+  $t \le 1/2$ and $(-1, 3)$ otherwise, and one of the payoffs satisfies the condition. The ball does not
+  contain $(-3, 4)$. The remaining point closest to $(-4, 0)$ is $(0, -1)$, and both payoffs lie
+  strictly on the wrong side. Player~1 can mix the payoffs to reach $(-1, 3)$ in every stage.
+\end{proof}
+
+\begin{proposition}[Responses to planar targets]
+  \label{prop:planar-responses}
+  \lean{GameTheoryLib.Examples.PlanarTargets.isResponsive_target_iff}
+  \leanok
+  \uses{def:blackwell-response-set}
+  Let $U = W = \{0, 1\}$ with planar payoffs $g(0, 0) = (1, 0)$, $g(1, 1) = (0, 1)$, and
+  $g(0, 1) = g(1, 0) = (0, 0)$. The target $\{(x, y) : x + y \ge c\}$ satisfies the Blackwell
+  response condition if and only if $c \le 1/2$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The coordinates of $g(p, q)$ add up to $p_0 q_0 + p_1 q_1$. Against $q = (1/2, 1/2)$ this is
+  $1/2$. In general, choosing the more likely action of the opponent gives at least $1/2$.
+\end{proof}
+
+\begin{proposition}[Approachable planar targets]
+  \label{prop:planar-approachability-example}
+  \lean{GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff}
+  \leanok
+  \uses{thm:blackwell-approachability, prop:planar-responses}
+  In the game of Proposition~\ref{prop:planar-responses}, the target $\{(x, y) : x + y \ge c\}$ is
+  approachable if and only if $c \le 1/2$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The target is a closed half-plane, so Theorem~\ref{thm:blackwell-approachability} applies.
+\end{proof}
+
+\section{Repeated games with incomplete information}
+
+\begin{definition}[Concave envelope]
+  \label{def:concave-envelope}
+  \lean{GameTheoryLib.MathlibExtras.concaveEnvelope, GameTheoryLib.MathlibExtras.le_concaveEnvelope, GameTheoryLib.MathlibExtras.iConvexComb_le_concaveEnvelope, GameTheoryLib.MathlibExtras.concaveEnvelope_le, GameTheoryLib.MathlibExtras.iConvexComb_concaveEnvelope_le}
+  \leanok
+  Let $f$ be a bounded function on the distributions on $S$. Its \emph{concave envelope} at $p$ is
+  $\operatorname{cav} f(p) = \sup \sum_k \mu_k f(q_k)$ over all finite averages
+  $p = \sum_k \mu_k q_k$. It is the smallest concave function above
+  $f$~\cite[(14.131)]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Optimal splittings and linear bounds]
+  \label{lem:concave-envelope}
+  \lean{GameTheoryLib.MathlibExtras.isCompact_convexHull, GameTheoryLib.MathlibExtras.exists_iConvexComb_eq_concaveEnvelope, GameTheoryLib.MathlibExtras.concaveEnvelope_le_iConvexComb, GameTheoryLib.MathlibExtras.exists_iConvexComb_lt}
+  \leanok
+  \uses{def:concave-envelope}
+  Let $S$ be finite and $f$ continuous. Some splitting attains $\operatorname{cav} f(p)$. For every
+  $c > \operatorname{cav} f(p)$ there is $a \in \R^S$ with $\langle a, p \rangle < c$ and
+  $f(q) \le \langle a, q \rangle$ for all $q$~\cite[Exercise~14.33 (e)]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  By Carath\'eodory's theorem, the convex hull of the graph of $f$ is compact. Its points above $p$
+  are the values of the splittings of $p$. Separate $(p, c)$ from the closed convex set of points on
+  or below the hull. The hyperplane is not vertical, because $(p, f(p))$ is in this set.
+\end{proof}
+
+\begin{definition}[One informed player]
+  \label{def:incomplete-info-game}
+  \lean{GameTheoryLib.IncompleteInfoGame, GameTheoryLib.IncompleteInfoGame.averageGame, GameTheoryLib.IncompleteInfoGame.averageGameValue, GameTheoryLib.IncompleteInfoGame.expectedCost, GameTheoryLib.IncompleteInfoGame.upperValue, GameTheoryLib.IncompleteInfoGame.lowerValue, GameTheoryLib.IncompleteInfoGame.IsUniformValue}
+  \leanok
+  \uses{def:vector-game, thm:von-neumann}
+  A state $s$ is drawn once with distribution $p$ on a finite set $S$. Player~2 learns $s$, and
+  Player~1 only knows $p$. They repeat the zero-sum game with cost $c_s(i, j)$ of Player~1 and observe
+  all actions, but Player~1 does not observe the costs. Let $u(p)$ be the value of the one-stage game
+  with cost $\sum_s p(s) c_s$. A number $v$ is the \emph{uniform value} if, for every
+  $\varepsilon > 0$, each player has one strategy that guarantees $v$ up to $\varepsilon$ in all long
+  enough games~\cite[Remark~14.32 and Definition~14.28]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Private lotteries]
+  \label{lem:private-lottery}
+  \lean{GameTheoryLib.VectorGame.exists_strategy_integral_eq, GameTheoryLib.MathlibExtras.exists_mul_iConvexComb_eq}
+  \leanok
+  \uses{def:vector-game}
+  For every lottery over finitely many strategies of Player~2 there is one strategy that gives every
+  finite history the same probability, against every strategy of
+  Player~1~\cite[Theorem~6.26]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Before each choice, draw a strategy from the conditional distribution given the history, which only
+  depends on the probabilities of Player~2's own past choices. The probability of a history is a product of one factor for each player. The factor of
+  Player~2 telescopes to the average of their factors under the drawn strategies.
+\end{proof}
+
+\begin{proposition}[Guarantee of the informed player]
+  \label{prop:informed-guarantee}
+  \lean{GameTheoryLib.IncompleteInfoGame.exists_forall_averageGameValue_le_expectedCost, GameTheoryLib.IncompleteInfoGame.exists_forall_iConvexComb_le_expectedCost, GameTheoryLib.IncompleteInfoGame.exists_forall_concaveEnvelope_le_expectedCost, GameTheoryLib.IncompleteInfoGame.concaveEnvelope_le_lowerValue}
+  \leanok
+  \uses{def:incomplete-info-game, lem:private-lottery, lem:concave-envelope}
+  Player~2 has a strategy that guarantees $\operatorname{cav} u(p)$ in every number of
+  stages~\cite[Exercise~14.33 (a)--(d)]{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Let $p = \sum_k \mu_k q_k$ be an optimal splitting. In state $s$, draw $k$ with probability
+  $\mu_k q_k(s) / p(s)$ and always play optimally in the average game of $q_k$. Given $k$, the state has
+  the distribution $q_k$, so every stage costs at least $u(q_k)$ on average.
+\end{proof}
+
+\begin{proposition}[Guarantee of the uninformed player]
+  \label{prop:uninformed-guarantee}
+  \lean{GameTheoryLib.IncompleteInfoGame.isResponsive_costVector, GameTheoryLib.IncompleteInfoGame.exists_forall_integral_average_le, GameTheoryLib.IncompleteInfoGame.exists_forall_expectedCost_le, GameTheoryLib.IncompleteInfoGame.upperValue_le}
+  \leanok
+  \uses{def:incomplete-info-game, thm:blackwell-steering, lem:blackwell-halfspace-duality, lem:concave-envelope}
+  Let $u(q) \le \langle a, q \rangle$ for all $q$, and let $M$ be the diameter of the vectors
+  $(c_s(i, j))_s$. Player~1 has a strategy whose expected average cost after $T \ge 1$ stages is at most
+  $a_s + 2M/\sqrt{T}$ in every state $s$, against every strategy. Hence they can guarantee every number above
+  $\operatorname{cav} u(p) + 2M/\sqrt{T}$~\cite[Exercise~14.33 (e)--(o)]{MaschlerSolanZamir2020}. In the source,
+  one strategy works for all these numbers, and there is no rate.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  A linear form that is bounded above on $\{x \le a\}$ has nonnegative weights. Up to a factor, they are
+  a distribution $q$, and an optimal mixture in its average game costs at most
+  $u(q) \le \langle a, q \rangle$. By Lemma~\ref{lem:blackwell-halfspace-duality}, the target
+  $\{x \le a\}$ satisfies the Blackwell response condition. Now use Theorem~\ref{thm:blackwell-steering}
+  and choose $a$ by Lemma~\ref{lem:concave-envelope}.
+\end{proof}
+
+\begin{theorem}[Aumann and Maschler]
+  \label{thm:aumann-maschler}
+  \lean{GameTheoryLib.IncompleteInfoGame.tendsto_upperValue, GameTheoryLib.IncompleteInfoGame.tendsto_lowerValue, GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope, GameTheoryLib.IncompleteInfoGame.IsUniformValue.unique}
+  \leanok
+  \uses{prop:informed-guarantee, prop:uninformed-guarantee}
+  The best bound that each player can guarantee in $T$ stages converges to $\operatorname{cav} u(p)$, and
+  $\operatorname{cav} u(p)$ is the uniform
+  value~\cite[Exercise~14.33]{MaschlerSolanZamir2020}. The original theorem is
+  in~\cite{AumannMaschler1995}. We do not prove that the two bounds agree for a fixed $T$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Both guarantees differ by at most $2M/\sqrt{T}$. The strategies do not depend on $T$.
+\end{proof}
+
+\begin{proposition}[Hide or reveal]
+  \label{prop:hidden-state}
+  \lean{GameTheoryLib.Examples.HiddenState.averageGameValue_eq, GameTheoryLib.Examples.HiddenState.exists_forall_le_expectedCost, GameTheoryLib.Examples.HiddenState.isUniformValue_of_nonneg, GameTheoryLib.Examples.HiddenState.isUniformValue_zero, GameTheoryLib.Examples.HiddenState.isResponsive_below, GameTheoryLib.Examples.HiddenState.not_isApproachable_of_subset_below}
+  \leanok
+  \uses{thm:aumann-maschler, thm:blackwell-approachability}
+  There are two states and two actions, and Player~1 pays $c$ if both actions agree with the state. Then
+  $u(p) = c\, p_0 p_1$. For $c \ge 0$ this is the uniform value, and Player~2 guarantees it without using
+  the state. For $c \le 0$ the uniform value is $0$~\cite[Exercises~14.29 and~14.30]{MaschlerSolanZamir2020}.
+  For $c = 1$, Player~1 can keep the average costs in the two states below $p_1^2$ and $p_0^2$. For
+  $p_0 \ne 1/2$ they cannot keep them below $p_1/2$ and $p_0/2$, as Exercise~14.29~(d) claims.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  If both players choose each action with the probability of the other state, the opponent is
+  indifferent. The function $u$ is concave for $c \ge 0$. For $c \le 0$, split $p$ into the two point
+  masses. For $c = 1$, the tangent of $u$ at $p$ is $\langle (p_1^2, p_0^2), \cdot \rangle$. If Player~2
+  chooses action $0$ with the probability $x = (1/2 + p_1)/2$ and Player~1 with the probability $y$, then
+  $xy \le p_1/2$ and $(1-x)(1-y) \le p_0/2$ give $(p_1 - 1/2)^2 \le 0$.
 \end{proof}
 
 \section{No-regret learning and coarse correlated equilibria}
 
 \begin{definition}[External regret and the Hedge algorithm]
   \label{def:external-regret-hedge}
+  \lean{GameTheoryLib.NoRegret.externalRegret, GameTheoryLib.NoRegret.externalRegret_le_iff, GameTheoryLib.NoRegret.hedge, GameTheoryLib.NoRegret.hedge_zero, GameTheoryLib.NoRegret.hedge_weights}
+  \leanok
   \uses{def:mixed-extension}
-  \notready
-  Fix a finite nonempty action set $A$ and an online sequence of bounded loss
-  vectors $\ell_t : A \to [0, 1]$ ($t = 0, \dots, T - 1$).
+  Fix a finite nonempty action set $A$ and an online sequence of real loss
+  vectors $\ell_t : A \to \R$ ($t = 0, \dots, T - 1$).
   \begin{enumerate}
     \item The \emph{external regret} of a sequence of mixed strategies
           $(p_t)_{t < T}$ in $\DeltaSimp(A)$ is
@@ -365,10 +947,11 @@ Chapter~\ref{chap:information}.
 
 \begin{theorem}[Finite-time regret bound for Hedge]
   \label{thm:hedge-regret-bound}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_exp_le, GameTheoryLib.NoRegret.externalRegret_hedge_le, GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le}
+  \leanok
   \uses{def:external-regret-hedge}
-  \notready
   For every loss sequence $\ell_t : A \to [0, 1]$ ($t < T$) and every
-  $\eta > 0$, the Hedge algorithm satisfies~\cite[Corollary~2.2]{CesaBianchiLugosi2006}
+  $\eta > 0$, the Hedge algorithm satisfies~\cite[Theorem~2.2]{CesaBianchiLugosi2006}
   \[
     \mathrm{Reg}_T \;\le\; \frac{\ln |A|}{\eta} + \frac{\eta T}{8}.
   \]
@@ -378,6 +961,7 @@ Chapter~\ref{chap:information}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:external-regret-hedge}
   Set $L_t(a) = \sum_{s < t} \ell_s(a)$ and $W_t = \sum_{a \in A} e^{-\eta L_t(a)}$.
   Since $\ell_t(a) \in [0, 1]$, Hoeffding's lemma yields
@@ -391,8 +975,9 @@ Chapter~\ref{chap:information}.
 
 \begin{definition}[Approximate coarse correlated equilibrium]
   \label{def:coarse-correlated-eq}
+  \lean{GameTheoryLib.StrategicGame.IsApproxCCE, GameTheoryLib.StrategicGame.deviationLoss}
+  \leanok
   \uses{def:strategic-game, def:mixed-extension}
-  \notready
   Let $G$ be a finite strategic game with finite player set $N$, finite nonempty
   action sets $(A_i)_{i \in N}$, and real payoffs $u_i$. For $\varepsilon \ge 0$,
   a joint distribution $\mu \in \DeltaSimp\bigl(\prod_{j \in N} A_j\bigr)$ is an
@@ -401,28 +986,39 @@ Chapter~\ref{chap:information}.
   \[
     \E_{\sigma \sim \mu}\!\bigl[u_i\dev{\sigma}{i}{a}\bigr]
     \;\le\;
-    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon
+    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon.
   \]
-  \cite[\S7.4]{CesaBianchiLugosi2006}.
+  At $\varepsilon=0$ these are the Hannan set inequalities
+  of~\cite[\S7.4]{CesaBianchiLugosi2006}.
 \end{definition}
 
 \begin{theorem}[No-regret dynamics yield coarse correlated equilibria]
   \label{thm:noregret-cce}
+  \lean{GameTheoryLib.NoRegret.empirical, GameTheoryLib.NoRegret.iConvexComb_empirical, GameTheoryLib.StrategicGame.iConvexComb_deviationLoss, GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff, GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le}
+  \leanok
   \uses{def:external-regret-hedge, def:coarse-correlated-eq}
-  \notready
-  Suppose players in a finite strategic game $G$ play mixed strategies
-  $(p_{i,t})_{i \in N}$ independently over rounds $t = 0, \dots, T - 1$,
+  Let $T\ge 1$ and let $N$ be finite and nonempty. Suppose the players
+  of $G$ draw independently within each round $t<T$ from $(p_{i,t})_{i \in N}$,
   inducing product distributions $\mu_t = \bigotimes_{i \in N} p_{i,t}$ and
   empirical joint distribution $\bar{\mu}_T = \frac{1}{T} \sum_{t=0}^{T-1} \mu_t$.
-  If every player $i \in N$ has average external regret (with respect to
-  realized opponent mixtures) at most $\varepsilon_i \ge 0$, then $\bar{\mu}_T$
-  is an $\varepsilon$-CCE for $\varepsilon = \max_{i \in N} \varepsilon_i$~\cite[\S7.4]{CesaBianchiLugosi2006}.
+  Use the loss $\ell_{i,t}(a)=-\E_{\sigma\sim\mu_t}[u_i\dev{\sigma}{i}{a}]$.
+  Then $\bar{\mu}_T$ is an $\varepsilon$-CCE exactly when every player's
+  average external regret is at most $\varepsilon$. In particular, individual
+  bounds $\varepsilon_i\ge 0$ give $\varepsilon=\max_i\varepsilon_i$
+  by the finite-time form of~\cite[\S7.4]{CesaBianchiLugosi2006}.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:external-regret-hedge, def:coarse-correlated-eq}
-  Fix $i \in N$ and $a \in A_i$. By linearity of expectation over the uniform
-  time average $\bar{\mu}_T$,
+  Resampling coordinate $i$ independently from $p_{i,t}$ preserves the
+  product law. In particular,
+  \[
+    \langle p_{i,t},\ell_{i,t}\rangle
+      =-\sum_{a\in A_i}p_{i,t}(a)\,\E_{\sigma\sim\mu_t}[u_i\dev{\sigma}{i}{a}]
+      =-\E_{\sigma\sim\mu_t}[u_i(\sigma)].
+  \]
+  For each fixed action $a\in A_i$, linearity of the time average gives
   \[
     \E_{\sigma \sim \bar{\mu}_T}\!\bigl[u_i\dev{\sigma}{i}{a} - u_i(\sigma)\bigr]
     \;=\;
@@ -431,68 +1027,468 @@ Chapter~\ref{chap:information}.
     \;\le\; \frac{1}{T} \mathrm{Reg}_{i, T}
     \;\le\; \varepsilon_i \;\le\; \varepsilon.
   \]
+  Maximizing over $a$ attains the regret term, giving the converse.
+\end{proof}
+
+\begin{theorem}[Price of anarchy of no-regret play]
+  \label{thm:noregret-poa}
+  \lean{GameTheoryLib.StrategicGame.deviationLoss_eq, GameTheoryLib.StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le}
+  \leanok
+  \uses{def:external-regret-hedge, def:coarse-correlated-eq, thm:smooth-poa}
+  Let a game with real payoffs and finite action sets be $(\lambda, \mu)$-smooth at $\tau$ for
+  an objective $C$ that is at most the social cost. Let the players draw independently from
+  $\mu_t$ in each round $t < T$. With the losses of Theorem~\ref{thm:noregret-cce},
+  \[
+    (1 - \mu) \sum_{t < T} \E_{\mu_t}[C]
+    \;\le\;
+    T \lambda\, C(\tau) + \sum_{i \in N} \mathrm{Reg}_{i, T}.
+  \]
+  This is an explicit form of~\cite[Theorem~3.3]{Roughgarden2015}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:external-regret-hedge, def:coarse-correlated-eq, thm:smooth-poa}
+  Apply Theorem~\ref{thm:smooth-poa}(2) in each round. The errors of player $i$ add up to the
+  regret against $\tau_i$, which is at most $\mathrm{Reg}_{i, T}$.
 \end{proof}
 
 \begin{theorem}[Empirical marginals in zero-sum no-regret play]
   \label{thm:noregret-zerosum-saddle}
+  \lean{GameTheoryLib.ZeroSumGame.rowLoss, GameTheoryLib.ZeroSumGame.columnLoss, GameTheoryLib.ZeroSumGame.mixedSaddleGap, GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq, GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_le, GameTheoryLib.ZeroSumGame.minimax_mem_averageCost_Icc, GameTheoryLib.ZeroSumGame.empirical_cost_errors_le}
+  \leanok
   \uses{def:mixed-extension, thm:von-neumann, def:external-regret-hedge}
-  \notready
   In a finite cost-form zero-sum game $G = (U, W, c)$, suppose mixed sequences
   $(p_t, q_t)_{t < T}$ ($T \ge 1$) achieve average external regrets at most
-  $\varepsilon_1$ for the minimizer and $\varepsilon_2$ for the maximizer. Let
+  $\varepsilon_1$ for the minimizer and $\varepsilon_2$ for the maximizer.
+  Write $r_1,r_2$ for the actual average regrets with losses $M(u,q_t)$
+  and $1-M(p_t,w)$ respectively. Let
   $\bar{p}_T = \frac{1}{T} \sum_{t < T} p_t$ and
   $\bar{q}_T = \frac{1}{T} \sum_{t < T} q_t$. Then $(\bar{p}_T, \bar{q}_T)$ has
-  mixed saddle gap at most $\varepsilon_1 + \varepsilon_2$~\cite[\S7.2]{CesaBianchiLugosi2006}:
+  the following mixed saddle gap, quantifying~\cite[\S7.3, Remark~7.4]{CesaBianchiLugosi2006}.
   \[
     \sup_{q \in \DeltaSimp(W)} M(\bar{p}_T, q)
     \;-\;
     \inf_{p \in \DeltaSimp(U)} M(p, \bar{q}_T)
-    \;\le\; \varepsilon_1 + \varepsilon_2.
+    \;=\;r_1+r_2\;\le\; \varepsilon_1 + \varepsilon_2.
   \]
-  Consequently, both $M(\bar{p}_T, \bar{q}_T)$ and
-  $\frac{1}{T} \sum_{t < T} M(p_t, q_t)$ lie within $\varepsilon_1 + \varepsilon_2$
+  The cost $M(\bar{p}_T, \bar{q}_T)$ is within $\varepsilon_1+\varepsilon_2$
   of the minimax value of $G$ (Theorem~\ref{thm:von-neumann}).
+  For the average stage cost $C_T=\frac{1}{T}\sum_{t<T}M(p_t,q_t)$ the
+  error is at most $\max(\varepsilon_1,\varepsilon_2)$, hence at most
+  their sum when the two bounds are nonnegative.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   \uses{def:mixed-extension, thm:von-neumann, def:external-regret-hedge}
-  By bilinearity of $M$ and the maximizer's regret bound, every
-  $q \in \DeltaSimp(W)$ satisfies
-  $M(\bar{p}_T, q) = \frac{1}{T} \sum_{t < T} M(p_t, q) \le \frac{1}{T} \sum_{t < T} M(p_t, q_t) + \varepsilon_2$.
-  Symmetrically, every $p \in \DeltaSimp(U)$ satisfies
-  $\frac{1}{T} \sum_{t < T} M(p_t, q_t) - \varepsilon_1 \le M(p, \bar{q}_T)$.
-  Subtracting the two inequalities bounds the saddle gap by
-  $\varepsilon_1 + \varepsilon_2$, and evaluating at a minimax saddle
-  $(p^\star, q^\star)$ from Theorem~\ref{thm:von-neumann} bounds the value
-  approximation error.
+  Linearity gives $M(u,\bar q_T)=T^{-1}\sum_{t<T}M(u,q_t)$ for every
+  fixed row, and likewise for each fixed column. Pure best responses
+  attain the mixed extrema. Consequently
+  \[
+    \inf_p M(p,\bar q_T)=C_T-r_1,\qquad
+    \sup_q M(\bar p_T,q)=C_T+r_2.
+  \]
+  Their difference is the gap. The cost at the empirical pair lies
+  between them. Testing against a minimax saddle places the value in
+  the same interval and gives both error bounds.
 \end{proof}
 
 \begin{proposition}[Time-average convergence versus last-iterate cycling in matching pennies]
   \label{prop:matching-pennies-cycling}
+  \lean{GameTheoryLib.Examples.MatchingPennies.cycle, GameTheoryLib.Examples.MatchingPennies.cycle_gap, GameTheoryLib.Examples.MatchingPennies.cycle_regrets, GameTheoryLib.Examples.MatchingPennies.cycle_marginals, GameTheoryLib.Examples.MatchingPennies.cycle_saddle, GameTheoryLib.Examples.MatchingPennies.cycle_empirical_gap, GameTheoryLib.Examples.MatchingPennies.hedge_gap_le}
+  \leanok
   \uses{prop:minimax-examples, thm:hedge-regret-bound, thm:noregret-zerosum-saddle}
-  \notready
-  In cost-form matching pennies on $\{0, 1\} \times \{0, 1\}$
-  (Proposition~\ref{prop:minimax-examples}):
+  Consider cost-form matching pennies on $\{0, 1\} \times \{0, 1\}$
+  (Proposition~\ref{prop:minimax-examples}).
   \begin{enumerate}
     \item Along the periodic four-step pure cycle
           $(0, 0) \to (0, 1) \to (1, 1) \to (1, 0)$, every individual iterate
           $(u_t, w_t)$ has maximal saddle gap~$1$, yet over every full period
-          $T = 4k$ both players incur zero external regret and the empirical
+          $T = 4k$ with $k\ge 1$ both players incur zero external regret and the empirical
           marginals $(\bar{p}_T, \bar{q}_T)$ equal the exact uniform mixed
           saddle $(1/2, 1/2)$ with saddle gap~$0$.
-    \item If both players run Hedge with $\eta = \sqrt{8 (\ln 2) / T}$, their
+    \item For $T\ge 1$, if both players run Hedge with $\eta = \sqrt{8 (\ln 2) / T}$, their
           time-averaged marginals $(\bar{p}_T, \bar{q}_T)$ achieve mixed saddle
           gap at most $\sqrt{(2 \ln 2) / T}$.
   \end{enumerate}
 \end{proposition}
 
 \begin{proof}
+  \leanok
   \uses{prop:minimax-examples, thm:hedge-regret-bound, thm:noregret-zerosum-saddle}
   Along each four-step period, both actions occur twice per player and the
   realized cost averages to $1/2$, matching every constant pure action for zero
-  regret; Theorem~\ref{thm:noregret-zerosum-saddle} yields zero gap on the
+  regret. Theorem~\ref{thm:noregret-zerosum-saddle} yields zero gap on the
   uniform marginals, whereas every pure pair $(u, w)$ has
   $\max_{w'} c(u, w') - \min_{u'} c(u', w) = 1$. Part~(2) combines
   Theorem~\ref{thm:hedge-regret-bound} (with $|A| = 2$) and
   Theorem~\ref{thm:noregret-zerosum-saddle}.
+\end{proof}
+
+\section{Regularized learning in games}
+
+Let $K$ be a convex subset of a real inner product space, in most cases the
+feasible set of a game with continuous actions. All feedback is exact.
+
+\begin{definition}[Mirror maps and dual averaging]
+  \label{def:dual-averaging}
+  \lean{GameTheoryLib.MathlibExtras.IsMirrorMap, GameTheoryLib.MathlibExtras.fenchelCoupling, GameTheoryLib.NoRegret.score}
+  \leanok
+  A map $Q$ is a \emph{mirror map} of the regularizer $h$ on $K$ if $Q(y)$ maximizes
+  $\langle y,x\rangle-h(x)$ over $x\in K$, for every score $y$. The \emph{Fenchel coupling} is
+  $F_h(p,y)=h(p)-h(Q(y))-\langle y,p-Q(y)\rangle$~\cite[\S\S3--4]{MertikopoulosZhou2019}.
+  With step sizes $\gamma_n$ and payoff vectors $v_n$, \emph{dual averaging} plays
+  $x_n=Q(y_n)$ and updates $y_{n+1}=y_n+\gamma_nv_n$.
+\end{definition}
+
+\begin{theorem}[Regret of dual averaging]
+  \label{thm:dual-averaging-regret}
+  \lean{GameTheoryLib.MathlibExtras.add_sq_norm_sub_le_of_isMinOn, GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling, GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_le, GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling, GameTheoryLib.Examples.OnlineLinear.regret_eq}
+  \leanok
+  \uses{def:dual-averaging}
+  Let $h$ be $m$-strongly convex on $K$ with $m>0$. For arbitrary vectors $v_k$, every
+  $p\in K$ and every horizon $n$,
+  \[
+    \sum_{k<n}\gamma_k\langle v_k,p-x_k\rangle\;\le\;
+    F_h(p,y_0)+\frac{1}{2m}\sum_{k<n}\gamma_k^2\|v_k\|^2 .
+  \]
+  For payoffs that alternate between $1$ and $-1$ on $[-1,1]$, Euclidean steps
+  $\eta\le1$ have regret exactly $T\eta$ after $2T$ rounds. The bound adds at most $1/(2\eta)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:dual-averaging}
+  A strongly convex function grows quadratically from its minimizer, so
+  $F_h(p,y)\ge\frac m2\|p-Q(y)\|^2\ge0$. With Young's inequality this gives
+  $F_h(p,y')\le F_h(p,y)+\langle y'-y,Q(y)-p\rangle+\|y'-y\|^2/(2m)$.
+  Apply it to each update and add up the inequalities.
+\end{proof}
+
+\begin{proposition}[Projection to a disc]
+  \label{prop:disc-projection}
+  \lean{GameTheoryLib.Examples.DiscProjection.mirror_smul_eq, GameTheoryLib.Examples.DiscProjection.exists_tendsto_one_le_fenchelCoupling}
+  \leanok
+  \uses{def:dual-averaging}
+  Let $h(x)=\|x\|^2/2$ on the unit disc and $p=(1,0)$. There are scores $y_n$ such that $Q(y_n)\to p$ and
+  $F_h(p,y_n)\ge1$ for all $n$. This contradicts what is said about condition~(H3)
+  in~\cite[p.~16]{MertikopoulosZhou2019}. The convergence theorems below do not use this condition.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Let $q_n\to p$ be unit vectors with $q_n\ne p$, and let $y_n=c_nq_n$ with $c_n\ge1$. Then $Q(y_n)=q_n$ and
+  $F_h(p,y_n)=c_n(1-\langle q_n,p\rangle)$. Choose $c_n$ large enough.
+\end{proof}
+
+\begin{proposition}[Projection and Hedge]
+  \label{prop:mirror-map-examples}
+  \lean{GameTheoryLib.MathlibExtras.isMirrorMap_metricProjection, GameTheoryLib.MathlibExtras.strongConvexOn_negEntropy, GameTheoryLib.MathlibExtras.isMirrorMap_softmax, GameTheoryLib.NoRegret.toLp_hedge_weights}
+  \leanok
+  \uses{def:dual-averaging, lem:metric-projection, def:external-regret-hedge}
+  The metric projection onto a nonempty complete convex set is the mirror map of
+  $h(x)=\|x\|^2/2$. On the probability simplex, negative entropy
+  $h(x)=\sum_ax_a\ln x_a$ is $1$-strongly convex and its mirror map is
+  $Q(y)_a=e^{y_a}/\sum_be^{y_b}$. Hedge is therefore dual averaging with
+  $y_0=0$, $\gamma_n=\eta$ and $v_n=-\ell_n$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:dual-averaging, lem:metric-projection}
+  The variational characterization of the projection gives the first claim. For the
+  second, $t\ln t-t^2/2$ is convex on $[0,1]$. Substituting $\ln Q(y)_a$ shows that
+  $\langle y,x\rangle-h(x)$ differs from its value at $Q(y)$ by
+  $\sum_ax_a\ln(Q(y)_a/x_a)\le\sum_a(Q(y)_a-x_a)=0$.
+\end{proof}
+
+\begin{definition}[Variational stability]
+  \label{def:variational-stability}
+  \lean{GameTheoryLib.MathlibExtras.IsVariationallyStable}
+  \leanok
+  A nonempty set $S\subseteq K$ is \emph{variationally stable} for $F$ if
+  $\langle F(x),x-p\rangle\ge0$ for all $x\in K$ and $p\in S$, with equality exactly when
+  $x\in S$. In~\cite[Definition~2.6]{MertikopoulosZhou2019} this is global stability, and $S$ is also closed.
+\end{definition}
+
+\begin{proposition}[Stable sets and equilibria]
+  \label{prop:variational-stability}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff, GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed, GameTheoryLib.MathlibExtras.IsVariationallyStable.convex, GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.not_strictlyMonotoneOn}
+  \leanok
+  \uses{def:variational-stability, def:vi-monotone, thm:constrained-game-vi}
+  A solution of the variational inequality for a strictly monotone field is stable. If $F$
+  is continuous and $K$ closed and convex, a stable set is closed, convex and exactly the
+  solution set of the variational inequality. In a game with convex action sets and
+  differentiable payoffs, a stable set for the weighted gradients consists of the pure Nash
+  equilibria~\cite[Proposition~2.7]{MertikopoulosZhou2019}, even if payoffs are not concave.
+  For the loss $\sqrt{1+x}$ on $[0,1]$, the point $0$ is stable although the derivative is
+  decreasing.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:variational-stability, def:vi-monotone}
+  Strict monotonicity adds a positive term to the variational inequality. For the second
+  claim, test a stable point $x$ at $x+t(y-x)$, divide by $t$ and let $t\to0$.
+  Between two stable points the inner product is both nonnegative and nonpositive.
+  In a game, an equilibrium solves the variational inequality, so it lies in the stable set.
+  Conversely, moving one coordinate away from a stable point never increases that player's
+  payoff, because the derivative along the segment is nonpositive.
+\end{proof}
+
+\begin{definition}[Learning dynamics]
+  \label{def:learning-dynamics}
+  \lean{GameTheoryLib.IsDualAveraging, GameTheoryLib.ConstrainedGame.isDualAveraging_iff}
+  \leanok
+  \uses{def:dual-averaging}
+  Dual averaging for a field $F$ uses $v_n=-F(x_n)$. In a game, each player adds their own
+  payoff gradient to their own score, and $F$ collects the negative gradients.
+\end{definition}
+
+\begin{theorem}[Convergence of dual averaging]
+  \label{thm:dual-averaging-convergence}
+  \lean{GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator, GameTheoryLib.IsDualAveraging.tendsto_infDist, GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI, GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto, GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le, GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le, GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging}
+  \leanok
+  \uses{def:learning-dynamics, def:variational-stability}
+  Let $K$ be compact, $F$ continuous on $K$, $h$ strongly convex, $\gamma_n\ge0$,
+  $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$.
+  \begin{enumerate}
+    \item For every variationally stable set $S$, the distance from $x_n$ to $S$ tends to
+          zero, from any initial score~\cite[Theorem~4.7]{MertikopoulosZhou2019}. If $F$ is
+          strictly monotone, $x_n$ converges to the solution of the variational inequality.
+          For exact gradients~\cite[Theorem~4.6]{MertikopoulosZhou2019} allows more step
+          sizes, but needs a further assumption on $h$.
+    \item If $x_n$ converges, its limit solves the variational inequality. This needs no
+          strong convexity, only $h$ bounded below and $\sum_n\gamma_n=\infty$.
+    \item Let $F$ be $\mu$-strongly monotone with solution $p$, let $\|F\|\le V$ on $K$ with
+          $V>0$, and let $F_h(p,y_0)\le\Omega$ with $\Omega>0$. If $h$ is $m$-strongly convex,
+          $n$ rounds with the constant step $V^{-1}\sqrt{2m\Omega/n}$ satisfy
+          \[
+            \frac{\mu}{n}\sum_{k<n}\|x_k-p\|^2\;\le\;V\sqrt{\frac{2\Omega}{mn}} .
+          \]
+          This needs neither compactness nor the conditions on the steps above. The
+          reference~\cite[Corollary~6.3]{MertikopoulosZhou2019} bounds the average distance
+          under the weaker assumption of strong stability.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:dual-averaging-regret, prop:variational-stability}
+  Fix $p\in S$. Theorem~\ref{thm:dual-averaging-regret} shows that
+  $\sum_n\gamma_n\langle F(x_n),x_n-p\rangle$ converges. By compactness, this inner product
+  is at least some $c_\delta>0$ whenever $x_n$ has distance at least $\delta$ from $S$, so
+  the steps in those rounds have finite sum. The mirror map is Lipschitz, so the distance
+  grows by at most $C\gamma_n$ in one round. Since $\sum_n\gamma_n=\infty$, it returns below
+  $\delta$ infinitely often, and after a late return it can climb only by a small amount.
+  For~(2), if the limit violated the inequality at $z$, then $\langle y_n,z-x_n\rangle$
+  would tend to infinity, but it is at most $h(z)-\inf_Kh$.
+  For~(3), $\langle F(x_k),x_k-p\rangle\ge\mu\|x_k-p\|^2$, so
+  Theorem~\ref{thm:dual-averaging-regret} bounds the average by
+  $\Omega/(\gamma n)+\gamma V^2/(2m)$ for each constant step $\gamma$.
+\end{proof}
+
+\begin{theorem}[Learning without knowing the weights]
+  \label{thm:decentralized-learning}
+  \lean{GameTheoryLib.IsDualAveraging.rescale, GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable, GameTheoryLib.ConstrainedGame.tendsto_of_strictlyMonotoneOn, GameTheoryLib.Examples.WeightedLearning.not_isVariationallyStable, GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging}
+  \leanok
+  \uses{def:learning-dynamics, def:variational-stability}
+  Let $S$ be variationally stable for the field that scales the gradient of player $i$ by
+  some $r_i>0$. Under the assumptions of Theorem~\ref{thm:dual-averaging-convergence},
+  players who follow their own unscaled gradients with their own regularizers approach $S$.
+  In particular, they converge to a Nash equilibrium if the field is strictly monotone for
+  some weights. On $[-1,1]^2$, let two players maximize
+  $w_i(-(x+y)^2/2-(x^2+y^2)/4)$ with $w=(100,1)$. The equilibrium $0$ is not stable for the
+  unscaled gradients, but play converges to it.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:dual-averaging-convergence}
+  Replace the score $y_i$ by $r_iy_i$ and the regularizer $h_i$ by $r_ih_i$. The play is
+  unchanged and follows dual averaging for the scaled field with regularizer
+  $\sum_ir_ih_i(x_i)$, which is strongly convex.
+\end{proof}
+
+\begin{proposition}[Monotonicity is not enough]
+  \label{prop:bilinear-learning}
+  \lean{GameTheoryLib.MathlibExtras.IsMirrorMap.add_inner_le_fenchelCoupling, GameTheoryLib.Examples.BilinearDualAveraging.solvesVI_zero, GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero}
+  \leanok
+  \uses{def:learning-dynamics}
+  In the zero-sum game with payoff $xy$ on $[-1,1]^2$, dual averaging with a
+  continuous strongly convex regularizer does not converge to the equilibrium $0$ unless
+  $x_0=0$, for any steps.
+  The field is monotone but not strictly.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:learning-dynamics}
+  The field is orthogonal to the position, so $F_h(0,y_n)$ never decreases. It is
+  positive if $x_0\ne0$. Testing the mirror map at $2x_n$ bounds it by
+  $h(0)-2h(x_n)+h(2x_n)$, which tends to zero if $x_n\to0$.
+\end{proof}
+
+\begin{theorem}[Learning with a concave potential]
+  \label{thm:learning-concave-potential}
+  \lean{GameTheoryLib.ConstrainedGame.inner_weightedGradient_sub, GameTheoryLib.ConstrainedGame.isVariationallyStable_of_concaveOn_potential, GameTheoryLib.ConstrainedGame.sum_potential_sub_le, GameTheoryLib.ConstrainedGame.tendsto_infDist_isNashEquilibrium_of_potential, GameTheoryLib.Examples.Cournot.tendsto_dualAveraging}
+  \leanok
+  \uses{def:variational-stability, def:learning-dynamics, def:potential-games, thm:concave-potential}
+  Let a game with differentiable payoffs have a weighted potential $P$ that is concave and
+  differentiable on the feasible set. If $P$ attains its maximum, the maximizers are
+  variationally stable for the gradients scaled by $1/w_i$. On a compact feasible set with
+  continuous gradients and steps as in Theorem~\ref{thm:dual-averaging-convergence}, players
+  who follow their own gradients approach the pure Nash equilibria without knowing the
+  weights. In Cournot competition with linear demand and convex continuously differentiable
+  costs, quantities converge to the unique equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:decentralized-learning, thm:concave-potential}
+  Differentiating along feasible segments in one coordinate and adding the players gives
+  $\langle F(x),x-y\rangle=DP(x)(y-x)$ for feasible $x$ and $y$. Concavity bounds this below
+  by $P(y)-P(x)$, and first-order optimality settles the case of equality.
+  Theorem~\ref{thm:concave-potential} identifies maximizers and equilibria.
+\end{proof}
+
+\begin{proposition}[Potentials of mixed extensions]
+  \label{prop:mixed-potential}
+  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension, GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension, GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension, GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension, GameTheoryLib.StrategicGame.exists_isWeightedPotential_mixedExtension_iff, GameTheoryLib.StrategicGame.isExactPotentialGame_mixedExtension_iff, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
+  \leanok
+  \uses{def:mixed-extension, def:potential-games}
+  The expected value of a weighted potential under independent mixed strategies is a
+  potential of the mixed extension with the same weights. Conversely, a weighted potential
+  of the mixed extension restricts to one of the
+  game~\cite[Lemma~2.10]{MondererShapley1996}. In the two-player coordination game, the
+  uniform profile is a mixed equilibrium that does not maximize the expected potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension, def:potential-games}
+  The payoff minus the weighted potential does not depend on the player's own action, so its
+  expected value does not depend on the player's own mixed strategy. For the converse, evaluate
+  the potential at pure actions.
+\end{proof}
+
+\begin{theorem}[Fictitious play in finite potential games]
+  \label{thm:fictitious-play}
+  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.exists_isFictitiousPlay, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle}
+  \leanok
+  \uses{prop:mixed-potential}
+  In a \emph{fictitious play}, every action after the first round is a best response to the
+  empirical distributions of all past actions. In a finite game every first profile starts a
+  fictitious play. In a finite game with a positively weighted
+  potential, these beliefs are eventually an $\varepsilon$-equilibrium, for every
+  $\varepsilon>0$~\cite[Theorem~2.4]{MondererShapley1996}. For identical payoffs this
+  is~\cite[Theorem~A]{MondererShapleyFictitious1996}. In the coordination game, alternating
+  between the two miscoordinated profiles is a fictitious play. Its beliefs converge to the
+  uniform equilibrium, and every round pays zero. If the players instead break the tie of the
+  third round toward the same action, they agree forever and the beliefs converge to a pure
+  equilibrium. So the limit in~\cite[Remark~2]{MondererShapleyFictitious1996} depends on how
+  ties are broken.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:mixed-potential, thm:dual-averaging-convergence}
+  Let $a_t\ge0$ be the sum over the players of their best gains in the expected potential
+  $U$. Beliefs move by $1/(t+2)$ toward the new actions and $U$ is affine in each player's
+  mixture, so $U$ rises by at least $a_t/(t+2)-C/(t+2)^2$. Since $U$ is bounded,
+  $\sum_ta_t/(t+2)<\infty$. Also $a_{t+1}\le a_t+C'/(t+2)$, so $a_t\to0$ by the step size
+  argument of Theorem~\ref{thm:dual-averaging-convergence}.
+\end{proof}
+
+\begin{proposition}[The second-order error with three players]
+  \label{prop:fictitious-play-step}
+  \lean{GameTheoryLib.Examples.FictitiousPlayStep.abs_payoff_le, GameTheoryLib.Examples.FictitiousPlayStep.second_round, GameTheoryLib.Examples.FictitiousPlayStep.rise_lt, GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt}
+  \leanok
+  \uses{thm:fictitious-play}
+  The source normalizes $|U|\le2^{-n}$ and takes $C=1$ in the bound for the rise of
+  $U$~\cite[(1.6)]{MondererShapleyFictitious1996}. This is false for $n=3$. Three players receive
+  $1/8$ if exactly one of them chooses the second action, and $-1/8$ otherwise. If all start with the
+  first action, all switch in the next round. Then $U$ rises by $3/32$, less than the bound $1/8$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Write the expected payoff as a polynomial in the three probabilities. The beliefs move from $0$
+  to $1/2$ for each player.
+\end{proof}
+
+\begin{theorem}[Ces\`aro equivalence and identical-interests fictitious play]
+  \label{thm:fictitious-play-identical-interests}
+  \lean{GameTheoryLib.StrategicGame.ConvergesInBeliefs, GameTheoryLib.StrategicGame.ConvergesInBeliefsCesaro, GameTheoryLib.StrategicGame.HasFictitiousPlayProperty, GameTheoryLib.StrategicGame.IsMixedBestResponseEquiv, GameTheoryLib.StrategicGame.HasIdenticalInterests, GameTheoryLib.StrategicGame.convergesInBeliefs_iff_cesaro, GameTheoryLib.StrategicGame.IsMixedBestResponseEquiv.hasFictitiousPlayProperty_iff, GameTheoryLib.StrategicGame.HasIdenticalInterests.hasFictitiousPlayProperty}
+  \leanok
+  \uses{thm:fictitious-play}
+  In any finite strategic game, a sequence of plays converges in beliefs to equilibrium if and
+  only if the fraction of rounds whose beliefs fail to be an $\varepsilon$-equilibrium tends to
+  zero for every $\varepsilon>0$~\cite[Lemma~1]{MondererShapleyFictitious1996}. Moreover, the
+  fictitious play property is invariant under mixed-strategy best-response equivalence, so every
+  finite game with identical interests has the fictitious play
+  property~\cite[\S 1, p.~263]{MondererShapleyFictitious1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:fictitious-play}
+  Empirical beliefs change by $O(1/t)$ per round, so a violation of $\varepsilon$-equilibrium at
+  round $T$ forces a violation of $(\varepsilon/2)$-equilibrium on a window of length $\Omega(T)$,
+  giving the Ces\`aro equivalence. For mixed-strategy best-response equivalence, compactness of the
+  product of simplices transfers $\delta$-equilibria to $\varepsilon$-equilibria, reducing
+  identical-interests games to Theorem~\ref{thm:fictitious-play}.
+\end{proof}
+
+\begin{theorem}[Miyasawa's theorem for $2\times 2$ games with the diagonal property]
+  \label{thm:miyasawa-2x2}
+  \lean{GameTheoryLib.TwoPlayerGame.IsNondegenerate, GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum, GameTheoryLib.TwoPlayerGame.hasFictitiousPlayProperty_zeroSum, GameTheoryLib.TwoPlayerGame.IsNondegenerate.hasFictitiousPlayProperty}
+  \leanok
+  \uses{thm:fictitious-play-identical-interests}
+  Every $2\times 2$ game with nonzero diagonal payoff differences for both players is
+  best-response equivalent in mixed strategies either to an identical-payoff game or to a
+  zero-sum game with the same property, and therefore has the fictitious play
+  property~\cite[Remark~1]{MondererShapleyFictitious1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:fictitious-play-identical-interests}
+  Rescaling each player's payoffs by the absolute value of their diagonal difference and subtracting
+  opponent-dependent constants produces a common matrix up to sign. The identical-payoff case
+  follows from Theorem~\ref{thm:fictitious-play-identical-interests}. For the zero-sum case,
+  boundary equilibria settle directly and interior equilibria satisfy a quadratic Lyapunov bound
+  $H_{t+1}\le H_t+48$, yielding $O(1/\sqrt{t})$ belief convergence.
+\end{proof}
+
+\begin{proposition}[Tie-breaking, improvement principle, and utility transformations]
+  \label{prop:fictitious-play-fpps}
+  \lean{GameTheoryLib.StrategicGame.StaysOnBestResponse, GameTheoryLib.StrategicGame.HasFPPS, GameTheoryLib.TwoPlayerGame.payoff₁_lt_of_switch, GameTheoryLib.TwoPlayerGame.payoff₂_lt_of_switch, GameTheoryLib.TwoPlayerGame.eventually_const_of_no_simultaneous_switch, GameTheoryLib.Examples.FictitiousPlay.eq_stayPlay_of_staysOnBestResponse, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_of_staysOnBestResponse, GameTheoryLib.Examples.FictitiousPlay.not_hasFPPS, GameTheoryLib.Examples.FictitiousPlayTransform.strictMono_transform, GameTheoryLib.Examples.FictitiousPlayTransform.not_hasFPPS_game, GameTheoryLib.Examples.FictitiousPlayTransform.hasFPPS_transformed}
+  \leanok
+  \uses{thm:fictitious-play}
+  Under the tie-breaking rule of staying on the previous action whenever it remains a best
+  response~\cite[Footnote~6]{MondererShapleyFictitious1996}:
+  \begin{enumerate}
+    \item Every off-diagonal fictitious play of the $2\times 2$ coordination game follows a unique
+          period-$4$ cycle whose beliefs converge to $(1/2,1/2)$, so the coordination game lacks
+          the fictitious play property in strategies (FPPS).
+    \item In any finite two-player identical-payoff game, each switch strictly improves the
+          switching player's payoff against the opponent's last action, so avoiding simultaneous
+          switches forces eventual constancy at a pure Nash equilibrium.
+    \item Contrary to~\cite[Remark~3]{MondererShapleyFictitious1996}, FPPS is not invariant under
+          strictly increasing utility transformations: a single strictly increasing map turns a
+          symmetric $2\times 2$ game without FPPS into one where every fictitious play settles at
+          a pure Nash equilibrium by round~$2$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:fictitious-play}
+  The coordination cycle and transformation counterexample follow by induction on round counts.
+  For the improvement principle, comparing cumulative payoff sums at rounds $t-1$ and $t$ shows
+  that the newly chosen action strictly beats the previous action against the opponent's round-$t$
+  move; without simultaneous switches, the common payoff is strictly increasing at every switch
+  and therefore eventually constant on a finite game.
 \end{proof}

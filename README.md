@@ -1,8 +1,17 @@
 # GameTheoryLib
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25460552.svg)](https://doi.org/10.5281/zenodo.25460552)
+
 **GameTheoryLib** is an open-source Lean 4 + Mathlib library for the mathematical
 foundations of game theory, with emphasis on **dynamic games, control systems,
 optimization, and information theory**.
+
+Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
+([API docs](https://gametheorylib.org/docs/),
+[blueprint](https://gametheorylib.org/blueprint/),
+[formalized papers](https://gametheorylib.org/papers.html),
+[formalize your paper](https://gametheorylib.org/formalize.html),
+[dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
 Stackelberg, variational inequalities, and harmonic decomposition), dynamic
@@ -24,10 +33,10 @@ node check.mjs           # subsequent runs
 ```
 
 No `npm install` is needed. `node check.mjs` checks module/style conventions,
-builds the library and examples with `--wfail` and `-EhasSorry`, runs the
+builds the library, examples and papers with `--wfail` and `-EhasSorry`, runs the
 whole-package axiom sweep in [Audit.lean](Audit.lean), compiles the public-import
 quickstart [tests/Consumer.lean](tests/Consumer.lean) and pillar suites under
-`tests/`, verifies [website/catalog.json](website/catalog.json) against Lean,
+`tests/`, generates the local `website/catalog.json` snapshot from Lean,
 and runs the website test suite (use `--jobs N` to cap parallel Lean checks).
 
 The [toolchain](lean-toolchain) pins Lean `v4.36.0` and
@@ -39,10 +48,57 @@ place and reserve `lake update` for deliberate dependency updates.
 
 Run `node website/build.mjs --serve` (or double-click [serve.bat](serve.bat) on
 Windows) to preview the landing page, interactive pillar-filtered dependency
-graph, worked examples, and axiom audit locally. To also generate the compact
+graph, worked examples, formalized papers and axiom audit locally. To also generate the compact
 `doc-gen4` API reference (`/docs/`) and printable monograph (`blueprint.pdf`)
 locally, run `node docbuild/build.mjs` and `node blueprint/build.mjs` first.
 See [website/README.md](website/README.md) for details.
+
+## Formalized papers
+
+- The [Candogan et al. (2011) map](GameTheoryLib/Papers/Candogan2011.lean)
+  follows all 37 numbered results and examples in the journal on the
+  [papers page](https://gametheorylib.org/papers.html#CMOP11), with
+  [source notes](plans/CMOP11-errata.md) and a companion section for footnote 7
+  and the preprint's Pareto result.
+- The [Monderer & Shapley (1996) map](GameTheoryLib/Papers/MondererShapley1996b.lean)
+  follows all 5 numbered/named results and remarks of *Fictitious Play Property
+  for Games with Identical Interests* on the
+  [papers page](https://gametheorylib.org/papers.html#MS96b), with
+  [source notes](plans/MS96b-errata.md) documenting the three-player bound
+  counterexample to eq. (1.6), the missing tie-breaking rule in Remark 2, and
+  the counterexample to FPPS invariance under increasing utility transformations
+  in Remark 3.
+
+```lean
+import GameTheoryLib.Papers
+
+#check GameTheoryLib.Papers.Candogan2011.theorem4_1
+#check GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9
+#check GameTheoryLib.Papers.MondererShapley1996b.theoremA
+#check GameTheoryLib.Papers.MondererShapley1996b.remark1
+```
+
+Paper wrappers have their own theorem count and stay outside the root import.
+
+Corrections to other papers and books are in the notes on
+[the translation of Bondareva (1963)](plans/Bon63-errata.md), on the core,
+[Christodoulou and Koutsoupias (2005)](plans/CK05-errata.md), on the price of
+anarchy,
+[Geist et al. (2022)](plans/GPL22-errata.md), on mean field games,
+[Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
+[Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
+[Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
+and incomplete information,
+[Mertikopoulos and Zhou (2019)](plans/MZ19-errata.md), on learning,
+[Monderer and Shapley (1996)](plans/MS96-errata.md), on potential games,
+[Muller et al. (2022)](plans/MER22-errata.md), on finitely many players,
+[Sandholm (2015)](plans/San15-errata.md), on evolutionary stability,
+[the 1965 memorandum of Shapley](plans/Sha67-errata.md), on balanced sets,
+[the 1971 report of Shapley](plans/Sha71-errata.md), on convex games,
+[the 1999 preprint of Ui (2000)](plans/Ui00-errata.md), on Shapley values and
+potential games,
+[Voorneveld (2000)](plans/Voo00-errata.md), on best-response potentials, and
+[Voorneveld and Norde (1996)](plans/VN97-errata.md), on ordinal potentials.
 
 ## Library structure
 
@@ -52,70 +108,86 @@ import GameTheoryLib
 open GameTheoryLib
 ```
 
-`import GameTheoryLib` brings in all reusable theory pillars (Phases 0–3, 4A, 5A, and 6A–6B),
-each with its own standalone umbrella import (`GameTheoryLib.MathlibExtras`,
-`GameTheoryLib.NormalForm`, `GameTheoryLib.NormalForm.ZeroSum`,
-`GameTheoryLib.Dynamic`, and `GameTheoryLib.ExtensiveForm`). Worked games and
-counterexamples live separately behind `import GameTheoryLib.Examples`.
+`import GameTheoryLib` brings in all reusable theory pillars (see
+[PHASES.md](PHASES.md) for current phase status), each with its own standalone
+umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
+`GameTheoryLib.NormalForm.ZeroSum`, `GameTheoryLib.Dynamic`,
+`GameTheoryLib.Information`, `GameTheoryLib.Repeated`,
+`GameTheoryLib.ExtensiveForm`, `GameTheoryLib.ExtensiveForm.ZeroSum`,
+`GameTheoryLib.MeanField`, `GameTheoryLib.Coalitional`, and
+`GameTheoryLib.Population`). Worked games and counterexamples live separately behind `import GameTheoryLib.Examples`. See
+[ARCHITECTURE.md](ARCHITECTURE.md) and the
+[API docs](https://gametheorylib.org/docs/) for the full module tree.
 
-- **NormalForm** ([GameTheoryLib.NormalForm](GameTheoryLib/NormalForm.lean):
-  [Basic](GameTheoryLib/NormalForm/Basic.lean),
-  [TwoPlayer](GameTheoryLib/NormalForm/TwoPlayer.lean),
-  [MixedStrategy](GameTheoryLib/NormalForm/MixedStrategy.lean),
-  [Constrained](GameTheoryLib/NormalForm/Constrained.lean),
-  [Dominance](GameTheoryLib/NormalForm/Dominance.lean),
-  [Improvement](GameTheoryLib/NormalForm/Improvement.lean),
+- **[NormalForm](GameTheoryLib/NormalForm.lean)** (including
   [Potential](GameTheoryLib/NormalForm/Potential.lean),
-  [Congestion](GameTheoryLib/NormalForm/Congestion.lean),
-  [Stackelberg](GameTheoryLib/NormalForm/Stackelberg.lean),
-  [ConcaveVI](GameTheoryLib/NormalForm/ConcaveVI.lean), plus
-  [NormalForm.ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean):
-  [SaddlePoint](GameTheoryLib/NormalForm/ZeroSum/SaddlePoint.lean),
-  [MixedStrategy](GameTheoryLib/NormalForm/ZeroSum/MixedStrategy.lean),
-  [Minimax](GameTheoryLib/NormalForm/ZeroSum/Minimax.lean),
-  [Stackelberg](GameTheoryLib/NormalForm/ZeroSum/Stackelberg.lean)):
-  strategic, two-player, cost-form zero-sum, mixed, constrained, and Stackelberg
-  games; iterated strict dominance, unilateral improvement paths, exact / ordinal /
-  generalized ordinal potential convergence, Rosenthal's congestion potential,
-  variational-inequality existence/uniqueness on Hilbert spaces, saddle-point
-  interchangeability, mixed best-response support criteria, and Sion / von Neumann
-  minimax theorems.
-- **Dynamic** ([GameTheoryLib.Dynamic](GameTheoryLib/Dynamic.lean):
-  [Defs](GameTheoryLib/Dynamic/Defs.lean),
-  [Observation](GameTheoryLib/Dynamic/Observation.lean),
-  [Invariance](GameTheoryLib/Dynamic/Invariance.lean),
-  [InvariantCover](GameTheoryLib/Dynamic/InvariantCover.lean),
-  [Guarantees](GameTheoryLib/Dynamic/Guarantees.lean),
-  [Minimax](GameTheoryLib/Dynamic/Minimax.lean),
-  [FeedbackNash](GameTheoryLib/Dynamic/FeedbackNash.lean),
-  [Reachability](GameTheoryLib/Dynamic/Reachability.lean)):
-  finite-horizon trajectories and costs to go, causal observations and
-  policy-lifting refinements, worst-case guarantee monotonicity, minimax dynamic
-  programming and feedback saddles, feedback Nash verification, controlled
-  invariance/safety/reachability, and noiseless invariance covers.
-- **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** covers
-  [finite game trees](GameTheoryLib/ExtensiveForm/Basic.lean) with chance moves
-  and information sets. The [normal-form reduction](GameTheoryLib/ExtensiveForm/NormalForm.lean)
-  preserves expected terminal payoffs and both pure and mixed Nash equilibria.
-  [Kuhn's theorem](GameTheoryLib/ExtensiveForm/Kuhn.lean) identifies mixed and
-  [behavioral strategies](GameTheoryLib/ExtensiveForm/Behavioral.lean) under
-  [perfect recall](GameTheoryLib/ExtensiveForm/PerfectRecall.lean).
-- **MathlibExtras** ([GameTheoryLib.MathlibExtras](GameTheoryLib/MathlibExtras.lean):
-  [StdSimplex](GameTheoryLib/MathlibExtras/StdSimplex.lean),
-  [FirstOrder](GameTheoryLib/MathlibExtras/FirstOrder.lean),
-  [MetricProjection](GameTheoryLib/MathlibExtras/MetricProjection.lean),
-  [PiL2](GameTheoryLib/MathlibExtras/PiL2.lean),
-  [VariationalInequality](GameTheoryLib/MathlibExtras/VariationalInequality.lean)):
-  reusable convex-simplex, concave first-order optimality, Hilbert metric
-  projection, and contracting projected-step lemmas.
-- **Examples** ([GameTheoryLib.Examples](GameTheoryLib/Examples.lean)):
-  worked games and counterexamples covering pure/mixed matching pennies,
-  quadratic minimax thresholds, two-route congestion, Stackelberg commitment
-  and tie-breaking, coupled quadratic VIs, sign cancellation, move-order gaps,
-  backup-power feedback Nash, controlled invariance covers,
-  [sequential entry deterrence](GameTheoryLib/Examples/EntryDeterrence.lean),
-  [imperfect recall](GameTheoryLib/Examples/ImperfectRecall.lean), and
-  [MatchingPenniesExit](GameTheoryLib/Examples/MatchingPenniesExit.lean).
+  [ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean), and
+  [Decomposition](GameTheoryLib/NormalForm/Decomposition.lean)):
+  strategic, two-player, zero-sum, mixed, correlated, coarse correlated,
+  constrained, and Stackelberg games; Nash's existence theorem, dominance elimination, improvement
+  dynamics, exact / weighted / ordinal / best-response / pseudo-potential and
+  congestion games, smoothness and price of anarchy, concave and monotone
+  variational inequalities, harmonic games and Hodge decomposition, quadratic
+  saddles, and Sion / von Neumann minimax theorems.
+- **[Dynamic](GameTheoryLib/Dynamic.lean)** (including
+  [LQ](GameTheoryLib/Dynamic/LQ.lean)):
+  finite-horizon state-space games, causal observations and policy-lifting
+  refinements, worst-case guarantees, minimax dynamic programming, feedback
+  Nash verification, controlled invariance, reachability, invariance covers,
+  and zero-sum / coupled non-zero-sum LQ Riccati feedback laws.
+- **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** (including
+  [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
+  finite game trees with chance moves and information sets, normal-form
+  reduction, behavioral strategies, perfect recall and Kuhn's theorem, backward
+  induction, subgame-perfect equilibria, pure saddle values, and the history-tree
+  bridge to feedback Nash.
+- **[Information](GameTheoryLib/Information.lean)**:
+  static decentralized teams with Radner optimality and statistical experiments
+  with Blackwell garbling comparison for Bayes and minimax risk.
+- **[Repeated](GameTheoryLib/Repeated.lean)** (including
+  [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
+  [Approachability](GameTheoryLib/Repeated/Approachability.lean),
+  [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
+  [Learning](GameTheoryLib/Repeated/Learning.lean)):
+  discounted zero-sum stochastic games (Shapley contraction and stationary mixed
+  saddles), values of stationary policies with any number of players,
+  deterministic Nash policies and a rate for independent gradient play in Markov
+  potential games, finite-time Hedge and dual averaging regret bounds, coarse
+  correlated and zero-sum empirical play, price of anarchy under no-regret play,
+  convergence of dual averaging and fictitious play in games, Blackwell's
+  approachability theorem for convex targets and for B-sets, and the theorem of
+  Aumann and Maschler on repeated games with one informed player.
+- **[MeanField](GameTheoryLib/MeanField.lean)**:
+  discrete-time mean field games, population flows, exact and approximate
+  equilibria, variational-inequality and potential characterizations, monotone
+  existence and uniqueness, finite-population $\varepsilon$-Nash bounds, and
+  best-reply averaging rates.
+- **[Coalitional](GameTheoryLib/Coalitional.lean)**:
+  games with transferable utility and the module they form, imputations, the
+  core, domination, the Shapley value with its axioms and the potential of Hart
+  and Mas-Colell, exact potential games as games whose payoffs are Shapley
+  values, convex games, and the Bondareva–Shapley theorem.
+- **[Population](GameTheoryLib/Population.lean)**:
+  games in large populations, evolutionarily stable states and their
+  characterizations, equilibria of contractive games, and the replicator dynamics
+  with global solutions, iterated elimination of dominated actions and
+  convergence to stable states.
+- **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
+  reusable convex-simplex, Bochner-integral, Hoeffding, trajectory-measure,
+  first-order, Frank–Wolfe, metric-projection, pseudoinverse, graph-flow /
+  Helmholtz, mirror-map, entropy, variational-inequality, Schur-complement, and
+  quadratic-optimization lemmas with no game-theoretic semantics.
+- **[Examples](GameTheoryLib/Examples.lean)** (organized by pillar under
+  [NormalForm](GameTheoryLib/Examples/NormalForm.lean),
+  [Dynamic](GameTheoryLib/Examples/Dynamic.lean),
+  [ExtensiveForm](GameTheoryLib/Examples/ExtensiveForm.lean),
+  [Information](GameTheoryLib/Examples/Information.lean),
+  [Repeated](GameTheoryLib/Examples/Repeated.lean),
+  [MeanField](GameTheoryLib/Examples/MeanField.lean),
+  [Coalitional](GameTheoryLib/Examples/Coalitional.lean), and
+  [Population](GameTheoryLib/Examples/Population.lean)):
+  worked benchmarks and counterexamples paired with each research subphase;
+  browse them on the [examples page](https://gametheorylib.org/examples.html).
 
 ### Worked example: matching pennies with an exit
 
@@ -150,7 +222,10 @@ rev = "COMMIT"
 ```
 
 See [tests/Consumer.lean](tests/Consumer.lean) for a minimal downstream usage
-example checked on every CI run.
+example checked on every CI run, and the
+[Formalize your paper](https://gametheorylib.org/formalize.html) guide
+(verified under `tests/Formalize/`) for worked tutorials on custom games,
+Nash and Stackelberg equilibria, Price of Anarchy, and no-regret bounds.
 
 ## Verification
 
@@ -164,4 +239,5 @@ example checked on every CI run.
 ## License and citation
 
 Licensed under the [Apache License 2.0](LICENSE) (matching Mathlib). If you use
-GameTheoryLib in research, please cite it using [CITATION.cff](CITATION.cff).
+GameTheoryLib in research, please cite it using [CITATION.cff](CITATION.cff)
+(DOI: [10.5281/zenodo.25460552](https://doi.org/10.5281/zenodo.25460552)).

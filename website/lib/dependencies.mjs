@@ -1,5 +1,5 @@
-import { esc, icon, layout, modulePage, page, refs, source } from './html.mjs'
-import { descriptions, modules as moduleNotes, pillarMeta } from './notes.mjs'
+import { brand, esc, icon, layout, modulePage, page, source, themeButton } from './html.mjs'
+import { descriptions, modules as moduleNotes } from './notes.mjs'
 
 function rankOrder(a, b) {
   return (a.order ?? 100) - (b.order ?? 100)
@@ -14,8 +14,13 @@ const pillarAccents = {
   NormalForm: '#9c1963',
   Dynamic: '#4d227a',
   ExtensiveForm: '#7b2c6f',
+  Information: '#086b68',
   Repeated: '#321963',
+  MeanField: '#1f6f43',
+  Coalitional: '#8a3a1c',
+  Population: '#55651a',
   Examples: '#9a5b13',
+  Papers: '#60518c',
 }
 
 function subgroupOf(fileName, pillar) {
@@ -27,8 +32,8 @@ function subgroupOf(fileName, pillar) {
 }
 
 const keepCaps = new Set([
-  'VI', 'LP', 'LQ', 'DP', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
-  'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Sion', 'Rosenthal',
+  'VI', 'LP', 'LQ', 'DP', 'CCE', 'H∞', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
+  'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Riccati', 'Sion', 'Rosenthal',
 ])
 
 const properWords = {
@@ -42,12 +47,25 @@ const properWords = {
   bellman: 'Bellman',
   blackwell: 'Blackwell',
   radner: 'Radner',
+  riccati: 'Riccati',
   sion: 'Sion',
   rosenthal: 'Rosenthal',
   vi: 'VI',
   lq: 'LQ',
   lp: 'LP',
   dp: 'DP',
+  defs: 'definitions',
+  cce: 'CCE',
+  hinf: 'H∞',
+  ce: 'CE',
+  pmf: 'PMF',
+  frank: 'Frank',
+  wolfe: 'Wolfe',
+  ky: 'Ky',
+  fan: 'Fan',
+  hart: 'Hart',
+  mas: 'Mas',
+  colell: 'Colell',
 }
 
 function humanizeSegment(seg) {
@@ -84,7 +102,7 @@ const theoremPhraseMap = {
   of: 'from',
   nonneg: '≥ 0',
   pos: '> 0',
-  zero: 'at zero',
+  zero: 'zero',
   succ: 'at step n+1',
   mem: 'membership in',
   exists: 'existence of',
@@ -101,6 +119,7 @@ const theoremPhraseMap = {
   isFeedbackNash: 'feedback Nash',
   isFeedbackSaddle: 'feedback saddle',
   isExactPotential: 'exact potential',
+  isApproxCCE: 'approximate CCE',
   isDominanceSolvable: 'dominance-solvable',
   isGreatest: 'greatest',
   isLeast: 'least',
@@ -137,22 +156,95 @@ const flagshipTitles = {
   'GameTheoryLib.ExtensiveGame.kuhn': 'Kuhn’s equivalence theorem',
   'GameTheoryLib.ZeroSumGame.mixed_minimax': 'von Neumann’s minimax theorem',
   'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint': 'Mixed saddle-point existence',
-  'GameTheoryLib.ZeroSumGame.sion_minimax': 'Sion’s minimax theorem',
-  'GameTheoryLib.StochasticGame.contracting_shapley': 'Shapley operator contraction',
-  'GameTheoryLib.StochasticGame.exists_stationary_saddle': 'Stationary saddle existence',
+  'GameTheoryLib.ZeroSumGame.exists_isSaddlePointOn': 'Sion’s minimax theorem',
+  'GameTheoryLib.ZeroSumStochasticGame.contracting_shapley': 'Shapley operator contraction',
+  'GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle': 'Stationary saddle existence',
+  'GameTheoryLib.NoRegret.externalRegret_hedge_tuned_le': 'Tuned Hedge regret bound',
+  'GameTheoryLib.StrategicGame.isApproxCCE_empirical_iff': 'No-regret empirical CCE characterization',
+  'GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq': 'Empirical zero-sum saddle gap identity',
+  'GameTheoryLib.MathlibExtras.iConvexComb_exp_le': 'Hoeffding’s lemma for simplex averages',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential': 'Rosenthal potential theorem',
   'GameTheoryLib.TwoPlayerGame.nash_payoff_le_stackelbergValue': 'First-mover value of commitment',
   'GameTheoryLib.TwoPlayerGame.exists_isStackelbergEquilibrium': 'Stackelberg equilibrium existence',
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI': 'Constrained Nash iff VI solution',
+  'GameTheoryLib.MathlibExtras.existsUnique_solvesVI': 'Unique variational inequality solution',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le': 'Minimax DP characterization',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati': 'Positive semidefiniteness of Riccati matrices',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.riccati_eq_valueMatrix': 'Riccati update equals stage value matrix',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle': 'Zero-sum LQ Riccati feedback saddle',
+  'GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound': 'Finite-horizon H∞ disturbance attenuation',
+  'GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff': 'Sharp scalar H∞ attenuation threshold',
+  'GameTheoryLib.MathlibExtras.isGlobalMin_affine_quadratic_iff': 'Stationarity for affine quadratic minimization',
+  'GameTheoryLib.NashLQGame.riccati_last': 'Terminal Riccati matrices',
+  'GameTheoryLib.NashLQGame.riccati_castSucc': 'Coupled Riccati recursion',
+  'GameTheoryLib.NashLQGame.WellPosed.state': 'Symmetric state weights',
+  'GameTheoryLib.NashLQGame.WellPosed.rowWeight': 'Symmetric row effort weights',
+  'GameTheoryLib.NashLQGame.WellPosed.colWeight': 'Symmetric column effort weights',
+  'GameTheoryLib.NashLQGame.WellPosed.rowPos': 'Strict convexity in the row action',
+  'GameTheoryLib.NashLQGame.WellPosed.colPos': 'Strict convexity in the column action',
+  'GameTheoryLib.NashLQGame.WellPosed.joint': 'Invertible joint response matrix',
+  'GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity': 'Stage Nash iff joint stationarity',
+  'GameTheoryLib.NashLQGame.isSymm_riccati': 'Symmetry of coupled Riccati matrices',
+  'GameTheoryLib.NashLQGame.responseMatrix_mul_gain': 'Coupled feedback gain equations',
+  'GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff': 'Unique Nash actions at each state',
+  'GameTheoryLib.NashLQGame.WellPosed.stageNash': 'Stage Nash equilibrium under feedback',
+  'GameTheoryLib.NashLQGame.costToGo_last': 'Terminal quadratic costs',
+  'GameTheoryLib.NashLQGame.transition_feedback': 'Closed-loop state transition',
+  'GameTheoryLib.NashLQGame.stageCost_eq': 'One-step quadratic cost identity',
+  'GameTheoryLib.NashLQGame.costToGo_eq': 'Quadratic costs after every history',
+  'GameTheoryLib.NashLQGame.WellPosed.le_costToGo': 'Cost bound for unilateral deviations',
+  'GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash': 'Coupled Riccati feedback Nash equilibrium',
+  'GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix': 'Scalar response determinant',
+  'GameTheoryLib.Examples.ScalarLQNash.wellPosed': 'Well-posedness for positive effort prices',
+  'GameTheoryLib.Examples.ScalarLQNash.gain_eq': 'Scalar Nash gains',
+  'GameTheoryLib.Examples.ScalarLQNash.feedback_eq': 'Scalar Nash controls',
+  'GameTheoryLib.Examples.ScalarLQNash.riccati_zero': 'Initial scalar Riccati coefficients',
+  'GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash': 'Scalar feedback Nash equilibrium',
+  'GameTheoryLib.Examples.ScalarLQNash.cost_le_deviation': 'Scalar cost bound for unilateral deviations',
+  'GameTheoryLib.Examples.ScalarLQNash.row_deviation': 'Row player’s deviation bound',
+  'GameTheoryLib.Examples.ScalarLQNash.col_deviation': 'Column player’s deviation bound',
+  'GameTheoryLib.Examples.ScalarLQNash.asymmetric_gains': 'Gains for unequal effort prices',
+  'GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs': 'Costs for unequal effort prices',
+  'GameTheoryLib.MathlibExtras.isMinOn_of_coordinatewise': 'From coordinate minima to a joint minimum',
+  'GameTheoryLib.StaticTeam.IsTeamOptimal.isPersonByPersonOptimal': 'Team optimality rules out unilateral gains',
+  'GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal': 'Nash equilibrium of the policy game',
+  'GameTheoryLib.StaticTeam.convex_feasible': 'Convex sets of admissible rules',
+  'GameTheoryLib.StaticTeam.convexOn_expectedCost': 'Convexity of expected cost',
+  'GameTheoryLib.StaticTeam.strictConvexOn_expectedCost': 'Strict convexity with full signal support',
+  'GameTheoryLib.StaticTeam.differentiableAt_expectedCost': 'Differentiating the expected cost',
+  'GameTheoryLib.Experiment.weights_postprocess': 'Output probabilities after processing',
+  'GameTheoryLib.Experiment.postprocess_assoc': 'Associativity of channel composition',
+  'GameTheoryLib.Experiment.postprocess_id': 'Copying preserves the signal law',
+  'GameTheoryLib.Experiment.deterministic_postprocess': 'Lifting a rule through a decoder',
+  'GameTheoryLib.Experiment.isGarblingOf_of_decode': 'A decoder gives a deterministic garbling',
+  'GameTheoryLib.Experiment.risk_eq': 'Average loss over signals and actions',
+  'GameTheoryLib.Experiment.risk_postprocess': 'Simulating a rule preserves every risk',
+  'GameTheoryLib.Experiment.bayesRisk_le_minimaxRisk': 'Bayes risk bounds minimax risk from below',
+  'GameTheoryLib.Experiment.IsGarblingOf.refl': 'Every experiment garbles to itself',
+  'GameTheoryLib.Experiment.IsGarblingOf.trans': 'Successive garblings compose',
+  'GameTheoryLib.Experiment.IsGarblingOf.iInf_le': 'Comparing criteria on risk vectors',
+  'GameTheoryLib.Examples.BinarySensor.weights_sensor': 'Probabilities of a correct or flipped bit',
+  'GameTheoryLib.Examples.BinarySensor.risk_copy': 'Error when copying the observed bit',
+  'GameTheoryLib.Examples.BinarySensor.avgRisk_eq': 'Mean error of a randomized decoder',
+  'GameTheoryLib.Examples.BinarySensor.le_crossover': 'A second sensor cannot reduce error',
+  'GameTheoryLib.Examples.BinarySensor.lt_crossover': 'When a second flip strictly raises error',
+  'GameTheoryLib.Examples.TeamEstimation.estimate_isTeamOptimal': 'Optimal estimates from private bits',
+  'GameTheoryLib.Examples.TeamEstimation.expectedCost_estimate': 'Optimal two-bit cost equals seven',
+  'GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff': 'Unique optimal two-bit estimates',
+  'GameTheoryLib.Examples.NonconvexTeam.zero_isPersonByPersonOptimal': 'No agent can improve alone at zero',
+  'GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost': 'Failure of joint convexity',
+  'GameTheoryLib.Examples.NonconvexTeam.convexOn_unilateral': 'Convexity in each rule separately',
   'GameTheoryLib.Invariance.isGreatest_safetySet': 'Greatest controlled safety set',
   'GameTheoryLib.Invariance.canMaintainWith_iff_cover': 'Information cover characterization',
 }
 
 const landmarkOrder = [
+  'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect',
   'GameTheoryLib.ExtensiveGame.kuhn',
   'GameTheoryLib.ZeroSumGame.mixed_minimax',
-  'GameTheoryLib.StochasticGame.exists_stationary_saddle',
+  'GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle',
+  'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal',
+  'GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential',
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI',
@@ -175,6 +267,7 @@ function humanizeTheoremToken(tok) {
 }
 
 function humanizeTheorem(d) {
+  if (d.file.role === 'paper') return d.title
   if (descriptions[d.id]?.[0]) return descriptions[d.id][0]
   if (flagshipTitles[d.id]) return flagshipTitles[d.id]
   const leaf = d.name.split('.').at(-1)
@@ -185,6 +278,7 @@ function humanizeTheorem(d) {
   else if (text.endsWith(' ≥')) text = text.slice(0, -2) + ' lower bound'
   else if (text.endsWith(' =')) text = text.slice(0, -2) + ' identity'
   text = text
+    .replace(/([=≠≤≥<>]) zero\b/g, '$1 0')
     .replace(/^existence of (a |an )?/i, 'Existence of ')
     .replace(/^membership in (.+) characterization$/i, (_, s) => `${s} membership`)
     .replace(/\bnon (\w+)/g, 'non-$1')
@@ -197,8 +291,7 @@ function buildArchitecture(data, modules) {
 
   for (const m of modules) {
     const f = m.file
-    const isUmbrella = f.items.length === 0
-    const role = isUmbrella ? 'umbrella' : f.pillar === 'Examples' ? 'example' : 'theory'
+    const { role } = f
     const defs = f.items.filter(d => d.kind !== 'Theorem').length
     const theorems = f.items.filter(d => d.kind === 'Theorem').length
     const subgroup = role === 'theory' ? subgroupOf(f.name, f.pillar) : ''
@@ -251,7 +344,7 @@ function buildArchitecture(data, modules) {
 
   const pillars = [...theoryByPillar.entries()].map(([id, mods]) => {
     const umbrella = data.files.find(f => f.label === id)
-    const info = umbrella ?? pillarMeta[id] ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
+    const info = umbrella ?? { title: id, summary: `Lean modules in the ${id} pillar.` }
     const sorted = [...mods].sort(rankOrder)
     const subgroups = [...new Set(sorted.map(m => meta[m.id].subgroup).filter(Boolean))]
     return {
@@ -293,12 +386,12 @@ function buildProofModel(data, proofs, arch) {
       reference: d.reference ?? '',
       axiomsOk: (d.unexpected?.length ?? 0) === 0,
     }
+    if (modMeta.role === 'paper') continue
     if (!byPillar.has(d.file.pillar)) byPillar.set(d.file.pillar, [])
     byPillar.get(d.file.pillar).push(d)
   }
 
-  // Order pillars with NormalForm first for theorem browsing, then Dynamic/Extensive/Repeated/MathlibExtras, then Examples.
-  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Repeated', 'MathlibExtras', 'Examples']
+  const preferredOrder = ['NormalForm', 'Dynamic', 'ExtensiveForm', 'Information', 'Repeated', 'MeanField', 'Coalitional', 'Population', 'MathlibExtras', 'Examples']
   const pillarOrder = [
     ...preferredOrder.filter(p => byPillar.has(p)),
     ...[...byPillar.keys()].filter(p => !preferredOrder.includes(p)),
@@ -307,7 +400,7 @@ function buildProofModel(data, proofs, arch) {
   const pillars = pillarOrder.map(pid => {
     const items = [...byPillar.get(pid)].sort(rankOrder)
     const umbrella = data.files.find(f => f.label === pid)
-    const info = umbrella ?? pillarMeta[pid] ?? { title: pid, summary: `Theorems in ${pid}.` }
+    const info = umbrella ?? { title: pid, summary: `Theorems in ${pid}.` }
     const headlines = items.filter(d => meta[d.id].headline)
     const featured = [...(headlines.length ? headlines : items)]
       .sort((a, b) => (Boolean(flagshipTitles[b.id] || descriptions[b.id]) - Boolean(flagshipTitles[a.id] || descriptions[a.id]))
@@ -348,7 +441,13 @@ function buildProofModel(data, proofs, arch) {
     }
   })
 
-  const landmarks = landmarkOrder.filter(id => Boolean(meta[id]))
+  for (const id of Object.keys(flagshipTitles)) {
+    if (!meta[id]) throw new Error('Outdated flagshipTitles entry in dependencies.mjs: ' + id)
+  }
+  for (const id of landmarkOrder) {
+    if (!meta[id]) throw new Error('Outdated landmarkOrder entry in dependencies.mjs: ' + id)
+  }
+  const landmarks = [...landmarkOrder]
 
   return { pillars, landmarks, meta }
 }
@@ -414,18 +513,14 @@ export function graphData(data) {
 export function dependencies(data) {
   const title = 'Dependency graph'
   const intro = 'Interactive module architecture and theorem proof explorer for GameTheoryLib.'
-  const { proofs, pillarViews } = buildGraphModel(data)
-  const defaultNode = proofs.at(-1)?.id ?? data.items[0]?.id ?? 'proofs'
+  const fallback = `<ul class="refs">${data.chapters.map(m =>
+    `<li><a href="${modulePage(m)}">${esc(m.label)}</a></li>`).join('')}</ul>`
 
   return layout(data, 'dependencies', title, intro, `<header class="graph-bar">
     <div class="graph-bar-left">
-      <a class="brand" href="index.html"><img width="24" height="24" src="mark.svg" alt="">GameTheoryLib</a>
+      ${brand(24)}
       <h1 class="sr-only">Dependency graph</h1>
       <div class="switch"><a href="#modules">Modules</a><a href="#proofs">Proofs</a></div>
-      <select aria-label="Filter graph by pillar" id="pillar" hidden>
-        <option value="proofs">All pillars</option>
-        ${pillarViews.map(p => `<option value="${esc(p.id)}">${esc(p.pillar)} (${p.owned.length})</option>`).join('')}
-      </select>
       <select aria-label="Focus declaration" id="focus">
         <option value="modules">Find a declaration…</option>
       </select>
@@ -437,16 +532,17 @@ export function dependencies(data) {
         <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
       </div>
       <button id="search" class="graph-search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 16)}</button>
+      ${themeButton(16)}
     </div>
   </header>
   <main id="main" class="graph-stage">
-    <div class="map-area" data-default="${esc(defaultNode)}">
+    <div class="map-area">
       <div class="map">
         <div data-view="modules" class="arch-view" hidden></div>
         <div data-view="proofs" class="proofs-shell" hidden></div>
       </div>
       <aside class="inspector" aria-live="polite" hidden></aside>
     </div>
-    <noscript>${refs(proofs, { showArrows: false })}</noscript>
+    <noscript>${fallback}</noscript>
   </main>`, ['graph-data', 'graph'], { path: 'dependencies.html', canvas: true })
 }

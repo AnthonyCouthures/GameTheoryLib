@@ -3,14 +3,15 @@
 // automatically across the homepage header, contributors section, and meta tags.
 export const projectMeta = {
   name: 'GameTheoryLib',
+  homeTitle: 'GameTheoryLib — Game Theory, Control & Information in Lean 4',
   title: 'GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4',
   tagline: 'A Lean 4 + Mathlib library for game theory, dynamic control, optimization, and information.',
   version: '0.1.0',
-  releaseDate: '2026-12-13',
+  releaseDate: '2026-12-20',
   year: '2026',
   license: 'Apache-2.0',
   repo: 'https://github.com/hassanmunif/GameTheoryLib',
-  pagesUrl: 'https://hassanmunif.github.io/GameTheoryLib',
+  pagesUrl: 'https://gametheorylib.org',
 
   // Authors: set `url` to an https:// homepage, ORCID, or GitHub profile to hyperlink the name.
   authors: [
@@ -28,8 +29,13 @@ export const projectMeta = {
     paperLabel: 'Paper',
     zulip: '',           // e.g. 'https://leanprover.zulipchat.com/...'
     zulipLabel: 'Zulip',
-    doi: '',             // e.g. '10.5281/zenodo.XXXXXXX'
-    doiUrl: '',          // e.g. 'https://doi.org/10.5281/zenodo.XXXXXXX'
+    doi: '10.5281/zenodo.25460552',
+    doiUrl: 'https://doi.org/10.5281/zenodo.25460552',
+  },
+
+  // Cookieless analytics (leave empty '' to disable).
+  analytics: {
+    goatcounter: 'gametheorylib',
   },
 }
 

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
 import Mathlib.Tactic.Linarith
@@ -13,9 +14,9 @@ nonempty complete convex set. Its normal inequality determines that point
 uniquely and bounds the distance between two projections.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open scoped RealInnerProductSpace
 
@@ -37,6 +38,19 @@ theorem metricProjection_inner_le_zero (x : E) :
     ∀ y ∈ K, ⟪x - metricProjection hne hc hv x, y - metricProjection hne hc hv x⟫ ≤ 0 :=
   (norm_eq_iInf_iff_real_inner_le_zero hv (metricProjection hne hc hv x).property).mp
     (exists_norm_eq_iInf_of_complete_convex hne hc hv x).choose_spec.2
+
+/-- The projection of a point is at the distance of the point from the set. -/
+theorem norm_sub_metricProjection (x : E) :
+    ‖x - metricProjection hne hc hv x‖ = Metric.infDist x K := by
+  rw [Metric.infDist_eq_iInf]
+  simp only [dist_eq_norm]
+  exact (exists_norm_eq_iInf_of_complete_convex hne hc hv x).choose_spec.2
+
+/-- The projection does not move the points of the set. -/
+theorem metricProjection_of_mem {x : E} (hx : x ∈ K) : (metricProjection hne hc hv x : E) = x := by
+  have h := norm_sub_metricProjection hne hc hv x
+  rw [Metric.infDist_zero_of_mem hx, norm_eq_zero, sub_eq_zero] at h
+  exact h.symm
 
 private theorem dist_le_of_normal {x y : E} {p q : K}
     (hp : ⟪x - p, (q : E) - p⟫ ≤ 0) (hq : ⟪y - q, (p : E) - q⟫ ≤ 0) :
@@ -77,4 +91,4 @@ theorem lipschitzWith_metricProjection : LipschitzWith 1 (metricProjection hne h
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

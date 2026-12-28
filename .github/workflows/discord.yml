@@ -1,0 +1,55 @@
+name: Discord
+
+# Posts NEW, MERGED, and CLOSED pull request messages to the Discord #prs channel.
+# Needs the repository secret DISCORD_WEBHOOK_URL.
+on:
+  # Unlike pull_request, this event can read secrets for pull requests from forks.
+  # Keep it safe: never check out or run code from the pull request here.
+  pull_request_target:
+    branches: [main]
+    types: [opened, closed]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Pull request message
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Post to Discord
+        shell: node {0}
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          ACTION: ${{ github.event.action }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          TITLE: ${{ github.event.pull_request.title }}
+          LINK: ${{ github.event.pull_request.html_url }}
+        run: |
+          const { WEBHOOK_URL, ACTION, MERGED, TITLE, LINK } = process.env;
+          // Discord's GitHub-only endpoint ends in /github; custom messages need the plain URL.
+          const url = (WEBHOOK_URL ?? "").trim().replace(/\/github\/?$/, "");
+          if (!url) {
+            console.log("::notice::DISCORD_WEBHOOK_URL is not set, so no message was sent.");
+            process.exit(0);
+          }
+          const status = ACTION === "opened" ? "🟢 **NEW**"
+            : MERGED === "true" ? "🟣 **MERGED**"
+            : "🔴 **CLOSED**";
+          const title = TITLE.replace(/[\\*_~|`<>[\]()#]/g, "\\$&");
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: "GitHub",
+              avatar_url: "https://github.com/github.png",
+              content: `${status} · ${title}\n<${LINK}>`,
+              allowed_mentions: { parse: [] },
+            }),
+          }).then((response) => {
+            if (!response.ok) throw new Error(`Discord answered ${response.status}`);
+            console.log("Message sent.");
+          }).catch((error) => {
+            console.log(`::error::${error.message}`);
+            process.exitCode = 1;
+          });

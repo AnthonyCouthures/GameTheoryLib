@@ -8,6 +8,7 @@ import Lean.Meta.Instances
 import Lean.Util.CollectAxioms
 import GameTheoryLib
 import GameTheoryLib.Examples
+import GameTheoryLib.Papers
 
 /-! Inspect the package from outside its import graph. Run via `node website/build.mjs --refresh`. -/
 open Lean

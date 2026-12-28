@@ -1,12 +1,13 @@
 module
 
 public import GameTheoryLib.MathlibExtras.VariationalInequality
-public import GameTheoryLib.NormalForm.Constrained
+public import GameTheoryLib.NormalForm.ConstrainedPiLp
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 import GameTheoryLib.MathlibExtras.FirstOrder
+import GameTheoryLib.MathlibExtras.MonotoneVI
 import GameTheoryLib.MathlibExtras.PiL2
 
 /-!
@@ -15,63 +16,28 @@ import GameTheoryLib.MathlibExtras.PiL2
 Each player maximizes a payoff over an independent feasible set in a real
 Hilbert space. Positive weights preserve the individual optimality tests.
 Using the Hilbert product norm makes their sum a single variational inequality.
-Only the existence argument needs closed and nonempty action sets.
+Only the existence arguments need closed and nonempty action sets. Compact sets
+and a continuous monotone field are enough for existence without uniqueness.
 -/
 
 namespace GameTheoryLib.ConstrainedGame
 
-@[expose] public section
+public section
 
 open scoped NNReal RealInnerProductSpace
-open WithLp
+open MathlibExtras WithLp
 
-variable {N U : Type*} {E : N → Type*}
-
-/-- The product constraint in the ambient space with the `L²` norm. -/
-def feasible (G : ConstrainedGame N E U) : Set (PiLp 2 E) :=
-  {x | ∀ i, x i ∈ G.actions i}
-
-/-- A strategic profile records feasibility in each coordinate. A point of
-the feasible set records the same information for the whole vector. -/
-def profileEquiv (G : ConstrainedGame N E U) : G.toStrategicGame.Profile ≃ G.feasible where
-  toFun σ := ⟨toLp 2 (fun i => (σ i).val), fun i => (σ i).property⟩
-  invFun x i := ⟨x.val i, x.property i⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-variable [DecidableEq N]
-
-/-- Nash optimality in the restricted game is maximization of each ambient
-payoff slice over its feasible set. -/
-theorem isNashEquilibrium_iff_isMaxOn [Preorder U] (G : ConstrainedGame N E U)
-    (σ : G.toStrategicGame.Profile) :
-    G.toStrategicGame.IsNashEquilibrium σ ↔
-      ∀ i, IsMaxOn (G.ownPayoff (G.profileEquiv σ).val i) (G.actions i) (σ i).val := by
-  have h (i : N) (a : G.actions i) :
-      G.toStrategicGame.payoff (Function.update σ i a) i =
-        G.ownPayoff (G.profileEquiv σ).val i a := by
-    have hu := funext (Function.apply_update (fun j (b : G.actions j) => b.val) σ i a)
-    exact congrArg (fun x => G.payoff x i) hu
-  rw [StrategicGame.isNashEquilibrium_iff_isBestResponse]
-  refine forall_congr' fun i => ?_
-  rw [isMaxOn_iff]
-  constructor
-  · intro hn a ha
-    rw [← h i ⟨a, ha⟩, ← h i (σ i)]
-    exact hn ⟨a, ha⟩
-  · intro hm a
-    rw [h i a, h i (σ i)]
-    exact hm a.val a.property
-
-variable [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
+variable {N : Type*} {E : N → Type*} [DecidableEq N]
+  [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace ℝ (E i)]
   [∀ i, CompleteSpace (E i)]
 
-/-- The negative own-action gradients, scaled by the player weights. The
-minus sign accounts for payoff maximization.
+/-- The negative own-action gradients, scaled by the player weights. Rosen also
+maximizes payoffs, but has no minus sign. With it, his diagonally strictly concave
+games have a strictly monotone field.
 
 Reference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave
 N-Person Games* (1965), §3, equation (3.9). -/
-noncomputable def weightedGradient (G : ConstrainedGame N E ℝ) (r : N → ℝ)
+@[expose] noncomputable def weightedGradient (G : ConstrainedGame N E ℝ) (r : N → ℝ)
     (x : PiLp 2 E) : PiLp 2 E :=
   toLp 2 fun i => (-r i) • gradient (G.ownPayoff x i) (x i)
 
@@ -142,6 +108,38 @@ theorem existsUnique_isNashEquilibrium {m : ℝ} {L : ℝ≥0}
       G.isNashEquilibrium_iff_solvesVI hr σ (hconc _ (G.profileEquiv σ).property)
         (hd _ (G.profileEquiv σ).property)).mpr ?_
   exact existsUnique_solvesVI ⟨_, hx'⟩ hclosed.isComplete hv hmono hlip hm
+
+/-- A concave game with nonempty compact action sets has an equilibrium if its
+weighted gradient field is continuous and monotone. There can be several. In finite
+dimension monotonicity is not needed: see `exists_solvesVI_of_isCompact` in
+`MathlibExtras/KyFan.lean`. If payoffs are continuous, they do not have to be
+differentiable: see `exists_isNashEquilibrium_of_concaveOn` in
+`NormalForm/Existence.lean`.
+
+Reference: Facchinei & Pang, *Finite-Dimensional Variational Inequalities and
+Complementarity Problems* (2003), vol. I, Proposition 1.4.2, for the variational
+inequality. -/
+theorem exists_isNashEquilibrium_of_monotone
+    (hne : ∀ i, (G.actions i).Nonempty) (hc : ∀ i, IsCompact (G.actions i))
+    (hF : ContinuousOn (G.weightedGradient r) G.feasible)
+    (hmono : StronglyMonotoneOn G.feasible (G.weightedGradient r) 0) :
+    ∃ σ, G.toStrategicGame.IsNashEquilibrium σ := by
+  obtain ⟨x, hx⟩ := Classical.axiomOfChoice hne
+  have hx' : WithLp.toLp 2 x ∈ G.feasible := hx
+  have hv : Convex ℝ G.feasible := by
+    intro y hy z hz a b ha hb hab i
+    exact (hconc _ hx' i).1 (hy i) (hz i) ha hb hab
+  have hK : IsCompact G.feasible := by
+    have h := (isCompact_univ_pi hc).image (PiLp.continuous_toLp 2 E)
+    refine h.of_isClosed_subset ?_ fun y hy => ⟨WithLp.ofLp y, fun i _ => hy i, rfl⟩
+    rw [feasible, Set.ofPred_forall]
+    exact isClosed_iInter fun i => (hc i).isClosed.preimage (PiLp.continuous_apply 2 E i)
+  obtain ⟨z, hz⟩ := exists_solvesVI_of_monotone ⟨_, hx'⟩ hK hv hF hmono
+  refine ⟨G.profileEquiv.symm z, (G.isNashEquilibrium_iff_solvesVI hr _ (hconc _ ?_)
+    (hd _ ?_)).mpr ?_⟩
+  · exact (G.profileEquiv _).property
+  · exact (G.profileEquiv _).property
+  · rwa [Equiv.apply_symm_apply]
 
 end
 

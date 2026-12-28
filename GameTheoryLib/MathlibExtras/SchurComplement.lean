@@ -19,9 +19,9 @@ vertical block stacking via `Sum.elim`, and symmetric-matrix extensionality
 from quadratic forms.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -247,4 +247,4 @@ end SymmExt
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

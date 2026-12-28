@@ -11,9 +11,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import vm from 'node:vm'
+import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
-import { modulePage, page, source } from './lib/html.mjs'
+import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { paperMaps } from './lib/papers.mjs'
+import candogan2011 from './lib/papers/candogan2011.mjs'
+import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -40,19 +45,230 @@ function walkTex(dir) {
   return out
 }
 
+test('the paper showcase covers the journal in print order and separates the preprint', () => {
+  const html = read('papers.html')
+  const maps = paperMaps(data)
+  const p = maps.find(m => m.key === 'CMOP11')
+  const journal = p.sections.flatMap(s => s.rows)
+  assert.equal(journal.length, 37)
+  for (const [kind, n] of Object.entries({ Theorem: 15, Lemma: 12, Proposition: 3, Corollary: 3, Example: 4 }))
+    assert.equal(journal.filter(r => r.label.startsWith(kind + ' ')).length, n)
+  assert.ok(journal.every((r, i) => !r.d.id.includes('.Companion.') && (!i || journal[i - 1].number <= r.number)))
+  assert.deepEqual(p.companion.rows.map(r => [r.label, r.number]),
+    [['Footnote 7', 488], ['Lemma 5.4', 31], ['Theorem 5.9', 32]])
+  assert.ok(p.companion.rows.every(r => r.d.id.startsWith(p.module + '.Companion.')))
+  assert.ok(html.includes('37 published entries'))
+  assert.ok(html.includes('https://doi.org/10.1287/moor.1110.0500'))
+  assert.ok(html.includes('@article{CMOP11,') && html.includes('474--503'))
+  for (const term of ['reciprocal', 'two distinct players', 'positive support', 'zero game',
+    'Haar-null', 'generically', 'pure Nash equilibrium exists']) assert.ok(html.includes(term), term)
+
+  const ms = maps.find(m => m.key === 'MS96b')
+  const msRows = ms.sections.flatMap(s => s.rows)
+  assert.equal(msRows.length, 5)
+  assert.deepEqual(msRows.map(r => [r.label, r.number]), [
+    ['Lemma 1', 262], ['Theorem A', 262],
+    ['Remark 1', 263], ['Remark 2', 264], ['Remark 3', 264],
+  ])
+  assert.ok(html.includes('href="#CMOP11"') && html.includes('href="#MS96b"'))
+  assert.ok(html.includes('5 published entries'))
+  assert.ok(html.includes('https://doi.org/10.1006/jeth.1996.0014'))
+  assert.ok(html.includes('@article{MS96b,') && html.includes('258--265'))
+  for (const term of ['Cesàro mean', 'identical interests', 'Miyasawa', 'Footnote 6',
+    'strictly increasing']) assert.ok(html.includes(term), term)
+})
+
+test('each paper row links its own Lean declaration, proof graph and source notes', () => {
+  const html = read('papers.html')
+  for (const paper of paperMaps(data)) {
+    const notes = readFileSync(root + paper.notes, 'utf8')
+    const anchors = [...notes.matchAll(/^## (.+)$/gm)].map(m => m[1].toLowerCase().replaceAll(' ', '-'))
+    let pos = -1
+    const rows = paper.sections.flatMap(s => s.rows).concat(paper.companion?.rows ?? [])
+    for (const { d, label, note } of rows) {
+      const start = html.indexOf('<tr id="' + d.id + '">')
+      assert.ok(start > pos, d.id)
+      pos = start
+      const row = html.slice(start, html.indexOf('</tr>', start))
+      assert.ok(row.includes('href="' + page(d) + '"') && row.includes('href="' + graph(d) + '"'), d.id)
+      if (note) assert.ok(anchors.includes(note) && row.includes(paper.notes + '#' + note), note)
+      assert.ok(sIndex.some(([title, id]) => id === d.id && title.includes(label)), d.id)
+      assert.ok(d.dependencies.some(dep => dep.kind === 'Theorem' && dep.file.role !== 'paper'), d.id)
+    }
+  }
+})
+
+test('invalid page numbers, duplicate rows and unlisted wrappers fail the build', () => {
+  const copy = structuredClone(candogan2011)
+  const rows = copy.sections[0][2]
+  const pageNumber = rows[0][1]
+  rows[0][1] = 0
+  assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Check page/)
+  rows[0][1] = pageNumber
+  rows.push(rows[0])
+  assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /duplicate paper result/)
+  rows.pop()
+  rows.pop()
+  assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Unlisted paper results/)
+})
+
+test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {
+  const progress = read('progress.html')
+  assert.ok(read('index.html').includes('href="papers.html"'))
+  assert.ok(!read('index.html').includes('pillar-Papers'))
+  assert.ok(!data.pillars.includes('Papers'))
+  assert.ok(!gData.arch.pillars.some(p => p.id === 'Papers'))
+  assert.ok(!gData.proofs.pillars.some(p => p.id === 'Papers'))
+  const papers = data.theorems.filter(d => d.file.pillar === 'Papers')
+  const examples = data.theorems.filter(d => d.file.pillar === 'Examples')
+  const core = data.theorems.length - papers.length - examples.length
+  for (const [n, label] of [[core, 'Library theorems'], [examples.length, 'Example theorems'], [papers.length, 'Paper wrappers']])
+    assert.ok(progress.includes('<strong>' + n + '</strong>' + label), label)
+  for (const d of papers) {
+    assert.equal(gData.arch.meta['module-' + d.file.name].role, 'paper')
+    assert.ok(gData.proofs.meta[d.id] && progress.includes(page(d)), d.id)
+  }
+})
+
+test('the Papers tab links Formalized papers and Formalize your paper with verified tutorials', () => {
+  const papersHtml = read('papers.html')
+  const formalizeHtml = read('formalize.html')
+  assert.ok(papersHtml.includes('class="switch papers-switch"'))
+  assert.ok(papersHtml.includes('href="formalize.html"'))
+  assert.ok(formalizeHtml.includes('class="switch papers-switch"'))
+  assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
+  assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
+  assert.ok(formalizeHtml.includes('<script defer src="formalize.js"></script>'))
+  assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
+  for (const anchor of ['agents', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'next-steps']) {
+    assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
+  }
+  assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX'))
+  assert.ok(formalizeHtml.includes('DeepSeek-Prover-V2') && formalizeHtml.includes('Lean Copilot'))
+  assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
+  for (const [file, symbol] of [
+    ['CustomGameNash.lean', 'cournot_nash_iff'],
+    ['StackelbergCommitment.lean', 'cournot_firstMover_advantage'],
+    ['PriceOfAnarchy.lean', 'pigou_isSmooth'],
+    ['NoRegretLearning.lean', 'hedge_smooth_cost_le'],
+  ]) {
+    assert.ok(existsSync(join(root, 'tests', 'Formalize', file)), `Missing tutorial file ${file}`)
+    assert.ok(formalizeHtml.includes(file) && formalizeHtml.includes(symbol), `Tutorial ${file} not embedded`)
+  }
+})
+
 test('the extensive-form pillar uses its Lean umbrella and links its theory modules', () => {
   const pillar = data.files.find(m => m.name === 'GameTheoryLib.ExtensiveForm')
   const html = read('index.html')
   assert.ok(html.includes(`<h3>${pillar.title}</h3>`))
   assert.ok(html.includes(pillar.summary))
-  for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn']) {
+  const arch = gData.arch.pillars.find(p => p.id === 'ExtensiveForm')
+  const proofs = gData.proofs.pillars.find(p => p.id === 'ExtensiveForm')
+  assert.match(pillar.summary, /backward induction.*subgame perfection/)
+  assert.equal(arch.summary, pillar.summary)
+  assert.equal(proofs.summary, pillar.summary)
+  const labels = new Set()
+  for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn',
+    'Subgame', 'BackwardInduction', 'ZeroSum.SaddlePoint', 'Simultaneous', 'FeedbackNash']) {
     const leaf = data.chapters.find(m => m.name === `${pillar.name}.${name}`)
     assert.ok(html.includes(`href="${modulePage(leaf)}"`))
+    const id = 'module-' + leaf.name
+    assert.ok(arch.modules.includes(id))
+    const { shortLabel } = gData.arch.meta[id]
+    assert.ok(!labels.has(shortLabel), 'Duplicate tree module label ' + shortLabel)
+    labels.add(shortLabel)
+    assert.ok(proofs.modules.some(m => m.id === id && m.label === shortLabel))
+  }
+  assert.deepEqual(arch.subgroups, ['ZeroSum'])
+  assert.ok(gData.arch.crossEdges.some(e => e.from === 'Dynamic' && e.to === 'ExtensiveForm'))
+  for (const edge of gData.arch.crossEdges) {
+    const layer = id => gData.arch.pillars.find(p => p.id === id).layer
+    assert.ok(layer(edge.from) < layer(edge.to), `Cycle on ${edge.from} -> ${edge.to}`)
+  }
+  assert.ok(gData.proofs.landmarks.slice(0, 6).includes('GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect'))
+  const subtreeTitles = ['PerfectInformation', 'FollowsBackwardInduction', 'IsZeroSum']
+    .map(owner => gData.proofs.meta[`GameTheoryLib.GameTree.${owner}.subtree`].title)
+  assert.equal(new Set(subtreeTitles).size, subtreeTitles.length)
+  for (const [id, title] of [
+    ['ExtensiveGame.exists_isSubgamePerfect', /SPE.*backward induction/],
+    ['GameTree.IsZeroSum.backwardInduction_values', /security values/],
+    ['DynamicGame.isFeedbackNash_iff_isSubgamePerfect', /Feedback Nash/],
+    ['Examples.EntryDeterrence.isSubgamePerfect_iff', /accommodation/],
+    ['Examples.Centipede.isSubgamePerfect_iff', /centipede/],
+  ]) {
+    assert.match(gData.proofs.meta['GameTheoryLib.' + id].title, title)
+    assert.ok(sIndex.some(([label, name]) => name === 'GameTheoryLib.' + id && title.test(label)))
   }
 })
 
+test('the module and proof views identify coupled LQ games and their scalar example', () => {
+  const dynamic = data.files.find(m => m.name === 'GameTheoryLib.Dynamic')
+  assert.match(dynamic.summary, /coupled LQ Riccati/)
+  for (const view of [gData.arch, gData.proofs]) {
+    assert.equal(view.pillars.find(p => p.id === 'Dynamic').summary, dynamic.summary)
+  }
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.ZeroSum.Defs'].shortLabel, 'Zero-sum LQ definitions')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.ZeroSum.Verification'].shortLabel, 'Zero-sum LQ verification')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.Nash.Defs'].shortLabel, 'Nash LQ definitions')
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Dynamic.LQ.Nash.Verification'].shortLabel, 'Nash LQ verification')
+  assert.match(gData.proofs.meta['GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash'].title, /Coupled Riccati.*Nash/)
+  assert.match(gData.proofs.meta['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash'].title, /Scalar.*Nash/)
+})
+
+test('both graph views distinguish static teams from Blackwell experiments', () => {
+  const umbrella = data.files.find(m => m.name === 'GameTheoryLib.Information')
+  const html = read('index.html')
+  assert.ok(html.includes(`<h3>${umbrella.title}</h3>`))
+  assert.ok(html.includes(umbrella.summary))
+  const arch = gData.arch.pillars.find(p => p.id === 'Information')
+  const proofs = gData.proofs.pillars.find(p => p.id === 'Information')
+  for (const pillar of [arch, proofs]) {
+    assert.equal(pillar.title, umbrella.title)
+    assert.equal(pillar.summary, umbrella.summary)
+    assert.equal(pillar.color, gData.arch.accents.Information)
+  }
+  assert.match(umbrella.summary, /Radner.*Blackwell/)
+  const groups = {
+    Communication: ['Persuasion', 'CheapTalk'],
+    Experiments: ['Defs', 'Posterior', 'Blackwell'],
+    Teams: ['Defs', 'Radner'],
+  }
+  assert.deepEqual(arch.subgroups, Object.keys(groups))
+  const labels = new Set()
+  for (const [group, leaves] of Object.entries(groups)) {
+    for (const leaf of leaves) {
+      const name = `${umbrella.name}.${group}.${leaf}`
+      const id = 'module-' + name
+      assert.ok(html.includes(`href="${modulePage(data.chapters.find(m => m.name === name))}"`))
+      assert.ok(arch.modules.includes(id))
+      const { shortLabel, subgroup } = gData.arch.meta[id]
+      assert.equal(subgroup, group)
+      assert.ok(!labels.has(shortLabel), `Ambiguous Information chip: ${shortLabel}`)
+      labels.add(shortLabel)
+      assert.ok(proofs.modules.some(m => m.id === id && m.subgroup === group && m.label === shortLabel))
+    }
+  }
+  for (const from of ['MathlibExtras', 'NormalForm']) {
+    assert.ok(gData.arch.crossEdges.some(e => e.from === from && e.to === 'Information'))
+  }
+  for (const [id, author] of [
+    ['GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', /Radner/],
+    ['GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset', /Blackwell/],
+  ]) {
+    assert.ok(proofs.featured.includes(id))
+    assert.ok(gData.proofs.landmarks.slice(0, 6).includes(id))
+    assert.match(gData.proofs.meta[id].title, author)
+    assert.ok(sIndex.some(([title, name]) => name === id && author.test(title)))
+  }
+  assert.equal(gData.arch.meta['module-GameTheoryLib.Examples.Information.BinarySensor'].role, 'example')
+  assert.match(gData.proofs.meta['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq'].title, /Minimax.*binary sensor/)
+  assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
+})
+
 test('each local page, script, image and fragment resolves', () => {
-  const pages = new Map([...built].filter(f => f.endsWith('.html')).map(f => [f, read(f)]))
+  const pages = new Map(
+    [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f)).map(f => [f, read(f)])
+  )
   const docCache = new Map()
   const readDoc = rel => {
     if (!docCache.has(rel)) docCache.set(rel, readFileSync(docGenOut + rel, 'utf8'))
@@ -61,6 +277,8 @@ test('each local page, script, image and fragment resolves', () => {
 
   for (const [file, html] of pages) {
     assert.match(html, /<h1(?: |>)/, file)
+    assert.ok(html.includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in ' + file)
+    assert.ok(html.includes('src="https://gc.zgo.at/count.js"'), 'Missing GoatCounter script in ' + file)
     const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
@@ -191,6 +409,10 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   if (hasBuiltBlueprintWeb) {
     assert.ok(existsSync(dist + 'blueprint/index.html'), 'Expected copied web blueprint index')
     assert.ok(existsSync(dist + 'blueprint/dep_graph_document.html'), 'Expected copied blueprint dependency graph')
+    assert.ok(readFileSync(dist + 'blueprint/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied web blueprint')
+  }
+  if (hasBuiltDocs) {
+    assert.ok(readFileSync(dist + 'docs/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied doc-gen4 index')
   }
 })
 
@@ -275,9 +497,11 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const html = read('dependencies.html')
   // Inspector panels and graph views are rendered dynamically from graph-data.js rather than stamped into huge HTML.
   assert.ok(!html.includes('data-detail='), 'dependencies.html should not embed hidden inspector sections')
+  const shell = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '')
+  assert.ok(shell.length < 20_000, `dependencies.html shell grew unexpectedly large (${shell.length} bytes)`)
   assert.ok(html.length < 250_000, `dependencies.html grew unexpectedly large (${html.length} bytes)`)
   const fallback = html.match(/<noscript>(<ul class="refs">[\s\S]*?<\/ul>)<\/noscript>/)?.[1] ?? ''
-  assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.theorems.map(page))
+  assert.deepEqual([...fallback.matchAll(/<a href="([^"]+)"/g)].map(m => m[1]), data.chapters.map(modulePage))
 
   assert.ok(html.includes('<div data-view="modules" class="arch-view" hidden></div>'), 'Missing modules architecture view')
   assert.ok(html.includes('<div data-view="proofs" class="proofs-shell" hidden></div>'), 'Missing proofs workbench view')
@@ -294,6 +518,9 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   // Every theorem is cataloged in graph-data.js + proof metadata and preserves exact proof-dependency closure.
   assert.ok(gData.proofs && Array.isArray(gData.proofs.pillars) && gData.proofs.pillars.length >= 5, 'Missing proof pillars')
   assert.ok(Array.isArray(gData.proofs.landmarks) && gData.proofs.landmarks.length >= 5, 'Missing landmark theorem list')
+  for (const id of gData.proofs.landmarks) {
+    assert.ok(gData.proofs.meta[id], 'Landmark theorem missing from proof metadata: ' + id)
+  }
   const theoremSet = new Set(data.theorems.map(d => d.id))
   const thmParents = id => (gData.nodes[id]?.[5] ?? []).filter(p => theoremSet.has(p))
   for (const d of data.theorems) {
@@ -327,7 +554,7 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     const id = 'module-' + f.name
     const meta = gData.arch.meta[id]
     assert.ok(gData.nodes[id], 'Missing graph-data module node: ' + id)
-    assert.ok(meta && ['theory', 'example', 'umbrella'].includes(meta.role), 'Missing architecture metadata for module: ' + id)
+    assert.ok(meta && ['theory', 'example', 'paper', 'umbrella'].includes(meta.role), 'Missing architecture metadata for module: ' + id)
     if (meta.role === 'theory') assert.ok(theoryIds.has(id), 'Theory module missing from pillar layers: ' + id)
     assert.deepEqual(trace(id, m => gData.nodes[m][5]), trace(id, leanMod), id)
     assert.ok(gData.nodes[id][5].every(dep => leanMod(id).includes(dep)), id)
@@ -347,12 +574,40 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     ['GameTheoryLib.Examples.BackupPower.feedback_nash', 'GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash'],
     ['GameTheoryLib.Invariance.isGreatest_safetySet', 'GameTheoryLib.Invariance.safetySet_stabilizes'],
     ['GameTheoryLib.Examples.SignInvariance.one_message_fails', 'GameTheoryLib.Invariance.canMaintainWith_iff_cover'],
+    ['GameTheoryLib.ZeroSumLQGame.WellPosed.posSemidef_riccati', 'GameTheoryLib.ZeroSumGame.StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero'],
+    ['GameTheoryLib.ZeroSumLQGame.WellPosed.isFeedbackSaddle', 'GameTheoryLib.DynamicGame.isFeedbackSaddle_of_stageSaddle'],
+    ['GameTheoryLib.Examples.ScalarLQ.hinf_bound', 'GameTheoryLib.DynamicGame.costToGo_le_of_control'],
+    ['GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity', 'GameTheoryLib.MathlibExtras.isGlobalMin_quadratic_iff_mulVec_add_eq_zero'],
+    ['GameTheoryLib.NashLQGame.WellPosed.isNashEquilibrium_stageGame_iff', 'GameTheoryLib.NashLQGame.responseMatrix_mul_gain'],
+    ['GameTheoryLib.NashLQGame.costToGo_eq', 'GameTheoryLib.DynamicGame.costToGo_eq_of_feedback'],
+    ['GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash', 'GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash'],
+    ['GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash', 'GameTheoryLib.NashLQGame.isNashEquilibrium_iff_stationarity'],
+    ['GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs', 'GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix'],
+    ['GameTheoryLib.Examples.ScalarLQNash.row_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
+    ['GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', 'GameTheoryLib.MathlibExtras.isMaxOn_iff_fderiv_nonpos'],
+    ['GameTheoryLib.Examples.TeamEstimation.binary_isTeamOptimal_iff', 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'],
+    ['GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff', 'GameTheoryLib.MathlibExtras.isGlobalMin_quadratic_iff_mulVec_add_eq_zero'],
+    ['GameTheoryLib.Examples.NonconvexTeam.not_convexOn_expectedCost', 'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal'],
+    ['GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le', 'GameTheoryLib.Experiment.risk_postprocess'],
+    ['GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le', 'GameTheoryLib.Experiment.postprocess_assoc'],
+    ['GameTheoryLib.Examples.BinarySensor.le_crossover', 'GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset'],
+    ['GameTheoryLib.Examples.BinarySensor.sensor_postprocess', 'GameTheoryLib.MathlibExtras.weights_iConvexComb_apply'],
+    ['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq', 'GameTheoryLib.Experiment.bayesRisk_le_minimaxRisk'],
+    ['GameTheoryLib.Examples.ScalarLQNash.col_deviation', 'GameTheoryLib.DynamicGame.le_costToGo_of_stageNash'],
     ['GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff', 'GameTheoryLib.GameTree.expectedPayoff_eq'],
     ['GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support', 'GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff'],
-    ['GameTheoryLib.StochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
-    ['GameTheoryLib.StochasticGame.exists_stationary_saddle', 'GameTheoryLib.Trajectory.integral_step'],
+    ['GameTheoryLib.ZeroSumStochasticGame.contracting_shapley', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
+    ['GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle', 'GameTheoryLib.MathlibExtras.Trajectory.integral_step'],
     ['GameTheoryLib.ExtensiveGame.kuhn', 'GameTheoryLib.GameTree.PerfectRecall.reaching_eq'],
+    ['GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect', 'GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium'],
+    ['GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values', 'GameTheoryLib.ZeroSumGame.IsSaddlePoint.values_eq'],
+    ['GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect', 'GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff'],
+    ['GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff', 'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect'],
+    ['GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff', 'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect'],
     ['GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome', 'GameTheoryLib.GameTree.behavioralOutcome_weights'],
+    ['GameTheoryLib.Examples.MatchingPennies.hedge_gap_le', 'GameTheoryLib.ZeroSumGame.mixedSaddleGap_empirical_eq'],
+    ['GameTheoryLib.ZeroSumGame.empirical_cost_errors_le', 'GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint'],
+    ['GameTheoryLib.StrategicGame.isApproxCCE_of_externalRegret_le', 'GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_resample'],
   ]
   for (const [result, prereq] of landmarkChains) {
     assert.ok(trace(result, thmParents).has(prereq), `${result} should depend on ${prereq}`)
@@ -376,4 +631,186 @@ test('Lean payoffs support the illustrated subgame, elimination rounds and four 
     assert.equal(board.flat()[start][mover], 0)
     assert.equal(board.flat()[cycle[i + 1]][mover], 1)
   }
+})
+
+test('Google Search Console verification file is published at the site root', () => {
+  const file = 'google5563dc5dd6900dc8.html'
+  assert.ok(built.has(file), `Missing ${file} in built output`)
+  assert.equal(read(file), `google-site-verification: ${file}`)
+})
+
+test('robots.txt, sitemap.xml, and canonical links publish the custom domain', () => {
+  assert.equal(pagesUrl, 'https://gametheorylib.org')
+  const indexHtml = read('index.html')
+  assert.ok(indexHtml.includes(`<link rel="canonical" href="${pagesUrl}/">`))
+  assert.ok(indexHtml.includes('<title>GameTheoryLib — Game Theory, Control &amp; Information in Lean 4</title>'))
+  assert.ok(indexHtml.includes('<meta name="citation_doi" content="10.5281/zenodo.25460552">'))
+  assert.ok(indexHtml.includes('https://doi.org/10.5281/zenodo.25460552'))
+  assert.ok(!indexHtml.includes('hassanmunif.github.io'))
+
+  assert.ok(built.has('robots.txt'), 'Missing robots.txt in built output')
+  const robots = read('robots.txt')
+  assert.ok(robots.includes('User-agent: *'))
+  assert.ok(robots.includes(`Sitemap: ${pagesUrl}/sitemap.xml`))
+
+  assert.ok(built.has('sitemap.xml'), 'Missing sitemap.xml in built output')
+  const sitemap = read('sitemap.xml')
+  assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
+  assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+    assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
+  }
+})
+
+test('blueprint reading pages get the site menu and styles, and the graph page keeps its own', () => {
+  const toggle = '<svg  id="toc-toggle" class="icon"><use xlink:href="symbol-defs.svg#icon-list-numbered"></use></svg>'
+  const raw = (header, body) => `<html><head>\n</head>\n\n<body>\n<header>\n${toggle}${header}\n</header>\n${body}</body></html>`
+  const contents = styleReadingPage(raw('', '<div class="titlepage"></div>'))
+  const section = styleReadingPage(raw('\n<h1 id="doc_title"><a href="index.html">Old title</a></h1>', '<div class="proof_heading"></div>'))
+
+  assert.ok(contents.includes('<body class="contents no-proofs">'))
+  assert.ok(section.includes('<body>'))
+  for (const html of [contents, section]) {
+    assert.ok(html.includes(toggle) && !html.includes('Old title'))
+    assert.equal(html.split('id="doc_title"').length, 2)
+    assert.match(html, /<a href="index\.html" aria-current="page">Blueprint<\/a>/)
+    assert.equal(html.split('aria-current').length, 2)
+    assert.equal(styleReadingPage(html), html)
+  }
+  assert.throws(() => styleReadingPage('<html><head></head><body></body></html>'), /Unexpected blueprint page header/)
+  assert.ok(!isReadingPage('dep_graph_document.html') && !isReadingPage('symbol-defs.svg'))
+
+  // Every page, the graph included, gets the theme button and loads theme.js before its styles.
+  const graph = '<html><head>\n<link rel="stylesheet" href="a.css" /></head><body><header><nav></nav>\n</header></body></html>'
+  for (const [name, html] of [['sect0001.html', raw('', '')], ['dep_graph_document.html', graph]]) {
+    const finished = finishPage(name, html)
+    assert.equal(finished.split('id="theme"').length, 2)
+    assert.ok(finished.indexOf('src="../theme.js"') > 0 && finished.indexOf('src="../theme.js"') < finished.indexOf('rel="stylesheet"'))
+    assert.equal(finished.includes('../blueprint.css'), isReadingPage(name))
+    assert.equal(finishPage(name, finished), finished)
+  }
+  for (const missing of ['<head>', '</header>']) {
+    assert.throws(() => finishPage('dep_graph_document.html', graph.replace(missing, '')), /Unexpected blueprint page header/)
+  }
+
+  if (hasBuiltBlueprintWeb) {
+    for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
+      const html = read('blueprint/' + name)
+      assert.equal(html.includes('href="../blueprint.css"'), isReadingPage(name), name)
+      assert.equal(html.split('id="theme"').length, 2, name)
+    }
+  }
+})
+
+test('theme script applies, switches, saves and follows the shared theme choice', () => {
+  const script = read('theme.js')
+  function visit({ stored = {}, systemDark = false, blocked = false } = {}) {
+    const on = {}
+    const listen = (type, fn) => { on[type] = fn }
+    const button = { addEventListener: listen, setAttribute(name, value) { this[name] = value } }
+    const dataset = {}
+    const system = { matches: systemDark, addEventListener: listen }
+    vm.runInNewContext(script, {
+      document: { documentElement: { dataset }, querySelector: () => button, addEventListener: listen },
+      matchMedia: () => system,
+      addEventListener: listen,
+      localStorage: {
+        getItem: key => { if (blocked) throw new Error('blocked'); return stored[key] ?? null },
+        setItem: (key, value) => { if (blocked) throw new Error('blocked'); stored[key] = value },
+      },
+    })
+    const early = dataset.theme
+    on.DOMContentLoaded()
+    return { on, button, dataset, system, stored, early }
+  }
+
+  assert.equal(visit().early, 'light')
+  assert.equal(visit({ systemDark: true }).early, 'dark')
+  assert.equal(visit({ stored: { theme: 'dark' } }).early, 'dark')
+  assert.equal(visit({ stored: { theme: 'light' }, systemDark: true }).early, 'light')
+  // doc-gen4 can store "system", which means the same as no choice here.
+  assert.equal(visit({ stored: { theme: 'system' }, systemDark: true }).early, 'dark')
+
+  const page = visit()
+  page.system.matches = true
+  page.on.change()
+  assert.equal(page.dataset.theme, 'dark')
+  assert.equal(page.button['aria-label'], 'Switch to light mode')
+  const seen = [1, 2, 3].map(() => { page.on.click(); return page.stored.theme })
+  assert.deepEqual(seen, ['light', 'dark', 'light'])
+  page.on.change()
+  assert.equal(page.dataset.theme, 'light', 'A saved choice wins over the device')
+  page.stored.theme = 'dark'
+  page.on.storage()
+  assert.equal(page.dataset.theme, 'dark')
+
+  const blocked = visit({ blocked: true })
+  blocked.on.click()
+  assert.equal(blocked.dataset.theme, 'dark')
+})
+
+test('every page has the theme toggle, and both palettes are complete and readable', () => {
+  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
+    const html = read(file)
+    assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
+    assert.ok(html.indexOf('theme.js"') > 0 && html.indexOf('theme.js"') < html.indexOf('rel="stylesheet"'),
+      'theme.js must load before the stylesheet in ' + file)
+  }
+
+  const css = read('styles.css')
+  const palette = block => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{3,6}|rgba?\([^)]*\));/gi)].map(m => [m[1], m[2]]))
+  const light = palette(css.match(/^:root \{([\s\S]*?)^\}/m)[1])
+  const dark = palette(css.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n {2}\}/)[1])
+  // The banner gradient and its white button look the same in both themes.
+  const fixed = ['grad-start', 'grad-mid', 'grad-end', 'plum-dark']
+  assert.deepEqual(Object.keys(light).filter(name => !(name in dark)).sort(), [...fixed].sort())
+  assert.deepEqual(Object.keys(dark).filter(name => !(name in light)), [])
+
+  const luminance = hex => {
+    const full = hex.length === 4 ? [...hex.slice(1)].map(c => c + c).join('') : hex.slice(1)
+    const [r, g, b] = full.match(/../g).map(c => parseInt(c, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi + .05) / (lo + .05)
+  }
+  for (const [theme, colors] of Object.entries({ light, dark })) {
+    const check = (name, text, background) => assert.ok(contrast(text, background) >= 4.5,
+      `${theme} ${name}: contrast ${contrast(text, background).toFixed(2)}`)
+    for (const background of ['bg', 'surface', 'paper', 'paper-alt', 'wash', 'wash-plum']) {
+      for (const text of ['ink', 'muted', 'heading', 'accent', 'plum']) check(`${text} on ${background}`, colors[text], colors[background])
+    }
+    for (const fill of ['accent-fill', 'accent-fill-hover', 'plum-fill']) check(`white on ${fill}`, '#ffffff', colors[fill])
+    for (const text of ['comment', 'plum']) check(`${text} on code-bg`, colors[text], colors['code-bg'])
+    check('good on good-bg', colors.good, colors['good-bg'])
+    check('warning on surface', colors.warning, colors.surface)
+  }
+
+  // The blueprint's reading pages and its graph page have their own small palettes.
+  const graphPage = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
+  const pages = {
+    'blueprint.css': [read('blueprint.css'), ['bg', 'surface', 'tint'], ['ink', 'plum', 'magenta']],
+    'dep-graph.html': [graphPage, ['bg', 'control', 'control-hover'], ['ink', 'text', 'text-soft', 'accent']],
+  }
+  for (const [file, [source, backgrounds, texts]] of Object.entries(pages)) {
+    const light = palette(source.match(/^ *:root \{([\s\S]*?)^ *\}/m)[1])
+    const dark = palette(source.match(/:root\[data-theme="dark"\] \{([\s\S]*?)\n *\}/)[1])
+    assert.deepEqual(Object.keys(dark).sort(), Object.keys(light).sort(), file)
+    for (const [theme, colors] of Object.entries({ light, dark })) {
+      for (const background of backgrounds) for (const text of texts) {
+        assert.ok(contrast(colors[text], colors[background]) >= 4.5, `${file} ${theme}: ${text} on ${background}`)
+      }
+    }
+  }
+
+  // Graphs are drawn with light colors, so the graph page must map each of them to a dark one.
+  const [styles, script] = [graphPage.slice(0, graphPage.indexOf('</style>')), graphPage.slice(graphPage.indexOf('</style>'))]
+  const prerender = readFileSync(root + 'scripts/prerender_dep_graph.py', 'utf8')
+  const drawn = new Set([...(script + prerender).matchAll(/["=]"?(#[0-9a-f]{6}|#fff|#333)"/gi)].map(m => m[1].toLowerCase()))
+  assert.ok(drawn.size > 10)
+  const mapped = new Set([...styles.matchAll(/\[(?:fill|stroke)="(#[0-9a-f]+)"/gi)].map(m => m[1].toLowerCase()))
+  // White backdrops are removed, and orange works on both backgrounds.
+  assert.deepEqual([...drawn].filter(color => !mapped.has(color) && !['#ffffff', '#ffaa33'].includes(color)), [])
 })

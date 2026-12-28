@@ -1,21 +1,13 @@
 module
 
-public import GameTheoryLib.Examples.BackupPower
-public import GameTheoryLib.Examples.CoupledQuadratic
-public import GameTheoryLib.Examples.EntryDeterrence
-public import GameTheoryLib.Examples.HodgeDecomposition
-public import GameTheoryLib.Examples.ImperfectRecall
-public import GameTheoryLib.Examples.MatchingPennies
-public import GameTheoryLib.Examples.MatchingPenniesExit
-public import GameTheoryLib.Examples.Minimax
-public import GameTheoryLib.Examples.MixedMatchingPennies
-public import GameTheoryLib.Examples.QuadraticMinimax
-public import GameTheoryLib.Examples.QuadraticSaddle
-public import GameTheoryLib.Examples.SignCancellation
-public import GameTheoryLib.Examples.SignInvariance
-public import GameTheoryLib.Examples.Stackelberg
-public import GameTheoryLib.Examples.TwoRoute
-public import GameTheoryLib.Examples.TwoState
+public import GameTheoryLib.Examples.Coalitional
+public import GameTheoryLib.Examples.Dynamic
+public import GameTheoryLib.Examples.ExtensiveForm
+public import GameTheoryLib.Examples.Information
+public import GameTheoryLib.Examples.MeanField
+public import GameTheoryLib.Examples.NormalForm
+public import GameTheoryLib.Examples.Population
+public import GameTheoryLib.Examples.Repeated
 
 /-!
 # Worked examples

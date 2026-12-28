@@ -3,9 +3,15 @@
 
 This chapter develops Phase~2 of GameTheoryLib:
 \begin{itemize}
+  \raggedright
   \item \textbf{Potential and congestion games:}
-        \leanmod{GameTheoryLib.NormalForm.Potential},
-        \leanmod{GameTheoryLib.NormalForm.Congestion}.
+        \leanmod{GameTheoryLib.NormalForm.Potential.Basic},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Exact},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Constructions},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Weighted},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Ordinal},
+        \leanmod{GameTheoryLib.NormalForm.Potential.BestResponse},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Congestion}.
   \item \textbf{Stackelberg games and commitment:}
         \leanmod{GameTheoryLib.NormalForm.Stackelberg},
         \leanmod{GameTheoryLib.NormalForm.ZeroSum.Stackelberg}.
@@ -13,13 +19,46 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.MathlibExtras.MetricProjection},
         \leanmod{GameTheoryLib.MathlibExtras.VariationalInequality},
         \leanmod{GameTheoryLib.NormalForm.Constrained},
-        \leanmod{GameTheoryLib.NormalForm.ConcaveVI}.
+        \leanmod{GameTheoryLib.NormalForm.ConcaveVI},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Concave},
+        \leanmod{GameTheoryLib.NormalForm.Potential.CrossDerivative},
+        \leanmod{GameTheoryLib.NormalForm.Potential.Approximate}.
   \item \textbf{Harmonic games and Hodge decomposition:}
+        \leanmod{GameTheoryLib.MathlibExtras.GenericMatrix},
+        \leanmod{GameTheoryLib.MathlibExtras.SimplexSlice},
         \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Helmholtz},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Subspaces},
         \leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
-        \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}.
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Operators},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Dimensions},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Bimatrix},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.HarmonicCE},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.BimatrixCE},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.GenericRank},
+        \leanmod{GameTheoryLib.Examples.NormalForm.CMOP11}.
+  \item \textbf{Comparing games and Pareto optimality:}
+        \leanmod{GameTheoryLib.MathlibExtras.Projection},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.ZeroSum},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.NearPotential},
+        \leanmod{GameTheoryLib.NormalForm.Pareto},
+        \leanmod{GameTheoryLib.NormalForm.Decomposition.Efficiency}.
+  \item \textbf{Paper guide:}
+        \leanmod{GameTheoryLib.Papers.Candogan2011} follows the journal
+        numbering of~\cite{CandoganMenacheOzdaglarParrilo2011}, including
+        both appendices. Its companion collects footnote~7 and the
+        preprint's separate Pareto results.
+  \item \textbf{Price of anarchy:}
+        \leanmod{GameTheoryLib.NormalForm.Correlated},
+        \leanmod{GameTheoryLib.NormalForm.Smoothness},
+        \leanmod{GameTheoryLib.NormalForm.Potential.AffineCongestion}.
+  \item \textbf{Existence of Nash equilibria:}
+        \leanmod{GameTheoryLib.MathlibExtras.Brouwer},
+        \leanmod{GameTheoryLib.MathlibExtras.KyFan},
+        \leanmod{GameTheoryLib.NormalForm.Existence}.
 \end{itemize}
 
 \section{Potential and congestion games}
@@ -125,6 +164,90 @@ This chapter develops Phase~2 of GameTheoryLib:
   equilibrium.
 \end{proof}
 
+\begin{theorem}[Recognizing exact potential games]
+  \label{thm:exact-potential-test}
+  \lean{GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const, GameTheoryLib.StrategicGame.IsExactPotential.sum_payoff_sub, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_four_cycle, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_closed_path}
+  \leanok
+  \uses{def:potential-games}
+  Let $G$ be a strategic game with payoffs in an additive commutative group $U$.
+  The player set and the action sets can be infinite.
+  \begin{enumerate}
+    \item If $G$ has finitely many players, two exact potentials of $G$ differ by
+          a constant~\cite[Lemma~2.7]{MondererShapley1996}.
+    \item $G$ has an exact potential if and only if, for all players $i \ne j$
+          and every cycle $A \to B \to C \to D \to A$ in which $i$ and $j$
+          alternately switch actions and switch back,
+          \[
+            [u_i(B) - u_i(A)] + [u_j(C) - u_j(B)]
+            + [u_i(D) - u_i(C)] + [u_j(A) - u_j(D)] = 0
+          \]
+          \cite[Corollary~2.9]{MondererShapley1996}.
+    \item Equivalently, the movers' payoff changes add up to zero along every
+          closed path of unilateral moves~\cite[Theorem~2.8]{MondererShapley1996}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games}
+  The difference of two exact potentials is unchanged by unilateral moves, and
+  with finitely many players such moves connect any two profiles. Along a path the changes
+  in an exact potential telescope, which gives the forward implications. For
+  the converse, fix a profile $z$ and suppose $\Phi$ reproduces the payoff
+  changes of the players in a finite set $S$. For $j \notin S$ define
+  \[
+    \Phi'(\sigma) = u_j(\sigma) - u_j\dev{\sigma}{j}{z_j} + \Phi\dev{\sigma}{j}{z_j}.
+  \]
+  A move by $j$ leaves the last two terms fixed. For a move by $i \in S$, the
+  cycle identity for $i$, $j$ and $z_j$ shows that $\Phi'$ changes by the change in
+  $u_i$. By induction, every finite set of players has such a function.
+
+  Moves only connect profiles that differ for finitely many players. Fix a base
+  profile in each class of such profiles. For $\sigma$ in the class of $z$, take the
+  function obtained for any finite set containing the players where $\sigma$ and $z$
+  differ, and subtract its value at $z$. The result does not depend on the set, and
+  comparing a profile with its deviation inside one large enough set gives an exact
+  potential.
+\end{proof}
+
+\begin{theorem}[Building exact potential games]
+  \label{thm:potential-constructions}
+  \lean{GameTheoryLib.StrategicGame.isExactPotential_iff_exists_dummy, GameTheoryLib.StrategicGame.isExactPotential_sum_of_separable, GameTheoryLib.StrategicGame.isExactPotential_of_symmetric_interactions, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_symmetric_observations, GameTheoryLib.StrategicGame.IsExactPotential.add, GameTheoryLib.StrategicGame.IsExactPotential.smul, GameTheoryLib.StrategicGame.IsExactPotential.comap}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  Let payoffs take values in an additive commutative group.
+  \begin{enumerate}
+    \item $\Phi$ is an exact potential if and only if $u_i = \Phi + D_i$ for each player
+          $i$, where $D_i$ does not depend on $i$'s own action.
+    \item Suppose there are finitely many players and
+          $u_i(\sigma) = P_i(\sigma_i) + D_i(\sigma)$ with $D_i$ as above. Then
+          $\sum_i P_i(\sigma_i)$ is an exact potential.
+    \item Suppose there are finitely many players and
+          $u_i(\sigma) = \sum_{j \ne i} w_{ij}(\sigma_i, \sigma_j) + P_i(\sigma_i)$ with
+          $w_{ij}(x, y) = w_{ji}(y, x)$. Then
+          $\sum_i \sum_{j < i} w_{ij}(\sigma_i, \sigma_j) + \sum_i P_i(\sigma_i)$ is an
+          exact potential.
+    \item An exact potential exists if and only if, for all players $i \ne j$, there is
+          $g_{ij} = g_{ji}$ such that $u_i - g_{ij}$ does not depend on $j$'s action.
+    \item Sums and multiples of games on the same actions have the corresponding sums and
+          multiples as exact potentials. Restricting or relabelling actions preserves
+          exact potentials.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  For part~(1), the definition says that $u_i - \Phi$ is unchanged when $i$ moves.
+  Part~(2) is the case where only the mover's own term changes. In part~(3), pairs
+  without the mover are unchanged, and by symmetry the pairs with the mover $k$ add up to
+  $\sum_{j \ne k} w_{kj}(\sigma_k, \sigma_j)$. For part~(4), given $u_i = \Phi + D_i$, take
+  $g_{ij} = \Phi + D_i + D_j$, so that $u_i - g_{ij} = -D_j$. Conversely, on a four-move
+  cycle of $i$ and $j$ the changes in $g_{ij}$ add up to zero, and so do the changes in
+  $u_i - g_{ij}$ and $u_j - g_{ij}$. Then use Theorem~\ref{thm:exact-potential-test}.
+  Part~(5) follows from the definition.
+\end{proof}
+
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
   \label{def:congestion-game}
   \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.rosenthalPotential}
@@ -218,6 +341,206 @@ This chapter develops Phase~2 of GameTheoryLib:
   would satisfy $\Phi(\sigma_0) < \Phi(\sigma_1) < \Phi(\sigma_2) < \Phi(\sigma_3) < \Phi(\sigma_0)$
   along the four-move improvement cycle of Proposition~\ref{prop:matching-pennies-exit},
   contradicting irreflexivity of $<$ in a preorder.
+\end{proof}
+
+\begin{proposition}[Symmetric two-by-two games and matching pennies]
+  \label{prop:four-cycle-examples}
+  \lean{GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotentialGame, GameTheoryLib.Examples.PotentialPrisonersDilemma.isExactPotential, GameTheoryLib.Examples.PotentialPrisonersDilemma.isNashEquilibrium_iff, GameTheoryLib.Examples.PotentialPrisonersDilemma.not_isExactPotentialGame_matchingPennies}
+  \leanok
+  \uses{def:nash-eq, thm:exact-potential-test, prop:matching-pennies-no-pure}
+  Every symmetric two-by-two game has an exact potential. If defecting is
+  strictly better against either action, mutual defection is the only pure Nash
+  equilibrium. Matching pennies has no exact potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test}
+  In a symmetric game the four changes cancel in pairs. In matching pennies all
+  four changes around the cycle have the same sign, so their sum is nonzero.
+\end{proof}
+
+\begin{proposition}[The max-cut game]
+  \label{prop:max-cut}
+  \lean{GameTheoryLib.Examples.MaxCut.isExactPotential, GameTheoryLib.Examples.MaxCut.exists_isNashEquilibrium, GameTheoryLib.Examples.MaxCut.isNashEquilibrium_iff}
+  \leanok
+  \uses{def:nash-eq, thm:potential-constructions, thm:potential-convergence}
+  Finitely many players with symmetric link weights $c_{ij}$ each join one of two sides
+  and collect the weights of their links to the other side. The total weight across the
+  cut is an exact potential, so a pure Nash equilibrium exists. A cut is an equilibrium if
+  and only if every player has at least half of their total link weight across it.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:potential-constructions, thm:potential-convergence}
+  Links are symmetric pairwise interactions, so
+  Theorem~\ref{thm:potential-constructions}(3) gives the potential. A player who changes
+  sides collects their total link weight minus their current payoff. This is not an
+  improvement exactly when the current payoff is at least half of the total.
+\end{proof}
+
+\begin{proposition}[Weighted potentials]
+  \label{prop:weighted-potential}
+  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential, GameTheoryLib.StrategicGame.isWeightedPotential_iff_isExactPotential, GameTheoryLib.StrategicGame.IsWeightedPotential.isOrdinalPotential, GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential, GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test, prop:four-cycle-examples}
+  Given weights $(w_i)_{i \in N}$, a function $\Phi$ is a \emph{weighted
+  potential}~\cite[\S2]{MondererShapley1996} if every unilateral move of player $i$ from
+  $\sigma$ to $\tau$ satisfies $u_i(\tau) - u_i(\sigma) = w_i (\Phi(\tau) - \Phi(\sigma))$.
+  \begin{enumerate}
+    \item If all weights are nonzero, $\Phi$ is a weighted potential if and only if it is
+          an exact potential of the game with payoffs $w_i^{-1} u_i$.
+    \item If all weights are positive, a weighted potential is an ordinal potential.
+    \item There is a prisoner's dilemma with a weighted potential for the weights $2$ and
+          $3$ and without an exact potential.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test}
+  Parts~(1) and~(2) follow by dividing by $w_i$ and comparing signs. For part~(3),
+  multiply the payoffs in a symmetric game by the weights. The exact potential of the
+  symmetric game becomes a weighted potential, and the four-cycle test fails.
+\end{proof}
+
+\begin{theorem}[Recognizing ordinal potential games]
+  \label{thm:ordinal-potential-test}
+  \lean{GameTheoryLib.StrategicGame.WeaklyImproves, GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle, GameTheoryLib.StrategicGame.exists_isOrdinalPotentialGame_iff, GameTheoryLib.StrategicGame.isOrdinalPotentialGame_iff_of_countable, GameTheoryLib.StrategicGame.HasNoWeakImprovementCycle.isOrdinalPotential_ncard}
+  \leanok
+  \uses{def:potential-games}
+  Let $G$ be a strategic game with linearly ordered payoffs. A \emph{weak improvement}
+  is a unilateral move that does not lower the mover's payoff. A \emph{weak improvement
+  cycle} is a closed path of weak improvements with at least one strict improvement.
+  \begin{enumerate}
+    \item $G$ has an ordinal potential with values in some linear order if and only if
+          it has no weak improvement cycle.
+    \item If $G$ has countably many profiles, the potential can take values in any
+          nontrivial dense linear order, such as $\mathbb{Q}$ or
+          $\R$~\cite{VoorneveldNorde1997}.
+    \item If $G$ has finitely many profiles and no weak improvement cycle, the number of
+          profiles from which a path of weak improvements arrives at $\sigma$ is an
+          ordinal potential.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games}
+  An ordinal potential does not decrease along weak improvements and increases along
+  strict ones, so no cycle contains a strict improvement. Conversely, weak improvement
+  paths define a preorder on profiles. Extend the partial order on its classes to a
+  linear order, and let $\Phi$ map a profile to its class. If a move is a strict
+  improvement, there is no path back, so $\Phi$ increases. Otherwise the reverse move is
+  a weak improvement, so $\Phi$ does not increase. A countable linear order embeds in
+  every nontrivial dense one, which gives part~(2). In part~(3), a weak improvement can
+  only enlarge the set that is counted. A strict improvement adds its end point.
+\end{proof}
+
+\begin{proposition}[Three different classes of potential games]
+  \label{prop:potential-classes}
+  \lean{GameTheoryLib.Examples.PotentialClasses.dilemma_isOrdinalPotential, GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame, GameTheoryLib.Examples.PotentialClasses.indifference_isGeneralizedOrdinalPotential, GameTheoryLib.Examples.PotentialClasses.indifference_not_isOrdinalPotentialGame}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test, thm:ordinal-potential-test}
+  There is a two-by-two game with an ordinal potential and no exact potential, and one
+  with a generalized ordinal potential and no ordinal potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test, thm:ordinal-potential-test}
+  In the first game defecting is strictly better for both players, so the number of
+  defectors is an ordinal potential, but the four payoff changes around the cycle do not
+  add up to zero. In the second, three strict improvements and one move between equal
+  payoffs form a weak improvement cycle.
+\end{proof}
+
+\begin{definition}[Best-response potentials and pseudo-potentials]
+  \label{def:best-response-potential}
+  \lean{GameTheoryLib.StrategicGame.IsBestResponsePotential, GameTheoryLib.StrategicGame.IsPseudoPotential, GameTheoryLib.StrategicGame.BestResponds}
+  \leanok
+  \uses{def:nash-eq}
+  Let $\Phi$ map the profiles of a strategic game to an ordered set.
+  \begin{enumerate}
+    \item $\Phi$ is a \emph{best-response potential}~\cite[Definition~2.1]{Voorneveld2000} if, for
+          every profile $\sigma$ and player $i$, the best responses of $i$ are exactly the
+          maximizers of $a \mapsto \Phi\dev{\sigma}{i}{a}$.
+    \item $\Phi$ is a \emph{pseudo-potential}~\cite[\S3]{DubeyHaimankoZapechelnyuk2006} if these
+          maximizers are best responses. The reference also requires $\Phi$ to be
+          continuous.
+    \item A \emph{best-response move} takes one player from an action that is not a best
+          response to one that is.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Equilibria and best-response play]
+  \label{thm:best-response-potential}
+  \lean{GameTheoryLib.StrategicGame.IsOrdinalPotential.isBestResponsePotential, GameTheoryLib.StrategicGame.IsBestResponsePotential.isPseudoPotential, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isPseudoPotential, GameTheoryLib.StrategicGame.IsPseudoPotential.exists_isNashEquilibrium, GameTheoryLib.StrategicGame.IsPseudoPotential.no_infinite_path, GameTheoryLib.StrategicGame.IsBestResponsePotential.no_infinite_best_response_path, GameTheoryLib.StrategicGame.isPseudoPotential_ncard}
+  \leanok
+  \uses{def:potential-games, def:best-response-potential}
+  Payoffs and potentials take values in linear orders.
+  \begin{enumerate}
+    \item Ordinal potentials are best-response potentials. Best-response potentials and
+          generalized ordinal potentials are pseudo-potentials.
+    \item A nonempty finite game with a pseudo-potential $\Phi$ has a pure Nash equilibrium.
+          Play stops if every mover leaves an action that is not a best response for a
+          maximizer of $\Phi$.
+    \item In a finite game with a best-response potential, every sequence of best-response
+          moves is finite.
+    \item In a finite game without a cycle of best-response moves, the number of profiles
+          from which best-response moves lead to $\sigma$ is a pseudo-potential.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games, def:best-response-potential}
+  Part~(1) compares deviations of one player. A global maximizer of $\Phi$ is an
+  equilibrium. If a move to a maximizer of $\Phi$ does not raise $\Phi$, the old action
+  is a maximizer as well, hence a best response, so $\Phi$ rises strictly along the
+  play in part~(2). Part~(3) is a special case. For part~(4), suppose that $a$ maximizes
+  the count against $\sigma_{-i}$ and is not a best response. A move from $a$ to a best
+  response $b$ gives a profile reached from everything that reaches
+  $\dev{\sigma}{i}{a}$, and also from itself. Without a cycle, its count is larger.
+\end{proof}
+
+\begin{proposition}[A pseudo-potential game with a best-response cycle]
+  \label{prop:pseudo-potential-cycle}
+  \lean{GameTheoryLib.Examples.PseudoPotentialCycle.isPseudoPotential, GameTheoryLib.Examples.PseudoPotentialCycle.best_response_cycle, GameTheoryLib.Examples.PseudoPotentialCycle.exists_infinite_best_response_path, GameTheoryLib.Examples.PseudoPotentialCycle.not_isBestResponsePotential, GameTheoryLib.Examples.PseudoPotentialCycle.not_isPseudoPotential_ncard}
+  \leanok
+  \uses{def:best-response-potential, thm:best-response-potential}
+  There is a two-by-three game with a pseudo-potential in which four best-response moves
+  lead back to the start. It has no best-response potential, and the count of
+  Theorem~\ref{thm:best-response-potential}(4) is not a pseudo-potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:best-response-potential}
+  In the second row the column player has two best responses, and only one of them
+  maximizes the pseudo-potential. The cycle uses the other one. All profiles of the
+  first row lead to its third column, which therefore maximizes the count, but the
+  column player's only best response there is the first column.
+\end{proof}
+
+\begin{proposition}[A game with no best response]
+  \label{prop:no-best-reply}
+  \lean{GameTheoryLib.Examples.NoBestReply.countable_profile, GameTheoryLib.Examples.NoBestReply.not_isBestResponse_no, GameTheoryLib.Examples.NoBestReply.no_best_response_cycle, GameTheoryLib.Examples.NoBestReply.not_isBestResponsePotential}
+  \leanok
+  \uses{def:best-response-potential}
+  Player~1 chooses $n \in \N$ and Player~2 answers yes or no. Against no, Player~1 receives $n$. Against
+  yes, they receive $1$ for $n = 0$ and $0$ otherwise. Player~2 prefers no to $n = 0$ and yes to all other
+  numbers. The game has countably many profiles and no best-response cycle, but no best-response potential.
+  So the characterizations in~\cite[Theorems~3.1 and~3.2]{Voorneveld2000} need the assumption that best
+  responses exist.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Against no, Player~1 has no best response. All other moves to best responses lead from $(n, \text{no})$
+  to $(n, \text{yes})$, then to $(0, \text{yes})$ and $(0, \text{no})$. A best-response potential would
+  increase along these moves. Then $0$ would maximize it against no, but $0$ is not a best response.
 \end{proof}
 
 \section{Stackelberg games and the value of commitment}
@@ -397,7 +720,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{lemma}[Metric projection normal inequality and nonexpansiveness]
   \label{lem:metric-projection}
-  \lean{GameTheoryLib.metricProjection, GameTheoryLib.metricProjection_inner_le_zero, GameTheoryLib.metricProjection_eq_iff, GameTheoryLib.lipschitzWith_metricProjection}
+  \lean{GameTheoryLib.MathlibExtras.metricProjection, GameTheoryLib.MathlibExtras.metricProjection_inner_le_zero, GameTheoryLib.MathlibExtras.metricProjection_eq_iff, GameTheoryLib.MathlibExtras.lipschitzWith_metricProjection}
   \leanok
   Let $K$ be a nonempty complete convex subset of a real inner product space $E$.
   For every $x \in E$, there is a unique nearest point $P_K(x) \in K$,
@@ -426,7 +749,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{definition}[Variational inequalities, monotonicity, and projected step]
   \label{def:vi-monotone}
-  \lean{GameTheoryLib.SolvesVI, GameTheoryLib.StrictlyMonotoneOn, GameTheoryLib.StronglyMonotoneOn, GameTheoryLib.projectedStep}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI, GameTheoryLib.MathlibExtras.StrictlyMonotoneOn, GameTheoryLib.MathlibExtras.StronglyMonotoneOn, GameTheoryLib.MathlibExtras.projectedStep}
   \leanok
   \uses{lem:metric-projection}
   Let $E$ be a real inner product space, $K \subseteq E$, and $F : E \to E$.
@@ -447,7 +770,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{theorem}[Uniqueness and Banach contraction existence for monotone VIs]
   \label{thm:vi-existence-uniqueness}
-  \lean{GameTheoryLib.SolvesVI.unique, GameTheoryLib.solvesVI_iff_isFixedPt, GameTheoryLib.contractingWith_projectedStep, GameTheoryLib.existsUnique_solvesVI}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI.unique, GameTheoryLib.MathlibExtras.solvesVI_iff_isFixedPt, GameTheoryLib.MathlibExtras.contractingWith_projectedStep, GameTheoryLib.MathlibExtras.existsUnique_solvesVI}
   \leanok
   \uses{lem:metric-projection, def:vi-monotone}
   Let $K$ be a subset of a real inner product space $E$ and $F : E \to E$.
@@ -460,7 +783,7 @@ This chapter develops Phase~2 of GameTheoryLib:
     \item Under the same assumptions on $K$, if $F$ is $m$-strongly monotone and
           $L$-Lipschitz on $K$ with $L > 0$, then for every
           $0 < \alpha < 2m / L^2$, the map $T_\alpha : K \to K$ is a contraction
-          with constant $\sqrt{1 - 2\alpha m + \alpha^2 L^2} < 1$~\cite[\S1, eq.~(1.2)]{Lohawech2018}.
+          with constant $\sqrt{1 - 2\alpha m + \alpha^2 L^2} < 1$~\cite[\S1, before eq.~(1.2)]{Lohawech2018}.
           Consequently, whenever $m > 0$ (for any $L \ge 0$),
           $\operatorname{VI}(K, F)$ admits a unique solution~\cite[Theorem~2.3.3]{FacchineiPang2003}.
   \end{enumerate}
@@ -535,6 +858,57 @@ This chapter develops Phase~2 of GameTheoryLib:
   $K_i$ in a Hilbert space makes the product $K$ closed, hence complete.
 \end{proof}
 
+\begin{theorem}[Existence for monotone fields on compact sets]
+  \label{thm:monotone-vi}
+  \lean{GameTheoryLib.MathlibExtras.solvesVI_iff_forall_inner, GameTheoryLib.MathlibExtras.exists_solvesVI_of_monotone, GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_monotone}
+  \leanok
+  \uses{def:vi-monotone, thm:constrained-game-vi}
+  Let $K$ be a convex subset of a real inner product space and let $F$ be continuous on $K$
+  with $\langle F(x) - F(y), x - y \rangle \ge 0$ for all $x, y \in K$.
+  \begin{enumerate}
+    \item A point $x \in K$ solves $\operatorname{VI}(K, F)$ if and only if
+          $\langle F(y), y - x \rangle \ge 0$ for all $y \in K$~\cite[Lemma~1]{Minty1967}.
+    \item If $K$ is nonempty and compact, $\operatorname{VI}(K, F)$ has a
+          solution~\cite[Theorem~3 with Lemma~1]{Minty1967}. In finite dimension continuity
+          alone is enough (Theorem~\ref{thm:ky-fan}).
+    \item A concave game as in Theorem~\ref{thm:constrained-game-vi} with nonempty compact
+          action sets has a pure Nash equilibrium if its weighted pseudogradient is
+          continuous and monotone on the feasible set.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:constrained-game-vi}
+  For~(1), monotonicity gives one direction. For the other, test the point
+  $x + t(y - x)$, divide by $t > 0$, and let $t \to 0$. For~(2), take
+  $y_1, \dots, y_n \in K$ and let $D$ be the convex hull of the points
+  $(F(y_i), \langle F(y_i), y_i \rangle)$. Sion's theorem gives a saddle $(x, d)$ of
+  $\langle u, x \rangle - c$ for $x \in K$ and $(u, c) \in D$. If $d$ has weights $q$,
+  monotonicity shows that $\sum_j q_j y_j$ makes the function at $d$ nonpositive. Hence
+  $\langle F(y_i), y_i - x \rangle \ge 0$ for each $i$. These conditions are closed in $x$, so
+  compactness gives one $x$ for all $y \in K$, and~(1) applies. Part~(3) follows from
+  Theorem~\ref{thm:constrained-game-vi}.
+\end{proof}
+
+\begin{proposition}[Cyclic crowding on three sites]
+  \label{prop:cyclic-crowding}
+  \lean{GameTheoryLib.Examples.CyclicCrowding.monotone, GameTheoryLib.Examples.CyclicCrowding.not_strictlyMonotone, GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff, GameTheoryLib.Examples.CyclicCrowding.not_exists_potential}
+  \leanok
+  \uses{def:vi-monotone, thm:monotone-vi}
+  On the simplex of $\R^3$ let $F(x)_i = x_{i+1} - x_{i+2}$ with indices modulo $3$. Then
+  $\langle F(x) - F(y), x - y \rangle = 0$ for all $x, y$, so $F$ is monotone but not strictly
+  monotone. The uniform distribution is the only solution, and $F$ is not the derivative of
+  any function on the simplex.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  At a solution $x$, testing the three vertices gives $F(x)_i \ge 0$ for each $i$, so all
+  $x_i$ are equal. A function with derivative $F$ would change by $-1$ along each edge of the
+  triangle, hence by $-3$ around a closed loop.
+\end{proof}
+
 \begin{proposition}[Coupled quadratic game with an active boundary constraint]
   \label{prop:coupled-quadratic}
   \lean{GameTheoryLib.Examples.CoupledQuadratic.stronglyMonotone, GameTheoryLib.Examples.CoupledQuadratic.lipschitz, GameTheoryLib.Examples.CoupledQuadratic.unique_nash, GameTheoryLib.Examples.CoupledQuadratic.isNashEquilibrium_iff}
@@ -563,29 +937,257 @@ This chapter develops Phase~2 of GameTheoryLib:
   equilibrium.
 \end{proof}
 
+\begin{theorem}[Maximizers of a potential]
+  \label{thm:concave-potential}
+  \lean{GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.isNashEquilibrium_of_forall_le, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium_of_upperSemicontinuous, GameTheoryLib.MathlibExtras.isMaxOn_pi_iff_forall_update, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_isMaxOn_potential, GameTheoryLib.ConstrainedGame.isNashEquilibrium_eq_of_strictConcaveOn_potential, GameTheoryLib.ConstrainedGame.existsUnique_isNashEquilibrium_of_strictConcaveOn_potential}
+  \leanok
+  \uses{def:nash-eq, def:potential-games, prop:potential-hierarchy, thm:constrained-game-vi}
+  \begin{enumerate}
+    \item If a game has nonempty compact action spaces and an upper semicontinuous
+          generalized ordinal potential, then it has a pure Nash
+          equilibrium~\cite[Lemma~4.3]{MondererShapley1996}.
+    \item Let finitely many players choose from sets $K_i$ in real normed spaces, and
+          let $P$ be an ordinal potential that is concave on $K = \prod_i K_i$. If $P$ is
+          differentiable at $x \in K$, then $x$ is a pure Nash equilibrium if and only if
+          $x$ maximizes $P$ on $K$.
+    \item If $P$ is strictly concave and differentiable on $K$, there is at most one pure
+          Nash equilibrium. If the sets $K_i$ are also nonempty and compact, there is
+          exactly one.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:potential-hierarchy}
+  An improving move strictly raises the potential, so no player can improve at a
+  maximizer. On a compact product an upper semicontinuous potential has one. For
+  part~(2), let $x$ be an equilibrium and $y \in K$. No player gains from replacing $x_i$
+  by $y_i$, so the derivative of $P$ at $x$ is nonpositive along each of these
+  displacements. Their sum is $y - x$, hence $DP(x)(y - x) \le 0$, and concavity gives
+  $P(y) \le P(x)$. A strictly concave function has at most one maximizer, which gives
+  part~(3).
+\end{proof}
+
+\begin{proposition}[Cournot competition and a potential with a kink]
+  \label{prop:concave-potential-examples}
+  \lean{GameTheoryLib.Examples.Cournot.isExactPotential, GameTheoryLib.Examples.Cournot.existsUnique_isNashEquilibrium, GameTheoryLib.Examples.Cournot.isNashEquilibrium_iff, GameTheoryLib.Examples.ConcavePotentialTies.isOrdinalPotential, GameTheoryLib.Examples.ConcavePotentialTies.differentiable_payoff, GameTheoryLib.Examples.ConcavePotentialTies.strictConcaveOn_potential, GameTheoryLib.Examples.ConcavePotentialTies.isNashEquilibrium_diagonal, GameTheoryLib.Examples.ConcavePotentialTies.exists_isNashEquilibrium_ne}
+  \leanok
+  \uses{thm:concave-potential, def:potential-games}
+  \begin{enumerate}
+    \item Let $n$ firms choose $q_i \in [0, k_i]$ and earn
+          $(a - b \sum_j q_j) q_i - C_i(q_i)$. Then
+          \[
+            \sum_i \bigl(a q_i - C_i(q_i)\bigr)
+            - \frac{b}{2} \Bigl(\sum_i q_i^2 + \bigl(\textstyle\sum_i q_i\bigr)^2\Bigr)
+          \]
+          is an exact potential~\cite[eq.~(1.2)]{MondererShapley1996}. If $b > 0$ and the
+          costs are convex and differentiable, there is exactly one pure Nash equilibrium.
+          If $C_i(q) = cq$ with $c \le a$ and every capacity is at least
+          $q^* = (a - c)/(b(n + 1))$, every firm produces $q^*$ in equilibrium.
+    \item Let two players choose from $[-1, 1]$, where action $a$ against $b$ pays
+          $-(|a - b| + (a^2 - b^2)/4)^2$. The payoffs are differentiable and
+          $-|x - y| - (x^2 + y^2)/4$ is a strictly concave ordinal potential, yet every
+          profile with $x = y$ is a pure Nash equilibrium.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:concave-potential}
+  For $b > 0$ the quadratic part of the first potential is strictly concave, so
+  Theorem~\ref{thm:concave-potential}(3) applies. At the symmetric profile, moving one
+  output from $q^*$ to $t$ changes that firm's profit by $-b(t - q^*)^2 \le 0$. In the
+  second game, $|a - b| + (a^2 - b^2)/4$ is nonnegative because $|a + b| \le 2$, and it
+  equals the potential at $(b, b)$ minus the potential at $(a, b)$. Squaring keeps the
+  order of own actions and gives a differentiable function, since $t|t|$ is
+  differentiable. Payoffs are at most zero, and they are zero when $a = b$.
+\end{proof}
+
+\begin{theorem}[Cross-derivative test]
+  \label{thm:cross-derivative}
+  \lean{GameTheoryLib.ConstrainedGame.isExactPotentialGame_of_hasFDerivWithinAt, GameTheoryLib.ConstrainedGame.isExactPotentialGame_iff_cross_derivatives}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  Let finitely many players choose from convex sets $K_i$ in real normed spaces, and let
+  $K = \prod_i K_i$. Write $D_i$ for the derivative in $x_i$.
+  \begin{enumerate}
+    \item If every marginal payoff $D_i u_i$ is differentiable on $K$ and
+          $D_j D_i u_i = D_i D_j u_j$ on $K$ for all $i$ and $j$, the game has an exact
+          potential. Derivatives are taken within $K$.
+    \item If the sets $K_i$ are open and the payoffs are twice continuously
+          differentiable on $K$, the game has an exact potential if and only if
+          \[
+            \frac{\partial^2 u_i}{\partial x_i \partial x_j}
+            = \frac{\partial^2 u_j}{\partial x_i \partial x_j}
+            \qquad \text{on } K \text{ for all } i, j.
+          \]
+  \end{enumerate}
+  For intervals of real numbers, open or not, \cite[Theorem~4.5]{MondererShapley1996} gives the
+  equivalence and writes the potential as an integral along a path. Here the converse is for open sets, and
+  the integral is not stated.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:exact-potential-test}
+  The one-form $\omega = \sum_i D_i u_i\, dx_i$ is closed by assumption, so the Poincaré
+  lemma on the convex set $K$ gives a function $P$ with $DP = \omega$. In the action of
+  player $i$, the functions $P$ and $u_i$ have the same derivative, so their difference is
+  constant on $K_i$. For the converse, fix $i \ne j$ and $x \in K$, and let
+  $v = u_i - u_j$. By the four-cycle test, $v$ is near $x$ a function of $x_i$ plus a
+  function of $x_j$ when the other actions are fixed. Hence
+  $\partial^2 v / \partial x_i \partial x_j = 0$. The case $i = j$ is the symmetry of
+  second derivatives.
+\end{proof}
+
+\begin{proposition}[Bilinear payoffs]
+  \label{prop:bilinear-potential}
+  \lean{GameTheoryLib.Examples.BilinearGame.isExactPotentialGame_iff}
+  \leanok
+  \uses{thm:cross-derivative}
+  Let every player choose a real number, and let player $i$ receive
+  $x_i \sum_j A_{ij} x_j$. The game has an exact potential if and only if
+  $A_{ij} = A_{ji}$ for all $i$ and $j$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:cross-derivative}
+  For $i \ne j$ the two cross-derivatives are $A_{ij}$ and $A_{ji}$.
+\end{proof}
+
+\begin{theorem}[Approximate equilibria]
+  \label{thm:approximate-improvement}
+  \lean{GameTheoryLib.StrategicGame.IsApproxNashEquilibrium, GameTheoryLib.StrategicGame.ImprovesBy, GameTheoryLib.StrategicGame.IsExactPotential.no_infinite_path, GameTheoryLib.StrategicGame.IsExactPotential.exists_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.bddAbove_range}
+  \leanok
+  \uses{def:potential-games}
+  A profile is an \emph{$\varepsilon$-equilibrium} if no player gains more than
+  $\varepsilon$ by a unilateral move. Let $\Phi$ be an exact potential with values in an
+  Archimedean ordered group, and let $\varepsilon > 0$.
+  \begin{enumerate}
+    \item If $\Phi$ is bounded above, there is no infinite sequence of unilateral moves
+          that each gain more than $\varepsilon$~\cite[Lemma~4.2]{MondererShapley1996}. If
+          there is a profile, an $\varepsilon$-equilibrium
+          exists~\cite[Lemma~4.1]{MondererShapley1996}.
+    \item If there are finitely many players and no unilateral move gains more than a
+          constant $C$, then $\Phi$ is bounded above.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:potential-games}
+  After $n$ such moves $\Phi$ has risen by at least $n\varepsilon$, which exceeds every
+  bound. A profile that is not an $\varepsilon$-equilibrium allows a further move. For
+  part~(2), change the actions of one player at a time. Each change raises $\Phi$ by at
+  most $C$, so $\Phi$ exceeds its value at a fixed profile by at most $|N| C$.
+\end{proof}
+
+\begin{proposition}[Bounded payoffs with an unbounded ordinal potential]
+  \label{prop:unbounded-potential}
+  \lean{GameTheoryLib.Examples.UnboundedPotential.isOrdinalPotential, GameTheoryLib.Examples.UnboundedPotential.differentiable_payoff, GameTheoryLib.Examples.UnboundedPotential.abs_payoff_lt, GameTheoryLib.Examples.UnboundedPotential.exists_infinite_path, GameTheoryLib.Examples.UnboundedPotential.not_isApproxNashEquilibrium}
+  \leanok
+  \uses{def:potential-games, thm:approximate-improvement}
+  Let two players choose $x, y \in \R$ and receive $\arctan(x - y)$ and $\arctan(y - x)$.
+  The payoffs are bounded and differentiable, and $x + y$ is an ordinal potential. For
+  every $\varepsilon < \pi/4$ there is an infinite sequence of moves that each gain more
+  than $\varepsilon$, and no $\varepsilon$-equilibrium exists for $\varepsilon < \pi/2$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Start with $x = y$. The first player moves one ahead and gains $\pi/4$. The second
+  player catches up and gains $\pi/4$, and so on. At any profile the player who is not
+  ahead has a payoff of at most zero and can reach any payoff below $\pi/2$.
+\end{proof}
+
+\begin{definition}[Curvature bound and Frank--Wolfe run]
+  \label{def:frank-wolfe}
+  \lean{GameTheoryLib.MathlibExtras.HasCurvatureBound, GameTheoryLib.MathlibExtras.IsFrankWolfe}
+  \leanok
+  Let $K$ be a subset of a real vector space, $f : K \to \R$, and let $D_x$ be a linear
+  form for each $x \in K$. The pair $(f, D)$ has \emph{curvature at most} $C$ if for all
+  $x, y \in K$ and $\gamma \in [0, 1]$~\cite[eq.~(3)]{Jaggi2013}
+  \[
+    f(x + \gamma (y - x)) \ge f(x) + \gamma D_x(y - x) - \tfrac{C}{2} \gamma^2 .
+  \]
+  A \emph{Frank--Wolfe run} starts at $x_0 \in K$, picks a maximizer $s_k$ of $D_{x_k}$
+  over $K$, and moves to $x_{k+1} = x_k + \gamma_k (s_k - x_k)$. The \emph{gap} at $x$ is
+  the largest value of $D_x(y - x)$ over $y \in K$.
+\end{definition}
+
+\begin{theorem}[Frank--Wolfe rates]
+  \label{thm:frank-wolfe}
+  \lean{GameTheoryLib.MathlibExtras.IsFrankWolfe.sub_le, GameTheoryLib.MathlibExtras.IsFrankWolfe.gain_le_of_last, GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le, GameTheoryLib.MathlibExtras.IsFrankWolfe.exists_gain_le_of_const, GameTheoryLib.MathlibExtras.hasCurvatureBound_of_lipschitzOnWith}
+  \leanok
+  \uses{def:frank-wolfe}
+  Let $K$ be convex and let the curvature be at most $C$. Assume in parts~(1)--(3) that
+  $f(y) - f(x) \le D_x(y - x)$ on $K$, which holds for a concave $f$ with derivative $D$.
+  \begin{enumerate}
+    \item With $\gamma_k = 2/(k+2)$ and $n \ge 1$, every $y \in K$ satisfies
+          $f(y) - f(x_n) \le 2C/(n+2)$~\cite[Theorem~1]{Jaggi2013}.
+    \item With $\gamma_k = 2/(k+2)$ and $n \ge 2$, the gap at $x_n$ is at most
+          $2C/\sqrt{n+2}$. For a Lipschitz gradient this order is in
+          \cite[Theorem~3]{GeistEtAl2022}.
+    \item With $\gamma_k = 3/(k+3)$ and $n \ge 2$, some $x_k$ with $k < n$ has a gap of
+          at most $9Cn/((n+4)(n-1))$. Steps $2/(k+2)$ give a better constant,
+          $27C/(4(n+2))$ for some $x_k$ with $1 \le k \le n$~\cite[Theorem~2]{Jaggi2013}.
+    \item Without the supergradient assumption, $n \ge 1$ steps of size $1/\sqrt{n}$ pass
+          through a point whose gap is at most $(f(x_n) - f(x_0) + C/2)/\sqrt{n}$. For other
+          step sizes this order is in \cite[Theorem~1]{LacosteJulien2016}.
+    \item If the derivative of $f$ within $K$ is $L$-Lipschitz on $K$ and $K$ has diameter
+          at most $R$, the curvature is at most $LR^2$~\cite[\S3]{Jaggi2013}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:frank-wolfe}
+  Let $g_k$ be the gap at $x_k$. The curvature bound gives
+  $f(x_{k+1}) \ge f(x_k) + \gamma_k g_k - \tfrac{C}{2} \gamma_k^2$. Summing it
+  proves~(4). For~(1), bound $f(y) - f(x_k)$ by $g_k$ and use induction. For~(2), a trial
+  step of size $2/\sqrt{n+2}$ from $x_n$ towards $y$ gains at most the bound in~(1). For~(3),
+  bound two thirds of $g_k$ below by $f(x_n) - f(x_k)$, multiply by $(k+2)(k+3)$, and sum the
+  remaining third. For~(5), the derivative along a segment falls at rate at most $LR^2$.
+\end{proof}
+
+\begin{proposition}[A zigzagging run]
+  \label{prop:frank-wolfe-zigzag}
+  \lean{GameTheoryLib.Examples.FrankWolfeZigzag.isFrankWolfe, GameTheoryLib.Examples.FrankWolfeZigzag.iterate_ne, GameTheoryLib.Examples.FrankWolfeZigzag.lt_gap}
+  \leanok
+  \uses{def:frank-wolfe}
+  For $-(x - 1/2)^2$ on $[0, 1]$ with $x_0 = 0$ and $\gamma_k = 2/(k+2)$, the iterates are
+  $0, 1, 1/3, 2/3, 2/5, 3/5, \dots$ They never reach the maximizer, and the gap at $x_k$ is
+  larger than $1/(2(k+1))$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  For even $k$ the iterate is $k/(2(k+1)) < 1/2$ and the target is $1$. For odd $k$ it is
+  $(k+1)/(2k) > 1/2$ and the target is $0$. Substitute these values.
+\end{proof}
+
 \section{Harmonic games and Hodge decomposition}
 
-This section develops Phase~2D (\leanmod{GameTheoryLib.NormalForm.Decomposition.PayoffSpace},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.FlowGraph},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.Harmonic},
-\leanmod{GameTheoryLib.NormalForm.Decomposition.Hodge}),
-formalizing the combinatorial Hodge decomposition of Candogan, Menache, Ozdaglar,
-and Parrilo~\cite{CandoganMenacheOzdaglarParrilo2011} over fixed finite action
-sets. It builds directly on exact potential games (Section~3.1), $N$-player mixed
-extensions (\leanmod{GameTheoryLib.NormalForm.MixedStrategy}), and
-finite-dimensional inner product spaces, with no dependence on dynamic games.
+Phases~2D, C1a and C1b formalize the decomposition of finite games by Candogan,
+Menache, Ozdaglar, and Parrilo~\cite{CandoganMenacheOzdaglarParrilo2011}.
+We first split flows on the graph of unilateral deviations, then pull the
+splitting back to games. The general results on minimum-norm solutions are in
+\leanmod{GameTheoryLib.MathlibExtras.Pseudoinverse}. The graph construction
+in \leanmod{GameTheoryLib.MathlibExtras.Helmholtz} applies to any finite
+simple graph.
 
 \begin{definition}[Fixed-action payoff space and unilateral-deviation flow graph]
   \label{def:payoff-space}
   \lean{GameTheoryLib.PayoffSpace, GameTheoryLib.StrategicGame.ofPayoff, GameTheoryLib.PayoffSpace.IsUnilateralEdge, GameTheoryLib.PayoffSpace.PotentialSpace, GameTheoryLib.PayoffSpace.FlowSpace, GameTheoryLib.PayoffSpace.coboundary, GameTheoryLib.PayoffSpace.divergence, GameTheoryLib.PayoffSpace.payoffDiff}
   \leanok
   \uses{def:strategic-game}
-  Fix a finite player set $N$ and finite nonempty action sets
-  $(A_i)_{i \in N}$, with finite profile space $A = \prod_{i \in N} A_i$.
+  Fix a finite player set $N$ and finite action sets $(A_i)_{i \in N}$.
+  Write $h_i=|A_i|$ and $A = \prod_{i \in N} A_i$.
   \begin{enumerate}
     \item The \emph{payoff space} $\mathcal{G}(A) = (A \to N \to \R)$ carries the
-          standard Euclidean inner product
-          $\langle u, v \rangle_{\mathcal{G}} = \sum_{a \in A} \sum_{i \in N} u_i(a)\, v_i(a)$,
+          weighted inner product~\cite[eq.~(44)]{CandoganMenacheOzdaglarParrilo2011}
+          $\langle u,v\rangle_{\mathcal{G}} = \sum_{i\in N} h_i \sum_{a\in A} u_i(a)\,v_i(a)$,
           and embeds into strategic games (Definition~\ref{def:strategic-game})
           via $u \mapsto G(u)$.
     \item The \emph{unilateral-deviation graph} has vertex set $A$ and directed
@@ -595,11 +1197,11 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
     \item Let $C_0 = \R^A$ carry the standard inner product and let
           $C_1 = \{X : E \to \R : X(a, b) = -X(b, a)\}$ be the space of
           skew-symmetric \emph{pairwise flows}, equipped with the
-          player-normalized edge inner product
+          edge inner product~\cite[eq.~(8)]{CandoganMenacheOzdaglarParrilo2011}
           \[
             \langle X, Y \rangle_{C_1}
             \;=\;
-            \frac{1}{2} \sum_{i \in N} \frac{1}{|A_i|}
+            \frac{1}{2} \sum_{i \in N}
             \sum_{a_{-i}} \sum_{a_i \ne b_i}
             X\bigl((a_i, a_{-i}),\, (b_i, a_{-i})\bigr)\,
             Y\bigl((a_i, a_{-i}),\, (b_i, a_{-i})\bigr).
@@ -610,12 +1212,92 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
           are defined by~\cite[\S\S2--3]{CandoganMenacheOzdaglarParrilo2011}
           \begin{align*}
             (\delta_0 \phi)(a, b) &= \phi(b) - \phi(a), \\
-            (\delta_0^* X)(a) &= \sum_{i \in N} \frac{1}{|A_i|}
+            (\delta_0^* X)(a) &= \sum_{i \in N}
               \sum_{b_i \ne a_i} X\bigl((b_i, a_{-i}),\, a\bigr), \\
             (D u)(a, b) &= u_{i(a, b)}(b) - u_{i(a, b)}(a).
           \end{align*}
   \end{enumerate}
 \end{definition}
+
+\begin{lemma}[Moore--Penrose pseudoinverse]
+  \label{lem:moore-penrose}
+  \lean{GameTheoryLib.MathlibExtras.pinv, GameTheoryLib.MathlibExtras.IsPenrose, GameTheoryLib.MathlibExtras.isPenrose_pinv, GameTheoryLib.MathlibExtras.pinv_eq_of_isPenrose, GameTheoryLib.MathlibExtras.pinv_comp, GameTheoryLib.MathlibExtras.comp_pinv, GameTheoryLib.MathlibExtras.pinv_adjoint_comp_self_comp_adjoint, GameTheoryLib.MathlibExtras.pinv_smul, GameTheoryLib.MathlibExtras.pinv_eq_adjoint_of_isometry, GameTheoryLib.MathlibExtras.pinv_comp_eq_zero_of_isOrtho_range}
+  \leanok
+  For a linear map $L$ between finite-dimensional real or complex inner
+  product spaces, the unique map $P=L^\dagger$ satisfying
+  \[
+    LPL=L,\qquad PLP=P,\qquad (LP)^*=LP,\qquad (PL)^*=PL
+  \]
+  obeys $LP=\Pi_{\operatorname{im} L}$ and $PL=\Pi_{(\ker L)^\perp}$,
+  where $\Pi$ denotes orthogonal projection. Moreover
+  $(L^*L)^\dagger L^*=L^\dagger$. If $L$ preserves inner products on
+  $(\ker L)^\perp$, then $L^\dagger=L^*$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Project the data onto $\operatorname{im} L$ and invert the bijection
+  $L\colon(\ker L)^\perp\to\operatorname{im} L$. This gives the two
+  projections and hence all four equations. Conversely, these equations
+  force $Py\perp\ker L$ and $y-LPy\perp\operatorname{im} L$, determining
+  $Py$ uniquely. The latter condition gives $L^*LPy=L^*y$, and
+  $\ker(L^*L)=\ker L$ gives the normal-equation formula. For a partial
+  isometry, taking inner products on $(\ker L)^\perp$ identifies $P$ with $L^*$.
+\end{proof}
+
+\begin{theorem}[Helmholtz decomposition of graph flows]
+  \label{thm:graph-helmholtz}
+  \lean{GameTheoryLib.MathlibExtras.hodgeLaplacian, GameTheoryLib.MathlibExtras.ker_hodgeLaplacian, GameTheoryLib.MathlibExtras.helmholtz, GameTheoryLib.MathlibExtras.IsOrthogonalDecomposition.existsUnique, GameTheoryLib.MathlibExtras.GraphFlow.EdgeFlow, GameTheoryLib.MathlibExtras.GraphFlow.TriangleFlow, GameTheoryLib.MathlibExtras.GraphFlow.grad, GameTheoryLib.MathlibExtras.GraphFlow.curl, GameTheoryLib.MathlibExtras.GraphFlow.adjoint_grad_apply, GameTheoryLib.MathlibExtras.GraphFlow.adjoint_curl_apply, GameTheoryLib.MathlibExtras.GraphFlow.helmholtz}
+  \leanok
+  \uses{def:payoff-space}
+  On any finite simple graph, let $C_1$ be the skew edge flows with the
+  product of Definition~\ref{def:payoff-space}. Let $C_2$ consist of
+  alternating real arrays supported on ordered triangles $T$. Define
+  \begin{align*}
+    (\delta_1 X)(p,q,r)&=X(p,q)+X(q,r)+X(r,p)\quad ((p,q,r)\in T),\\
+    \langle S,S'\rangle_2&=\tfrac16\sum_{(p,q,r)\in T}S(p,q,r)S'(p,q,r).
+  \end{align*}
+  Extend the curl by zero off $T$. The factor $1/6$ counts each triangle
+  once. It rescales the product printed in~\cite[eq.~(8)]{CandoganMenacheOzdaglarParrilo2011}
+  so that $(\delta_1^*S)(p,q)=\sum_r S(p,q,r)$, leaving the three subspaces unchanged.
+  For $\Delta_0=\delta_0^*\delta_0$ and
+  $\Delta_1=\delta_1^*\delta_1+\delta_0\delta_0^*$ the unique orthogonal
+  splitting is~\cite[Theorem~3.1]{CandoganMenacheOzdaglarParrilo2011}
+  \[
+    C_1=\operatorname{im}\delta_0\ \oplus^\perp\ \ker\Delta_1\
+      \oplus^\perp\ \operatorname{im}\delta_1^*,
+    \qquad \ker\Delta_1=\ker\delta_1\cap\ker\delta_0^*.
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The three cyclic terms in the curl contribute equally to its pairing
+  with $S$, giving the adjoint formula. Potential differences telescope
+  around each triangle, so $\delta_1\delta_0=0$ and the two outer ranges
+  are orthogonal. Their common orthogonal complement is $\ker\Delta_1$
+  since $\langle X,\Delta_1 X\rangle=\|\delta_1 X\|^2+\|\delta_0^*X\|^2$.
+  This argument applies to every finite-dimensional three-term complex.
+\end{proof}
+
+\begin{corollary}[Curl-free payoff differences]
+  \label{cor:game-helmholtz}
+  \lean{GameTheoryLib.PayoffSpace.gameGraph, GameTheoryLib.PayoffSpace.gameGraph_isTriangle_iff, GameTheoryLib.PayoffSpace.flowSpaceEquivEdgeFlow, GameTheoryLib.PayoffSpace.flowSpaceEquivEdgeFlow_coboundary, GameTheoryLib.PayoffSpace.adjoint_grad_flowSpaceEquivEdgeFlow, GameTheoryLib.PayoffSpace.curl, GameTheoryLib.PayoffSpace.adjoint_curl_apply, GameTheoryLib.PayoffSpace.curl_comp_coboundary, GameTheoryLib.PayoffSpace.curl_comp_payoffDiff, GameTheoryLib.PayoffSpace.helmholtz}
+  \leanok
+  \uses{def:payoff-space, thm:graph-helmholtz}
+  The splitting of Theorem~\ref{thm:graph-helmholtz} holds in unilateral
+  deviation coordinates. Every game satisfies $\delta_1 D u=0$, so $D u$
+  has zero component in $\operatorname{im}\delta_1^*$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  Each nontrivial edge determines a unique deviator. Summing by that player
+  identifies the two edge inner products and transports the gradient and
+  its adjoint. A triangle must vary a single coordinate, since two successive
+  changes in different coordinates would leave its endpoints nonadjacent.
+  The three differences of that player's payoff telescope around the triangle.
+\end{proof}
 
 \begin{definition}[Potential, harmonic, and non-strategic game subspaces]
   \label{def:hodge-subspaces}
@@ -640,9 +1322,9 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
 
 \begin{lemma}[Non-strategic projection and flow isometry on normalized games]
   \label{lem:difference-isometry}
-  \lean{GameTheoryLib.PayoffSpace.nonStrategicProj, GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff, GameTheoryLib.PayoffSpace.starProjection_nonStrategicSubspace, GameTheoryLib.PayoffSpace.inner_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.payoffDiffEquiv, GameTheoryLib.PayoffSpace.divergence_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero}
+  \lean{GameTheoryLib.PayoffSpace.nonStrategicProj, GameTheoryLib.PayoffSpace.mem_orthogonal_nonStrategicSubspace_iff, GameTheoryLib.PayoffSpace.starProjection_nonStrategicSubspace, GameTheoryLib.PayoffSpace.inner_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.payoffDiffEquiv, GameTheoryLib.PayoffSpace.pinv_payoffDiff, GameTheoryLib.PayoffSpace.divergence_payoffDiff_of_mem_orthogonal, GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_sum_eq_zero}
   \leanok
-  \uses{def:payoff-space, def:hodge-subspaces}
+  \uses{def:payoff-space, def:hodge-subspaces, lem:moore-penrose}
   In $\mathcal{G}(A)$ equipped with $\langle \cdot, \cdot \rangle_{\mathcal{G}}$:
   \begin{enumerate}
     \item The orthogonal projection onto $\mathcal{N}$ is given by own-action
@@ -656,34 +1338,103 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
           $\sum_{a_i \in A_i} u_i(a_i, a_{-i}) = 0$ for all $i \in N$ and $a_{-i}$.
     \item The operator $D : \mathcal{N}^\perp \to C_1$ is an inner-product
           isometry: $\langle D u, D v \rangle_{C_1} = \langle u, v \rangle_{\mathcal{G}}$
-          for all $u, v \in \mathcal{N}^\perp$.
+          for all $u\in\mathcal G(A)$ and $v\in\mathcal N^\perp$. Thus $D^\dagger=D^*$.
     \item For every $u \in \mathcal{N}^\perp$ and $a \in A$,
-          $(\delta_0^*(D u))(a) = \sum_{i \in N} u_i(a)$; consequently,
+          $(\delta_0^*(D u))(a) = \sum_{i \in N} h_i u_i(a)$. Consequently,
           $u \in \mathcal{H}_{\mathrm{norm}}$ if and only if $u \in \mathcal{N}^\perp$
-          and $\sum_{i \in N} u_i(a) = 0$ for all $a \in A$~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}.
+          and $\sum_{i \in N} h_i u_i(a) = 0$ for all $a \in A$~\cite[Theorem~5.6]{CandoganMenacheOzdaglarParrilo2011}.
   \end{enumerate}
 \end{lemma}
 
 \begin{proof}
   \leanok
-  \uses{def:payoff-space, def:hodge-subspaces}
+  \uses{def:payoff-space, def:hodge-subspaces, lem:moore-penrose}
   Every $n \in \mathcal{N}$ is constant along player~$i$'s action fiber for fixed
   $a_{-i}$, so $\langle u, n \rangle_{\mathcal{G}} = 0$ for all $n \in \mathcal{N}$
   if and only if $\sum_{a_i \in A_i} u_i(a_i, a_{-i}) = 0$ for every $i$ and
-  $a_{-i}$, which gives~(1). For $u, v \in \mathcal{N}^\perp$, expanding the
+  $a_{-i}$, which gives~(1). For $v \in \mathcal{N}^\perp$, expanding the
   product $(u_i(b_i, a_{-i}) - u_i(a_i, a_{-i}))(v_i(b_i, a_{-i}) - v_i(a_i, a_{-i}))$
   over all $a_i, b_i \in A_i$ makes the cross sums vanish by~(1), leaving
   \[
     \langle D u, D v \rangle_{C_1}
     \;=\;
-    \frac{1}{2} \sum_{i \in N} \frac{1}{|A_i|} \cdot 2|A_i|
+    \frac{1}{2} \sum_{i \in N} 2 h_i
     \sum_{a \in A} u_i(a)\, v_i(a)
     \;=\; \langle u, v \rangle_{\mathcal{G}},
   \]
-  proving~(2). Finally, for $u \in \mathcal{N}^\perp$,
-  $(\delta_0^*(D u))(a) = \sum_{i \in N} \frac{1}{|A_i|}
-  \sum_{b_i \in A_i} (u_i(a) - u_i(b_i, a_{-i})) = \sum_{i \in N} u_i(a)$,
+  proving the isometry. Lemma~\ref{lem:moore-penrose} gives the adjoint
+  identity in~(2). Finally, for $u \in \mathcal{N}^\perp$,
+  $(\delta_0^*(D u))(a) = \sum_{i \in N}
+  \sum_{b_i \in A_i} (u_i(a) - u_i(b_i, a_{-i})) = \sum_{i \in N} h_i u_i(a)$,
   which proves~(3).
+\end{proof}
+
+\begin{lemma}[Normalization and the unilateral loss test]
+  \label{lem:cmop-normalization}
+  \lean{GameTheoryLib.PayoffSpace.existsUnique_normalized_of_payoffDiff, GameTheoryLib.PayoffSpace.mem_harmonicSubspace_iff_sum_sub_eq_zero, GameTheoryLib.PayoffSpace.mem_normalizedHarmonicSubspace_iff_of_card_eq}
+  \leanok
+  \uses{lem:difference-isometry, def:hodge-subspaces}
+  For every game $u$ there is exactly one normalized game $v$ with
+  $Dv=Du$, namely $v=u-\Pi_{\mathcal N}u$. A game is harmonic precisely
+  when, for every profile $a$,
+  \[
+    \sum_{i\in N}\sum_{b_i\in A_i}
+       \bigl(u_i(a)-u_i\dev{a}{i}{b_i}\bigr)=0.
+  \]
+  For normalized games with equal action counts this reduces to
+  $\sum_i u_i(a)=0$~\cite[Lemma~4.6 and Theorems~5.3 and~5.6]{CandoganMenacheOzdaglarParrilo2011}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:difference-isometry, def:payoff-space}
+  Subtracting the own-action averages leaves all differences unchanged.
+  The restriction of $D$ to $\mathcal N^\perp$ is injective, which gives
+  uniqueness. Expanding $\delta_0^*Du$ gives the displayed sum. At a
+  profile the common action count is positive if there is a player, so
+  it cancels in Lemma~\ref{lem:difference-isometry}(3). With no players
+  the sum is empty.
+\end{proof}
+
+\begin{lemma}[Player gradients, Laplacians and pseudoinverses]
+  \label{lem:cmop-player-operators}
+  \lean{GameTheoryLib.PayoffSpace.playerEdges, GameTheoryLib.PayoffSpace.playerDiff, GameTheoryLib.PayoffSpace.adjoint_playerDiff_apply, GameTheoryLib.PayoffSpace.isOrtho_range_playerDiff, GameTheoryLib.PayoffSpace.playerLaplacian_eq_smul_projection, GameTheoryLib.PayoffSpace.laplacian₀_eq_sum, GameTheoryLib.PayoffSpace.playerProjection_apply, GameTheoryLib.PayoffSpace.pinv_playerDiff, GameTheoryLib.PayoffSpace.pinv_coboundary_comp_playerDiff, GameTheoryLib.PayoffSpace.pinv_payoffDiff_eq, GameTheoryLib.PayoffSpace.pinv_unweightedPayoffDiff, GameTheoryLib.PayoffSpace.pinv_unweightedPayoffDiff_apply, GameTheoryLib.PayoffSpace.payoffDiff_pinv_coboundary}
+  \leanok
+  \uses{def:payoff-space, lem:moore-penrose, lem:difference-isometry}
+  Write $\Lambda_i$ for the mask retaining only player $i$'s edges,
+  $D_i=\Lambda_i\delta_0$ and $\Pi_i=D_i^\dagger D_i$. For nonempty
+  action sets, the identities of~\cite[\S4.1, Lemmas~4.1--4.4]{CandoganMenacheOzdaglarParrilo2011}
+  give
+  \begin{align*}
+    Du&=\sum_i D_i u_i, &
+    \Delta_0&=\sum_i\Delta_{0,i}, &
+    \Delta_{0,i}&=D_i^*D_i=h_i\Pi_i,\\
+    D_i^\dagger&=h_i^{-1}D_i^*, &
+    \delta_0^\dagger D_i&=\Delta_0^\dagger\Delta_{0,i}, &
+    DD^\dagger\delta_0&=\delta_0.
+  \end{align*}
+  Here $\Pi_i$ subtracts the mean on each own-action fiber. Both for
+  the ordinary product $C_0^N$ and the weighted space $\mathcal G(A)$,
+  $(D^\dagger X)_i=D_i^\dagger X$ and $(D^\dagger Du)_i=\Pi_i u_i$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:payoff-space, lem:moore-penrose, lem:difference-isometry}
+  The masks are self-adjoint and sum to the identity. Distinct masks
+  have zero product, so $D_i^*D_j=0$ for $i\ne j$. Taking net inflow
+  on the edges of $i$ gives
+  \[
+    (\Delta_{0,i}f)(a)=h_i f(a)-\sum_{b_i\in A_i}f\dev{a}{i}{b_i}.
+  \]
+  The second term is constant on the fiber. The result belongs to
+  $(\ker D_i)^\perp$, proving $\Delta_{0,i}=h_i\Pi_i$.
+  The normal equations give the reciprocal factor in $D_i^\dagger$
+  and the identity for $\delta_0^\dagger D_i$. Every gradient is a game
+  flow, so projection onto $\operatorname{im}D$ fixes it.
+  In the weighted product the factor $h_i^{-1}$ cancels $h_i$ in the
+  adjoint pairing. For the ordinary product the same fitted flow has the
+  same residual and each solution block is orthogonal to $\ker D_i$.
 \end{proof}
 
 \begin{theorem}[Orthogonal Hodge decomposition of finite normal-form games]
@@ -691,9 +1442,9 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   \lean{GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_normalizedHarmonic, GameTheoryLib.PayoffSpace.sup_hodge_subspaces, GameTheoryLib.PayoffSpace.potentialComponent, GameTheoryLib.PayoffSpace.harmonicComponent, GameTheoryLib.PayoffSpace.nonStrategicComponent, GameTheoryLib.PayoffSpace.hodge_add, GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition, GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic}
   \leanok
   \uses{def:hodge-subspaces, lem:difference-isometry}
-  For any finite player set $N$ and fixed finite nonempty action sets
+  For any finite player set $N$ and fixed finite action sets
   $(A_i)_{i \in N}$, the payoff space $\mathcal{G}(A)$ admits the orthogonal
-  direct-sum decomposition~\cite[Theorem~4.1]{CandoganMenacheOzdaglarParrilo2011}
+  direct-sum decomposition~\cite[Theorems~4.1 and~6.1]{CandoganMenacheOzdaglarParrilo2011}
   \[
     \mathcal{G}(A)
     \;=\;
@@ -735,6 +1486,72 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   leaves $D u$ unchanged, preserving all unilateral comparisons.
 \end{proof}
 
+\begin{theorem}[Computing the three Hodge components]
+  \label{thm:cmop-formulas}
+  \lean{GameTheoryLib.PayoffSpace.hodgePotential, GameTheoryLib.PayoffSpace.hodgePotential_eq_laplacian, GameTheoryLib.PayoffSpace.coboundary_hodgePotential, GameTheoryLib.PayoffSpace.potentialComponent_eq_pinv, GameTheoryLib.PayoffSpace.harmonicComponent_eq_pinv, GameTheoryLib.PayoffSpace.nonStrategicComponent_eq_sub_pinv, GameTheoryLib.PayoffSpace.playerPayoff_potentialComponent, GameTheoryLib.PayoffSpace.playerPayoff_harmonicComponent, GameTheoryLib.PayoffSpace.playerPayoff_nonStrategicComponent}
+  \leanok
+  \uses{thm:hodge-decomposition, lem:cmop-player-operators}
+  The minimum-norm potential of the potential component is
+  \[
+    \phi=\delta_0^\dagger Du
+      =\Delta_0^\dagger\sum_i\Delta_{0,i}u_i .
+  \]
+  The components of Theorem~\ref{thm:hodge-decomposition} satisfy
+  \begin{align*}
+    u_{\mathrm{pot}}&=D^\dagger\delta_0\phi,
+    & (u_{\mathrm{pot}})_i&=\Pi_i\phi,\\
+    u_{\mathrm{harm}}&=D^\dagger(Du-\delta_0\phi),
+    & (u_{\mathrm{harm}})_i&=\Pi_i(u_i-\phi),\\
+    u_{\mathrm{nonstrat}}&=u-D^\dagger Du,
+    & (u_{\mathrm{nonstrat}})_i&=u_i-\Pi_i u_i .
+  \end{align*}
+  Thus the only pseudoinverse needed to compute all payoffs is the
+  scalar one on profiles~\cite[Theorem~4.1 and p.~487]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:hodge-decomposition, lem:moore-penrose, lem:cmop-player-operators}
+  Applying $D$ to the decomposition kills the non-strategic component.
+  The remaining terms are a gradient and a flow perpendicular to all
+  gradients. Hence the former equals $\delta_0\delta_0^\dagger Du$.
+  Applying $D^\dagger$ recovers both normalized components. The block
+  identities in Lemma~\ref{lem:cmop-player-operators} yield the scalar
+  formula for $\phi$ and the player payoffs.
+\end{proof}
+
+\begin{proposition}[Dimensions of the game subspaces]
+  \label{prop:cmop-dimensions}
+  \lean{GameTheoryLib.PayoffSpace.playerKernelBasis_apply, GameTheoryLib.PayoffSpace.ker_playerProjection, GameTheoryLib.PayoffSpace.ker_playerLaplacian, GameTheoryLib.PayoffSpace.ker_laplacian₀_eq_span, GameTheoryLib.PayoffSpace.finrank_ker_laplacian₀, GameTheoryLib.PayoffSpace.normalizedPotentialEquivRange, GameTheoryLib.PayoffSpace.finrank_normalizedPotentialSubspace, GameTheoryLib.PayoffSpace.finrank_normalizedHarmonicSubspace, GameTheoryLib.PayoffSpace.finrank_nonStrategicSubspace, GameTheoryLib.PayoffSpace.finrank_potentialSubspace, GameTheoryLib.PayoffSpace.finrank_harmonicSubspace}
+  \leanok
+  \uses{def:hodge-subspaces, thm:hodge-decomposition, lem:cmop-player-operators}
+  For nonempty action sets put $m=|N|$, $n=\prod_i h_i$ and
+  $s=\sum_i\prod_{j\ne i}h_j$. Then
+  \begin{align*}
+    \dim\mathcal P_{\mathrm{norm}}&=n-1,&
+    \dim\mathcal H_{\mathrm{norm}}&=(m-1)n+1-s,&
+    \dim\mathcal N&=s,\\
+    \dim\mathcal P&=n+s-1,&
+    \dim\mathcal H&=(m-1)n+1.
+  \end{align*}
+  Here $\mathcal P$ and $\mathcal H$ include non-strategic payoffs.
+  For $m=0$ the Lean statements use additive forms such as
+  $\dim\mathcal H+n=mn+1$~\cite[Proposition~4.1, Corollary~5.1 and Theorem~5.4]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, lem:cmop-player-operators, thm:hodge-decomposition, thm:exact-potential-test}
+  The kernels of $D_i$, $\Pi_i$ and $\Delta_{0,i}$ coincide. Each has
+  a basis of indicators of the opponents' action profiles, so their
+  product over players gives $\dim\mathcal N=s$. Two potentials of the
+  zero game differ by a constant. Thus $\ker\Delta_0=\ker\delta_0$
+  is spanned by the constant one function. Rank-nullity gives $n-1$
+  for the gradient space, which corresponds bijectively to normalized
+  potential games. The remaining dimensions follow by orthogonal
+  addition in the $mn$-dimensional payoff space.
+\end{proof}
+
 \begin{theorem}[Uniform mixed Nash equilibrium in harmonic games]
   \label{thm:harmonic-uniform-nash}
   \lean{GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension, GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic}
@@ -754,17 +1571,17 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   Since adding a non-strategic component leaves unilateral payoff differences
   invariant, it suffices to assume $u \in \mathcal{H}_{\mathrm{norm}}$. Fix
   $i \in N$ and $a_i \in A_i$. By Lemma~\ref{lem:difference-isometry}(3),
-  $u_i(a) = -\sum_{j \ne i} u_j(a)$ for every profile $a \in A$. Summing over
+  $h_i u_i(a) = -\sum_{j \ne i} h_j u_j(a)$ for every profile $a \in A$. Summing over
   opponents' actions $a_{-i} \in A_{-i}$ and applying
   Lemma~\ref{lem:difference-isometry}(1) to each inner sum over $a_j \in A_j$
   gives
   \[
-    \sum_{a_{-i} \in A_{-i}} u_i(a_i, a_{-i})
+    h_i \sum_{a_{-i} \in A_{-i}} u_i(a_i, a_{-i})
     \;=\;
-    -\sum_{j \ne i} \sum_{a_{-i, -j}} \sum_{a_j \in A_j} u_j(a_i, a_j, a_{-i, -j})
+    -\sum_{j \ne i} h_j \sum_{a_{-i, -j}} \sum_{a_j \in A_j} u_j(a_i, a_j, a_{-i, -j})
     \;=\; 0.
   \]
-  Dividing by $\prod_{j \ne i} |A_j|$ shows that every pure action $a_i$ yields
+  Dividing by $h_i\prod_{j \ne i} |A_j|$ shows that every pure action $a_i$ yields
   expected payoff $0$ against $\bar{\mu}_{-i}$, so $\bar{\mu}$ is a mixed Nash
   equilibrium.
 \end{proof}
@@ -803,4 +1620,705 @@ finite-dimensional inner product spaces, with no dependence on dynamic games.
   $\mathcal{H}_{\mathrm{norm}}$, and $\mathcal{N}$, respectively; uniqueness in
   Theorem~\ref{thm:hodge-decomposition} identifies them as the exact orthogonal
   components.
+\end{proof}
+
+\paragraph{Unequal action counts.}
+Consider the $2\times3$ matrix $M$ with rows $(1,-1,0)$ and $(-1,1,0)$.
+Both row and column sums vanish, so $(xM,yM)$ is normalized for all real
+$x,y$. By Lemma~\ref{lem:difference-isometry}(3), it is harmonic exactly
+when $2x+3y=0$. Thus $(3M,-2M)$ is harmonic, whereas the zero-sum game
+$(M,-M)$ has nonzero divergence. For the binary games above the two
+weights are equal and cancel from the harmonicity test.
+
+\begin{proposition}[Closed forms for a normalized square bimatrix]
+  \label{prop:cmop-bimatrix}
+  \lean{GameTheoryLib.TwoPlayerGame.toPayoffSpace, GameTheoryLib.TwoPlayerGame.toPayoffSpace_mem_orthogonal_iff, GameTheoryLib.TwoPlayerGame.bimatrixCorrection, GameTheoryLib.TwoPlayerGame.bimatrixPotential, GameTheoryLib.TwoPlayerGame.bimatrixHarmonic, GameTheoryLib.TwoPlayerGame.potentialComponent_toPayoffSpace, GameTheoryLib.TwoPlayerGame.harmonicComponent_toPayoffSpace}
+  \leanok
+  \uses{lem:cmop-normalization, thm:hodge-decomposition}
+  Let $A,B$ be the row and column payoffs, with $h$ actions each,
+  $\sum_i A_{ij}=0$ and $\sum_j B_{ij}=0$. Put
+  \[
+    S=\tfrac12(A+B),\qquad D'=\tfrac12(A-B),\qquad
+    \Gamma_{ij}=\frac{\sum_k A_{ik}-\sum_k B_{kj}}{2h}.
+  \]
+  The potential and harmonic components, respectively, are
+  \[
+    (S+\Gamma,S-\Gamma),\qquad (D'-\Gamma,-D'+\Gamma)
+  \]
+  as in~\cite[eq.~(31)]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, thm:hodge-decomposition}
+  The first pair has exact potential
+  $S_{ij}+(\sum_k A_{ik}+\sum_k B_{kj})/(2h)$.
+  The row and column sums of $D'-\Gamma$ vanish by normalization
+  of the original game. The second pair is therefore normalized
+  and zero-sum, hence harmonic. Subtraction gives normalization of
+  the first pair. The two pairs sum to $(A,B)$, so uniqueness applies.
+\end{proof}
+
+\begin{proposition}[Road sharing]
+  \label{prop:cmop-roads}
+  \lean{GameTheoryLib.Examples.CMOP11.roadSharing, GameTheoryLib.Examples.CMOP11.roadPotential, GameTheoryLib.Examples.CMOP11.roadSharing_flows, GameTheoryLib.Examples.CMOP11.roadSharing_mixed_flow, GameTheoryLib.Papers.Candogan2011.example1_1}
+  \leanok
+  \uses{cor:game-helmholtz, thm:hodge-decomposition}
+  Three players $s,d_1,d_2$ each choose one of two roads.
+  Player $s$ loses two per companion. If the drivers meet, $d_1$
+  loses one and $d_2$ gains one. Otherwise both drivers receive zero.
+  Write $x,y,z$ for the agreement signs of $(s,d_1),(s,d_2),(d_1,d_2)$,
+  respectively, with $+1$ for agreement and $-1$ for disagreement.
+  The gains from switching roads split as
+  \[
+    (2(x+y),z,-z)=(x+y,x,y)+(x+y,z-x,-z-y).
+  \]
+  These are the full, gradient and harmonic flows in
+  Figure~1 of~\cite[Example~1.1]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{cor:game-helmholtz, thm:hodge-decomposition}
+  The change in minus the number of companions of $s$ gives the first
+  summand. The second sums to zero at each vertex and the cube has no
+  triangles. Thus the remainder is harmonic. Both summands are nonzero
+  at $000$. In particular a curl-free flow outside the gradient space
+  can still have nonzero divergence.
+\end{proof}
+
+\begin{proposition}[Battle of the Sexes]
+  \label{prop:cmop-battle}
+  \lean{GameTheoryLib.Examples.CMOP11.battle, GameTheoryLib.Examples.CMOP11.battle_flows, GameTheoryLib.Examples.CMOP11.battle_nash_iff, GameTheoryLib.Papers.Candogan2011.example2_1}
+  \leanok
+  \uses{def:nash-eq, def:payoff-space}
+  With actions $O,F$ in that order, the payoff pairs in
+  Figure~2 of~\cite[Example~2.1]{CandoganMenacheOzdaglarParrilo2011} are
+  \[
+    \begin{pmatrix}(4,2)&(0,0)\\(1,0)&(2,3)\end{pmatrix}.
+  \]
+  Both moves from $OF$ gain two and both from $FO$ gain three.
+  The pure Nash equilibria are exactly $OO$ and $FF$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:payoff-space}
+  Each edge changes just one coordinate. At $OF$ the two gains
+  are $2-0$ and $2-0$. At $FO$ they are $4-1$ and $3-0$.
+  Reversing the edges negates these gains, so both diagonal
+  profiles are sinks.
+\end{proof}
+
+\begin{proposition}[Generalized rock-paper-scissors]
+  \label{prop:cmop-rps}
+  \lean{GameTheoryLib.Examples.CMOP11.generalizedRPS, GameTheoryLib.Examples.CMOP11.generalizedRPS_nonStrategicComponent, GameTheoryLib.Examples.CMOP11.generalizedRPS_potentialComponent, GameTheoryLib.Examples.CMOP11.generalizedRPS_harmonicComponent, GameTheoryLib.Examples.CMOP11.generalizedRPS_one_third, GameTheoryLib.Examples.CMOP11.rockPaperScissors_potentialComponent}
+  \leanok
+  \uses{lem:cmop-normalization, thm:hodge-decomposition}
+  Order the actions as rock, paper, scissors. For $x,y,z\in\mathbb R$,
+  consider the zero-sum game $(A,-A)$ with
+  \[
+    A=\begin{pmatrix}0&-3x&3y\\3x&0&-3z\\-3y&3z&0\end{pmatrix},
+    \qquad d=(x-y,z-x,y-z),\qquad s=x+y+z.
+  \]
+  At $(i,j)$ the non-strategic pair is $(d_j,d_i)$ and the potential
+  pair is $(-d_i,-d_j)$. The harmonic component is the zero-sum
+  cycle obtained by replacing $3x,3y,3z$ by $s$.
+  Setting $x=y=z=1/3$ gives ordinary rock-paper-scissors, which is
+  purely harmonic~\cite[Example~4.1, Table~2]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, thm:hodge-decomposition}
+  The first pair depends only on the opponent's action. The second is
+  normalized since $\sum_i d_i=0$ and has potential $-d_i-d_j$.
+  The common-stake cycle is normalized and zero-sum. Checking the nine
+  entries gives the original game as the sum of these three pairs.
+\end{proof}
+
+\subsection{Equilibria in harmonic games}
+
+\begin{definition}[Correlated equilibrium]
+  \label{def:cmop-ce}
+  \lean{GameTheoryLib.StrategicGame.IsApproxCE, GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium}
+  \leanok
+  \uses{def:coarse-correlated-eq}
+  Given a joint law $\mu$, let player $i$ replace a recommended action
+  $a$ by $f(a)$. An $\varepsilon$-correlated equilibrium requires
+  \[
+    \sum_s \mu(s)\bigl(u_i(f(s_i),s_{-i})-u_i(s)\bigr)\leq\varepsilon
+  \]
+  for every player and every such function $f$. At $\varepsilon=0$
+  this is a correlated equilibrium (CE). Only the support of $\mu$
+  needs to be finite.
+\end{definition}
+
+\begin{proposition}[Departure functions and product laws]
+  \label{prop:cmop-departure}
+  \lean{GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff, GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE, GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff, GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff, GameTheoryLib.StrategicGame.IsApproxCE.perturb, GameTheoryLib.StrategicGame.IsApproxCCE.perturb, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq}
+  \leanok
+  \uses{def:cmop-ce, def:mixed-extension}
+  An approximate CE is an approximate coarse CE. For a product law
+  with finitely many players, both are equivalent to approximate mixed
+  Nash equilibrium at the same
+  tolerance. A uniform payoff error $\delta$ increases either tolerance
+  by at most $2\delta$. Identical unilateral differences preserve CE.
+  Exact CE is equivalent to the nonnegativity of each loss
+  \[
+    L_{iab}(\mu)=\sum_{s:s_i=a}\mu(s)\bigl(u_i(s)-u_i(b,s_{-i})\bigr).
+  \]
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{def:cmop-ce, def:coarse-correlated-eq}
+  Constant functions ignore the recommendation. Under independence,
+  resampling the recommendation gives a mixture of fixed deviations.
+  A change in the two payoffs changes their difference by at most
+  $2\delta$. Finally, test one switch at a time and sum the resulting
+  inequalities over the recommendations in the support.
+\end{proof}
+
+\begin{theorem}[Indifference and pure equilibria]
+  \label{thm:cmop-indifference}
+  \lean{GameTheoryLib.StrategicGame.IsNashEquilibrium.expectedPayoff_eq_of_pos, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_of_mem_harmonic, GameTheoryLib.PayoffSpace.pureEquilibria_eq_iUnion, GameTheoryLib.PayoffSpace.isOpen_dense_no_pureEquilibrium, GameTheoryLib.PayoffSpace.addHaar_pureEquilibria, GameTheoryLib.PayoffSpace.sum_divergence_eq_cut, GameTheoryLib.PayoffSpace.sum_opponents_sub_eq_zero_of_mem_harmonic}
+  \leanok
+  \uses{lem:difference-isometry, thm:harmonic-uniform-nash}
+  At any pure or mixed Nash equilibrium of a finite harmonic game, every
+  pure action earns its player's equilibrium payoff. Without harmonicity
+  this equality is guaranteed only on the positive support. If two
+  different players have at least two actions each, harmonic games
+  admitting a pure equilibrium form a closed, nowhere dense, Haar-null
+  set in the harmonic subspace~\cite[Section~5.2.1]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:difference-isometry}
+  Sum all unilateral payoff losses at a profile, or take the expectation
+  of that sum under independent play. Harmonicity makes the total zero
+  and optimality makes each term nonnegative. At a fixed pure profile
+  these equalities define a linear subspace. A checkerboard through that
+  profile on two active players, with payoff multipliers $h_j,-h_i$,
+  witnesses properness. Take the finite union over profiles.
+  Summing divergence on any set cancels internal flows. For the set
+  fixing one player's action, the cut identity equates that action's
+  total over opponents to the average of all such totals.
+\end{proof}
+
+\begin{proposition}[Linear equations for harmonic CE]
+  \label{prop:cmop-ce-linear}
+  \lean{GameTheoryLib.PayoffSpace.switchLoss, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_switchLoss_eq_zero, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.correlatedWeights_eq_simplexSlice, GameTheoryLib.PayoffSpace.finrank_correlatedWeights_add_one}
+  \leanok
+  \uses{prop:cmop-departure, lem:difference-isometry}
+  In a harmonic game every CE inequality binds. For normalized payoffs
+  this is equivalent to $\sum_{s:s_i=a}\mu(s)u_i(b,s_{-i})=0$ for every
+  $i,a,b$~\cite[Proposition~5.2]{CandoganMenacheOzdaglarParrilo2011}.
+  For nonempty finite action sets the affine dimension of CE is one
+  less than the dimension of the homogeneous solution space.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-departure, thm:harmonic-uniform-nash}
+  Summing the nonnegative losses gives zero by harmonicity. For fixed
+  $i,a$ all alternatives then give the same conditional payoff sum,
+  whose average is zero by normalization. The uniform product law is a
+  strictly positive solution. Small moves in every zero-total direction
+  of the solution space stay feasible.
+\end{proof}
+
+\begin{theorem}[Two-player harmonic games]
+  \label{thm:cmop-two-player}
+  \lean{GameTheoryLib.TwoPlayerGame.harmonicBasis, GameTheoryLib.TwoPlayerGame.harmonicBasis_apply, GameTheoryLib.TwoPlayerGame.mem_obedienceSubspace_iff_matrix, GameTheoryLib.TwoPlayerGame.ae_rank_normalized, GameTheoryLib.TwoPlayerGame.exists_isOpen_dense_rank, GameTheoryLib.TwoPlayerGame.ae_correlatedEquilibrium, GameTheoryLib.TwoPlayerGame.ae_finrank_correlatedWeights, GameTheoryLib.TwoPlayerGame.ae_unique_uniform}
+  \leanok
+  \uses{prop:cmop-ce-linear, lem:cmop-normalization}
+  For $m$ rows and $n$ columns put
+  $D_{ij}=(e_i-e_{i+1})(e_j-e_{j+1})^\top$.
+  The $(m-1)(n-1)$ games $(nD_{ij},-mD_{ij})$ form a basis of the
+  normalized harmonic space. Suppose $m\geq n\geq1$. For almost every
+  harmonic game each CE is a product mixed Nash equilibrium with uniform
+  column law, and CE has affine dimension $m-n$. For equal sizes the
+  uniform joint law is generically unique~\cite[Appendix~B]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-ce-linear, lem:cmop-normalization}
+  Initial rectangle sums recover the coefficients of the basis.
+  After centering, a fixed $(n-1)$-minor of the row payoff matrix
+  can be the identity. Along this direction the determinant has only
+  finitely many roots on each line. Fubini and translation invariance
+  give a null exceptional set. At rank $n-1$ the right kernel consists of
+  constant vectors, so every row of a CE array is constant. Its columns
+  lie in the same $(m-n+1)$-dimensional kernel of the transposed column
+  payoff matrix. Normalizing total mass removes one dimension.
+\end{proof}
+
+\begin{proposition}[Why genericity matters]
+  \label{prop:cmop-zero-game}
+  \lean{GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct}
+  \leanok
+  \uses{prop:cmop-departure}
+  The two-by-two zero game has a correlated equilibrium that is
+  not a product distribution.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-departure}
+  Put mass $1/2$ on each diagonal outcome. Every switch has zero loss.
+  The distribution has determinant $1/4$, while the determinant of
+  every product distribution is zero.
+\end{proof}
+
+\begin{proposition}[The two-by-three example]
+  \label{prop:cmop-rectangular}
+  \lean{GameTheoryLib.Examples.CMOP11.tableB_basis, GameTheoryLib.Examples.CMOP11.tableB_expansion, GameTheoryLib.Examples.CMOP11.tableB_mixed_iff, GameTheoryLib.Examples.CMOP11.rectangular_continuum}
+  \leanok
+  \uses{thm:cmop-two-player}
+  In Table~B.1 the first row of the first payoff matrix is
+  $3(\alpha,\beta-\alpha,-\beta)$ and the second row is its negative.
+  Uniform row play and any column law orthogonal to that vector give
+  a mixed equilibrium. This describes all mixed equilibria except at
+  $\alpha=\beta=0$, where every mixed pair qualifies.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-ce-linear, thm:cmop-two-player}
+  Use the two adjacent basis vectors and apply the kernel tests to a
+  product law. The column law has at least one free direction of total
+  mass zero. Perturbing uniform play gives a continuum of equilibria
+  in every harmonic game of this size.
+\end{proof}
+
+\begin{theorem}[Correlated play beyond independent play]
+  \label{thm:cmop-strict}
+  \lean{GameTheoryLib.PayoffSpace.le_finrank_correlatedWeights, GameTheoryLib.PayoffSpace.finrank_mixedEquilibriumWeights_le, GameTheoryLib.PayoffSpace.exists_nonproduct_correlatedEquilibrium}
+  \leanok
+  \uses{prop:cmop-ce-linear, prop:cmop-departure}
+  In a harmonic game with nonempty finite action sets of sizes $h_i$, CE in joint
+  coordinates has affine dimension at least
+  $\prod_i h_i-1-\sum_i h_i(h_i-1)$. Mixed equilibria in marginal
+  coordinates have affine dimension at most $\sum_i(h_i-1)$.
+  If $\prod_i h_i>1+\sum_i(h_i^2-1)$, a harmonic game has a CE outside
+  the product laws~\cite[Theorem~B.3]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{prop:cmop-ce-linear, prop:cmop-departure}
+  Count the switches between distinct actions. The space of changes
+  in the marginals has one mass constraint per player. Under the stated
+  inequality the marginal map on feasible directions has a nonzero
+  kernel. Move slightly from the uniform law along such a direction.
+  The new law has the same marginals and differs from their product.
+\end{proof}
+
+\subsection{Zero-sum and identical-interest games}
+
+\begin{theorem}[Two decompositions of a bimatrix]
+  \label{thm:cmop-intersections}
+  \lean{GameTheoryLib.PayoffSpace.zeroSumSubspace, GameTheoryLib.PayoffSpace.identicalInterestSubspace, GameTheoryLib.PayoffSpace.isCompl_zeroSum_identicalInterest, GameTheoryLib.PayoffSpace.zeroSum_add_identicalInterest, GameTheoryLib.PayoffSpace.identicalInterestSubspace_le_potential, GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_harmonic_inf_zeroSum, GameTheoryLib.PayoffSpace.finrank_harmonic_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_bimatrix, GameTheoryLib.TwoPlayerGame.finrank_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_potential, GameTheoryLib.TwoPlayerGame.finrank_harmonic}
+  \leanok
+  \uses{prop:cmop-bimatrix, prop:cmop-dimensions}
+  Every bimatrix $(A,B)$ splits uniquely into a zero-sum game $(D,-D)$
+  and an identical-interest game $(S,S)$, with $D=(A-B)/2$ and $S=(A+B)/2$.
+  Write $\mathcal Z$ and $\mathcal I$ for these two subspaces.
+  When each player has $h\geq 1$ actions the dimensions of the row and
+  column intersections are~\cite[Lemma~5.3 and Theorem~5.7]{CandoganMenacheOzdaglarParrilo2011}
+  \[
+    \begin{array}{c|ccc}
+       &\mathcal Z&\mathcal I&\mathcal G\\ \hline
+      \mathcal P&2h-1&h^2&h^2+2h-1\\
+      \mathcal H&(h-1)^2+1&1&h^2+1\\
+      \mathcal G&h^2&h^2&2h^2
+    \end{array}
+  \]
+  Here $\mathcal P$ and $\mathcal H$ both contain $\mathcal N$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, thm:hodge-decomposition, prop:cmop-dimensions}
+  The two summands reconstruct $(A,B)$, and their intersection is zero.
+  Each has one parameter per profile. A common payoff is an exact potential,
+  so $\mathcal I\subseteq\mathcal P$ and $\mathcal P+\mathcal Z=\mathcal G$.
+  The dimension formula for this sum gives $2h-1$.
+  Every harmonic game in $\mathcal I$ is also potential, hence nonstrategic.
+  A nonstrategic pair of equal or opposite payoffs is constant since its
+  first payoff is invariant under either player's moves. This gives one
+  dimension in each case. Finally $\mathcal H_{\mathrm{norm}}\subseteq\mathcal Z$
+  by the equal-count test. Thus $\mathcal H\cap\mathcal Z$ is the direct
+  sum of $\mathcal H_{\mathrm{norm}}$ and the line of constant opposite payoffs.
+\end{proof}
+
+\subsection{Nearest games and approximate equilibria}
+
+\begin{theorem}[Closest potential and harmonic games]
+  \label{thm:cmop-nearest}
+  \lean{GameTheoryLib.MathlibExtras.nearest_iff_eq_starProjection, GameTheoryLib.PayoffSpace.orthogonalFamily_hodgeSubspace, GameTheoryLib.PayoffSpace.starProjection_potentialSubspace, GameTheoryLib.PayoffSpace.starProjection_harmonicSubspace, GameTheoryLib.PayoffSpace.nearestPotential_iff, GameTheoryLib.PayoffSpace.nearestHarmonic_iff, GameTheoryLib.PayoffSpace.playerPayoff_closestPotential, GameTheoryLib.PayoffSpace.playerPayoff_closestHarmonic}
+  \leanok
+  \uses{thm:hodge-decomposition, thm:cmop-formulas}
+  In the weighted norm the unique nearest potential and harmonic games
+  to $u$ are respectively
+  \begin{align*}
+    \widehat u &= u-u_{\mathrm{harm}}, &
+    \widehat u_i &= \Pi_i\phi+(I-\Pi_i)u_i,\\
+    \widetilde u &= u-u_{\mathrm{pot}}, &
+    \widetilde u_i &= u_i-\Pi_i\phi .
+  \end{align*}
+  Both retain $u_{\mathrm{nonstrat}}$~\cite[Theorems~6.1--6.2]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:hodge-decomposition, thm:cmop-formulas}
+  Each candidate belongs to the target subspace and its residual is
+  orthogonal to that whole subspace. This characterizes the unique
+  nearest point. Substitute the player formulas for the residuals.
+\end{proof}
+
+\begin{proposition}[The common mean can miss the nearest game]
+  \label{prop:cmop-tables}
+  \lean{GameTheoryLib.Examples.CMOP11.table5_zeroSum, GameTheoryLib.Examples.CMOP11.table5_potential, GameTheoryLib.Examples.CMOP11.table5_not_harmonic, GameTheoryLib.Examples.CMOP11.table6_potential, GameTheoryLib.Examples.CMOP11.table6_zeroSumComponent, GameTheoryLib.Examples.CMOP11.table6_identicalInterestComponent, GameTheoryLib.Examples.CMOP11.table6_strict_distance}
+  \leanok
+  \uses{thm:cmop-intersections, thm:cmop-nearest}
+  Let $x,y$ be the indicators of choosing the first row and first column.
+  Table~5 has payoffs $(x-y,y-x)$ and potential $x+y$.
+  It is zero-sum and fails the harmonicity test.
+  Table~6 has payoffs $(2x-1,2y-1)$ and potential $2(x+y)$.
+  Its identical-interest component is strictly farther from it than its
+  closest potential game~\cite[Tables~5--6]{CandoganMenacheOzdaglarParrilo2011}.
+\end{proposition}
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-normalization, thm:cmop-intersections, thm:cmop-nearest}
+  Taking unilateral differences verifies both potentials. At $x=y=1$
+  the sum of deviation losses in Table~5 is two. The mean payoff in
+  Table~6 is $x+y-1$, leaving Table~5 as the nonzero residual.
+  The potential projection fixes Table~6 and has zero residual.
+\end{proof}
+
+\begin{lemma}[Payoff errors and unilateral gains]
+  \label{lem:cmop-perturb}
+  \lean{GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb, GameTheoryLib.StrategicGame.abs_expectedPayoff_sub_le, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed}
+  \leanok
+  \uses{thm:approximate-improvement, def:mixed-extension}
+  If $|u_i(p)-v_i(p)|\leq\delta_i$ at every profile, then at any
+  $\varepsilon_1$-equilibrium of either game player $i$ gains at most
+  $2\delta_i+\varepsilon_1$ by deviating in the other game. A common
+  bound $\delta$ gives tolerance $2\delta+\varepsilon_1$.
+  This holds for pure and independent mixed play~\cite[Lemma~2.1]{CandoganMenacheOzdaglarParrilo2011}.
+\end{lemma}
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension}
+  The original payoff and the deviating payoff each change by at most
+  $\delta_i$. Averaging over the product law preserves each bound,
+  including after a mixed deviation.
+\end{proof}
+
+\begin{theorem}[Equilibria near a potential game]
+  \label{thm:cmop-transfer}
+  \lean{GameTheoryLib.PayoffSpace.abs_payoff_sub_le, GameTheoryLib.PayoffSpace.approxNash_player_of_norm, GameTheoryLib.PayoffSpace.approxNash_mixed_player_of_norm, GameTheoryLib.PayoffSpace.equilibriumError, GameTheoryLib.PayoffSpace.approxNash_of_norm, GameTheoryLib.PayoffSpace.approxNash_mixed_of_norm, GameTheoryLib.PayoffSpace.approxNash_closestPotential, GameTheoryLib.PayoffSpace.approxNash_mixed_closestPotential}
+  \leanok
+  \uses{lem:cmop-perturb, thm:cmop-nearest}
+  With nonempty finite player and action sets, let
+  $\alpha=\|u-v\|$. At any pure or mixed $\varepsilon_1$-equilibrium
+  of either game, the other game's gain for player $i$ is at most
+  $2\alpha/\sqrt{h_i}+\varepsilon_1$. Thus a common tolerance is
+  $\max_i(2\alpha/\sqrt{h_i})+\varepsilon_1$.
+  For $v=\widehat u$ take $\alpha=\|u_{\mathrm{harm}}\|$~\cite[Theorem~6.3]{CandoganMenacheOzdaglarParrilo2011}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{lem:cmop-perturb, thm:cmop-nearest}
+  Retaining one term in the squared norm gives
+  $h_i|u_i(p)-v_i(p)|^2\leq\alpha^2$. Apply the lemma with
+  $\delta_i=\alpha/\sqrt{h_i}$. The projection formula identifies the
+  residual for the closest potential game.
+\end{proof}
+
+\subsection{Pareto optimality and nonstrategic shifts}
+
+\begin{definition}[Pareto optimality]
+  \label{def:cmop-pareto}
+  \lean{GameTheoryLib.StrategicGame.ParetoDominates, GameTheoryLib.StrategicGame.IsParetoOptimal}
+  \leanok
+  \uses{def:strategic-game}
+  A pure profile $q$ dominates $p$ if $u_i(q)\geq u_i(p)$ for every
+  player and at least one inequality is strict. A profile is Pareto
+  optimal if no profile dominates it.
+\end{definition}
+
+\begin{theorem}[When pure Nash and Pareto sets can coincide]
+  \label{thm:cmop-pareto}
+  \lean{GameTheoryLib.StrategicGame.exists_isParetoOptimal, GameTheoryLib.StrategicGame.isParetoOptimal_of_max_sum, GameTheoryLib.PayoffSpace.payoffDiff_eq_iff_components_eq, GameTheoryLib.PayoffSpace.negativeRegret, GameTheoryLib.PayoffSpace.payoffDiff_negativeRegret, GameTheoryLib.PayoffSpace.negativeRegret_components, GameTheoryLib.PayoffSpace.negativeRegret_eq_zero_iff, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_of_isNashEquilibrium, GameTheoryLib.PayoffSpace.isParetoOptimal_negativeRegret_iff, GameTheoryLib.PayoffSpace.exists_pareto_iff_nash_iff, GameTheoryLib.Examples.CMOP11.matchingPennies_no_pareto_alignment, GameTheoryLib.Papers.Candogan2011.Companion.footnote7, GameTheoryLib.Papers.Candogan2011.Companion.lemma5_4, GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9}
+  \leanok
+  \uses{def:cmop-pareto, thm:hodge-decomposition, prop:matching-pennies-no-pure}
+  In a finite game a nonstrategic shift can make every pure equilibrium
+  Pareto optimal~\cite[footnote~7]{CandoganMenacheOzdaglarParrilo2011}.
+  On a nonempty profile space the two sets can coincide exactly if and
+  only if a pure equilibrium exists. This supplies the missing hypothesis
+  in the preprint~\cite[Lemma~5.4 and Theorem~5.9]{CandoganMenacheOzdaglarParrilo2010}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{def:cmop-pareto, thm:hodge-decomposition, prop:matching-pennies-no-pure}
+  Replace $u_i(p)$ by $u_i(p)-\max_a u_i(a,p_{-i})$. The maximum depends
+  only on opponents, so neither strategic component changes. All payoffs
+  are now nonpositive and all vanish together exactly at pure equilibria.
+  Each such equilibrium is Pareto optimal and dominates every
+  nonequilibrium. Conversely, every finite nonempty payoff set contains a
+  maximal vector. For real payoffs a maximizer of the sum suffices.
+  A nonstrategic shift preserves pure equilibria, so matching pennies
+  precludes unconditional coincidence.
+\end{proof}
+
+\section{The price of anarchy}
+
+\begin{definition}[Social cost and smooth games]
+  \label{def:smooth-game}
+  \lean{GameTheoryLib.StrategicGame.socialCost, GameTheoryLib.StrategicGame.IsSmoothAt, GameTheoryLib.StrategicGame.IsSmooth}
+  \leanok
+  \uses{def:strategic-game}
+  Let $N$ be finite and let payoffs lie in an ordered ring. The cost of player $i$ is
+  $-u_i$, and the \emph{social cost} of $\sigma$ is $\sum_i -u_i(\sigma)$. For an objective
+  $C$ on profiles, the game is \emph{$(\lambda, \mu)$-smooth} at a profile $\tau$ if every
+  profile $\sigma$ satisfies
+  \[
+    \sum_{i \in N} -u_i\dev{\sigma}{i}{\tau_i}
+    \;\le\;
+    \lambda\, C(\tau) + \mu\, C(\sigma).
+  \]
+  It is $(\lambda, \mu)$-smooth if this holds at every
+  $\tau$~\cite[Definition~2.1 and Remark~2.3]{Roughgarden2015}.
+\end{definition}
+
+\begin{theorem}[Price of anarchy of smooth games]
+  \label{thm:smooth-poa}
+  \lean{GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le, GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le}
+  \leanok
+  \uses{def:nash-eq, def:mixed-extension, def:smooth-game}
+  Let the game be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that is at most the
+  social cost.
+  \begin{enumerate}
+    \item Every pure Nash equilibrium $\sigma$ satisfies
+          $(1 - \mu)\, C(\sigma) \le \lambda\, C(\tau)$. In an ordered field with $\mu < 1$
+          this gives $C(\sigma) \le \frac{\lambda}{1 - \mu}\, C(\tau)$~\cite[\S2.1]{Roughgarden2015}.
+    \item Let payoffs be real and let $\nu$ be a law on profiles under which each player $i$
+          gains at most $\varepsilon_i$ on average by always playing $\tau_i$. Then
+          \[
+            (1 - \mu)\, \E_{\sigma \sim \nu}[C(\sigma)]
+            \;\le\;
+            \lambda\, C(\tau) + \sum_{i \in N} \varepsilon_i.
+          \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:smooth-game}
+  At an equilibrium, $C(\sigma) \le \sum_i -u_i(\sigma) \le \sum_i -u_i\dev{\sigma}{i}{\tau_i}$.
+  Apply smoothness and move $\mu\, C(\sigma)$ to the left. For part~(2), use
+  $C(\sigma) \le \sum_i -u_i(\sigma)$ and smoothness for each $\sigma$, then average the gains
+  $u_i\dev{\sigma}{i}{\tau_i} - u_i(\sigma)$ under $\nu$~\cite[Theorem~3.2]{Roughgarden2015}.
+\end{proof}
+
+\begin{theorem}[Smoothness of congestion games]
+  \label{thm:affine-congestion-smooth}
+  \lean{GameTheoryLib.CongestionGame.socialCost, GameTheoryLib.CongestionGame.socialCost_toStrategicGame, GameTheoryLib.CongestionGame.socialCost_eq_sum, GameTheoryLib.CongestionGame.sum_playerCost_update_le, GameTheoryLib.CongestionGame.isSmooth_of_forall_load, GameTheoryLib.CongestionGame.HasAffineCosts, GameTheoryLib.CongestionGame.HasAffineCosts.monotone, GameTheoryLib.CongestionGame.HasAffineCosts.isSmooth}
+  \leanok
+  \uses{def:congestion-game, def:smooth-game}
+  Let $C(\sigma) = \sum_i c_i(\sigma) = \sum_{r \in U(\sigma)} \ell_r(\sigma)\, c_r(\ell_r(\sigma))$
+  be the social cost of a congestion game with nondecreasing resource costs.
+  \begin{enumerate}
+    \item If $y\, c_r(x + 1) \le \lambda\, y\, c_r(y) + \mu\, x\, c_r(x)$ for all $r \in R$ and
+          $x, y \in \N$, the game is $(\lambda, \mu)$-smooth for $C$. This is the main step
+          of~\cite[Proposition~5.2]{Roughgarden2015}, which does not assume the inequality for $y = 0$.
+    \item If $c_r(n) = a_r n + b_r$ with $a_r, b_r \ge 0$ for every $r$, the game is
+          $(5/3, 1/3)$-smooth for $C$~\cite[Example~2.5]{Roughgarden2015}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:congestion-game, def:smooth-game}
+  When player $i$ moves alone from $\sigma$ to $\tau_i$, the load of a resource is at most
+  $\ell_r(\sigma) + 1$. Exchanging sums over players and resources gives
+  \[
+    \sum_{i \in N} c_i\dev{\sigma}{i}{\tau_i}
+    \;\le\;
+    \sum_{r \in U(\tau)} \ell_r(\tau)\, c_r(\ell_r(\sigma) + 1),
+  \]
+  and part~(1) follows by summing the inequalities over $U(\sigma) \cup U(\tau)$. For
+  part~(2), use $3y(x + 1) \le 5y^2 + x^2$ on natural
+  numbers~\cite[Lemma~1]{ChristodoulouKoutsoupias2005}.
+\end{proof}
+
+\begin{theorem}[Equilibria of affine congestion games]
+  \label{thm:affine-congestion-poa}
+  \lean{GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_isNashEquilibrium, GameTheoryLib.CongestionGame.HasAffineCosts.socialCost_le_of_rosenthalPotential_le, GameTheoryLib.CongestionGame.HasAffineCosts.exists_isNashEquilibrium_socialCost_le}
+  \leanok
+  \uses{thm:rosenthal-potential, thm:smooth-poa, thm:affine-congestion-smooth}
+  In a congestion game with nonnegative affine costs, let $\sigma$ be a pure Nash
+  equilibrium and $\tau$ any profile.
+  \begin{enumerate}
+    \item $C(\sigma) \le \frac52\, C(\tau)$~\cite[Theorem~1]{ChristodoulouKoutsoupias2005}
+          \cite[Theorem~3.2]{AwerbuchAzarEpstein2005}.
+    \item If Rosenthal's potential satisfies $\Phi(\tau) \le \Phi(\sigma)$, then
+          $C(\sigma) \le \frac85\, C(\tau)$~\cite[Theorem~1]{ChristodoulouKoutsoupias2005Correlated}.
+    \item If there are finitely many profiles and at least one, some pure Nash equilibrium
+          costs at most $\frac85$ times any profile.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:rosenthal-potential, thm:smooth-poa, thm:affine-congestion-smooth}
+  Part~(1) combines Theorems~\ref{thm:smooth-poa} and~\ref{thm:affine-congestion-smooth}. For
+  part~(2), write $x$ and $y$ for the loads under $\sigma$ and $\tau$. The potential
+  inequality compares the sums of $a_r x(x + 1)/2 + b_r x$ and $a_r y(y + 1)/2 + b_r y$. Add
+  twice this inequality to $C(\sigma) \le \sum_r y\, c_r(x + 1)$ and use
+  $8(xy + 2y - x) \le x^2 + 16y^2$ on natural numbers. This gives
+  $\frac{15}{8}\, C(\sigma) \le 3\, C(\tau)$. Part~(3) takes a maximizer of $\Phi$, which is
+  an equilibrium by Theorem~\ref{thm:rosenthal-potential}.
+\end{proof}
+
+\begin{theorem}[Price of anarchy beyond pure equilibria]
+  \label{thm:robust-poa}
+  \lean{GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate, GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium, GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le}
+  \leanok
+  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:approximate-improvement, thm:smooth-poa, thm:affine-congestion-smooth}
+  Let a game with real payoffs be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that
+  is at most the social cost. Coarse correlated equilibria are those of
+  Definition~\ref{def:coarse-correlated-eq}.
+  \begin{enumerate}
+    \item Every $\varepsilon$-CCE $\nu$ satisfies
+          $(1 - \mu)\, \E_{\nu}[C] \le \lambda\, C(\tau) + |N|\, \varepsilon$~\cite[Theorem~3.2]{Roughgarden2015}.
+    \item Independent mixed strategies form an $\varepsilon$-CCE if and only if they form an
+          $\varepsilon$-equilibrium of the mixed extension. So mixed Nash equilibria satisfy
+          the bound with $\varepsilon = 0$.
+    \item In a congestion game with nonnegative affine costs, every $\varepsilon$-CCE $\nu$
+          satisfies $\E_{\nu}[C] \le \frac52\, C(\tau) + \frac32\, |N|\, \varepsilon$ for the
+          social cost $C$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
+  Part~(1) is Theorem~\ref{thm:smooth-poa}(2) with equal errors. For part~(2), the average
+  payoff of always playing $a$ under a product law is the expected payoff when player $i$ plays
+  $a$ in the mixed profile, and the payoff of a mixed deviation averages those of the pure ones.
+  Part~(3) uses the constants of Theorem~\ref{thm:affine-congestion-smooth}.
+\end{proof}
+
+\begin{proposition}[A cyclic congestion game attains $5/2$]
+  \label{prop:cyclic-congestion}
+  \lean{GameTheoryLib.Examples.CyclicCongestion.network, GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_own, GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours, GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le, GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq}
+  \leanok
+  \uses{def:congestion-game, thm:affine-congestion-poa}
+  Let three players and the resources $h_i, g_i$ be indexed by $\Z/3$, with $c_r(n) = n$.
+  Player $i$ uses $\{h_i, g_i\}$ or $\{g_{i+1}, h_{i-1}, h_{i+1}\}$. Both profiles where all
+  players make the same choice are equilibria. The first costs $6$ and is optimal, and the
+  second costs $15 = \frac52 \cdot 6$~\cite[Theorem~2]{ChristodoulouKoutsoupias2005}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:affine-congestion-poa}
+  In the second profile each player pays $1 + 2 + 2$, and returning to $\{h_i, g_i\}$ costs
+  $3 + 2$. In the first profile each player pays $2$, and leaving it costs $2 + 2 + 2$. By
+  Theorem~\ref{thm:affine-congestion-poa}, every profile costs at least
+  $\frac25 \cdot 15 = 6$.
+\end{proof}
+
+\section{Existence of Nash equilibria}
+
+\begin{theorem}[Brouwer's fixed-point theorem]
+  \label{thm:brouwer}
+  \lean{GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_convex}
+  \leanok
+  Let $C$ be a nonempty compact convex set in a finite-dimensional real vector space. Every continuous map
+  from $C$ to $C$ has a fixed point~\cite[Theorem~5.23]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:metric-projection}
+  The idea to compare volumes is due to Milnor and Rogers. The proof was not compared with their papers.
+  Let $g$ be Lipschitz and zero outside a ball $B$. For small $t \ge 0$, the map $x \mapsto x + t g(x)$ is
+  a bijection of $B$, so
+  \[
+    \int_B \det(I + t g'(x))\, dx = \operatorname{vol}(B).
+  \]
+  The left side is a polynomial in $t$, so this also holds for $t = 1$. Suppose that a continuously differentiable map $F$ is the
+  identity on the sphere of radius $R$ and has no zero in the ball $B$. Define $g$ in $B$ by
+  $x + g(x) = R F(x) / \lVert F(x) \rVert$. These points stay on the sphere, so the determinant is zero in
+  $B$, a contradiction. So $F$ has a zero.
+
+  Suppose that $f$ has no fixed point. Extend $f$ to the whole space by the nearest-point map to $C$. On a
+  large ball, a smooth map $k$ close to this extension has no fixed point. Let $\chi$ be smooth, with
+  $0 \le \chi \le 1$, $\chi = 1$ on a ball that contains $C$ in its interior, and $\chi = 0$ on the sphere.
+  For $k$ close to the extension, this smaller ball contains all values of $k$. Suppose that
+  $x = \chi(x) k(x)$. Then $\lVert x \rVert \le \lVert k(x) \rVert$, so $\chi(x) = 1$ and $x$ is a fixed
+  point of $k$. So $x - \chi(x) k(x)$ has no zero, a contradiction.
+\end{proof}
+
+\begin{theorem}[Ky Fan's inequality]
+  \label{thm:ky-fan}
+  \lean{GameTheoryLib.MathlibExtras.exists_forall_nonpos_of_quasiconcaveOn, GameTheoryLib.MathlibExtras.exists_solvesVI_of_isCompact}
+  \leanok
+  \uses{def:vi-monotone, thm:brouwer}
+  Let $C$ be a nonempty compact convex set in finite dimension. Let $\psi(x, y)$ be continuous in $x$ and
+  quasiconcave in $y$, with $\psi(x, x) \le 0$. Then some $x \in C$ satisfies $\psi(x, y) \le 0$ for all
+  $y \in C$. The original source is~\cite{Fan1972}, which was not compared with this statement. In
+  particular, $\operatorname{VI}(C, F)$ has a solution for every continuous
+  $F$~\cite[Corollary~2.2.5]{FacchineiPang2003}. The source also states that the set of solutions is
+  compact.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:brouwer}
+  Otherwise, by compactness, there are $y_1, \dots, y_k \in C$ such that every $x$ has some $j$ with
+  $\psi(x, y_j) > 0$. Map $x$ to the average of the $y_j$ with weights proportional to
+  $\max(\psi(x, y_j), 0)$. At a fixed point $x$, quasiconcavity gives $\psi(x, x) > 0$, a contradiction. For
+  the variational inequality, take $\psi(x, y) = \langle F(x), x - y \rangle$.
+\end{proof}
+
+\begin{theorem}[Existence of Nash equilibria]
+  \label{thm:nash-existence}
+  \lean{GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn, GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension}
+  \leanok
+  \uses{def:strategic-game, def:nash-eq, def:mixed-extension, thm:ky-fan}
+  Let $N$ be finite.
+  \begin{enumerate}
+    \item Suppose that all action sets are nonempty, compact and convex in finite dimension, that payoffs are
+          continuous, and that each $u_i$ is concave in the action of player $i$. Then a Nash equilibrium
+          exists~\cite[Theorem~1]{Rosen1965}. Rosen also allows constraints that couple the players.
+    \item If all players have finitely many actions, and at least one, then a Nash equilibrium in mixed strategies
+          exists~\cite[Theorem~5.10]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Apply Theorem~\ref{thm:ky-fan} to $\psi(x, y) = \sum_i (u_i\dev{x}{i}{y_i} - u_i(x))$. This is
+  $\rho(x, y) - \rho(x, x)$ for the function $\rho$ of Rosen~\cite[(2.2)]{Rosen1965}, who applies Kakutani's
+  theorem to it. If only player $i$ deviates, the sum is the gain of player $i$. The mixed strategies on a finite set are a simplex, and
+  expected payoffs are linear in the own mixed strategy.
+\end{proof}
+
+\begin{proposition}[Choosing the largest number]
+  \label{prop:largest-number}
+  \lean{GameTheoryLib.Examples.LargestNumber.game, GameTheoryLib.Examples.LargestNumber.exists_expectedPayoff_eq_one, GameTheoryLib.Examples.LargestNumber.expectedPayoff_add_expectedPayoff, GameTheoryLib.Examples.LargestNumber.not_isNashEquilibrium_mixedExtension}
+  \leanok
+  \uses{def:nash-eq, def:mixed-extension}
+  Two players choose natural numbers. The player with the larger number wins one unit from the other. There is
+  no Nash equilibrium in mixed strategies with finite support. This adapts
+  \cite[Example~5.12]{MaschlerSolanZamir2020}, where mixed strategies can have infinite support and the
+  result is that the game has no value.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Against every mixed strategy with finite support, a player can choose a larger number and win for sure. So
+  both players would win one unit in an equilibrium, but their payoffs sum to zero.
 \end{proof}

@@ -1,0 +1,547 @@
+\chapter{Coalitional Games}
+\label{chap:coalitional}
+
+The \texttt{Coalitional/} pillar studies games with transferable utility. The members of a
+coalition can share its worth in any way. \leanmod{GameTheoryLib.Coalitional.Defs} contains the
+model, and \leanmod{GameTheoryLib.Coalitional.Core} the imputations and the core.
+\leanmod{GameTheoryLib.Coalitional.Domination} relates the core to domination.
+The Shapley value is in \leanmod{GameTheoryLib.Coalitional.ShapleyValue} and
+\leanmod{GameTheoryLib.Coalitional.ShapleyAxioms}, and its link to exact potential games in
+\leanmod{GameTheoryLib.Coalitional.PotentialGames}. Convex games are in
+\leanmod{GameTheoryLib.Coalitional.MarginalVector} and \leanmod{GameTheoryLib.Coalitional.Convex}, and
+balanced games in \leanmod{GameTheoryLib.Coalitional.Balanced}.
+
+\section{Imputations and the core}
+
+\begin{definition}[Coalitional game]
+  \label{def:coalitional-game}
+  \lean{GameTheoryLib.CoalitionalGame, GameTheoryLib.CoalitionalGame.worth, GameTheoryLib.CoalitionalGame.worth_add, GameTheoryLib.CoalitionalGame.worth_smul}
+  \leanok
+  A \emph{coalitional game} on a set of players $N$ is a function $v$ from the finite subsets of
+  $N$ to the payoffs, with $v(\emptyset) = 0$~\cite[Definition~17.1]{MaschlerSolanZamir2020}. Games on the same players
+  are added and scaled coalition by coalition. In Lean the players can form an infinite type, and
+  payoffs can be any type with a zero.
+\end{definition}
+
+\begin{definition}[Imputations and the core]
+  \label{def:core}
+  \lean{GameTheoryLib.CoalitionalGame.imputations, GameTheoryLib.CoalitionalGame.core}
+  \leanok
+  \uses{def:coalitional-game}
+  Let $N$ be finite. An \emph{imputation} is a vector $x$ with $\sum_{i \in N} x_i = v(N)$ and
+  $x_i \ge v(\{i\})$ for every player. The \emph{core} is the set of vectors with
+  $\sum_{i \in N} x_i = v(N)$ and $\sum_{i \in S} x_i \ge v(S)$ for every coalition
+  $S$~\cite[Definitions~17.16 and~18.2]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{theorem}[Imputations, convexity and compactness of the core]
+  \label{thm:core-imputations}
+  \lean{GameTheoryLib.CoalitionalGame.core_subset_imputations, GameTheoryLib.CoalitionalGame.imputations_nonempty_iff, GameTheoryLib.CoalitionalGame.convex_core, GameTheoryLib.CoalitionalGame.isCompact_core}
+  \leanok
+  \uses{def:core}
+  \begin{enumerate}
+    \item Every vector in the core is an imputation.
+    \item An imputation exists if and only if $\sum_{i \in N} v(\{i\}) \le v(N)$.
+    \item The core is convex, and compact for real payoffs~\cite[Theorem~18.3]{MaschlerSolanZamir2020}.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For the first part, take coalitions with one player. For the second, add the inequalities
+  $x_i \ge v(\{i\})$. Conversely, pay $v(\{i\})$ to each player and the surplus to one of them. If
+  there are no players, both sides hold. The core is defined by linear equations and inequalities,
+  so it is convex and closed. Each coordinate is bounded by the worths of single players.
+\end{proof}
+
+\begin{theorem}[Undominated imputations]
+  \label{thm:core-undominated}
+  \lean{GameTheoryLib.CoalitionalGame.Dominates, GameTheoryLib.CoalitionalGame.not_dominates_of_mem_core, GameTheoryLib.CoalitionalGame.mem_core_iff_not_dominates}
+  \leanok
+  \uses{def:core}
+  A vector $x$ \emph{dominates} $y$ if a nonempty coalition $S$ has $\sum_{i \in S} x_i \le v(S)$
+  and $x_i > y_i$ for all its members. No vector dominates a vector of the core. If
+  \[
+    v(S) + \sum_{i \notin S} v(\{i\}) \le v(N)
+  \]
+  for every coalition $S$, then the core is the set of imputations that no imputation dominates. This
+  covers the games with $v(\{i\}) = 0$ and $v(S) \le v(N)$ of~\cite[Lemma~1.2]{Bondareva1963}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  If $S$ receives less than $v(S)$ in the imputation $x$, share the difference equally among its
+  members. Give the other players $v(\{i\})$ and equal parts of the rest, which is nonnegative by
+  assumption. This imputation dominates $x$.
+\end{proof}
+
+\begin{proposition}[Majority and glove games]
+  \label{prop:majority-glove}
+  \lean{GameTheoryLib.Examples.Majority.imputations_nonempty, GameTheoryLib.Examples.Majority.core_eq_empty, GameTheoryLib.Examples.Glove.core_eq_singleton}
+  \leanok
+  \uses{thm:core-imputations}
+  Let three players share one unit that any two of them can obtain. There are imputations, but the
+  core is empty. In the glove game one player owns a left glove and two own a right glove, and a pair
+  of gloves is worth $1$. The core is the single vector $(1, 0, 0)$. These are Examples~18.6 and~18.5
+  of~\cite{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the majority game each pair must receive at least $1$, so all three players must receive at
+  least $3/2$. In the glove game the left glove and either right glove must receive at least $1$, so
+  the other right glove receives nothing.
+\end{proof}
+
+\begin{proposition}[An undominated imputation outside the core]
+  \label{prop:undominated}
+  \lean{GameTheoryLib.Examples.Undominated.worth_mem_Icc, GameTheoryLib.Examples.Undominated.core_eq_empty, GameTheoryLib.Examples.Undominated.undominated}
+  \leanok
+  \uses{thm:core-undominated}
+  The assumption of Theorem~\ref{thm:core-undominated} cannot be replaced by
+  $0 \le v(S) \le v(N)$. Let coalitions with players $1$ and $2$ be worth $1$, other coalitions
+  with player $3$ be worth $1/2$, and all others $0$. The core is empty, but the imputation
+  $(1/4, 1/4, 1/2)$ is undominated.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the core, players $1$ and $2$ receive at least $1$ and player $3$ at least $1/2$. In an
+  imputation, player $3$ receives at least $1/2$, so players $1$ and $2$ cannot both receive more
+  than $1/4$. Every other coalition with player $3$ is worth $1/2$, and the remaining ones nothing.
+\end{proof}
+
+\section{The Shapley value}
+
+\begin{definition}[Dividends and unanimity games]
+  \label{def:dividend}
+  \lean{GameTheoryLib.CoalitionalGame.dividend, GameTheoryLib.CoalitionalGame.unanimityGame}
+  \leanok
+  \uses{def:coalitional-game}
+  The \emph{dividend} of a coalition $S$ is
+  $d(S) = \sum_{T \subseteq S} (-1)^{|S| - |T|} v(T)$~\cite[Lemma~3]{Ui2000}. The source calls $d(S)/|S|$
+  the dividend. In the
+  \emph{unanimity game} of a nonempty set $R$, a coalition is worth $1$ if it contains $R$ and $0$
+  otherwise~\cite[Definition~19.19]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Dividends determine the game]
+  \label{lem:dividend}
+  \lean{GameTheoryLib.CoalitionalGame.sum_powerset_dividend, GameTheoryLib.CoalitionalGame.eq_dividend, GameTheoryLib.CoalitionalGame.sum_dividend_smul_unanimityGame}
+  \leanok
+  \uses{def:dividend}
+  The dividends are the only function with $\sum_{T \subseteq S} d(T) = v(S)$ for every coalition
+  $S$. If $N$ is finite, $v$ is the sum of the unanimity games with coefficients $d(R)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Exchange the two sums. The signed number of sets between $R$ and $S$ is zero unless $R = S$.
+  Induction on $S$ gives uniqueness.
+\end{proof}
+
+\begin{definition}[Hart--Mas-Colell potential]
+  \label{def:hart-mas-colell}
+  \lean{GameTheoryLib.CoalitionalGame.hartMasColellPotential}
+  \leanok
+  \uses{def:dividend}
+  For a coalition $A$ let $P(A) = \sum_{\emptyset \ne T \subseteq A} d(T)/|T|$~\cite[(2.3)]{HartMasColell1989}.
+  This is a function of the coalition, for one coalitional game. An exact potential of a strategic
+  game is instead a function of the action profile.
+\end{definition}
+
+\begin{theorem}[Hart and Mas-Colell]
+  \label{thm:hart-mas-colell}
+  \lean{GameTheoryLib.CoalitionalGame.existsUnique_hartMasColellPotential, GameTheoryLib.CoalitionalGame.eq_hartMasColellPotential, GameTheoryLib.CoalitionalGame.hartMasColellPotential_eq_sum_worth}
+  \leanok
+  \uses{def:hart-mas-colell, lem:dividend}
+  $P$ is the only function on coalitions with $P(\emptyset) = 0$ and
+  $\sum_{i \in A} (P(A) - P(A \setminus i)) = v(A)$ for every coalition
+  $A$~\cite[Theorem~A]{HartMasColell1989}. The value $P(A)$ is determined by this condition for the
+  subsets of $A$. Moreover~\cite[Proposition~2.4]{HartMasColell1989},
+  \[
+    P(A) = \sum_{\emptyset \ne S \subseteq A} \frac{(|S| - 1)!\,(|A| - |S|)!}{|A|!}\, v(S).
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Player $i$ contributes the terms with $i \in T$, so each $T$ is counted $|T|$ times in the sum over
+  $i \in A$. The condition gives $|A| P(A)$ from the values at $A \setminus i$, so induction gives
+  uniqueness. The second formula satisfies the same condition, because the weights of a proper
+  subset cancel.
+\end{proof}
+
+\begin{definition}[Shapley value]
+  \label{def:shapley-value}
+  \lean{GameTheoryLib.CoalitionalGame.shapleyValueOn, GameTheoryLib.CoalitionalGame.shapleyValue}
+  \leanok
+  \uses{def:coalitional-game}
+  The \emph{Shapley value} of player $i$ in the subgame of $A$ is
+  \[
+    \sum_{i \in S \subseteq A} \frac{(|S| - 1)!\,(|A| - |S|)!}{|A|!}\, (v(S) - v(S \setminus i)).
+  \]
+  The Shapley value of the game is the case $A = N$~\cite[Theorem~19.17]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{theorem}[Value as a marginal contribution]
+  \label{thm:shapley-marginal}
+  \lean{GameTheoryLib.CoalitionalGame.hartMasColellPotential_sub_erase_eq_shapleyValueOn, GameTheoryLib.CoalitionalGame.shapleyValueOn_eq_sum_dividend, GameTheoryLib.CoalitionalGame.sum_shapleyValueOn, GameTheoryLib.CoalitionalGame.shapleyValue_restrict}
+  \leanok
+  \uses{def:shapley-value, thm:hart-mas-colell}
+  The Shapley value of $i$ in the subgame of $A$ is $P(A) - P(A \setminus i)$. It is the sum of
+  $d(T)/|T|$ over the coalitions $T \subseteq A$ that contain $i$. The values of the members of $A$ add
+  up to $v(A)$~\cite[Theorem~A]{HartMasColell1989}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Compare the coefficients in the second formula for $P$.
+\end{proof}
+
+\begin{theorem}[Shapley's axioms]
+  \label{thm:shapley-axioms}
+  \lean{GameTheoryLib.CoalitionalGame.SatisfiesShapleyAxioms, GameTheoryLib.CoalitionalGame.SatisfiesShapleyAxioms.smul_unanimityGame, GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff}
+  \leanok
+  \uses{thm:shapley-marginal, lem:dividend}
+  Let $N$ be finite. A rule that assigns a payoff vector to every game on $N$ is the Shapley value if
+  and only if it shares $v(N)$, pays interchangeable players equally, pays nothing to players who
+  never contribute, and is additive~\cite[Theorem~19.15]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  If $i$ and $j$ are interchangeable, then $P(N \setminus i) = P(N \setminus j)$. The other axioms follow
+  from the formulas. Conversely, the axioms fix the payoffs in every multiple of a unanimity game, and
+  every game is a sum of such multiples.
+\end{proof}
+
+\begin{proposition}[Value of the glove game]
+  \label{prop:glove-value}
+  \lean{GameTheoryLib.Examples.Glove.shapleyValue_eq, GameTheoryLib.Examples.Glove.shapleyValue_notMem_core}
+  \leanok
+  \uses{thm:shapley-axioms, prop:majority-glove}
+  The Shapley value of the glove game is $(2/3, 1/6, 1/6)$. It is not in the core. This is
+  Example~19.24 of~\cite{MaschlerSolanZamir2020}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The game is the sum of the unanimity games of the two pairs of gloves, minus that of all players.
+\end{proof}
+
+\section{Shapley values and potential games}
+
+\begin{theorem}[Potentials from interactions]
+  \label{thm:interaction-potential}
+  \lean{GameTheoryLib.StrategicGame.isExactPotential_sum_interaction, GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_interaction}
+  \leanok
+  \uses{def:potential-games, thm:potential-constructions}
+  A strategic game with finitely many players has an exact potential if and only if there are
+  functions $\Phi_S$ of the profile, one for each set of players $S$, such that $\Phi_S$ depends only on
+  the actions of the players in $S$ and $u_i = \sum_{S \ni i} \Phi_S$ for every player. Then
+  $\sum_S \Phi_S$ is an exact potential~\cite[Theorem~3]{Ui2000}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  A move of player $i$ changes only the terms with $i \in S$, so $\sum_S \Phi_S$ is an exact potential.
+  Conversely, write $u_i = V + Q_i$, where $V$ is an exact potential and $Q_i$ does not depend on the
+  action of $i$. Take $V + \sum_j Q_j$ for the set of all players, $-Q_j$ for the set of all players
+  except $j$, and $0$ otherwise.
+\end{proof}
+
+\begin{theorem}[Infinitely many players]
+  \label{thm:infinite-interaction}
+  \lean{GameTheoryLib.StrategicGame.isExactPotentialGame_of_interaction, GameTheoryLib.Examples.InfiniteLine.pairTerm_pair, GameTheoryLib.Examples.InfiniteLine.infinite_pairTerm_ne_zero, GameTheoryLib.Examples.InfiniteLine.isExactPotentialGame, GameTheoryLib.Examples.InfiniteLine.not_bddAbove_range, GameTheoryLib.Examples.InfiniteLine.not_continuous}
+  \leanok
+  \uses{def:potential-games, thm:exact-potential-test}
+  Let $N$ be any set, and let $u_i = \sum_{S \ni i} \Phi_S$ over finite sets $S$, where $\Phi_S$ depends
+  only on the actions of the players in $S$ and each player belongs to finitely many $S$ with
+  $\Phi_S \ne 0$. Then the game has an exact potential, although $\sum_S \Phi_S$ may not exist. This
+  holds for example if there is one player for each integer and each pair of neighbours has a common
+  payoff. If neighbours receive one for choosing the same action, no exact potential is bounded or
+  continuous. The remark after Definition~2 of~\cite{Ui2000} says that such games are not potential
+  games in the usual sense.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $i$ and $j$ move in turn, and then move back. Only finitely many terms contain $i$ or $j$, and
+  the payoff changes of the movers are the changes of the sum of these terms. They cancel around the
+  cycle, so there is an exact potential. In the last example, start from a profile where all
+  neighbours differ. Each even player who switches raises the potential by $2$.
+\end{proof}
+
+\begin{theorem}[Payoffs that are Shapley values]
+  \label{thm:shapley-potential-games}
+  \lean{GameTheoryLib.StrategicGame.isExactPotentialGame_iff_exists_shapleyValue, GameTheoryLib.StrategicGame.isExactPotential_hartMasColellPotential}
+  \leanok
+  \uses{thm:interaction-potential, thm:shapley-marginal}
+  A strategic game with finitely many players has an exact potential if and only if there are
+  coalitional games $v_\sigma$, one for each profile $\sigma$, such that $v_\sigma(S)$ depends only on the
+  actions of the players in $S$ and the payoffs at $\sigma$ are the Shapley values of $v_\sigma$. Let
+  $P_\sigma$ be the Hart--Mas-Colell potential of $v_\sigma$. Then $\sigma \mapsto P_\sigma(N)$ is an exact
+  potential~\cite[Theorem~2]{Ui2000}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Given the terms $\Phi_S$, let $v_\sigma(S) = \sum_{T \subseteq S} |T| \Phi_T(\sigma)$. Its dividends are
+  $|T| \Phi_T(\sigma)$, so its Shapley values are the payoffs. Conversely, let $\Phi_S(\sigma)$ be the
+  dividend of $S$ in $v_\sigma$ divided by $|S|$.
+\end{proof}
+
+\begin{theorem}[Participation games]
+  \label{thm:participation-game}
+  \lean{GameTheoryLib.CoalitionalGame.participationGame, GameTheoryLib.CoalitionalGame.isExactPotentialGame_participationGame_iff}
+  \leanok
+  \uses{def:potential-games, thm:hart-mas-colell, thm:shapley-marginal}
+  Let $v$ be a coalitional game on a finite set of players. Each player joins or stays out. If the
+  players in $S$ join, member $i$ receives $\psi_i(S)$, where $\sum_{i \in S} \psi_i(S) = v(S)$. A player
+  who stays out receives $c_i$. This strategic game has an exact potential if and only if $\psi_i(S)$ is
+  the Shapley value of $i$ in the subgame of $S$, for all $i \in S$~\cite[Theorem~6.1]{MondererShapley1996}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $\Phi(S)$ be the exact potential when the players in $S$ join. Then
+  $P(S) = \Phi(S) - \Phi(\emptyset) + \sum_{i \in S} c_i$ has the marginal contributions $\psi_i(S)$, which
+  add up to $v(S)$. So $P$ is the Hart--Mas-Colell potential. The converse uses the same formula.
+\end{proof}
+
+\begin{proposition}[Investments]
+  \label{prop:investment}
+  \lean{GameTheoryLib.Examples.Investment.shapleyValue_eq, GameTheoryLib.Examples.Investment.isExactPotential}
+  \leanok
+  \uses{thm:shapley-potential-games}
+  Player $i$ invests $a_i$ at the cost $c_i(a_i)$, and each pair of players in a coalition produces
+  $a_i a_j$. If the worth is shared by the Shapley value, player $i$ receives
+  $\tfrac12 a_i \sum_{j \ne i} a_j - c_i(a_i)$, and
+  $\tfrac12 \sum_{i < j} a_i a_j - \sum_i c_i(a_i)$ is an exact potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The dividend of a pair is $a_i a_j$, and that of a single player is $-c_i(a_i)$.
+\end{proof}
+
+\section{Convex games}
+
+\begin{definition}[Marginal vectors]
+  \label{def:marginal-vector}
+  \lean{GameTheoryLib.CoalitionalGame.marginalVector}
+  \leanok
+  \uses{def:coalitional-game}
+  Let the players enter in some order. The \emph{marginal vector} of the order gives each player the
+  worth of the players up to them, minus the worth of the players before
+  them~\cite[(17)]{Shapley1971}.
+\end{definition}
+
+\begin{theorem}[Shapley value as an average]
+  \label{thm:shapley-average}
+  \lean{GameTheoryLib.CoalitionalGame.shapleyValue_eq_sum_marginalVector, GameTheoryLib.CoalitionalGame.sum_marginalVector_of_forall_le, GameTheoryLib.CoalitionalGame.sum_marginalVector}
+  \leanok
+  \uses{def:marginal-vector, thm:shapley-axioms}
+  The Shapley value is the average of the marginal vectors over all orders of the
+  players~\cite[(20)]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The contributions of the first players add up to the worth of their coalition. So every marginal
+  vector shares $v(N)$. The average also satisfies the other axioms. For symmetry, exchange the two
+  players in every order.
+\end{proof}
+
+\begin{definition}[Convex game]
+  \label{def:convex-game}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex}
+  \leanok
+  \uses{def:coalitional-game}
+  A game is \emph{convex} if $v(S) + v(T) \le v(S \cup T) + v(S \cap T)$ for all coalitions $S$ and
+  $T$~\cite[(3)]{Shapley1971}.
+\end{definition}
+
+\begin{lemma}[Increasing marginal contributions]
+  \label{lem:convex-marginal}
+  \lean{GameTheoryLib.CoalitionalGame.isConvex_iff_marginal_le}
+  \leanok
+  \uses{def:convex-game}
+  A game is convex if and only if $v(S \cup i) - v(S) \le v(T \cup i) - v(T)$ for all coalitions
+  $S \subseteq T$ and all players $i \notin T$~\cite[Theorem~18.54]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Apply convexity to $S \cup i$ and $T$. Conversely, add the players of $S \setminus T$ one after the
+  other to $S \cap T$ and to $T$.
+\end{proof}
+
+\begin{theorem}[Cores of convex games]
+  \label{thm:convex-core}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex.marginalVector_mem_core, GameTheoryLib.CoalitionalGame.IsConvex.core_nonempty, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_marginalVector_mem_core, GameTheoryLib.CoalitionalGame.isConvex_iff_forall_exists_mem_core, GameTheoryLib.CoalitionalGame.isConvex_iff_core_regular}
+  \leanok
+  \uses{lem:convex-marginal, thm:shapley-average, def:core}
+  For a game with finitely many players, the following are equivalent.
+  \begin{enumerate}
+    \item The game is convex.
+    \item For every order of the players, the marginal vector is in the core.
+    \item For all coalitions $S \subseteq T$, some vector in the core gives $S$ and $T$ exactly their
+      worths.
+    \item The core is not empty. Every vector in the core that gives $S$ and $T$ exactly their worths does
+      the same for $S \cup T$ and $S \cap T$.
+  \end{enumerate}
+  In particular, the core of a convex game is not empty~\cite[Theorems~2, 4 and~5]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  In a convex game, add the players of $S$ in their order. Each adds at most what they add to all the
+  players before them, so the marginal vector gives $S$ at least $v(S)$. If the players of $S$ come
+  first and those of $T$ next, it gives both exactly their worths. Finally, let $x$ be in the core with
+  $x(S \cap T) = v(S \cap T)$ and $x(S \cup T) = v(S \cup T)$. Then
+  $v(S) + v(T) \le x(S) + x(T) = v(S \cup T) + v(S \cap T)$.
+\end{proof}
+
+\begin{theorem}[Shapley value of a convex game]
+  \label{thm:convex-shapley}
+  \lean{GameTheoryLib.CoalitionalGame.IsConvex.shapleyValue_mem_core}
+  \leanok
+  \uses{thm:convex-core, thm:shapley-average, thm:core-imputations}
+  The Shapley value of a convex game is in the core~\cite[Theorem~7]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  It is an average of marginal vectors, and the core is a convex set.
+\end{proof}
+
+\begin{theorem}[The core of a convex game is stable]
+  \label{thm:convex-stable}
+  \lean{GameTheoryLib.CoalitionalGame.IsStableSet, GameTheoryLib.CoalitionalGame.IsStableSet.core_subset, GameTheoryLib.CoalitionalGame.IsConvex.exists_mem_core_dominates, GameTheoryLib.CoalitionalGame.IsConvex.isStableSet_iff}
+  \leanok
+  \uses{thm:convex-core, thm:core-undominated}
+  A vector $x$ is \emph{feasible} if $\sum_{i \in N} x_i \le v(N)$. A set $V$ is \emph{stable} if it
+  consists of the feasible vectors that no vector of $V$ dominates. The core of a convex game is its
+  only stable set~\cite[Theorem~8]{Shapley1971}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Every stable set contains the core, because no vector dominates a vector of the core. Let $b$ be
+  feasible and outside the core. Choose $S$ with the largest $g = (v(S) - b(S)) / |S| > 0$, and $c$ in
+  the core with $c(S) = v(S)$. Let $a_i = b_i + g$ for $i \in S$ and $a_i = c_i$ otherwise. For every $T$,
+  \[
+    a(T) \ge v(T \cap S) + v(T \cup S) - v(S) \ge v(T).
+  \]
+  So $a$ is in the core, and it dominates $b$.
+\end{proof}
+
+\begin{proposition}[Squares of total weights]
+  \label{prop:square-game}
+  \lean{GameTheoryLib.Examples.SquareGame.isConvex, GameTheoryLib.Examples.SquareGame.shapleyValue_eq, GameTheoryLib.Examples.SquareGame.proportional_mem_core, GameTheoryLib.Examples.SquareGame.worth_add_worth_lt, GameTheoryLib.Examples.SquareGame.worth_add_worth_eq, GameTheoryLib.Examples.Majority.not_isConvex}
+  \leanok
+  \uses{thm:convex-shapley, thm:hart-mas-colell, prop:majority-glove}
+  Let $m_i \ge 0$ and $v(S) = (\sum_{i \in S} m_i)^2$. This game is convex. Its Shapley value gives
+  player $i$ the payoff $m_i \sum_j m_j$, which is in the core. If all $m_i > 0$, the inequality of
+  convexity is strict unless one coalition contains the other. This fails if some $m_i = 0$, which
+  \cite[\S2.2]{Shapley1971} does not exclude. The majority game is not convex.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The Hart--Mas-Colell potential is $P(A) = \frac12 (\sum_{i \in A} m_i)^2 + \frac12 \sum_{i \in A} m_i^2$.
+  The core of the majority game is empty.
+\end{proof}
+
+\section{Balanced games}
+
+\begin{definition}[Balanced games]
+  \label{def:balanced-game}
+  \lean{GameTheoryLib.CoalitionalGame.IsBalancedWeights, GameTheoryLib.CoalitionalGame.IsBalanced}
+  \leanok
+  \uses{def:coalitional-game}
+  Let $N$ be finite. \emph{Balanced weights} are numbers $w_S \ge 0$ with $\sum_{S \ni i} w_S = 1$ for
+  every player $i$. A game is \emph{balanced} if $\sum_S w_S v(S) \le v(N)$ for all balanced
+  weights~\cite[Theorem~18.19]{MaschlerSolanZamir2020}.
+\end{definition}
+
+\begin{lemma}[Balanced collections]
+  \label{lem:balanced-collection}
+  \lean{GameTheoryLib.CoalitionalGame.isBalanced_iff_forall_collection, GameTheoryLib.CoalitionalGame.IsBalancedWeights.sum_mul_sum}
+  \leanok
+  \uses{def:balanced-game}
+  It is enough to consider sets of nonempty coalitions with positive
+  weights~\cite[Remark~18.15]{MaschlerSolanZamir2020}. For balanced weights and every payoff vector
+  $x$, $\sum_S w_S x(S) = x(N)$. This is one direction of~\cite[Lemma~18.16]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Leave out the empty coalition and those of weight zero. For the equation, exchange the two sums.
+\end{proof}
+
+\begin{theorem}[Bondareva--Shapley]
+  \label{thm:bondareva-shapley}
+  \lean{GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced, GameTheoryLib.CoalitionalGame.isBalanced_of_core_nonempty}
+  \leanok
+  \uses{lem:balanced-collection, def:core, thm:von-neumann}
+  A game with finitely many players and real payoffs has a nonempty core if and only if it is
+  balanced~\cite[Theorem~1]{Shapley1967}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  If $x$ is in the core, then $\sum_S w_S v(S) \le \sum_S w_S x(S) = v(N)$. For the converse, add the
+  same large amount to the payoff of every player, so that all nonempty coalitions have a positive worth.
+  Consider the zero-sum game with the payoff $v(N) 1_{i \in S} - v(S)$, where one side picks $S$ and the
+  other picks $i$. If the value is not negative, the shares of an optimal mixed strategy over the
+  players, times $v(N)$, are in the core. Otherwise a mixed strategy over the coalitions, after scaling,
+  has the total worth $v(N)$ and covers each player less than once. Coalitions with one player complete it
+  to balanced weights with a larger total worth.
+\end{proof}
+
+\begin{definition}[Reduced weights]
+  \label{def:reduced-weights}
+  \lean{GameTheoryLib.CoalitionalGame.IsReducedWeights}
+  \leanok
+  \uses{def:balanced-game}
+  Balanced weights $w$ are \emph{reduced} if every family of balanced weights that vanishes wherever $w$
+  does is equal to $w$~\cite[\S1]{Bondareva1963}. The source uses only coalitions with a positive worth and
+  those with one player.
+\end{definition}
+
+\begin{theorem}[Bondareva--Shapley, sharper form]
+  \label{thm:bondareva-shapley-reduced}
+  \lean{GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights, GameTheoryLib.CoalitionalGame.isBalanced_iff_forall_isReducedWeights, GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights}
+  \leanok
+  \uses{thm:bondareva-shapley, def:reduced-weights}
+  There are finitely many reduced weights. The core of a game with finitely many players and real
+  payoffs is not empty if and only if $\sum_S w_S v(S) \le v(N)$ for all reduced
+  weights~\cite[Theorem~2.1]{Bondareva1963}, \cite[Theorem~2]{Shapley1967}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Reduced weights are determined by the coalitions of weight zero. If balanced weights $w$ are not
+  reduced, let $w' \ne w$ vanish wherever $w$ does. Move along the line through $w$ and $w'$, in both
+  directions, until one more weight is zero. In one direction $\sum_S w_S v(S)$ does not fall. Use
+  induction on the number of positive weights.
+\end{proof}
+
+\begin{proposition}[Three players]
+  \label{prop:pair-game}
+  \lean{GameTheoryLib.Examples.PairGame.core_nonempty_iff, GameTheoryLib.Examples.PairGame.isBalanced_iff, GameTheoryLib.Examples.PairGame.core_nonempty_iff_of_eq, GameTheoryLib.Examples.PairGame.notMem_core_of_neg}
+  \leanok
+  \uses{thm:bondareva-shapley}
+  Let single players be worth $0$, the pairs $a$, $b$ and $c$, and all three players $1$. The core is not
+  empty if and only if $a + b + c \le 2$ and $a, b, c \le 1$~\cite[\S3]{Shapley1967}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Add the inequalities of the pairs. Conversely, let $d = \max(c, 0)$. The vector
+  $(1 - d, \min(d, 1 - b), \max(0, b + d - 1))$ is in the core. In \cite[\S3]{Shapley1967} the vector
+  has $c$ in place of $d$, which fails for $c < 0$.
+\end{proof}

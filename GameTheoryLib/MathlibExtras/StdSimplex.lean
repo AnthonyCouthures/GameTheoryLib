@@ -19,7 +19,7 @@ Only the support of the weights needs to be finite. For finite index types
 we also describe the simplex as a convex set of weight vectors.
 -/
 
-namespace GameTheoryLib
+namespace GameTheoryLib.MathlibExtras
 
 @[expose] public section
 
@@ -65,7 +65,19 @@ theorem weights_iConvexComb_sigma {X : ι → Type*} (p : StdSimplex R ι)
     exact hji (congrArg Sigma.fst hy)
   · exact fun _ => zero_smul _ _
 
-private theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
+/-- With finitely many outcomes, an average is a finite sum over all of them. -/
+theorem iConvexComb_eq_univ_sum [Fintype ι] (p : StdSimplex R ι) (f : ι → R) :
+    p.iConvexComb f = ∑ i, p.weights i * f i := by
+  simp [Finsupp.sum_fintype]
+
+/-- The average of a function with at most one nonzero value. -/
+theorem iConvexComb_ite [DecidableEq ι] (p : StdSimplex R ι) (i : ι) (c : R) :
+    (p.iConvexComb fun j => if j = i then c else 0) = p.weights i * c := by
+  rw [iConvexComb_eq_sum]
+  simp +contextual [Finsupp.sum]
+
+/-- Averages are monotone. Only the values on the support matter. -/
+theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
     (h : ∀ i ∈ p.weights.support, f i ≤ g i) : p.iConvexComb f ≤ p.iConvexComb g := by
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
   exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (h i hi) (p.weights_nonneg i)
@@ -201,6 +213,39 @@ theorem eventWeight_mul_iConvexComb_condOn (p : StdSimplex K ι) (s : Set ι) (f
         hs ⟨x, hxs, Finsupp.mem_support_iff.mp hx⟩
     rw [hempty, Finset.sum_empty, Finset.sum_empty, zero_mul]
 
+/-- Bayes' rule: some distribution `q` is proportional to `p` times the likelihoods `L`. If all
+likelihoods on the support of `p` are zero, every `q` satisfies the equation. -/
+theorem exists_mul_iConvexComb_eq (p : StdSimplex K ι) {L : ι → K} (hL : ∀ i, 0 ≤ L i) :
+    ∃ q : StdSimplex K ι, ∀ f : ι → K,
+      p.iConvexComb L * q.iConvexComb f = p.iConvexComb fun i => L i * f i := by
+  have hterm (i : ι) : 0 ≤ p.weights i * L i := mul_nonneg (p.weights_nonneg i) (hL i)
+  have hsum (f : ι → K) : p.iConvexComb f = ∑ i ∈ p.weights.support, p.weights i * f i := by
+    rw [iConvexComb_eq_sum]
+    rfl
+  rcases (Finset.sum_nonneg fun i (_ : i ∈ p.weights.support) => hterm i).eq_or_lt with h | h
+  · refine ⟨p, fun f => ?_⟩
+    have h₀ := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => hterm i).mp h.symm
+    rw [hsum L, ← h, zero_mul, hsum]
+    exact (Finset.sum_eq_zero fun i hi => by rw [← mul_assoc, h₀ i hi, zero_mul]).symm
+  · let c := ∑ i ∈ p.weights.support, p.weights i * L i
+    let w : ι →₀ K := Finsupp.onFinset p.weights.support (fun i => c⁻¹ * (p.weights i * L i))
+      fun i hi => by
+        rw [Finsupp.mem_support_iff]
+        rintro h'
+        simp [h'] at hi
+    have hw (g : ι → K → K) (hg : ∀ i, g i 0 = 0) :
+        w.sum g = ∑ i ∈ p.weights.support, g i (c⁻¹ * (p.weights i * L i)) :=
+      Finsupp.onFinset_sum _ hg
+    have hw₀ : 0 ≤ w := fun i => mul_nonneg (inv_nonneg.mpr h.le) (hterm i)
+    have hw₁ : (w.sum fun _ r => r) = 1 := by
+      rw [hw _ fun _ => rfl, ← Finset.mul_sum]
+      exact inv_mul_cancel₀ h.ne'
+    refine ⟨⟨w, hw₀, hw₁⟩, fun f => ?_⟩
+    · have hf := hw (fun i r => r • f i) fun _ => zero_smul _ _
+      rw [hsum L, hsum, iConvexComb_eq_sum, hf, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [smul_eq_mul, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ h.ne', one_mul, mul_assoc]
+
 end Conditioning
 
 /-- Scalars factor out of averages. -/
@@ -209,6 +254,18 @@ theorem iConvexComb_const_mul [CommSemiring R] [PartialOrder R] [IsStrictOrdered
     (p.iConvexComb fun i => c * f i) = c * p.iConvexComb f := by
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+
+/-- Averages respect differences. -/
+theorem iConvexComb_sub [Ring R] [PartialOrder R] [IsStrictOrderedRing R] (p : StdSimplex R ι)
+    (f g : ι → R) : (p.iConvexComb fun i => f i - g i) = p.iConvexComb f - p.iConvexComb g := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
+
+/-- Averages respect finite sums. -/
+theorem iConvexComb_finsetSum [Semiring R] [PartialOrder R] [IsStrictOrderedRing R] {κ : Type*}
+    (p : StdSimplex R ι) (s : Finset κ) (f : κ → ι → R) :
+    (p.iConvexComb fun i => ∑ k ∈ s, f k i) = ∑ k ∈ s, p.iConvexComb (f k) := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_comm
 
 section Product
 
@@ -302,8 +359,38 @@ theorem iConvexComb_independentProduct_mul [IsStrictOrderedRing R] (p : ∀ i, S
             (∏ j, (p j).weights (x j)) * f x := by
         rw [Finset.sum_mul_sum, Finset.sum_product]
 
+/-- Resampling a single coordinate independently from its original marginal
+leaves the expectation of any function under a product law unchanged. -/
+theorem iConvexComb_independentProduct_resample [IsStrictOrderedRing R]
+    (p : ∀ i, StdSimplex R (X i)) (i : ι) (f : (∀ j, X j) → R) :
+    ((p i).iConvexComb fun a =>
+      (independentProduct p).iConvexComb fun x => f (Function.update x i a)) =
+      (independentProduct p).iConvexComb f := by
+  classical
+  have h (a : X i) :
+      (p i).weights a * ((independentProduct p).iConvexComb fun x => f (Function.update x i a)) =
+        (independentProduct p).iConvexComb fun x => if x i = a then f x else 0 := by
+    rw [← iConvexComb_weights_single (p i) a, ← iConvexComb_independentProduct_mul p i
+      (fun b => (StdSimplex.single (R := R) b).weights a)
+      (fun x => f (Function.update x i a)) (by simp)]
+    refine iConvexComb_congr fun x _ => ?_
+    by_cases hx : x i = a
+    · subst a
+      simp
+    · simp [hx, Ne.symm hx]
+  rw [iConvexComb_eq_sum, Finsupp.sum]
+  simp only [smul_eq_mul, h]
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  have hi : x i ∈ (p i).weights.support :=
+    Finsupp.mem_support_iff.mpr fun he =>
+      Finsupp.mem_support_iff.mp hx (Finset.prod_eq_zero (Finset.mem_univ i) he)
+  rw [← Finset.mul_sum]
+  simp [hi]
+
 end Product
 
 end
 
-end GameTheoryLib
+end GameTheoryLib.MathlibExtras

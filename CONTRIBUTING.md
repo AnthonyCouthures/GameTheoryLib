@@ -45,6 +45,10 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   games and counterexamples under `GameTheoryLib/Examples/` and re-export them
   in [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean). Leaf modules
   must import specific leaf modules rather than umbrella barrels.
+- **Papers.** Keep numbered results under the opt-in
+  [Papers umbrella](GameTheoryLib/Papers.lean). Follow the
+  [paper workflow](website/README.md#adding-a-formalized-paper) for edition
+  checks, wrapper names, the consumer suite and the website table.
 - **Lean 4 modules, linters & minimal assumptions:** Use Lean 4's `module` header
   (`module`, `public import`, `@[expose] public section`), keep declarations in
   the `GameTheoryLib` namespace, reuse Mathlib first, and prefer `Finite` over
@@ -63,29 +67,34 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 - **Axiom auditing:** [Audit.lean](Audit.lean) automatically verifies **every**
   declaration across all `GameTheoryLib/**/*.lean` files against
   `{propext, Classical.choice, Quot.sound}`. Add a `#print axioms` line in
-  `Audit.lean` only for **headline / landmark theorems**.
-- **Catalog refresh & verification:** Whenever you edit Lean sources, the
-  toolchain, Lake configuration, or `website/Inspect.lean`, run:
-
-```sh
-node check.mjs --refresh
-```
-
-It builds once with `--wfail`, runs [Audit.lean](Audit.lean) and `tests/`,
-refreshes `website/catalog.json`, and runs the website tests in a single pass.
-Review `git diff -- website/catalog.json` and include it in your commit. Keep
-generated HTML under `website/dist/` out of Git.
+  `Audit.lean` only for **headline / landmark theorems**, under the matching
+  phase or worked-example pillar subsection.
+- **Consumer tests & merge-friendly organization:** Add worked-example checks
+  to the matching per-pillar suite under `tests/Examples/<Pillar>Consumer.lean`
+  (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
+  umbrella smoke test). Keep sections in `tests/Examples/<Pillar>Consumer.lean`
+  and [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
+  tables in [REFERENCES.md](REFERENCES.md), and entries in
+  [blueprint/src/references.bib](blueprint/src/references.bib) sorted
+  alphabetically. Keep umbrella docstrings concise at the topic level (without
+  listing every leaf file), and record subphase completion in
+  [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) rather than repeating
+  phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
+- **Catalog generation & verification:** `website/catalog.json` is generated
+  locally (and gitignored) whenever you run `node check.mjs` or
+  `node website/build.mjs --refresh`. Keep both `website/catalog.json` and
+  `website/dist/` out of Git.
 
 ## Verify and submit
 
 Run `node check.mjs` before opening a pull request that touches Lean, tests, or
 build configuration (or `node check.mjs --site` for website-, blueprint-, or
-docs-only changes). Plain `node check.mjs` checks module/export and statement
-conventions, builds the library and examples with `--wfail` and `-EhasSorry`,
-runs [Audit.lean](Audit.lean), compiles the consumer test suites under `tests/`
-(including [tests/Consumer.lean](tests/Consumer.lean)), confirms
-`website/catalog.json` matches Lean without modifying it, and runs all website
-tests.
+docs-only changes, once a local `website/catalog.json` exists). `node check.mjs`
+checks module/export and statement conventions, builds the library and examples
+with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean), compiles the
+consumer test suites under `tests/` (including
+[tests/Consumer.lean](tests/Consumer.lean)), regenerates `website/catalog.json`
+from Lean, and runs all website tests.
 
 ```sh
 git status --short

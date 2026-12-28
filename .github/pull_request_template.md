@@ -4,9 +4,8 @@
 
 ## Checklist
 
-- [ ] `node check.mjs` passes locally (Lean build, `-EhasSorry`, axiom audit, consumer test, catalog freshness, website tests)
+- [ ] `node check.mjs` passes locally (Lean build, `-EhasSorry`, axiom audit, consumer tests, website tests)
 - [ ] New public declarations include clear Lean docstrings (`/-- ... -/`)
-- [ ] `website/catalog.json` refreshed with `node website/build.mjs --refresh` (if Lean sources changed)
 - [ ] Headline theorems listed in `Audit.lean` (and any axiom changes explained below)
 
 ## Verification

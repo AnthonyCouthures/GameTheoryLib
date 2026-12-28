@@ -32,7 +32,10 @@ def toStrategicGame : StrategicGame N U where
   strategy i := G.actions i
   payoff σ := G.payoff (fun i => (σ i).val)
 
-/-- Player `i`'s payoff as a function of their action with all opponents fixed. -/
+/-- Player `i`'s payoff as a function of their action with all opponents fixed.
+Uses `Function.update` directly on the ambient product `∀ i, E i` (rather than
+`StrategicGame.deviate` on constrained profiles) so payoffs remain differentiable
+across constraint boundaries. -/
 def ownPayoff [DecidableEq N] (x : ∀ i, E i) (i : N) (a : E i) : U :=
   G.payoff (Function.update x i a) i
 

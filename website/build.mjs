@@ -1,12 +1,15 @@
 import { execFile } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, normalize, resolve } from 'node:path'
+import { basename, extname, normalize, resolve } from 'node:path'
+import { finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
-import { codebox, layout, link, pagesUrl, repo } from './lib/html.mjs'
+import { formalize } from './lib/formalize.mjs'
+import { papers } from './lib/papers.mjs'
+import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo } from './lib/html.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -88,26 +91,74 @@ function blueprintFallback() {
     </aside></div></div>`, [], { path: 'blueprint/' }), 'blueprint')
 }
 
+function sitemapXml(data) {
+  const paths = [
+    '',
+    'dependencies.html',
+    'examples.html',
+    'papers.html',
+    'formalize.html',
+    'progress.html',
+    'start.html',
+    'docs/',
+    'blueprint/',
+    'blueprint/dep_graph_document.html',
+    'blueprint.pdf',
+    ...data.files.map(modulePage),
+  ]
+  const urls = paths.map(p => `  <url><loc>${esc(`${pagesUrl}/${p}`)}</loc></url>`).join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+}
+
 for (const name of readdirSync(assets)) write(name, readFileSync(assets + name))
 write('search-index.js', 'const searchIndex = ' + JSON.stringify(searchIndex(data)) + '\n')
 write('graph-data.js', 'const graphData = ' + JSON.stringify(graphData(data)) + '\n')
 write('index.html', home(data))
 write('dependencies.html', dependencies(data))
 write('examples.html', examples(data))
+write('papers.html', papers(data))
+write('formalize.html', formalize(data))
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
+write('sitemap.xml', sitemapXml(data))
+
+function injectAnalytics(dir) {
+  const tag = analyticsTag()
+  if (!tag || !existsSync(dir)) return
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) {
+      injectAnalytics(full)
+    } else if (entry.name.endsWith('.html')) {
+      const html = readFileSync(full, 'utf8')
+      if (!html.includes('data-goatcounter=') && /<\/body>/i.test(html)) {
+        writeFileSync(full, html.replace(/<\/body>/i, `${tag}\n</body>`))
+      }
+    }
+  }
+}
 
 if (copyDocs) {
   if (!hasBuiltDocs) throw new Error('doc-gen4 output missing at docbuild/.lake/build/doc/. Run `node docbuild/build.mjs` first.')
   cpSync(docGenOut, dist + 'docs', { recursive: true })
+  injectAnalytics(dist + 'docs')
 } else if (!hasBuiltDocs) {
   write('docs/index.html', docsFallback())
 } else if (!serving) {
   cpSync(docGenOut, dist + 'docs', { recursive: true })
+  injectAnalytics(dist + 'docs')
 }
 
 if (hasBuiltBlueprintWeb) {
-  if (!serving) cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
+  if (!serving) {
+    cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
+    for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
+      const page = dist + 'blueprint/' + name
+      writeFileSync(page, finishPage(name, readFileSync(page, 'utf8')))
+    }
+    injectAnalytics(dist + 'blueprint')
+  }
 } else {
   write('blueprint/index.html', blueprintFallback())
 }
@@ -133,6 +184,7 @@ if (serving) {
     '.bmp': 'application/json; charset=utf-8',
     '.bib': 'text/plain; charset=utf-8',
     '.txt': 'text/plain; charset=utf-8',
+    '.xml': 'application/xml; charset=utf-8',
     '.lean': 'text/plain; charset=utf-8',
     '.pdf': 'application/pdf',
     '.png': 'image/png',
@@ -158,11 +210,13 @@ if (serving) {
     if (!raw || raw.endsWith('/')) raw += 'index.html'
     const safe = normalize(raw).replaceAll('\\', '/')
     if (safe.startsWith('..')) return res.writeHead(403).end('Forbidden')
+    // The relative links on blueprint pages only resolve below `/blueprint/`.
+    if (safe === 'blueprint') return res.writeHead(302, { Location: '/blueprint/' }).end()
     let filePath = null
     if (hasBuiltDocs && (safe === 'docs' || safe.startsWith('docs/'))) {
       filePath = resolveUnder(docsRoot, safe === 'docs' ? 'index.html' : safe.slice(5))
-    } else if (hasBuiltBlueprintWeb && (safe === 'blueprint' || safe.startsWith('blueprint/'))) {
-      filePath = resolveUnder(bpWebRoot, safe === 'blueprint' ? 'index.html' : safe.slice(10))
+    } else if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/')) {
+      filePath = resolveUnder(bpWebRoot, safe.slice(10))
     } else if (hasBuiltBlueprintPdf && safe === 'blueprint.pdf') {
       filePath = bpPdfFile
     } else if (built.has(safe)) {
@@ -170,7 +224,8 @@ if (serving) {
     }
     if (!filePath) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
-    res.end(readFileSync(filePath))
+    const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
+    res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.
   server.once('error', error => {

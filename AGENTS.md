@@ -52,9 +52,11 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   `GameTheoryLib/` (inspect existing directories first). Create a new pillar
   directory (such as `Information/` or `Repeated/`) only when adding proved code.
 - **Separate general math and definitions.** Put reusable analysis, matrix, or
-  measure-theory lemmas in `GameTheoryLib/MathlibExtras/` rather than inside game files.
-  As a pillar grows past one or two files, keep core definitions in `Defs.lean`
-  (or `Basic.lean`).
+  measure-theory lemmas in `GameTheoryLib/MathlibExtras/` under
+  `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean` in
+  `GameTheoryLib.MathlibExtras.Trajectory`) rather than inside game files.
+  For multi-file subfolders, follow Mathlib's `Defs.lean` (minimal definitions +
+  trivial `rfl` lemmas) vs. `Basic.lean` (definitions + initial API) convention.
 - **Keep theory, umbrellas, and examples separate.** Every subdirectory `D/`
   under `GameTheoryLib/` has an import-only sibling umbrella `D.lean` (with a
   `# Title` and one-sentence summary docstring, zero declarations). Re-export
@@ -69,8 +71,10 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   per-pillar convention and the `CongestionGame` cost-native exception.
 - **Lean 4 module header.** Every file under `GameTheoryLib/` starts with `module`,
   uses `public import` only for dependencies needed in public signatures, carries a
-  `/-! # Title ... -/` module docstring, and opens `@[expose] public section` inside
-  `namespace GameTheoryLib` (or sub-namespaces).
+  `/-! # Title ... -/` module docstring, and opens `public section` (with explicit
+  `@[expose]` only on `abbrev`s, structures, and defs meant to unfold — preferred
+  on theorem-only modules and modules with heavy `noncomputable def`s) or
+  `@[expose] public section` inside `namespace GameTheoryLib` (or sub-namespaces).
 
 ## Writing statements
 
@@ -107,8 +111,18 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 - Edit Lean files surgically; never run bulk regex or `sed` rewrites over Lean source.
 - Exercise new public theorems in the matching pillar suite under `tests/`
   (keeping [tests/Consumer.lean](tests/Consumer.lean) as a concise root-import
-  quickstart) and list headline/landmark theorems in [Audit.lean](Audit.lean)
-  with `#print axioms`.
+  quickstart) and worked examples under `tests/Examples/<Pillar>Consumer.lean`
+  (keeping [tests/ExamplesConsumer.lean](tests/ExamplesConsumer.lean) as a small
+  umbrella smoke test). List headline/landmark theorems in [Audit.lean](Audit.lean)
+  under the matching phase or worked-example pillar subsection.
+- Keep sections in `tests/Examples/<Pillar>Consumer.lean` and
+  [tests/MathlibExtrasConsumer.lean](tests/MathlibExtrasConsumer.lean),
+  tables in [REFERENCES.md](REFERENCES.md), and entries in
+  [blueprint/src/references.bib](blueprint/src/references.bib) sorted
+  alphabetically. Keep umbrella docstrings concise at the topic level rather than
+  enumerating every leaf module, and record subphase completion in
+  [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) instead of repeating
+  phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
 - Scope verification to what changed from the repository root:
   - **Website-only (`website/` except `Inspect.lean`), `blueprint/src/`, or
     Markdown-only changes** (~3s; skips Lean while still checking the Lean
@@ -125,10 +139,10 @@ git diff --check
     and `lake env lean -EhasSorry tests/<Pillar>Consumer.lean`).
   - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
     `website/Inspect.lean` change** (single-pass build, audit, consumer tests,
-    catalog refresh, and site tests):
+    local catalog generation, and site tests):
 
 ```sh
-node check.mjs --refresh           # or plain `node check.mjs` when catalog.json needs no update
+node check.mjs
 git diff --check
 ```
 

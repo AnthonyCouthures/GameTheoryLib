@@ -13,7 +13,7 @@ The leader therefore secures the upper value even when there is no pure saddle.
 
 namespace GameTheoryLib.ZeroSumGame
 
-@[expose] public section
+public section
 
 variable {U : Type u} {W : Type v} {C : Type w} (G : ZeroSumGame U W C)
 

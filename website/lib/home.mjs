@@ -3,7 +3,6 @@ import {
   icon, layout, link, modulePage, repo,
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
-import { pillarMeta } from './notes.mjs'
 
 function formatAuthorList(authors) {
   const names = authors.map(fullName)
@@ -38,7 +37,7 @@ function heroBanner() {
     <p class="project-authors">${renderHeroAuthors(authors)}${affiliation}</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="${docsIndex}" target="_blank" rel="noopener">API Docs ${icon('north', 13)}</a>
-      <a class="btn" href="${blueprintIndex}">Blueprint</a>
+      <a class="btn" href="${blueprintIndex}" target="_blank" rel="noopener">Blueprint ${icon('north', 13)}</a>
       <a class="btn" href="start.html">Get Started</a>
       ${extraButtons}
       <a class="btn" href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 13)}</a>
@@ -48,7 +47,7 @@ function heroBanner() {
 
 function pillarRow(pillar, mods, files) {
   const umbrella = files.find(m => m.label === pillar)
-  const meta = umbrella ?? pillarMeta[pillar]
+  const meta = umbrella
     ?? { title: pillar, summary: `GameTheoryLib.${pillar} modules.` }
   const thmCount = mods.reduce((n, m) => n + m.items.filter(d => d.kind === 'Theorem').length, 0)
   const graphHref = thmCount ? `dependencies.html#pillar-${encodeURIComponent(pillar)}` : 'dependencies.html#modules'
@@ -110,6 +109,8 @@ export function home(data) {
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">
+        <a href="papers.html">Formalized papers</a>
+        <a href="formalize.html">Formalize your paper</a>
         <a href="${repo}/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap ${icon('north', 12)}</a>
         <a href="#cite">Cite</a>
       </div>

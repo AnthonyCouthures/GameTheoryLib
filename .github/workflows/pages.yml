@@ -51,10 +51,16 @@ jobs:
           name: doc-gen4-output
           path: docbuild/.lake/build/doc
           retention-days: 1
+      - name: Upload catalog snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-json
+          path: website/catalog.json
+          retention-days: 1
 
   blueprint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,8 +70,8 @@ jobs:
           node-version: 24
       - name: Install TeX Live, Graphviz, and leanblueprint
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             graphviz libgraphviz-dev pkg-config python3-venv lmodern \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-fonts-recommended texlive-bibtex-extra latexmk
@@ -107,6 +113,11 @@ jobs:
         with:
           name: doc-gen4-output
           path: docbuild/.lake/build/doc
+      - name: Download catalog snapshot
+        uses: actions/download-artifact@v4
+        with:
+          name: catalog-json
+          path: website
       - name: Download blueprint output
         uses: actions/download-artifact@v4
         with:

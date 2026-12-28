@@ -200,4 +200,16 @@ example {n m p : Type*} [Fintype n] [Fintype m] [Fintype p] [DecidableEq m] [Dec
     G.valueMatrix.PosSemidef :=
   G.posSemidef_valueMatrix_of_nonneg_zero hR hS hQ hzero
 
+example {m p : Type*} {G₁ G₂ : QuadraticGame m p}
+    (hR : G₁.rowQuad = G₂.rowQuad) (hS : G₁.colQuad = G₂.colQuad)
+    (hM : G₁.cross = G₂.cross) (hr : G₁.rowLin = G₂.rowLin)
+    (hs : G₁.colLin = G₂.colLin) (hc : G₁.const = G₂.const) : G₁ = G₂ := by
+  ext1 <;> assumption
+
+example {n m p : Type*} {G₁ G₂ : StateQuadraticGame n m p}
+    (hR : G₁.rowQuad = G₂.rowQuad) (hS : G₁.colQuad = G₂.colQuad)
+    (hM : G₁.cross = G₂.cross) (hLu : G₁.rowState = G₂.rowState)
+    (hLw : G₁.colState = G₂.colState) (hQ : G₁.stateQuad = G₂.stateQuad) : G₁ = G₂ := by
+  ext1 <;> assumption
+
 end Quadratic

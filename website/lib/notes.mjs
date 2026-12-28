@@ -1,24 +1,7 @@
-// Optional editorial metadata for pillar summaries, module ordering, and
-// short display titles in the dependency graph and quick search.
+// Optional editorial metadata for module ordering and short display titles
+// in the dependency graph and quick search. Pillar titles and summaries come
+// directly from the sibling umbrella module docstrings in GameTheoryLib/.
 // Contributors do NOT need to add entries here for new Lean declarations.
-export const pillarMeta = {
-  NormalForm: {
-    title: 'Normal-form games',
-    summary: 'Strategic, two-player, zero-sum, mixed, and constrained games; dominance, improvement, potential/congestion, Stackelberg, concave VIs, and minimax.',
-  },
-  Dynamic: {
-    title: 'Dynamic games',
-    summary: 'Finite-horizon trajectories, causal observations, worst-case guarantees, minimax DP, feedback Nash, controlled invariance, reachability, and invariance covers.',
-  },
-  MathlibExtras: {
-    title: 'Mathlib extras',
-    summary: 'Reusable convex analysis, Hilbert projection, variational inequality, and simplex lemmas.',
-  },
-  Examples: {
-    title: 'Worked examples',
-    summary: 'Canonical games, control benchmarks, and counterexamples paired with library theorems.',
-  },
-}
 
 export const modules = {
   'GameTheoryLib.NormalForm.Basic': {
@@ -33,6 +16,7 @@ export const modules = {
   },
   'GameTheoryLib.NormalForm.MixedStrategy': { order: 103 },
   'GameTheoryLib.NormalForm.Constrained': { order: 104 },
+  'GameTheoryLib.NormalForm.ConstrainedPiLp': { title: 'Constrained PiLp' },
   'GameTheoryLib.NormalForm.Dominance': {
     order: 105,
     title: 'Dominance',
@@ -43,14 +27,24 @@ export const modules = {
     title: 'Improvement',
     summary: 'Profitable unilateral moves, maximal improvement paths, and their characterization of Nash equilibria.',
   },
-  'GameTheoryLib.NormalForm.Potential': { order: 107 },
-  'GameTheoryLib.NormalForm.Congestion': { order: 108 },
-  'GameTheoryLib.NormalForm.Stackelberg': { order: 109 },
-  'GameTheoryLib.NormalForm.ConcaveVI': { order: 110 },
-  'GameTheoryLib.NormalForm.ZeroSum.SaddlePoint': { order: 111 },
-  'GameTheoryLib.NormalForm.ZeroSum.MixedStrategy': { order: 112 },
-  'GameTheoryLib.NormalForm.ZeroSum.Minimax': { order: 113 },
-  'GameTheoryLib.NormalForm.ZeroSum.Stackelberg': { order: 114 },
+  'GameTheoryLib.NormalForm.Potential.Basic': { order: 107, title: 'Potential games' },
+  'GameTheoryLib.NormalForm.Potential.Exact': { order: 108, title: 'Exact potentials' },
+  'GameTheoryLib.NormalForm.Potential.Constructions': { order: 109, title: 'Potential constructions' },
+  'GameTheoryLib.NormalForm.Potential.Weighted': { order: 110, title: 'Weighted potentials' },
+  'GameTheoryLib.NormalForm.Potential.Ordinal': { order: 111, title: 'Ordinal potentials' },
+  'GameTheoryLib.NormalForm.Potential.BestResponse': { order: 112, title: 'Best-response potentials' },
+  'GameTheoryLib.NormalForm.Potential.Congestion': { order: 113 },
+  'GameTheoryLib.NormalForm.Potential.Concave': { order: 114, title: 'Concave potentials' },
+  'GameTheoryLib.NormalForm.Potential.CrossDerivative': { order: 115 },
+  'GameTheoryLib.NormalForm.Potential.Approximate': { order: 116, title: 'Approximate improvement' },
+  'GameTheoryLib.NormalForm.Stackelberg': { order: 117 },
+  'GameTheoryLib.NormalForm.ConcaveVI': { order: 118 },
+  'GameTheoryLib.NormalForm.ZeroSum.SaddlePoint': { order: 119 },
+  'GameTheoryLib.NormalForm.ZeroSum.MixedStrategy': { order: 120 },
+  'GameTheoryLib.NormalForm.ZeroSum.Minimax': { order: 121 },
+  'GameTheoryLib.NormalForm.ZeroSum.Stackelberg': { order: 122 },
+  'GameTheoryLib.NormalForm.ZeroSum.Quadratic': { order: 123 },
+  'GameTheoryLib.NormalForm.ZeroSum.StateQuadratic': { order: 124 },
   'GameTheoryLib.Dynamic.Defs': { order: 201 },
   'GameTheoryLib.Dynamic.Observation': { order: 202 },
   'GameTheoryLib.Dynamic.Invariance': { order: 203 },
@@ -59,12 +53,39 @@ export const modules = {
   'GameTheoryLib.Dynamic.Minimax': { order: 206 },
   'GameTheoryLib.Dynamic.FeedbackNash': { order: 207 },
   'GameTheoryLib.Dynamic.Reachability': { order: 208 },
+  'GameTheoryLib.Dynamic.LQ.ZeroSum.Defs': { order: 209, title: 'Zero-sum LQ definitions' },
+  'GameTheoryLib.Dynamic.LQ.ZeroSum.Riccati': { order: 210, title: 'Zero-sum Riccati' },
+  'GameTheoryLib.Dynamic.LQ.ZeroSum.Verification': { order: 211, title: 'Zero-sum LQ verification' },
+  'GameTheoryLib.Dynamic.LQ.Nash.Defs': { order: 212, title: 'Nash LQ definitions' },
+  'GameTheoryLib.Dynamic.LQ.Nash.CoupledRiccati': { order: 213, title: 'Coupled Riccati' },
+  'GameTheoryLib.Dynamic.LQ.Nash.Verification': { order: 214, title: 'Nash LQ verification' },
+  'GameTheoryLib.ExtensiveForm.Basic': { order: 271, title: 'Game trees' },
+  'GameTheoryLib.ExtensiveForm.NormalForm': { order: 272, title: 'Strategic reduction' },
+  'GameTheoryLib.ExtensiveForm.Behavioral': { order: 273, title: 'Behavioral strategies' },
+  'GameTheoryLib.ExtensiveForm.PerfectRecall': { order: 274 },
+  'GameTheoryLib.ExtensiveForm.Kuhn': { order: 275, title: 'Kuhn’s theorem' },
+  'GameTheoryLib.ExtensiveForm.Subgame': { order: 276, title: 'Subgames and SPE' },
+  'GameTheoryLib.ExtensiveForm.BackwardInduction': { order: 277 },
+  'GameTheoryLib.ExtensiveForm.ZeroSum.SaddlePoint': { order: 278, title: 'Tree saddle values' },
+  'GameTheoryLib.ExtensiveForm.Simultaneous': { order: 279, title: 'Simultaneous moves' },
+  'GameTheoryLib.ExtensiveForm.FeedbackNash': { order: 280, title: 'Feedback and SPE' },
+  'GameTheoryLib.Information.Teams.Defs': { title: 'Static teams' },
+  'GameTheoryLib.Information.Experiments.Defs': { title: 'Channels and risk' },
+  'GameTheoryLib.Repeated.Stochastic.Defs': { title: 'Stochastic games' },
+  'GameTheoryLib.Repeated.Stochastic.NPlayer.Defs': { title: 'N-player stochastic games' },
+  'GameTheoryLib.Repeated.Stochastic.NPlayer.Value': { title: 'Stationary policy values' },
+  'GameTheoryLib.Repeated.Stochastic.NPlayer.Paths': { title: 'Discounted path payoffs' },
+  'GameTheoryLib.Repeated.NoRegret.Defs': { title: 'Regret and empirical play' },
+  'GameTheoryLib.MeanField.Basic': { title: 'Mean field model' },
+  'GameTheoryLib.Coalitional.Defs': { title: 'Coalitional model' },
+  'GameTheoryLib.Population.Defs': { title: 'Population model' },
   'GameTheoryLib.MathlibExtras.StdSimplex': { order: 301 },
+  'GameTheoryLib.MathlibExtras.StdSimplexPMF': { title: 'Standard simplex PMF' },
   'GameTheoryLib.MathlibExtras.FirstOrder': { order: 302 },
   'GameTheoryLib.MathlibExtras.MetricProjection': { order: 303 },
   'GameTheoryLib.MathlibExtras.PiL2': { order: 304 },
   'GameTheoryLib.MathlibExtras.VariationalInequality': { order: 305 },
-  'GameTheoryLib.Examples.MatchingPenniesExit': {
+  'GameTheoryLib.Examples.NormalForm.MatchingPenniesExit': {
     order: 401,
     title: 'Matching pennies + exit',
     summary: 'A six-outcome dominance-solvable game with a strictly profitable improvement cycle.',
@@ -73,6 +94,123 @@ export const modules = {
 
 // Optional short display titles and summaries for flagship declarations.
 const curated = {
+  'GameTheoryLib.GameTree.Path.occurs': ['Subtree labels occur in the full tree'],
+  'GameTheoryLib.GameTree.Experience.occurs': ['An experience witnesses a label'],
+  'GameTheoryLib.GameTree.expectedPayoff_congr': ['Unused choices preserve payoff'],
+  'GameTheoryLib.GameTree.PerfectInformation.subtree': ['Perfect information in each subtree'],
+  'GameTheoryLib.ExtensiveGame.isNashEquilibrium_of_isSubgamePerfect': [
+    'SPE implies Nash in the strategic reduction',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.unique_decision': ['One decision per label'],
+  'GameTheoryLib.GameTree.PerfectInformation.backwardInduction_eq': ['The action at each label'],
+  'GameTheoryLib.GameTree.PerfectInformation.followsBackwardInduction': [
+    'A single plan implements all selected moves',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.subtree': [
+    'Backward induction in each subtree',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.expectedPayoff': [
+    'The plan realizes the backward value',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.isSubgamePerfect': [
+    'Following the selected moves suffices for SPE',
+  ],
+  'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect': [
+    'Pure SPE existence by backward induction',
+  ],
+  'GameTheoryLib.ExtensiveGame.backwardInduction_payoff': [
+    'Continuation payoffs under backward induction',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.isSubgame': [
+    'Every node starts a subgame',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.perfectRecall': [
+    'Perfect information implies perfect recall',
+  ],
+  'GameTheoryLib.GameTree.PerfectInformation.isSubgamePerfect': [
+    'Backward induction produces an SPE',
+  ],
+  'GameTheoryLib.GameTree.FollowsBackwardInduction.isNashEquilibrium': [
+    'Optimality against whole-plan deviations',
+  ],
+  'GameTheoryLib.GameTree.IsSubgamePerfect.isNashEquilibrium': [
+    'Subgame perfection implies Nash',
+  ],
+  'GameTheoryLib.GameTree.IsZeroSum.subtree': ['Zero-sum payoffs in each subtree'],
+  'GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col': ['Opposite expected payoffs'],
+  'GameTheoryLib.GameTree.toZeroSum_cost': ['Column’s payoff is Row’s cost'],
+  'GameTheoryLib.GameTree.IsZeroSum.isSaddlePoint_iff': ['Pure saddle iff tree Nash'],
+  'GameTheoryLib.GameTree.IsZeroSum.backwardValue_col': ['Opposite backward values'],
+  'GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle': [
+    'Pure saddles after every history',
+  ],
+  'GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values': [
+    'Pure security values in zero-sum trees',
+  ],
+  'GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff': [
+    'Subgames of a simultaneous round',
+  ],
+  'GameTheoryLib.GameTree.simultaneous_occurs': ['Current and future labels'],
+  'GameTheoryLib.GameTree.simultaneous_expectedPayoff': ['Payoff after a joint move'],
+  'GameTheoryLib.DynamicGame.historyTree_last': ['Terminal payoff after prefix costs'],
+  'GameTheoryLib.DynamicGame.historyTree_castSucc': ['Unfolding one simultaneous round'],
+  'GameTheoryLib.DynamicGame.historyTree_isNashEquilibrium_iff': [
+    'Tree Nash iff full-history Nash',
+  ],
+  'GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_castSucc': [
+    'SPE before and after a joint move',
+  ],
+  'GameTheoryLib.DynamicGame.historyTree_expectedPayoff': [
+    'Tree payoffs and remaining costs',
+  ],
+  'GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff': [
+    'SPE tests every reachable history',
+  ],
+  'GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect': [
+    'Feedback Nash and subgame perfection',
+  ],
+  'GameTheoryLib.Examples.EntryDeterrence.isSubgamePerfect_iff': [
+    'Entry and accommodation are the unique SPE',
+  ],
+  'GameTheoryLib.Examples.EntryDeterrence.not_isSubgamePerfect_out_fight': [
+    'The threat to fight is not credible',
+  ],
+  'GameTheoryLib.Examples.Centipede.isSubgamePerfect_iff': [
+    'The unique centipede SPE stops everywhere',
+  ],
+  'GameTheoryLib.Examples.Centipede.stop_stop_pass_nash': [
+    'Centipede Nash allows a final pass',
+  ],
+  'GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect': [
+    'A final pass fails subgame perfection',
+  ],
+  'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal': [
+    'Radner team optimality',
+  ],
+  'GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset': [
+    'Blackwell comparison of experiments',
+  ],
+  'GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le': [
+    'Garbling cannot lower Bayes risk',
+  ],
+  'GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le': [
+    'Garbling cannot lower minimax risk',
+  ],
+  'GameTheoryLib.Examples.BinarySensor.sensor_postprocess': [
+    'Two noisy sensors in series',
+  ],
+  'GameTheoryLib.Examples.BinarySensor.bayesRisk_eq': [
+    'Bayes error of a binary sensor',
+  ],
+  'GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq': [
+    'Minimax error of a binary sensor',
+  ],
+  'GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff': [
+    'Conditional equations for optimal estimates',
+  ],
+  'GameTheoryLib.Examples.NonconvexTeam.zero_not_isTeamOptimal': [
+    'A joint move beats the zero profile',
+  ],
   'GameTheoryLib.StrategicGame': [
     'Strategic game',
     'A type of actions for each player and a payoff for every player at each profile.',

@@ -107,7 +107,7 @@
     m.setAttribute('orient', 'auto')
     const p = document.createElementNS(svgNS, 'path')
     p.setAttribute('d', 'M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z')
-    p.setAttribute('fill', color)
+    p.style.fill = color
     m.append(p)
     defs.append(m)
   }
@@ -152,7 +152,7 @@
   // =====================================================================
   const archPillarById = new Map((arch?.pillars ?? []).map(p => [p.id, p]))
   const proofPillarById = new Map((proofsData?.pillars ?? []).map(p => [p.id, p]))
-  const layerNames = ['Foundations', 'Core theory', 'Dynamic, extensive & repeated', 'Higher layers']
+  const layerNames = ['Foundations', 'Core theory', 'Game models', 'Higher layers']
 
   const state = {
     mode: 'modules',        // 'modules' | 'proofs'
@@ -163,7 +163,6 @@
     proofLabels: 'human',   // 'human' | 'lean'
     proofConeId: null,
     proofSearch: '',
-    sidebarOpen: false,
     selectedId: null,
     selectedEdge: null,
     drawFn: null,
@@ -195,9 +194,9 @@
       if (current.startsWith('module-')) {
         history.replaceState(null, '', state.modPillar ? '#modules/' + encodeURIComponent(state.modPillar) : '#modules')
       }
-    } else if (state.mode === 'proofs' && !state.proofConeId && state.proofPillar) {
+    } else if (state.mode === 'proofs') {
       state.selectedId = null
-      if (graphData.nodes[current] && graphData.nodes[current][0] !== 'Module') {
+      if (!state.proofConeId && state.proofPillar && graphData.nodes[current] && graphData.nodes[current][0] !== 'Module') {
         history.replaceState(null, '', '#pillar-' + encodeURIComponent(state.proofPillar))
       }
     }
@@ -209,6 +208,16 @@
       dismissInspector()
     }
   }, true)
+
+  mapEl.addEventListener('click', e => {
+    const link = e.target.closest('a.mod-card, a.ext-chip, a.pillar-mod-chip, a.ps-result, a.ps-landmark-link, a.landmark-card, .atlas-thm-list a')
+    if (!link?.hash) return
+    const target = decodeHash(link.hash.slice(1))
+    if (target && target === decodeHash(location.hash.slice(1)) && graphData.nodes[target]) {
+      e.preventDefault()
+      selectRoute()
+    }
+  })
 
   mapEl.addEventListener('wheel', e => {
     if (small.matches || !e.ctrlKey || !dagZoom.canvas) return
@@ -258,10 +267,10 @@
     svg.className.baseVal = 'pillar-dag-svg'
     svg.setAttribute('aria-hidden', 'true')
     const defs = document.createElementNS(svgNS, 'defs')
-    makeSvgMarker(defs, 'dag-tip', '#8e7c96')
-    makeSvgMarker(defs, 'dag-tip-ext', '#96879f')
-    makeSvgMarker(defs, 'dag-tip-prereq', '#4d227a')
-    makeSvgMarker(defs, 'dag-tip-dep', '#b01e6e')
+    makeSvgMarker(defs, 'dag-tip', 'var(--edge-tip)')
+    makeSvgMarker(defs, 'dag-tip-ext', 'var(--edge-ext)')
+    makeSvgMarker(defs, 'dag-tip-prereq', 'var(--plum)')
+    makeSvgMarker(defs, 'dag-tip-dep', 'var(--mark-dot)')
     svg.append(defs)
     const edgeLayer = document.createElementNS(svgNS, 'g')
     svg.append(edgeLayer)
@@ -669,8 +678,8 @@
     svg.className.baseVal = 'arch-svg'
     svg.setAttribute('aria-hidden', 'true')
     const defs = document.createElementNS(svgNS, 'defs')
-    makeSvgMarker(defs, 'arch-tip', '#8e7c96')
-    makeSvgMarker(defs, 'arch-tip-active', '#9c1963')
+    makeSvgMarker(defs, 'arch-tip', 'var(--edge-tip)')
+    makeSvgMarker(defs, 'arch-tip-active', 'var(--accent)')
     svg.append(defs)
     const edgeLayer = document.createElementNS(svgNS, 'g')
     svg.append(edgeLayer)
@@ -859,16 +868,18 @@
         if (spanLayers > 1) {
           let midLeft = sb.left
           let midRight = sb.right
-          let midTop = sb.bottom
-          let midBottom = db.top
+          let midTop = Infinity
+          let midBottom = -Infinity
           for (let l = fromLayer + 1; l < toLayer; l++) {
             const lb = layerBounds.get(l)
             if (!lb) continue
             midLeft = Math.min(midLeft, lb.left)
             midRight = Math.max(midRight, lb.right)
-            midTop = lb.top
-            midBottom = lb.bottom
+            midTop = Math.min(midTop, lb.top)
+            midBottom = Math.max(midBottom, lb.bottom)
           }
+          if (!Number.isFinite(midTop)) midTop = sb.bottom
+          if (!Number.isFinite(midBottom)) midBottom = db.top
           const side = tx < sb.cx ? -1 : 1
           const lane = side < 0 ? leftFlankCount++ : rightFlankCount++
           const gutter = 56 + lane * 34
@@ -896,8 +907,12 @@
           const dy = Math.max(16, landY - sy)
           const ctrl = Math.max(20, dy * 0.5)
           d = `M${sx.toFixed(1)} ${sy.toFixed(1)} C${sx.toFixed(1)} ${(sy + ctrl).toFixed(1)} ${tx.toFixed(1)} ${(landY - ctrl).toFixed(1)} ${tx.toFixed(1)} ${landY.toFixed(1)} V${ty.toFixed(1)}`
-          lx = 0.5 * (sx + tx)
-          ly = 0.5 * (sy + landY)
+          // Wider curves cross the imports from the outer lanes near their
+          // midpoints. Put their badges a third of the way along the cubic.
+          const t = Math.abs(tx - sx) > sb.width / 2 ? 1 / 3 : 1 / 2
+          const w = t * t * (3 - 2 * t)
+          lx = sx + w * (tx - sx)
+          ly = sy + w * (landY - sy) + 3 * t * (1 - t) * (1 - 2 * t) * ctrl
         }
 
         const path = document.createElementNS(svgNS, 'path')
@@ -930,11 +945,15 @@
         })
         badge.addEventListener('mouseenter', () => {
           path.classList.add('edge-hover')
+          path.setAttribute('marker-end', 'url(#arch-tip-active)')
           srcEl.classList.add('pillar-hover')
           dstEl.classList.add('pillar-hover')
         })
         badge.addEventListener('mouseleave', () => {
           path.classList.remove('edge-hover')
+          if (!path.classList.contains('edge-active')) {
+            path.setAttribute('marker-end', 'url(#arch-tip)')
+          }
           srcEl.classList.remove('pillar-hover')
           dstEl.classList.remove('pillar-hover')
         })
@@ -1109,8 +1128,15 @@
     return state.proofLabels === 'lean' ? pm.leanName : pm.title
   }
 
+  function formatProofMod(pm) {
+    if (!pm) return ''
+    return pm.subgroup ? `${pm.subgroup} · ${pm.moduleLabel}` : pm.moduleLabel
+  }
+
   let proofsMainEl = null
   let proofsSidebarEl = null
+  let proofsSearchInput = null
+  let proofsSidebarBody = null
 
   function ensureProofsShell() {
     if (proofsSidebarEl && proofsMainEl && proofsSidebarEl.isConnected) return
@@ -1118,6 +1144,40 @@
     proofsSidebarEl = document.createElement('aside')
     proofsSidebarEl.className = 'proofs-sidebar'
     proofsSidebarEl.setAttribute('aria-label', 'Proof explorer navigation')
+
+    const totalThms = proofsData.pillars.reduce((n, p) => n + p.total, 0)
+    const searchWrap = document.createElement('div')
+    searchWrap.className = 'ps-search-wrap'
+    const searchIcon = makeIcon('search', 15)
+    proofsSearchInput = document.createElement('input')
+    proofsSearchInput.type = 'search'
+    proofsSearchInput.className = 'ps-search'
+    proofsSearchInput.placeholder = `Search ${totalThms} theorems…`
+    proofsSearchInput.setAttribute('aria-label', 'Search all theorems')
+    proofsSearchInput.addEventListener('input', () => {
+      state.proofSearch = proofsSearchInput.value
+      renderProofsSidebar()
+    })
+    proofsSearchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const first = proofsSidebarBody?.querySelector('.ps-result')
+        if (first) {
+          const target = decodeHash(first.getAttribute('href').slice(1))
+          if (target === decodeHash(location.hash.slice(1))) selectRoute()
+          else location.hash = encodeURIComponent(target)
+        }
+      } else if (e.key === 'Escape' && state.proofSearch) {
+        state.proofSearch = ''
+        proofsSearchInput.value = ''
+        renderProofsSidebar()
+      }
+    })
+    searchWrap.append(searchIcon, proofsSearchInput)
+
+    proofsSidebarBody = document.createElement('div')
+    proofsSidebarBody.className = 'ps-body'
+    proofsSidebarEl.append(searchWrap, proofsSidebarBody)
+
     proofsMainEl = document.createElement('div')
     proofsMainEl.className = 'proofs-main'
     proofsView.append(proofsSidebarEl, proofsMainEl)
@@ -1130,185 +1190,167 @@
     const activePillar = state.proofPillar ?? activeThmMeta?.pillar ?? null
     const activeMod = state.proofModule !== 'ALL' ? state.proofModule : (state.proofConeId ? activeThmMeta?.moduleId : null)
 
-    proofsSidebarEl.replaceChildren()
-
-    // Search box (global across all 507 theorems)
-    const searchWrap = document.createElement('div')
-    searchWrap.className = 'ps-search-wrap'
-    const searchIcon = makeIcon('search', 15)
-    const searchInput = document.createElement('input')
-    searchInput.type = 'search'
-    searchInput.className = 'ps-search'
-    searchInput.placeholder = `Search ${totalThms} theorems…`
-    searchInput.setAttribute('aria-label', 'Search all theorems')
-    searchInput.value = state.proofSearch
-    searchWrap.append(searchIcon, searchInput)
-    proofsSidebarEl.append(searchWrap)
-
-    const body = document.createElement('div')
-    body.className = 'ps-body'
-    proofsSidebarEl.append(body)
-
-    function renderTree() {
-      body.replaceChildren()
-      const q = state.proofSearch.trim().toLowerCase()
-
-      if (q) {
-        const matches = []
-        for (const [id, pm] of Object.entries(proofsData.meta)) {
-          const titleL = pm.title.toLowerCase()
-          const leanL = pm.leanName.toLowerCase()
-          const hay = `${titleL} ${leanL} ${pm.moduleLabel} ${pm.pillar}`.toLowerCase()
-          if (!hay.includes(q)) continue
-          const score = (titleL.startsWith(q) || leanL === q ? 4 : titleL.includes(q) || leanL.includes(q) ? 2 : 0) + (pm.headline ? 1 : 0)
-          matches.push([id, pm, score])
-        }
-        matches.sort((a, b) => (b[2] - a[2]) || a[1].title.localeCompare(b[1].title, 'en'))
-        const countHdr = document.createElement('div')
-        countHdr.className = 'ps-section-label'
-        countHdr.textContent = matches.length ? `${matches.length} matching theorem${matches.length === 1 ? '' : 's'}` : 'No theorems match'
-        body.append(countHdr)
-
-        const list = document.createElement('div')
-        list.className = 'ps-search-results'
-        for (const [id, pm] of matches.slice(0, 40)) {
-          const a = document.createElement('a')
-          a.className = 'ps-result' + (state.selectedId === id ? ' active' : '')
-          a.href = '#' + encodeURIComponent(id)
-          a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
-          const top = document.createElement('span')
-          top.className = 'ps-result-title'
-          top.textContent = (pm.headline ? '★ ' : '') + pm.title
-          const sub = document.createElement('small')
-          sub.textContent = `${pm.pillar} · ${pm.moduleLabel}`
-          a.append(top, sub)
-          list.append(a)
-        }
-        body.append(list)
-        return
-      }
-
-      // Landmark Atlas home link
-      const atlasLink = document.createElement('a')
-      atlasLink.href = '#proofs'
-      atlasLink.className = 'ps-atlas-link' + (!state.proofPillar && !state.proofConeId ? ' active' : '')
-      atlasLink.innerHTML = '<span class="ps-star">★</span><span>Theorem Atlas</span>'
-      const badge = document.createElement('small')
-      badge.textContent = String(totalThms)
-      atlasLink.append(badge)
-      body.append(atlasLink)
-
-      // Theory Pillars + Modules Tree
-      const theoryHdr = document.createElement('div')
-      theoryHdr.className = 'ps-section-label'
-      theoryHdr.textContent = 'Theory pillars'
-      body.append(theoryHdr)
-
-      const renderPillarNode = p => {
-        const isCurrentPillar = activePillar === p.id
-        const group = document.createElement('div')
-        group.className = 'ps-pillar-group' + (isCurrentPillar ? ' open' : '')
-
-        const pLink = document.createElement('a')
-        pLink.href = '#' + encodeURIComponent(p.viewId)
-        pLink.className = 'ps-pillar-link' + (state.proofPillar === p.id && state.proofModule === 'ALL' && !state.proofConeId ? ' active' : '')
-        pLink.style.setProperty('--pillar-accent', p.color)
-        const dot = document.createElement('i')
-        dot.className = 'ps-dot'
-        dot.style.background = p.color
-        const name = document.createElement('span')
-        name.textContent = p.title
-        const cnt = document.createElement('small')
-        cnt.textContent = `${p.headlineCount}/${p.total}`
-        cnt.title = `${p.headlineCount} headline / ${p.total} total theorems`
-        pLink.append(dot, name, cnt)
-        pLink.addEventListener('click', () => { state.proofModule = 'ALL' })
-        group.append(pLink)
-
-        if (isCurrentPillar && p.modules.length > 0) {
-          const modList = document.createElement('div')
-          modList.className = 'ps-mod-list'
-          for (const m of p.modules) {
-            const mBtn = document.createElement('button')
-            mBtn.type = 'button'
-            mBtn.className = 'ps-mod-link' + (activeMod === m.id ? ' active' : '')
-            mBtn.style.setProperty('--pillar-accent', p.color)
-            const ml = document.createElement('span')
-            ml.textContent = m.subgroup ? `${m.subgroup} · ${m.label}` : m.label
-            const mc = document.createElement('small')
-            mc.textContent = String(m.total)
-            mBtn.append(ml, mc)
-            mBtn.addEventListener('click', () => {
-              state.proofModule = m.id
-              state.proofConeId = null
-              state.proofPillar = p.id
-              if (decodeHash(location.hash.slice(1)) === p.viewId) {
-                renderPillarProofDag(p.id, null)
-                renderProofsSidebar()
-              } else {
-                location.hash = encodeURIComponent(p.viewId)
-              }
-            })
-            modList.append(mBtn)
-          }
-          group.append(modList)
-        }
-        return group
-      }
-
-      for (const p of proofsData.pillars.filter(x => !x.isExample)) body.append(renderPillarNode(p))
-
-      const exPillar = proofsData.pillars.find(x => x.isExample)
-      if (exPillar) {
-        const exHdr = document.createElement('div')
-        exHdr.className = 'ps-section-label'
-        exHdr.textContent = 'Worked examples'
-        body.append(exHdr, renderPillarNode(exPillar))
-      }
-
-      // Quick landmark proof chains
-      if (proofsData.landmarks?.length) {
-        const lmHdr = document.createElement('div')
-        lmHdr.className = 'ps-section-label'
-        lmHdr.textContent = 'Landmark proof chains'
-        body.append(lmHdr)
-        const lmList = document.createElement('div')
-        lmList.className = 'ps-landmarks'
-        for (const id of proofsData.landmarks) {
-          const pm = proofsData.meta[id]
-          if (!pm) continue
-          const a = document.createElement('a')
-          a.href = '#' + encodeURIComponent(id)
-          a.className = 'ps-landmark-link' + (state.proofConeId === id ? ' active' : '')
-          a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
-          const dot = document.createElement('i')
-          dot.className = 'ps-dot'
-          dot.style.background = arch.accents[pm.pillar] ?? '#4d227a'
-          const t = document.createElement('span')
-          t.textContent = pm.title
-          a.append(dot, t)
-          lmList.append(a)
-        }
-        body.append(lmList)
-      }
+    if (proofsSearchInput && document.activeElement !== proofsSearchInput && proofsSearchInput.value !== state.proofSearch) {
+      proofsSearchInput.value = state.proofSearch
     }
 
-    searchInput.addEventListener('input', () => {
-      state.proofSearch = searchInput.value
-      renderTree()
-    })
-    searchInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        const first = body.querySelector('.ps-result')
-        if (first) location.hash = first.getAttribute('href').slice(1)
-      } else if (e.key === 'Escape' && state.proofSearch) {
-        state.proofSearch = ''
-        searchInput.value = ''
-        renderTree()
-      }
-    })
+    const body = proofsSidebarBody
+    const prevScroll = body.scrollTop
+    body.replaceChildren()
+    const q = state.proofSearch.trim().toLowerCase()
 
-    renderTree()
+    if (q) {
+      const matches = []
+      for (const [id, pm] of Object.entries(proofsData.meta)) {
+        const titleL = pm.title.toLowerCase()
+        const leanL = pm.leanName.toLowerCase()
+        const hay = `${titleL} ${leanL} ${pm.subgroup} ${pm.moduleLabel} ${pm.pillar}`.toLowerCase()
+        if (!hay.includes(q)) continue
+        const score = (titleL.startsWith(q) || leanL === q ? 4 : titleL.includes(q) || leanL.includes(q) ? 2 : 0) + (pm.headline ? 1 : 0)
+        matches.push([id, pm, score])
+      }
+      matches.sort((a, b) => (b[2] - a[2]) || a[1].title.localeCompare(b[1].title, 'en'))
+      const countHdr = document.createElement('div')
+      countHdr.className = 'ps-section-label'
+      countHdr.textContent = matches.length ? `${matches.length} matching theorem${matches.length === 1 ? '' : 's'}` : 'No theorems match'
+      body.append(countHdr)
+
+      const list = document.createElement('div')
+      list.className = 'ps-search-results'
+      for (const [id, pm] of matches.slice(0, 40)) {
+        const a = document.createElement('a')
+        a.className = 'ps-result' + (state.selectedId === id ? ' active' : '')
+        a.href = '#' + encodeURIComponent(id)
+        a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
+        const top = document.createElement('span')
+        top.className = 'ps-result-title'
+        top.textContent = (pm.headline ? '★ ' : '') + pm.title
+        const sub = document.createElement('small')
+        sub.textContent = `${pm.pillar} · ${formatProofMod(pm)}`
+        a.append(top, sub)
+        list.append(a)
+      }
+      body.append(list)
+      body.scrollTop = prevScroll
+      return
+    }
+
+    // Landmark Atlas home link
+    const atlasLink = document.createElement('a')
+    atlasLink.href = '#proofs'
+    atlasLink.className = 'ps-atlas-link' + (!state.proofPillar && !state.proofConeId ? ' active' : '')
+    atlasLink.innerHTML = '<span class="ps-star">★</span><span>Theorem Atlas</span>'
+    const badge = document.createElement('small')
+    badge.textContent = String(totalThms)
+    atlasLink.append(badge)
+    body.append(atlasLink)
+
+    // Theory Pillars + Modules Tree
+    const theoryHdr = document.createElement('div')
+    theoryHdr.className = 'ps-section-label'
+    theoryHdr.textContent = 'Theory pillars'
+    body.append(theoryHdr)
+
+    const renderPillarNode = p => {
+      const isCurrentPillar = activePillar === p.id
+      const group = document.createElement('div')
+      group.className = 'ps-pillar-group' + (isCurrentPillar ? ' open' : '')
+
+      const pLink = document.createElement('a')
+      pLink.href = '#' + encodeURIComponent(p.viewId)
+      pLink.className = 'ps-pillar-link' + (state.proofPillar === p.id && state.proofModule === 'ALL' && !state.proofConeId ? ' active' : '')
+      pLink.style.setProperty('--pillar-accent', p.color)
+      const dot = document.createElement('i')
+      dot.className = 'ps-dot'
+      dot.style.setProperty('--pillar-accent', p.color)
+      const name = document.createElement('span')
+      name.textContent = p.title
+      const cnt = document.createElement('small')
+      cnt.textContent = `${p.headlineCount}/${p.total}`
+      cnt.title = `${p.headlineCount} headline / ${p.total} total theorems`
+      pLink.append(dot, name, cnt)
+      pLink.addEventListener('click', ev => {
+        state.proofModule = 'ALL'
+        state.proofConeId = null
+        state.proofPillar = p.id
+        state.proofSearch = ''
+        if (decodeHash(location.hash.slice(1)) === p.viewId) {
+          ev.preventDefault()
+          renderPillarProofDag(p.id, null)
+          if (proofsMainEl) proofsMainEl.scrollTop = 0
+          hideInspector()
+        }
+      })
+      group.append(pLink)
+
+      if (isCurrentPillar && p.modules.length > 0) {
+        const modList = document.createElement('div')
+        modList.className = 'ps-mod-list'
+        for (const m of p.modules) {
+          const mBtn = document.createElement('button')
+          mBtn.type = 'button'
+          mBtn.className = 'ps-mod-link' + (activeMod === m.id ? ' active' : '')
+          mBtn.style.setProperty('--pillar-accent', p.color)
+          const ml = document.createElement('span')
+          ml.textContent = m.subgroup ? `${m.subgroup} · ${m.label}` : m.label
+          const mc = document.createElement('small')
+          mc.textContent = String(m.total)
+          mBtn.append(ml, mc)
+          mBtn.addEventListener('click', () => {
+            state.proofModule = m.id
+            state.proofConeId = null
+            state.proofPillar = p.id
+            if (decodeHash(location.hash.slice(1)) === p.viewId) {
+              renderPillarProofDag(p.id, null)
+              if (proofsMainEl) proofsMainEl.scrollTop = 0
+              hideInspector()
+            } else {
+              location.hash = encodeURIComponent(p.viewId)
+            }
+          })
+          modList.append(mBtn)
+        }
+        group.append(modList)
+      }
+      return group
+    }
+
+    for (const p of proofsData.pillars.filter(x => !x.isExample)) body.append(renderPillarNode(p))
+
+    const exPillar = proofsData.pillars.find(x => x.isExample)
+    if (exPillar) {
+      const exHdr = document.createElement('div')
+      exHdr.className = 'ps-section-label'
+      exHdr.textContent = 'Worked examples'
+      body.append(exHdr, renderPillarNode(exPillar))
+    }
+
+    // Quick landmark proof chains
+    if (proofsData.landmarks?.length) {
+      const lmHdr = document.createElement('div')
+      lmHdr.className = 'ps-section-label'
+      lmHdr.textContent = 'Landmark proof chains'
+      body.append(lmHdr)
+      const lmList = document.createElement('div')
+      lmList.className = 'ps-landmarks'
+      for (const id of proofsData.landmarks) {
+        const pm = proofsData.meta[id]
+        if (!pm) continue
+        const a = document.createElement('a')
+        a.href = '#' + encodeURIComponent(id)
+        a.className = 'ps-landmark-link' + (state.proofConeId === id ? ' active' : '')
+        a.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
+        const dot = document.createElement('i')
+        dot.className = 'ps-dot'
+        dot.style.setProperty('--pillar-accent', arch.accents[pm.pillar] ?? '#4d227a')
+        const t = document.createElement('span')
+        t.textContent = pm.title
+        a.append(dot, t)
+        lmList.append(a)
+      }
+      body.append(lmList)
+    }
+    body.scrollTop = prevScroll
   }
 
   // Level 1: Editorial Theorem Atlas (completely distinct from #modules 3-layer pyramid!)
@@ -1359,7 +1401,7 @@
         const top = document.createElement('div')
         top.className = 'landmark-card-top'
         const tag = document.createElement('small')
-        tag.textContent = `${pm.pillar} · ${pm.moduleLabel}`
+        tag.textContent = `${pm.pillar} · ${formatProofMod(pm)}`
         const star = document.createElement('span')
         star.className = 'headline-star'
         star.textContent = '★'
@@ -1415,7 +1457,7 @@
         t.className = 'atlas-thm-name'
         t.textContent = pm.title
         const m = document.createElement('small')
-        m.textContent = pm.moduleLabel
+        m.textContent = formatProofMod(pm)
         a.append(star, t, m)
         li.append(a)
         list.append(li)
@@ -1667,7 +1709,7 @@
         a.style.setProperty('--pillar-accent', arch.accents[pm?.pillar] ?? '#4d227a')
         a.title = `${pm?.pillar ?? ''} · ${id}`
         const sm = document.createElement('small')
-        sm.textContent = pm ? `${pm.pillar} · ${pm.moduleLabel}` : 'External'
+        sm.textContent = pm ? `${pm.pillar} · ${formatProofMod(pm)}` : 'External'
         const title = document.createElement('span')
         title.textContent = theoremLabel(id)
         a.append(sm, title)
@@ -1686,7 +1728,7 @@
         glyph.textContent = pm.headline ? '★' : '⊢'
         const modTag = document.createElement('small')
         modTag.className = 'thm-mod-tag'
-        modTag.textContent = pm.moduleLabel
+        modTag.textContent = formatProofMod(pm)
         head.append(glyph, modTag)
         const title = document.createElement('strong')
         title.textContent = theoremLabel(id)
@@ -1737,8 +1779,10 @@
 
     const pm = proofsData.meta[key]
     const accent = arch.accents[pm?.pillar] ?? '#4d227a'
-    const backHref = pm ? '#' + encodeURIComponent('pillar-' + pm.pillar) : '#proofs'
-    const backText = pm ? `Back to ${pm.pillar}` : 'Theorem Atlas'
+    const paper = arch.meta[pm?.moduleId]?.role === 'paper'
+    const backHref = paper ? 'papers.html#' + encodeURIComponent(key)
+      : pm ? '#' + encodeURIComponent('pillar-' + pm.pillar) : '#proofs'
+    const backText = paper ? 'Paper results' : pm ? `Back to ${pm.pillar}` : 'Theorem Atlas'
 
     const bar = document.createElement('div')
     bar.className = 'arch-bar proofs-workbench-bar'
@@ -1808,7 +1852,7 @@
         glyph.textContent = tm?.headline ? '★' : (tm ? '⊢' : '◦')
         const tag = document.createElement('small')
         tag.className = 'thm-mod-tag'
-        tag.textContent = tm ? `${tm.pillar} · ${tm.moduleLabel}` : nodeEntry[0]
+        tag.textContent = tm ? `${tm.pillar} · ${formatProofMod(tm)}` : nodeEntry[0]
         head.append(glyph, tag)
         const title = document.createElement('strong')
         title.textContent = tm ? theoremLabel(id) : (state.proofLabels === 'lean' ? id.split('.').at(-1) : nodeEntry[1])
@@ -1837,12 +1881,13 @@
     if (modMeta) {
       const roleLabel = modMeta.role === 'umbrella' ? 'Umbrella barrel'
         : modMeta.role === 'example' ? 'Worked example'
+        : modMeta.role === 'paper' ? 'Formalized paper'
         : `${archPillarById.get(modMeta.pillar)?.title ?? modMeta.pillar}${modMeta.subgroup ? ' · ' + modMeta.subgroup : ''} · Module`
       ey.textContent = roleLabel
-      ey.style.color = arch.accents[modMeta.pillar] ?? ''
+      ey.style.setProperty('--pillar-accent', arch.accents[modMeta.pillar] ?? '')
     } else if (thmMeta) {
-      ey.textContent = `${proofPillarById.get(thmMeta.pillar)?.title ?? thmMeta.pillar} · ${thmMeta.moduleLabel}`
-      ey.style.color = arch.accents[thmMeta.pillar] ?? ''
+      ey.textContent = `${proofPillarById.get(thmMeta.pillar)?.title ?? thmMeta.pillar} · ${formatProofMod(thmMeta)}`
+      ey.style.setProperty('--pillar-accent', arch.accents[thmMeta.pillar] ?? '')
     } else {
       ey.textContent = kind
     }
@@ -1914,15 +1959,19 @@
       makeLink(srcHref, 'GitHub source', 'north', 'link', true),
     )
     if (modMeta && modMeta.role === 'theory' && proofPillarById.has(modMeta.pillar)) {
-      const jump = document.createElement('button')
-      jump.type = 'button'
-      jump.className = 'link isolate-btn'
-      jump.append(`Open proofs in ${modMeta.shortLabel} `, makeIcon('arrow', 15))
-      jump.addEventListener('click', () => {
-        state.proofModule = key
-        location.hash = encodeURIComponent('pillar-' + modMeta.pillar)
-      })
-      actions.append(jump)
+      if (modMeta.theorems > 0) {
+        const jump = document.createElement('button')
+        jump.type = 'button'
+        jump.className = 'link isolate-btn'
+        jump.append(`Open proofs in ${modMeta.shortLabel} `, makeIcon('arrow', 15))
+        jump.addEventListener('click', () => {
+          state.proofModule = key
+          location.hash = encodeURIComponent('pillar-' + modMeta.pillar)
+        })
+        actions.append(jump)
+      } else {
+        actions.append(makeLink('#pillar-' + encodeURIComponent(modMeta.pillar), `View ${modMeta.pillar} proofs`, 'arrow', 'link', false))
+      }
     }
     if (!isModule && state.proofConeId !== key) {
       const isolate = document.createElement('button')
@@ -1970,6 +2019,7 @@
       appendList(modMeta.role === 'umbrella' ? 'Re-exports' : 'Imports', deps)
       appendList('Imported by (theory)', usedBy.filter(id => arch.meta[id]?.role === 'theory'))
       appendList('Used in worked examples', usedBy.filter(id => arch.meta[id]?.role === 'example'))
+      appendList('Used in papers', usedBy.filter(id => arch.meta[id]?.role === 'paper'))
     } else {
       appendList('Depends on', deps)
       appendList('Used by', usedBy)
@@ -2045,6 +2095,7 @@
       state.proofPillar = null
       state.proofModule = 'ALL'
       state.proofConeId = null
+      state.proofSearch = ''
       state.selectedId = null
       renderProofsAtlas()
       if (proofsMainEl) proofsMainEl.scrollTop = 0
@@ -2058,6 +2109,7 @@
       }
       state.proofPillar = pid
       state.proofConeId = null
+      state.proofSearch = ''
       state.selectedId = null
       renderPillarProofDag(pid, null)
       if (proofsMainEl) proofsMainEl.scrollTop = 0
@@ -2066,7 +2118,8 @@
     } else if (isNode) {
       state.selectedId = id
       const inCurrentDag = !state.proofConeId && state.proofPillar && proofsView.querySelector(`.thm-pill-card[href="#${CSS.escape(encodeURIComponent(id))}"]`)
-      if (inCurrentDag && state.applySelection) {
+      const sameCone = state.proofConeId === id && proofsView.querySelector('.pillar-dag-canvas')
+      if ((inCurrentDag || sameCone) && state.applySelection) {
         state.applySelection(id)
         renderProofsSidebar()
       } else {

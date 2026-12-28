@@ -1,16 +1,71 @@
 import GameTheoryLib.Repeated
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import Mathlib.Tactic.NormNum
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-open GameTheoryLib StochasticGame MeasureTheory
+open GameTheoryLib GameTheoryLib.MathlibExtras ZeroSumStochasticGame MeasureTheory
+
+section Approachability
+
+open Convexity MathlibExtras MeasureTheory VectorGame
+
+variable {U W E : Type*} [Finite U] [Finite W] [Nonempty U] [Nonempty W] [MeasurableSpace U]
+  [MeasurableSpace W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
+  [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+-- A linear subspace can be a target. In finite dimension it is complete.
+example [FiniteDimensional ℝ E] {G : VectorGame U W E} (V : Submodule ℝ E)
+    (h : G.IsResponsive V) (hG : ∀ u w u' w', ‖G.payoff u w - G.payoff u' w'‖ ≤ 1) :
+    ∃ σ : VectorGame.Strategy U W U, ∀ (τ : VectorGame.Strategy U W W) (n : ℕ), 0 < n →
+      ∫ x, Metric.infDist (G.average (Trajectory.past n x)) (V : Set E) ^ 2 ∂pathLaw σ τ ≤
+        4 / n := by
+  have := h.exists_forall_integral_sq_infDist_le (V.isClosed_of_finiteDimensional.isComplete)
+    V.convex hG
+  norm_num at this
+  exact this
+
+-- A set that contains a target with responses has responses too.
+example {G : VectorGame U W E} {S T : Set E} (h : G.IsResponsive S) (hST : S ⊆ T) :
+    G.IsResponsive T :=
+  fun q => (h q).imp fun _ hp => hST hp
+
+-- If a target is approachable, some strategy leads there almost surely against every opponent.
+example {G : VectorGame U W E} {S : Set E} (h : G.IsApproachable S) :
+    ∃ σ : VectorGame.Strategy U W U, ∀ τ : VectorGame.Strategy U W W, ∀ᵐ x ∂pathLaw σ τ,
+      Filter.Tendsto (fun n => Metric.infDist (G.average (Trajectory.past n x)) S) Filter.atTop
+        (nhds 0) :=
+  h.imp fun _ hσ => hσ.ae_tendsto
+
+-- A single point is approachable exactly when it is an expected payoff against every mixture.
+example {G : VectorGame U W E} (z : E) :
+    G.IsApproachable {z} ↔ ∀ q, ∃ p, G.expectedPayoff p q = z :=
+  isApproachable_iff_isResponsive (Set.singleton_nonempty z) isCompact_singleton.isComplete
+    (convex_singleton z)
+
+-- A B-set need not be convex, and any larger target is approachable too.
+example {G : VectorGame U W E} {S T : Set E} (h : G.IsBSet S) (hST : S ⊆ T) :
+    G.IsApproachable T :=
+  h.isApproachable.mono h.nonempty hST
+
+-- The whole space is a B-set of every game.
+example {G : VectorGame U W E} : G.IsBSet Set.univ :=
+  fun x _ hx => absurd (Set.mem_univ x) hx
+
+end Approachability
 
 section ArbitraryGame
 
-variable {S U W : Type*} (G : StochasticGame S U W) (s : S)
+variable {S U W : Type*} (G : ZeroSumStochasticGame S U W) (s : S)
   (σ : Strategy S U W U) (τ : Strategy S U W W) (v : S → ℝ)
 
 example (p : MixedStrategy U) (q : MixedStrategy W) :
     (G.stepDist s p q).iConvexComb (fun z => G.cost s z.row z.col + G.discount * v z.next) =
       (G.auxiliary v s).expectedCost p q :=
   G.stepDist_auxiliary v s p q
+
+example {z₁ z₂ : Step S U W} (hr : z₁.row = z₂.row) (hc : z₁.col = z₂.col)
+    (hn : z₁.next = z₂.next) : z₁ = z₂ := by
+  ext <;> assumption
 
 variable [Finite U] [Finite W] [Finite S]
 
@@ -49,7 +104,7 @@ end ArbitraryGame
 section Bounds
 
 variable {S U W : Type*} [Fintype S] [Fintype U] [Fintype W]
-  (G : StochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
+  (G : ZeroSumStochasticGame S U W) (s : S) (σ : Strategy S U W U) (τ : Strategy S U W W)
 
 example (n : ℕ) (v : S → ℝ) :
     ‖G.estimate s σ τ v n - G.discountedCost s σ τ‖ ≤
@@ -69,3 +124,404 @@ example [Nonempty U] [Nonempty W] (v w : S → ℝ) :
   G.norm_shapley_sub_le v w
 
 end Bounds
+
+section AnyNumberOfPlayers
+
+open Convexity
+
+variable {N S : Type*} {A : N → Type*} [Fintype N] [DecidableEq N] [Finite S]
+  (G : StochasticGame N S A) (π : StochasticGame.Policy S A) (s : S) (i : N)
+
+example : G.value π s i = (G.stateGame s).expectedPayoff (fun j => π j s) i +
+    G.discount * (G.nextState π s).iConvexComb fun y => G.value π y i := by
+  rw [G.value_eq, G.expectedPayoff_auxiliary]
+
+-- At discount zero only the current stage counts.
+example (h : G.discount = 0) :
+    G.value π s i = (G.stateGame s).expectedPayoff (fun j => π j s) i := by
+  rw [G.value_eq, G.expectedPayoff_auxiliary, h, zero_mul, add_zero]
+
+-- Strategies that depend on the past also have a path law.
+example [∀ i, Finite (A i)] (σ : ∀ i, StochasticGame.Strategy S A i) :
+    IsProbabilityMeasure (G.pathMeasure s σ) := inferInstance
+
+-- The path expectation solves the one-step equations.
+example [∀ i, Finite (A i)] :
+    G.discountedPayoff s (fun j => StochasticGame.stationary (π j)) i =
+      (G.auxiliary (fun y k => G.discountedPayoff y (fun j => StochasticGame.stationary (π j)) k)
+        s).expectedPayoff (fun j => π j s) i := by
+  have h : (fun y k => G.discountedPayoff y (fun j => StochasticGame.stationary (π j)) k) =
+      G.value π :=
+    funext₂ fun y k => G.discountedPayoff_stationary π y k
+  rw [h, G.discountedPayoff_stationary]
+  exact G.value_eq π s i
+
+example {R : ℝ} (hR : ∀ s a i, |G.payoff s a i| ≤ R) : |G.value π s i| ≤ R / (1 - G.discount) :=
+  G.abs_value_le π hR s i
+
+-- Only the gains at visited states matter for a change of policy.
+example (q : S → MixedStrategy (A i)) (h : ∀ y, G.value π y i = (q y).iConvexComb
+    (G.actionValue π i y)) : G.value (Function.update π i q) s i = G.value π s i := by
+  rw [← sub_eq_zero, G.value_update_sub]
+  simp only [← h, sub_self]
+  rw [discountedSum_const G.abs_discount_lt_one, zero_div]
+
+-- In a Nash policy, a deviation that remembers the whole past does not pay.
+example [∀ i, Finite (A i)] (h : G.IsNashPolicy π) (τ : StochasticGame.Strategy S A i) :
+    G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+      G.value π s i :=
+  StochasticGame.isNashPolicy_iff_forall_strategy.mp h s i τ
+
+-- Every player has a deterministic policy that no strategy beats.
+example [∀ i, Finite (A i)] : ∃ d : S → A i, ∀ τ : StochasticGame.Strategy S A i,
+    G.discountedPayoff s (Function.update (fun j => StochasticGame.stationary (π j)) i τ) i ≤
+      G.value (Function.update π i fun s => .single (d s)) s i :=
+  let ⟨d, hd⟩ := G.exists_deterministic_bestResponse π i
+  ⟨d, hd s⟩
+
+-- If all players have the same payoff, some Nash policy uses no mixing.
+example [∀ i, Finite (A i)] [∀ i, Nonempty (A i)] {r : S → (∀ i, A i) → ℝ}
+    (h : ∀ s a i, G.payoff s a i = r s a) :
+    ∃ d : ∀ i, S → A i, G.IsNashPolicy fun i s => .single (d i s) :=
+  (StochasticGame.isMarkovPotential_of_payoff_eq_add (c := fun _ => 0) fun s a i => by
+    rw [h, add_zero]).exists_deterministic_nash
+
+-- If each state repeats forever, potentials of the state games are enough.
+example {φ : S → (∀ i, A i) → ℝ} (hP : ∀ s a, G.transition s a = .single s)
+    (hφ : ∀ s, (G.stateGame s).IsExactPotential (φ s)) : ∃ Φ, G.IsMarkovPotential Φ :=
+  ⟨_, StochasticGame.isMarkovPotential_of_isExactPotential_stateGame hP hφ⟩
+
+section Gradient
+
+variable [Fintype S] [DecidableEq S] [∀ i, Fintype (A i)] {μ : StdSimplex ℝ S}
+
+-- Four equally likely first states: a policy that is stationary up to `ε` loses at most
+-- `4 * ε / (1 - β)`.
+example {ε : ℝ} {π : StochasticGame.Policy S A} (hμ : ∀ y, μ.weights y = 1 / 4)
+    (h : G.IsApproxStationary μ ε π) : G.IsApproxNashPolicy (4 * ε / (1 - G.discount)) π := by
+  have hD := G.hasMismatchBound_of_le (μ := μ) (m := 1 / 4) (by norm_num) fun y => (hμ y).ge
+  rw [one_div_one_div] at hD
+  exact h.isApproxNashPolicy hD
+
+-- Stationary policies are Nash policies when every state is a possible first state.
+example {π : StochasticGame.Policy S A} (hμ : ∀ y, 0 < μ.weights y)
+    (h : ∀ i q, G.linearGain μ π i q ≤ 0) : G.IsNashPolicy π :=
+  (StochasticGame.isApproxStationary_zero_iff hμ).mp h
+
+-- A policy without any linearized gain in the unit ball is a Nash policy.
+example {π : StochasticGame.Policy S A} (hμ : ∀ y, 1 / 4 ≤ μ.weights y)
+    (h : G.IsUnitBallStationary μ 0 π) : G.IsNashPolicy π := by
+  have := h.isApproxNashPolicy (G.hasMismatchBound_of_le (by norm_num) hμ)
+  rwa [mul_zero, zero_div, StochasticGame.isApproxNashPolicy_zero_iff] at this
+
+-- Every player's policy gradient is the gradient of the potential.
+example {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
+    (q : S → MixedStrategy (A i)) :
+    derivWithin (fun t => μ.iConvexComb fun s =>
+      Φ s (Function.update π i fun y => mix (π i y) (q y) t)) (Set.Icc 0 1) 0 =
+        ∑ s, ∑ a, G.policyGradient μ π i s a * ((q s).weights a - (π i s).weights a) :=
+  (hΦ.hasDerivWithinAt μ π i q).derivWithin (uniqueDiffOn_Icc_zero_one 0 (by simp))
+
+-- From a Nash policy, a joint move raises the potential at most quadratically.
+example {R : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ} (hΦ : G.IsMarkovPotential Φ)
+    (hR : ∀ s a i, |G.payoff s a i| ≤ R) {π : StochasticGame.Policy S A} (h : G.IsNashPolicy π)
+    (hμ : ∀ y, 0 < μ.weights y) (π' : StochasticGame.Policy S A) :
+    (μ.iConvexComb fun s => Φ s π') - (μ.iConvexComb fun s => Φ s π) ≤
+      G.smoothness R / 2 * StochasticGame.sqDist π' π := by
+  have h₁ := (abs_le.mp (hΦ.abs_sub_sub_sum_linearGain_le hR μ π π')).2
+  have h₂ := Finset.sum_nonpos fun i (_ : i ∈ Finset.univ) =>
+    (StochasticGame.isApproxStationary_zero_iff hμ).mpr h i (π' i)
+  linarith
+
+-- For every positive error, gradient play reaches an approximate Nash policy at some round.
+example [Nonempty N] [∀ i, Nonempty (A i)] {R m ε : ℝ} {Φ : S → StochasticGame.Policy S A → ℝ}
+    (hΦ : G.IsMarkovPotential Φ) (hR₀ : 0 < R) (hR : ∀ s a i, |G.payoff s a i| ≤ R) (hm : 0 < m)
+    (hμ : ∀ y, m ≤ μ.weights y) (hε : 0 < ε) (π₀ : StochasticGame.Policy S A) :
+    ∃ t, G.IsApproxNashPolicy ε (G.gradientPlay μ (1 / G.smoothness R) π₀ t) := by
+  have hβ : 0 < 1 - G.discount := sub_pos.mpr G.discount_lt_one
+  obtain ⟨T, hT⟩ := exists_nat_ge (32 * (1 + G.discount) * Fintype.card N * Fintype.card S *
+    (∑ i, (Fintype.card (A i) : ℝ)) * R ^ 2 / ((1 - G.discount) ^ 6 * m ^ 2 * ε ^ 2))
+  rw [div_le_iff₀ (by positivity)] at hT
+  obtain ⟨t, -, ht⟩ := hΦ.exists_isApproxNashPolicy_gradientPlay_of_le hR₀ hR hm hμ hε.le π₀
+    T.succ_pos (hT.trans (mul_le_mul_of_nonneg_right (by simp) (by positivity)))
+  exact ⟨t, ht⟩
+
+end Gradient
+
+end AnyNumberOfPlayers
+
+section IncompleteInformation
+
+open Convexity IncompleteInfoGame MathlibExtras
+
+variable {S U W : Type*} [Finite S] [Finite U] [Finite W] [Nonempty U] [Nonempty W]
+  [MeasurableSpace U] [MeasurableSpace W] [MeasurableSingletonClass U] [MeasurableSingletonClass W]
+  (G : IncompleteInfoGame S U W) (p : StdSimplex ℝ S)
+
+-- The informed player never loses by knowing the state, in games of any length.
+example {n : ℕ} (hn : 0 < n) : G.averageGameValue p ≤ G.lowerValue p n :=
+  (le_concaveEnvelope (isCompact_range G.continuous_averageGameValue).bddAbove p).trans
+    (G.concaveEnvelope_le_lowerValue p hn)
+
+-- For costs between zero and one, the diameter is at most the square root of the number of states.
+example [Fintype S] (hG : ∀ s u w, G.cost s u w ∈ Set.Icc (0 : ℝ) 1) {n : ℕ} (hn : 0 < n) :
+    G.upperValue p n ≤ concaveEnvelope G.averageGameValue p +
+      2 * √(Fintype.card S) / √n := by
+  refine G.upperValue_le p (Real.sqrt_nonneg _) (fun u w u' w' => ?_) hn
+  rw [Real.sq_sqrt (Nat.cast_nonneg _), ← nsmul_one, ← Finset.card_univ]
+  refine Finset.sum_le_card_nsmul _ _ _ fun s _ => ?_
+  have h₁ := hG s u w
+  have h₂ := hG s u' w'
+  nlinarith [h₁.1, h₁.2, h₂.1, h₂.2]
+
+-- Finite games have the same limit for both players.
+example : Filter.Tendsto (fun n => G.upperValue p n - G.lowerValue p n) Filter.atTop (nhds 0) := by
+  simpa using (G.tendsto_upperValue p).sub (G.tendsto_lowerValue p)
+
+end IncompleteInformation
+
+section Learning
+
+open NoRegret Real
+
+variable {A : Type*} [Fintype A] [Nonempty A] {T : ℕ} (loss : ℕ → A → ℝ)
+
+example (η : ℝ) : hedge η loss 0 = .barycenter := hedge_zero η loss
+
+example (η : ℝ) (a : A) (t : ℕ) :
+    (hedge η loss t).weights a * hedgeMass η loss t =
+      exp (-η * ∑ s ∈ Finset.range t, loss s a) := by
+  rw [hedge_weights]
+  exact div_mul_cancel₀ _ (hedgeMass_pos η loss t).ne'
+
+-- A fixed observer can evaluate the empirical law without enumerating its support.
+example {X : Type*} (p : ℕ → MixedStrategy X) (hT : 0 < T) (f : X → ℝ) :
+    (empirical hT p).iConvexComb f * T = ∑ t ∈ Finset.range T, (p t).iConvexComb f := by
+  rw [iConvexComb_empirical, div_mul_cancel₀ _ (by positivity)]
+
+-- Only losses inside this prefix need to be bounded.
+example {η : ℝ} (hη : 0 < η) (hl : ∀ t < T, ∀ a, loss t a ∈ Set.Icc (0 : ℝ) 1) (a : A) :
+    (∑ t ∈ Finset.range T, (hedge η loss t).iConvexComb (loss t)) -
+      (∑ t ∈ Finset.range T, loss t a) ≤ log (Fintype.card A) / η + η * T / 8 :=
+  (externalRegret_le_iff _ _).mp (externalRegret_hedge_le hη hl) a
+
+example (hT : 0 < T) (hA : 1 < Fintype.card A)
+    (hl : ∀ t < T, ∀ a, loss t a ∈ Set.Icc (0 : ℝ) 1) :
+    externalRegret (hedge (√(8 * log (Fintype.card A) / T)) loss) loss T ≤
+      √(T * log (Fintype.card A) / 2) :=
+  externalRegret_hedge_tuned_le hT hA hl
+
+end Learning
+
+section JointPlay
+
+open NoRegret
+
+variable {N : Type*} [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ)
+  [∀ i, Finite (G.strategy i)] {T : ℕ} (hT : 0 < T) (p : ℕ → G.mixedExtension.Profile)
+
+example (i : N) (t : ℕ) :
+    (p t i).iConvexComb (G.deviationLoss (p t) i) = -G.expectedPayoff (p t) i :=
+  G.iConvexComb_deviationLoss (p t) i
+
+-- A common guarantee does not require the player type to be inhabited.
+example (ε : ℝ) (h : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε) :
+    G.IsApproxCCE (empirical hT fun t => independentProduct (p t)) ε :=
+  (G.isApproxCCE_empirical_iff hT p ε).mpr h
+
+example [Nonempty N] (ε : N → ℝ) (h : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε i)
+    (i : N) (a : G.strategy i) :
+    let μ := empirical hT fun t => independentProduct (p t)
+    (μ.iConvexComb fun s => G.payoff (StrategicGame.deviate s i a) i) ≤
+      (μ.iConvexComb fun s => G.payoff s i) + ⨆ j, ε j :=
+  G.isApproxCCE_of_externalRegret_le hT p ε h i a
+
+end JointPlay
+
+section PriceOfAnarchy
+
+open NoRegret
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+  [∀ i, Finite (G.strategy i)] {lam mu : ℝ} {T : ℕ} (p : ℕ → G.mixedExtension.Profile)
+
+-- Bounds on the regrets of the players add up.
+example (h : G.IsSmooth G.socialCost lam mu) (r : N → ℝ) (hr : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T ≤ r i) (τ : G.Profile) :
+    (1 - mu) * ∑ t ∈ Finset.range T, (independentProduct (p t)).iConvexComb G.socialCost ≤
+      T * (lam * G.socialCost τ) + ∑ i, r i :=
+  ((h τ).mul_sum_iConvexComb_le (fun _ => le_rfl) p T).trans
+    (add_le_add_right (Finset.sum_le_sum fun i _ => hr i) _)
+
+-- The empirical law gives a bound for the average cost through the largest regret.
+example [Nonempty N] (h : G.IsSmooth G.socialCost lam mu) (hT : 0 < T) (ε : N → ℝ) (hε : ∀ i,
+    externalRegret (fun t => p t i) (fun t => G.deviationLoss (p t) i) T / T ≤ ε i)
+    (τ : G.Profile) :
+    (1 - mu) * ((∑ t ∈ Finset.range T,
+      (independentProduct (p t)).iConvexComb G.socialCost) / T) ≤
+        lam * G.socialCost τ + Fintype.card N * ⨆ i, ε i := by
+  rw [← iConvexComb_empirical hT]
+  exact (h τ).mul_iConvexComb_le_of_isApproxCCE (fun _ => le_rfl)
+    (G.isApproxCCE_of_externalRegret_le hT p ε hε)
+
+end PriceOfAnarchy
+
+section EmpiricalSaddles
+
+open NoRegret
+
+variable {U W : Type*} [Finite U] [Finite W] (G : ZeroSumGame U W ℝ)
+  (p : ℕ → MixedStrategy U) (q : ℕ → MixedStrategy W) {T : ℕ} (hT : 0 < T)
+  {ε₁ ε₂ : ℝ} (hp : externalRegret p (G.rowLoss q) T / T ≤ ε₁)
+  (hq : externalRegret q (G.columnLoss p) T / T ≤ ε₂)
+
+example (t : ℕ) :
+    (q t).iConvexComb (G.columnLoss p t) = 1 - G.expectedCost (p t) (q t) :=
+  G.iConvexComb_columnLoss p q t
+
+-- The opposing action space need not be finite for a one-sided guarantee.
+example {Y : Type*} (H : ZeroSumGame U Y ℝ) (y : ℕ → MixedStrategy Y) (x : MixedStrategy U) :
+    H.averageCost p y T - externalRegret p (H.rowLoss y) T / T ≤
+      H.expectedCost x (empirical hT y) :=
+  (H.isLeast_empirical_column p y hT).2 ⟨x, rfl⟩
+
+example {X : Type*} (H : ZeroSumGame X W ℝ) (x : ℕ → MixedStrategy X) (y : MixedStrategy W) :
+    H.expectedCost (empirical hT x) y ≤
+      H.averageCost x q T + externalRegret q (H.columnLoss x) T / T :=
+  (H.isGreatest_empirical_row x q hT).2 ⟨y, rfl⟩
+
+example :
+    (⨆ y, G.expectedCost (empirical hT p) y) - (⨅ x, G.expectedCost x (empirical hT q)) =
+      externalRegret p (G.rowLoss q) T / T + externalRegret q (G.columnLoss p) T / T :=
+  G.mixedSaddleGap_empirical_eq p q hT
+
+include hp hq in
+example : G.mixedSaddleGap (empirical hT p) (empirical hT q) ≤ ε₁ + ε₂ :=
+  G.mixedSaddleGap_empirical_le p q hT hp hq
+
+include hp hq in
+example :
+    |G.expectedCost (empirical hT p) (empirical hT q) - (⨅ x, ⨆ y, G.expectedCost x y)| ≤
+      ε₁ + ε₂ :=
+  (G.empirical_cost_errors_le p q hT hp hq).1
+
+include hT hp hq in
+example : |G.averageCost p q T - (⨅ x, ⨆ y, G.expectedCost x y)| ≤ max ε₁ ε₂ :=
+  (G.empirical_cost_errors_le p q hT hp hq).2
+
+include hT hp in
+example : G.averageCost p q T - ε₁ ≤ ⨅ x, ⨆ y, G.expectedCost x y :=
+  (sub_le_sub_left hp _).trans (G.minimax_mem_averageCost_Icc p q hT).1
+
+end EmpiricalSaddles
+
+section DualAveraging
+
+open NoRegret
+open scoped RealInnerProductSpace
+
+-- Projected dual averaging with a constant step has the usual regret for unit payoffs.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
+    (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) {v : ℕ → E} (hv₁ : ∀ k, ‖v k‖ ≤ 1)
+    {η : ℝ} (hη : 0 < η) {p : E} (hp : p ∈ K) (n : ℕ) :
+    ∑ k ∈ Finset.range n, ⟪v k, p - metricProjection hne hc hv (score (fun _ => η) v 0 k)⟫ ≤
+      ‖p‖ ^ 2 / (2 * η) + η * n / 2 := by
+  have h := sum_inner_le_fenchelCoupling (isMirrorMap_metricProjection hne hc hv)
+    (strongConvexOn_half_sq_norm hv) one_pos (fun _ => η) v 0 hp n
+  simp only [fenchelCoupling, inner_zero_left, sub_zero, ← Finset.mul_sum] at h
+  have hsum : ∑ k ∈ Finset.range n, ‖v k‖ ^ 2 ≤ n := by
+    simpa using Finset.sum_le_sum fun k (_ : k ∈ Finset.range n) =>
+      pow_le_one₀ (norm_nonneg (v k)) (hv₁ k)
+  have hη₂ := mul_le_mul_of_nonneg_left hsum (sq_nonneg η)
+  rw [← mul_le_mul_iff_right₀ hη]
+  have : η * (‖p‖ ^ 2 / (2 * η) + η * n / 2) = ‖p‖ ^ 2 / 2 + η ^ 2 * n / 2 := by
+    field_simp
+  rw [this]
+  linarith [sq_nonneg ‖(metricProjection hne hc hv 0 : E)‖]
+
+-- Hedge always plays inside the simplex on which entropy regularizes.
+example {A : Type*} [Fintype A] [Nonempty A] (η : ℝ) (loss : ℕ → A → ℝ) (t : ℕ) :
+    WithLp.toLp 2 (fun a => (hedge η loss t).weights a) ∈ probabilitySimplex A := by
+  rw [toLp_hedge_weights]
+  exact (isMirrorMap_softmax _).1
+
+end DualAveraging
+
+section Convergence
+
+open Filter Topology
+
+-- Projected steps in the unit ball, from the zero score and for a field of norm at most one.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {F : E → E}
+    (hne : K.Nonempty) (hc : IsComplete K) (hv : Convex ℝ K) (hK : ∀ x ∈ K, ‖x‖ ≤ 1)
+    (hF₁ : ∀ x ∈ K, ‖F x‖ ≤ 1) {μ : ℝ} (hF : StronglyMonotoneOn K F μ) {p : K}
+    (hp : SolvesVI K F p) {Y : ℕ → E} {n : ℕ} (h0 : Y 0 = 0)
+    (hY : IsDualAveraging F (fun y => metricProjection hne hc hv y) (fun _ => √(1 / n)) Y) :
+    μ * ((∑ k ∈ Finset.range n, ‖(metricProjection hne hc hv (Y k) : E) - p‖ ^ 2) / n) ≤
+      √(1 / n) := by
+  have hpΩ : fenchelCoupling (fun x : E => ‖x‖ ^ 2 / 2)
+      (fun y => (metricProjection hne hc hv y : E)) p (Y 0) ≤ 1 / 2 := by
+    have := pow_le_one₀ (n := 2) (norm_nonneg _) (hK p p.property)
+    simp only [fenchelCoupling, h0, inner_zero_left, sub_zero]
+    linarith [sq_nonneg ‖(metricProjection hne hc hv 0 : E)‖]
+  simpa using IsDualAveraging.average_sq_norm_sub_le (V := 1) (m := 1) (Ω := 1 / 2)
+    (by simpa using hY) (isMirrorMap_metricProjection hne hc hv) (strongConvexOn_half_sq_norm hv)
+    one_pos hF hp one_pos hF₁ one_half_pos hpΩ
+
+variable {N : Type*} [Fintype N] [DecidableEq N] {V : N → Type*} [∀ i, NormedAddCommGroup (V i)]
+  [∀ i, InnerProductSpace ℝ (V i)] [∀ i, CompleteSpace (V i)] {H : ConstrainedGame N V ℝ}
+
+-- Players with their own regularizers approach a set that is stable for unknown weights.
+example {h : ∀ i, V i → ℝ} {Q : ∀ i, V i → V i} {S : Set (PiLp 2 V)} {r : N → ℝ} {γ : ℕ → ℝ}
+    {Y : ℕ → PiLp 2 V} (hr : ∀ i, 0 < r i)
+    (hQ : ∀ i, IsMirrorMap (H.actions i) (h i) (Q i))
+    (hh : ∀ i, StrongConvexOn (H.actions i) 1 (h i))
+    (hY : ∀ n i, Y (n + 1) i = Y n i +
+      γ n • gradient (H.ownPayoff (fun j => Q j (Y n j)) i) (Q i (Y n i)))
+    (hK : IsCompact H.feasible) (hF : ContinuousOn (H.weightedGradient r) H.feasible)
+    (hS : IsVariationallyStable H.feasible (H.weightedGradient r) S) (hγ : ∀ n, 0 ≤ γ n)
+    (hdiv : ¬ Summable γ) (hsq : Summable fun n => γ n ^ 2) :
+    Tendsto (fun n => Metric.infDist (WithLp.toLp 2 fun i => Q i (Y n i)) S) atTop (𝓝 0) :=
+  ConstrainedGame.tendsto_infDist_of_isVariationallyStable
+    (ConstrainedGame.isDualAveraging_iff.mpr hY) hQ hh (fun _ => one_pos) hr hK hF hγ hdiv hsq hS
+
+end Convergence
+
+section FictitiousPlay
+
+open StrategicGame
+
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, Finite (G.strategy i)] {Φ : G.Profile → ℝ} {s : ℕ → G.Profile}
+    (hΦ : G.IsExactPotential Φ) (hs : G.IsFictitiousPlay s) :
+    ∃ t, G.mixedExtension.IsApproxNashEquilibrium (1 / 100) (G.beliefs s t) :=
+  (hΦ.eventually_isApproxNashEquilibrium hs (by norm_num)).exists
+
+-- The convergence theorem is not vacuous: a fictitious play exists from every first profile.
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, Finite (G.strategy i)] {Φ : G.Profile → ℝ} (hΦ : G.IsExactPotential Φ) (σ : G.Profile) :
+    ∃ s t, s 0 = σ ∧ G.mixedExtension.IsApproxNashEquilibrium (1 / 100) (G.beliefs s t) := by
+  obtain ⟨s, h₀, hs⟩ := exists_isFictitiousPlay σ
+  obtain ⟨t, ht⟩ := (hΦ.eventually_isApproxNashEquilibrium hs (ε := 1 / 100) (by norm_num)).exists
+  exact ⟨s, t, h₀, ht⟩
+
+-- If the payoffs never change, every sequence of profiles is a fictitious play.
+example {N : Type*} [Fintype N] [DecidableEq N] {A : N → Type*} (c : N → ℝ)
+    (s : ℕ → ∀ i, A i) : (StrategicGame.mk A fun _ i => c i).IsFictitiousPlay s :=
+  isFictitiousPlay_iff.mpr fun t i b => by
+    simp only [expectedPayoff_eq_expectedValue, expectedValue, Convexity.iConvexComb_const, le_refl]
+
+-- Convergence in beliefs coincides with Cesàro mean convergence (Lemma 1).
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, Finite (G.strategy i)] {s : ℕ → G.Profile} :
+    G.ConvergesInBeliefs s ↔ G.ConvergesInBeliefsCesaro s :=
+  G.convergesInBeliefs_iff_cesaro
+
+-- Every nondegenerate 2×2 game has the fictitious play property (Miyasawa's theorem).
+example (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) :
+    G.toStrategicGame.HasFictitiousPlayProperty :=
+  h.hasFictitiousPlayProperty
+
+end FictitiousPlay

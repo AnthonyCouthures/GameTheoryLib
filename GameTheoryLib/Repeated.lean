@@ -1,13 +1,16 @@
 module
 
-public import GameTheoryLib.Repeated.Defs
-public import GameTheoryLib.Repeated.Discounted
-public import GameTheoryLib.Repeated.Optimality
-public import GameTheoryLib.Repeated.Shapley
+public import GameTheoryLib.Repeated.Approachability
+public import GameTheoryLib.Repeated.IncompleteInformation
+public import GameTheoryLib.Repeated.Learning
+public import GameTheoryLib.Repeated.NoRegret
+public import GameTheoryLib.Repeated.Stochastic
 
 /-!
 # Repeated and stochastic games
 
-In discounted zero-sum games the row minimizes and the column maximizes
-expected cost over infinite paths, with stationary optimal strategies for both.
+Stationary optimal strategies for discounted zero-sum stochastic games, values
+of stationary policies with any number of players, finite-time guarantees for
+learning from repeated play, strategies that approach a target set, and zero-sum
+play against an opponent with private information.
 -/
