@@ -2,6 +2,24 @@ import GameTheoryLib.ExtensiveForm
 
 open GameTheoryLib GameTheoryLib.MathlibExtras Convexity
 
+section BoardGames
+
+open BoardGame
+
+variable {P : Type*} (G : BoardGame P)
+
+-- At most one of the three cases of Zermelo's theorem holds.
+example (p : P) (h : G.CanWin .white p) : ¬ G.CanWin .black p ∧ ¬ G.CanDraw .black p :=
+  ⟨fun hb => h.not_canDraw_other hb.canDraw, h.not_canDraw_other⟩
+
+-- A game in which every play ends, and never with a draw, cannot be balanced.
+example (hG : WellFounded (Function.swap G.move)) (hd : ∀ p, G.IsOver p → G.winner p ≠ none)
+    (p : P) : ¬ (G.CanDraw .white p ∧ G.CanDraw .black p) := by
+  rintro ⟨hw, hb⟩
+  exact (canWin_or_canWin hG hd p).elim (·.not_canDraw_other hb) (·.not_canDraw_other hw)
+
+end BoardGames
+
 section Reduction
 
 variable {N : Type*} (G : ExtensiveGame N) (s : G.Profile) (i : N)

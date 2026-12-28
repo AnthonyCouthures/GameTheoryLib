@@ -19,7 +19,10 @@ and Osborne and Rubinstein~\cite[Chs.~6, 11]{OsborneRubinstein1994}:
   \item \textbf{Subgame perfection (Phase~6C).}
         Under perfect information, backward induction constructs a pure
         equilibrium in every subgame, with a saddle value for zero-sum games.
-        The final section also connects Chapter~4 to trees with simultaneous moves.
+        A later section also connects Chapter~4 to trees with simultaneous moves.
+  \item \textbf{Board games (Phase~6D).}
+        \leanmod{GameTheoryLib.ExtensiveForm.BoardGame.Zermelo} proves Zermelo's
+        theorem for games on positions that can repeat.
 \end{itemize}
 Players maximize expected terminal utility. In a zero-sum game, the second
 player's payoff is the cost minimized by the first player.
@@ -559,4 +562,35 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   to $0$ at the root. Existence gives the unique SPE in each game.
   Changing the last move alone leaves the root profile Nash since Player~2
   cannot affect immediate stopping and would stop after a pass by Player~1.
+\end{proof}
+
+\section{Board games}
+
+\begin{definition}[Board game]
+  \label{def:board-game}
+  \lean{GameTheoryLib.BoardGame, GameTheoryLib.BoardGame.IsPlay, GameTheoryLib.BoardGame.IsWonBy, GameTheoryLib.BoardGame.Strategy, GameTheoryLib.BoardGame.CanWin, GameTheoryLib.BoardGame.CanDraw}
+  \leanok
+  A \emph{board game} has a set of positions, a relation that gives the legal moves, a side to move at
+  each position, and a winner or a draw at each position without a move. Positions can repeat, and a play
+  that never ends is a draw. A strategy picks a legal move from the past positions. A side \emph{can win}
+  from $p$ if some strategy wins every play from $p$ that follows it. It \emph{can draw} if some strategy
+  never loses such a play.
+\end{definition}
+
+\begin{theorem}[Zermelo]
+  \label{thm:zermelo}
+  \lean{GameTheoryLib.BoardGame.winningSet, GameTheoryLib.BoardGame.exists_positional_wins, GameTheoryLib.BoardGame.exists_positional_neverLoses, GameTheoryLib.BoardGame.not_canWin_iff, GameTheoryLib.BoardGame.canWin_or_canWin_or_canDraw, GameTheoryLib.BoardGame.canWin_or_canWin, GameTheoryLib.Examples.TakeAway.canWin_iff, GameTheoryLib.Examples.EndlessPlay.not_canWin}
+  \leanok
+  \uses{def:board-game}
+  From every position, White can win, or Black can win, or both can draw
+  (see~\cite[Theorem~1]{AmirEvstigneev2016} for games with a bounded number of moves). Strategies that only
+  look at the current position are enough. If every play ends, and never with a draw, then one side can win.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The winning positions of a side are the least set that contains the positions from which it wins at once
+  or reaches the set with the next move. Give each of them the ordinal number of the stage at which it
+  enters the set. The side moves to a position of smaller rank, so it wins after finitely many moves.
+  Outside the set, the opponent can always stay outside, and never loses.
 \end{proof}

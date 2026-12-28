@@ -25,6 +25,16 @@ example (i : TwoPlayer) :
 
 end Centipede
 
+section EndlessPlay
+
+open GameTheoryLib.Examples.EndlessPlay
+
+-- Without the assumption that every play ends, both sides can lack a forced win.
+example : ¬ game.CanWin .white (.white, false) ∧ ¬ game.CanWin .black (.white, false) :=
+  ⟨not_canWin _ _, not_canWin _ _⟩
+
+end EndlessPlay
+
 section Entry
 
 open GameTheoryLib.Examples.EntryDeterrence
@@ -108,3 +118,13 @@ example : ¬ ∃ β, ImperfectRecall.game.RealizationEquivalent () matching β :
   not_exists_realizationEquivalent
 
 end Forgetful
+
+section TakeAway
+
+open GameTheoryLib.Examples.TakeAway
+
+-- With 21 stones, the side that starts wins. With 20 stones, it loses.
+example : game.CanWin .white (21, .white) := (canWin_iff 21 .white).mpr (by decide)
+example : game.CanWin .black (20, .white) := (canWin_other_iff 20 .white).mpr (by decide)
+
+end TakeAway

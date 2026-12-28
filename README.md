@@ -139,8 +139,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
   finite game trees with chance moves and information sets, normal-form
   reduction, behavioral strategies, perfect recall and Kuhn's theorem, backward
-  induction, subgame-perfect equilibria, pure saddle values, and the history-tree
-  bridge to feedback Nash.
+  induction, subgame-perfect equilibria, pure saddle values, the history-tree
+  bridge to feedback Nash, and Zermelo's theorem for board games.
 - **[Information](GameTheoryLib/Information.lean)**:
   static decentralized teams with Radner optimality and statistical experiments
   with Blackwell garbling comparison for Bayes and minimax risk.

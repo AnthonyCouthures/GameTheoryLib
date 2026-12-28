@@ -249,6 +249,10 @@ GameTheoryLib/
 │   ├── Subgame.lean                      paths, whole information sets, perfect information & pure SPE
 │   ├── BackwardInduction.lean            maximizing plans, continuation payoffs & pure SPE existence
 │   ├── Simultaneous.lean                 shared labels within rounds & subgames after joint actions
+│   ├── BoardGame.lean                  (umbrella)
+│   ├── BoardGame/                        games on positions such as chess and Go (Phase 6D)
+│   │   ├── Defs.lean                       BoardGame, plays, strategies & forced results
+│   │   └── Zermelo.lean                    winning positions, positional strategies & determinacy
 │   ├── FeedbackNash.lean                 history trees and the feedback Nash correspondence
 │   ├── ZeroSum.lean                    (umbrella)
 │   └── ZeroSum/
@@ -356,6 +360,7 @@ Active module flow:
   ExtensiveForm/{NormalForm, PerfectRecall} ──► ExtensiveForm/Subgame
   ExtensiveForm/Subgame ──► ExtensiveForm/{BackwardInduction, Simultaneous}
   NormalForm/ZeroSum/SaddlePoint + ExtensiveForm/BackwardInduction ──► ExtensiveForm/ZeroSum/SaddlePoint
+  ExtensiveForm/BoardGame/Defs ──► ExtensiveForm/BoardGame/Zermelo
   Dynamic/FeedbackNash + ExtensiveForm/Simultaneous ──► ExtensiveForm/FeedbackNash
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality

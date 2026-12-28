@@ -239,7 +239,8 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
   assert.equal(proofs.summary, pillar.summary)
   const labels = new Set()
   for (const name of ['Basic', 'NormalForm', 'Behavioral', 'PerfectRecall', 'Kuhn',
-    'Subgame', 'BackwardInduction', 'ZeroSum.SaddlePoint', 'Simultaneous', 'FeedbackNash']) {
+    'Subgame', 'BackwardInduction', 'ZeroSum.SaddlePoint', 'Simultaneous', 'FeedbackNash',
+    'BoardGame.Zermelo']) {
     const leaf = data.chapters.find(m => m.name === `${pillar.name}.${name}`)
     assert.ok(html.includes(`href="${modulePage(leaf)}"`))
     const id = 'module-' + leaf.name
@@ -249,7 +250,7 @@ test('the extensive-form pillar uses its Lean umbrella and links its theory modu
     labels.add(shortLabel)
     assert.ok(proofs.modules.some(m => m.id === id && m.label === shortLabel))
   }
-  assert.deepEqual(arch.subgroups, ['ZeroSum'])
+  assert.deepEqual(arch.subgroups, ['BoardGame', 'ZeroSum'])
   assert.ok(gData.arch.crossEdges.some(e => e.from === 'Dynamic' && e.to === 'ExtensiveForm'))
   for (const edge of gData.arch.crossEdges) {
     const layer = id => gData.arch.pillars.find(p => p.id === id).layer
