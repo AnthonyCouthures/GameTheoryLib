@@ -130,6 +130,33 @@ test('paper wrappers are audited and individually browsable outside core counts 
   }
 })
 
+test('the Papers tab links Formalized papers and Formalize your paper with verified tutorials', () => {
+  const papersHtml = read('papers.html')
+  const formalizeHtml = read('formalize.html')
+  assert.ok(papersHtml.includes('class="switch papers-switch"'))
+  assert.ok(papersHtml.includes('href="formalize.html"'))
+  assert.ok(formalizeHtml.includes('class="switch papers-switch"'))
+  assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
+  assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
+  assert.ok(formalizeHtml.includes('<script defer src="formalize.js"></script>'))
+  assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
+  for (const anchor of ['agents', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'next-steps']) {
+    assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
+  }
+  assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX'))
+  assert.ok(formalizeHtml.includes('DeepSeek-Prover-V2') && formalizeHtml.includes('Lean Copilot'))
+  assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
+  for (const [file, symbol] of [
+    ['CustomGameNash.lean', 'cournot_nash_iff'],
+    ['StackelbergCommitment.lean', 'cournot_firstMover_advantage'],
+    ['PriceOfAnarchy.lean', 'pigou_isSmooth'],
+    ['NoRegretLearning.lean', 'hedge_smooth_cost_le'],
+  ]) {
+    assert.ok(existsSync(join(root, 'tests', 'Formalize', file)), `Missing tutorial file ${file}`)
+    assert.ok(formalizeHtml.includes(file) && formalizeHtml.includes(symbol), `Tutorial ${file} not embedded`)
+  }
+})
+
 test('the extensive-form pillar uses its Lean umbrella and links its theory modules', () => {
   const pillar = data.files.find(m => m.name === 'GameTheoryLib.ExtensiveForm')
   const html = read('index.html')
@@ -631,7 +658,7 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
-  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
   }
 })

@@ -110,6 +110,7 @@ export function home(data) {
       </div>
       <div class="meta-links">
         <a href="papers.html">Formalized papers</a>
+        <a href="formalize.html">Formalize your paper</a>
         <a href="${repo}/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap ${icon('north', 12)}</a>
         <a href="#cite">Cite</a>
       </div>

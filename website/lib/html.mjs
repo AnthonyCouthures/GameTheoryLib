@@ -97,8 +97,11 @@ export function layout(data, active, title, description, body, scripts = [], opt
   const chrome = isCanvas ? body : `<a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><div class="wrap bar">
 ${brand()}
-<nav id="nav" aria-label="Main">${nav.map(([id, href, name]) =>
-  `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}${tabArrow(id)}</a>`).join('')}</nav>
+<nav id="nav" aria-label="Main">${nav.map(([id, href, name]) => {
+  const linkHtml = `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}${tabArrow(id)}</a>`
+  if (id !== 'papers') return linkHtml
+  return `<div class="nav-drop">${linkHtml}<div class="nav-menu" role="menu" aria-label="Papers"><a role="menuitem" href="papers.html">Formalized papers</a><a role="menuitem" href="formalize.html">Formalize your paper</a></div></div>`
+}).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
 ${themeButton()}

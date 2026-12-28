@@ -7,6 +7,7 @@ import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
+import { formalize } from './lib/formalize.mjs'
 import { papers } from './lib/papers.mjs'
 import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo } from './lib/html.mjs'
 
@@ -96,6 +97,7 @@ function sitemapXml(data) {
     'dependencies.html',
     'examples.html',
     'papers.html',
+    'formalize.html',
     'progress.html',
     'start.html',
     'docs/',
@@ -115,6 +117,7 @@ write('index.html', home(data))
 write('dependencies.html', dependencies(data))
 write('examples.html', examples(data))
 write('papers.html', papers(data))
+write('formalize.html', formalize(data))
 write('progress.html', progress(data))
 write('start.html', start(data))
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)

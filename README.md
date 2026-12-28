@@ -10,6 +10,7 @@ Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
 ([API docs](https://gametheorylib.org/docs/),
 [blueprint](https://gametheorylib.org/blueprint/),
 [formalized papers](https://gametheorylib.org/papers.html),
+[formalize your paper](https://gametheorylib.org/formalize.html),
 [dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
@@ -221,7 +222,10 @@ rev = "COMMIT"
 ```
 
 See [tests/Consumer.lean](tests/Consumer.lean) for a minimal downstream usage
-example checked on every CI run.
+example checked on every CI run, and the
+[Formalize your paper](https://gametheorylib.org/formalize.html) guide
+(verified under `tests/Formalize/`) for worked tutorials on custom games,
+Nash and Stackelberg equilibria, Price of Anarchy, and no-regret bounds.
 
 ## Verification
 

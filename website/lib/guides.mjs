@@ -147,10 +147,10 @@ export function start(data) {
   <h2>Use the library</h2>
   <p>Import the library and open the <code>GameTheoryLib</code> namespace. The quickstart consumer test below exercises dominance solvability, zero-sum saddle points, mixed minimax, and finite-horizon minimax dynamic programming:</p>
   ${codebox('Consumer.lean', readFileSync(new URL('../../tests/Consumer.lean', import.meta.url), 'utf8').trimEnd())}
-  <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code> (pillar-specific API suites also live under <code>tests/</code>). For using GameTheoryLib in a separate project, see the repository README.</p></article>
+  <p>Check it with <code>lake env lean -EhasSorry tests/Consumer.lean</code> (pillar-specific API suites also live under <code>tests/</code>). Ready to formalize your own model, equilibrium, or Price of Anarchy / no-regret bound? Follow the worked tutorials in <a href="formalize.html">Formalize your paper</a>.</p></article>
   <aside><h3>In these examples</h3>${refs(['StrategicGame.Improves','StrategicGame.isNashEquilibrium_iff_no_improvement','StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable','ZeroSumGame.isSaddlePoint_iff_isNashEquilibrium','ZeroSumGame.mixed_minimax','DynamicGame.canGuarantee_iff_minimaxValue_le'].map(id => data.byId.get('GameTheoryLib.' + id)))}
   <h3>Documentation</h3><p>Explore every module, signature, instance, and proof cross-reference in the generated <code>doc-gen4</code> API reference.</p>${link(docsIndex, 'Open API docs')}
   <h3>Worked examples</h3><p>Use <code>import GameTheoryLib.Examples</code> to access the worked games and counterexamples.</p>${link('examples.html', 'Explore the games')}
-  <h3>Formalized papers</h3><p>Use <code>import GameTheoryLib.Papers</code> to follow results in publication order.</p>${link('papers.html', 'Browse papers')}</aside>
+  <h3>Formalized papers</h3><p>Use <code>import GameTheoryLib.Papers</code> to follow results in publication order, or follow the 30-minute guide to formalize your own paper.</p>${link('papers.html', 'Browse papers')}${link('formalize.html', 'Formalize your paper')}</aside>
   </div></div>`, [], { path: 'start.html' })
 }
