@@ -63,6 +63,7 @@ GameTheoryLib/
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedStream.lean             normalized averages and Bellman inequalities for sequences
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
 │   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
@@ -200,6 +201,11 @@ GameTheoryLib/
 │   │   ├── Steering.lean                   Blackwell's strategy & its mean-square rate
 │   │   ├── Basic.lean                      approachable convex targets (Blackwell's theorem)
 │   │   └── BSet.lean                       approachable targets that need not be convex
+│   ├── Discounted.lean                 (umbrella)
+│   ├── Discounted/                       pure repeated play with perfect monitoring
+│   │   ├── Defs.lean                       histories, strategies, paths and normalized payoffs
+│   │   ├── OneShot.lean                    subgame perfection via one-shot deviations
+│   │   └── NashReversion.lean              credible punishment and discount thresholds
 │   ├── IncompleteInformation.lean      (umbrella)
 │   ├── IncompleteInformation/            zero-sum play with one informed player (Phase 5H)
 │   │   ├── Defs.lean                       IncompleteInfoGame, average game & expected average cost
@@ -358,6 +364,8 @@ Active module flow:
   ExtensiveForm/Subgame ──► ExtensiveForm/{BackwardInduction, Simultaneous}
   NormalForm/ZeroSum/SaddlePoint + ExtensiveForm/BackwardInduction ──► ExtensiveForm/ZeroSum/SaddlePoint
   Dynamic/FeedbackNash + ExtensiveForm/Simultaneous ──► ExtensiveForm/FeedbackNash
+  MathlibExtras/DiscountedStream + MathlibExtras/TrajectoryMeasure ──► MathlibExtras/DiscountedTrajectory
+  MathlibExtras/DiscountedStream + NormalForm/Basic ──► Repeated/Discounted/Defs ──► OneShot ──► NashReversion
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
@@ -550,6 +558,14 @@ library grows.
   contains the initial state and a finite sequence of observed triples
   `(row, col, next)`. The generic `MathlibExtras.Trajectory.law` samples these
   triples from the distributions assigned to successive prefixes.
+* **`RepeatedGame N`** wraps a `StrategicGame N ℝ` with common discount
+  $0\le δ<1$. Players choose simultaneously, observe the entire action profile
+  and condition their next actions on the history `Fin t → G.stage.Profile`.
+  The normalized payoff $(1-δ)\sum_{t\ge0}δ^t u_i(a_t)$ keeps constant streams
+  on the stage payoff scale. The stochastic models use unnormalized sums.
+  Payoff bounds are per-player hypotheses, automatic on finite profile types.
+  `payoffAt` and `IsOptimalAt` also accept individual discounts. The deterministic
+  path and the one-shot test require no probability model.
 * **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
   not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
   Its `value` is a `MathlibExtras.discountedSum` over states, which needs no
@@ -572,7 +588,7 @@ library grows.
   is better) — never a neutral `u` or `value` on a structure — so the
   direction of `≤` is readable from the field name alone. (Derived quantities
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
-* **Payoff-maximizing (higher is better):** `StrategicGame`, `StochasticGame`, `TwoPlayerGame`,
+* **Payoff-maximizing (higher is better):** `StrategicGame`, `RepeatedGame`, `StochasticGame`, `TwoPlayerGame`,
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and
   `Information/Communication/`.

@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.Dynamic
 import GameTheoryLib.Examples.Dynamic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum

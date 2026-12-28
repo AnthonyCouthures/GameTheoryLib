@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.Repeated
 import GameTheoryLib.Examples.Repeated
 import Mathlib.Tactic.NormNum
 
@@ -27,6 +27,32 @@ example (b : Set.Ico (0 : ℝ) 1) (μ : Convexity.StdSimplex ℝ Unit) (t : ℕ)
     CoordinationPlay.value_uniform_lt b true⟩
 
 end CoordinationPlay
+
+section CournotCollusion
+
+open CournotCollusion
+
+example {N : Type*} [Fintype N] [DecidableEq N] {capacity : N → ℝ} {a b c δ : ℝ}
+    (hn : 2 ≤ Fintype.card N) (hb : 0 < b) (hca : c < a)
+    (hc : ∀ i, bestOutput a b c (Fintype.card N) ≤ capacity i) (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
+    (repeated a b c capacity h₀ h₁).IsSubgamePerfect (collusion h₀ h₁ hn hb hca hc) ↔
+      (Fintype.card N + 1 : ℝ) ^ 2 / ((Fintype.card N + 1 : ℝ) ^ 2 + 4 * Fintype.card N) ≤ δ :=
+  collusion_iff hn hb hca hc h₀ h₁
+
+-- With demand intercept eight and unit slope, capacity three just fits a best deviation.
+example :
+    let h₀ : (0 : ℝ) ≤ 9 / 17 := by norm_num
+    let h₁ : (9 : ℝ) / 17 < 1 := by norm_num
+    let cap : Fin 2 → ℝ := fun _ => 3
+    let hc : ∀ i, bestOutput 8 1 0 (Fintype.card (Fin 2)) ≤ cap i := by
+      intro i
+      norm_num [bestOutput, cap]
+    (repeated 8 1 0 cap h₀ h₁).IsSubgamePerfect
+      (collusion h₀ h₁ (by decide) one_pos (by norm_num) hc) := by
+  intro h₀ h₁ cap hc
+  exact (duopoly_iff h₀ h₁ one_pos (by norm_num) hc).mpr le_rfl
+
+end CournotCollusion
 
 section CournotLearning
 
@@ -243,6 +269,26 @@ example : ¬ PlanarTargets.game.IsApproachable (PlanarTargets.target (2 / 3)) :=
   norm_num
 
 end PlanarTargets
+
+section PrisonersDilemma
+
+open RepeatedPrisonersDilemma
+
+-- The threshold is inclusive and every lower discount fails.
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) (h : δ < 1 / 2) :
+    ¬ (repeated 5 3 1 0 h₀ h₁).IsSubgamePerfect (grimTrigger 5 3 1 0 h₀ h₁) := by
+  rw [grimTrigger_iff h₀ h₁ (by norm_num) (by norm_num) (by norm_num)]
+  norm_num at h ⊢
+  exact h
+
+example :
+    let h₀ : (0 : ℝ) ≤ 1 / 2 := by norm_num
+    let h₁ : (1 : ℝ) / 2 < 1 := by norm_num
+    (repeated 5 3 1 0 h₀ h₁).IsSubgamePerfect (grimTrigger 5 3 1 0 h₀ h₁) := by
+  intro h₀ h₁
+  exact (grimTrigger_iff h₀ h₁ (by norm_num) (by norm_num) (by norm_num)).mpr (by norm_num)
+
+end PrisonersDilemma
 
 section RepeatedMatchingPennies
 

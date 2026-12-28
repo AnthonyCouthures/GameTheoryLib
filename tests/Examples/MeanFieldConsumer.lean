@@ -1,4 +1,5 @@
-import GameTheoryLib
+import GameTheoryLib.MeanField
+import GameTheoryLib.Population
 import GameTheoryLib.Examples.MeanField
 import Mathlib.Tactic.NormNum
 
