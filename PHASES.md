@@ -19,7 +19,7 @@ proved results.
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
-| [7. Mean field games](#7-mean-field-games) | 7A–7E | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
+| [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
 
@@ -302,8 +302,8 @@ $$
 G = G_{\mathrm{pot}} + G_{\mathrm{harm}} + G_{\mathrm{nonstrat}}
 $$
 
-into normalized potential ($\mathcal{P}_{\mathrm{norm}}$), normalized harmonic
-($\mathcal{H}_{\mathrm{norm}}$), and non-strategic ($\mathcal{N}$) components,
+into normalized potential ($`\mathcal{P}_{\mathrm{norm}}`$), normalized harmonic
+($`\mathcal{H}_{\mathrm{norm}}`$), and non-strategic ($\mathcal{N}$) components,
 preserving both pure and mixed Nash equilibria when the non-strategic component
 is dropped (`isNashEquilibrium_iff_strategic`,
 `isNashEquilibrium_mixedExtension_iff_strategic`).
@@ -314,8 +314,8 @@ the bridge `StrategicGame.ofPayoff`. In
 [`FlowGraph.lean`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean),
 `IsUnilateralEdge`, `PotentialSpace`, and skew-symmetric pairwise flows
 `FlowSpace` count each unoriented edge once. The coboundary
-operator `coboundary` ($\delta_0$) is adjoint to `divergence` ($\delta_0^*$,
-`adjoint_coboundary`), giving $(\operatorname{im}\delta_0)^\perp = \ker\delta_0^*$
+operator `coboundary` ($\delta_0$) is adjoint to `divergence` ($`\delta_0^*`$,
+`adjoint_coboundary`), giving $`(\mathrm{im}\,\delta_0)^\perp = \ker\delta_0^*`$
 (`orthogonal_range_coboundary`).
 
 In [`Subspaces.lean`](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean),
@@ -323,7 +323,7 @@ own-action averaging `nonStrategicProj` realizes the orthogonal projection onto
 $\mathcal{N} = \ker D$ (`starProjection_nonStrategicSubspace`), $D$ restricts to
 an inner-product isometry on $\mathcal{N}^\perp$
 (`inner_payoffDiff_of_mem_orthogonal`, `payoffDiffEquiv`),
-$\mathcal{P} = \mathcal{P}_{\mathrm{norm}} \sqcup \mathcal{N}$ coincides with
+$`\mathcal{P} = \mathcal{P}_{\mathrm{norm}} \sqcup \mathcal{N}`$ coincides with
 `IsExactPotentialGame` (`mem_potentialSubspace_iff_isExactPotentialGame`), and
 normalized harmonic games are characterized by $\sum_i h_i u_i(a) = 0$
 (`mem_normalizedHarmonicSubspace_iff_sum_eq_zero`). In
@@ -516,7 +516,7 @@ As printed, Theorems 3.1 and 3.2 of `[Voo00]` fail for a game in which one playe
   for twice continuously differentiable payoffs the condition is also necessary
   (`isExactPotentialGame_iff_cross_derivatives`).
 - [x] **Approximate improvement.** If an exact potential is bounded above,
-  [moves that each gain more than a fixed $\varepsilon>0$ must stop](GameTheoryLib/NormalForm/Potential/Approximate.lean)
+  [moves that each gain more than a fixed $`\varepsilon>0`$ must stop](GameTheoryLib/NormalForm/Potential/Approximate.lean)
   (`IsExactPotential.no_infinite_path`), so an $\varepsilon$-equilibrium exists
   (`IsExactPotential.exists_isApproxNashEquilibrium`). Bounded payoff gains with
   finitely many players bound the potential (`IsExactPotential.bddAbove_range`).
@@ -531,14 +531,14 @@ differentiable costs, and capacity limits it has exactly one equilibrium. With a
 common marginal cost $c\le a$ and enough capacity, each of the $n$ firms produces
 $(a-c)/(b(n+1))$ (`isNashEquilibrium_iff`).
 The potential itself must be differentiable. In a
-[two-player game on $[-1,1]^2$](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean)
+[two-player game](GameTheoryLib/Examples/NormalForm/ConcavePotentialTies.lean) on $[-1,1]^2$
 with differentiable payoffs, $-|x-y|-(x^2+y^2)/4$ is a strictly concave ordinal
 potential, yet every profile with $x=y$ is an equilibrium.
 If player $i$ receives $x_i\sum_j A_{ij}x_j$, an exact potential exists
-[if and only if $A$ is symmetric](GameTheoryLib/Examples/NormalForm/BilinearGame.lean)
+[if and only if $`A`$ is symmetric](GameTheoryLib/Examples/NormalForm/BilinearGame.lean)
 (`BilinearGame.isExactPotentialGame_iff`).
 Approximate improvement needs an exact potential. In a
-[game with payoffs $\arctan(x-y)$ and $\arctan(y-x)$](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean),
+[game](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean) with payoffs $\arctan(x-y)$ and $\arctan(y-x)$,
 $x+y$ is an ordinal potential, but the players can gain $\pi/4$ with every move
 forever and no $\varepsilon$-equilibrium exists for $\varepsilon<\pi/2$. So Theorem 2.7 of
 `[LCS16]` does not hold for ordinal potentials.
@@ -547,16 +547,16 @@ forever and no $\varepsilon$-equilibrium exists for $\varepsilon<\pi/2$. So Theo
 
 ### 2H Price of anarchy
 
-- [x] **Bound the cost of every equilibrium.** In a [$(\lambda,\mu)$-smooth game](GameTheoryLib/NormalForm/Smoothness.lean)
-  (`IsSmooth`) with $\mu<1$, a pure Nash equilibrium costs at most $\lambda/(1-\mu)$
+- [x] **Bound the cost of every equilibrium.** In a
+  [game that is $`(\lambda,\mu)`$-smooth](GameTheoryLib/NormalForm/Smoothness.lean) (`IsSmooth`) with $\mu<1$, a pure Nash equilibrium costs at most $\lambda/(1-\mu)$
   times any other profile (`IsSmoothAt.le_of_isNashEquilibrium`). The same bound holds
   for mixed equilibria (`IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium`), and for
   $\varepsilon$-coarse correlated equilibria with an error of $\varepsilon$ per player
   (`IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE`). In
   [repeated play](GameTheoryLib/Repeated/NoRegret/PriceOfAnarchy.lean) the error is the sum of
   the players' external regrets (`IsSmoothAt.mul_sum_iConvexComb_le`).
-- [x] **Affine congestion games.** With costs $a_rn+b_r$ and $a_r,b_r\ge0$, a congestion game is
-  [$(5/3,1/3)$-smooth](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
+- [x] **Affine congestion games.** With costs $a_rn+b_r$ and $a_r,b_r\ge0$, a congestion game
+  [is $`(5/3,1/3)`$-smooth](GameTheoryLib/NormalForm/Potential/AffineCongestion.lean)
   (`HasAffineCosts.isSmooth`). So every pure equilibrium costs at most $5/2$ times the
   optimum. In a finite game some pure equilibrium costs at most $8/5$ times the optimum
   (`HasAffineCosts.exists_isNashEquilibrium_socialCost_le`).
@@ -618,7 +618,7 @@ then use stronger hypotheses when constructing optimal policies.
 
 - [x] **Show that finer observations preserve worst-case guarantees.**
   If a controller can keep the cost at most $c$ against every adversary
-  policy, it [can still guarantee $c$](GameTheoryLib/Dynamic/Guarantees.lean)
+  policy, it [can still guarantee](GameTheoryLib/Dynamic/Guarantees.lean) $c$
   (`Refinement.canGuarantee`) when it can recover the old signal from the new one.
   The adversary keeps the same information and move order (`AdversaryObservation`).
 
@@ -651,9 +651,9 @@ both signs; the optimal worst-case cost drops strictly from 1 to 0.
   [backward recursion](GameTheoryLib/Dynamic/Minimax.lean) (`minimaxValue`) takes
   the upper value of each `continuationGame`. It starts at $V_T=g$ and satisfies
 
-$$
+```math
 V_t(x)=\min_u\max_w\{\ell_t(x,u,w)+V_{t+1}(f_t(x,u,w))\}.
-$$
+```
 
 The [cost to go](GameTheoryLib/Dynamic/Defs.lean) starts at any history and agrees
 at time zero with the forward trajectory sum (`costToGo_zero`).
@@ -723,15 +723,15 @@ repair and is Nash after every history (`feedback_nash`).
   policy works against every response.
 
 For $x^+=f(x,u,w)$ the [controlled predecessor](GameTheoryLib/Dynamic/Invariance.lean)
-(`Invariance.controlledPre`) is $\mathrm{Pre}(K)=\{x\mid\exists u\,\forall w,\ f(x,u,w)\in K\}$.
+(`Invariance.controlledPre`) is $`\mathrm{Pre}(K)=\{x\mid\exists u\,\forall w,\ f(x,u,w)\in K\}`$.
 The `safetySet` and `reachSet` iterations satisfy
 
-$$
+```math
 \begin{aligned}
 K_0 &= S, & K_{n+1} &= S\cap\mathrm{Pre}(K_n),\\
 R_0 &= G, & R_{n+1} &= G\cup(S\cap\mathrm{Pre}(R_n)).
 \end{aligned}
-$$
+```
 
 From $K_n$ the controller can stay safe through time $n$ (`CanStaySafe`, `mem_safetySet_iff`).
 For $G\subseteq S$, membership in $R_n$ means the controller can reach $G$ by time $n$
@@ -743,12 +743,12 @@ at the greatest such subset (`Invariance.isGreatest_safetySet`), even when the s
 In [`Dynamic/InvariantCover.lean`](GameTheoryLib/Dynamic/InvariantCover.lean),
 a memoryless encoder and decoder can preserve $S$ with $k\ge1$ noiseless messages
 (`Invariance.CanMaintainWith`) exactly when $k$ actions cover $S$ (`Invariance.canMaintainWith_iff_cover`):
-$S\subseteq\bigcup_{j<k} C_{u_j}$, where $C_u=\{x\in S\mid\forall w,\ f(x,u,w)\in S\}$
+$S\subseteq\bigcup_{j<k} C_{u_j}$, where $`C_u=\{x\in S\mid\forall w,\ f(x,u,w)\in S\}`$
 (`Invariance.safeRegion`). Reusing the same [encoder and decoder at every step](GameTheoryLib/Dynamic/Reachability.lean)
 (`trajectory_mem_of_invariant_code`) keeps the entire trajectory in $S$.
 
 **Example.** In [integer sign invariance](GameTheoryLib/Examples/Dynamic/SignInvariance.lean)
-($x^+=x+u+w$ with $S=U=W=\{-1,1\}$), each action protects only the opposite sign:
+($x^+=x+u+w$ with $`S=U=W=\{-1,1\}`$), each action protects only the opposite sign:
 one message fails (`one_message_fails`) and two suffice (`two_messages_suffice`)
 via $u=-x$. Both signs stay safe at every horizon, but the controller cannot force
 a safe visit to the other sign (`reachSet_singleton`).
@@ -779,7 +779,7 @@ Phase 3 to verify them. The independent static team theorem in 4D
 In [`MathlibExtras/SchurComplement.lean`](GameTheoryLib/MathlibExtras/SchurComplement.lean),
 `IsUnit`-based Schur complement equivalences and block inverses prove that
 $S + M^\top R^{-1} M \succ 0$ (`posDef_schurComplement_right`) and
-$K = \begin{pmatrix} R & M \\ M^\top & -S \end{pmatrix}$ is invertible
+$`K = \begin{pmatrix} R & M \\ M^\top & -S \end{pmatrix}`$ is invertible
 (`isUnit_fromBlocks_neg`, `inv_fromBlocks_neg`) whenever $R \succ 0$ and
 $S \succ 0$, alongside polarization extensionality for symmetric matrices
 (`isSymm_ext_dotProduct_mulVec`).
@@ -823,8 +823,8 @@ reduces a quadratic plus the cost of an affine next state to
 - [x] **Derive a finite-horizon Riccati recursion and verify a linear feedback
   saddle.** [`ZeroSumLQGame`](GameTheoryLib/Dynamic/LQ/ZeroSum/Defs.lean) uses
   $x^+=A_tx+B_tu+D_tw$ and simultaneous state feedback. The controller
-  minimizes $\|z_t\|^2-\gamma^2\|w_t\|^2$ plus continuation cost, where
-  $\|z_t\|^2=x_t^\top Q_tx_t+u_t^\top R_tu_t$. The disturbance maximizes it.
+  minimizes $`\|z_t\|^2-\gamma^2\|w_t\|^2`$ plus continuation cost, where
+  $`\|z_t\|^2=x_t^\top Q_tx_t+u_t^\top R_tu_t`$. The disturbance maximizes it.
   Starting with $P_T=Q_T$, `WellPosed` requires $\gamma>0$, $Q_s\succeq0$
   for all $s$, $R_t\succ0$ and $\gamma^2I-D_t^\top P_{t+1}D_t\succ0$
   at each decision.
@@ -840,7 +840,7 @@ symmetric positive semidefinite (`posSemidef_riccati`). The closed forms
 every history (`isFeedbackSaddle`, `costToGo_eq`) and from every initial state
 (`isSaddlePoint`). Even when the disturbance sees the current control, the
 controller guarantees
-$\sum_{t<T}\|z_t\|^2+x_T^\top Q_T x_T\le\gamma^2\sum_{t<T}\|w_t\|^2+x_0^\top P_0 x_0$
+$`\sum_{t<T}\|z_t\|^2+x_T^\top Q_T x_T\le\gamma^2\sum_{t<T}\|w_t\|^2+x_0^\top P_0 x_0`$
 (`energy_add_terminal_le`). Dropping the terminal cost gives `outputEnergy_le`
 and starting from rest gives the finite-horizon $H_\infty$ bound (`hinf_bound`).
 
@@ -874,7 +874,7 @@ The [coupled Riccati proof](GameTheoryLib/Dynamic/LQ/Nash/CoupledRiccati.lean)
 identifies stage Nash profiles with the stacked stationarity equations
 even for semidefinite own-action blocks (`isNashEquilibrium_iff_stationarity`).
 The off-diagonal blocks $B_i^\top P_{i,t+1}B_j$ need not be transposes of one another.
-Under `WellPosed`, $\Phi K=[B_i^\top P_{i,t+1}A]_i$ gives the unique
+Under `WellPosed`, $`\Phi K=[B_i^\top P_{i,t+1}A]_i`$ gives the unique
 stage Nash actions $u_i=-K_ix$ (`isNashEquilibrium_stageGame_iff`).
 For $F=A-B_1K_1-B_2K_2$ the update
 $P_{i,t}=Q_{i,t}+\sum_j K_j^\top R_{ij,t}K_j+F^\top P_{i,t+1}F$
@@ -917,7 +917,7 @@ individual minimizations in the estimation example.
 reduces to a diagonal quadratic for each agent and gives the conditional
 equations on positive-mass signals. For two fair bits, unit effort prices
 and $\theta=4y_1+4y_2-1$, the unique rules $2y_i$ attain cost $7$.
-For [$(ab-1)^2$](GameTheoryLib/Examples/Information/NonconvexTeam.lean), the smooth,
+For the [cost](GameTheoryLib/Examples/Information/NonconvexTeam.lean) $(ab-1)^2$, the smooth,
 separately convex cost stays at $1$ under any unilateral move from zero,
 but $(1,1)$ achieves $0$.
 
@@ -968,7 +968,7 @@ The [response condition](GameTheoryLib/Repeated/Approachability/Response.lean) h
 first player can keep the expected payoff in every half-space that contains the target
 (`isResponsive_iff_forall_halfspace`). In that case a
 [steering strategy](GameTheoryLib/Repeated/Approachability/Steering.lean) gives
-$\mathbb E\,d(\bar g_T,S)^2\le 4M^2/T$ against every opponent, where $M$ is the diameter of the
+$`\mathbb E\,d(\bar g_T,S)^2\le 4M^2/T`$ against every opponent, where $M$ is the diameter of the
 payoffs (`exists_forall_integral_sq_infDist_le`). The average payoff then converges to the target almost
 surely, at a speed that does not depend on the opponent (`Approaches.ae_tendsto`).
 
@@ -992,7 +992,7 @@ when it is cut to a ball that contains the payoffs, although the rest is still a
   Tuning gives $\sqrt{T\log |A|/2}$ when $T>0$ and $|A|>1$.
   In a finite game with independent draws within each round, the
   [empirical joint law](GameTheoryLib/Repeated/NoRegret/Defs.lean) is an
-  [$\varepsilon$-coarse correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
+  $\varepsilon$-[coarse correlated equilibrium](GameTheoryLib/NormalForm/Correlated.lean)
   [exactly when](GameTheoryLib/Repeated/NoRegret/CoarseCorrelated.lean) every player's average external regret is at most $\varepsilon$
   (`isApproxCCE_empirical_iff`). In zero-sum games the
   [empirical saddle gap](GameTheoryLib/Repeated/NoRegret/ZeroSum.lean)
@@ -1196,13 +1196,13 @@ mixing stays there, at half of the largest value.
   players observe all actions, but the first player does not observe the costs. Let $u(p)$ be the value
   of the one-stage game with the average cost matrix.
   - The informed player can [guarantee](GameTheoryLib/Repeated/IncompleteInformation/Informed.lean) the
-    [concave envelope](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean) $\operatorname{cav}u(p)$ in every
+    [concave envelope](GameTheoryLib/MathlibExtras/ConcaveEnvelope.lean) $`\mathrm{cav}\,u(p)`$ in every
     number of stages (`concaveEnvelope_le_lowerValue`).
   - In $T$ stages, the uninformed player can
     [guarantee](GameTheoryLib/Repeated/IncompleteInformation/Uninformed.lean) every number above
-    $\operatorname{cav}u(p)+2M/\sqrt T$, where $M$ is the diameter of the cost vectors (`upperValue_le`).
+    $`\mathrm{cav}\,u(p)+2M/\sqrt T`$, where $M$ is the diameter of the cost vectors (`upperValue_le`).
   - Hence the lower and upper values of the finite games
-    [converge](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) to $\operatorname{cav}u(p)$, and
+    [converge](GameTheoryLib/Repeated/IncompleteInformation/Value.lean) to $`\mathrm{cav}\,u(p)`$, and
     this is the uniform value (`tendsto_upperValue`, `isUniformValue_concaveEnvelope`).
 
 The informed player draws a signal from a lottery that depends on the state. A
@@ -1210,7 +1210,7 @@ The informed player draws a signal from a lottery that depends on the state. A
 the same law of the actions (`exists_strategy_integral_eq`).
 
 **Example.** The first player pays $c$ if [both actions match the hidden
-state](GameTheoryLib/Examples/Repeated/HiddenState.lean). For $c\ge0$ the uniform value is $c\,p_0p_1$, and
+state](GameTheoryLib/Examples/Repeated/HiddenState.lean). For $c\ge0$ the uniform value is $`c\,p_0p_1`$, and
 the informed player reaches it by ignoring the state. For $c\le0$ it is zero, and they reveal the state.
 
 **Plan and reading.** [Implementation plan](plans/5H.md) · [Notes on the textbook](plans/MSZ20-errata.md) ·
@@ -1329,7 +1329,7 @@ arbitrary at states without mass, so equilibrium is a condition on flows.
 
 If transitions do not depend on the population and states and actions are finite, the flows form
 a [convex compact set](GameTheoryLib/MeanField/Variational.lean) $K$. With
-$F(m)_{t,x,a}=-r_t(x,a,m_t)$, a policy with flow $m$ is an equilibrium exactly when
+$`F(m)_{t,x,a}=-r_t(x,a,m_t)`$, a policy with flow $m$ is an equilibrium exactly when
 $\langle F(m),v-m\rangle\ge0$ for all $v\in K$ (`IsDecoupled.isEquilibrium_iff_solvesVI`).
 
 **Example.** Everyone starts at one of [two sites](GameTheoryLib/Examples/MeanField/TwoSites.lean).
@@ -1353,8 +1353,8 @@ this at the time in question. If the joint law is unique, the policies agree at 
 mass. This argument allows infinite types.
 
 For finite states and actions and continuous payoffs, the variational inequality of 7A is
-monotone, so an equilibrium exists (`exists_isEquilibrium_of_isMonotone`). Continuity alone is
-enough for existence by Kakutani's theorem (`[GL26]` Theorem 3.2), which is not formalized here.
+monotone, so an equilibrium exists (`exists_isEquilibrium_of_isMonotone`). This proof needs no
+fixed-point theorem. Continuity alone is enough for existence, see [7G](#7g-existence-for-continuous-payoffs).
 
 **Example.** In the [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $\kappa>0$ the
 site shares at time $1$ are unique, and the last action is arbitrary. If players like company
@@ -1389,7 +1389,7 @@ state. The potential is largest when everyone pushes, but in equilibrium nobody 
 ### 7D Finitely many players
 
 - [x] **Bound the gain from deviating in the $N$-player game.**
-  In the [$N$-player game](GameTheoryLib/MeanField/FinitePopulation.lean), the empirical law of
+  In [the $`N`$-player game](GameTheoryLib/MeanField/FinitePopulation.lean), the empirical law of
   all players replaces the population law. A deviating player may use their whole own history of
   states and actions, but does not observe the others (`withHistory`, `finiteGame`). Transitions
   do not depend on the population.
@@ -1449,6 +1449,54 @@ deviation with $N$ players gains exactly $1/18+1/(9N)$.
 Theorem 3 (see the [notes](plans/GPL22-errata.md)), `[Jag13]`, `[LJ16]`, and `[MER+22]` Theorem 23 (see the
 [notes](plans/MER22-errata.md)).
 
+### 7F One decision time
+
+- [x] **Show that games with one decision time are population games.**
+  A plan chooses an action for every initial state. For $T=0$, a mean field game is a
+  [population game](GameTheoryLib/MeanField/Population.lean) whose actions are the plans. A population
+  state is a Nash equilibrium if and only if its policy is an equilibrium of the mean field game
+  (`isNashEquilibrium_toPopulationGame_iff`).
+
+If there are finitely many initial states, every policy comes from a population state
+(`exists_planPolicy_eq`). With finitely many actions as well, continuous payoffs stay continuous
+(`continuous_payoff_toPopulationGame`), so the results of Phase 9 apply. If the payoffs are monotone
+in the sense of 7B, the population game is contractive (`IsMonotone.isContractive_toPopulationGame`).
+The converse is false, because the law of the initial state is fixed. Conversely, every population
+game is a mean field game with one decision time and one state
+(`isEquilibrium_toMeanFieldGame_iff`). Then the payoffs are monotone if and only if the population
+game is contractive (`isMonotone_toMeanFieldGame_iff`).
+
+**Example.** In the game of [hawks and doves](GameTheoryLib/Examples/Population/HawkDove.lean), the only
+equilibrium has one dove for every four hawks, and the average payoff is $12/5$. If the animals know
+[who is the owner and who is the intruder](GameTheoryLib/Examples/MeanField/OwnersAndIntruders.lean),
+every plan in which the two roles behave differently is evolutionarily stable, and the average
+payoff is $5$.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7f-one-decision-time). The equivalence is not taken from
+a source. The example follows an idea of `[MSP76]`, which was not compared with the statements here.
+
+### 7G Existence for continuous payoffs
+
+- [x] **Prove that equilibria exist if payoffs and transitions are continuous.**
+  Let states and actions be finite, and let payoffs and transitions be continuous in the population law.
+  Then the mean field game has an [equilibrium](GameTheoryLib/MeanField/Existence.lean)
+  (`MeanFieldGame.exists_isEquilibrium`). Transitions can depend on the population.
+
+The action value $Q_t(x,a)$ is the payoff from time $t$ on, if a player uses $a$ in $x$ and then follows
+the policy $\pi$. The value of another policy minus the value of $\pi$ is a sum over time of averages of
+action values (`value_occupation_sub`). So $\pi$ is an equilibrium if every mixed action $\pi_t(x)$
+maximizes $Q_t(x,\cdot)$ against the flow of $\pi$. View each pair $(t,x)$ as a player. Then all of them
+can have a [best reply at the same time](GameTheoryLib/MathlibExtras/SimplexProduct.lean)
+(`exists_forall_iConvexComb_le`), by Ky Fan's inequality from 2I.
+
+**Example.** The case of one player is a population game, so every
+[population game](GameTheoryLib/Population/Equilibrium.lean) with continuous payoffs has a Nash
+equilibrium. People who like a [bar](GameTheoryLib/Examples/Population/CrowdedBar.lean) if and only if at
+most half of the population goes there have no equilibrium. Their payoffs are not continuous.
+
+**Plan & Read.** [Implementation plan](plans/7.md#7g-existence-for-continuous-payoffs). `[GL26]` Theorem 3.2,
+where the proof uses Kakutani's theorem.
+
 ---
 
 ## 8 Coalitional games
@@ -1462,12 +1510,12 @@ who can share it in any way.
   [The model](GameTheoryLib/Coalitional/Defs.lean) is a function $v$ on finite sets of players
   with $v(\emptyset)=0$. Games on the same players form a module.
   An [imputation](GameTheoryLib/Coalitional/Core.lean) shares $v(N)$ and gives each player $i$
-  at least $v(\{i\})$. One exists exactly when $\sum_i v(\{i\})\le v(N)$
+  at least $`v(\{i\})`$. One exists exactly when $`\sum_i v(\{i\})\le v(N)`$
   (`imputations_nonempty_iff`). The core also gives every coalition $S$ at least $v(S)$.
   It is a convex and compact set of imputations (`core_subset_imputations`, `convex_core`,
   `isCompact_core`). [No payoff vector dominates](GameTheoryLib/Coalitional/Domination.lean) a
   vector of the core. Every undominated imputation is in the core if
-  $v(S)+\sum_{i\notin S}v(\{i\})\le v(N)$ for all $S$ (`mem_core_iff_not_dominates`).
+  $`v(S)+\sum_{i\notin S}v(\{i\})\le v(N)`$ for all $S$ (`mem_core_iff_not_dominates`).
 
 **Examples.** Three players share one unit that any two of them can obtain. This
 [majority game](GameTheoryLib/Examples/Coalitional/Majority.lean) has imputations but an empty
@@ -1617,9 +1665,12 @@ For Lipschitz payoffs, it is enough that $x$ is a Nash equilibrium that satisfie
 nearby alternative best replies (`IsLipschitz.isEvolutionarilyStable`). In random matching, stability is
 the definition of Maynard Smith and Price (`resistsMutants_matching_iff`,
 `isEvolutionarilyStable_matching_iff`). A stable state that uses all actions is then globally stable and
-the only Nash equilibrium. A [contractive game](GameTheoryLib/Population/Contractive.lean) with
-continuous payoffs has a Nash equilibrium. If it is strictly contractive, the equilibrium is unique and
-globally stable.
+the only Nash equilibrium.
+
+Every population game with finitely many actions and continuous payoffs has a
+[Nash equilibrium](GameTheoryLib/Population/Equilibrium.lean) (`exists_isNashEquilibrium`). For a
+[contractive game](GameTheoryLib/Population/Contractive.lean), there is a proof without a fixed-point
+theorem. If the game is strictly contractive, the equilibrium is unique and globally stable.
 
 **Examples.** One [dove for every four hawks](GameTheoryLib/Examples/Population/HawkDove.lean) is
 globally stable. With other payoffs, a population of hawks is a Nash equilibrium that is not stable. A
@@ -1627,11 +1678,12 @@ game with [square roots](GameTheoryLib/Examples/Population/RootPayoffs.lean) sho
 payoffs are not enough above, so Theorem 13.8 of `[San15]` needs a stronger assumption. See the
 [errata and proof notes](plans/San15-errata.md). In a game with
 [polynomial payoffs](GameTheoryLib/Examples/Population/NoCommonBarrier.lean), every group of mutants
-fails if it is small enough, but there is no common barrier, and the state is not stable.
+fails if it is small enough, but there is no common barrier, and the state is not stable. The
+[crowded bar](GameTheoryLib/Examples/Population/CrowdedBar.lean) has no equilibrium, because its payoffs
+are not continuous.
 
 **Plan & Read.** [Implementation plan](plans/9.md#9a-population-games-and-evolutionary-stability).
-`[San15]` §§13.2.1 and 13.7.1–13.7.4, `[MSZ20]` §5.9. Theorem 13.1 of `[San15]`, the existence of an
-equilibrium for all continuous payoffs, is not proved here.
+`[San15]` §13.2.1 with Theorem 13.1, and §§13.7.1–13.7.4, `[MSZ20]` §5.9.
 
 ### 9B Replicator dynamics
 

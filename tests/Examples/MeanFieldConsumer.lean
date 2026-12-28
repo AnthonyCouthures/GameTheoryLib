@@ -6,6 +6,32 @@ open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples
 
 -- Keep sections sorted alphabetically by topic.
 
+section OwnersAndIntruders
+
+open GameTheoryLib.Examples.OwnersAndIntruders GameTheoryLib.Examples.HawkDove
+
+-- It is stable that owners fight and intruders give way, and also the opposite.
+example (b : Bool) : game.toPopulationGame.IsEvolutionarilyStable
+    (.single fun role => if role = b then 1 else 0) :=
+  isEvolutionarilyStable_of_ne (by cases b <;> simp)
+
+-- If animals know their role, the average payoff more than doubles.
+example : 2 * (PopulationGame.matching descendants).groupPayoff balance balance <
+    game.toPopulationGame.groupPayoff (.single fun role => if role then 1 else 0)
+      (.single fun role => if role then 1 else 0) := by
+  rw [groupPayoff_balance, groupPayoff_of_ne (by simp)]
+  norm_num
+
+-- Without roles, a population of hawks is not an equilibrium.
+example : ¬ (PopulationGame.matching descendants).toMeanFieldGame.IsEquilibrium
+    fun _ _ => .single 1 := by
+  rw [isEquilibrium_without_roles_iff]
+  intro h
+  have := congrArg (fun x => x.weights 0) h
+  simp [balance, Convexity.StdSimplex.duple] at this
+
+end OwnersAndIntruders
+
 section PushingCost
 
 open GameTheoryLib.Examples.PushingCost

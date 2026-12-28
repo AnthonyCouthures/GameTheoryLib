@@ -5,6 +5,9 @@ export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<',
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 export const formatDoc = text => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>')
 export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
+/** Pillars with the games first, then the supporting mathematics and the examples. */
+export const supportPillars = ['MathlibExtras', 'Examples']
+export const orderedPillars = data => [...data.pillars.filter(p => !supportPillars.includes(p)), ...supportPillars]
 export const repo = projectMeta.repo
 export const pagesUrl = projectMeta.pagesUrl
 export const docsIndex = 'docs/index.html'
@@ -94,13 +97,13 @@ export function layout(data, active, title, description, body, scripts = [], opt
   const newTab = id => isNewTab(id) ? ' target="_blank" rel="noopener"' : ''
   const tabArrow = id => isNewTab(id) ? ` ${icon('north', 12)}` : ''
 
-  const chrome = isCanvas ? body : `<a class="skip" href="#main">Skip to content</a>
+  const chrome = isCanvas ? body : `${opts.missing ? '' : '<a class="skip" href="#main">Skip to content</a>'}
 <header class="topbar"><div class="wrap bar">
 ${brand()}
 <nav id="nav" aria-label="Main">${nav.map(([id, href, name]) => {
   const linkHtml = `<a ${id === active ? 'aria-current="page"' : ''} href="${href}"${newTab(id)}>${name}${tabArrow(id)}</a>`
   if (id !== 'papers') return linkHtml
-  return `<div class="nav-drop">${linkHtml}<div class="nav-menu" role="menu" aria-label="Papers"><a role="menuitem" href="papers.html">Formalized papers</a><a role="menuitem" href="formalize.html">Formalize your paper</a></div></div>`
+  return `<div class="nav-drop">${linkHtml}<div class="nav-menu"><a href="papers.html">Formalized papers</a><a href="formalize.html">Formalize your paper</a></div></div>`
 }).join('')}</nav>
 <div class="tools">
 <button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
@@ -116,8 +119,11 @@ ${themeButton()}
     <a href="${blueprintIndex}"${newTab('blueprint')}>Blueprint${tabArrow('blueprint')}</a>
     <a href="${blueprintPdf}">PDF</a>
     <a href="dependencies.html"${newTab('dependencies')}>Dependencies${tabArrow('dependencies')}</a>
+    <a href="examples.html">Examples</a>
     <a href="papers.html">Papers</a>
+    <a href="formalize.html">Formalize</a>
     <a href="progress.html">Progress</a>
+    <a href="start.html">Get Started</a>
     <a href="index.html#cite">Cite</a>
     <a href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 12)}</a>
   </div>
@@ -125,18 +131,23 @@ ${themeButton()}
 
   return `<!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8">
+<meta charset="utf-8">${opts.missing ? `\n<base href="${esc(pagesUrl)}/">` : ''}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(docTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#8f185d">
-<link rel="canonical" href="${esc(canonical)}">
+${opts.missing ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(canonical)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(projectMeta.name)}">
 <meta property="og:title" content="${esc(docTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${esc(pagesUrl)}/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GameTheoryLib, a Lean 4 library for game theory, control and information">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(pagesUrl)}/social.png">
 <meta name="twitter:title" content="${esc(docTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 ${scholarMeta}

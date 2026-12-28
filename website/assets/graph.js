@@ -1,4 +1,7 @@
 {
+  // Links can name anything, so #constructor must not find Object.prototype.constructor.
+  for (const map of [graphData.nodes, graphData.pillars, graphData.arch.meta, graphData.proofs.meta]) Object.setPrototypeOf(map, null)
+
   const area = document.querySelector('.map-area')
   const mapEl = area.querySelector('.map')
   const inspector = area.querySelector('.inspector')

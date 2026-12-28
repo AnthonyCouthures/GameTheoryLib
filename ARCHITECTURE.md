@@ -35,14 +35,13 @@ creates collisions. `GameTheoryLib` therefore follows three strict structural ru
    `NormalForm/`.
 3. **Leaf-only cross-pillar bridges & emergent DAG depth.**
    Cross-pillar bridges must live in dedicated leaf modules (such as
-   `ExtensiveForm/FeedbackNash.lean`, `Population/NormalForm.lean`, or future
-   `MeanField/Population.lean` and `MeanField/LQ/`), never in a pillar's
+   `ExtensiveForm/FeedbackNash.lean`, `MeanField/Population.lean`,
+   `Population/NormalForm.lean`, or future `MeanField/LQ/`), never in a pillar's
    `Defs.lean` or `Basic.lean`, so core definitions stay low-coupling. Pillar
    layers (`L0`/`L1`/`L2`/`L3+` on the dependency graph) are emergent
    longest-path depths in the acyclic import DAG, not fixed buckets: planned
    bridges (`Information/Experiments ──► Repeated/PublicMonitoring`,
-   `Information ──► Dynamic`, `Population ──► MeanField`, and
-   `Dynamic/LQ ──► MeanField`) naturally lift richer pillars to higher layers
+   `Information ──► Dynamic`, and `Dynamic/LQ ──► MeanField`) naturally lift richer pillars to higher layers
    without forcing artificial dependencies.
 
 Create a new top-level pillar or subdirectory **only** when landing proved,
@@ -87,6 +86,7 @@ GameTheoryLib/
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
+│   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
@@ -257,9 +257,11 @@ GameTheoryLib/
 ├── MeanField/                          large populations of identical players
 │   ├── BestReplyAveraging.lean           computed policies: Frank–Wolfe on flows & N-player error
 │   ├── Basic.lean                        MeanFieldGame, flows, exact and approximate equilibria
+│   ├── Existence.lean                    existence for continuous payoffs & transitions, action values
 │   ├── FinitePopulation.lean             N-player game & ε-Nash bounds against own-history deviations
 │   ├── Flow.lean                         feasible flows & the policies that generate them
 │   ├── Monotone.lean                     monotone payoffs: uniqueness & existence
+│   ├── Population.lean                   one decision time: bridge to population games
 │   ├── Potential.lean                    potentials on laws: maximizers are equilibria
 │   └── Variational.lean                  convex compact flow set & the variational inequality
 ├── Coalitional.lean                    (umbrella)
@@ -281,6 +283,7 @@ GameTheoryLib/
 │   ├── Convergence.lean                  stable states attract the replicator dynamics
 │   ├── Defs.lean                         PopulationGame, Nash equilibrium & random-matching payoffs
 │   ├── Dominance.lean                    dominated actions & iterated elimination
+│   ├── Equilibrium.lean                  existence of Nash equilibria for continuous payoffs
 │   ├── Existence.lean                    global solutions of the replicator dynamics, uniqueness
 │   ├── NormalForm.lean                   random-matching equilibrium bridge to symmetric two-player games
 │   ├── Replicator.lean                   replicator dynamics, rest points & limits
@@ -319,11 +322,10 @@ Active pillars (strictly acyclic):
                          │            ▼
                          ├─────► ExtensiveForm
                          ├──► Information
-                         ├──► MeanField
+                         ├──► Population ──► MeanField
                          ├──► Coalitional
-                         ├──► Population
                          └──► Repeated
-  Each game pillar also uses MathlibExtras directly.
+  Each game pillar also uses MathlibExtras directly, and MeanField uses NormalForm directly.
 
 Active module flow:
   MathlibExtras ──► NormalForm/ConcaveVI
@@ -334,10 +336,13 @@ Active module flow:
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
   MathlibExtras/{Brouwer, VariationalInequality} ──► MathlibExtras/KyFan
   MathlibExtras/KyFan + NormalForm/{Constrained, MixedStrategy} ──► NormalForm/Existence
+  MathlibExtras/{KyFan, StdSimplex} ──► MathlibExtras/SimplexProduct
+  MathlibExtras/SimplexProduct + MeanField/Basic ──► MeanField/Existence
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
+  Population/Defs + MeanField/Monotone ──► MeanField/Population
   {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
   NormalForm/Constrained ──► Information/Teams/Defs
@@ -417,6 +422,7 @@ Active module flow:
   NormalForm/ZeroSum/Minimax + Coalitional/Core ──► Coalitional/Balanced
   MathlibExtras/{EmpiricalLaw, StdSimplex} ──► Population/Defs ──► Population/{Stability, Replicator}
   NormalForm/MixedStrategy + Population/Defs ──► Population/NormalForm
+  MathlibExtras/SimplexProduct + Population/Defs ──► Population/Equilibrium
   MathlibExtras/GlobalSolution + Population/Replicator ──► Population/Existence
   MathlibExtras/MonotoneVI + Population/Stability ──► Population/Contractive
   MathlibExtras/RelativeEntropy ──► Population/Replicator ──► Population/Dominance

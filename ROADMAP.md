@@ -96,9 +96,9 @@ and references.
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
 | [6. Extensive-form games](PHASES.md#6-extensive-form-games) | Strategic reduction, Kuhn's theorem, backward induction, subgame perfection, pure saddle values and the feedback Nash bridge | **Proved** · 6A–6C |
-| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, and [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean) | **Proved** · 7A–7E |
+| [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
-| [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
+| [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
 
 ---
 
@@ -197,7 +197,7 @@ is strictly concave and still has many equilibria. Games with smooth payoffs on 
 convex sets have an exact potential
 [exactly when their cross-derivatives agree](GameTheoryLib/NormalForm/Potential/CrossDerivative.lean).
 If an exact potential is bounded above,
-[$\varepsilon$-improvements stop at an $\varepsilon$-equilibrium](GameTheoryLib/NormalForm/Potential/Approximate.lean).
+[all $`\varepsilon`$-improvements stop at an $`\varepsilon`$-equilibrium](GameTheoryLib/NormalForm/Potential/Approximate.lean).
 Bounded payoffs with an [ordinal potential](GameTheoryLib/Examples/NormalForm/UnboundedPotential.lean)
 do not suffice.
 
@@ -218,7 +218,7 @@ In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
 fixed-action finite games and skew-symmetric unilateral-deviation flows with
 Hilbert-space inner products, proving adjointness between coboundary $\delta_0$
-and divergence $\delta_0^*$. In
+and divergence $`\delta_0^*`$. In
 [`Subspaces`](GameTheoryLib/NormalForm/Decomposition/Subspaces.lean), own-action
 averaging realizes the orthogonal projection onto non-strategic games
 $\mathcal{N} = \ker D$, $D$ is an inner-product isometry on $\mathcal{N}^\perp$,
@@ -227,7 +227,7 @@ Phase C1a aligns these inner products with `[CMOP11]` (8) and (44).
 The [pseudoinverse](GameTheoryLib/MathlibExtras/Pseudoinverse.lean) and
 [Helmholtz decomposition](GameTheoryLib/MathlibExtras/Helmholtz.lean) specialize
 to the [game graph](GameTheoryLib/NormalForm/Decomposition/Helmholtz.lean),
-where $D^\dagger=D^*$ and $\delta_1 D=0$.
+where $`D^\dagger=D^*`$ and $\delta_1 D=0$.
 In [`Harmonic`](GameTheoryLib/NormalForm/Decomposition/Harmonic.lean),
 extending [`NormalForm/MixedStrategy`](GameTheoryLib/NormalForm/MixedStrategy.lean)
 to general $N$-player mixed extensions, every finite harmonic game with nonempty
@@ -320,8 +320,8 @@ determines which starts allow [safety through the deadline (`CanStaySafe`)
 or safe arrival at a target by then (`CanReachSafely`)](GameTheoryLib/Dynamic/Reachability.lean).
 For finite $S$, at most $|S|$ rounds give its greatest controlled invariant subset.
 A memoryless encoder with $k\ge1$ messages suffices exactly when
-[the safe regions of $k$ actions cover $S$](GameTheoryLib/Dynamic/InvariantCover.lean),
-and reusing the code [keeps every trajectory in $S$](GameTheoryLib/Dynamic/Reachability.lean).
+the safe regions of $k$ actions [cover](GameTheoryLib/Dynamic/InvariantCover.lean) $S$,
+and reusing the code [keeps every trajectory](GameTheoryLib/Dynamic/Reachability.lean) in $S$.
 In the [integer sign example](GameTheoryLib/Examples/Dynamic/SignInvariance.lean),
 one message fails and two suffice.
 
@@ -355,7 +355,7 @@ concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
 [Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
-$\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0$. The
+$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The
 [two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold
@@ -516,7 +516,7 @@ monotonicity gives a unique flow. Maximizers of a
 concave. In the [pushing game](GameTheoryLib/Examples/MeanField/PushingCost.lean), transitions
 depend on the population, and the maximizer is not an equilibrium.
 
-In 7D, the empirical law of [$N$ players](GameTheoryLib/MeanField/FinitePopulation.lean) replaces
+In 7D, the empirical law [of $`N`$ players](GameTheoryLib/MeanField/FinitePopulation.lean) replaces
 the population law. If all players use a mean field equilibrium, no player gains much by
 deviating, even with their whole own history. For Lipschitz payoffs the gain is at most of order
 $1/\sqrt N$, by a bound on the [error of an empirical law](GameTheoryLib/MathlibExtras/EmpiricalLaw.lean).
@@ -532,7 +532,19 @@ is concave, suitable weights bound the error of the last of $K$ rounds by order 
 other weights bound the smallest error by order $1/K$. Without concavity, constant weights bound the
 smallest error by order $1/\sqrt K$. With $N$ players, the error from 7D is added. In the
 [two-site game](GameTheoryLib/Examples/MeanField/TwoSites.lean) with $c=1/2$ and $\kappa=1$, two
-rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$. The [notes on Phase 7](plans/7.md) explain the proofs.
+rounds from "nobody moves" leave a gain of exactly $1/18+1/(9N)$.
+
+In 7F, a mean field game with one decision time is a
+[population game](GameTheoryLib/MeanField/Population.lean). Its actions are plans, which choose an
+action for every initial state. Conversely, a population game is a mean field game with one decision
+time and one state, and it is contractive exactly when the mean field game is monotone. In the
+[game of owners and intruders](GameTheoryLib/Examples/MeanField/OwnersAndIntruders.lean), hawks and doves
+who know their role earn $5$ on average instead of $12/5$.
+
+In 7G, a mean field game with finitely many states and actions has an
+[equilibrium](GameTheoryLib/MeanField/Existence.lean) if payoffs and transitions are continuous in the
+population law. The mixed action of the policy maximizes the action value at every time and in every
+state. The [notes on Phase 7](plans/7.md) explain the proofs.
 
 In 8A, a [coalitional game](GameTheoryLib/Coalitional/Defs.lean) assigns a worth to every finite
 set of players. An [imputation](GameTheoryLib/Coalitional/Core.lean) exists exactly when the players

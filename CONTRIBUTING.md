@@ -85,6 +85,22 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   `node website/build.mjs --refresh`. Keep both `website/catalog.json` and
   `website/dist/` out of Git.
 
+### Contribute results from a paper
+
+The code of a new paper normally stays in its authors' own repository. The
+[List a paper](https://github.com/hassanmunif/GameTheoryLib/issues/new?template=list-paper.yml)
+form adds it to the [papers page](https://gametheorylib.org/papers.html). Open a pull
+request here for the parts that others can reuse: general lemmas, short worked
+examples, and classic papers that the library should follow result by result. Check that:
+
+- [ ] it builds with `node check.mjs`, without `sorry` and with standard axioms only;
+- [ ] it uses the existing game structures and follows [AGENTS.md](AGENTS.md);
+- [ ] docstrings cite the paper and the number of the result;
+- [ ] general lemmas are separate from the notation of the paper.
+
+To list a paper from the form, a maintainer adds one entry to
+[external.mjs](website/lib/papers/external.mjs).
+
 ## Verify and submit
 
 Run `node check.mjs` before opening a pull request that touches Lean, tests, or

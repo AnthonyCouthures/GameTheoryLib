@@ -91,6 +91,15 @@ function blueprintFallback() {
     </aside></div></div>`, [], { path: 'blueprint/' }), 'blueprint')
 }
 
+/** GitHub Pages serves this for every unknown address, at any depth, so its links are absolute. */
+function notFound() {
+  return layout(data, '404', 'Page not found', 'This address does not exist, or the page has moved.', `<div class="wrap page">
+    <p>Declarations and modules sometimes get new names. Search for the topic with the button above, or start from one of these pages:</p>
+    <ul class="refs">${[['index.html', 'Overview'], ['docs/index.html', 'API documentation'], ['papers.html', 'Formalized papers'],
+      ['examples.html', 'Worked examples'], ['start.html', 'Get started']].map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('')}</ul>
+  </div>`, [], { missing: true })
+}
+
 function sitemapXml(data) {
   const paths = [
     '',
@@ -120,6 +129,7 @@ write('papers.html', papers(data))
 write('formalize.html', formalize(data))
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('404.html', notFound())
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
 write('sitemap.xml', sitemapXml(data))
 

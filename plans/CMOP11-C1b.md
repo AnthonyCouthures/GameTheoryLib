@@ -9,7 +9,7 @@ The theory paths below are relative to `GameTheoryLib/NormalForm/Decomposition/`
    with the same differences (Lemma 4.6).
 2. In `Operators.lean`, mask the edge coordinates by player. Compute
    adjoints and use the complete action fibers to show
-   $D_i^* D_i=h_i\Pi_i$ and $D_i^\dagger=h_i^{-1}D_i^*$.
+   $`D_i^* D_i=h_i\Pi_i`$ and $`D_i^\dagger=h_i^{-1}D_i^*`$.
    Use the reciprocal in Lemma 4.4(i), correcting the factor in the
    Appendix A proof. Prove the block inverse in the weighted payoff
    space and in the ordinary `PiLp 2` product. Use C1a's normal equations,

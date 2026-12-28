@@ -18,6 +18,14 @@ example {u : A → A → ℝ} (h : (matching u).IsNashEquilibrium x) :
     ∃ μ, (TwoPlayerGame.mk u fun a b => u b a).toStrategicGame.mixedExtension.IsNashEquilibrium μ :=
   ⟨_, isNashEquilibrium_matching_iff.mp h⟩
 
+-- Every symmetric game with two players and finitely many actions has a symmetric equilibrium in mixed
+-- strategies.
+example [Finite A] [Nonempty A] (u : A → A → ℝ) : ∃ x : MixedStrategy A,
+    (TwoPlayerGame.mk u fun a b => u b a).toStrategicGame.mixedExtension.IsNashEquilibrium
+      (fun | .row => x | .col => x) := by
+  obtain ⟨x, hx⟩ := (matching u).exists_isNashEquilibrium (continuous_payoff_matching u)
+  exact ⟨x, isNashEquilibrium_matching_iff.mp hx⟩
+
 end Equilibrium
 
 section Stability

@@ -27,6 +27,7 @@ public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.RelativeEntropy
 public import GameTheoryLib.MathlibExtras.SchurComplement
+public import GameTheoryLib.MathlibExtras.SimplexProduct
 public import GameTheoryLib.MathlibExtras.SimplexProjection
 public import GameTheoryLib.MathlibExtras.SimplexSlice
 public import GameTheoryLib.MathlibExtras.SimplexTopology

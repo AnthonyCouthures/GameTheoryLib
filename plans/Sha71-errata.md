@@ -22,8 +22,8 @@ A game is strictly convex if $v(S)+v(T)<v(S\cup T)+v(S\cap T)$ whenever neither 
 other. Section 2.2 takes $v(S)=f(\mu(S))$ for a nonnegative measure $\mu$ and a function $f$ with
 $f(0)=0$. It says that $v$ is convex if $f$ is, and strictly convex if $f$ is.
 
-The second claim needs $\mu(\{i\})>0$ for every player. If $\mu(\{i\})=0$ and $j\neq i$, then
-$v(\{i\})+v(\{j\})=v(\{i,j\})+v(\emptyset)$ for every $f$, although neither coalition contains the
+The second claim needs $`\mu(\{i\})>0`$ for every player. If $`\mu(\{i\})=0`$ and $j\neq i$, then
+$`v(\{i\})+v(\{j\})=v(\{i,j\})+v(\emptyset)`$ for every $f$, although neither coalition contains the
 other. For $f(x)=x^2$ this is `worth_add_worth_eq` in
 [SquareGame.lean](../GameTheoryLib/Examples/Coalitional/SquareGame.lean). With positive weights the
 inequality is strict (`worth_add_worth_lt`). The game of Figure 2 has the weights 1, 2, 3 and 4, so
