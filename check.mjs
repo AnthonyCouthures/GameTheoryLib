@@ -341,6 +341,8 @@ function checkConventions() {
 }
 
 if (values.site) {
+  console.log('\nChecking GameTheoryLib module and style conventions')
+  checkConventions()
   run(process.execPath, '--test', 'website/test.mjs')
   process.exit(0)
 }
@@ -390,7 +392,7 @@ if (values.refresh || !hasFreshCatalog()) {
     label: 'Generating website/catalog.json from the compiled library',
     run: async () => {
       try {
-        await refreshCatalogAsync(leanEnv, Boolean(values.refresh))
+        await refreshCatalogAsync(leanEnv, true)
         return { status: 0, stdout: '', stderr: '' }
       } catch (err) {
         return { status: 1, stdout: '', stderr: (err?.message ?? String(err)) + '\n' }
@@ -401,7 +403,10 @@ if (values.refresh || !hasFreshCatalog()) {
   console.log('\nSkipping website/Inspect.lean (website/catalog.json matches current sources; pass --refresh to regenerate)')
 }
 
-console.log(`\nRunning ${leanChecks.length} Lean verification checks (up to ${jobs} in parallel)`)
+const checkLabel = leanChecks.length === 1
+  ? '1 Lean verification check'
+  : `${leanChecks.length} Lean verification checks (up to ${jobs} in parallel)`
+console.log(`\nRunning ${checkLabel}`)
 const checkResults = await runPool(leanChecks.map(t => t.run), jobs)
 let failed = false
 for (let i = 0; i < leanChecks.length; i++) {

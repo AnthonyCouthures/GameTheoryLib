@@ -1729,9 +1729,10 @@ For each implementation subphase, follow [ARCHITECTURE.md](ARCHITECTURE.md),
    [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart), list
    the headline theorem in [Audit.lean](Audit.lean), and add curated landmark
    definitions/theorems to `blueprint/src/`.
-3. After Lean changes, run `node check.mjs` and `git diff --check`.
-4. Once the checks pass, tick the subphase, link the proved result and example,
-   and update [ROADMAP.md](ROADMAP.md) (plus the pillar topic summary in
+3. Tick the subphase (linking the proved result and example), update
+   [ROADMAP.md](ROADMAP.md) (plus the pillar topic summary in
    [README.md](README.md) and module tree in [ARCHITECTURE.md](ARCHITECTURE.md)
-   when adding modules). Record any new dependency or assumption that affects
-   the next subphase.
+   when adding modules), and record any new dependency or assumption that
+   affects the next subphase.
+4. Run `node check.mjs` and `git diff --check` (if you make doc-only edits
+   afterward, re-run `node check.mjs --site` and `git diff --check`).

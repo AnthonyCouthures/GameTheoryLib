@@ -139,23 +139,25 @@ readings, fill gaps when a source is unavailable, or cross-check details.
     proofs stabilize.
   - **While iterating on a module and its tests**, build only the edited leaf
     module and its matching pillar consumer in one command
-    (`lake build --wfail GameTheoryLib.<Module> tests.<Pillar>Consumer`, or
-    `lake test --wfail` for the cached test suite).
+    (`lake build --wfail GameTheoryLib.<Module> tests.<Pillar>Consumer` or
+    `tests.Examples.<Pillar>Consumer`, or `lake test --wfail` for the cached
+    test suite).
   - **Docs-, `plans/`-, `blueprint/src/`-, or website-only changes
     (`website/` except `Inspect.lean`)** — and rebases where `origin/main`
-    touched no Lean, `tests/`, `Audit.lean`, or `lakefile.toml` files (~3s;
-    skips Lean while checking the catalog fingerprint, links, `doc-gen4`
-    anchors, blueprint macros, and graph invariants):
+    touched no Lean, `tests/`, `Audit.lean`, `lakefile.toml`, or `check.mjs`
+    files (~3s; skips Lean while checking module/bibliography conventions, the
+    catalog fingerprint, links, `doc-gen4` anchors, blueprint macros, and graph
+    invariants):
 
 ```sh
 node check.mjs --site
 git diff --check
 ```
 
-  - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
-    `website/Inspect.lean` change** — or any rebase where `origin/main` or
-    conflict resolution touched those files (single-pass build of
-    `GameTheoryLib` and cached `tests`, audit, catalog refresh when sources
+  - **Before finishing any Lean, `lakefile`, `check.mjs`, `Audit.lean`,
+    `tests/`, or `website/Inspect.lean` change** — or any rebase where
+    `origin/main` or conflict resolution touched those files (single-pass build
+    of `GameTheoryLib` and cached `tests`, audit, catalog refresh when sources
     changed, and site tests):
 
 ```sh
@@ -164,9 +166,10 @@ git diff --check
 ```
 
 - For a completed subphase, add curated landmark definitions/theorems to
-  `blueprint/src/` before the final `node check.mjs` (so `\lean{...}`,
-  `\uses{...}`, and `references.bib` sorting are verified in the same pass).
-  Once checks pass, tick the subphase in [PHASES.md](PHASES.md) (linking the
+  `blueprint/src/`, tick the subphase in [PHASES.md](PHASES.md) (linking the
   proved result and example), update [ROADMAP.md](ROADMAP.md), and keep the
   pillar topic summary in [README.md](README.md) and module tree in
-  [ARCHITECTURE.md](ARCHITECTURE.md) in sync.
+  [ARCHITECTURE.md](ARCHITECTURE.md) in sync before the final `node check.mjs`
+  (so `\lean{...}`, `\uses{...}`, `references.bib`/`REFERENCES.md` sorting, and
+  Markdown links/math are verified in one pass; if you make doc-only edits
+  after `node check.mjs`, re-run `node check.mjs --site`).
