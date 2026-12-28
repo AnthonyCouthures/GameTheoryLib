@@ -54,7 +54,7 @@ function highlightLinks(data, pillar) {
   const items = (highlights[pillar] ?? []).map(([name, label]) => {
     const d = data.byId.get('GameTheoryLib.' + name)
     if (d?.kind !== 'Theorem' || d.file.pillar !== pillar) throw new Error('Missing homepage highlight ' + name)
-    return `<li><a href="${page(d)}" target="_blank" rel="noopener">${esc(label)}</a></li>`
+    return `<li><a href="${page(d)}" target="_blank" rel="noopener">${esc(label)}${icon('north', 11)}</a></li>`
   })
   return items.length ? `<ul class="pillar-highlights" aria-label="Main results">${items.join('')}</ul>` : ''
 }

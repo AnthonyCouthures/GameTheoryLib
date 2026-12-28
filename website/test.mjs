@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   blueprintPdfOut,
   blueprintWebOut,
@@ -141,7 +142,7 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   assert.ok(formalizeHtml.includes('class="switch papers-switch"'))
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
-  assert.ok(formalizeHtml.includes('<script defer src="formalize.js"></script>'))
+  assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
   for (const anchor of ['agents', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
@@ -401,6 +402,13 @@ test('each local page, script, image and fragment resolves', () => {
     const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
     for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
+      // Scripts, styles and icons carry the hash of the file that this build published.
+      const asset = url.match(/^(?:\.\.\/)?([\w-]+\.(?:css|js|svg))(?:\?v=(\w+))?$/)
+      if (asset) {
+        const hash = createHash('sha256').update(readFileSync(dist + asset[1])).digest('hex').slice(0, 10)
+        assert.equal(asset[2], hash, file + ' → ' + url)
+        continue
+      }
       if (isSubpage) {
         if (url.startsWith('../')) {
           const up = url.slice(3).split('#')[0]
@@ -816,7 +824,7 @@ test('blueprint reading pages get the site menu and styles, and the graph page k
   if (hasBuiltBlueprintWeb) {
     for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
       const html = read('blueprint/' + name)
-      assert.equal(html.includes('href="../blueprint.css"'), isReadingPage(name), name)
+      assert.equal(html.includes('href="../blueprint.css?v='), isReadingPage(name), name)
       assert.equal(html.split('id="theme"').length, 2, name)
     }
   }
@@ -873,7 +881,7 @@ test('every page has the theme toggle, and both palettes are complete and readab
   for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
     const html = read(file)
     assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
-    assert.ok(html.indexOf('theme.js"') > 0 && html.indexOf('theme.js"') < html.indexOf('rel="stylesheet"'),
+    assert.ok(html.indexOf('theme.js?v=') > 0 && html.indexOf('theme.js?v=') < html.indexOf('rel="stylesheet"'),
       'theme.js must load before the stylesheet in ' + file)
   }
 

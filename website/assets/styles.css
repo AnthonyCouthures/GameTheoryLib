@@ -402,8 +402,8 @@ footer { border-top: 1px solid var(--line); background: var(--paper-alt); color:
 .pillar-links a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .pillar-body p { font-size: .93rem; line-height: 1.6; color: var(--ink) }
 .pillar-highlights { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .45rem 0 0; padding: 0; list-style: none; font-size: .9rem; font-weight: 500 }
-.pillar-highlights a { color: var(--accent) }
-.pillar-highlights a:hover { text-decoration: underline; text-underline-offset: 3px }
+.pillar-highlights a { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: underline; text-decoration-color: var(--line-accent); text-underline-offset: 3px }
+.pillar-highlights a:hover { text-decoration-color: currentColor }
 .pillar-details { margin-top: .42rem }
 .pillar-details summary {
   display: inline-flex;

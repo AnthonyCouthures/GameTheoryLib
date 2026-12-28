@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { basename, extname, normalize, resolve } from 'node:path'
@@ -26,9 +27,20 @@ const copyDocs = process.argv.includes('--copy-docs')
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
 export const built = new Set()
+const versions = new Map()
+/**
+ * Adds a content hash to the address of each script, stylesheet and icon. GitHub Pages lets
+ * browsers keep files for ten minutes, so without it a new page can load with old styles.
+ */
+export function versioned(html) {
+  return html.replace(/\b(href|src)="((?:\.\.\/)?)([\w-]+\.(?:css|js|svg))"/g, (full, attr, up, name) =>
+    versions.has(name) ? `${attr}="${up}${name}?v=${versions.get(name)}"` : full)
+}
 function write(name, content) {
   if (built.has(name)) throw new Error('Duplicate output ' + name)
   built.add(name)
+  if (/^[\w-]+\.(?:css|js|svg)$/.test(name)) versions.set(name, createHash('sha256').update(content).digest('hex').slice(0, 10))
+  if (name.endsWith('.html')) content = versioned(String(content))
   const outPath = dist + name
   mkdirSync(resolve(outPath, '..'), { recursive: true })
   writeFileSync(outPath, content)
@@ -165,7 +177,7 @@ if (hasBuiltBlueprintWeb) {
     cpSync(blueprintWebOut, dist + 'blueprint', { recursive: true })
     for (const name of readdirSync(dist + 'blueprint').filter(f => f.endsWith('.html'))) {
       const page = dist + 'blueprint/' + name
-      writeFileSync(page, finishPage(name, readFileSync(page, 'utf8')))
+      writeFileSync(page, versioned(finishPage(name, readFileSync(page, 'utf8'))))
     }
     injectAnalytics(dist + 'blueprint')
   }
