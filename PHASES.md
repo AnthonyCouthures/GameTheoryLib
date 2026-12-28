@@ -1141,8 +1141,8 @@ disc](GameTheoryLib/Examples/Repeated/DiscProjection.lean), `[MS96]` Theorem 2.4
   from every first state, among all strategies that depend on the past
   (`exists_deterministic_bestResponse`). A policy is a Nash policy if and only if no action
   improves on it in one step (`isNashPolicy_iff_actionValue_le`).
-- [x] **Prove that Nash policies exist.** Every game with finitely many players, states and actions
-  has a [Nash policy](GameTheoryLib/Repeated/Stochastic/NPlayer/Existence.lean) in stationary
+- [x] **Prove that Nash policies exist.** Every game with finitely many players and states, and finite
+  nonempty action sets, has a [Nash policy](GameTheoryLib/Repeated/Stochastic/NPlayer/Existence.lean) in stationary
   mixed actions (`exists_isNashPolicy`, Fink's theorem). The proof applies the lemma behind 7G and
   9A to one simplex per player and state.
 - [x] **Find Nash policies without mixing in Markov potential games.** A

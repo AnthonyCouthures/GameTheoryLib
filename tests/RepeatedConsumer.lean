@@ -172,6 +172,11 @@ example [∀ i, Finite (A i)] (h : G.IsNashPolicy π) (τ : StochasticGame.Strat
       G.value π s i :=
   StochasticGame.isNashPolicy_iff_forall_strategy.mp h s i τ
 
+-- A small change of the policy changes the difference of two action values only a little.
+example [∀ i, Finite (A i)] (a b : A i) :
+    Continuous fun π => G.actionValue π i s a - G.actionValue π i s b :=
+  (G.continuous_actionValue i s a).sub (G.continuous_actionValue i s b)
+
 -- Some stationary policy is an equilibrium even if deviations can remember the whole past.
 example [∀ i, Finite (A i)] [∀ i, Nonempty (A i)] :
     ∃ π : StochasticGame.Policy S A, ∀ s i (τ : StochasticGame.Strategy S A i),

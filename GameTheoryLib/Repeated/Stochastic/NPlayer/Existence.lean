@@ -8,18 +8,17 @@ import GameTheoryLib.Repeated.Stochastic.NPlayer.Smoothness
 /-!
 # Existence of Nash policies
 
-Every discounted stochastic game with finitely many players, states and actions has a Nash
-policy. Treat each player in each state as a separate agent, whose payoffs are the action values.
-These are continuous in the policy, so some policy maximizes all of their averages at once. The
-average under the policy itself is the value, so no action improves on it in one step.
+Every discounted stochastic game with finitely many players and states, and finite nonempty action
+sets, has a Nash policy. Treat each player in each state as a separate agent, whose payoffs are the
+action values. These are continuous in the policy, so some policy maximizes all of their averages at
+once. The average under the policy itself is the value, so no action improves on it in one step.
 -/
 
 namespace GameTheoryLib.StochasticGame
 
 public section
 
-open Convexity Filter Function MathlibExtras
-open scoped Topology
+open Convexity MathlibExtras
 
 variable {N S : Type*} {A : N → Type*} [Fintype N] [DecidableEq N] [Finite S]
   [∀ i, Finite (A i)]
