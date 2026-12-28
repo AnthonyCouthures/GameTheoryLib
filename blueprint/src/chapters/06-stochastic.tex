@@ -231,7 +231,9 @@ strategic communication (Phase~5E), both in
   \[
     D_\beta f \;=\; \sum_{n=0}^{\infty} \beta^n P^n f .
   \]
-  The \emph{discounted occupancy} of $y$ from $s$ is $(D_\beta \mathbf{1}_{y})(s)$.
+  The \emph{discounted occupancy} of $y$ from $s$ is $(D_\beta \mathbf{1}_{y})(s)$. For $0 \le \beta < 1$,
+  multiplying it by $1 - \beta$ gives the discounted state visitation
+  distribution~\cite[equation~(2)]{ZhangRenLi2024}.
 \end{definition}
 
 \begin{lemma}[One-step equation of a discounted sum]
@@ -627,7 +629,7 @@ strategic communication (Phase~5E), both in
   \uses{def:vector-game}
   A target $S \subseteq E$ satisfies the \emph{Blackwell response condition} if for every opponent
   mixture $q \in \DeltaSimp(W)$ there exists a response $p \in \DeltaSimp(U)$ such that
-  $g(p, q) \in S$.
+  $g(p, q) \in S$~\cite[Exercise~14.16]{MaschlerSolanZamir2020}.
 \end{definition}
 
 \begin{lemma}[Responses and half-spaces]

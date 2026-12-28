@@ -756,12 +756,12 @@ This chapter develops Phase~2 of GameTheoryLib:
   \begin{enumerate}
     \item A point $x \in K$ \emph{solves the variational inequality}
           $\operatorname{VI}(K, F)$ if $\langle F(x), y - x \rangle \ge 0$ for all
-          $y \in K$.
+          $y \in K$~\cite[Definition~1.1.1]{FacchineiPang2003}.
     \item $F$ is \emph{strictly monotone} on $K$ if
           $\langle F(x) - F(y), x - y \rangle > 0$ for all distinct $x, y \in K$,
           and \emph{$m$-strongly monotone} on $K$ if
           $\langle F(x) - F(y), x - y \rangle \ge m \|x - y\|^2$ for all
-          $x, y \in K$.
+          $x, y \in K$~\cite[Definition~2.3.1]{FacchineiPang2003}.
     \item When $K$ is nonempty, complete, and convex and $\alpha \in \R$, the
           \emph{projected forward step} $T_\alpha : K \to K$ is defined by
           $T_\alpha(x) = P_K(x - \alpha F(x))$.
@@ -2314,7 +2314,8 @@ weights are equal and cancel from the harmonicity test.
   Let finitely many players have finite nonempty sets $A_i$ of actions. For every player $i$ and every
   $a \in A_i$, let the payoff $F_{i, a}(p)$ be continuous in the mixed actions $p = (p_j)_j$ of all players.
   Then there is some $p$ such that for every $i$ the mixed action $q = p_i$ maximizes
-  $\sum_a q(a) F_{i, a}(p)$, where $p$ is fixed.
+  $\sum_a q(a) F_{i, a}(p)$, where $p$ is fixed. If $F_{i, a}(p)$ is the expected payoff of $a$ against
+  the mixed actions of the other players, this is Nash's theorem~\cite[Theorem~5.10]{MaschlerSolanZamir2020}.
 \end{theorem}
 
 \begin{proof}

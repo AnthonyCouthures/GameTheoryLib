@@ -245,6 +245,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   player's \emph{whole own history} of states and actions. The payoffs are \emph{$L$-Lipschitz}
   in a statistic $s$ of states and actions if
   $\lvert r_t(x, a, \nu) - r_t(x, a, \nu') \rvert \le L \lVert s_*\nu - s_*\nu' \rVert_1$.
+  For a discounted game with interaction through the states only, compare~\cite[\S2]{SaldiBasarRaginsky2018}.
 \end{definition}
 
 \begin{theorem}[Mean field equilibria with finitely many players]
@@ -505,7 +506,7 @@ population.
   \[
     \sum_t \sum_x \mu'_t(x) \sum_a \bigl(\pi'_t(a \mid x) - \pi_t(a \mid x)\bigr) Q_t(x, a).
   \]
-  In particular, let $\nu = m^\pi$. If every $\pi_t(x)$ maximizes the average of $Q_t(x, \cdot)$, then $\pi$ is an
+  For discounted payoffs, see~\cite[Lemma~3.2]{AgarwalKakadeLeeMahajan2021}. In particular, let $\nu = m^\pi$. If every $\pi_t(x)$ maximizes the average of $Q_t(x, \cdot)$, then $\pi$ is an
   equilibrium.
 \end{lemma}
 
