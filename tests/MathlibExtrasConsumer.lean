@@ -69,6 +69,28 @@ example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discounted
 
 end DiscountedChains
 
+section DiscountedStreams
+
+variable {δ M : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
+
+include h₀ h₁
+
+example (c : ℝ) : discountedAverage δ (fun _ => c) = c :=
+  discountedAverage_const h₀ h₁ c
+
+example {r s : ℕ → ℝ} (hr : ∀ t, |r t| ≤ M) (hs : ∀ t, |s t| ≤ M)
+    {T : ℕ} (h : ∀ t < T, r t = s t) :
+    |discountedAverage δ r - discountedAverage δ s| ≤ δ ^ T * (2 * M) :=
+  abs_discountedAverage_sub_le h₀ h₁ hr hs h
+
+-- A bound along the realized path suffices, even if it varies by date.
+example {r w : ℕ → ℝ} {B : ℝ} (hr : ∀ t, |r t| ≤ M) (hw : ∀ t, |w t| ≤ B)
+    (h : ∀ t, (1 - δ) * r t + δ * w (t + 1) ≤ w t) :
+    discountedAverage δ r ≤ w 0 :=
+  discounted_tsum_le h₀ h₁ (hasSum_discountedAverage h₀ h₁ hr) hw h
+
+end DiscountedStreams
+
 section DiscountedTrajectories
 
 open MeasureTheory

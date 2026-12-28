@@ -58,7 +58,8 @@ GameTheoryLib/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
   Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion and cheap talk
-  Repeated/       Discounted stochastic games, stationary mixed saddles, no-regret and regularized learning
+  Repeated/       Discounted repeated and stochastic games, stationary mixed saddles,
+                  no-regret and regularized learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
                   behavioral strategies, perfect recall, Kuhn's theorem, backward induction,
                   subgame perfection, pure saddle values and the feedback Nash bridge
@@ -99,6 +100,7 @@ and references.
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
+| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion and Friedman's theorem](GameTheoryLib/Repeated/Discounted/NashReversion.lean) | **Proved** · 10A |
 
 ---
 
@@ -606,6 +608,15 @@ dynamics converge to the equilibrium only if a win is worth more than a loss cos
 In 9C, the payoffs contain an entropy reward. The only best reply is the
 [Gibbs distribution](GameTheoryLib/MathlibExtras/Gibbs.lean) of the payoffs. For continuous payoffs, a
 [logit equilibrium](GameTheoryLib/Population/Logit.lean) exists, and a contractive game has exactly one.
+
+In 10A, [one-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean) test subgame
+perfection under perfect monitoring and bounded stage payoffs, even with continuous
+action spaces. If all players strictly prefer a
+constant target to a given stage Nash equilibrium, [permanent Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean)
+sustains the target for sufficiently patient players when the player set is finite.
+The exact cutoffs are $(T-R)/(T-P)$ in the [prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrisonersDilemma.lean)
+and $(n+1)^2/((n+1)^2+4n)$ for [Cournot collusion](GameTheoryLib/Examples/Repeated/CournotCollusion.lean)
+with $n\ge2$ firms and enough capacity for the best deviation.
 
 ### How the Upcoming Tracks Connect
 
