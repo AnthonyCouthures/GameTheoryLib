@@ -18,6 +18,25 @@ example (hG : WellFounded (Function.swap G.move)) (hd : ∀ p, G.IsOver p → G.
   rintro ⟨hw, hb⟩
   exact (canWin_or_canWin hG hd p).elim (·.not_canDraw_other hb) (·.not_canDraw_other hw)
 
+-- If neither side can force a win, then both can avoid a loss.
+example (p : P) (hw : ¬ G.CanWin .white p) (hb : ¬ G.CanWin .black p) :
+    G.CanDraw .white p ∧ G.CanDraw .black p :=
+  ((G.canWin_or_canWin_or_canDraw p).resolve_left hw).resolve_left hb
+
+example (i : Side) (p : P) (h : ¬ G.CanDraw i.other p) : G.CanWin i p :=
+  not_not.mp (h ∘ G.not_canWin_iff.mp)
+
+-- From a winning position, a strategy that only looks at the current position is enough.
+example {i : Side} {p : P} (h : G.CanWin i p) : ∃ σ hσ, (G.positional (i := i) σ hσ).Wins p := by
+  obtain ⟨σ, hσ, hw⟩ := G.exists_positional_wins i
+  exact ⟨σ, hσ, hw p (G.canWin_iff_mem_winningSet.mp h)⟩
+
+-- The same holds for a strategy that avoids a loss.
+example {i : Side} {p : P} (h : ¬ G.CanWin i.other p) :
+    ∃ σ hσ, (G.positional (i := i) σ hσ).NeverLoses p := by
+  obtain ⟨σ, hσ, hw⟩ := G.exists_positional_neverLoses i
+  exact ⟨σ, hσ, hw p (h ∘ G.canWin_iff_mem_winningSet.mpr)⟩
+
 end BoardGames
 
 section Reduction

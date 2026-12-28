@@ -38,6 +38,7 @@ def other : Side → Side
 @[simp]
 theorem other_other (i : Side) : i.other.other = i := by cases i <;> rfl
 
+/-- A side is not its own opponent. -/
 theorem other_ne (i : Side) : i.other ≠ i := by cases i <;> simp [other]
 
 /-- Whoever is not the opponent is the side itself. -/
@@ -166,7 +167,7 @@ theorem IsPlay.not_isWonBy_other {x : ℕ → P} (hx : G.IsPlay x) {i : Side} (h
   rw [this, hv] at hw
   exact i.other_ne (Option.some.inj hw).symm
 
-/-- One side cannot force a win if the other side can force a draw. -/
+/-- One side cannot force a win if the other side can force at least a draw. -/
 theorem CanWin.not_canDraw_other {i : Side} {p : P} (h : G.CanWin i p) :
     ¬ G.CanDraw i.other p := by
   rintro ⟨τ, hτ⟩
@@ -176,7 +177,7 @@ theorem CanWin.not_canDraw_other {i : Side} {p : P} (h : G.CanWin i p) :
   rw [Side.other_other]
   exact hσ _ hx (playOf_zero σ τ p) (follows_playOf_left σ τ p)
 
-/-- A side that can force a win can force a draw. -/
+/-- A side that can force a win can avoid a loss. -/
 theorem CanWin.canDraw {i : Side} {p : P} (h : G.CanWin i p) : G.CanDraw i p := by
   obtain ⟨σ, hσ⟩ := h
   exact ⟨σ, fun x hx h₀ hf => hx.not_isWonBy_other (hσ x hx h₀ hf)⟩

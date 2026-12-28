@@ -118,8 +118,8 @@ theorem exists_positional_wins (i : Side) :
         · exact h.2.2 _ ((hx n).resolve_right fun h => hover h.1)
     exact ih _ (ha ▸ hlt hnext) (n + 1) (hsub _ hnext) rfl
 
-/-- One positional strategy of the opponent never loses from all positions outside the winning set
-of `i`. -/
+/-- One positional strategy of `i` never loses from all positions outside the winning set of the
+opponent. -/
 theorem exists_positional_neverLoses (i : Side) :
     ∃ (σ : P → P) (hσ : ∀ p, G.turn p = i → ¬ G.IsOver p → G.move p (σ p)),
       ∀ p ∉ G.winningSet i.other, (G.positional σ hσ).NeverLoses p := by
@@ -168,7 +168,8 @@ theorem canWin_iff_mem_winningSet {i : Side} {p : P} : G.CanWin i p ↔ p ∈ G.
   · obtain ⟨σ, hσ, hw⟩ := G.exists_positional_wins i
     exact ⟨_, hw p h⟩
 
-/-- Exactly one of two things holds: one side can force a win, or the other can force a draw. -/
+/-- Exactly one of two things holds: one side can force a win, or the other can force at least a
+draw. -/
 theorem not_canWin_iff {i : Side} {p : P} : ¬ G.CanWin i p ↔ G.CanDraw i.other p := by
   refine ⟨fun h => ?_, fun h hw => hw.not_canDraw_other h⟩
   rw [canWin_iff_mem_winningSet] at h

@@ -507,7 +507,7 @@ Phase 3C's feedback Nash criterion.
 
 In 6D, two sides move in turn between the positions of a
 [board game](GameTheoryLib/ExtensiveForm/BoardGame/Defs.lean), and positions can repeat. From every
-position, one side can force a win or [both can force a draw](GameTheoryLib/ExtensiveForm/BoardGame/Zermelo.lean),
+position, one side can force a win or [both can force at least a draw](GameTheoryLib/ExtensiveForm/BoardGame/Zermelo.lean),
 with positional strategies. A [pile of stones](GameTheoryLib/Examples/ExtensiveForm/TakeAway.lean) is
 solved completely, and an [endless game](GameTheoryLib/Examples/ExtensiveForm/EndlessPlay.lean) has no
 forced win although no end is a draw.

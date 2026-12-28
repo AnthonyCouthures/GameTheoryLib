@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.ExtensiveForm.BoardGame.Zermelo
 
-import Mathlib.Tactic.IntervalCases
 
 /-!
 # Taking stones from a pile
