@@ -45,16 +45,16 @@ const tutorials = [
   {
     id: 'tutorial-nash',
     num: '2',
-    time: '7 min',
+    time: '6 min',
     navTitle: 'Custom game & Nash',
     title: 'Define a custom game and verify Nash equilibria',
     teaser: 'Named discrete actions with decide, plus a continuous Cournot duopoly over ℝ.',
     file: 'CustomGameNash.lean',
-    intro: 'Model both a finite game with named domain actions and a continuous parametric Cournot duopoly over `ℝ`, then characterize all pure Nash equilibria using the same library predicate.',
+    intro: 'Model both a finite game with named domain actions and a continuous parametric Cournot duopoly (unconstrained real outputs `q₁, q₂ : ℝ`), then characterize all pure Nash equilibria using the same library predicate.',
     notes: [
       'Define domain-specific actions with a plain <code>inductive</code> type and <code>deriving DecidableEq</code> instead of encoding actions as integers.',
       '<code>TwoPlayerGame.isNashEquilibrium_iff</code> reduces the dependent <code>StrategicGame.IsNashEquilibrium</code> condition to two plain unilateral inequalities.',
-      'Finite games close with <code>cases</code> + <code>decide</code>; smooth continuous payoffs over <code>ℝ</code> close symbolically for all parameters with <code>nlinarith [sq_nonneg ...]</code>.',
+      'Finite games close with <code>cases</code> + <code>decide</code>; unconstrained continuous payoffs over <code>ℝ</code> close symbolically for all parameters with <code>nlinarith [sq_nonneg ...]</code> (use <code>ConstrainedGame</code> when nonnegativity or coupled constraints are needed).',
     ],
     apis: [
       'GameTheoryLib.TwoPlayerGame',
@@ -133,30 +133,56 @@ const tutorials = [
       'GameTheoryLib.StrategicGame.IsSmoothAt.mul_sum_iConvexComb_le',
     ],
   },
+  {
+    id: 'tutorial-dynamic',
+    num: '6',
+    time: '6 min',
+    navTitle: 'Dynamic feedback Nash',
+    title: 'Verify a feedback Nash equilibrium in a dynamic state-space game',
+    teaser: 'Multi-stage Bellman recursion and history-dependent deviation verification with DynamicGame.',
+    file: 'DynamicFeedbackNash.lean',
+    intro: 'Go beyond static normal-form games: define a two-stage state-space `DynamicGame`, verify its one-step Bellman value recursion, and prove that a state-feedback policy is Nash at every on- and off-path history.',
+    notes: [
+      '<code>DynamicGame</code> separates state dynamics (<code>transition</code>), running <code>stageCost</code>, and <code>terminalCost</code> — costs are minimized natively.',
+      '<code>DynamicGame.costToGo_eq_of_feedback</code> proves that following a feedback policy realizes your proposed value function from every history.',
+      '<code>DynamicGame.isFeedbackNash_of_stageNash</code> lifts stage-wise Nash checks into full feedback Nash optimality against arbitrary history-dependent deviations.',
+    ],
+    apis: [
+      'GameTheoryLib.DynamicGame',
+      'GameTheoryLib.DynamicGame.costToGo_eq_of_feedback',
+      'GameTheoryLib.DynamicGame.IsFeedbackNash',
+      'GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash',
+    ],
+  },
 ]
 
 const lakeSnippet = `name = "MyPaper"
+defaultTargets = ["MyPaper"]
 
 [[require]]
 name = "GameTheoryLib"
 git = "https://github.com/hassanmunif/GameTheoryLib"
-rev = "COMMIT"  # pin a commit SHA from \`git rev-parse HEAD\``
+rev = "COMMIT"  # pin a commit SHA from \`git rev-parse HEAD\`
+
+[[lean_lib]]
+name = "MyPaper"
+moreLeanArgs = ["-EhasSorry"]`
 
 const agentPromptSnippet = `Read GameTheoryLib/AGENTS.md and formalize Theorem 1 of attached_paper.pdf
 in Lean 4 using GameTheoryLib.
 
 Workflow:
-1. Map the paper's game model to existing GameTheoryLib structures first
-   (do not redefine StrategicGame, TwoPlayerGame, CongestionGame,
-   IsSmooth, or NoRegret.hedge).
-2. Propose the Lean definitions and theorem statements first, AND render
-   every Lean definition and theorem statement back into exact LaTeX
-   (listing all hypotheses, domains, quantifiers, and sign conventions)
-   so I can audit the math in LaTeX before you prove them.
+1. Map the paper's model to the closest existing structure in GameTheoryLib
+   (StrategicGame, TwoPlayerGame, CongestionGame, DynamicGame, ExtensiveGame,
+   StaticTeam, MeanFieldGame, CoalitionalGame, PopulationGame, etc. — check
+   AGENTS.md before defining any new structure).
+2. Propose the Lean definitions and theorem statements first, AND add a
+   small concrete \`example\` instantiating your definitions (non-vacuity
+   sanity check) before proving anything.
 3. Record any missing or implicit paper assumptions in a short notes file
    rather than silently weakening statements.
 4. Prove with zero sorry, verify with \`lake env lean -EhasSorry\` and
-   \`#print axioms\`, and output a final LaTeX summary of what Lean proved.`
+   \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.`
 
 const axiomSnippet = `-- Verify your headline theorem uses only Lean's standard axioms
 -- (propext, Classical.choice, Quot.sound) and zero sorry.
@@ -207,10 +233,10 @@ export function formalize(data) {
     navTitle: 'Setup & game models',
     title: 'Connect GameTheoryLib and pick your game model',
     teaser: 'Minimal lakefile.toml setup, sign conventions, fast pillar imports, and all 12 game structures.',
-    body: `<p>Every Lean tutorial below is verified on CI with <code>lake env lean -EhasSorry</code> under <code>tests/Formalize/</code>. To start your own paper repository, copy <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}) and add <code>GameTheoryLib</code> to <code>lakefile.toml</code>, then run <code>lake exe cache get</code> before <code>lake build</code>:</p>
+    body: `<p>Every Lean tutorial below is verified on CI with <code>lake env lean -EhasSorry</code> under <code>tests/Formalize/</code>. To start your own paper repository, copy <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}), save the <code>lakefile.toml</code> below alongside <code>MyPaper.lean</code>, and run <code>lake exe cache get</code> before <code>lake build</code>:</p>
       ${codebox('lakefile.toml', lakeSnippet, '', 'plain')}
       <div class="guide-note">
-        <strong>Sign convention &amp; fast imports:</strong> <code>payoff</code> fields maximize (higher is better), while <code>cost</code>, <code>loss</code>, and <code>risk</code> fields minimize (lower is better). For fast iteration (both by hand and with agents), import a pillar umbrella like <code>GameTheoryLib.NormalForm</code> or <code>GameTheoryLib.Repeated.NoRegret</code> instead of the full root <code>GameTheoryLib</code>.
+        <strong>Sign convention &amp; fast builds:</strong> <code>payoff</code> fields maximize (higher is better), while <code>cost</code>, <code>loss</code>, and <code>risk</code> fields minimize (lower is better). Note that <code>lake exe cache get</code> downloads <em>Mathlib’s</em> precompiled cache, while <code>GameTheoryLib</code> compiles locally on first build — import a single pillar umbrella (such as <code>GameTheoryLib.NormalForm</code>, <code>GameTheoryLib.Dynamic</code>, or <code>GameTheoryLib.Repeated.NoRegret</code>) instead of the full root <code>GameTheoryLib</code> to keep builds fast.
       </div>
       <details class="guide-sub">
         <summary id="model-picker">Browse all 12 game models in GameTheoryLib</summary>
@@ -239,7 +265,7 @@ export function formalize(data) {
 
   const nextSteps = {
     id: 'next-steps',
-    num: '6',
+    num: '7',
     time: 'Bonus',
     navTitle: 'Full paper workflow',
     title: 'From scratchpad to a formalized paper',
@@ -301,7 +327,7 @@ export function formalize(data) {
             <p>The repository ships with ${link(`${repo}/blob/main/AGENTS.md`, 'AGENTS.md')} documenting our pillar layout, Mathlib conventions, sign rules, and verification commands. Pair a general agent (to structure files and reuse <code>GameTheoryLib</code>) with a fast single-file check (<code>lake env lean -EhasSorry MyPaper.lean</code>) or Lean LSP diagnostics, and start with a prompt like this:</p>
             ${codebox('Starter prompt', agentPromptSnippet, '', 'plain')}
             <div class="guide-note">
-              <strong>Audit the math in LaTeX — no need to read Lean proofs:</strong> Ask the agent to back-translate every formalized Lean definition and theorem statement into exact LaTeX (or pair it with a <code>blueprint/</code> TeX file). Check three things: (1) does the back-translated LaTeX statement match your paper with no extra hidden assumptions or weakened conclusions? (2) do payoff (max) vs. cost (min) signs match? (3) does <code>lake env lean -EhasSorry</code> pass and <code>#print axioms</code> report only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>?
+              <strong>Blind LaTeX audit &amp; non-vacuity check (no Lean reading required):</strong> Do not rely on the same chat that read your PDF to summarize what it proved. Instead: (1) open a <em>fresh</em> agent session <strong>without</strong> your paper, pass it <em>only</em> the <code>.lean</code> file, and ask it to reconstruct the definitions and theorem statements in exact LaTeX — then diff that against your paper; (2) check that the file includes a small concrete <code>example</code> instantiating your definitions so hypotheses aren’t vacuously contradictory; (3) verify <code>lake env lean -EhasSorry</code> passes and <code>#print axioms</code> reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.
             </div>
             <div class="guide-footer">
               <span></span>
@@ -314,7 +340,7 @@ export function formalize(data) {
           <div class="guide-part-head">
             <span class="guide-eyebrow">Part II · ~30-minute hands-on track</span>
             <h2>Write Lean yourself (one step at a time)</h2>
-            <p class="guide-intro">Open any step below — all four Lean files are verified on CI with <code>-EhasSorry</code> under <code>tests/Formalize/</code>.</p>
+            <p class="guide-intro">Open any step below — all five Lean files are verified on CI with <code>-EhasSorry</code> under <code>tests/Formalize/</code>.</p>
           </div>
           <div class="guide-steps">
             ${manualSteps.map((step, i) => renderStep(step, manualSteps[i - 1], manualSteps[i + 1])).join('')}

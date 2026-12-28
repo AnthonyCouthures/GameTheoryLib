@@ -51,9 +51,11 @@ theorem adoption_nash_iff (a b : Choice) :
   · rintro ⟨-, h₂⟩; exact absurd (h₂ .upgrade) (by decide)
   · exact ⟨fun x => by cases x <;> decide, fun y => by cases y <;> decide⟩
 
--- ## Part B: Continuous parametric game on `ℝ`
+-- ## Part B: Continuous parametric game on `ℝ` (unconstrained real outputs)
 
-/-- Symmetric Cournot duopoly with inverse demand `a - (q₁ + q₂)` and unit cost `c`. -/
+/-- Symmetric Cournot duopoly over unconstrained outputs `q₁, q₂ : ℝ`, with
+inverse demand `a - (q₁ + q₂)` and unit cost `c`. Use `ConstrainedGame` when
+nonnegativity or coupled constraints are needed. -/
 def cournot (a c : ℝ) : TwoPlayerGame ℝ ℝ ℝ where
   payoff₁ q₁ q₂ := (a - q₁ - q₂ - c) * q₁
   payoff₂ q₁ q₂ := (a - q₁ - q₂ - c) * q₂
