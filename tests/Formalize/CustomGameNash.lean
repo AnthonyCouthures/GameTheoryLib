@@ -55,7 +55,7 @@ theorem adoption_nash_iff (a b : Choice) :
 
 /-- Symmetric Cournot duopoly over unconstrained outputs `q₁, q₂ : ℝ`, with
 inverse demand `a - (q₁ + q₂)` and unit cost `c`. Use `ConstrainedGame` when
-nonnegativity or coupled constraints are needed. -/
+nonnegativity or other per-player constraints are needed. -/
 def cournot (a c : ℝ) : TwoPlayerGame ℝ ℝ ℝ where
   payoff₁ q₁ q₂ := (a - q₁ - q₂ - c) * q₁
   payoff₂ q₁ q₂ := (a - q₁ - q₂ - c) * q₂

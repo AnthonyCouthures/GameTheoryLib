@@ -20,7 +20,10 @@ open GameTheoryLib DynamicGame
 
 namespace Formalize.DynamicFeedbackNash
 
-/-- State `x = true` means vulnerable; action `true` means patch. -/
+/-- State `x = true` means vulnerable; action `true` means patch.
+The vulnerability appears at `t = 0`, so `t == 0 || x` treats the server as vulnerable
+in the first period whatever its initial state. If nobody patches then, it is still
+vulnerable at `t = 1`. -/
 def serverGame : DynamicGame 2 Bool (TwoPlayer → Bool) (TwoPlayer → ℕ) where
   transition t x a := (t == 0 || x) && !(a .row || a .col)
   stageCost t _ a i := if a i then (if t = 0 then 1 else 2) else 0

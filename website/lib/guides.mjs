@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { blueprintIndex, blueprintPdf, codebox, count, docsIndex, esc, formatDoc, icon, layout, link, modulePage, page, refs, repo, source } from './html.mjs'
-import { lakeSnippet } from './formalize.mjs'
+import { lakeSnippet, pinNote } from './formalize.mjs'
 
 function surfaceFigure(data) {
   const mixed = data.byId.get('GameTheoryLib.Examples.MatchingPennies.uniform_saddle')
@@ -120,7 +120,7 @@ export function progress(data) {
     <p>Every declaration in <code>GameTheoryLib</code> (public and private) is automatically checked against Lean’s standard axioms by <code>Audit.lean</code>. In addition, ${headline} of ${count(theorems.length, 'theorem')} have explicit headline <code>#print axioms</code> reports.</p>
     ${unexpected.length ? `<p class="warning">Review unexpected axioms in these declarations.</p>${refs(unexpected)}` :
     `<p class="good">${icon('shield', 20)} No sorryAx or unexpected axioms across ${count(items.length, 'declaration')}.</p>`}
-    <noscript><style>.audit-filter { display: none } #audit-table tr[hidden] { display: table-row }</style></noscript>
+    <noscript><style>.audit-filter { display: none !important } #audit-table tr[hidden] { display: table-row !important }</style></noscript>
     <form class="audit-filter" id="audit-filter" role="search" aria-label="Filter the audit">
       <input type="search" name="q" aria-label="Filter theorems by name" placeholder="Filter by name…" autocomplete="off">
       <select name="pillar" aria-label="Pillar"><option value="">All pillars</option>${pillars.map(p => `<option value="${esc(p)}">${esc(pillarTitle(p))}</option>`).join('')}</select>
@@ -160,7 +160,7 @@ export function start(data) {
     <a href="#develop"><strong>Work on the library</strong><span>Clone the repository and run its checks. You also need Node.js.</span></a>
   </nav>
   <div class="columns"><article><h2 id="use">Use GameTheoryLib in your project</h2>
-  <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a> and Git. In a new folder, copy our <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}) and save this <code>lakefile.toml</code>:</p>
+  <p>Install <a href="https://lean-lang.org/install/">Lean via elan</a> and Git. In a new folder, copy our <a href="${source({ path: 'lean-toolchain' })}" target="_blank" rel="noopener"><code>lean-toolchain</code> ${icon('north', 12)}</a> (Lean v${esc(data.lean)}) and save this <code>lakefile.toml</code>. ${pinNote}</p>
   ${codebox('lakefile.toml', lakeSnippet, '', 'plain')}
   <p>Then create <code>MyPaper.lean</code>. This one proves that matching pennies has no pure Nash equilibrium:</p>
   ${codebox('MyPaper.lean', starter)}

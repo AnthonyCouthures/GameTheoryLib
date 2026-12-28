@@ -1,6 +1,7 @@
 {
   const steps = [...document.querySelectorAll('details.guide-step')]
   const navLinks = [...document.querySelectorAll('.paper-index a[href^="#"]')]
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
   function syncNav(activeId) {
     for (const link of navLinks) {
@@ -8,7 +9,7 @@
     }
   }
 
-  function openTarget(id, { scroll = true, updateHash = false } = {}) {
+  function openTarget(id, { smooth = true, updateHash = false } = {}) {
     const target = document.getElementById(id)
     if (!target) return
     const step = target.closest('details.guide-step')
@@ -26,9 +27,7 @@
     if (updateHash && location.hash !== '#' + id) {
       history.replaceState(null, '', '#' + id)
     }
-    if (scroll) {
-      (step && target === step ? step : target).scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    target.scrollIntoView({ behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto', block: 'start' })
   }
 
   for (const step of steps) {
@@ -44,25 +43,26 @@
   for (const btn of document.querySelectorAll('[data-step-target]')) {
     btn.addEventListener('click', event => {
       event.preventDefault()
-      openTarget(btn.dataset.stepTarget, { scroll: true, updateHash: true })
+      openTarget(btn.dataset.stepTarget, { updateHash: true })
     })
   }
 
   for (const link of navLinks) {
     link.addEventListener('click', event => {
       event.preventDefault()
-      openTarget(link.getAttribute('href').slice(1), { scroll: true, updateHash: true })
+      openTarget(link.getAttribute('href').slice(1), { updateHash: true })
     })
   }
 
   window.addEventListener('hashchange', () => {
     const id = location.hash.slice(1)
-    if (id) openTarget(id, { scroll: true })
+    if (id) openTarget(id)
   })
 
   const initial = location.hash.slice(1)
   if (initial && document.getElementById(initial)) {
-    openTarget(initial, { scroll: false })
+    // The browser cannot scroll to a target inside a closed step, so scroll once it is open.
+    openTarget(initial, { smooth: false })
   } else {
     syncNav('agents')
   }

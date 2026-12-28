@@ -36,7 +36,8 @@ theorem deviationLoss_mem_Icc (hpay : ∀ σ i, G.payoff σ i ∈ Set.Icc (-1 : 
 variable [∀ i, Fintype (G.strategy i)] [∀ i, Nonempty (G.strategy i)]
 
 /-- Each player running tuned Hedge against their deviation losses incurs external
-regret at most `√(T log |Aᵢ| / 2)`. -/
+regret at most `√(T log |Aᵢ| / 2)`. The hypothesis `hp` is not circular: `hedge _ _ t`
+only reads the losses of rounds before `t`. -/
 theorem hedge_regret_le {T : ℕ} (hT : 0 < T)
     (hpay : ∀ σ i, G.payoff σ i ∈ Set.Icc (-1 : ℝ) 0)
     (p : ℕ → G.mixedExtension.Profile) (i : N) (hcard : 1 < Fintype.card (G.strategy i))
@@ -68,7 +69,8 @@ theorem hedge_empirical_isApproxCCE [Nonempty N] {T : ℕ} (hT : 0 < T)
     (hedge_regret_le hT hpay p i (hcard i) (hp i)) (by positivity)
 
 /-- In a `(λ, μ)`-smooth game, combining smoothness with Hedge regret bounds the
-total expected objective over `T` rounds directly in terms of `C τ`. -/
+total expected objective over `T` rounds directly in terms of `C τ`. Dividing by `T`
+gives a bound on the time average. -/
 theorem hedge_smooth_cost_le {C : G.Profile → ℝ} {lam mu : ℝ} {τ : G.Profile} {T : ℕ}
     (hT : 0 < T) (hSmooth : G.IsSmoothAt C lam mu τ) (hC : ∀ σ, C σ ≤ G.socialCost σ)
     (hpay : ∀ σ i, G.payoff σ i ∈ Set.Icc (-1 : ℝ) 0)

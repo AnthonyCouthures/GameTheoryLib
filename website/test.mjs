@@ -9,13 +9,15 @@ import {
 } from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import vm from 'node:vm'
 import { finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { anchors, links, mathProblems } from './lib/markdown.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
@@ -144,7 +146,8 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
   }
   assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX') && formalizeHtml.includes('Blind LaTeX audit'))
-  assert.ok(formalizeHtml.includes('DeepSeek-Prover-V2') && formalizeHtml.includes('Lean Copilot'))
+  assert.equal((formalizeHtml.match(/<div class="table-wrap"><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
+  assert.ok(!formalizeHtml.includes('role="menu'), 'Site navigation should use plain links')
   assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
   for (const [file, symbol] of [
     ['CustomGameNash.lean', 'cournot_nash_iff'],
@@ -264,6 +267,98 @@ test('both graph views distinguish static teams from Blackwell experiments', () 
   assert.equal(gData.arch.meta['module-GameTheoryLib.Examples.Information.BinarySensor'].role, 'example')
   assert.match(gData.proofs.meta['GameTheoryLib.Examples.BinarySensor.minimaxRisk_eq'].title, /Minimax.*binary sensor/)
   assert.equal(gData.proofs.pillars.at(-1).id, 'Examples')
+})
+
+test('GitHub renders every formula and resolves every link in the Markdown files', () => {
+  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).trim().split('\n')
+  const known = new Set(tracked)
+  for (const file of tracked) {
+    for (let dir = posix.dirname(file); dir !== '.'; dir = posix.dirname(dir)) known.add(dir)
+  }
+  const text = file => readFileSync(root + file, 'utf8').replaceAll('\r\n', '\n')
+  const problems = []
+  for (const file of tracked.filter(f => f.endsWith('.md') && existsSync(root + f))) {
+    for (const p of mathProblems(text(file))) problems.push(`${file}:${p.line}: ${p.why}: ${p.tex}`)
+    for (const { url, line } of links(text(file))) {
+      if (/^(?:https?:|mailto:)/.test(url)) continue
+      const [path, fragment] = url.split('#')
+      const target = path ? posix.join(posix.dirname(file), decodeURIComponent(path)).replace(/\/$/, '') : file
+      if (target !== '.' && !known.has(target)) problems.push(`${file}:${line}: missing file ${url}`)
+      else if (fragment && target.endsWith('.md') && !anchors(text(target)).has(decodeURIComponent(fragment)))
+        problems.push(`${file}:${line}: missing heading ${url}`)
+    }
+  }
+  assert.deepEqual(problems, [])
+})
+
+test('the Markdown check knows how GitHub treats math', () => {
+  const bad = [
+    '$\\operatorname{im} A$',
+    '$\\{a\\}$',
+    '$\\|x\\|$',
+    '$a\\,b$',
+    '$x^*$',
+    '$\\mathcal{P}_{n}$',
+    '[a game on $x$ here](b.md)',
+    '[$`x`$ first](b.md)',
+    '[last $`x`$](b.md)',
+    'near-$x$',
+    '($f(x)$)',
+    '$x$s',
+    'a$`x`$',
+    '$$\\{a\\}$$',
+    '| a | $`|x|`$ |',
+    '```math\n\\operatorname{im}\n```',
+  ]
+  for (const text of bad) assert.equal(mathProblems(text).length, 1, text)
+  const good = [
+    '$\\mathrm{im} A$ and ($x_i$), $y$.',
+    '$`\\{a\\}\\,\\|x^*\\|`$-close',
+    '[the $`x`$ case](b.md)',
+    '`$\\{a\\}$` in code',
+    '```math\n\\{a\\}\n```',
+    '```sh\necho $\\{A\\} $B\n```',
+    '| a | $x$ |',
+  ]
+  for (const text of good) assert.deepEqual(mathProblems(text), [], text)
+  assert.deepEqual([...anchors('# A `b` & c\n## A `b` & c\n### Lemma 4.4(i)')], ['a-b--c', 'a-b--c-1', 'lemma-44i'])
+})
+
+test('the homepage lists games before support code, with counts and main results', () => {
+  const html = read('index.html')
+  const titles = [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1])
+  const title = id => data.files.find(f => f.name === 'GameTheoryLib.' + id).title
+  assert.deepEqual(titles.slice(-2), [title('MathlibExtras'), title('Examples')])
+  assert.equal(titles.length, data.pillars.length)
+  assert.ok(html.includes(`<strong>${data.pillars.length - 2}</strong> pillars`))
+  assert.ok(html.includes(`<strong>${data.chapters.filter(m => m.role !== 'paper').length}</strong> modules`))
+  assert.equal(html.split('class="pillar-highlights"').length - 1, data.pillars.length - 2, 'Give each game pillar a few main results in home.mjs')
+})
+
+test('the audit shows headline theorems first and all of them without JavaScript', () => {
+  const html = read('progress.html')
+  const rows = [...html.matchAll(/<tr data-p="[^"]+"( data-h| hidden)>/g)].map(m => m[1].trim())
+  assert.equal(rows.length, data.theorems.length)
+  assert.equal(rows.filter(r => r === 'data-h').length, data.theorems.filter(d => d.audited).length)
+  assert.match(html, /<noscript><style>[^<]*#audit-table tr\[hidden\] \{ display: table-row !important \}/)
+})
+
+test('the start page separates using the library from working on it, with checked code', () => {
+  const html = read('start.html')
+  assert.ok(html.indexOf('id="use"') < html.indexOf('id="develop"'))
+  assert.ok(!html.slice(html.indexOf('id="use"'), html.indexOf('id="develop"')).includes('check.mjs'))
+  assert.ok(html.includes('pennies_no_pure_nash') && existsSync(root + 'tests/Formalize/Starter.lean'))
+})
+
+test('unknown addresses get a site page, and shared links have a preview image', () => {
+  const html = read('404.html')
+  assert.ok(html.includes(`<base href="${pagesUrl}/">`) && html.includes('content="noindex"') && !html.includes('rel="canonical"'))
+  assert.ok(!read('sitemap.xml').includes('404'))
+  for (const file of ['index.html', 'papers.html', 'formalize.html']) {
+    assert.ok(read(file).includes(`<meta property="og:image" content="${pagesUrl}/social.png">`), file)
+  }
+  const png = readFileSync(dist + 'social.png')
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
 })
 
 test('each local page, script, image and fragment resolves', () => {
