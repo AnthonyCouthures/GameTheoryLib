@@ -99,7 +99,9 @@ function parseInspectOutput(output, digest) {
     m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
     for (const d of m.items) {
       // Only draw local edges between declarations in the catalog.
-      d.uses = [...new Set(d.uses.filter(id => id !== d.id && ids.has(id)))].sort()
+      for (const key of ['uses', 'resolvedUses', 'statementUses']) {
+        d[key] = [...new Set(d[key].filter(id => id !== d.id && ids.has(id)))].sort()
+      }
       d.axioms = [...new Set(d.axioms)].sort()
     }
   }
@@ -145,6 +147,8 @@ function serialize(data) {
         lines.push(`          "line": ${d.line},`)
         lines.push(`          "doc": ${j(d.doc)},`)
         lines.push(`          "uses": ${j(d.uses)},`)
+        lines.push(`          "resolvedUses": ${j(d.resolvedUses)},`)
+        lines.push(`          "statementUses": ${j(d.statementUses)},`)
         lines.push(`          "axioms": ${j(d.axioms)}`)
         lines.push(`        }${di + 1 < m.items.length ? ',' : ''}`)
       })

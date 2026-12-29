@@ -28,7 +28,7 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   \label{thm:population-matching}
   \lean{GameTheoryLib.PopulationGame.matching, GameTheoryLib.TwoPlayerGame.expectedPayoff_eq_iConvexComb, GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff}
   \leanok
-  \uses{def:population-game, def:strategic-mixed-extension}
+  \uses{def:population-game, def:strategic-mixed-extension, def:nash-eq}
   Let agents be matched at random to play a symmetric game with the payoff $u(a, b)$ of $a$ against
   $b$. Then $F_a(x) = \sum_b x_b\, u(a, b)$. The state $x$ is a Nash equilibrium if and only if
   $(x, x)$ is a Nash equilibrium in mixed strategies of the two-player game.

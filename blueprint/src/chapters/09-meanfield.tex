@@ -14,6 +14,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   \label{def:mean-field-game}
   \lean{GameTheoryLib.MeanFieldGame, GameTheoryLib.MeanFieldGame.occupation, GameTheoryLib.MeanFieldGame.flow, GameTheoryLib.MeanFieldGame.value, GameTheoryLib.MeanFieldGame.IsEquilibrium, GameTheoryLib.MeanFieldGame.IsApproxEquilibrium, GameTheoryLib.MeanFieldGame.IsDecoupled}
   \leanok
+  \uses{def:mixed-strategy}
   Fix decision times $t = 0, \dots, T$, a law $\mu_0$ on states, payoffs $r_t(x, a, \nu)$ and
   transitions $P_t(\cdot \mid x, a, \nu)$, where $\nu$ is a law on $X \times A$. A
   \emph{policy} $\pi$ chooses a mixed action from the time and the state. A \emph{flow} is a
@@ -214,6 +215,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   \label{lem:empirical-law}
   \lean{GameTheoryLib.MathlibExtras.empiricalLaw, GameTheoryLib.MathlibExtras.l1Dist, GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le, GameTheoryLib.MathlibExtras.iConvexComb_l1Dist_empiricalLaw_le_of_ne}
   \leanok
+  \uses{def:mixed-strategy}
   Let $Y_1, \dots, Y_N$ be independent with values in a set of $d$ points, let
   $\hat\nu = \frac1N \sum_j \delta_{Y_j}$, and let $m$ be a law on this set.
   \begin{enumerate}
@@ -238,7 +240,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   \label{def:mean-field-finite}
   \lean{GameTheoryLib.MeanFieldGame.playersLaw, GameTheoryLib.MeanFieldGame.finiteGame, GameTheoryLib.MeanFieldGame.withHistory, GameTheoryLib.MeanFieldGame.IsPayoffLipschitz}
   \leanok
-  \uses{def:mean-field-game, lem:empirical-law}
+  \uses{def:mean-field-game, lem:empirical-law, def:strategic-game}
   In the $N$-player game, the empirical law $\hat\nu_t$ of the states and actions of all players
   replaces $\nu_t$ in payoffs and transitions. Given the present, the next states and actions of
   the players are independent. A player's strategy chooses a mixed action from the time and the

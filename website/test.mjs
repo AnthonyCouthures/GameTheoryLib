@@ -15,6 +15,9 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import vm from 'node:vm'
 import { addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import {
+  blueprintNodes, findCycle, missingArrows, omittedArrows, proseArrows, stripTexComments, unsupportedArrows,
+} from './lib/blueprint-uses.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
@@ -540,11 +543,7 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   const labels = new Set()
   const parsed = []
   for (const file of texFiles) {
-    // Strip LaTeX comments (unescaped `%` to end of line) before scanning macros.
-    const text = readFileSync(file, 'utf8')
-      .split(/\r?\n/)
-      .map(line => line.replace(/(?<!\\)%.*$/, ''))
-      .join('\n')
+    const text = stripTexComments(readFileSync(file, 'utf8'))
     parsed.push({ file, text })
     for (const [, lbl] of text.matchAll(/\\label\{([^}]+)\}/g)) {
       labels.add(lbl.trim())
@@ -605,6 +604,75 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   if (hasBuiltDocs) {
     assert.ok(readFileSync(dist + 'docs/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied doc-gen4 index')
   }
+})
+
+test('the \\uses arrows of the blueprint agree with the compiled Lean dependencies', () => {
+  const texts = walkTex(join(root, 'blueprint', 'src', 'chapters')).map(file => readFileSync(file, 'utf8'))
+  const nodes = blueprintNodes(texts)
+  const count = key => [...nodes.values()].reduce((n, node) => n + node[key].length, 0)
+  // Every macro must belong to a node, so that no arrow goes unchecked.
+  const macros = name => texts.flatMap(t => [...stripTexComments(t).matchAll(new RegExp(`\\\\${name}\\{([^}]*)\\}`, 'g'))])
+    .flatMap(m => m[1].split(',').filter(s => s.trim())).length
+  assert.equal(count('statement') + count('proof'), macros('uses'), 'A \\uses lies outside the labelled statements and their proofs')
+  assert.equal(count('lean'), macros('lean'), 'A \\lean lies outside the labelled statements')
+
+  assert.equal(findCycle(nodes), null, `The blueprint has a cycle: ${findCycle(nodes)?.join(' -> ')}`)
+  const unsupported = unsupportedArrows(nodes, data.byId, proseArrows)
+  assert.ok(!unsupported.length, ['Correct these \\uses, or explain them in proseArrows (website/lib/blueprint-uses.mjs):',
+    ...unsupported].join('\n  '))
+  const missing = missingArrows(nodes, data.byId, omittedArrows)
+  assert.ok(!missing.length, ['Add these arrows, or explain them in omittedArrows (website/lib/blueprint-uses.mjs):',
+    ...missing].join('\n  '))
+
+  // A wrong arrow in the real blueprint is caught: coarse equilibrium is not part of correlated equilibrium.
+  const ce = nodes.get('def:cmop-ce')
+  nodes.set(ce.label, { ...ce, statement: [...ce.statement, 'def:coarse-correlated-eq'] })
+  assert.deepEqual(unsupportedArrows(nodes, data.byId, proseArrows),
+    ['def:cmop-ce -> def:coarse-correlated-eq (statement): no Lean declaration of def:cmop-ce depends on def:coarse-correlated-eq'])
+})
+
+test('the arrow check finds wrong, missing and circular arrows and stale exceptions', () => {
+  const env = (kind, label, lean, uses) => `\\begin{${kind}}\\label{${label}}\\lean{${lean}}\\uses{${uses}}\\end{${kind}}\n`
+  const proof = uses => `\\begin{proof}\\uses{${uses}}\\end{proof}\n`
+  const lean = new Map(Object.entries({
+    Game: [[], []], Nash: [['Game'], ['Game']], Other: [[], []], helper: [['Nash'], []],
+    main: [['Game', 'helper'], ['Game']],
+  }).map(([id, [resolvedUses, statementUses]]) => [id, { resolvedUses, statementUses }]))
+  const defs = env('definition', 'def:game', 'Game', '') + env('definition', 'def:nash', 'Nash', 'def:game')
+    + env('definition', 'def:other', 'Other', '')
+  const nodes = (statement, inProof) => blueprintNodes([defs + env('theorem', 'thm:main', 'main', statement) + proof(inProof)])
+
+  // The proof needs Nash only through a lemma without a node. Commented arrows do not count.
+  const good = nodes('def:game', 'def:nash')
+  assert.deepEqual(good.get('thm:main').proof, ['def:nash'])
+  assert.deepEqual(unsupportedArrows(good, lean), [])
+  assert.deepEqual(missingArrows(good, lean), [])
+  assert.equal(findCycle(good), null)
+  assert.deepEqual(blueprintNodes(['\\begin{lemma}\\label{a}\n% \\uses{b}\n\\end{lemma}']).get('a').statement, [])
+
+  const wrong = nodes('def:game, def:other', 'def:other')
+  const messages = part => `thm:main -> def:other (${part}): no Lean declaration of thm:main depends on def:other`
+  assert.deepEqual(unsupportedArrows(wrong, lean), [messages('statement'), messages('proof')])
+  assert.deepEqual(unsupportedArrows(wrong, lean, { 'thm:main -> def:other (statement)': 'Prose.' }), [messages('proof')])
+  assert.deepEqual(unsupportedArrows(wrong, lean, {
+    'thm:main -> def:other (statement)': 'Prose.', 'thm:main -> def:other (proof)': '',
+  }), [messages('proof')], 'An exception needs a reason')
+
+  // An exception is stale when its arrow is gone, and also when Lean supports the arrow.
+  for (const arrow of ['thm:main -> def:other (statement)', 'thm:main -> def:game (statement)']) {
+    assert.match(unsupportedArrows(good, lean, { [arrow]: 'Prose.' }).join(), /remove this exception/)
+  }
+
+  // Nash is needed only by the proof, so the statement lacks only Game. An indirect arrow is enough.
+  const missing = nodes('', 'def:nash')
+  assert.deepEqual(missingArrows(missing, lean),
+    ['thm:main -> def:game: add it to the \\uses of the statement, since main uses Game'])
+  assert.deepEqual(missingArrows(missing, lean, { 'thm:main -> def:game': 'Prose.' }), [])
+  assert.deepEqual(missingArrows(nodes('def:nash', ''), lean), [])
+  assert.match(missingArrows(good, lean, { 'thm:main -> def:game': 'Prose.' }).join(), /remove this exception/)
+
+  const circular = blueprintNodes([env('definition', 'a', 'A', 'b') + env('lemma', 'b', 'B', '') + proof('a')])
+  assert.deepEqual(findCycle(circular), ['a', 'b', 'a'])
 })
 
 test('all declarations have doc-backed summaries, valid source lines, and doc-gen4 links', () => {

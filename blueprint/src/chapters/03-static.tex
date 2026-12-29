@@ -1440,7 +1440,7 @@ simple graph.
   \label{thm:hodge-decomposition}
   \lean{GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_normalizedHarmonic, GameTheoryLib.PayoffSpace.sup_hodge_subspaces, GameTheoryLib.PayoffSpace.potentialComponent, GameTheoryLib.PayoffSpace.harmonicComponent, GameTheoryLib.PayoffSpace.nonStrategicComponent, GameTheoryLib.PayoffSpace.hodge_add, GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition, GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic}
   \leanok
-  \uses{def:hodge-subspaces, lem:difference-isometry}
+  \uses{def:hodge-subspaces, lem:difference-isometry, def:nash-eq, def:strategic-mixed-extension}
   For any finite player set $N$ and fixed finite action sets
   $(A_i)_{i \in N}$, the payoff space $\mathcal{G}(A)$ admits the orthogonal
   direct-sum decomposition~\cite[Theorems~4.1 and~6.1]{CandoganMenacheOzdaglarParrilo2011}
@@ -1757,7 +1757,7 @@ weights are equal and cancel from the harmonicity test.
   \label{prop:cmop-departure}
   \lean{GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff, GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE, GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff, GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff, GameTheoryLib.StrategicGame.IsApproxCE.perturb, GameTheoryLib.StrategicGame.IsApproxCCE.perturb, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq}
   \leanok
-  \uses{def:nash-eq, def:cmop-ce, def:coarse-correlated-eq, def:strategic-mixed-extension}
+  \uses{def:nash-eq, def:cmop-ce, def:coarse-correlated-eq, def:strategic-mixed-extension, def:payoff-space}
   An approximate CE is an approximate coarse CE. For a product law
   with finitely many players, both are equivalent to approximate mixed
   Nash equilibrium at the same
