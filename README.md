@@ -233,7 +233,7 @@ Copy [lean-toolchain](lean-toolchain) into your downstream project and add
 ```toml
 [[require]]
 name = "GameTheoryLib"
-git = "https://github.com/hassanmunif/GameTheoryLib"
+git = "https://github.com/GameTheoryLib/GameTheoryLib"
 rev = "COMMIT"
 ```
 

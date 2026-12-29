@@ -13,7 +13,7 @@ Requirements: Git, [Lean via elan](https://lean-lang.org/install/), and
 Node.js 20 or newer (no `npm install` is needed).
 
 ```sh
-git clone https://github.com/hassanmunif/GameTheoryLib.git
+git clone https://github.com/GameTheoryLib/GameTheoryLib.git
 cd GameTheoryLib
 git switch main
 git pull --ff-only
@@ -89,7 +89,7 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 ### Contribute results from a paper
 
 The code of a new paper normally stays in its authors' own repository. The
-[List a paper](https://github.com/hassanmunif/GameTheoryLib/issues/new?template=list-paper.yml)
+[List a paper](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=list-paper.yml)
 form adds it to the [papers page](https://gametheorylib.org/papers.html). Open a pull
 request here for the parts that others can reuse: general lemmas, short worked
 examples, and classic papers that the library should follow result by result. Check that:
