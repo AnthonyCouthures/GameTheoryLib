@@ -149,6 +149,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
   [PrivateMonitoring](GameTheoryLib/Repeated/PrivateMonitoring.lean),
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
+  [StochasticFolk](GameTheoryLib/Repeated/StochasticFolk.lean),
   [Approachability](GameTheoryLib/Repeated/Approachability.lean),
   [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
@@ -163,7 +164,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate
-  for independent gradient play in Markov potential games, finite-time Hedge
+  for independent gradient play in Markov potential games, pure self-generation
+  and folk theorems for communicating stochastic games, finite-time Hedge
   and dual averaging regret bounds, coarse correlated and zero-sum empirical
   play, price of anarchy under no-regret play, convergence of dual averaging
   and fictitious play in games, Blackwell's approachability theorem for convex

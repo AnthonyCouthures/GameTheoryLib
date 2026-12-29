@@ -5,6 +5,7 @@ public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.ConvexApproximation
 public import GameTheoryLib.MathlibExtras.CoordinateSeparation
 public import GameTheoryLib.MathlibExtras.DiscountedChain
+public import GameTheoryLib.MathlibExtras.DiscountedComparison
 public import GameTheoryLib.MathlibExtras.DiscountedExpectation
 public import GameTheoryLib.MathlibExtras.DiscountedOptimum
 public import GameTheoryLib.MathlibExtras.DiscountedStream
@@ -19,6 +20,7 @@ public import GameTheoryLib.MathlibExtras.GlobalSolution
 public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
 public import GameTheoryLib.MathlibExtras.KyFan
+public import GameTheoryLib.MathlibExtras.MarkovLimit
 public import GameTheoryLib.MathlibExtras.MetricProjection
 public import GameTheoryLib.MathlibExtras.MirrorMap
 public import GameTheoryLib.MathlibExtras.Mixture

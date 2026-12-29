@@ -54,6 +54,12 @@ learning in the \texttt{Repeated/} pillar.
         \leanmod{GameTheoryLib.Repeated.PublicMonitoring.Limit} identifies
         limit payoffs, and \leanmod{GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem}
         gives rank conditions for the Nash and minmax versions.
+  \item \textbf{Private monitoring (Phase~10E1).}
+        \leanmod{GameTheoryLib.Repeated.PrivateMonitoring} studies belief-free
+        equilibria and strong self-generation.
+  \item \textbf{Observed stochastic games (Phase~10E2).}
+        \leanmod{GameTheoryLib.Repeated.StochasticFolk} derives statewise
+        security limits and folk theorems with public correlation.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -2564,4 +2570,237 @@ Throughout this section, each player's stage payoffs are bounded.
   affine map into $[0,1]$ to match $p,q$ exactly. Finally take
   $p=1-\varepsilon$ and $q=\varepsilon$ and let $\varepsilon$ decrease
   to zero.
+\end{proof}
+
+\section{Folk theorems for observed stochastic games}
+
+\begin{definition}[Public plans and subgame perfection]
+  \label{def:stochastic-plan}
+  \lean{GameTheoryLib.StochasticGame.Plan, GameTheoryLib.StochasticGame.Plan.value, GameTheoryLib.StochasticGame.Plan.eval, GameTheoryLib.StochasticGame.Reply, GameTheoryLib.StochasticGame.Plan.IsSPE, GameTheoryLib.StochasticGame.Plan.NoOneShotGain, GameTheoryLib.StochasticGame.spePayoffs}
+  \leanok
+  \uses{def:n-player-stochastic-game, def:discounted-sum}
+  Fix finite nonempty sets of players, physical states and actions.
+  All observe the state $s$
+  and public memory $w$ before acting. A pure prescription gives the
+  joint move. After the realized move $a$, everyone observes the next
+  state $y$ drawn from $q(\cdot\mid s,a)$ and a public memory draw $z$
+  conditional on $(w,s,a,y)$. Public draws have finite support.
+  Write
+  \[
+    Q_i(V,w,s,a)=(1-\delta)u_i(s,a)+
+      \delta\sum_y q(y\mid s,a)\,\mathbb E[V_i(z,y)\mid w,s,a,y].
+  \]
+  The plan is subgame perfect if no behavioral reply using the full
+  observed past improves its normalized value at any $(w,s)$.
+  An initial public draw may depend on $s$.
+  See \cite[\S5.7.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[One-shot verification]
+  \label{thm:stochastic-verification}
+  \lean{GameTheoryLib.MathlibExtras.le_of_discounted_gap, GameTheoryLib.MathlibExtras.markovAverage_eq, GameTheoryLib.StochasticGame.Plan.value_eq, GameTheoryLib.StochasticGame.Plan.value_ofPolicy, GameTheoryLib.StochasticGame.Plan.replyValue_eq, GameTheoryLib.StochasticGame.Plan.isSPE_iff}
+  \leanok
+  \uses{def:stochastic-plan, thm:stationary-policy-value}
+  For a pure stationary policy, plan value equals $1-\delta$ times the
+  stationary discounted sum. A plan with arbitrary memory is subgame
+  perfect exactly when its prescription at each $(w,s)$ is a Nash
+  equilibrium for the payoffs $Q_i(V,w,s,\cdot)$ evaluated at plan
+  values. This tests all pairs, including inaccessible ones.
+  See \cite[Propositions~5.7.1--5.7.3]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:stochastic-plan}
+  Include the residual reply in the state. If $K$ bounds its gain over
+  obedience at every state, averaging the pure deviation inequalities
+  gives the bound $\delta K$. Apply this to the supremum of all gains.
+  Conversely a reply can change one action and then follow the plan.
+\end{proof}
+
+\begin{theorem}[Pure statewise self-generation]
+  \label{thm:stochastic-self-generation}
+  \lean{GameTheoryLib.StochasticGame.Plan.Deterministic, GameTheoryLib.StochasticGame.pureSPEPayoffs, GameTheoryLib.StochasticGame.Decomposable, GameTheoryLib.StochasticGame.selfGeneration, GameTheoryLib.StochasticGame.isGreatest_pureSPEPayoffs}
+  \leanok
+  \uses{def:stochastic-plan}
+  The pure equilibrium payoffs form the greatest bounded family
+  $(W_s)_s$ with the following property. Each $v\in W_s$ has a pure
+  prescription and promises $\gamma(a,y)\in W_y$ that deliver $v$
+  and deter unilateral deviations under the appropriate transition law.
+  See \cite[Proposition~5.7.4 and Corollary~5.7.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-verification}
+  Store one promise per physical state. After any realized action
+  profile replace the vector by the promised vector for that profile.
+  Discounted comparison identifies bounded promises with actual values.
+  Conversely take the continuations of a deterministic equilibrium.
+\end{proof}
+
+\begin{theorem}[Limits of pure security levels]
+  \label{thm:stochastic-security}
+  \lean{GameTheoryLib.MathlibExtras.exists_harmonic_decomposition, GameTheoryLib.MathlibExtras.exists_tendsto_markovAverage, GameTheoryLib.StochasticGame.Pure, GameTheoryLib.StochasticGame.pureMinmax, GameTheoryLib.StochasticGame.IsSecurityPolicy, GameTheoryLib.StochasticGame.exists_securityPolicy, GameTheoryLib.StochasticGame.exists_tendsto_purePolicy, GameTheoryLib.StochasticGame.stationary_minmax_bounds, GameTheoryLib.StochasticGame.limitingMinmax, GameTheoryLib.StochasticGame.tendsto_pureMinmax}
+  \leanok
+  \uses{def:pure-minmax, def:n-player-stochastic-game, lem:discounted-sum}
+  With nonempty action sets the normalized pure minmax
+  $m_i^\delta(s)=\inf_{\sigma_{-i}}\sup_{\sigma_i}
+    U_i^\delta(\sigma\mid s)$ over full histories is attained by
+  stationary coalition play and a stationary best response.
+  Its limit $m_i(s)$ exists in every finite game.
+  See \cite[equation~(5.7.2)]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum, thm:stochastic-verification}
+  Take a fixed point on a bounded box of the recursion that minimizes
+  over coalition moves the maximum over pure replies. A best reply
+  to a fixed coalition strategy can infer its prescription from the past.
+  Discounted comparison proves both security inequalities.
+
+  For a stationary profile with transition $P$, write a reward as
+  $f=h-Ph+g$ with $Pg=g$. Rank-nullity applies because if $h-Ph$ is
+  harmonic then $P^n h=h-n(h-Ph)$ is bounded, so $h-Ph=0$.
+  The normalized value is
+  $g+(1-\delta)(h-(1-\delta)D_\delta Ph)$, which tends to $g$.
+  Convergence is uniform over the finitely many stationary coalition
+  policies and replies. The stationary bounds now give convergence of
+  their minmax.
+\end{proof}
+
+\begin{definition}[Feasibility and player-specific punishments]
+  \label{def:stochastic-punishments}
+  \lean{GameTheoryLib.StochasticGame.Feasible, GameTheoryLib.StochasticGame.commonFeasible, GameTheoryLib.StochasticGame.PlayerSpecific, GameTheoryLib.StochasticGame.PatientPayoff}
+  \leanok
+  \uses{def:stochastic-plan, thm:stochastic-security}
+  Let $F_s$ consist of limits as $\delta$ tends to one of state-$s$
+  payoffs from public lotteries over pure strategies, which may depend on
+  $\delta$. For target $v(s)$ require feasible punishment payoffs
+  $r^j(s)\in F_s$ with
+  \[
+    m_i(x)<r^i_i(y)<v_i(z),\qquad
+    r^i_i(y)<r^j_i(z)\quad (j\ne i)
+  \]
+  for every $i,x,y,z$. The first two inequalities imply strict
+  individual rationality. The textbook uses fixed pure profiles for
+  punishments and defines feasibility using Markov strategies.
+  See \cite[equations~(5.7.1)--(5.7.4)]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{lemma}[Public stopping rules]
+  \label{lem:stochastic-renewal}
+  \lean{GameTheoryLib.StochasticGame.Clock, GameTheoryLib.StochasticGame.Clock.rescale, GameTheoryLib.StochasticGame.Plan.scaled, GameTheoryLib.StochasticGame.Plan.BlockValue.restart_eq, GameTheoryLib.StochasticGame.Separated.equalize, GameTheoryLib.StochasticGame.Scheme.value_punish, GameTheoryLib.StochasticGame.Scheme.target_best, GameTheoryLib.StochasticGame.Scheme.isSPE_of_bounds, GameTheoryLib.StochasticGame.eventually_clocks}
+  \leanok
+  \uses{def:stochastic-plan, def:stochastic-punishments}
+  Continue a block with public probability $r$ after each transition.
+  Write $b=\delta r$ and $k=(1-\delta)/(1-b)$. With common exit value $c$
+  the payoff is $kV_b+(1-k)c$. If the exit restarts the block and the
+  entry lottery at each state averages $V_b$ to $c$, the actual
+  restart value is exactly $c$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-verification}
+  Substitute the affine expression in the one-step recursion.
+  Bounded comparison gives equality, and one-sided comparison gives
+  the corresponding upper and lower bounds for restart values.
+\end{proof}
+
+\begin{theorem}[Patient implementation in stochastic games]
+  \label{thm:stochastic-folk}
+  \lean{GameTheoryLib.StochasticGame.PlayerSpecific.eventually_punishments, GameTheoryLib.StochasticGame.Punishments.eventually_implement, GameTheoryLib.StochasticGame.PlayerSpecific.eventually_stationary, GameTheoryLib.StochasticGame.PlayerSpecific.stationary_folk, GameTheoryLib.StochasticGame.PlayerSpecific.folk_of_common, GameTheoryLib.StochasticGame.Communicating, GameTheoryLib.StochasticGame.Communicating.exists_drift, GameTheoryLib.StochasticGame.abs_pureValue_seek_le, GameTheoryLib.StochasticGame.Communicating.mem_commonFeasible, GameTheoryLib.StochasticGame.Communicating.folk, GameTheoryLib.StochasticGame.Communicating.pureFolk}
+  \leanok
+  \uses{def:stochastic-punishments, lem:stochastic-renewal}
+  Suppose the player-specific gaps hold and $v(s)\in F_s$ for all $s$.
+  If every state can reach every other by a path of positive-probability
+  transitions, then for every $\varepsilon>0$ and all sufficiently high
+  discounts there is a single subgame-perfect plan whose payoff differs
+  from $v_i(s)$ by less than $\varepsilon$ for every $s,i$.
+  Without communication the conclusion holds if each target lies in
+  $\bigcap_s F_s$, or for limits of stationary target policies. In the
+  stationary case the equilibrium implements the policy's actual discounted
+  payoff exactly. See \cite[Proposition~5.7.5 and p.~199]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:stochastic-renewal, thm:stochastic-security, thm:stochastic-verification}
+  To reach $t$, maximize the discounted value $V$ of an absorbing
+  unit reward at $t$ with discount $1/2$. Every entry is positive.
+  The maximizing policy reduces $H=(1-V)/\min V$ by at least one in
+  expectation outside $t$. With absolute stage bound $M$, delaying
+  an arbitrary strategy until reaching $t$ costs at most
+  $2M(1-\delta)H(s)$. Thus all $F_s$ coincide.
+
+  Select $l_i<c_i<h_i$ above all $m_i(s)$, with $c_i$ above every own
+  punishment payoff and $h_i$ below every target and other punishment
+  payoff for $i$. At one fixed high block discount, mix punishment and
+  target lotteries separately by state so that release pays $i$ exactly
+  $c_i$ and each $j\ne i$ at least $h_j$. Renew these rewards publicly.
+  The fixed block discount makes the weight of the unfinished block
+  vanish, uniformly controlling all reward histories.
+
+  An identified deviator $i$ starts a minmax block of small fixed
+  positive weight $\lambda$. Its effective discount tends to one.
+  The target's own action changes leave the stopping rule intact and
+  are unprofitable by the security certificate at that effective discount.
+  All other deviations yield at most
+  $(1-\delta)M+\delta(\lambda l_i+(1-\lambda)c_i)$ to the deviator $i$,
+  eventually below the reward floor and the floor
+  $-\lambda M+(1-\lambda)h_i$ during someone else's minmax block.
+  For common targets remember the initial state and renew a lottery
+  approximating its target from each current state. Stationary policies
+  already clear the required floor at every continuation.
+\end{proof}
+
+\begin{corollary}[Interior targets under irreducibility]
+  \label{cor:irreducible-folk}
+  \lean{GameTheoryLib.StochasticGame.convex_feasible, GameTheoryLib.StochasticGame.folk_of_interior, GameTheoryLib.StochasticGame.CommunicatesWithout, GameTheoryLib.StochasticGame.CommunicatesWithout.limitingMinmax_eq, GameTheoryLib.StochasticGame.folk_of_communication, GameTheoryLib.StochasticGame.Irreducible, GameTheoryLib.StochasticGame.Irreducible.communicatesWithout, GameTheoryLib.StochasticGame.Irreducible.folk, GameTheoryLib.StochasticGame.Irreducible.folk_of_convexHull}
+  \leanok
+  \uses{thm:stochastic-folk}
+  Suppose every stationary pure profile induces an irreducible chain.
+  At any one state $s$, take $u$ in the interior of $F_s$ with
+  $u_i>m_i(s)$ for all players. Then patient equilibrium payoffs
+  approximate $u$ from every initial state. Interior membership in
+  the convex hull of pure limiting payoffs suffices.
+  See \cite[p.~199]{MailathSamuelson2006}.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-folk, thm:stochastic-security}
+  For every coalition prescription choose a response giving expected
+  next security at least current limiting security. Such a response
+  exists by convergence and finiteness. From a maximizing state every
+  successor in its support is again maximizing. Communication against
+  that response makes security constant. Public lotteries give convexity.
+  Lowering just coordinate $i$ slightly gives the $i$th punishment.
+\end{proof}
+
+\begin{proposition}[A stochastic prisoners' dilemma]
+  \label{prop:stochastic-dilemma}
+  \lean{GameTheoryLib.Examples.StochasticPrisonersDilemma.game, GameTheoryLib.Examples.StochasticPrisonersDilemma.irreducible, GameTheoryLib.Examples.StochasticPrisonersDilemma.cooperation_value, GameTheoryLib.Examples.StochasticPrisonersDilemma.deviation_gain, GameTheoryLib.Examples.StochasticPrisonersDilemma.security, GameTheoryLib.Examples.StochasticPrisonersDilemma.reward_value, GameTheoryLib.Examples.StochasticPrisonersDilemma.limiting_minmax, GameTheoryLib.Examples.StochasticPrisonersDilemma.player_specific, GameTheoryLib.Examples.StochasticPrisonersDilemma.eventually_cooperation, GameTheoryLib.Examples.StochasticPrisonersDilemma.folk}
+  \leanok
+  \uses{thm:stochastic-folk}
+  Add the current boom indicator $s$ to the dilemma payoffs
+  $(T,R,P,S)=(3,2,0,-1)$. Next period is a boom with probability $3/4$
+  after mutual cooperation and $1/4$ otherwise. Unconditional cooperation
+  is vulnerable at every discount. Its payoff
+  $2+(1-\delta)s+3\delta/4$ is attainable in equilibrium for sufficiently
+  patient players.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-folk, thm:stochastic-security}
+  A one-period defection gains $(1-\delta)(1-\delta/2)>0$ against
+  unconditional cooperation. Mutual defection certifies the security
+  value $(1-\delta)s+\delta/4$. For the punishment reward cooperate
+  together in booms, with only the target cooperating in slumps.
+  The other player gets three. The target gets
+  $1+(2s-1)4(1-\delta)/(2-\delta)$, which tends to one.
+  The strict gaps follow from $1/4<1<11/4$ and $1<3$.
 \end{proof}
