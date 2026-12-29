@@ -644,7 +644,9 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.pureValue_eq
 #print axioms GameTheoryLib.StochasticGame.pureValue_eq_of_backup
 #print axioms GameTheoryLib.StochasticGame.pureValue_policy
+#print axioms GameTheoryLib.StochasticGame.Plan.decomposes
 #print axioms GameTheoryLib.StochasticGame.selfGeneration
+#print axioms GameTheoryLib.StochasticGame.Plan.mem_pureSPEPayoffs
 #print axioms GameTheoryLib.StochasticGame.isGreatest_pureSPEPayoffs
 #print axioms GameTheoryLib.StochasticGame.IsSecurityPolicy.pureMinmax_eq
 #print axioms GameTheoryLib.StochasticGame.exists_securityPolicy

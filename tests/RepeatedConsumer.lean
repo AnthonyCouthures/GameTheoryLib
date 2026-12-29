@@ -1139,6 +1139,15 @@ example (h : P.NoOneShotGain G) (w : W) (s : S) (i : N) (τ : Reply S A W i) :
 
 example (h : P.IsSPE G) : P.NoOneShotGain G := (P.isSPE_iff G).mp h
 
+example (hp : P.Deterministic) (hs : P.IsSPE G) (z : W) (s : S) :
+    G.Decomposable (fun y => Set.range fun t => P.value G t y) s (P.value G z s) :=
+  P.decomposes hp hs z s fun t _ => Set.mem_range_self t
+
+-- The memory universe is independent of the players, states and actions.
+example (hp : P.Deterministic) (hs : P.IsSPE G) (z : W) (s : S) :
+    P.value G z s ∈ G.pureSPEPayoffs s :=
+  P.mem_pureSPEPayoffs hp hs z s
+
 example {V : S → Set (N → ℝ)} (hb : ∀ i, ∃ B, ∀ s, ∀ v ∈ V s, |v i| ≤ B)
     (h : ∀ s, ∀ v ∈ V s, G.Decomposable V s v) (s : S) :
     V s ⊆ G.pureSPEPayoffs s := G.selfGeneration hb h s

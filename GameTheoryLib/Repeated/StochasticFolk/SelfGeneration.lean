@@ -46,17 +46,24 @@ Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), p. 194.
 
 variable [Finite N] [Finite S] [Finite (∀ i, A i)]
 
+/-- A deterministic equilibrium decomposes its values on any family
+containing all its continuation payoffs, state by state. -/
+theorem Plan.decomposes {G : StochasticGame N S A} {W : Type*} (P : Plan S A W)
+    (hp : P.Deterministic) (hs : P.IsSPE G) (z : W) (s : S) {V : S → Set (N → ℝ)}
+    (hV : ∀ t y, P.value G t y ∈ V y) : G.Decomposable V s (P.value G z s) := by
+  choose t ht using hp z s
+  refine ⟨P.play z s, fun b y => ⟨_, hV (t b y) y⟩, fun i => ?_, fun i x => ?_⟩
+  · have he := (P.value_eq G z s i).symm
+    simpa only [Plan.eval, ht, iConvexComb_single, backup] using he
+  · have he := (P.isSPE_iff G).mp hs z s i x
+    simpa only [Plan.eval, ht, iConvexComb_single, backup] using he
+
 /-- A deterministic equilibrium supplies a decomposition even after
 action profiles and state transitions with probability zero. -/
 theorem decomposable_of_mem_pureSPEPayoffs {s : S} {v : N → ℝ}
     (hv : v ∈ G.pureSPEPayoffs s) : G.Decomposable G.pureSPEPayoffs s v := by
   obtain ⟨W, P, z, hp, hs, rfl⟩ := hv
-  choose t ht using hp z s
-  refine ⟨P.play z s, fun b y => ⟨_, W, P, t b y, hp, hs, rfl⟩, fun i => ?_, fun i x => ?_⟩
-  · have he := (P.value_eq G z s i).symm
-    simpa only [Plan.eval, ht, iConvexComb_single, backup] using he
-  · have he := (P.isSPE_iff G).mp hs z s i x
-    simpa only [Plan.eval, ht, iConvexComb_single, backup] using he
+  exact P.decomposes hp hs z s fun t _ => ⟨W, P, t, hp, hs, rfl⟩
 
 /-- Bounded, state-indexed self-generating promises yield pure subgame-perfect
 payoffs. The bound rules out spurious unbounded solutions to the recursion.
@@ -104,6 +111,21 @@ theorem selfGeneration {V : S → Set (N → ℝ)} (hb : ∀ i, ∃ B, ∀ s, �
   let z : W := ⟨Function.update (γ s u (a s u)) s u⟩
   refine ⟨W, P, z, fun _ _ _ _ => ⟨_, rfl⟩, hs, funext fun i => ?_⟩
   simp [he, f, z, u]
+
+/-- A deterministic equilibrium contributes its payoffs regardless of
+the universe of its memory type. -/
+theorem Plan.mem_pureSPEPayoffs {G : StochasticGame N S A} {W : Type*} (P : Plan S A W)
+    (hp : P.Deterministic) (hs : P.IsSPE G) (z : W) (s : S) :
+    P.value G z s ∈ G.pureSPEPayoffs s := by
+  let V (y : S) := Set.range fun t => P.value G t y
+  refine G.selfGeneration (V := V) ?_ ?_ s (Set.mem_range_self z)
+  · obtain ⟨M, _, hb⟩ := G.exists_payoff_bound
+    intro i
+    refine ⟨M, ?_⟩
+    rintro y _ ⟨t, rfl⟩
+    exact P.abs_value_le G hb t y i
+  · rintro y _ ⟨t, rfl⟩
+    exact P.decomposes hp hs t y fun u _ => Set.mem_range_self u
 
 /-- Pure SPE payoffs are the greatest bounded self-generating family,
 ordered by inclusion at each physical state.

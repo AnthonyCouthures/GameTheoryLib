@@ -2620,7 +2620,7 @@ Throughout this section, each player's stage payoffs are bounded.
 
 \begin{theorem}[Pure statewise self-generation]
   \label{thm:stochastic-self-generation}
-  \lean{GameTheoryLib.StochasticGame.Plan.Deterministic, GameTheoryLib.StochasticGame.pureSPEPayoffs, GameTheoryLib.StochasticGame.Decomposable, GameTheoryLib.StochasticGame.selfGeneration, GameTheoryLib.StochasticGame.isGreatest_pureSPEPayoffs}
+  \lean{GameTheoryLib.StochasticGame.Plan.Deterministic, GameTheoryLib.StochasticGame.pureSPEPayoffs, GameTheoryLib.StochasticGame.Decomposable, GameTheoryLib.StochasticGame.Plan.decomposes, GameTheoryLib.StochasticGame.selfGeneration, GameTheoryLib.StochasticGame.Plan.mem_pureSPEPayoffs, GameTheoryLib.StochasticGame.isGreatest_pureSPEPayoffs}
   \leanok
   \uses{def:stochastic-plan}
   The pure equilibrium payoffs form the greatest bounded family
@@ -2636,7 +2636,9 @@ Throughout this section, each player's stage payoffs are bounded.
   Store one promise per physical state. After any realized action
   profile replace the vector by the promised vector for that profile.
   Discounted comparison identifies bounded promises with actual values.
-  Conversely take the continuations of a deterministic equilibrium.
+  Conversely the range of a deterministic equilibrium's values at
+  each physical state is bounded and decomposes on itself. Applying
+  self-generation to these ranges allows arbitrary memory spaces.
 \end{proof}
 
 \begin{theorem}[Limits of pure security levels]
