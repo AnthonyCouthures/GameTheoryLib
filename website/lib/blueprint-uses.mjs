@@ -6,12 +6,8 @@ export const proseArrows = {
     'A two-player game is a strategic game, but Lean has a separate structure for it.',
   'def:learning-dynamics -> def:dual-averaging (statement)':
     'It chooses the payoff vectors of dual averaging. Lean states the resulting recursion directly.',
-  'prop:four-cycle-examples -> prop:matching-pennies-no-pure (statement)':
-    'That proposition introduces matching pennies. Its Lean names are theorems, not the game.',
   'thm:graph-helmholtz -> def:payoff-space (statement)':
     'The edge flows have the product of that definition. Lean uses any finite graph.',
-  'prop:hodge-examples -> prop:potential-examples (statement)':
-    'Part (2) decomposes the two-route game of that proposition. Its Lean names are theorems, not the game.',
   'prop:sign-invariance -> thm:reachability-safety-iff (statement)':
     'Part (2) reads the computed sets as what a policy can enforce, which is that theorem.',
   'prop:public-inspection -> prop:noisy-dilemma (statement)':
@@ -135,8 +131,9 @@ export function findCycle(nodes) {
 
 /**
  * Finds definitions that a Lean statement names directly, but that its blueprint node does not reach
- * through the `\uses` of statements. Only targets in a `definition` count, so what only a Lean proof
- * needs is not reported. `allowed` maps `source -> target` to the reason for leaving the arrow out.
+ * through the `\uses` of statements. `statementUses` leaves out what only a Lean proof needs. Only
+ * names listed in a `definition` count, so a helper listed in a theorem or example is not reported.
+ * `allowed` maps `source -> target` to the reason for leaving the arrow out.
  */
 export function missingArrows(nodes, byId, allowed = {}) {
   const owners = new Map()

@@ -616,7 +616,8 @@ test('the \\uses arrows of the blueprint agree with the compiled Lean dependenci
   assert.equal(count('statement') + count('proof'), macros('uses'), 'A \\uses lies outside the labelled statements and their proofs')
   assert.equal(count('lean'), macros('lean'), 'A \\lean lies outside the labelled statements')
 
-  assert.equal(findCycle(nodes), null, `The blueprint has a cycle: ${findCycle(nodes)?.join(' -> ')}`)
+  const cycle = findCycle(nodes)
+  assert.equal(cycle, null, `The blueprint has a cycle: ${cycle?.join(' -> ')}`)
   const unsupported = unsupportedArrows(nodes, data.byId, proseArrows)
   assert.ok(!unsupported.length, ['Correct these \\uses, or explain them in proseArrows (website/lib/blueprint-uses.mjs):',
     ...unsupported].join('\n  '))
