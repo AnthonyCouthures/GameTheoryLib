@@ -200,7 +200,8 @@ GameTheoryLib/
 │   ├── Experiments/                      comparison of experiments (Phase 5D)
 │   │   ├── Defs.lean                       channels, randomized rules, garbling and risk
 │   │   ├── Posterior.lean                  Bayes' rule & splittings of the prior
-│   │   └── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
+│   │   ├── Blackwell.lean                  simulation, risk-set inclusion and optimal risks
+│   │   └── BlackwellConverse.lean          garbling from Bayes risks, finite states and signals
 │   ├── Communication.lean              (umbrella)
 │   └── Communication/                    strategic communication (Phase 5E)
 │       ├── Persuasion.lean                 PersuasionGame, optimal experiments & their value
@@ -422,6 +423,7 @@ Active module flow:
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
   MathlibExtras/StdSimplex ──► Information/Experiments/Defs ──► Information/Experiments/{Blackwell, Posterior}
+  MathlibExtras/StdSimplex + Information/Experiments/Blackwell ──► Information/Experiments/BlackwellConverse
   MathlibExtras/{ConcaveEnvelope, SmallSupport} + Information/Experiments/Posterior ──► Information/Communication/Persuasion
   Information/Experiments/Blackwell + Information/Communication/Persuasion ──► Information/Communication/CheapTalk
   NormalForm/MixedStrategy + ExtensiveForm/Basic ──► ExtensiveForm/NormalForm

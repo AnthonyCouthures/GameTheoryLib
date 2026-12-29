@@ -1043,6 +1043,9 @@ Two tuned Hedge learners have empirical gap at most $\sqrt{2\log 2/T}$.
   attainable risk set is a subset of the original one, and neither optimal
   Bayes nor minimax risk decreases. Point-mass channels recover
   [3A's decoder lift](GameTheoryLib/Dynamic/Observation.lean) at a fixed time.
+- [x] **Prove the converse for finitely many states and signals.** If one experiment has at most
+  the [Bayes risk of another](GameTheoryLib/Information/Experiments/BlackwellConverse.lean) for
+  every loss, under one prior with full support, then the second is a garbling of the first.
 
 **Example.** For a fair bit with zero-one loss, copying a
 [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)

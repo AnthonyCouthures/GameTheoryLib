@@ -338,6 +338,8 @@ run_cmd do
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le
+#print axioms GameTheoryLib.Experiment.isGarblingOf_of_forall_bayesRisk_le
+#print axioms GameTheoryLib.Experiment.isGarblingOf_iff_forall_bayesRisk_le
 
 -- Phase 5E · Strategic communication
 #print axioms GameTheoryLib.MathlibExtras.exists_ncard_support_le

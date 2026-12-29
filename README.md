@@ -143,7 +143,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   bridge to feedback Nash.
 - **[Information](GameTheoryLib/Information.lean)**:
   static decentralized teams with Radner optimality and statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk.
+  with Blackwell garbling comparison for Bayes and minimax risk, and its converse.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),

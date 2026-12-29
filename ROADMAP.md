@@ -453,7 +453,9 @@ assigns a finitely supported signal law to each state. A decision maker can
 simulate a garbling before applying any randomized rule, recovering its
 entire action law. [Blackwell comparison](GameTheoryLib/Information/Experiments/Blackwell.lean)
 therefore orders the attainable risk sets, optimal Bayes risks and minimax
-risks. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
+risks. With finitely many states and signals, the
+[converse](GameTheoryLib/Information/Experiments/BlackwellConverse.lean) holds: an
+experiment that is at least as good for every loss can simulate the other. For a [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
 with equal priors and zero-one loss, both optimal errors equal the crossover
 probability up to one half. Two successive one-quarter flips give error $3/8$.
 
