@@ -66,6 +66,7 @@ function texEscPreservingMath(text) {
       .replaceAll('α', '$\\alpha$')
       .replaceAll('β', '$\\beta$')
       .replaceAll('Ω', '$\\Omega$')
+      .replaceAll('Π', '$\\Pi$')
       .replaceAll('ℝ', '$\\mathbb{R}$')
       .replaceAll('ℕ', '$\\mathbb{N}$')
       .replaceAll('ᵢ', '$_i$')
@@ -244,6 +245,35 @@ function renderTikzGraph(graph) {
 }
 
 /**
+ * Render a full-width striped table with three columns that can split across pages and repeats
+ * its header on each one. A `tabularx` cannot split: it moves to a new page as a whole, and the
+ * rows that do not fit there are lost. `widths` are in cm, with `null` for the one column that
+ * takes the remaining space.
+ *
+ * Reserve room with `\Needspace` before a heading that precedes the table. If TeX moves the heading
+ * to the next page after the table has started, longtable prints its header above the heading.
+ * The lowercase `\needspace` does not prevent this, because it only suggests a page break.
+ */
+function splittableTable({ widths, align = [], head, rows }) {
+  const fixed = widths.reduce((sum, w) => sum + (w ?? 0), 0)
+  const columns = widths.map((w, i) => {
+    const width = w === null ? `\\dimexpr\\linewidth-${fixed.toFixed(1)}cm-4\\tabcolsep\\relax` : `${w.toFixed(1)}cm`
+    return `>{${align[i] ?? '\\raggedright'}\\arraybackslash}p{${width}}`
+  }).join('')
+  return `\\rowcolors{2}{bpRowAlt}{white}
+\\begin{longtable}{@{}${columns}@{}}
+\\rowcolor{bpLibFill}
+${head.map(h => `\\textbf{\\sffamily ${h}}`).join(' & ')} \\\\
+\\midrule
+\\endhead
+\\bottomrule
+\\endfoot
+${rows}
+\\end{longtable}
+\\rowcolors{1}{}{}`
+}
+
+/**
  * Render a clean, human-first, referee-ready LaTeX audit report (`AUDIT_REPORT.tex`)
  * written in the paper's mathematical notation, with subtle parenthesized Lean references.
  */
@@ -389,6 +419,8 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 \\usepackage{amsmath,amssymb}
 \\usepackage{array}
 \\usepackage{tabularx}
+\\usepackage{longtable}
+\\usepackage{needspace}
 \\usepackage{booktabs}
 \\usepackage{enumitem}
 \\usepackage[table]{xcolor}
@@ -426,6 +458,8 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 
 \\setlength{\\parskip}{4pt}
 \\setlength{\\parindent}{0pt}
+\\setlength{\\LTpre}{0pt}
+\\setlength{\\LTpost}{\\medskipamount}
 
 \\title{\\vspace{-1.3cm}{\\small\\sffamily\\bfseries\\color{bpPlum} GAMETHEORYLIB $\\cdot$ FORMALIZATION AUDIT REPORT}\\\\[5pt]
 \\textbf{${texEscPreservingMath(paper.title ?? manifest.title ?? 'Paper Formalization')}}}
@@ -451,25 +485,22 @@ ${renderTikzGraph(graph)}
 
 ${errataBoxes ? `\\clearpage\n\\section*{Audit Findings: Discrepancies, Counterexamples, and Strengthenings}\\label{sec:errata}\n{\\small\\color{bpMuted} All items below are stated in the paper's own mathematical notation; formal Lean witnesses appear in each card footer.}\n\n\\medskip\n${errataBoxes}\n` : ''}
 
-\\clearpage
+\\Needspace{0.3\\textheight}
 \\section*{Summary of Verified Paper Results}\\label{sec:map}
 {\\small\\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.}
 
 \\medskip
 \\renewcommand{\\arraystretch}{1.35}
-\\rowcolors{2}{bpRowAlt}{white}
-\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.4cm}>{\\centering\\arraybackslash}p{2.7cm}>{\\raggedright\\arraybackslash}X@{}}
-\\rowcolor{bpLibFill}
-\\textbf{\\sffamily Paper result} & \\textbf{\\sffamily Status} & \\textbf{\\sffamily Mathematical summary} \\\\
-\\midrule
-${rows}
-\\bottomrule
-\\end{tabularx}
-\\rowcolors{1}{}{}
+${splittableTable({
+    widths: [3.4, 2.7, null],
+    align: ['\\raggedright', '\\centering', '\\raggedright'],
+    head: ['Paper result', 'Status', 'Mathematical summary'],
+    rows,
+  })}
 
-\\medskip
+\\Needspace{0.4\\textheight}
 \\section*{Modeling Assumptions and What Lean Does Not Check}\\label{sec:scope}
-${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n\\rowcolors{2}{bpRowAlt}{white}\n\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}X>{\\raggedright\\arraybackslash}p{4.6cm}@{}}\n\\rowcolor{bpLibFill}\n\\textbf{\\sffamily Scope} & \\textbf{\\sffamily Paper vs.\\ Lean representation} & \\textbf{\\sffamily Explicit boundary} \\\\\n\\midrule\n${modelingRows}\n\\bottomrule\n\\end{tabularx}\n\\rowcolors{1}{}{}\n\n\\medskip\n` : ''}\\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt, breakable]
+${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n${splittableTable({ widths: [3.0, null, 4.6], head: ['Scope', 'Paper vs.\\ Lean representation', 'Explicit boundary'], rows: modelingRows })}\n\n` : ''}\\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt]
 \\textbf{\\sffamily\\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \\texttt{sorry} and only standard Lean axioms (\\texttt{propext}, \\texttt{Classical.choice}, \\texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
 
 \\medskip
@@ -477,10 +508,10 @@ ${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n\\rowcolors{2}{bpRowAlt}
 \\end{tcolorbox}
 
 ${blindAuditMd
-    ? `\\clearpage\n\\section*{Blind LaTeX Audit (Technical Appendix)}\\label{sec:audit}\n\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]\n{\\small\\textbf{Audit protocol:} ${texEscPreservingMath(protocolText)} Because the blind auditor inspects only the \\texttt{.lean} source without the paper, internal Lean declaration names may appear below.}\n\\end{tcolorbox}\n\n\\medskip\n${markdownToLatex(blindAuditMd)}\n`
-    : (statementItems ? `\\clearpage\n\\section*{Formalized Mathematical Statements}\\label{sec:statements}\n{\\small\\color{bpMuted} Mathematical statements corresponding to each formalized result, written in the paper's notation.}\n\n\\medskip\n${statementItems}\n` : '')}
+    ? `\\Needspace{0.4\\textheight}\n\\section*{Blind LaTeX Audit (Technical Appendix)}\\label{sec:audit}\n\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]\n{\\small\\textbf{Audit protocol:} ${texEscPreservingMath(protocolText)} Because the blind auditor inspects only the \\texttt{.lean} source without the paper, internal Lean declaration names may appear below.}\n\\end{tcolorbox}\n\n\\medskip\n${markdownToLatex(blindAuditMd)}\n`
+    : (statementItems ? `\\Needspace{0.3\\textheight}\n\\section*{Formalized Mathematical Statements}\\label{sec:statements}\n{\\small\\color{bpMuted} Mathematical statements corresponding to each formalized result, written in the paper's notation.}\n\n\\medskip\n${statementItems}\n` : '')}
 
-${appendixRows ? `\\clearpage\n\\section*{Appendix: Lean Declaration Index and Reproducibility}\\label{sec:appendix}\n${libListTex ? `{\\small\\textbf{GameTheoryLib foundations reused:} ${libListTex}.}\\par\\medskip\n` : ''}{\\small\\color{bpMuted} Full Lean 4 identifiers and source locations for reproducibility. Verify locally with \\texttt{lake build} and \\texttt{lake env lean ${texEscPreservingMath(manifest.checkFile || 'Check.lean')}}.}\n\n\\medskip\n\\footnotesize\n\\renewcommand{\\arraystretch}{1.3}\n\\rowcolors{2}{bpRowAlt}{white}\n\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}X>{\\raggedright\\arraybackslash}p{5.2cm}@{}}\n\\rowcolor{bpLibFill}\n\\textbf{\\sffamily Paper result} & \\textbf{\\sffamily Full Lean identifier} & \\textbf{\\sffamily Source location} \\\\\n\\midrule\n${appendixRows}\n\\bottomrule\n\\end{tabularx}\n\\rowcolors{1}{}{}\n` : ''}
+${appendixRows ? `\\clearpage\n\\section*{Appendix: Lean Declaration Index and Reproducibility}\\label{sec:appendix}\n${libListTex ? `{\\small\\textbf{GameTheoryLib foundations reused:} ${libListTex}.}\\par\\medskip\n` : ''}{\\small\\color{bpMuted} Full Lean 4 identifiers and source locations for reproducibility. Verify locally with \\texttt{lake build} and \\texttt{lake env lean ${texEscPreservingMath(manifest.checkFile || 'Check.lean')}}.}\n\n\\medskip\n\\footnotesize\n\\renewcommand{\\arraystretch}{1.3}\n${splittableTable({ widths: [3.0, null, 5.2], head: ['Paper result', 'Full Lean identifier', 'Source location'], rows: appendixRows })}\n` : ''}
 
 \\end{document}
 `

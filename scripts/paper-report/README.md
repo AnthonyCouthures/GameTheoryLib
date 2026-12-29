@@ -12,7 +12,7 @@ into human-readable, referee-ready deliverables:
   collapsible legend, click-to-open LaTeX statement modals, side-by-side errata cards with
   copy-pasteable LaTeX fixes, KaTeX math, dark mode, and Print-to-PDF support.
 - **`AUDIT_REPORT.tex`** — Referee-ready LaTeX source (standard packages: `amsmath`, `booktabs`,
-  `tcolorbox`, `tikz`) with a verification certificate, styled errata cards, TikZ blueprint graph,
+  `longtable`, `needspace`, `tcolorbox`, `tikz`) with a verification certificate, styled errata cards, TikZ blueprint graph,
   and typeset blind LaTeX audit.
 
 ## Quick start (zero copying from any repo using GameTheoryLib)

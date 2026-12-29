@@ -451,6 +451,17 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
+    // Tables of results, assumptions and declarations must split across pages, or long ones lose rows.
+    const long = structuredClone(manifest)
+    long.results = Array.from({ length: 40 }, (_, i) => ({ ...manifest.results[0], id: `long${i}`, label: `Long result ${i}`, dependsOn: [] }))
+    const longTex = generateReport({ manifest: long, blindAuditMd }).outputs['AUDIT_REPORT.tex']
+    const longTables = longTex.match(/\\begin\{longtable\}[\s\S]*?\\end\{longtable\}/g) ?? []
+    assert.equal(longTables.length, 3)
+    for (const table of longTables) assert.ok(table.includes('\\endhead') && table.includes('\\endfoot'))
+    for (const table of [longTables[0], longTables[2]]) {
+      assert.equal((table.match(/Long result \d+/g) ?? []).length, 40)
+    }
+    assert.equal(longTex.split('\\begin{tabularx}').length - 1, 1, 'Only the short certificate may use tabularx')
     const withStrength = structuredClone(manifest)
     withStrength.errata.push({ id: 'str1', kind: 'strengthening', title: 'Weaker hyp', paperRef: 'Thm 1', printed: 'A', issue: 'B', latexFix: 'C' })
     const strOut = generateReport({ manifest: withStrength })

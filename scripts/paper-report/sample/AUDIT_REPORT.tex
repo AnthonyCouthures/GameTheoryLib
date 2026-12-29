@@ -6,6 +6,8 @@
 \usepackage{amsmath,amssymb}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{needspace}
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage[table]{xcolor}
@@ -43,6 +45,8 @@
 
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
+\setlength{\LTpre}{0pt}
+\setlength{\LTpost}{\medskipamount}
 
 \title{\vspace{-1.3cm}{\small\sffamily\bfseries\color{bpPlum} GAMETHEORYLIB $\cdot$ FORMALIZATION AUDIT REPORT}\\[5pt]
 \textbf{Fictitious Play Property for Games with Identical Interests}}
@@ -199,17 +203,20 @@
 \end{tcolorbox}
 
 
-\clearpage
+\Needspace{0.3\textheight}
 \section*{Summary of Verified Paper Results}\label{sec:map}
 {\small\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.}
 
 \medskip
 \renewcommand{\arraystretch}{1.35}
 \rowcolors{2}{bpRowAlt}{white}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-6.1cm-4\tabcolsep\relax}@{}}
 \rowcolor{bpLibFill}
 \textbf{\sffamily Paper result} & \textbf{\sffamily Status} & \textbf{\sffamily Mathematical summary} \\
 \midrule
+\endhead
+\bottomrule
+\endfoot
 \textbf{Beliefs \& FPP}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean\#L282}{\texttt{Has\allowbreak Fictitious\allowbreak Play\allowbreak Property}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. \\
 \addlinespace[5pt]
 \textbf{Lemma 1}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L38}{\texttt{lemma1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. \\
@@ -225,36 +232,36 @@
 \textbf{Remark 3 (FPPS)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{remark3}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. \\
 \addlinespace[5pt]
 \textbf{Remark 3 Conjectures} & \bppill{bpScopeFill}{bpScopeStroke}{Out of scope} & Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper. \\
-\bottomrule
-\end{tabularx}
+\end{longtable}
 \rowcolors{1}{}{}
 
-\medskip
+\Needspace{0.4\textheight}
 \section*{Modeling Assumptions and What Lean Does Not Check}\label{sec:scope}
 \renewcommand{\arraystretch}{1.35}
 \rowcolors{2}{bpRowAlt}{white}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-7.6cm-4\tabcolsep\relax}>{\raggedright\arraybackslash}p{4.6cm}@{}}
 \rowcolor{bpLibFill}
 \textbf{\sffamily Scope} & \textbf{\sffamily Paper vs.\ Lean representation} & \textbf{\sffamily Explicit boundary} \\
 \midrule
+\endhead
+\bottomrule
+\endfoot
 \textbf{Discrete-time indexing} & \textbf{Paper:} Rounds are 1-indexed ($t = 1, 2, \dots$) with $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ (correcting the printed $y(t)$ typo).\newline \textbf{Lean:} Rounds are 0-indexed ({\footnotesize\texttt{t : $\mathbb{N}$}}) inside {\footnotesize\texttt{IsFictitiousPlay}} and {\footnotesize\texttt{beliefs s t}} so {\footnotesize\texttt{t = 0}} corresponds to round 1. & Pure reindexing shift ({\footnotesize\texttt{t $\mapsto$ t + 1}}); asymptotic limits and Cesàro averages are invariant. \\
 \addlinespace[5pt]
 \textbf{Tie-breaking rule (Footnote 6)} & \textbf{Paper:} Main definitions allow arbitrary best-response tie-breaking; Footnote 6 specifies staying on the previous action when tied.\newline \textbf{Lean:} Separated into two explicit predicates: {\footnotesize\texttt{IsFictitiousPlay}} (arbitrary ties) and {\footnotesize\texttt{StaysOnBestResponse}} (Footnote 6 persistence). & Makes Remark 2's dependence on Footnote 6 machine-explicit rather than implicit in prose. \\
 \addlinespace[5pt]
 \textbf{Remark 3 open conjectures} & \textbf{Paper:} Two unproved conjectures at the end of Remark 3 on generic FPPS and opponent-dependent transformations.\newline \textbf{Lean:} Marked Out of scope; not formalized. & Excluded intentionally because no proofs are given in the paper. \\
-\bottomrule
-\end{tabularx}
+\end{longtable}
 \rowcolors{1}{}{}
 
-\medskip
-\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt, breakable]
+\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt]
 \textbf{\sffamily\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \texttt{sorry} and only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
 
 \medskip
 \textbf{\sffamily\color{bpPlum} What Lean does not automatically check:} Equivalence between Lean definitions and the paper's informal prose, external domain cutoffs or parameters left outside the formal statement, and results marked \emph{Out of scope}. The Blind LaTeX Audit below addresses semantic alignment.
 \end{tcolorbox}
 
-\clearpage
+\Needspace{0.4\textheight}
 \section*{Blind LaTeX Audit (Technical Appendix)}\label{sec:audit}
 \begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]
 {\small\textbf{Audit protocol:} Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer \& Shapley (1996) by GameTheoryLib maintainers. Because the blind auditor inspects only the \texttt{.lean} source without the paper, internal Lean declaration names may appear below.}
@@ -303,10 +310,13 @@ Reconstructed purely from the formalized code without consulting the source pape
 \footnotesize
 \renewcommand{\arraystretch}{1.3}
 \rowcolors{2}{bpRowAlt}{white}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-8.2cm-4\tabcolsep\relax}>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \rowcolor{bpLibFill}
 \textbf{\sffamily Paper result} & \textbf{\sffamily Full Lean identifier} & \textbf{\sffamily Source location} \\
 \midrule
+\endhead
+\bottomrule
+\endfoot
 Beliefs \& FPP & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean\#L282}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Strategic\allowbreak Game.\allowbreak Has\allowbreak Fictitious\allowbreak Play\allowbreak Property}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Repeated/\allowbreak Learning/\allowbreak Fictitious\allowbreak Play.\allowbreak lean:282} \\
 Lemma 1 & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L38}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lemma1}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:38} \\
 Eq. (1.6) Bound & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean\#L102}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Examples.\allowbreak Fictitious\allowbreak Play\allowbreak Step.\allowbreak exists\_\allowbreak is\allowbreak Fictitious\allowbreak Play\_\allowbreak rise\_\allowbreak lt}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Examples/\allowbreak Repeated/\allowbreak Fictitious\allowbreak Play\allowbreak Step.\allowbreak lean:102} \\
@@ -314,8 +324,7 @@ Theorem A & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameT
 Remark 1 (Miyasawa) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L69}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak remark1}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:69} \\
 Remark 2 (Ties) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak remark2}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:85} \\
 Remark 3 (FPPS) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak remark3}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:112} \\
-\bottomrule
-\end{tabularx}
+\end{longtable}
 \rowcolors{1}{}{}
 
 
