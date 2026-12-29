@@ -1769,6 +1769,31 @@ input.ps-search {
 .guide-table a:hover { color: var(--accent) }
 .guide-table small { color: var(--muted) }
 
+/* Rich external paper cards ("Papers using GameTheoryLib") */
+.paper-external ul.ext-grid { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch }
+.ext-card { min-width: 0; border: 1px solid var(--line-strong); border-top: 4px solid var(--plum); border-radius: 10px; background: var(--surface); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px }
+.ext-card:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--glow) }
+.ext-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap }
+.ext-card-top .paper-source { margin: 0 }
+.ext-badges { display: flex; flex-wrap: wrap; gap: 6px }
+.ext-card h3 { margin: 0; font-size: 1.1rem; line-height: 1.32; color: var(--ink) }
+.ext-card .paper-authors { margin: -2px 0 0; font-size: .87rem; color: var(--muted) }
+.ext-card > p { margin: 0; font-size: .92rem; line-height: 1.58 }
+.scorecard { display: flex; flex-wrap: wrap; gap: 6px }
+.score-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: .77rem; font-weight: 600; border: 1px solid var(--line); background: var(--paper-alt); color: var(--ink) }
+.score-proved { background: var(--good-bg); border-color: var(--good-line); color: var(--good) }
+.score-fixed { background: var(--wash-plum); border-color: var(--line-strong); color: var(--plum) }
+.score-counter { background: var(--wash); border-color: var(--line-accent); color: var(--accent) }
+.score-scope, .score-meta { background: var(--paper-alt); border-color: var(--line); color: var(--muted) }
+.ext-findings h4, .ext-apis h4 { margin: 0 0 5px; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.findings-list { margin: 0; padding-left: 1.15rem; display: grid; gap: 4px; font-size: .87rem; line-height: 1.5 }
+.api-chips { display: flex; flex-wrap: wrap; gap: 5px }
+.api-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--plum); font-size: .79rem; font-weight: 600 }
+.api-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--wash) }
+.api-chip code { background: transparent; padding: 0; color: inherit }
+.ext-card .paper-links { margin-top: auto; padding-top: 6px }
+@media (max-width: 960px) { .paper-external ul.ext-grid { grid-template-columns: minmax(0, 1fr) } }
+
 @media (max-width: 1180px) {
   .wrap { width: 92% }
   .bar { gap: 12px }

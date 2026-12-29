@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=bpPlum,urlcolor=bpAccent]{hyperref}
+
+\definecolor{bpPlum}{HTML}{4D227A}
+\definecolor{bpAccent}{HTML}{9C1963}
+\definecolor{bpMuted}{HTML}{524B5C}
+\definecolor{bpEdge}{HTML}{6B6375}
+\definecolor{bpRowAlt}{HTML}{FAF7FC}
+\definecolor{bpProvedFill}{HTML}{9CEC8B}
+\definecolor{bpProvedBg}{HTML}{EAF7F0}
+\definecolor{bpProvedStroke}{HTML}{1A7F37}
+\definecolor{bpStrengthBg}{HTML}{E6F7F5}
+\definecolor{bpStrengthStroke}{HTML}{0F766E}
+\definecolor{bpFixedFill}{HTML}{FDE68A}
+\definecolor{bpFixedStroke}{HTML}{B45309}
+\definecolor{bpFixedBg}{HTML}{FEF9E7}
+\definecolor{bpCounterFill}{HTML}{FECDD3}
+\definecolor{bpCounterStroke}{HTML}{BE123C}
+\definecolor{bpCounterBg}{HTML}{FFF1F4}
+\definecolor{bpScopeFill}{HTML}{F4F6F8}
+\definecolor{bpScopeStroke}{HTML}{64748B}
+\definecolor{bpLibFill}{HTML}{F0EAF7}
+\definecolor{bpLibStroke}{HTML}{4D227A}
+
+\newcommand{\bppill}[3]{%
+  \tcbox[on line, colback=#1, colframe=#2!65!white, boxrule=0.5pt, arc=6pt,
+         left=5pt, right=5pt, top=1.5pt, bottom=1.5pt, boxsep=0pt,
+         fontupper=\sffamily\scriptsize\bfseries\color{#2}]{#3}%
+}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\title{\vspace{-1.3cm}{\small\sffamily\bfseries\color{bpPlum} GAMETHEORYLIB $\cdot$ FORMALIZATION AUDIT REPORT}\\[5pt]
+\textbf{Fictitious Play Property for Games with Identical Interests}}
+\author{Dov Monderer, Lloyd S. Shapley\\{\small\emph{Journal of Economic Theory, 68(1), 258--265, (1996)}}}
+\date{{\small Formalized by GameTheoryLib contributors}}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.8pt, arc=4pt, left=10pt, right=10pt, top=7pt, bottom=7pt, title={\sffamily\bfseries Verification Certificate}]
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\textbf{Axiom audit:} & \bppill{bpProvedBg}{bpProvedStroke}{PASS} \,Zero \texttt{sorry}; only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) \\
+\textbf{Scorecard:} & 4 proved as stated $\cdot$ 1 proved (fixed) $\cdot$ 2 counterexamples $\cdot$ 1 out of scope \\
+\textbf{Findings:} & 3 discrepancies \\
+\textbf{Environment:} & Lean v4.36.0 $\cdot$ GameTheoryLib (\texttt{main}) \\
+\textbf{Paper edition:} & Published PDF (Journal of Economic Theory 68(1), 258--265, 1996) (audited 2026-12-29) \\
+\textbf{AI / tooling:} & Formalization: Human + AI-assisted (GameTheoryLib maintainers) $\cdot$ Blind audit: Independent session (no PDF access) \\
+\textbf{Human review:} & GameTheoryLib maintainers \\
+\textbf{Non-vacuity:} & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{remark2}} --- Instantiates finite identical-interests coordination games and explicit fictitious play paths. \\
+\textbf{License:} & \texttt{Apache-2.\allowbreak 0} $\cdot$ Documented in GameTheoryLib paper notes \\
+\textbf{Interactive web:} & \href{https://gametheorylib.org/sample-dep-graph.html}{Interactive Blueprint Graph} $\cdot$ \href{https://gametheorylib.org/sample-report.html}{Interactive HTML Report} \\
+\textbf{Repository:} & \url{https://github.com/GameTheoryLib/GameTheoryLib} \\
+\textbf{Paper DOI:} & \href{https://doi.org/10.1006/jeth.1996.0014}{\texttt{10.1006/jeth.1996.0014}} \\
+\textbf{In this report:} & {\small \hyperref[sec:graph]{Blueprint Graph (p.~\pageref{sec:graph})} $\cdot$ \hyperref[sec:errata]{Findings (p.~\pageref{sec:errata})} $\cdot$ \hyperref[sec:map]{Summary Table (p.~\pageref{sec:map})} $\cdot$ \hyperref[sec:scope]{Scope \& Deltas (p.~\pageref{sec:scope})} $\cdot$ \hyperref[sec:audit]{Blind Audit (p.~\pageref{sec:audit})} $\cdot$ \hyperref[sec:appendix]{Lean Index (p.~\pageref{sec:appendix})}} \\
+\end{tabularx}
+\end{tcolorbox}
+
+\section*{Dependency Graph (Classical Lean Blueprint)}\label{sec:graph}
+\begin{center}
+\resizebox{0.94\linewidth}{!}{%
+\begin{tikzpicture}[
+  >={Stealth[length=2.4mm, width=1.8mm, inset=0.75mm]},
+  bpdef/.style={rectangle, rounded corners=3pt, draw, line width=0.95pt, align=center, font=\sffamily\scriptsize\bfseries, inner sep=4.5pt, minimum height=0.72cm},
+  bpthm/.style={ellipse, draw, line width=0.95pt, align=center, font=\sffamily\scriptsize\bfseries, inner sep=3pt, minimum height=0.76cm},
+  bpedge/.style={->, draw=bpEdge, line width=0.75pt}
+]
+  \node[bpdef, fill=bpProvedFill, draw=bpProvedStroke] (n0) at (8.32,6.79) {Beliefs \& FPP};
+  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n1) at (4.36,4.83) {Lemma 1};
+  \node[bpthm, fill=bpCounterFill, draw=bpCounterStroke] (n2) at (11.94,4.83) {Eq. (1.6) Bound};
+  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n3) at (10.30,2.87) {Theorem A};
+  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n4) at (10.70,0.90) {Remark 1 (Miyasawa)};
+  \node[bpthm, fill=bpFixedFill, draw=bpFixedStroke] (n5) at (7.98,4.83) {Remark 2 (Ties)};
+  \node[bpthm, fill=bpCounterFill, draw=bpCounterStroke] (n6) at (6.68,2.87) {Remark 3 (FPPS)};
+  \node[bpthm, fill=bpScopeFill, draw=bpScopeStroke, dashed] (n7) at (6.02,0.90) {Remark 3 Conjectures};
+  \node[bpdef, fill=bpLibFill, draw=bpLibStroke] (n8) at (2.45,8.87) {Identical-Interests\\Game};
+  \node[bpthm, fill=bpLibFill, draw=bpLibStroke] (n9) at (6.82,8.87) {Weighted Potential\\FPP};
+  \node[bpdef, fill=bpLibFill, draw=bpLibStroke] (n10) at (10.87,8.87) {Fictitious Play};
+  \node[bpthm, fill=bpLibFill, draw=bpLibStroke] (n11) at (14.52,8.87) {2x2 Dichotomy};
+  \draw[bpedge] (n0) -- (n2);
+  \draw[bpedge] (n0) -- (n1);
+  \draw[bpedge] (n0) -- (n5);
+  \draw[bpedge] (n1) -- (n3);
+  \draw[bpedge] (n8) -- (n3);
+  \draw[bpedge] (n9) -- (n3);
+  \draw[bpedge] (n10) -- (n0);
+  \draw[bpedge] (n11) -- (n4);
+  \draw[bpedge] (n5) -- (n6);
+  \draw[bpedge] (n6) -- (n7);
+  \draw[bpedge] (n3) -- (n4);
+\end{tikzpicture}%
+}
+\par\smallskip\nopagebreak
+% Visual classical blueprint legend (two crisp aligned rows)
+\begin{tikzpicture}[baseline=-0.5ex, font=\sffamily\scriptsize]
+  \node[rectangle, rounded corners=1.5pt, draw=bpScopeStroke, fill=bpScopeFill, minimum width=0.55cm, minimum height=0.28cm] (l1) at (0,0) {};
+  \node[right=3pt of l1, text=bpMuted] {Definition};
+  \node[ellipse, draw=bpScopeStroke, fill=bpScopeFill, minimum width=0.6cm, minimum height=0.3cm] (l2) at (3.4,0) {};
+  \node[right=3pt of l2, text=bpMuted] {Theorem / Lemma};
+  \node[rectangle, rounded corners=1.5pt, draw=bpLibStroke, fill=bpLibFill, minimum width=0.55cm, minimum height=0.28cm] (l7) at (7.4,0) {};
+  \node[right=3pt of l7, text=bpMuted] {GameTheoryLib foundation};
+  \node[ellipse, draw=bpProvedStroke, fill=bpProvedFill, minimum width=0.55cm, minimum height=0.28cm] (l3) at (0,-0.55) {};
+  \node[right=3pt of l3, text=bpMuted] {Proved};
+  \node[ellipse, draw=bpFixedStroke, fill=bpFixedFill, minimum width=0.55cm, minimum height=0.28cm] (l4) at (3.4,-0.55) {};
+  \node[right=3pt of l4, text=bpMuted] {Fixed};
+  \node[ellipse, draw=bpCounterStroke, fill=bpCounterFill, minimum width=0.55cm, minimum height=0.28cm] (l5) at (7.4,-0.55) {};
+  \node[right=3pt of l5, text=bpMuted] {Counterexample};
+  \node[ellipse, draw=bpScopeStroke, fill=bpScopeFill, dashed, minimum width=0.55cm, minimum height=0.28cm] (l6) at (11.2,-0.55) {};
+  \node[right=3pt of l6, text=bpMuted] {Out of scope};
+\end{tikzpicture}
+\end{center}
+
+\clearpage
+\section*{Audit Findings: Discrepancies, Counterexamples, and Strengthenings}\label{sec:errata}
+{\small\color{bpMuted} All items below are stated in the paper's own mathematical notation; formal Lean witnesses appear in each card footer.}
+
+\medskip
+\begin{tcolorbox}[
+  colback=bpCounterBg, colframe=bpCounterStroke,
+  colbacklower=white,
+  boxrule=0.8pt, arc=3.5pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  title={\sffamily\bfseries Second-order error constant in eq. (1.6) is too small for n $\ge$ 3},
+  subtitle style={boxrule=0pt, colback=bpCounterStroke!14!white, colupper=bpCounterStroke, fontupper=\sffamily\scriptsize\bfseries},
+  breakable
+]
+\tcbsubtitle{Eq. (1.6), p. 262 $\cdot$ Counterexample proved}
+\textbf{Printed in paper:} With payoffs bounded by $2^{-n}$, eq. (1.6) claims $U(f(t+1)) - U(f(t)) \ge \frac{1}{t+1}\sum_i (v^i(f(t)) - U(f(t))) - \frac{1}{(t+1)^2}$.
+
+\medskip
+\textbf{Machine-checked counterexample:} 3 players with actions $\{0, 1\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.
+
+\medskip
+\textbf{Suggested LaTeX revision:} Replace $-\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).
+\tcblower
+{\raggedright\footnotesize\color{bpMuted}\textbf{Formal proof witness:} \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean\#L102}{\texttt{exists\_\allowbreak is\allowbreak Fictitious\allowbreak Play\_\allowbreak rise\_\allowbreak lt}} \,(in \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Examples/\allowbreak Repeated/\allowbreak Fictitious\allowbreak Play\allowbreak Step.\allowbreak lean})\par}
+\end{tcolorbox}
+
+\medskip
+
+\begin{tcolorbox}[
+  colback=bpFixedBg, colframe=bpFixedStroke,
+  colbacklower=white,
+  boxrule=0.8pt, arc=3.5pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  title={\sffamily\bfseries Remark 2 requires Footnote 6's tie-breaking rule},
+  subtitle style={boxrule=0pt, colback=bpFixedStroke!14!white, colupper=bpFixedStroke, fontupper=\sffamily\scriptsize\bfseries},
+  breakable
+]
+\tcbsubtitle{Remark 2, p. 264 $\cdot$ Discrepancy / extra hypothesis}
+\textbf{Printed in paper:} Remark 2 states that fictitious play in the $2 \times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.
+
+\medskip
+\textbf{Exact gap \& diagnosis:} Two valid fictitious plays share the same first two rounds: alternating converges to $(1/2, 1/2)$, whereas both choosing $1$ at round 3 stays at $(1, 1)$ forever.
+
+\medskip
+\textbf{Suggested LaTeX revision:} State explicitly in Remark 2 that players follow Footnote 6's tie-breaking rule (stay on the previous action whenever it remains a best response).
+\tcblower
+{\raggedright\footnotesize\color{bpMuted}\textbf{Formal proof witness:} \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{remark2}} \,(in \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean})\par}
+\end{tcolorbox}
+
+\medskip
+
+\begin{tcolorbox}[
+  colback=bpCounterBg, colframe=bpCounterStroke,
+  colbacklower=white,
+  boxrule=0.8pt, arc=3.5pt,
+  left=10pt, right=10pt, top=8pt, bottom=8pt,
+  title={\sffamily\bfseries FPPS is NOT invariant under strictly increasing utility transformations},
+  subtitle style={boxrule=0pt, colback=bpCounterStroke!14!white, colupper=bpCounterStroke, fontupper=\sffamily\scriptsize\bfseries},
+  breakable
+]
+\tcbsubtitle{Remark 3, p. 264 $\cdot$ Counterexample proved}
+\textbf{Printed in paper:} Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.
+
+\medskip
+\textbf{Machine-checked counterexample:} The symmetric $2 \times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6's rule (no FPPS), whereas $T(x) = x + 7\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).
+
+\medskip
+\textbf{Suggested LaTeX revision:} Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \alpha_i u^i(y) + \beta_i(y^{-i})$ with $\alpha_i > 0$ (which preserve expected-payoff best responses).
+\tcblower
+{\raggedright\footnotesize\color{bpMuted}\textbf{Formal proof witness:} \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{remark3}} \,(in \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean})\par}
+\end{tcolorbox}
+
+
+\clearpage
+\section*{Summary of Verified Paper Results}\label{sec:map}
+{\small\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.}
+
+\medskip
+\renewcommand{\arraystretch}{1.35}
+\rowcolors{2}{bpRowAlt}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X@{}}
+\rowcolor{bpLibFill}
+\textbf{\sffamily Paper result} & \textbf{\sffamily Status} & \textbf{\sffamily Mathematical summary} \\
+\midrule
+\textbf{Beliefs \& FPP}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean\#L120}{\texttt{Has\allowbreak Fictitious\allowbreak Play\allowbreak Property}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. \\
+\addlinespace[5pt]
+\textbf{Lemma 1}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L38}{\texttt{lemma1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. \\
+\addlinespace[5pt]
+\textbf{Eq. (1.6) Bound}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean\#L102}{\texttt{exists\_\allowbreak is\allowbreak Fictitious\allowbreak Play\_\allowbreak rise\_\allowbreak lt}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. \\
+\addlinespace[5pt]
+\textbf{Theorem A}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L51}{\texttt{theorem\allowbreak A}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Every finite game with identical interests has the Fictitious Play Property. \\
+\addlinespace[5pt]
+\textbf{Remark 1 (Miyasawa)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L69}{\texttt{remark1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. \\
+\addlinespace[5pt]
+\textbf{Remark 2 (Ties)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{remark2}})} & \bppill{bpFixedBg}{bpFixedStroke}{Fixed} & Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. \\
+\addlinespace[5pt]
+\textbf{Remark 3 (FPPS)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{remark3}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. \\
+\addlinespace[5pt]
+\textbf{Remark 3 Conjectures} & \bppill{bpScopeFill}{bpScopeStroke}{Out of scope} & Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper. \\
+\bottomrule
+\end{tabularx}
+\rowcolors{1}{}{}
+
+\medskip
+\section*{Modeling Assumptions and What Lean Does Not Check}\label{sec:scope}
+\renewcommand{\arraystretch}{1.35}
+\rowcolors{2}{bpRowAlt}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\rowcolor{bpLibFill}
+\textbf{\sffamily Scope} & \textbf{\sffamily Paper vs.\ Lean representation} & \textbf{\sffamily Explicit boundary} \\
+\midrule
+\textbf{Discrete-time indexing} & \textbf{Paper:} Rounds are 1-indexed ($t = 1, 2, \dots$) with $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ (correcting the printed $y(t)$ typo).\newline \textbf{Lean:} Rounds are 0-indexed ({\footnotesize\texttt{t : $\mathbb{N}$}}) inside {\footnotesize\texttt{IsFictitiousPlay}} and {\footnotesize\texttt{beliefs s t}} so {\footnotesize\texttt{t = 0}} corresponds to round 1. & Pure reindexing shift ({\footnotesize\texttt{t $\mapsto$ t + 1}}); asymptotic limits and Cesàro averages are invariant. \\
+\addlinespace[5pt]
+\textbf{Tie-breaking rule (Footnote 6)} & \textbf{Paper:} Main definitions allow arbitrary best-response tie-breaking; Footnote 6 specifies staying on the previous action when tied.\newline \textbf{Lean:} Separated into two explicit predicates: {\footnotesize\texttt{IsFictitiousPlay}} (arbitrary ties) and {\footnotesize\texttt{StaysOnBestResponse}} (Footnote 6 persistence). & Makes Remark 2's dependence on Footnote 6 machine-explicit rather than implicit in prose. \\
+\addlinespace[5pt]
+\textbf{Remark 3 open conjectures} & \textbf{Paper:} Two unproved conjectures at the end of Remark 3 on generic FPPS and opponent-dependent transformations.\newline \textbf{Lean:} Marked Out of scope; not formalized. & Excluded intentionally because no proofs are given in the paper. \\
+\bottomrule
+\end{tabularx}
+\rowcolors{1}{}{}
+
+\medskip
+\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt, breakable]
+\textbf{\sffamily\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \texttt{sorry} and only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
+
+\medskip
+\textbf{\sffamily\color{bpPlum} What Lean does not automatically check:} Equivalence between Lean definitions and the paper's informal prose, external domain cutoffs or parameters left outside the formal statement, and results marked \emph{Out of scope}. The Blind LaTeX Audit below addresses semantic alignment.
+\end{tcolorbox}
+
+\clearpage
+\section*{Blind LaTeX Audit (Technical Appendix)}\label{sec:audit}
+\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]
+{\small\textbf{Audit protocol:} Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer \& Shapley (1996) by GameTheoryLib maintainers. Because the blind auditor inspects only the \texttt{.lean} source without the paper, internal Lean declaration names may appear below.}
+\end{tcolorbox}
+
+\medskip
+
+Reconstructed purely from the formalized code without consulting the source paper, written in standard game-theoretic notation (with short Lean names in parentheses for cross-referencing).
+
+\subsection*{1. Definitions}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
+  \item \textbf{Empirical beliefs:} Given a finite strategic game $G = (N, (A_i), (u_i))$ and a play sequence $y : \mathbb{N} \to \prod_i A_i$, the empirical belief $f_i(t) \in \Delta(A_i)$ of player $i$ at stage $t \ge 1$ is the uniform average of $y_i(0), \dots, y_i(t-1)$.
+  \item \textbf{Fictitious play} ({\footnotesize\texttt{IsFictitiousPlay}}): At every stage $t \ge 1$, each player chooses an action $y_i(t)$ maximizing expected payoff against the opponents' empirical beliefs $f_{-i}(t)$.
+  \item \textbf{Footnote 6 tie-breaking rule} ({\footnotesize\texttt{StaysOnBestResponse}}): Whenever a player's previous action $y_i(t-1)$ remains a best response to $f_{-i}(t)$, the player keeps $y_i(t) = y_i(t-1)$.
+  \item \textbf{FPP and FPPS:} A game has the \emph{Fictitious Play Property} ({\footnotesize\texttt{HasFictitiousPlayProperty}}) if every fictitious play path has empirical beliefs entering the $\varepsilon$-Nash set eventually for every $\varepsilon > 0$. It has the \emph{Fictitious Play Property in Strategies} ({\footnotesize\texttt{HasFPPS}}) if every tie-breaking fictitious play becomes eventually constant at a pure Nash equilibrium.
+\end{itemize}
+\subsection*{2. Main Formalized Statements}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
+  \item \textbf{Lemma 1} ({\footnotesize\texttt{lemma1}}): For any fictitious play path in a finite game, convergence in beliefs to equilibrium is equivalent to Cesàro convergence:
+\end{itemize}
+\[
+\forall \varepsilon > 0,\quad \lim_{T \to \infty} \frac{1}{T}\bigl|\{t < T : f(t) \text{ is } \varepsilon\text{-Nash}\}\bigr| = 1.
+\]
+\begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
+  \item \textbf{Theorem A} ({\footnotesize\texttt{theoremA}}): Every finite game that is mixed-best-response equivalent to an identical-payoff game has the Fictitious Play Property.
+  \item \textbf{Remark 1 --- Miyasawa's theorem} ({\footnotesize\texttt{remark1}}): Every nondegenerate finite $2 \times 2$ game has the Fictitious Play Property.
+  \item \textbf{Remark 2 --- Ties in the coordination game} ({\footnotesize\texttt{remark2}}): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6's tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.
+  \item \textbf{Remark 3 --- Utility transformations} ({\footnotesize\texttt{remark3}}): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.
+\end{itemize}
+\subsection*{3. Non-Vacuity \& Soundness Checks}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
+  \item Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.
+  \item Every theorem depends only on Lean's standard logical axioms ({\footnotesize\texttt{propext}}, {\footnotesize\texttt{Classical.\allowbreak choice}}, {\footnotesize\texttt{Quot.\allowbreak sound}}).
+\end{itemize}
+
+
+\clearpage
+\section*{Appendix: Lean Declaration Index and Reproducibility}\label{sec:appendix}
+{\small\textbf{GameTheoryLib foundations reused:} \href{https://gametheorylib.org/docs/GameTheoryLib/NormalForm/Potential/Weighted.html\#GameTheoryLib.StrategicGame.HasIdenticalInterests}{\texttt{Has\allowbreak Identical\allowbreak Interests}}, \href{https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/Potential.html\#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium}{\texttt{eventually\_\allowbreak is\allowbreak Approx\allowbreak Nash\allowbreak Equilibrium}}, \href{https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay.html\#GameTheoryLib.StrategicGame.IsFictitiousPlay}{\texttt{Is\allowbreak Fictitious\allowbreak Play}}, \href{https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.html\#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum}{\texttt{identical\allowbreak Interests\_\allowbreak or\_\allowbreak zero\allowbreak Sum}}.}\par\medskip
+{\small\color{bpMuted} Full Lean 4 identifiers and source locations for reproducibility. Verify locally with \texttt{lake build} and \texttt{lake env lean Audit.lean}.}
+
+\medskip
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\rowcolors{2}{bpRowAlt}{white}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\rowcolor{bpLibFill}
+\textbf{\sffamily Paper result} & \textbf{\sffamily Full Lean identifier} & \textbf{\sffamily Source location} \\
+\midrule
+Beliefs \& FPP & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean\#L120}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Strategic\allowbreak Game.\allowbreak Has\allowbreak Fictitious\allowbreak Play\allowbreak Property}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Repeated/\allowbreak Learning/\allowbreak Fictitious\allowbreak Play.\allowbreak lean:120} \\
+Lemma 1 & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L38}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lemma1}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:38} \\
+Eq. (1.6) Bound & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean\#L102}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Examples.\allowbreak Fictitious\allowbreak Play\allowbreak Step.\allowbreak exists\_\allowbreak is\allowbreak Fictitious\allowbreak Play\_\allowbreak rise\_\allowbreak lt}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Examples/\allowbreak Repeated/\allowbreak Fictitious\allowbreak Play\allowbreak Step.\allowbreak lean:102} \\
+Theorem A & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L51}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak theorem\allowbreak A}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:51} \\
+Remark 1 (Miyasawa) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L69}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak remark1}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:69} \\
+Remark 2 (Ties) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak remark2}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:85} \\
+Remark 3 (FPPS) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{Game\allowbreak Theory\allowbreak Lib.\allowbreak Papers.\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak remark3}} & \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean:112} \\
+\bottomrule
+\end{tabularx}
+\rowcolors{1}{}{}
+
+
+\end{document}

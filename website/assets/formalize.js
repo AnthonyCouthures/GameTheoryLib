@@ -66,4 +66,17 @@
   } else {
     syncNav('agents')
   }
+
+  if ('IntersectionObserver' in window) {
+    const partSections = ['agents', 'report-outputs', 'share']
+      .map(id => document.getElementById(id))
+      .filter(Boolean)
+    const obs = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (visible.length) syncNav(visible[0].target.id)
+    }, { rootMargin: '-12% 0px -65% 0px', threshold: 0.05 })
+    for (const sec of partSections) obs.observe(sec)
+  }
 }

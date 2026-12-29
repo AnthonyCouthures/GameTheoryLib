@@ -3,6 +3,8 @@ name: Deploy website
 on:
   push:
     branches: [main]
+  repository_dispatch:
+    types: [papers-updated]
   workflow_dispatch:
 
 permissions:
@@ -21,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+      - name: Checkout community papers archive
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GameTheoryLib/papers
+          path: .papers-archive
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -65,6 +73,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Checkout community papers archive
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GameTheoryLib/papers
+          path: .papers-archive
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -105,6 +119,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Checkout community papers archive
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GameTheoryLib/papers
+          path: .papers-archive
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -132,6 +152,8 @@ jobs:
           test -n "$(ls -A website/dist/blueprint/dep_graph_data/svg)"
           test -n "$(ls -A website/dist/blueprint/dep_graph_data/statements)"
           test -f website/dist/blueprint.pdf
+          test -f website/dist/papers/index.html
+          test -f website/dist/papers/MS96b/AUDIT_REPORT.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
