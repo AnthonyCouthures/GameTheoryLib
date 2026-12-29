@@ -1118,3 +1118,123 @@ example {Y : N → Type*} [Finite (∀ i, Y i)] {D : Experiment H.stage.Profile 
   beliefFreePayoffs_subset_of_garbling H two h
 
 end PrivateMonitoring
+
+section StochasticFolk
+
+open StochasticGame Filter Topology Convexity
+
+variable {N S W T : Type*} {A : N → Type*} [DecidableEq N] [Finite S]
+  {G : StochasticGame N S A} {P : Plan S A W}
+
+-- Normalization agrees with the existing stationary value in the stochastic library.
+example [Fintype N] [∀ i, Finite (A i)] (a : S → ∀ i, A i) (s : S) (i : N) :
+    G.pureValue (purePolicy a) s i =
+      (1 - G.discount) * G.value (fun j y => .single (a y j)) s i :=
+  (G.pureValue_policy a s i).trans (Plan.value_ofPolicy G a s i)
+
+variable [Finite N] [∀ i, Finite (A i)]
+
+example (h : P.NoOneShotGain G) (w : W) (s : S) (i : N) (τ : Reply S A W i) :
+    P.replyValue G i τ w s ≤ P.value G w s i := h.isSPE w s i τ
+
+example (h : P.IsSPE G) : P.NoOneShotGain G := (P.isSPE_iff G).mp h
+
+example (hp : P.Deterministic) (hs : P.IsSPE G) (z : W) (s : S) :
+    G.Decomposable (fun y => Set.range fun t => P.value G t y) s (P.value G z s) :=
+  P.decomposes hp hs z s fun t _ => Set.mem_range_self t
+
+-- The memory universe is independent of the players, states and actions.
+example (hp : P.Deterministic) (hs : P.IsSPE G) (z : W) (s : S) :
+    P.value G z s ∈ G.pureSPEPayoffs s :=
+  P.mem_pureSPEPayoffs hp hs z s
+
+example {V : S → Set (N → ℝ)} (hb : ∀ i, ∃ B, ∀ s, ∀ v ∈ V s, |v i| ≤ B)
+    (h : ∀ s, ∀ v ∈ V s, G.Decomposable V s v) (s : S) :
+    V s ⊆ G.pureSPEPayoffs s := G.selfGeneration hb h s
+
+example {s : S} {v : N → ℝ} (hv : v ∈ G.pureSPEPayoffs s) :
+    G.Decomposable G.pureSPEPayoffs s v :=
+  G.isGreatest_pureSPEPayoffs.1.2 s v hv
+
+example (a : S → ∀ i, A i) (i : N) :
+    ∃ g : S → ℝ, ∀ s, Tendsto (fun d => (G.withDiscount d).pureValue (purePolicy a) s i)
+      atTop (𝓝 (g s)) := G.exists_tendsto_purePolicy a i
+
+example (C : Clock G.discount) (i : N) (b : ℝ) :
+    P.BlockValue G C i (fun w s => C.k * P.value (G.during C) w s i + (1 - C.k) * b)
+      (fun _ => b) := P.scaled G C i b
+
+example (D : G.Scheme T W) (t : T) (s : S) (i : N) :
+    D.plan.value G (.main t) s i = D.target.value G t s i := D.value_main t s i
+
+example (D : G.Scheme T W) (i : N) (c : ℝ) (s : S) {v : S → ℝ}
+    (hp : (G.during D.long).IsSecurityPolicy i v (D.policy i)) (hr : ∀ y, D.prize i y i = c) :
+    D.plan.value G (.punish i) s i = D.long.k * v s + (1 - D.long.k) * c :=
+  D.value_punish hp hr s
+
+example {l c h : N → ℝ} (hl : ∀ i, l i < c i) (hh : ∀ i, c i < h i)
+    (a b : Discount) (M : ℝ) :
+    ∀ᶠ δ : Discount in atTop, ∃ B D : Clock δ.val, B.b = b.val ∧ a.val ≤ D.b ∧
+      Incentives δ B D M l c h := eventually_clocks a b M hl hh
+
+example {c h : N → ℝ} (hs : G.Separated c h) (hh : ∀ i, c i < h i) :
+    ∃ μ : N → S → MixedStrategy (Pure S A), ∀ j s, G.lotteryValue s (μ j s) j = c j := by
+  obtain ⟨μ, he, _⟩ := hs.equalize hh
+  exact ⟨μ, he⟩
+
+variable [∀ i, Nonempty (A i)]
+
+example (i : N) : ∃ a, G.IsSecurityPolicy i (G.pureMinmax i) a := G.exists_securityPolicy i
+
+example (i : N) (s : S) :
+    Tendsto (fun d => (G.withDiscount d).pureMinmax i s) atTop (𝓝 (G.limitingMinmax i s)) :=
+  G.tendsto_pureMinmax i s
+
+example {u : N → ℝ} {s : S} (hc : G.Communicating) (hu : G.Feasible s u) :
+    u ∈ G.commonFeasible := hc.mem_commonFeasible hu
+
+example {i : N} (hc : G.CommunicatesWithout i) (s t : S) :
+    G.limitingMinmax i s = G.limitingMinmax i t := hc.limitingMinmax_eq s t
+
+example [Nonempty N] {u : N → ℝ} {s : S} (hg : G.Irreducible)
+    (hu : u ∈ interior {w | G.Feasible s w}) (hir : ∀ i, G.limitingMinmax i s < u i) :
+    G.PatientPayoff (fun _ => u) := hg.folk hu hir
+
+example [Nonempty N] {u : N → ℝ} {s : S} (hg : G.Irreducible)
+    {F : Set (N → ℝ)} (hf : ∀ v ∈ F, ∃ σ : Discount → Pure S A, ∀ i,
+      Tendsto (fun d => (G.withDiscount d).pureValue (σ d) s i) atTop (𝓝 (v i)))
+    (hu : u ∈ interior (convexHull ℝ F)) (hir : ∀ i, G.limitingMinmax i s < u i) :
+    G.PatientPayoff (fun _ => u) := hg.folk_of_convexHull hf hu hir
+
+variable [Nonempty S] {v : S → N → ℝ} {r : N → S → N → ℝ}
+
+example (p : G.PlayerSpecific v r) (s t : S) (i : N) :
+    G.limitingMinmax i s < v t i := p.strictIR s t i
+
+example (p : G.PlayerSpecific v r) (a : Discount → S → ∀ i, A i)
+    (h : ∀ s i, Tendsto (fun d => (G.withDiscount d).pureValue (purePolicy (a d)) s i)
+      atTop (𝓝 (v s i))) : G.PatientPayoff v := p.stationary_folk a h
+
+example (p : G.PlayerSpecific v r) (h : ∀ s, v s ∈ G.commonFeasible) :
+    G.PatientPayoff v := p.folk_of_common h
+
+example {u : N → ℝ} (hu : u ∈ interior G.commonFeasible)
+    (h : ∀ i s, G.limitingMinmax i s < u i) : G.PatientPayoff (fun _ => u) :=
+  folk_of_interior hu h
+
+-- One equilibrium must cover every initial state, even for an arbitrary small tolerance.
+example (hc : G.Communicating) (p : G.PlayerSpecific v r) (h : ∀ s, G.Feasible s (v s))
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ d : Discount in atTop,
+    ∃ u ∈ (G.withDiscount d).spePayoffs, ∀ s i, |u s i - v s i| < ε :=
+  hc.folk p h ε hε
+
+example (hc : G.Communicating) (σ : Discount → Pure S A) (τ : N → Pure S A)
+    (hv : ∀ s i, Tendsto (fun d => (G.withDiscount d).pureValue (σ d) s i) atTop (𝓝 (v s i)))
+    (hr : ∀ j s i, Tendsto (fun d => (G.withDiscount d).pureValue (τ j) s i)
+      atTop (𝓝 (r j s i)))
+    (hl : ∀ i s t, G.limitingMinmax i s < r i t i)
+    (ht : ∀ i s t, r i s i < v t i)
+    (ho : ∀ i j, i ≠ j → ∀ s t, r i s i < r j t i) :
+    G.PatientPayoff v := hc.pureFolk σ τ hv hr hl ht ho
+
+end StochasticFolk

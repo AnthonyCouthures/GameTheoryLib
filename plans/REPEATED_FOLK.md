@@ -165,7 +165,9 @@ GameTheoryLib/
 │   │   ├── HalfSpace.lean                [10D]  Score upper bounds k*(λ) & bounding set M ⊆ F* (Fudenberg–Levine 1994)
 │   │   └── FolkTheorem.lean              [10D]  Closed-ball local self-generation (FL 1994), pairwise full rank & FLM (1994) Folk Theorem
 │   ├── PrivateMonitoring.lean          (umbrella — Phase 10E1)
-│   └── PrivateMonitoring/               [10E1] Belief-free equilibria, strong self-generation and marginal comparisons
+│   ├── PrivateMonitoring/               [10E1] Belief-free equilibria, strong self-generation and marginal comparisons
+│   ├── StochasticFolk.lean             (umbrella — Phase 10E2)
+│   └── StochasticFolk/                  [10E2] Pure self-generation, minmax limits and stochastic-game folk theorems
 ├── Papers/                             (opt-in showcase layer; audit PDF line-by-line before committing)
 │   └── [Abreu1988.lean / FudenbergMaskin1986.lean — optional, only after full PDF audit]
 └── Examples/Repeated/
@@ -175,7 +177,8 @@ GameTheoryLib/
     ├── MixedMinimaxPunishment.lean       [10B2] Game where mixed minmax strictly beats pure minmax
     ├── NoisyPrisonersDilemma.lean        [10C/D] Garbling threshold shift & 2-signal (p−q = q−r > 0) vs. 3-signal efficiency ([MS06] §§7.2, 8.4)
     ├── PrivatePayoffRange.lean           [10E1] Three-player counterexample to product structure
-    └── PrivatePrisonersDilemma.lean      [10E1] Full-action cutoff and partial folk theorem under accurate reports
+    ├── PrivatePrisonersDilemma.lean      [10E1] Full-action cutoff and partial folk theorem under accurate reports
+    └── StochasticPrisonersDilemma.lean   [10E2] Cooperation, booms and player-specific rewards
 ```
 
 ---
@@ -301,20 +304,22 @@ $`C^2`$-submanifolds, Nash existence, and unnecessary rank hypotheses).
 
 ### Phase 10E · Frontier Observation Structures
 
-The selected branch is **10E1 · Private Monitoring**. See the [implementation
+**10E1 · Private Monitoring**. See the [implementation
 and handoff](10E1.md) for private histories, all-state verification, the
 two-player payoff characterization, marginal experiments and the private
 dilemma. The readings are `[MS06]` Ch. 14, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
 
-Other possible research directions remain open.
+**10E2 · Stochastic-Game Folk Theorems**. The [implementation and handoff](10E2.md)
+follow `[MS06]` §§5.5 and 5.7. The public plan extends the observed game
+of 5G and uses the pure minmax and deviation detector of 10B1. Statewise
+self-generation, minmax convergence, player-specific punishments and
+communication give the irreducible result. Exact stationary implementation
+and approximation under common feasibility apply more broadly.
+The scope is the textbook treatment of Dutta's theorem. Partially
+observed stochastic games would require separate work.
 
-- **Branch 10E2 · Irreducible Stochastic-Game Folk Theorem (`Repeated/StochasticFolk/`) — *Strong control/MDP bridge to Phase 5G*:**
-  Bridge `Repeated/Stochastic/NPlayer/` (Phase 5G) with Phases 10B–10C to prove
-  **Dutta (1995)** (*A Folk Theorem for Stochastic Games* with perfectly
-  observed irreducible transitions). *(Note: requires irreducible Markov-chain
-  limit geometry distinct from 10C–10D; general partially observable stochastic
-  games such as Hörner, Sugaya, Takahashi & Vieille 2011 are substantially
-  larger and would be a separate follow-on track.)*
+The following direction is optional.
+
 - **Branch 10E3 · Network / Local Monitoring (`Repeated/NetworkMonitoring/`):**
   Observation graph $G$ where each player sees neighbors' actions; formalize
   **Renault & Tomala (1998)** (*Repeated Proximity Games*: Nash Folk Theorem

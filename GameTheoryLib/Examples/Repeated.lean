@@ -22,6 +22,7 @@ public import GameTheoryLib.Examples.Repeated.PlanarTargets
 public import GameTheoryLib.Examples.Repeated.PrisonersDilemma
 public import GameTheoryLib.Examples.Repeated.PrivatePayoffRange
 public import GameTheoryLib.Examples.Repeated.PrivatePrisonersDilemma
+public import GameTheoryLib.Examples.Repeated.StochasticPrisonersDilemma
 public import GameTheoryLib.Examples.Repeated.TruncatedTarget
 public import GameTheoryLib.Examples.Repeated.TwoState
 public import GameTheoryLib.Examples.Repeated.WeightedLearning

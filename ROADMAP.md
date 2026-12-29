@@ -100,7 +100,7 @@ and references.
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
-| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1 |
+| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
 
 ---
 
@@ -676,6 +676,20 @@ good reports have probabilities $p>q$ after cooperation and defection
 respectively. A nonempty bounded menu making both moves optimal exists
 exactly when $3δ(p-q) ≥ 1$. For $p=0.9$, $q=0.1$ and $δ=1/2$, each
 player's payoff can be chosen independently in $[1/8,15/8]$.
+
+In 10E2, states and actions are public. A deviation can change the next state,
+so [one-shot verification](GameTheoryLib/Repeated/StochasticFolk/Verification.lean)
+uses the transition law at the changed action. [Pure self-generation](GameTheoryLib/Repeated/StochasticFolk/SelfGeneration.lean)
+assigns promises to each next state. The [pure minmax converges](GameTheoryLib/Repeated/StochasticFolk/SecurityLimit.lean)
+even when the game has several closed classes. With public correlation,
+[player-specific punishment gaps](GameTheoryLib/Repeated/StochasticFolk/Limits.lean)
+suffice for stationary targets or targets feasible from every state.
+[Communication](GameTheoryLib/Repeated/StochasticFolk/Communication.lean)
+makes feasibility independent of the initial state. Under irreducibility,
+interior feasibility and strict individual rationality at a single state suffice.
+In a [two-state dilemma](GameTheoryLib/Examples/Repeated/StochasticPrisonersDilemma.lean),
+patient players sustain the exact cooperative payoff from a boom or a slump.
+Both values approach $11/4$, while the pure minmax approaches $1/4$.
 
 ### How the Upcoming Tracks Connect
 

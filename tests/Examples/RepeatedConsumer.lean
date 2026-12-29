@@ -576,6 +576,56 @@ example {T : ℕ} (hT : 0 < T) (p q : ℕ → MixedStrategy Bool)
 
 end RepeatedMatchingPennies
 
+section StochasticPrisonersDilemma
+
+open StochasticPrisonersDilemma StochasticGame Filter Topology
+
+private noncomputable def halfDiscount : Discount := ⟨1/2, by constructor <;> norm_num⟩
+
+example : game.CommunicatesWithout true := irreducible.communicatesWithout true
+
+-- A slump and a boom have different values at the same discount.
+example : (game.withDiscount halfDiscount).pureValue (purePolicy cooperate) false true = 19/8 := by
+  rw [cooperation_value]
+  norm_num [cooperationValue, halfDiscount]
+
+example : (game.withDiscount halfDiscount).pureValue (purePolicy cooperate) true true = 23/8 := by
+  rw [cooperation_value]
+  norm_num [cooperationValue, halfDiscount]
+
+example : (game.withDiscount halfDiscount).pureMinmax true false = 1/8 := by
+  rw [(security _ _).pureMinmax_eq]
+  norm_num [securityValue, halfDiscount]
+
+example : (game.withDiscount halfDiscount).pureValue (purePolicy (reward true)) false true = -1/3 := by
+  rw [reward_value]
+  norm_num [rewardValue, halfDiscount]
+
+example (s i : Bool) : game.limitingMinmax i s = 1/4 := limiting_minmax i s
+
+example (s : Bool) :
+    Tendsto (fun d => (game.withDiscount d).pureValue (purePolicy (reward true)) s false)
+      atTop (𝓝 3) := reward_limit true s false
+
+-- The policy itself is vulnerable at every discount, yet its payoff is sustainable.
+example (d : Discount) : ¬ (Plan.ofPolicy cooperate).IsSPE (game.withDiscount d) := by
+  intro h
+  have he := ((Plan.ofPolicy cooperate).isSPE_iff _).mp h () false true true
+  have hv (u : Unit) (y : Bool) :
+      (Plan.ofPolicy cooperate).value (game.withDiscount d) u y true = cooperationValue d y :=
+    ((game.withDiscount d).pureValue_policy cooperate y true).symm.trans (cooperation_value d y true)
+  simp only [hv] at he
+  simp only [Plan.eval, Plan.ofPolicy, Convexity.iConvexComb_single] at he
+  exact (deviation_gain d false true).not_ge he
+
+example : ∀ᶠ d : Discount in atTop,
+    (fun s _ => cooperationValue d s) ∈ (game.withDiscount d).spePayoffs :=
+  eventually_cooperation
+
+example : game.PatientPayoff (fun _ _ => 11/4) := folk
+
+end StochasticPrisonersDilemma
+
 section TruncatedTarget
 
 open TruncatedTarget VectorGame

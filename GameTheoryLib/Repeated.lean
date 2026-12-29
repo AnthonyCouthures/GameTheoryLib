@@ -8,10 +8,11 @@ public import GameTheoryLib.Repeated.NoRegret
 public import GameTheoryLib.Repeated.PrivateMonitoring
 public import GameTheoryLib.Repeated.PublicMonitoring
 public import GameTheoryLib.Repeated.Stochastic
+public import GameTheoryLib.Repeated.StochasticFolk
 
 /-!
 # Repeated and stochastic games
 
-Folk theorems, public monitoring, belief-free play with private signals,
-stochastic games, learning, approachability and zero-sum play with private information.
+Repeated and stochastic folk theorems, public and private monitoring, learning,
+approachability and zero-sum play with private information.
 -/

@@ -1827,6 +1827,27 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan & Read.** [Implementation and handoff notes](plans/10E1.md).
 `[MS06]` §12.2 and §§14.1–14.2, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
 
+### 10E2 Stochastic-game folk theorems
+
+- [x] Connect [normalized public plans](GameTheoryLib/Repeated/StochasticFolk/Plan.lean)
+  to the stationary values of 5G. Prove [one-shot verification](GameTheoryLib/Repeated/StochasticFolk/Verification.lean)
+  against behavioral deviations and [pure self-generation](GameTheoryLib/Repeated/StochasticFolk/SelfGeneration.lean)
+  indexed by the next physical state.
+- [x] Attain the [pure dynamic minmax](GameTheoryLib/Repeated/StochasticFolk/Minmax.lean)
+  with stationary policies and prove [convergence as patience increases](GameTheoryLib/Repeated/StochasticFolk/SecurityLimit.lean)
+  by [finite Markov chain decomposition](GameTheoryLib/MathlibExtras/MarkovLimit.lean).
+- [x] Use [public stopping rules](GameTheoryLib/Repeated/StochasticFolk/Renewal.lean)
+  and [player-specific punishments](GameTheoryLib/Repeated/StochasticFolk/Punishment.lean)
+  to sustain [stationary targets and targets feasible from every state](GameTheoryLib/Repeated/StochasticFolk/FolkTheorem.lean).
+  Prove the [communicating and irreducible cases](GameTheoryLib/Repeated/StochasticFolk/Communication.lean),
+  including the one-state test for interior targets under irreducibility.
+- [x] In a [stochastic prisoners' dilemma](GameTheoryLib/Examples/Repeated/StochasticPrisonersDilemma.lean),
+  verify a profitable deviation against unconditional cooperation and sustain
+  its payoff in equilibrium for sufficiently high discounts.
+
+**Plan & Read.** [Implementation and handoff notes](plans/10E2.md).
+`[MS06]` §§5.5 and 5.7, especially Propositions 5.7.3–5.7.5 and p. 199.
+
 ---
 
 ## Completion checks

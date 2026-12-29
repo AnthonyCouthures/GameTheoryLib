@@ -126,6 +126,29 @@ example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discounted
 
 end DiscountedChains
 
+section DiscountedComparison
+
+open Convexity
+
+variable {X : Type*} {δ M : ℝ} {f g : X → ℝ} (P : X → StdSimplex ℝ X)
+
+example (hδ : δ < 1) (hm : ∀ x, f x ≤ g x + M)
+    (h : ∀ K, (∀ x, f x ≤ g x + K) → ∀ x, f x ≤ g x + δ * K) : f ≤ g :=
+  le_of_discounted_gap hδ ⟨M, hm⟩ h
+
+example (hf : ∀ x, |f x| ≤ M) (n : ℕ) (x : X) : |(nextMean P)^[n] f x| ≤ M :=
+  abs_iterate_nextMean_le P hf n x
+
+example (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hf : ∀ x, |f x| ≤ M) (x : X) :
+    |markovAverage P δ f x| ≤ M :=
+  abs_markovAverage_le h₀ h₁ hf x
+
+example (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hf : ∀ x, |f x| ≤ M) (x : X) :
+    markovAverage P δ f x = (1 - δ) * f x + δ * (P x).iConvexComb (markovAverage P δ f) :=
+  markovAverage_eq h₀ h₁ hf x
+
+end DiscountedComparison
+
 section DiscountedExpectations
 
 open Convexity
@@ -379,6 +402,21 @@ example (X : EdgeFlow G) :
   (GraphFlow.helmholtz G).existsUnique X
 
 end Graph
+
+section MarkovLimits
+
+open Convexity Filter Topology
+
+variable {S : Type*} [Finite S] (P : S → StdSimplex ℝ S) (f : S → ℝ)
+
+example : ∃ g h : S → ℝ, nextMean P g = g ∧ f = h - nextMean P h + g :=
+  exists_harmonic_decomposition P f
+
+example {d : ℕ → ℝ} (hd : Tendsto d atTop (𝓝 1)) (h : ∀ n, d n ∈ Set.Ico (0 : ℝ) 1) :
+    ∃ g : S → ℝ, ∀ s, Tendsto (fun n => markovAverage P (d n) f s) atTop (𝓝 (g s)) :=
+  exists_tendsto_markovAverage P hd h f
+
+end MarkovLimits
 
 section MirrorMaps
 
