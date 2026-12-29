@@ -14,6 +14,7 @@ public import GameTheoryLib.Examples.Repeated.LogisticHedge
 public import GameTheoryLib.Examples.Repeated.MinimaxVsNashReversion
 public import GameTheoryLib.Examples.Repeated.MixedMinimaxPunishment
 public import GameTheoryLib.Examples.Repeated.NoRegret
+public import GameTheoryLib.Examples.Repeated.NoisyPrisonersDilemma
 public import GameTheoryLib.Examples.Repeated.OneMistake
 public import GameTheoryLib.Examples.Repeated.OnlineLinear
 public import GameTheoryLib.Examples.Repeated.OpposingStates

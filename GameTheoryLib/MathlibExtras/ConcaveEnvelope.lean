@@ -33,15 +33,53 @@ open scoped Pointwise
 
 section ConvexHull
 
-variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [IsTopologicalAddGroup E]
-  [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+
+/-- Carathéodory on a prescribed finite alphabet. Unused labels have zero
+mass and still name points in the original set. -/
+theorem exists_fin_simplex_of_mem_convexHull [FiniteDimensional ℝ E] {K : Set E} {x : E}
+    (hx : x ∈ convexHull ℝ K)
+    {n : ℕ} (hn : Module.finrank ℝ E + 1 ≤ n) :
+    ∃ (p : StdSimplex ℝ (Fin n)) (f : Fin n → E), (∀ i, f i ∈ K) ∧
+      ∑ i, p.weights i • f i = x := by
+  classical
+  obtain ⟨z₀, hz₀⟩ := convexHull_nonempty_iff.mp (Set.nonempty_of_mem hx)
+  obtain ⟨ι, _, z, w, hz, hind, hw, hw₁, rfl⟩ := eq_pos_convex_span_of_mem_convexHull hx
+  obtain ⟨e⟩ : Nonempty (ι ↪ Fin n) := Function.Embedding.nonempty_of_card_le (by
+    rw [Fintype.card_fin]
+    exact (AffineIndependent.card_le_finrank_succ hind).trans
+      ((Nat.succ_le_succ (Submodule.finrank_le _)).trans hn))
+  let w₀ : Fin n → ℝ := 0
+  have hw' : ∑ i, Function.extend e w w₀ i = 1 := by
+    rw [← hw₁]
+    exact (Fintype.sum_of_injective e e.injective w (Function.extend e w w₀)
+      (fun i hi => Function.extend_apply' w w₀ i hi)
+      fun i => (e.injective.extend_apply w w₀ i).symm).symm
+  refine ⟨⟨Finsupp.equivFunOnFinite.symm (Function.extend e w w₀), ?_, ?_⟩,
+    Function.extend e z fun _ => z₀, fun i => ?_, ?_⟩
+  · intro i
+    by_cases hi : ∃ j, e j = i
+    · obtain ⟨j, rfl⟩ := hi
+      simpa [e.injective.extend_apply] using (hw j).le
+    · simp [Function.extend_apply' _ _ _ hi, w₀]
+  · rw [Finsupp.sum_fintype _ _ fun _ => rfl]
+    exact hw'
+  · by_cases hi : ∃ j, e j = i
+    · obtain ⟨j, rfl⟩ := hi
+      simpa [e.injective.extend_apply] using hz ⟨j, rfl⟩
+    · simpa [Function.extend_apply' _ _ _ hi] using hz₀
+  · change ∑ i, Function.extend e w w₀ i • Function.extend e z (fun _ => z₀) i = _
+    refine (Fintype.sum_of_injective e e.injective (fun i => w i • z i) _ (fun i hi => ?_)
+      fun i => ?_).symm
+    · simp [Function.extend_apply' _ _ _ hi, w₀]
+    · simp [e.injective.extend_apply]
+
+variable [TopologicalSpace E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [FiniteDimensional ℝ E]
 
 /-- In a space of finite dimension, the convex hull of a compact set is compact. By Carathéodory's
 theorem, a bounded number of points suffices for every element of the hull. -/
 theorem isCompact_convexHull {K : Set E} (hK : IsCompact K) : IsCompact (convexHull ℝ K) := by
   classical
-  rcases K.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
-  · simp
   let n := Module.finrank ℝ E + 1
   let S : Set (Fin n → ℝ) := Set.range fun p : StdSimplex ℝ (Fin n) => (p.weights : Fin n → ℝ)
   have hS : IsCompact S :=
@@ -51,39 +89,25 @@ theorem isCompact_convexHull {K : Set E} (hK : IsCompact K) : IsCompact (convexH
   convert (hS.prod (isCompact_univ_pi fun _ : Fin n => hK)).image hφ using 1
   apply Set.Subset.antisymm
   · intro x hx
-    obtain ⟨ι, _, z, w, hz, hind, hw, hw₁, rfl⟩ := eq_pos_convex_span_of_mem_convexHull hx
-    obtain ⟨e⟩ : Nonempty (ι ↪ Fin n) := Function.Embedding.nonempty_of_card_le (by
-      rw [Fintype.card_fin]
-      exact (AffineIndependent.card_le_finrank_succ hind).trans
-        (Nat.succ_le_succ (Submodule.finrank_le _)))
-    let w₀ : Fin n → ℝ := 0
-    have hw' : ∑ i, Function.extend e w w₀ i = 1 := by
-      rw [← hw₁]
-      exact (Fintype.sum_of_injective e e.injective w (Function.extend e w w₀)
-        (fun i hi => Function.extend_apply' w w₀ i hi)
-        fun i => (e.injective.extend_apply w w₀ i).symm).symm
-    refine ⟨(Function.extend e w w₀, Function.extend e z fun _ => z₀), ⟨?_, fun i _ => ?_⟩, ?_⟩
-    · refine ⟨⟨Finsupp.equivFunOnFinite.symm (Function.extend e w w₀), fun i => ?_, ?_⟩, rfl⟩
-      · by_cases hi : ∃ j, e j = i
-        · obtain ⟨j, rfl⟩ := hi
-          simpa [e.injective.extend_apply] using (hw j).le
-        · simp [Function.extend_apply' _ _ _ hi, w₀]
-      · rw [Finsupp.sum_fintype _ _ fun _ => rfl]
-        exact hw'
-    · by_cases hi : ∃ j, e j = i
-      · obtain ⟨j, rfl⟩ := hi
-        simpa [e.injective.extend_apply] using hz ⟨j, rfl⟩
-      · simpa [Function.extend_apply' _ _ _ hi] using hz₀
-    · refine (Fintype.sum_of_injective e e.injective (fun i => w i • z i) _ (fun i hi => ?_)
-        fun i => ?_).symm
-      · simp [Function.extend_apply' _ _ _ hi, w₀]
-      · simp [e.injective.extend_apply]
+    obtain ⟨p, f, hf, he⟩ := exists_fin_simplex_of_mem_convexHull hx le_rfl
+    exact ⟨(p.weights, f), ⟨⟨p, rfl⟩, fun i _ => hf i⟩, he⟩
   · rintro _ ⟨⟨_, z⟩, ⟨⟨p, rfl⟩, hz⟩, rfl⟩
     refine (convex_convexHull ℝ K).sum_mem (fun i _ => p.weights_nonneg i) ?_ fun i _ =>
       subset_convexHull ℝ K (hz i trivial)
     simp
 
 end ConvexHull
+
+/-- Averaging each coordinate under the same finitely supported law gives a
+point of the convex hull, even for an infinite index set. -/
+theorem average_mem_convexHull {I J : Type*} {K : Set (J → ℝ)}
+    (p : StdSimplex ℝ I) {f : I → J → ℝ} (hf : ∀ i, f i ∈ K) :
+    (fun j => p.iConvexComb fun i => f i j) ∈ convexHull ℝ K := by
+  have h := (convex_convexHull ℝ K).sum_mem (t := p.weights.support) (w := p.weights)
+    (fun i _ => p.weights_nonneg i) p.total (fun i _ => subset_convexHull ℝ K (hf i))
+  convert h using 1
+  funext j
+  simp only [iConvexComb_eq_sum, Finsupp.sum, Finset.sum_apply, Pi.smul_apply]
 
 variable {ι : Type*} {f g : StdSimplex ℝ ι → ℝ}
 

@@ -89,6 +89,38 @@ theorem integral_tsum_eq (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n
         Finset.sum_neg_distrib, le_refl])
   simpa only [mul_neg, tsum_neg, integral_neg, neg_le_neg_iff] using h
 
+section Discrete
+
+omit [MeasurableSpace X] [MeasurableSingletonClass X]
+
+/-- Expected discounted sum for a finite alphabet with the discrete σ-algebra. -/
+@[expose] noncomputable def expectedSum (β : ℝ)
+    (p : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X)
+    (r : (n : ℕ) → (Fin n → X) → X → ℝ) : ℝ :=
+  letI : MeasurableSpace X := ⊤
+  letI : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  ∫ x, ∑' n : ℕ, β ^ n * r n (past n x) (x n) ∂law p
+
+/-- A bounded family of upper estimates bounds the discrete path expectation. -/
+theorem expectedSum_le (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n u x| ≤ R)
+    (hB : ∀ n u, |W n u| ≤ B)
+    (hW : ∀ n u, ((p n u).iConvexComb fun x => r n u x + β * W (n + 1) (Fin.snoc u x)) ≤ W n u) :
+    expectedSum β p r ≤ W 0 Fin.elim0 := by
+  let : MeasurableSpace X := ⊤
+  let : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  exact integral_tsum_le p h₀ h₁ hr hB hW
+
+/-- Exact one-step identities determine the discrete path expectation. -/
+theorem expectedSum_eq (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n u x| ≤ R)
+    (hB : ∀ n u, |W n u| ≤ B)
+    (hW : ∀ n u, ((p n u).iConvexComb fun x => r n u x + β * W (n + 1) (Fin.snoc u x)) = W n u) :
+    expectedSum β p r = W 0 Fin.elim0 := by
+  let : MeasurableSpace X := ⊤
+  let : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  exact integral_tsum_eq p h₀ h₁ hr hB hW
+
+end Discrete
+
 end
 
 end GameTheoryLib.MathlibExtras.Trajectory

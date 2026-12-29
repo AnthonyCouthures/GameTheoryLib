@@ -124,10 +124,11 @@ GameTheoryLib/
 ├── MathlibExtras/                      (reusable pure-math helpers added as needed)
 │   ├── DiscountedStream.lean             [10A]   Normalized discounted averages & deterministic Bellman telescoping
 │   ├── DiscountedExpectation.lean        [10B2]  Bounded Bellman values on arbitrary state spaces
+│   ├── DiscountedOptimum.lean            [10C]   Discounted maximum and optimal selectors with observed labels
 │   ├── DiscountedTrajectory.lean         [10B2]  Trajectory.integral_tsum_eq complements integral_tsum_le
 │   ├── SimplexTracking.lean              [10B1]  Explicit O(1−δ) greedy simplex-tracking sequence (via Carathéodory)
 │   └── ConcaveEnvelope.lean              [10C]   Reuse `isCompact_convexHull` in finite dimensions
-├── Repeated.lean                       (umbrella: add Discounted, later PublicMonitoring, ...)
+├── Repeated.lean                       (umbrella)
 ├── Repeated/
 │   ├── Approachability/                (existing Phase 5B)
 │   ├── IncompleteInformation/          (existing Phase 5H)
@@ -148,10 +149,17 @@ GameTheoryLib/
 │   │   ├── MixedIncentives.lean          [10B2] Restart after unsupported actions and the SPE lower bound
 │   │   ├── MixedBlock.lean               [10B2] Realized-action compensation during fixed punishment blocks
 │   │   └── MixedFolk.lean                [10B2] Mixed-minmax SPE Folk Theorem ([MS06] Prop. 3.8.1, fixed L + indifference continuations)
-│   ├── PublicMonitoring.lean           (umbrella — Phases 10C–10D; imports Information/Experiments & Repeated/Discounted/Defs)
+│   ├── PublicMonitoring.lean           (umbrella — Phases 10C–10D)
 │   ├── PublicMonitoring/
-│   │   ├── Defs.lean                     [10C]  Public monitoring channel (Experiment G.Profile Y), private-deviation immunity, finite-alphabet public correlation, PPE
-│   │   ├── SelfGeneration.lean           [10C]  APS (1990) decomposability, B(W) & co(B(W)), factorization, compactness, monotonicity
+│   │   ├── Defs.lean                     [10C]  Public experiment, signal-contingent promises and B(W)
+│   │   ├── Strategies.lean               [10C]  Public plans and normalized payoffs
+│   │   ├── Deviation.lean                [10C]  PPE against private deviations and the one-shot test
+│   │   ├── BestReply.lean                [10C]  Deterministic public best replies
+│   │   ├── SelfGeneration.lean           [10C]  APS self-generation and factorization with finite lotteries
+│   │   ├── Perfect.lean                  [10C]  Equivalence with behavioral SPE
+│   │   ├── Compact.lean                  [10C]  Compactness and nested intersections
+│   │   ├── Iteration.lean                [10C]  Iteration from the feasible hull
+│   │   ├── Discount.lean                 [10C]  Raising the discount and local self-generation
 │   │   ├── BlackwellOrder.lean           [10C]  Kandori (1992): B_Q(W) ⊆ B_P(co(W)) & E^pc(δ; Q) ⊆ E^pc(δ; P)
 │   │   ├── HalfSpace.lean                [10D]  Score upper bounds k*(λ) & bounding set M ⊆ F* (Fudenberg–Levine 1994)
 │   │   └── FolkTheorem.lean              [10D]  Closed-ball local self-generation (FL 1994), pairwise full rank & FLM (1994) Folk Theorem
@@ -241,6 +249,10 @@ observable mixtures or public correlation.
 ---
 
 ### Phase 10C · Imperfect Public Monitoring Foundations (APS 1990 & Kandori 1992)
+
+See the [implementation and handoff notes](10C.md) for the all-state PPE
+test, the finite public lottery construction and the interface for 10D.
+
 **Goal:** Introduce noisy public observation channels into repeated games,
 connect them directly to `Information/Experiments/`, and formalize APS
 self-generation and Kandori's Blackwell monotonicity theorem with public

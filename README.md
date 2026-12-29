@@ -146,6 +146,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   with Blackwell garbling comparison for Bayes and minimax risk.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
+  [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
   [Approachability](GameTheoryLib/Repeated/Approachability.lean),
   [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
@@ -153,7 +154,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
   discounted repeated games (one-shot deviations, Nash reversion, optimal
   penal codes and folk theorems for pure and mixed minmax without public
-  randomization), discounted zero-sum stochastic games
+  randomization), perfect public equilibria under noisy monitoring,
+  self-generation and Blackwell comparison with public correlation,
+  discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate
   for independent gradient play in Markov potential games, finite-time Hedge

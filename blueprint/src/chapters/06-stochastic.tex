@@ -47,6 +47,9 @@ learning in the \texttt{Repeated/} pillar.
         one-shot deviations against behavioral play.
         \leanmod{GameTheoryLib.Repeated.Discounted.MixedFolk} sustains
         strictly rational targets in full-dimensional finite games.
+  \item \textbf{Imperfect public monitoring (Phase~10C).}
+        \leanmod{GameTheoryLib.Repeated.PublicMonitoring} characterizes perfect
+        public equilibria and compares signal precision with public correlation.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -2012,4 +2015,204 @@ Throughout this section, each player's stage payoffs are bounded.
   With independent guesses some bit has probabilities summing to at most
   one, hence product at most $1/4$. Fair independent guesses attain that
   bound. Copying one private fair bit doubles the chance of a joint hit.
+\end{proof}
+
+\section{Imperfect public monitoring}
+
+\begin{definition}[Public plans and perfect public equilibrium]
+  \label{def:public-plan}
+  \lean{GameTheoryLib.PublicGame, GameTheoryLib.PublicGame.PublicStrategy, GameTheoryLib.PublicGame.Plan, GameTheoryLib.PublicGame.ofHistory, GameTheoryLib.PublicGame.ofPublicProfile, GameTheoryLib.PublicGame.Plan.payoff, GameTheoryLib.PublicGame.Deviation, GameTheoryLib.PublicGame.Plan.privatePayoff, GameTheoryLib.PublicGame.Plan.IsPPE}
+  \leanok
+  \uses{def:behavioral-spe, def:experiment-garbling, def:trajectory-measure}
+  Fix finite action and signal sets, long-lived players and a common
+  discount $0\le\delta<1$. After action profile $a$, an experiment
+  $P(\cdot\mid a)$ produces a public signal $y$. The payoffs $u_i(a)$
+  are ex ante stage payoffs. Each player remembers their own actions.
+  In public state $w$ a finite lottery selects a public label $o$ before
+  players independently mix according to $\alpha(w,o)$. The next state
+  depends on $(w,o,y)$. The state may record the entire public history.
+  A perfect public equilibrium (PPE) rules out any profitable unilateral
+  continuation strategy after every state and label, even those of
+  probability zero. A deviator can use the history of $(o,a_i,y)$ and
+  the current label. See \cite[\S7.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Public best replies and the one-shot test]
+  \label{thm:public-reply}
+  \lean{GameTheoryLib.MathlibExtras.exists_discounted_maximum, GameTheoryLib.PublicGame.Plan.exists_public_bestReply, GameTheoryLib.PublicGame.Plan.payoff_eq, GameTheoryLib.PublicGame.Plan.isPPE_iff, GameTheoryLib.PublicGame.Plan.isPPE_iff_enforces, GameTheoryLib.PublicGame.payoff_perfect, GameTheoryLib.PublicGame.isPPE_perfect_iff}
+  \leanok
+  \uses{def:public-plan, thm:behavioral-generation}
+  Against any public opponents one deterministic public rule is optimal
+  at every state and label among all private behavioral replies. A plan
+  is a PPE exactly when replacing one prescribed action by any pure
+  action and then resuming play never improves the conditional payoff.
+  For the identity experiment without lotteries, each behavioral profile
+  has the same continuation payoffs and passes exactly the behavioral
+  SPE test. See \cite[Lemma~7.1.1 and Propositions~7.1.1--7.1.2]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:trajectory-measure, thm:behavioral-generation}
+  Maximize over actions after seeing the label and average these maxima
+  over the lottery. This monotone Bellman map has a fixed point on the
+  complete lattice of functions bounded by the stage payoff bound.
+  Select a maximizer for each state and label. Integrating the Bellman
+  inequalities on the deviator's trajectory bounds every private reply.
+  Equality holds for the selected rule. The same argument with the
+  prescribed values proves sufficiency of the one-shot inequalities.
+  Necessity follows by playing one pure action and then following the
+  plan. When $y=a$, the public and behavioral recursions coincide.
+\end{proof}
+
+\begin{definition}[Enforceability and decomposition]
+  \label{def:public-generation}
+  \lean{GameTheoryLib.PublicGame.signalLaw, GameTheoryLib.PublicGame.promise, GameTheoryLib.PublicGame.eval, GameTheoryLib.PublicGame.Enforces, GameTheoryLib.PublicGame.enforces_iff, GameTheoryLib.PublicGame.B, GameTheoryLib.PublicGame.ppePayoffs, GameTheoryLib.PublicGame.correlatedPayoffs}
+  \leanok
+  \uses{def:public-plan}
+  A prescription $\alpha$ and promises $\gamma:Y\to K$ deliver
+  \[
+    v_i=(1-\delta)u_i(\alpha)+\delta\sum_y P(y\mid\alpha)\gamma_i(y).
+  \]
+  They enforce $v$ if replacing $\alpha_i$ by any pure action in both
+  terms cannot increase the right side. Write $B(K)$ for all such $v$.
+  Denote the PPE payoffs before the draw by $E$ for a singleton lottery
+  and $E^{\mathrm{pc}}$ for a public device with $|N|+1$ labels.
+\end{definition}
+
+\begin{theorem}[Self-generation and factorization]
+  \label{thm:public-generation}
+  \lean{GameTheoryLib.MathlibExtras.exists_fin_simplex_of_mem_convexHull, GameTheoryLib.PublicGame.generated_labels, GameTheoryLib.PublicGame.selfGeneration_B, GameTheoryLib.PublicGame.selfGeneration_convexHull, GameTheoryLib.PublicGame.ppePayoffs_eq, GameTheoryLib.PublicGame.correlatedPayoffs_eq, GameTheoryLib.PublicGame.payoffs_subset_correlatedPayoffs, GameTheoryLib.PublicGame.ppePayoffs_perfect}
+  \leanok
+  \uses{def:public-generation, thm:public-reply}
+  For bounded $K$, if $K\subseteq B(K)$ then $B(K)\subseteq E$.
+  The same implication holds with $\mathrm{co}\,B$ and $E^{\mathrm{pc}}$.
+  In particular,
+  \[
+    E=B(E),\qquad E^{\mathrm{pc}}=\mathrm{co}\,B(E^{\mathrm{pc}}).
+  \]
+  Any finite public lottery gives payoffs in $E^{\mathrm{pc}}$.
+  Under perfect monitoring $E$ is exactly the behavioral SPE payoff set.
+  These are finite-signal, mixed-action versions of the recursion of
+  \cite{AbreuPearceStacchetti1990}, following
+  \cite[\S7.3]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-reply, thm:behavioral-generation}
+  Use promised vectors as public states and choose a decomposition at
+  each state. Boundedness identifies these promises with the plan's path
+  payoffs, so the one-shot test proves optimality. Adjoining any one
+  generated vector to $K$ preserves boundedness and self-generation.
+  Conversely each equilibrium decomposes its values using its own successor
+  states. Carath\'eodory's theorem realizes every convex combination using
+  at most $|N|+1$ labels. On the identity channel use behavioral
+  self-generation for the reverse payoff inclusion.
+\end{proof}
+
+\begin{theorem}[Compactness and decreasing iteration]
+  \label{thm:public-iteration}
+  \lean{GameTheoryLib.PublicGame.isCompact_B, GameTheoryLib.PublicGame.B_iInter, GameTheoryLib.PublicGame.isCompact_ppePayoffs, GameTheoryLib.PublicGame.isCompact_correlatedPayoffs, GameTheoryLib.PublicGame.convex_correlatedPayoffs, GameTheoryLib.PublicGame.correlatedPayoffs_subset_feasiblePayoffs, GameTheoryLib.PublicGame.iInter_iterate_B}
+  \leanok
+  \uses{thm:public-generation}
+  Both payoff sets are compact and $E^{\mathrm{pc}}$ is convex. Starting
+  from the feasible hull $F^\dagger$, successive applications of $B$
+  give decreasing compact sets with
+  \[
+    \bigcap_{n\ge 0} B^n(F^\dagger)=E\subseteq E^{\mathrm{pc}}\subseteq F^\dagger.
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-generation}
+  Incentive inequalities are closed in the action probabilities and
+  signal promises. Thus $B$ maps compact sets to compact sets. So does
+  convexification in finite dimension. Each bounded payoff set has a
+  self-generating closure and hence equals it. A linear functional
+  separating a correlated payoff from the feasible hull would violate
+  factorization at its maximum. Finally $B$ preserves decreasing compact
+  intersections. For each fixed payoff, intersect the nested compact sets
+  of decompositions, retaining all signal promises together. The limit
+  set is self-generating and contains $E$ by monotonicity.
+\end{proof}
+
+\begin{theorem}[Patience and local self-generation]
+  \label{thm:public-patience}
+  \lean{GameTheoryLib.PublicGame.enforce_higher_discount, GameTheoryLib.PublicGame.subset_ppePayoffs_higher_discount, GameTheoryLib.PublicGame.ppePayoffs_higher_discount, GameTheoryLib.PublicGame.correlatedPayoffs_higher_discount, GameTheoryLib.PublicGame.LocallySelfGenerating, GameTheoryLib.PublicGame.eventually_selfGeneration}
+  \leanok
+  \uses{thm:public-generation}
+  For $0\le\delta<d<1$, every bounded convex set self-generating at
+  $\delta$ lies in $E(d)$, and $E^{\mathrm{pc}}(\delta)\subseteq E^{\mathrm{pc}}(d)$.
+  Suppose $K$ is compact and convex and each point has a relative
+  neighborhood in $K$ decomposable on $K$ at some local discount.
+  Then $K\subseteq B_d(K)\subseteq E(d)$ for all sufficiently high $d$.
+  See \cite[Proposition~7.3.4 and Corollaries~7.3.2--7.3.3]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-generation}
+  For a decomposition of $v$, replace each $\gamma(y)$ by
+  $t\gamma(y)+(1-t)v$ with $t=\delta(1-d)/(d(1-\delta))$.
+  Every unilateral gain scales by $(1-d)/(1-\delta)$, preserving delivery
+  and incentives. Convexity keeps the promises in the set. Apply this
+  to each component of a public lottery. For the local claim take a
+  finite subcover and raise every local discount above their maximum.
+\end{proof}
+
+\begin{theorem}[Blackwell comparison of public signals]
+  \label{thm:public-blackwell}
+  \lean{GameTheoryLib.PublicGame.enforce_of_garbling, GameTheoryLib.PublicGame.B_subset_of_garbling, GameTheoryLib.PublicGame.B_subset_of_garbling_of_convex, GameTheoryLib.PublicGame.ppePayoffs_subset_of_garbling, GameTheoryLib.PublicGame.correlatedPayoffs_subset_of_garbling}
+  \leanok
+  \uses{def:experiment-garbling, thm:public-generation}
+  For fixed ex ante payoffs, let $Q$ be a garbling of $P$. Then
+  \[
+    B_Q(K)\subseteq B_P(\mathrm{co}\,K),\qquad
+    E_Q^{\mathrm{pc}}\subseteq E_P^{\mathrm{pc}}.
+  \]
+  If $E_Q$ is convex then $E_Q\subseteq E_P$ as well.
+  See \cite{Kandori1992} and \cite[Proposition~7.4.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:experiment-garbling, thm:public-generation}
+  Write $Q=PL$. Keep the prescribed actions and promise
+  $\sum_z L(z\mid y)\gamma(z)$ after $y$. This preserves the expected
+  continuation conditional on every action profile, including deviations.
+  The new promises lie in the convex hull of $K$. With public correlation
+  the equilibrium payoff set is already convex, so self-generation applies.
+\end{proof}
+
+\begin{proposition}[A noisy prisoners' dilemma]
+  \label{prop:noisy-dilemma}
+  \lean{GameTheoryLib.Examples.NoisyPrisonersDilemma.policy_payoff, GameTheoryLib.Examples.NoisyPrisonersDilemma.grim_iff, GameTheoryLib.Examples.NoisyPrisonersDilemma.forgiving_iff, GameTheoryLib.Examples.NoisyPrisonersDilemma.thin_garbling, GameTheoryLib.Examples.NoisyPrisonersDilemma.grim_cutoffs, GameTheoryLib.Examples.NoisyPrisonersDilemma.strict_garbling}
+  \leanok
+  \uses{thm:public-reply, thm:public-blackwell}
+  Let $(T,R,P,S)=(3,2,0,-1)$ and let $p,q,r$ be the probabilities of
+  good output with two, one or zero players exerting effort, respectively.
+  Grim trigger is a PPE exactly when $\delta(3p-2q)\ge 1$. Cooperating
+  after good output and shirking after bad output is a PPE exactly when
+  \[
+    \delta(3p-2q-r)\ge 1,\qquad \delta(p+2q-3r)\le 1.
+  \]
+  For $(p,q,r)=(9/10,1/5,1/10)$, suppressing one fifth of good reports
+  raises the grim threshold from $10/23$ to $25/46$. Replacing reports
+  by a fresh fair coin strictly shrinks $E^{\mathrm{pc}}$ at $\delta=1/2$.
+  See \cite[\S7.2]{MailathSamuelson2006} for the two policies.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-reply, thm:public-blackwell, thm:public-iteration}
+  The value gap between cooperation and punishment is
+  $2(1-\delta)/(1-\delta(p-s))$, with recovery probability $s=0$
+  under grim and $s=r$ under forgiveness. Check both one-shot gains
+  using this gap. At discount one half, informative grim pays each
+  player $20/11$. Independent reports cannot reward effort. Every
+  enforceable prescription is then a stage Nash equilibrium, which
+  yields zero. Maximizing each coordinate over the compact correlated
+  set bounds it above by zero.
 \end{proof}
