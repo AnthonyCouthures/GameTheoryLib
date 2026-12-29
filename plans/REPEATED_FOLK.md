@@ -189,6 +189,10 @@ Nash-reversion theorem.
 ---
 
 ### Phase 10B1 · Pure-Strategy Folk Theorems, Penal Codes & Deterministic Convexification
+
+See the [implementation plan and proof notes](10B1.md) for the proved generality,
+the exact test for simple profiles and the interfaces for 10B2 and 10C.
+
 **Goal:** Upgrade punishments from stage Nash equilibria to pure-action minmax
 payoffs, formalize Abreu's optimal penal codes, prove explicit $`O(1-\delta)`$
 deterministic convexification on the simplex, and prove both the 2-player and

@@ -1742,7 +1742,7 @@ all imitative dynamics.
 ## 10 Discounted repeated games
 
 The [Phase 10 outline](plans/REPEATED_FOLK.md) starts with perfect monitoring.
-Later subphases cover folk theorems (10B), public monitoring (10C–10D) and
+Later subphases cover mixed minmax (10B2), public monitoring (10C–10D) and
 other observation structures (10E).
 
 ### 10A Pure strategies and Nash reversion
@@ -1757,6 +1757,27 @@ other observation structures (10E).
 
 **Plan & Read.** [Implementation plan](plans/10A.md). `[MS06]` §§2.1–2.2, 2.6.1
 and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
+
+### 10B1 Pure folk theorems and optimal penal codes
+
+- [x] Prove [automaton verification](GameTheoryLib/Repeated/Discounted/Automaton.lean),
+  [self-generation and compactness](GameTheoryLib/Repeated/Discounted/SelfGeneration.lean)
+  and [Abreu's optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean).
+  Compactness allows an empty payoff set. Existence of an optimal code assumes a pure SPE.
+- [x] [Track simplex weights](GameTheoryLib/MathlibExtras/SimplexTracking.lean) with explicit
+  $O(1-δ)$ error. Realize [every convex-hull target](GameTheoryLib/Repeated/Discounted/Convexification.lean)
+  exactly for patient players and extend Friedman's theorem.
+- [x] Prove the [pure minmax bound and attainment](GameTheoryLib/Repeated/Discounted/PureMinmax.lean)
+  and the [two-player and player-specific punishment theorems](GameTheoryLib/Repeated/Discounted/PureFolk.lean).
+  A fixed punishment length suffices without public randomization.
+- [x] Prove the [folk theorems under NEU and full dimension](GameTheoryLib/Repeated/Discounted/NonEquivalentUtilities.lean)
+  using [coordinate separation](GameTheoryLib/MathlibExtras/CoordinateSeparation.lean).
+  The result covers the lower boundary subject to strict individual rationality.
+- [x] [Separate minmax punishment from Nash reversion and show failure for three players](GameTheoryLib/Examples/Repeated/MinimaxVsNashReversion.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10B1.md).
+`[MS06]` §§2.3–2.6, 3.3–3.5 and 3.7, `[MSZ20]` §§13.6–13.7,
+`[Abr88]`, `[ADS94]`, `[FM86]`, `[FM91]` and `[Sor86]`.
 
 ---
 

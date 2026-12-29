@@ -12,18 +12,27 @@ visited history charge the current reward and use the prescribed continuation
 as a bound on future rewards. Discounting makes the terminal bound vanish.
 -/
 
-namespace GameTheoryLib.RepeatedGame
+namespace GameTheoryLib
 
 public section
 
 open MathlibExtras Filter
 
-variable {N : Type*} (G : RepeatedGame N) {t : ℕ} {δ M : ℝ}
+variable {N : Type*}
+
+/-- In a finite game each player's payoff is bounded over all pure profiles. -/
+theorem StrategicGame.boundedPayoff_of_finite (S : StrategicGame N ℝ) [Finite S.Profile]
+    (i : N) : S.BoundedPayoff i := by
+  obtain ⟨C, hC⟩ := (Set.finite_range fun a => |S.payoff a i|).bddAbove
+  exact ⟨C, fun a => hC ⟨a, rfl⟩⟩
+
+namespace RepeatedGame
+
+variable (G : RepeatedGame N) {t : ℕ} {δ M : ℝ}
 
 /-- Finite stage games automatically have bounded payoffs, separately for each player. -/
-theorem boundedPayoff_of_finite [Finite G.stage.Profile] (i : N) : G.BoundedPayoff i := by
-  obtain ⟨C, hC⟩ := (Set.finite_range fun a => |G.stage.payoff a i|).bddAbove
-  exact ⟨C, fun a => hC ⟨a, rfl⟩⟩
+theorem boundedPayoff_of_finite [Finite G.stage.Profile] (i : N) : G.BoundedPayoff i :=
+  G.stage.boundedPayoff_of_finite i
 
 private theorem action_cast (σ : G.Profile) {n m : ℕ} (e : n = m) (h : G.History m) :
     G.action σ (h ∘ Fin.cast e) = G.action σ h := by
@@ -192,6 +201,8 @@ theorem isSubgamePerfect_iff_noOneShotGain (hb : ∀ i, G.BoundedPayoff i) (σ :
   exact forall_congr' fun i =>
     G.isOptimalAt_iff_noOneShotGain G.discount_nonneg G.discount_lt_one (hb i) σ
 
+end RepeatedGame
+
 end
 
-end GameTheoryLib.RepeatedGame
+end GameTheoryLib

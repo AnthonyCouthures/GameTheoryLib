@@ -97,6 +97,22 @@ theorem discounted_tsum_le {w : ℕ → ℝ} {v : ℝ} (h₀ : 0 ≤ δ) (h₁ :
   rw [add_zero] at hlim
   exact le_of_tendsto' hlim hsum
 
+/-- A bounded sequence of continuation values satisfying the normalized recursion
+computes the discounted average exactly. -/
+theorem discountedAverage_eq_of_rec {w : ℕ → ℝ} {B : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
+    (hr : ∀ t, |r t| ≤ M) (hw : ∀ t, |w t| ≤ B)
+    (hstep : ∀ t, (1 - δ) * r t + δ * w (t + 1) = w t) :
+    discountedAverage δ r = w 0 := by
+  have hs := hasSum_discountedAverage h₀ h₁ hr
+  refine le_antisymm (discounted_tsum_le h₀ h₁ hs hw fun t => (hstep t).le) ?_
+  apply neg_le_neg_iff.mp
+  apply discounted_tsum_le (r := fun t => -((1 - δ) * r t)) (w := fun t => -w t)
+    (M := B) h₀ h₁
+  · simpa only [mul_neg] using hs.neg
+  · simpa only [abs_neg] using hw
+  · intro t
+    rw [mul_neg, ← neg_add, hstep]
+
 end
 
 end GameTheoryLib.MathlibExtras
