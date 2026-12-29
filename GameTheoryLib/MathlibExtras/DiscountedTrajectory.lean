@@ -2,10 +2,9 @@ module
 
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure
 
+import GameTheoryLib.MathlibExtras.DiscountedStream
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Discounted sums along random sequences
@@ -20,8 +19,7 @@ namespace GameTheoryLib.MathlibExtras.Trajectory
 
 public section
 
-open Convexity Filter Finset MeasureTheory
-open scoped Topology
+open Convexity Filter MeasureTheory
 
 variable {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
   (p : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X) {β R B : ℝ}
@@ -70,26 +68,58 @@ theorem integral_tsum_le (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n
     rw [h]
     exact integral_mono (integrable_past n fun u => (p n u).iConvexComb fun x =>
       r n u x + β * W (n + 1) (Fin.snoc u x)) (integrable_past n (W n)) fun x => hW n _
-  have hsum (n : ℕ) :
-      ∑ k ∈ range n, β ^ k * ∫ x, r k (past k x) (x k) ∂law p + β ^ n * w n ≤ w 0 := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have := mul_le_mul_of_nonneg_left (hstep n) (pow_nonneg h₀ n)
-      rw [sum_range_succ, pow_succ]
-      linarith only [ih, this]
-  have hzero : Tendsto (fun n => β ^ n * w n) atTop (𝓝 0) := by
-    refine squeeze_zero_norm (a := fun n => β ^ n * B) (fun n => ?_) ?_
-    · rw [norm_mul, Real.norm_of_nonneg (pow_nonneg h₀ n)]
-      exact mul_le_mul_of_nonneg_left (hw n) (pow_nonneg h₀ n)
-    · simpa only [zero_mul] using (tendsto_pow_atTop_nhds_zero_of_lt_one h₀ h₁).mul_const B
   have hw₀ : w 0 = W 0 Fin.elim0 := by
     have (x : ℕ → X) : past 0 x = Fin.elim0 := Subsingleton.elim _ _
     simp [w, this]
-  rw [← hw₀]
-  have hlim := (hasSum_integral_discounted p h₀ h₁ hr).tendsto_sum_nat.add hzero
-  rw [add_zero] at hlim
-  exact le_of_tendsto' hlim hsum
+  exact (discounted_tsum_le h₀ h₁ (hasSum_integral_discounted p h₀ h₁ hr) hw hstep).trans_eq hw₀
+
+/-- Exact delivery of bounded promises identifies the expected discounted
+sum, including at a fresh start after any prescribed history. -/
+theorem integral_tsum_eq (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n u x| ≤ R)
+    (hB : ∀ n u, |W n u| ≤ B)
+    (hW : ∀ n u, ((p n u).iConvexComb fun x => r n u x + β * W (n + 1) (Fin.snoc u x)) = W n u) :
+    ∫ x, ∑' n : ℕ, β ^ n * r n (past n x) (x n) ∂law p = W 0 Fin.elim0 := by
+  refine le_antisymm (integral_tsum_le p h₀ h₁ hr hB fun n u => (hW n u).le) ?_
+  have h := integral_tsum_le p (r := fun n u x => -r n u x) (W := fun n u => -W n u)
+    (R := R) (B := B) h₀ h₁ (by simpa only [abs_neg] using hr)
+    (by simpa only [abs_neg] using hB) (by
+      intro n u
+      rw [← hW n u]
+      simp only [mul_neg, ← neg_add, iConvexComb_eq_sum, Finsupp.sum, smul_neg,
+        Finset.sum_neg_distrib, le_refl])
+  simpa only [mul_neg, tsum_neg, integral_neg, neg_le_neg_iff] using h
+
+section Discrete
+
+omit [MeasurableSpace X] [MeasurableSingletonClass X]
+
+/-- Expected discounted sum for a finite alphabet with the discrete σ-algebra. -/
+@[expose] noncomputable def expectedSum (β : ℝ)
+    (p : (n : ℕ) → (Fin n → X) → StdSimplex ℝ X)
+    (r : (n : ℕ) → (Fin n → X) → X → ℝ) : ℝ :=
+  letI : MeasurableSpace X := ⊤
+  letI : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  ∫ x, ∑' n : ℕ, β ^ n * r n (past n x) (x n) ∂law p
+
+/-- A bounded family of upper estimates bounds the discrete path expectation. -/
+theorem expectedSum_le (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n u x| ≤ R)
+    (hB : ∀ n u, |W n u| ≤ B)
+    (hW : ∀ n u, ((p n u).iConvexComb fun x => r n u x + β * W (n + 1) (Fin.snoc u x)) ≤ W n u) :
+    expectedSum β p r ≤ W 0 Fin.elim0 := by
+  let : MeasurableSpace X := ⊤
+  let : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  exact integral_tsum_le p h₀ h₁ hr hB hW
+
+/-- Exact one-step identities determine the discrete path expectation. -/
+theorem expectedSum_eq (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n u x| ≤ R)
+    (hB : ∀ n u, |W n u| ≤ B)
+    (hW : ∀ n u, ((p n u).iConvexComb fun x => r n u x + β * W (n + 1) (Fin.snoc u x)) = W n u) :
+    expectedSum β p r = W 0 Fin.elim0 := by
+  let : MeasurableSpace X := ⊤
+  let : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  exact integral_tsum_eq p h₀ h₁ hr hB hW
+
+end Discrete
 
 end
 

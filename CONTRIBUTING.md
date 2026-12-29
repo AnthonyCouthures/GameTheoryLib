@@ -29,8 +29,9 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 
 | While working on | Quick feedback from the repository root |
 |---|---|
-| One Lean module | `lake build --wfail GameTheoryLib.NormalForm.TwoPlayer` (substitute your module) |
-| Full Lean + audit | `lake build --wfail` then `lake env lean -EhasSorry Audit.lean` |
+| One Lean module + pillar tests | `lake build --wfail GameTheoryLib.NormalForm.TwoPlayer tests.NormalFormConsumer` (substitute your module/suite) |
+| Cached consumer test suite | `lake test --wfail` |
+| Full Lean + tests + audit | `lake build --wfail GameTheoryLib tests` then `lake env lean -EhasSorry Audit.lean` |
 | Website / blueprint / docs only | `node check.mjs --site` or `node website/build.mjs --serve` |
 
 ### Library conventions
@@ -106,11 +107,11 @@ To list a paper from the form, a maintainer adds one entry to
 Run `node check.mjs` before opening a pull request that touches Lean, tests, or
 build configuration (or `node check.mjs --site` for website-, blueprint-, or
 docs-only changes, once a local `website/catalog.json` exists). `node check.mjs`
-checks module/export and statement conventions, builds the library and examples
-with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean), compiles the
-consumer test suites under `tests/` (including
-[tests/Consumer.lean](tests/Consumer.lean)), regenerates `website/catalog.json`
-from Lean, and runs all website tests.
+checks module/style and statement conventions, builds the library, examples,
+papers, and cached consumer test suites under `tests/` (also runnable via
+`lake test`) with `--wfail` and `-EhasSorry`, runs [Audit.lean](Audit.lean),
+refreshes `website/catalog.json` when Lean sources changed, and runs all
+website tests.
 
 ```sh
 git status --short

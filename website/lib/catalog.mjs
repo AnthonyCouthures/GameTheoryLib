@@ -158,14 +158,26 @@ function serialize(data) {
   return lines.join('\n') + '\n'
 }
 
-// After lake build, refresh the gitignored snapshot if it is missing or changed.
-export async function refreshCatalogAsync(leanEnv) {
+/** Check whether `website/catalog.json` already matches the current Lean source digest. */
+export function hasFreshCatalog() {
+  if (!existsSync(root + snapshot)) return false
+  try {
+    return JSON.parse(read(snapshot)).digest === fingerprint()
+  } catch {
+    return false
+  }
+}
+
+// After lake build, refresh the gitignored snapshot if missing, stale, or forced.
+export async function refreshCatalogAsync(leanEnv, force = false) {
+  if (!force && hasFreshCatalog()) return false
   const actual = await inspectAsync(fingerprint(), leanEnv)
   const next = serialize(actual)
   const prev = existsSync(root + snapshot) ? read(snapshot) : null
   if (next !== prev) {
     writeFileSync(root + snapshot, next)
   }
+  return true
 }
 
 export function searchIndex({ chapters, items }) {

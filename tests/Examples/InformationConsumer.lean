@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.Information
 import GameTheoryLib.Examples.Information
 import Mathlib.Tactic.NormNum
 

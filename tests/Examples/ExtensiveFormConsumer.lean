@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.ExtensiveForm
 import GameTheoryLib.Examples.ExtensiveForm
 
 open GameTheoryLib GameTheoryLib.MathlibExtras GameTheoryLib.Examples

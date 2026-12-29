@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
-import { refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
+import { hasFreshCatalog, refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
 
 const { values } = parseArgs({
   options: {
@@ -341,6 +341,8 @@ function checkConventions() {
 }
 
 if (values.site) {
+  console.log('\nChecking GameTheoryLib module and style conventions')
+  checkConventions()
   run(process.execPath, '--test', 'website/test.mjs')
   process.exit(0)
 }
@@ -354,7 +356,7 @@ if (values.cache) {
 
 console.log('\nChecking GameTheoryLib module and style conventions')
 checkConventions()
-run('lake', 'build', '--wfail')
+run('lake', 'build', '--wfail', 'GameTheoryLib', 'tests')
 const leanEnv = resolveLeanEnv()
 
 function runLeanAsync(...args) {
@@ -384,24 +386,27 @@ async function runPool(tasks, concurrency) {
 
 const leanChecks = [
   { label: 'lean -EhasSorry Audit.lean', run: () => runLeanAsync('-EhasSorry', 'Audit.lean') },
-  ...walkLean('tests').sort().map(file => ({
-    label: `lean -EhasSorry ${file}`,
-    run: () => runLeanAsync('-EhasSorry', file),
-  })),
-  {
+]
+if (values.refresh || !hasFreshCatalog()) {
+  leanChecks.push({
     label: 'Generating website/catalog.json from the compiled library',
     run: async () => {
       try {
-        await refreshCatalogAsync(leanEnv)
+        await refreshCatalogAsync(leanEnv, true)
         return { status: 0, stdout: '', stderr: '' }
       } catch (err) {
         return { status: 1, stdout: '', stderr: (err?.message ?? String(err)) + '\n' }
       }
     },
-  },
-]
+  })
+} else {
+  console.log('\nSkipping website/Inspect.lean (website/catalog.json matches current sources; pass --refresh to regenerate)')
+}
 
-console.log(`\nRunning ${leanChecks.length} Lean verification checks (up to ${jobs} in parallel)`)
+const checkLabel = leanChecks.length === 1
+  ? '1 Lean verification check'
+  : `${leanChecks.length} Lean verification checks (up to ${jobs} in parallel)`
+console.log(`\nRunning ${checkLabel}`)
 const checkResults = await runPool(leanChecks.map(t => t.run), jobs)
 let failed = false
 for (let i = 0; i < leanChecks.length; i++) {
