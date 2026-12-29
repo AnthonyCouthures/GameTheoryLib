@@ -5,6 +5,47 @@ open GameTheoryLib.MathlibExtras
 
 -- Keep sections sorted alphabetically by topic.
 
+section Berge
+
+-- The largest value of a continuous function on a fixed compact set depends continuously on `x`.
+example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
+    Continuous fun x => sSup (f x '' Set.Icc 0 1) :=
+  continuous_iff_continuousAt.mpr fun _ => continuousAt_sSup_image (Γ := fun _ => Set.Icc 0 1) hf
+    (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
+    isCompact_Icc ⟨0, by simp⟩
+
+-- If every maximizer at `x` is positive, then the maximizers close to `x` are positive too.
+example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
+    {x : X} (h : ∀ y ∈ Set.Icc (0 : ℝ) 1, IsMaxOn (f x) (Set.Icc 0 1) y → 0 < y) :
+    ∀ᶠ x' in nhds x, ∀ y ∈ Set.Icc (0 : ℝ) 1, IsMaxOn (f x') (Set.Icc 0 1) y → 0 < y := by
+  have hu := upperHemicontinuousAt_setOf_isMaxOn (x := x) (Γ := fun _ => Set.Icc 0 1) hf
+    (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
+    isCompact_Icc
+  filter_upwards [hu.forall_isOpen (Set.Ioi 0) isOpen_Ioi fun y hy => h y hy.1 hy.2]
+    with x' hx' y hy hmax
+  exact hx' ⟨hy, hmax⟩
+
+end Berge
+
+section ProductMeasure
+
+open MeasureTheory
+
+-- A function of one coordinate has the mean of the new factor.
+example {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : ℝ → ℝ}
+    (hf : Integrable (fun x : Fin 2 → ℝ => f (x 0))
+      (Measure.pi (Function.update (fun _ => μ) 0 ν))) :
+    ∫ x : Fin 2 → ℝ, f (x 0) ∂Measure.pi (Function.update (fun _ => μ) 0 ν) = ∫ a, f a ∂ν := by
+  rw [integral_pi_update hf]
+  simp
+
+-- Redraw a coordinate from its own law: the product measure does not change.
+example (μ : Fin 2 → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (i : Fin 2) :
+    ((μ i).prod (Measure.pi μ)).map (fun p => Function.update p.2 i p.1) = Measure.pi μ := by
+  exact (map_update_prod_pi μ i (μ i)).trans (by rw [Function.update_eq_self])
+
+end ProductMeasure
+
 section ConcaveEnvelopes
 
 open Convexity
@@ -326,6 +367,49 @@ example : ∃ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, (1 - 2 *
 example : ∃ x : Set.Icc (-1 : ℝ) 1, SolvesVI (Set.Icc (-1) 1) (fun x => -x) x :=
   exists_solvesVI_of_isCompact ⟨0, by simp⟩ isCompact_Icc (convex_Icc _ _)
     continuous_neg.continuousOn
+
+-- A set-valued map with a jump: it is `{1}` left of `1 / 2`, `{0}` on the right, and `[0, 1]` there.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1,
+    x ∈ {y ∈ Set.Icc (0 : ℝ) 1 | ∀ z ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * z ≤ (1 - 2 * x) * y} := by
+  refine exists_mem_of_isClosed_graph ⟨0, by simp⟩ isCompact_Icc (convex_Icc 0 1)
+    (Φ := fun x => {y ∈ Set.Icc (0 : ℝ) 1 | ∀ z ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * z ≤ (1 - 2 * x) * y})
+    (fun _ _ _ h => h.1) (fun x _ => ?_) (fun x _ => ?_) ?_
+  · exact isCompact_Icc.exists_isMaxOn ⟨0, by simp⟩ (f := fun y => (1 - 2 * x) * y) (by fun_prop)
+  · intro y hy z hz a b ha hb hab
+    refine ⟨convex_Icc _ _ hy.1 hz.1 ha hb hab, fun w hw => ?_⟩
+    have h₁ := mul_le_mul_of_nonneg_left (hy.2 w hw) ha
+    have h₂ := mul_le_mul_of_nonneg_left (hz.2 w hw) hb
+    calc (1 - 2 * x) * w = a * ((1 - 2 * x) * w) + b * ((1 - 2 * x) * w) := by
+          rw [← add_mul, hab, one_mul]
+      _ ≤ _ := (add_le_add h₁ h₂).trans_eq (by simp only [smul_eq_mul]; ring)
+  · have h (z : ℝ) : IsClosed {p : ℝ × ℝ | (1 - 2 * p.1) * z ≤ (1 - 2 * p.1) * p.2} :=
+      isClosed_le (by fun_prop) (by fun_prop)
+    convert ((isClosed_Icc (a := (0 : ℝ)) (b := 1)).preimage continuous_fst).inter
+      (((isClosed_Icc (a := (0 : ℝ)) (b := 1)).preimage continuous_snd).inter
+        (isClosed_biInter fun z (_ : z ∈ Set.Icc (0 : ℝ) 1) => h z)) using 1
+    ext p
+    simp
+
+-- An update of beliefs on an interval has a belief that it does not change.
+example {T : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1) →
+    MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1)} (hT : Continuous T) : ∃ μ, T μ = μ :=
+  exists_fixedPoint_probabilityMeasure hT
+
+-- The cosine has a fixed point between zero and one.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1, Real.cos x = x := by
+  refine exists_fixedPoint_of_isCompact_of_locallyConvexSpace ⟨0, by simp⟩ isCompact_Icc
+    (convex_Icc 0 1) Real.continuous_cos.continuousOn fun x hx => ⟨?_, Real.cos_le_one x⟩
+  exact Real.cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith [Real.pi_pos, hx.1])
+    (by linarith [Real.one_le_pi_div_two, hx.2])
+
+-- For each continuous function, some probability measure has the largest mean.
+example (f : C(Set.Icc (0 : ℝ) 1, ℝ)) :
+    ∃ μ : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
+      ∀ ν : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
+        ∫ x, f x ∂(ν : MeasureTheory.Measure _) ≤ ∫ x, f x ∂(μ : MeasureTheory.Measure _) := by
+  obtain ⟨μ, h⟩ := exists_forall_integral_le (ι := Unit) (A := fun _ => Set.Icc (0 : ℝ) 1)
+    (F := fun _ _ => f) fun _ => continuous_const
+  exact ⟨μ (), h ()⟩
 
 end FixedPoints
 

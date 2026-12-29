@@ -14,15 +14,19 @@ import Mathlib.Tactic.Positivity
 # Ky Fan's inequality and variational inequalities
 
 Let `ψ x y` be continuous in `x` and quasiconcave in `y`, with `ψ x x ≤ 0`. On a nonempty compact
-convex set in finite dimension, some `x` satisfies `ψ x y ≤ 0` for all `y`. If `ψ x y` is the gain
-from moving from `x` to `y`, then nobody gains from moving away from this `x`.
+convex set, some `x` satisfies `ψ x y ≤ 0` for all `y`. If `ψ x y` is the gain from moving from `x`
+to `y`, then nobody gains from moving away from this `x`.
 
-The proof is by Brouwer's theorem. Otherwise, some move from every point has a positive gain.
-Finitely many moves are enough, by compactness. Average them with weights proportional to the
-positive parts of their gains. At a fixed point `x` of this map, quasiconcavity gives `ψ x x > 0`.
+In finite dimension, the proof is by Brouwer's theorem. Otherwise, some move from every point has a
+positive gain. Finitely many moves are enough, by compactness. Average them with weights
+proportional to the positive parts of their gains. At a fixed point `x` of this map, quasiconcavity
+gives `ψ x x > 0`.
 
-As a corollary, a continuous field on such a set has a solution of its variational inequality. The
-field does not have to be monotone.
+In general, compactness reduces the claim to finitely many moves `y`. Their averages form the image
+of a simplex, which has finite dimension.
+
+As a corollary, a continuous field on such a set in finite dimension has a solution of its
+variational inequality. The field does not have to be monotone.
 -/
 
 namespace GameTheoryLib.MathlibExtras
@@ -32,12 +36,8 @@ public section
 open Set
 open scoped RealInnerProductSpace
 
-/-- **Ky Fan's inequality** for functions that are continuous in the first variable. If `ψ x y` is
-the gain from moving from `x` to `y`, then some point has no move with a positive gain.
-
-Reference: Fan, *A Minimax Inequality and Applications* (1972), the original source. The statement
-here was not compared with it. -/
-theorem exists_forall_nonpos_of_quasiconcaveOn {V : Type*} [AddCommGroup V] [Module ℝ V]
+/-- Ky Fan's inequality in finite dimension, see `exists_forall_nonpos_of_quasiconcaveOn`. -/
+private theorem exists_forall_nonpos_of_finiteDimensional {V : Type*} [AddCommGroup V] [Module ℝ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V]
     [FiniteDimensional ℝ V] {C : Set V} (hne : C.Nonempty) (hc : IsCompact C)
     {ψ : V → V → ℝ} (hψ : ∀ y ∈ C, ContinuousOn (fun x => ψ x y) C)
@@ -80,6 +80,54 @@ theorem exists_forall_nonpos_of_quasiconcaveOn {V : Type*} [AddCommGroup V] [Mod
       exact ⟨hm z (hs z hz), hmin z (Finset.mem_filter.mpr ⟨hz, hzx⟩)⟩
   rw [hfix] at hmem
   exact (h₀ x hx).not_gt (hz₀'.trans_le hmem.2)
+
+/-- **Ky Fan's inequality** for functions that are continuous in the first variable. If `ψ x y` is
+the gain from moving from `x` to `y`, then some point has no move with a positive gain. The space
+can have infinite dimension.
+
+Reference: Fan, *A Minimax Inequality and Applications* (1972), the original source. The statement
+here was not compared with it. -/
+theorem exists_forall_nonpos_of_quasiconcaveOn {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [TopologicalSpace V] [ContinuousAdd V] [ContinuousSMul ℝ V] {C : Set V} (hne : C.Nonempty)
+    (hc : IsCompact C) {ψ : V → V → ℝ} (hψ : ∀ y ∈ C, ContinuousOn (fun x => ψ x y) C)
+    (hq : ∀ x ∈ C, QuasiconcaveOn ℝ C (ψ x)) (h₀ : ∀ x ∈ C, ψ x x ≤ 0) :
+    ∃ x ∈ C, ∀ y ∈ C, ψ x y ≤ 0 := by
+  classical
+  have hv : Convex ℝ C := hne.elim fun x hx => (hq x hx).convex
+  have : CompactSpace C := isCompact_iff_compactSpace.mp hc
+  -- By compactness, finitely many moves are enough.
+  suffices h : (univ ∩ ⋂ y : C, {x : C | ψ x y ≤ 0}).Nonempty by
+    obtain ⟨x, -, hx⟩ := h
+    exact ⟨x, x.2, fun y hy => mem_iInter.mp hx ⟨y, hy⟩⟩
+  refine isCompact_univ.inter_iInter_nonempty _ (fun y => isClosed_le
+    (continuousOn_iff_continuous_domRestrict.mp (hψ y y.2)) continuous_const) fun s => ?_
+  rcases s.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
+  · exact ⟨⟨hne.some, hne.some_mem⟩, by simp⟩
+  -- Average these moves with weights from a simplex, which has finite dimension.
+  let g : (s → ℝ) →ₗ[ℝ] V := Fintype.linearCombination ℝ fun z : s => (z : C).val
+  have hg (w : s → ℝ) : g w = ∑ z, w z • (z : C).val := Fintype.linearCombination_apply ..
+  let S : Set (s → ℝ) := convexHull ℝ (range fun z => Pi.single z 1)
+  have hS (z : s) : Pi.single z 1 ∈ S := subset_convexHull ℝ _ (mem_range_self z)
+  have hgC : MapsTo g S C := by
+    refine (convexHull_min ?_ (hv.linear_preimage g) : S ⊆ g ⁻¹' C)
+    rintro _ ⟨z, rfl⟩
+    simp [hg, Pi.single_apply, ite_smul]
+  have hgc : Continuous g := by
+    simp only [funext hg]
+    fun_prop
+  obtain ⟨u, hu, h⟩ := exists_forall_nonpos_of_finiteDimensional
+    (C := S) ⟨_, hS ⟨z₀, hz₀⟩⟩ ((finite_range _).isCompact_convexHull ℝ)
+    (ψ := fun u v => ψ (g u) (g v))
+    (fun v hv' => (hψ _ (hgC hv')).comp hgc.continuousOn hgC)
+    (fun u hu r => by
+      have : Convex ℝ (S ∩ _) := (convex_convexHull ℝ _).inter ((hq _ (hgC hu) r).linear_preimage g)
+      convert this using 1
+      ext v
+      exact ⟨fun h => ⟨h.1, hgC h.1, h.2⟩, fun h => ⟨h.1, h.2.2⟩⟩)
+    fun u hu => h₀ _ (hgC hu)
+  refine ⟨⟨g u, hgC hu⟩, mem_univ _, mem_iInter₂.mpr fun z hz => ?_⟩
+  have := h _ (hS ⟨z, hz⟩)
+  simpa [hg, Pi.single_apply, ite_smul] using this
 
 /-- A continuous field on a nonempty compact convex set in finite dimension has a solution of its
 variational inequality. The field does not have to be monotone.

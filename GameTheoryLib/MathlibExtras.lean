@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.MathlibExtras.Berge
 public import GameTheoryLib.MathlibExtras.Brouwer
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.ConvexApproximation
@@ -19,6 +20,7 @@ public import GameTheoryLib.MathlibExtras.GenericMatrix
 public import GameTheoryLib.MathlibExtras.GlobalSolution
 public import GameTheoryLib.MathlibExtras.Helmholtz
 public import GameTheoryLib.MathlibExtras.Hoeffding
+public import GameTheoryLib.MathlibExtras.KakutaniFan
 public import GameTheoryLib.MathlibExtras.KyFan
 public import GameTheoryLib.MathlibExtras.MarkovLimit
 public import GameTheoryLib.MathlibExtras.MetricProjection
@@ -28,7 +30,9 @@ public import GameTheoryLib.MathlibExtras.MonotoneVI
 public import GameTheoryLib.MathlibExtras.MultiAffine
 public import GameTheoryLib.MathlibExtras.NegEntropy
 public import GameTheoryLib.MathlibExtras.PiL2
+public import GameTheoryLib.MathlibExtras.ProbabilityMeasureFixedPoint
 public import GameTheoryLib.MathlibExtras.ProductLaw
+public import GameTheoryLib.MathlibExtras.ProductMeasure
 public import GameTheoryLib.MathlibExtras.Projection
 public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
