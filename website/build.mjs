@@ -166,12 +166,14 @@ write('formalize.html', formalize(data))
     themeScript: '<script src="theme.js"></script>',
     themeBtnHtml: themeButton(),
     homeHref: 'index.html',
+    papersHref: 'papers.html',
   })))
   write('sample-dep-graph.html', inject(renderDepGraphHtml(sampleManifest, sampleGraph, {
     reportHref: 'sample-report.html',
     themeScript: '<script src="theme.js"></script>',
     themeBtnHtml: themeButton(),
     homeHref: 'index.html',
+    papersHref: 'papers.html',
   })))
   const cmopDir = root + 'scripts/paper-report/cmop11/'
   if (existsSync(cmopDir + 'paper.json')) {
@@ -182,12 +184,14 @@ write('formalize.html', formalize(data))
       themeScript: '<script src="theme.js"></script>',
       themeBtnHtml: themeButton(),
       homeHref: 'index.html',
+      papersHref: 'papers.html',
     })))
     write('cmop11-dep-graph.html', inject(renderDepGraphHtml(cmopManifest, cmopGraph, {
       reportHref: 'cmop11-report.html',
       themeScript: '<script src="theme.js"></script>',
       themeBtnHtml: themeButton(),
       homeHref: 'index.html',
+      papersHref: 'papers.html',
     })))
   }
 }

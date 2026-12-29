@@ -107,7 +107,14 @@ const BUILTIN_THEME_BTN = `<button type="button" id="theme" aria-label="Switch t
 export function renderHtmlReport(
   manifest,
   graph,
-  { blindAuditMd = '', graphHref = '', themeScript = '', themeBtnHtml = '', homeHref = 'https://gametheorylib.org/' } = {}
+  {
+    blindAuditMd = '',
+    graphHref = '',
+    themeScript = '',
+    themeBtnHtml = '',
+    homeHref = 'https://gametheorylib.org/',
+    papersHref = 'https://gametheorylib.org/papers.html',
+  } = {}
 ) {
   const counts = summarizeCounts(manifest)
   const total = Math.max(1, counts.proved + counts.fixed + counts.counterexample + counts.out_of_scope)
@@ -261,9 +268,11 @@ export function renderHtmlReport(
   }).join('\n')
 
   const topNavItems = [
+    papersHref && `<a class="nav-back" href="${esc(papersHref)}">← All papers</a>`,
     '<a href="#" aria-current="page">Audit Report</a>',
     graphHref && `<a href="${esc(graphHref)}">Dependency graph</a>`,
     manifest.pdfUrl && `<a href="${esc(manifest.pdfUrl)}">PDF</a>`,
+    paper.doi && `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">Paper DOI ↗</a>`,
     manifest.repo && `<a href="${esc(manifest.repo)}" target="_blank" rel="noopener">GitHub ↗</a>`,
   ].filter(Boolean).join('\n        ')
 
@@ -339,6 +348,8 @@ export function renderHtmlReport(
     .top-nav a:hover { color: var(--accent); text-decoration: none }
     .top-nav a[aria-current="page"] { color: var(--heading); font-weight: 600 }
     .top-nav a[aria-current="page"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--mark-dot) }
+    .top-nav a.nav-back { color: var(--plum); font-weight: 600 }
+    .top-nav a.nav-back:hover { color: var(--accent) }
     .top-tools { display: flex; align-items: center; gap: 10px }
     .top-btn { border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 5px 11px; font: 600 .82rem var(--sans); cursor: pointer }
     .top-btn:hover { border-color: var(--accent); color: var(--accent) }

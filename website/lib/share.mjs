@@ -4,13 +4,12 @@ import external from './papers/external.mjs'
 const badgeSnippet = `[![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/)`
 const papersArchiveRepo = 'https://github.com/GameTheoryLib/papers'
 
-/** Closing box of `papers.html` and `formalize.html`: authors keep their code or submit to the community archive. */
+/** Closing box of `papers.html` and `formalize.html`: single submission home in `GameTheoryLib/papers`. */
 export function shareBox() {
-  return `<section class="paper-invite" id="share"><h2>List or archive your paper</h2>
-    <p><strong>Option 1 — Host in your own repository:</strong> keep the Lean code, license and releases under your own account and send us its link to appear on the <a href="papers.html#external">papers page</a> (reviewed by maintainers — not auto-merged). You do not need to open a pull request.</p>
-    <p><strong>Option 2 — Submit to the community archive:</strong> if you prefer not to manage your own repository or GitHub Pages, submit your version-pinned folder (<code>papers/&lt;Key&gt;/</code>) to ${link(papersArchiveRepo, 'GameTheoryLib/papers')}; CI checks zero <code>sorry</code> and standard axioms, and once merged your Audit Report and Blueprint Graph are published automatically.</p>
-    <div class="paper-invite-actions"><a class="button primary" href="${repo}/issues/new?template=list-paper.yml" target="_blank" rel="noopener">List your paper ${icon('north', 14)}</a>
-    <a class="button" href="${papersArchiveRepo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Submit to archive ${icon('north', 14)}</a></div>
+  return `<section class="paper-invite" id="share"><h2>Submit your paper</h2>
+    <p>All community paper formalizations go through ${link(papersArchiveRepo, 'GameTheoryLib/papers')} (reviewed by maintainers — never auto-merged). Submit a version-pinned folder (<code>papers/&lt;Key&gt;/</code>) via pull request so CI verifies zero <code>sorry</code> and standard axioms and publishes your Audit Report and Blueprint Graph at <code>gametheorylib.org/papers/&lt;Key&gt;/</code> — or open an issue there if you prefer help packaging your files or linking your own repository.</p>
+    <div class="paper-invite-actions"><a class="button primary" href="${papersArchiveRepo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Submit a paper (PR) ${icon('north', 14)}</a>
+    <a class="button" href="${papersArchiveRepo}/issues/new?template=submit-paper.yml" target="_blank" rel="noopener">Submit via issue ${icon('north', 14)}</a></div>
     <p>Did you prove a general lemma, a short example or a classic result on the way? ${link(`${repo}/blob/main/CONTRIBUTING.md#contribute-results-from-a-paper`, 'Contribute it to the library')}</p>
     <details class="guide-sub"><summary>Add the “Built with GameTheoryLib” badge to your README</summary>
       <p>Tag your repository with the <code>gametheorylib</code> GitHub topic, include an open-source <code>LICENSE</code> (e.g. Apache-2.0 or MIT), and optionally drop this badge in your <code>README.md</code>:</p>

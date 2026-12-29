@@ -398,10 +398,10 @@ test('the Markdown check knows how GitHub treats math', () => {
 })
 
 test('authors can list a paper from both pages, and outside papers stay apart from audited ones', () => {
-  const form = 'issues/new?template=list-paper.yml'
-  assert.ok(existsSync(root + '.github/ISSUE_TEMPLATE/list-paper.yml'))
+  const archiveSubmit = 'https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml'
   for (const file of ['papers.html', 'formalize.html']) {
-    assert.equal(read(file).split(form).length, 2, file)
+    assert.equal(read(file).split(archiveSubmit).length, 2, file)
+    assert.ok(read(file).includes('https://github.com/GameTheoryLib/papers/blob/main/CONTRIBUTING.md'), file)
     assert.ok(read(file).includes('CONTRIBUTING.md#contribute-results-from-a-paper'), file)
   }
   assert.ok(anchors(readFileSync(root + 'CONTRIBUTING.md', 'utf8')).has('contribute-results-from-a-paper'))
