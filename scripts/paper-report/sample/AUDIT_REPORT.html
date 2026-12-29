@@ -139,6 +139,10 @@
     .erratum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px }
     .erratum-head h3 { margin: 2px 0 0; font-size: 1.04rem; flex: 1 0 100% }
     .erratum-ref { font: 600 .8rem var(--mono); color: var(--muted) }
+    .erratum-back { font-size: .8rem; margin-left: auto }
+    .finding-links { white-space: nowrap; font-size: .84rem; color: var(--muted) }
+    .references { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: .92rem; overflow-wrap: anywhere }
+    .references li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) }
     .erratum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
     .erratum-col { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; font-size: .9rem; overflow-wrap: anywhere }
     .erratum-col code, .map-table code { overflow-wrap: anywhere; word-break: break-word }
@@ -273,7 +277,8 @@
         <span>Audited 2026-12-29</span>
         <a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85" target="_blank" rel="noopener">✓ Non-vacuity witness ↗</a>
         <span>License <code>Apache-2.0</code></span>
-        <span>Formalized by <strong>GameTheoryLib contributors</strong></span>
+        <span>Formalized by: <strong>GameTheoryLib contributors</strong></span>
+        <span>Built on: <a href="https://gametheorylib.org/">GameTheoryLib</a> <a href="#ref-gametheorylib">[1]</a></span>
         <a href="https://doi.org/10.1006/jeth.1996.0014" target="_blank" rel="noopener">DOI ↗</a>
         <a href="https://github.com/GameTheoryLib/GameTheoryLib" target="_blank" rel="noopener">Repository ↗</a>
       </div>
@@ -432,6 +437,63 @@
       </div>
     </section>
 
+    <section id="paper-map">
+      <h2>Paper-to-Lean Result Map</h2>
+      <div style="overflow-x:auto">
+        <table class="map-table">
+          <thead><tr><th>Paper result</th><th>Status</th><th>Lean declaration</th><th>Summary</th></tr></thead>
+          <tbody><tr id="result-1">
+      <td><button type="button" class="row-node-btn" data-open-node="beliefs_def">Beliefs &amp; FPP</button></td>
+      <td><span class="pill pill-proved">Proved</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L282" target="_blank" rel="noopener"><code>GameTheoryLib.StrategicGame.HasFictitiousPlayProperty</code></a></td>
+      <td>Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text.</td>
+    </tr>
+<tr id="result-2">
+      <td><button type="button" class="row-node-btn" data-open-node="lemma1">Lemma 1</button></td>
+      <td><span class="pill pill-proved">Proved</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.lemma1</code></a></td>
+      <td>Convergence in beliefs to equilibrium is equivalent to Cesàro convergence.</td>
+    </tr>
+<tr id="result-3">
+      <td><button type="button" class="row-node-btn" data-open-node="eq1_6_counter">Eq. (1.6) Bound</button></td>
+      <td><span class="pill pill-counterexample">Counterexample</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener"><code>GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt</code></a></td>
+      <td>3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 &lt; 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. <span class="finding-links">See <a href="#erratum-second-order-error">Finding 1</a>.</span></td>
+    </tr>
+<tr id="result-4">
+      <td><button type="button" class="row-node-btn" data-open-node="theoremA">Theorem A</button></td>
+      <td><span class="pill pill-proved">Proved</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.theoremA</code></a></td>
+      <td>Every finite game with identical interests has the Fictitious Play Property.</td>
+    </tr>
+<tr id="result-5">
+      <td><button type="button" class="row-node-btn" data-open-node="remark1">Remark 1 (Miyasawa)</button></td>
+      <td><span class="pill pill-proved">Proved</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.remark1</code></a></td>
+      <td>Every nondegenerate $2 \times 2$ game has the Fictitious Play Property.</td>
+    </tr>
+<tr id="result-6">
+      <td><button type="button" class="row-node-btn" data-open-node="remark2">Remark 2 (Ties)</button></td>
+      <td><span class="pill pill-fixed">Fixed</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.remark2</code></a></td>
+      <td>Coordination game converges to $(1/2, 1/2)$ under Footnote 6&#39;s tie-breaking rule, but can settle at $(1,1)$ without a tie rule. <span class="finding-links">See <a href="#erratum-ties-coordination">Finding 2</a>.</span></td>
+    </tr>
+<tr id="result-7">
+      <td><button type="button" class="row-node-btn" data-open-node="remark3_fpps">Remark 3 (FPPS)</button></td>
+      <td><span class="pill pill-counterexample">Counterexample</span></td>
+      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.remark3</code></a></td>
+      <td>Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. <span class="finding-links">See <a href="#erratum-utility-transformations">Finding 3</a>.</span></td>
+    </tr>
+<tr id="result-8">
+      <td><button type="button" class="row-node-btn" data-open-node="remark3_conjectures">Remark 3 Conjectures</button></td>
+      <td><span class="pill pill-out_of_scope">Out of scope</span></td>
+      <td>—</td>
+      <td>Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper.</td>
+    </tr></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="errata">
       <h2>Audit Findings: Discrepancies, Counterexamples &amp; Strengthenings</h2>
       <div class="findings-strip"><span class="pill tag-fixed">3 discrepancies / counterexamples</span></div>
@@ -439,7 +501,8 @@
       <header class="erratum-head">
         <span class="pill tag-counter">Counterexample proved</span>
         <span class="erratum-ref">Eq. (1.6), p. 262</span>
-        <h3>Second-order error constant in eq. (1.6) is too small for n ≥ 3</h3>
+        <a class="erratum-back" href="#result-3">Table entry: Eq. (1.6) Bound</a>
+        <h3>Finding 1: Second-order error constant in eq. (1.6) is too small for n ≥ 3</h3>
       </header>
       <div class="erratum-grid">
         <div class="erratum-col">
@@ -473,7 +536,8 @@
       <header class="erratum-head">
         <span class="pill tag-fixed">Discrepancy / extra hypothesis</span>
         <span class="erratum-ref">Remark 2, p. 264</span>
-        <h3>Remark 2 requires Footnote 6&#39;s tie-breaking rule</h3>
+        <a class="erratum-back" href="#result-6">Table entry: Remark 2 (Ties)</a>
+        <h3>Finding 2: Remark 2 requires Footnote 6&#39;s tie-breaking rule</h3>
       </header>
       <div class="erratum-grid">
         <div class="erratum-col">
@@ -509,7 +573,8 @@
       <header class="erratum-head">
         <span class="pill tag-counter">Counterexample proved</span>
         <span class="erratum-ref">Remark 3, p. 264</span>
-        <h3>FPPS is NOT invariant under strictly increasing utility transformations</h3>
+        <a class="erratum-back" href="#result-7">Table entry: Remark 3 (FPPS)</a>
+        <h3>Finding 3: FPPS is NOT invariant under strictly increasing utility transformations</h3>
       </header>
       <div class="erratum-grid">
         <div class="erratum-col">
@@ -539,63 +604,6 @@
       </div>
     </details>
     </article></div>
-    </section>
-
-    <section id="paper-map">
-      <h2>Paper-to-Lean Result Map</h2>
-      <div style="overflow-x:auto">
-        <table class="map-table">
-          <thead><tr><th>Paper result</th><th>Status</th><th>Lean declaration</th><th>Summary</th></tr></thead>
-          <tbody><tr>
-      <td><button type="button" class="row-node-btn" data-open-node="beliefs_def">Beliefs &amp; FPP</button></td>
-      <td><span class="pill pill-proved">Proved</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L282" target="_blank" rel="noopener"><code>GameTheoryLib.StrategicGame.HasFictitiousPlayProperty</code></a></td>
-      <td>Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="lemma1">Lemma 1</button></td>
-      <td><span class="pill pill-proved">Proved</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.lemma1</code></a></td>
-      <td>Convergence in beliefs to equilibrium is equivalent to Cesàro convergence.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="eq1_6_counter">Eq. (1.6) Bound</button></td>
-      <td><span class="pill pill-counterexample">Counterexample</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener"><code>GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt</code></a></td>
-      <td>3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 &lt; 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="theoremA">Theorem A</button></td>
-      <td><span class="pill pill-proved">Proved</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.theoremA</code></a></td>
-      <td>Every finite game with identical interests has the Fictitious Play Property.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="remark1">Remark 1 (Miyasawa)</button></td>
-      <td><span class="pill pill-proved">Proved</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.remark1</code></a></td>
-      <td>Every nondegenerate $2 \times 2$ game has the Fictitious Play Property.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="remark2">Remark 2 (Ties)</button></td>
-      <td><span class="pill pill-fixed">Fixed</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.remark2</code></a></td>
-      <td>Coordination game converges to $(1/2, 1/2)$ under Footnote 6&#39;s tie-breaking rule, but can settle at $(1,1)$ without a tie rule.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="remark3_fpps">Remark 3 (FPPS)</button></td>
-      <td><span class="pill pill-counterexample">Counterexample</span></td>
-      <td><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112" target="_blank" rel="noopener"><code>GameTheoryLib.Papers.MondererShapley1996b.remark3</code></a></td>
-      <td>Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds.</td>
-    </tr>
-<tr>
-      <td><button type="button" class="row-node-btn" data-open-node="remark3_conjectures">Remark 3 Conjectures</button></td>
-      <td><span class="pill pill-out_of_scope">Out of scope</span></td>
-      <td>—</td>
-      <td>Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper.</td>
-    </tr></tbody>
-        </table>
-      </div>
     </section>
 
     <section id="modeling-scope">
@@ -735,6 +743,14 @@ lake env lean Audit.lean    # print axioms of headline theorems">Copy commands</
 lake build                  # verify 0 sorry (-EhasSorry)
 lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
       </div>
+    </section>
+
+    <section id="references">
+      <h2>References</h2>
+      <ol class="references">
+        <li id="ref-gametheorylib"><span>[1]</span><span>Hassan Munif, Anthony Couthures, Vineeth Varma, Samson Lasaulce. <em>GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4</em>. Version 0.1.0, 2026. <a href="https://doi.org/10.5281/zenodo.25460552" target="_blank" rel="noopener">doi:10.5281/zenodo.25460552</a>. <a href="https://github.com/GameTheoryLib/GameTheoryLib" target="_blank" rel="noopener">https://github.com/GameTheoryLib/GameTheoryLib</a>.</span></li>
+        <li id="ref-paper"><span>[2]</span><span>Dov Monderer, Lloyd S. Shapley. Fictitious Play Property for Games with Identical Interests. <em>Journal of Economic Theory</em> 68(1), 258–265, 1996. <a href="https://doi.org/10.1006/jeth.1996.0014" target="_blank" rel="noopener">doi:10.1006/jeth.1996.0014</a>.</span></li>
+      </ol>
     </section>
   </main>
 

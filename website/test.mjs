@@ -29,6 +29,7 @@ import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 import { generateReport } from '../scripts/paper-report/generate.mjs'
+import { getReferences } from '../scripts/paper-report/references.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -451,6 +452,32 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
+    // Tables of results, assumptions and declarations must split across pages, or long ones lose rows.
+    const long = structuredClone(manifest)
+    long.results = Array.from({ length: 40 }, (_, i) => ({ ...manifest.results[0], id: `long${i}`, label: `Long result ${i}`, dependsOn: [] }))
+    const longTex = generateReport({ manifest: long, blindAuditMd }).outputs['AUDIT_REPORT.tex']
+    const longTables = longTex.match(/\\begin\{longtable\}[\s\S]*?\\end\{longtable\}/g) ?? []
+    assert.equal(longTables.length, 3)
+    for (const table of longTables) assert.ok(table.includes('\\endhead') && table.includes('\\endfoot'))
+    for (const table of [longTables[0], longTables[2]]) {
+      assert.equal((table.match(/Long result \d+/g) ?? []).length, 40)
+    }
+    assert.equal(longTex.split('\\begin{tabularx}').length - 1, 1, 'Only the short certificate may use tabularx')
+    // The results table comes before the findings, and the two link to each other.
+    for (const [file, order, links] of [
+      ['AUDIT_REPORT.tex', ['\\label{sec:map}', '\\label{sec:errata}', '\\label{sec:scope}', '\\begin{thebibliography}'], ['\\hyperref[finding:1]', 'phantomlabel={finding:1}', '\\hyperref[result:3]', '\\label{result:3}']],
+      ['AUDIT_REPORT.html', ['id="paper-map"', 'id="errata"', 'id="modeling-scope"', 'id="references"'], ['href="#erratum-second-order-error"', 'id="erratum-second-order-error"', 'href="#result-3"', 'id="result-3"']],
+    ]) {
+      const text = outputs[file]
+      const at = order.map(s => text.indexOf(s))
+      assert.ok(at.every((p, i) => p > (at[i - 1] ?? 0)), `${file}: sections out of order`)
+      for (const link of links) assert.ok(text.includes(link), `${file}: missing ${link}`)
+      assert.ok(text.includes('Formalized by: ') && text.includes('10.5281/zenodo.25460552') && text.includes(manifest.paper.doi))
+    }
+    // An archived paper also cites its own repository.
+    assert.equal(getReferences(manifest).length, 2)
+    const archived = getReferences({ ...manifest, repo: 'https://github.com/GameTheoryLib/papers' })
+    assert.deepEqual(archived.map(r => r.key), ['gametheorylib', 'paper', 'formalization'])
     const withStrength = structuredClone(manifest)
     withStrength.errata.push({ id: 'str1', kind: 'strengthening', title: 'Weaker hyp', paperRef: 'Thm 1', printed: 'A', issue: 'B', latexFix: 'C' })
     const strOut = generateReport({ manifest: withStrength })

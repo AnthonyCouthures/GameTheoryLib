@@ -1,4 +1,5 @@
 import { STATUS_STYLE } from './graph.mjs'
+import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
 
 function shortLeanName(decl) {
@@ -66,6 +67,7 @@ function texEscPreservingMath(text) {
       .replaceAll('α', '$\\alpha$')
       .replaceAll('β', '$\\beta$')
       .replaceAll('Ω', '$\\Omega$')
+      .replaceAll('Π', '$\\Pi$')
       .replaceAll('ℝ', '$\\mathbb{R}$')
       .replaceAll('ℕ', '$\\mathbb{N}$')
       .replaceAll('ᵢ', '$_i$')
@@ -244,6 +246,35 @@ function renderTikzGraph(graph) {
 }
 
 /**
+ * Render a full-width striped table with three columns that can split across pages and repeats
+ * its header on each one. A `tabularx` cannot split: it moves to a new page as a whole, and the
+ * rows that do not fit there are lost. `widths` are in cm, with `null` for the one column that
+ * takes the remaining space.
+ *
+ * Reserve room with `\Needspace` before a heading that precedes the table. If TeX moves the heading
+ * to the next page after the table has started, longtable prints its header above the heading.
+ * The lowercase `\needspace` does not prevent this, because it only suggests a page break.
+ */
+function splittableTable({ widths, align = [], head, rows }) {
+  const fixed = widths.reduce((sum, w) => sum + (w ?? 0), 0)
+  const columns = widths.map((w, i) => {
+    const width = w === null ? `\\dimexpr\\linewidth-${fixed.toFixed(1)}cm-4\\tabcolsep\\relax` : `${w.toFixed(1)}cm`
+    return `>{${align[i] ?? '\\raggedright'}\\arraybackslash}p{${width}}`
+  }).join('')
+  return `\\rowcolors{2}{bpRowAlt}{white}
+\\begin{longtable}{@{}${columns}@{}}
+\\rowcolor{bpLibFill}
+${head.map(h => `\\textbf{\\sffamily ${h}}`).join(' & ')} \\\\
+\\midrule
+\\endhead
+\\bottomrule
+\\endfoot
+${rows}
+\\end{longtable}
+\\rowcolors{1}{}{}`
+}
+
+/**
  * Render a clean, human-first, referee-ready LaTeX audit report (`AUDIT_REPORT.tex`)
  * written in the paper's mathematical notation, with subtle parenthesized Lean references.
  */
@@ -266,13 +297,16 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
   }
 
   const findings = getFindings(manifest)
-  const errataBoxes = findings.map(e => {
+  const { resultOf, findingsOf } = linkFindings(manifest)
+  const errataBoxes = findings.map((e, i) => {
+    const result = manifest.results?.[resultOf[i]]
+    const backLink = result ? ` $\\cdot$ \\hyperref[result:${resultOf[i] + 1}]{Table entry: ${texEscPreservingMath(result.label)}}` : ''
     const meta = FINDING_META[e.kind] ?? FINDING_META.fixed
     const isCounter = e.kind === 'counterexample'
     const isStrength = e.kind === 'strengthening'
     const isOmitted = e.kind === 'omitted_case'
     const colFrame = isCounter ? 'bpCounterStroke' : (isStrength ? 'bpStrengthStroke' : (isOmitted ? 'bpScopeStroke' : 'bpFixedStroke'))
-    const colBack = isCounter ? 'bpCounterBg' : (isStrength ? 'bpStrengthBg' : (isOmitted ? 'bpScopeFill' : 'bpFixedBg'))
+    const colBack = isCounter ? 'bpFixedBg' : (isStrength ? 'bpStrengthBg' : (isOmitted ? 'bpScopeFill' : 'bpFixedBg'))
     const witnessUrl = repoBlobUrl(manifest, e.file, e.line)
     const witnessShort = shortLeanName(e.leanDecl)
     const witnessFooter = e.leanDecl
@@ -285,11 +319,12 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
   colbacklower=white,
   boxrule=0.8pt, arc=3.5pt,
   left=10pt, right=10pt, top=8pt, bottom=8pt,
-  title={\\sffamily\\bfseries ${texEscPreservingMath(e.title)}},
+  title={\\sffamily\\bfseries Finding ${i + 1}: ${texEscPreservingMath(e.title)}},
+  phantomlabel={finding:${i + 1}},
   subtitle style={boxrule=0pt, colback=${colFrame}!14!white, colupper=${colFrame}, fontupper=\\sffamily\\scriptsize\\bfseries},
   breakable
 ]
-\\tcbsubtitle{${texEscPreservingMath(e.paperRef ?? '')} $\\cdot$ ${texEscPreservingMath(meta.label)}}
+\\tcbsubtitle{${texEscPreservingMath(e.paperRef ?? '')} $\\cdot$ ${texEscPreservingMath(meta.label)}${backLink}}
 \\textbf{${texEscPreservingMath(meta.col1)}:} ${texEscPreservingMath(e.printed ?? e.issue ?? '')}
 
 \\medskip
@@ -324,11 +359,14 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
   ].filter(Boolean).join(' $\\cdot$ ')
 
   const prov = manifest.provenance ?? {}
+  const references = getReferences(manifest)
+  const citePaper = references.some(r => r.key === 'paper') ? '~\\cite{paper}' : ''
+  const citeRepo = references.some(r => r.key === 'formalization') ? '~\\cite{formalization}' : '~\\cite{gametheorylib}'
   const nonVacUrl = prov.nonVacuityWitness?.file
     ? repoBlobUrl(manifest, prov.nonVacuityWitness.file, prov.nonVacuityWitness.line)
     : null
   const provCertRows = [
-    prov.paperVersion && `\\textbf{Paper edition:} & ${texEscPreservingMath(prov.paperVersion)}${prov.auditDate ? ` (audited ${texEscPreservingMath(prov.auditDate)})` : ''} \\\\`,
+    prov.paperVersion && `\\textbf{Paper edition:} & ${texEscPreservingMath(prov.paperVersion)}${citePaper}${prov.auditDate ? ` (audited ${texEscPreservingMath(prov.auditDate)})` : ''} \\\\`,
     !prov.paperVersion && prov.auditDate && `\\textbf{Audit date:} & ${texEscPreservingMath(prov.auditDate)} \\\\`,
     (prov.formalizerModel || prov.blindAuditModel) && `\\textbf{AI / tooling:} & ${[
       prov.formalizerModel && `Formalization: ${texEscPreservingMath(prov.formalizerModel)}`,
@@ -339,13 +377,15 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
     prov.license && `\\textbf{License:} & ${texCode(prov.license)}${prov.errataStatus ? ` $\\cdot$ ${texEscPreservingMath(prov.errataStatus)}` : ''} \\\\`,
   ].filter(Boolean).join('\n')
 
-  const rows = (manifest.results ?? []).map(r => {
+  const rows = (manifest.results ?? []).map((r, i) => {
+    const links = findingsOf[i].map(f => `\\hyperref[finding:${f + 1}]{Finding ${f + 1} (p.~\\pageref{finding:${f + 1}})}`).join(', ')
+    const findingSub = links ? `\\newline{\\footnotesize\\color{bpMuted}See ${links}.}` : ''
     const url = repoBlobUrl(manifest, r.file, r.line)
     const shortName = shortLeanName(r.leanDecl)
     const leanSub = shortName
       ? `\\newline{\\scriptsize\\color{bpMuted}(Lean: ${url ? `\\href{${texUrl(url)}}{${texCode(shortName)}}` : texCode(shortName)})}`
       : ''
-    return `\\textbf{${texEscPreservingMath(r.label)}}${leanSub} & ${statusPill[r.status] ?? texEscPreservingMath(r.status)} & ${texEscPreservingMath(r.summary ?? '')} \\\\`
+    return `\\leavevmode\\phantomsection\\label{result:${i + 1}}\\textbf{${texEscPreservingMath(r.label)}}${leanSub} & ${statusPill[r.status] ?? texEscPreservingMath(r.status)} & ${texEscPreservingMath(r.summary ?? '')}${findingSub} \\\\`
   }).join('\n\\addlinespace[5pt]\n')
 
   const statementItems = (manifest.results ?? [])
@@ -365,6 +405,17 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
       return `${texEscPreservingMath(r.label)} & ${url ? `\\href{${texUrl(url)}}{${texCode(r.leanDecl)}}` : texCode(r.leanDecl)} & ${texCode(loc)} \\\\`
     }).join('\n')
 
+  const bibItems = references.map(r => {
+    const parts = [
+      r.authors.length && texEscPreservingMath(r.authors.join(', ')),
+      r.venue ? texEscPreservingMath(r.title) : `\\emph{${texEscPreservingMath(r.title)}}`,
+      [r.venue && `\\emph{${texEscPreservingMath(r.venue)}}`, texEscPreservingMath(r.details)].filter(Boolean).join(' '),
+      r.doi && `\\href{https://doi.org/${texUrl(r.doi)}}{doi:${texEscPreservingMath(r.doi)}}`,
+      r.url && `\\url{${r.url}}`,
+    ].filter(Boolean)
+    return `\\bibitem{${r.key}} ${parts.join('. ')}.`
+  }).join('\n')
+
   const interactiveLinks = [
     manifest.graphUrl && `\\href{${texUrl(manifest.graphUrl)}}{Interactive Blueprint Graph}`,
     manifest.reportUrl && `\\href{${texUrl(manifest.reportUrl)}}{Interactive HTML Report}`,
@@ -372,13 +423,14 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 
   const tocLinks = [
     '\\hyperref[sec:graph]{Blueprint Graph (p.~\\pageref{sec:graph})}',
-    errataBoxes && '\\hyperref[sec:errata]{Findings (p.~\\pageref{sec:errata})}',
     '\\hyperref[sec:map]{Summary Table (p.~\\pageref{sec:map})}',
+    errataBoxes && '\\hyperref[sec:errata]{Findings (p.~\\pageref{sec:errata})}',
     '\\hyperref[sec:scope]{Scope \\& Deltas (p.~\\pageref{sec:scope})}',
     blindAuditMd
       ? '\\hyperref[sec:audit]{Blind Audit (p.~\\pageref{sec:audit})}'
       : (statementItems && '\\hyperref[sec:statements]{Statements (p.~\\pageref{sec:statements})}'),
     appendixRows && '\\hyperref[sec:appendix]{Lean Index (p.~\\pageref{sec:appendix})}',
+    '\\hyperref[sec:references]{References (p.~\\pageref{sec:references})}',
   ].filter(Boolean).join(' $\\cdot$ ')
 
   return `\\documentclass[11pt,a4paper]{article}
@@ -389,13 +441,15 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 \\usepackage{amsmath,amssymb}
 \\usepackage{array}
 \\usepackage{tabularx}
+\\usepackage{longtable}
+\\usepackage{needspace}
 \\usepackage{booktabs}
 \\usepackage{enumitem}
 \\usepackage[table]{xcolor}
 \\usepackage[most]{tcolorbox}
 \\usepackage{tikz}
 \\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
-\\usepackage[colorlinks=true,linkcolor=bpPlum,urlcolor=bpAccent]{hyperref}
+\\usepackage[colorlinks=true,linkcolor=bpPlum,citecolor=bpPlum,urlcolor=bpAccent]{hyperref}
 
 \\definecolor{bpPlum}{HTML}{4D227A}
 \\definecolor{bpAccent}{HTML}{9C1963}
@@ -426,11 +480,13 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 
 \\setlength{\\parskip}{4pt}
 \\setlength{\\parindent}{0pt}
+\\setlength{\\LTpre}{0pt}
+\\setlength{\\LTpost}{\\medskipamount}
 
 \\title{\\vspace{-1.3cm}{\\small\\sffamily\\bfseries\\color{bpPlum} GAMETHEORYLIB $\\cdot$ FORMALIZATION AUDIT REPORT}\\\\[5pt]
 \\textbf{${texEscPreservingMath(paper.title ?? manifest.title ?? 'Paper Formalization')}}}
 \\author{${texEscPreservingMath((paper.authors ?? []).join(', '))}${venueParts ? `\\\\{\\small\\emph{${texEscPreservingMath(venueParts)}}}` : ''}}
-\\date{${manifest.formalizer ? `{\\small Formalized by ${texEscPreservingMath(manifest.formalizer)}}` : ''}}
+\\date{\\small ${manifest.formalizer ? `Formalized by: ${texEscPreservingMath(manifest.formalizer)}\\\\[2pt]\n` : ''}Built on: \\href{https://gametheorylib.org/}{GameTheoryLib}~\\cite{gametheorylib}}
 
 \\begin{document}
 \\sloppy
@@ -442,34 +498,31 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 \\textbf{Axiom audit:} & ${cleanAxioms ? '\\bppill{bpProvedBg}{bpProvedStroke}{PASS} \\,Zero \\texttt{sorry}; only standard Lean axioms (\\texttt{propext}, \\texttt{Classical.choice}, \\texttt{Quot.sound})' : `\\bppill{bpCounterBg}{bpCounterStroke}{CHECK NEEDED} \\,${graph.unexpectedAxioms.length} non-standard axiom(s) detected`} \\\\
 \\textbf{Scorecard:} & ${counts.proved} proved as stated $\\cdot$ ${counts.fixed} proved (fixed) $\\cdot$ ${counts.counterexample} counterexamples $\\cdot$ ${counts.out_of_scope} out of scope \\\\
 ${findingSummaryBits ? `\\textbf{Findings:} & ${findingSummaryBits} \\\\\n` : ''}\\textbf{Environment:} & Lean v${texEscPreservingMath(manifest.lean ?? '4.36.0')}${manifest.gtlRev ? ` $\\cdot$ GameTheoryLib (${texCode(manifest.gtlRev.slice(0, 8))})` : ''} \\\\
-${provCertRows ? `${provCertRows}\n` : ''}${interactiveLinks ? `\\textbf{Interactive web:} & ${interactiveLinks} \\\\\n` : ''}${manifest.repo ? `\\textbf{Repository:} & \\url{${manifest.repo}} \\\\\n` : ''}${paper.doi ? `\\textbf{Paper DOI:} & \\href{https://doi.org/${paper.doi}}{\\texttt{${texEscPreservingMath(paper.doi)}}} \\\\\n` : ''}\\textbf{In this report:} & {\\small ${tocLinks}} \\\\
+${provCertRows ? `${provCertRows}\n` : ''}${interactiveLinks ? `\\textbf{Interactive web:} & ${interactiveLinks} \\\\\n` : ''}${manifest.repo ? `\\textbf{Repository:} & \\url{${manifest.repo}}${citeRepo} \\\\\n` : ''}${paper.doi ? `\\textbf{Paper DOI:} & \\href{https://doi.org/${paper.doi}}{\\texttt{${texEscPreservingMath(paper.doi)}}}${prov.paperVersion ? '' : citePaper} \\\\\n` : ''}\\textbf{In this report:} & {\\small ${tocLinks}} \\\\
 \\end{tabularx}
 \\end{tcolorbox}
 
 \\section*{Dependency Graph (Classical Lean Blueprint)}\\label{sec:graph}
 ${renderTikzGraph(graph)}
 
-${errataBoxes ? `\\clearpage\n\\section*{Audit Findings: Discrepancies, Counterexamples, and Strengthenings}\\label{sec:errata}\n{\\small\\color{bpMuted} All items below are stated in the paper's own mathematical notation; formal Lean witnesses appear in each card footer.}\n\n\\medskip\n${errataBoxes}\n` : ''}
-
-\\clearpage
+\\Needspace{0.3\\textheight}
 \\section*{Summary of Verified Paper Results}\\label{sec:map}
-{\\small\\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.}
+{\\small\\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.${errataBoxes ? ' Some results link to a finding that explains them.' : ''}}
 
 \\medskip
 \\renewcommand{\\arraystretch}{1.35}
-\\rowcolors{2}{bpRowAlt}{white}
-\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.4cm}>{\\centering\\arraybackslash}p{2.7cm}>{\\raggedright\\arraybackslash}X@{}}
-\\rowcolor{bpLibFill}
-\\textbf{\\sffamily Paper result} & \\textbf{\\sffamily Status} & \\textbf{\\sffamily Mathematical summary} \\\\
-\\midrule
-${rows}
-\\bottomrule
-\\end{tabularx}
-\\rowcolors{1}{}{}
+${splittableTable({
+    widths: [3.4, 2.7, null],
+    align: ['\\raggedright', '\\centering', '\\raggedright'],
+    head: ['Paper result', 'Status', 'Mathematical summary'],
+    rows,
+  })}
 
-\\medskip
+${errataBoxes ? `\\Needspace{0.3\\textheight}\n\\section*{Audit Findings: Discrepancies, Counterexamples, and Strengthenings}\\label{sec:errata}\n{\\small\\color{bpMuted} Each finding explains a result in the table above, in the paper's own notation. Formal Lean witnesses appear in each card footer.}\n\n\\medskip\n${errataBoxes}\n` : ''}
+
+\\Needspace{0.4\\textheight}
 \\section*{Modeling Assumptions and What Lean Does Not Check}\\label{sec:scope}
-${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n\\rowcolors{2}{bpRowAlt}{white}\n\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}X>{\\raggedright\\arraybackslash}p{4.6cm}@{}}\n\\rowcolor{bpLibFill}\n\\textbf{\\sffamily Scope} & \\textbf{\\sffamily Paper vs.\\ Lean representation} & \\textbf{\\sffamily Explicit boundary} \\\\\n\\midrule\n${modelingRows}\n\\bottomrule\n\\end{tabularx}\n\\rowcolors{1}{}{}\n\n\\medskip\n` : ''}\\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt, breakable]
+${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n${splittableTable({ widths: [3.0, null, 4.6], head: ['Scope', 'Paper vs.\\ Lean representation', 'Explicit boundary'], rows: modelingRows })}\n\n` : ''}\\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt]
 \\textbf{\\sffamily\\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \\texttt{sorry} and only standard Lean axioms (\\texttt{propext}, \\texttt{Classical.choice}, \\texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
 
 \\medskip
@@ -477,10 +530,17 @@ ${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n\\rowcolors{2}{bpRowAlt}
 \\end{tcolorbox}
 
 ${blindAuditMd
-    ? `\\clearpage\n\\section*{Blind LaTeX Audit (Technical Appendix)}\\label{sec:audit}\n\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]\n{\\small\\textbf{Audit protocol:} ${texEscPreservingMath(protocolText)} Because the blind auditor inspects only the \\texttt{.lean} source without the paper, internal Lean declaration names may appear below.}\n\\end{tcolorbox}\n\n\\medskip\n${markdownToLatex(blindAuditMd)}\n`
-    : (statementItems ? `\\clearpage\n\\section*{Formalized Mathematical Statements}\\label{sec:statements}\n{\\small\\color{bpMuted} Mathematical statements corresponding to each formalized result, written in the paper's notation.}\n\n\\medskip\n${statementItems}\n` : '')}
+    ? `\\Needspace{0.4\\textheight}\n\\section*{Blind LaTeX Audit (Technical Appendix)}\\label{sec:audit}\n\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]\n{\\small\\textbf{Audit protocol:} ${texEscPreservingMath(protocolText)} Because the blind auditor inspects only the \\texttt{.lean} source without the paper, internal Lean declaration names may appear below.}\n\\end{tcolorbox}\n\n\\medskip\n${markdownToLatex(blindAuditMd)}\n`
+    : (statementItems ? `\\Needspace{0.3\\textheight}\n\\section*{Formalized Mathematical Statements}\\label{sec:statements}\n{\\small\\color{bpMuted} Mathematical statements corresponding to each formalized result, written in the paper's notation.}\n\n\\medskip\n${statementItems}\n` : '')}
 
-${appendixRows ? `\\clearpage\n\\section*{Appendix: Lean Declaration Index and Reproducibility}\\label{sec:appendix}\n${libListTex ? `{\\small\\textbf{GameTheoryLib foundations reused:} ${libListTex}.}\\par\\medskip\n` : ''}{\\small\\color{bpMuted} Full Lean 4 identifiers and source locations for reproducibility. Verify locally with \\texttt{lake build} and \\texttt{lake env lean ${texEscPreservingMath(manifest.checkFile || 'Check.lean')}}.}\n\n\\medskip\n\\footnotesize\n\\renewcommand{\\arraystretch}{1.3}\n\\rowcolors{2}{bpRowAlt}{white}\n\\begin{tabularx}{\\linewidth}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}X>{\\raggedright\\arraybackslash}p{5.2cm}@{}}\n\\rowcolor{bpLibFill}\n\\textbf{\\sffamily Paper result} & \\textbf{\\sffamily Full Lean identifier} & \\textbf{\\sffamily Source location} \\\\\n\\midrule\n${appendixRows}\n\\bottomrule\n\\end{tabularx}\n\\rowcolors{1}{}{}\n` : ''}
+${appendixRows ? `\\clearpage\n\\section*{Appendix: Lean Declaration Index and Reproducibility}\\label{sec:appendix}\n${libListTex ? `{\\small\\textbf{GameTheoryLib foundations reused:} ${libListTex}.}\\par\\medskip\n` : ''}{\\small\\color{bpMuted} Full Lean 4 identifiers and source locations for reproducibility. Verify locally with \\texttt{lake build} and \\texttt{lake env lean ${texEscPreservingMath(manifest.checkFile || 'Check.lean')}}.}\n\n\\medskip\n\\footnotesize\n\\renewcommand{\\arraystretch}{1.3}\n${splittableTable({ widths: [3.0, null, 5.2], head: ['Paper result', 'Full Lean identifier', 'Source location'], rows: appendixRows })}\n` : ''}
+
+\\normalsize
+\\Needspace{0.25\\textheight}
+\\phantomsection\\label{sec:references}
+\\begin{thebibliography}{9}
+${bibItems}
+\\end{thebibliography}
 
 \\end{document}
 `

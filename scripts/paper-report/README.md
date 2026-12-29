@@ -12,8 +12,9 @@ into human-readable, referee-ready deliverables:
   collapsible legend, click-to-open LaTeX statement modals, side-by-side errata cards with
   copy-pasteable LaTeX fixes, KaTeX math, dark mode, and Print-to-PDF support.
 - **`AUDIT_REPORT.tex`** — Referee-ready LaTeX source (standard packages: `amsmath`, `booktabs`,
-  `tcolorbox`, `tikz`) with a verification certificate, styled errata cards, TikZ blueprint graph,
-  and typeset blind LaTeX audit.
+  `longtable`, `needspace`, `tcolorbox`, `tikz`) with a verification certificate, TikZ blueprint graph,
+  results table linked to numbered findings, typeset blind LaTeX audit, and references to the paper
+  and GameTheoryLib.
 
 ## Quick start (zero copying from any repo using GameTheoryLib)
 
@@ -57,7 +58,7 @@ Coding agents can mirror `sample/paper.json` directly as a concrete few-shot tem
 | Field | Required | Description |
 |---|---|---|
 | `paper` | yes | `{ title, authors[], journal/booktitle, volume, number, pages/articleNumber, year, doi, url }` |
-| `formalizer` | no | Author(s) or GitHub handle of the formalization |
+| `formalizer` | no | Name(s) or GitHub handle of whoever made the formalization, shown as "Formalized by: …" |
 | `repo`, `commit` | no | Repository URL and pinned commit SHA for source links |
 | `lean`, `gtlRev` | no | Lean version (e.g. `"4.36.0"`) and pinned `GameTheoryLib` commit |
 | `checkFile` | no | Axiom-check file name (e.g. `"Check.lean"` or `"Axioms.lean"`) |
