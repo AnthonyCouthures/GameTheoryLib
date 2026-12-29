@@ -88,11 +88,15 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 
 ### Contribute results from a paper
 
-The code of a new paper normally stays in its authors' own repository. The
-[List a paper](https://github.com/GameTheoryLib/GameTheoryLib/issues/new?template=list-paper.yml)
-form adds it to the [papers page](https://gametheorylib.org/papers.html). Open a pull
-request here for the parts that others can reuse: general lemmas, short worked
-examples, and classic papers that the library should follow result by result. Check that:
+Paper-specific formalizations live either in the community archive
+[GameTheoryLib/papers](https://github.com/GameTheoryLib/papers) (submitted via
+pull request or the
+[Submit or list a paper](https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml)
+form, and published under `gametheorylib.org/papers/<Key>/`) or in their authors'
+own repositories, and are listed on the
+[papers page](https://gametheorylib.org/papers.html). Open a pull request here
+for the parts that others can reuse: general lemmas, short worked examples, and
+classic papers that the library should follow result by result. Check that:
 
 - [ ] it builds with `node check.mjs`, without `sorry` and with standard axioms only;
 - [ ] it uses the existing game structures and follows [AGENTS.md](AGENTS.md);

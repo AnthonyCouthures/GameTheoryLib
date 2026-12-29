@@ -41,7 +41,7 @@
       "label": "Player Pseudoinverse",
       "kind": "theorem",
       "module": "GameTheoryLib.NormalForm.Decomposition.Operators",
-      "blueprintLabel": "thm:hodge-decomposition",
+      "blueprintLabel": "lem:cmop-player-operators",
       "summary": "Closed-form Moore–Penrose pseudoinverse $D_m^\\dagger = h_m^{-1} D_m^*$ for each player's unilateral difference operator."
     },
     {
@@ -57,7 +57,7 @@
       "label": "Haar-Null Generic Rank",
       "kind": "theorem",
       "module": "GameTheoryLib.MathlibExtras.GenericMatrix",
-      "blueprintLabel": "thm:harmonic-uniform-nash",
+      "blueprintLabel": "thm:cmop-two-player",
       "summary": "Measure-theoretic Fubini argument establishing Haar nullity of rank-deficient game subspaces."
     }
   ],
