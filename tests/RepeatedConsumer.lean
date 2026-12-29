@@ -1093,13 +1093,20 @@ example {R : G.Regime} {V : N → Set ℝ}
     (h : G.StronglyGenerates two R (fun i => convexHull ℝ (V i)) V)
     (hb : ∀ i, ∃ M : ℝ, ∀ v ∈ V i, |v| ≤ M)
     {v : N → ℝ} (hv : ∀ i, v i ∈ convexHull ℝ (V i)) : v ∈ G.beliefFreePayoffs :=
-  G.mem_beliefFreePayoffs_of_convex_generates two (R := fun _ => R) (V := fun _ => V)
+  mem_beliefFreePayoffs_of_convex_generates (R := fun _ => R) (V := fun _ => V)
     (fun i => (hb i).imp fun _ h _ => h) (fun _ => h) hv
 
 variable (H : RepeatedGame N) [Finite H.stage.Profile]
   {P Q : Experiment H.stage.Profile (∀ i, Z i)}
 
 include two
+
+example {Y : N → Type*} {D : Experiment H.stage.Profile (∀ i, Y i)} (j : N)
+    (h : ((PrivateGame.mk H D).marginal j).IsGarblingOf ((PrivateGame.mk H P).observationLaw j))
+    (R : ∀ i, Set (H.stage.strategy i)) (U : Set ℝ) :
+    (PrivateGame.mk H D).strongB two R j U ⊆
+      (PrivateGame.mk H P).strongB two R j (convexHull ℝ U) :=
+  strongB_subset_of_garbling H two j h R U
 
 example (h : ∀ i, (PrivateGame.mk H Q).marginal i = (PrivateGame.mk H P).marginal i) :
     (PrivateGame.mk H Q).beliefFreePayoffs = (PrivateGame.mk H P).beliefFreePayoffs :=
