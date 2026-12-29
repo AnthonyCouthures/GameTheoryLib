@@ -34,7 +34,7 @@ private theorem isOver_iff {p : Side × Bool} : game.IsOver p ↔ p.2 = true := 
 theorem winner_ne_none (p : Side × Bool) : game.winner p ≠ none := Option.some_ne_none _
 
 /-- Each side can avoid losing: it waits. -/
-theorem canDraw (i j : Side) : game.CanDraw i (j, false) := by
+theorem canAvoidLoss (i j : Side) : game.CanAvoidLoss i (j, false) := by
   rw [← i.other_other, ← not_canWin_iff, canWin_iff_mem_winningSet]
   -- The opponent only wins from the position in which it has already won.
   intro h
@@ -54,7 +54,7 @@ theorem canDraw (i j : Side) : game.CanDraw i (j, false) := by
 
 /-- No side can force a win, although no end of the game is a draw. -/
 theorem not_canWin (i j : Side) : ¬ game.CanWin i (j, false) :=
-  game.not_canWin_iff.mpr (canDraw i.other j)
+  game.not_canWin_iff.mpr (canAvoidLoss i.other j)
 
 end
 

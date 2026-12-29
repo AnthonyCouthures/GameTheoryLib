@@ -9,21 +9,21 @@ open BoardGame
 variable {P : Type*} (G : BoardGame P)
 
 -- At most one of the three cases of Zermelo's theorem holds.
-example (p : P) (h : G.CanWin .white p) : ¬ G.CanWin .black p ∧ ¬ G.CanDraw .black p :=
-  ⟨fun hb => h.not_canDraw_other hb.canDraw, h.not_canDraw_other⟩
+example (p : P) (h : G.CanWin .white p) : ¬ G.CanWin .black p ∧ ¬ G.CanAvoidLoss .black p :=
+  ⟨fun hb => h.not_canAvoidLoss_other hb.canAvoidLoss, h.not_canAvoidLoss_other⟩
 
 -- A game in which every play ends, and never with a draw, cannot be balanced.
 example (hG : WellFounded (Function.swap G.move)) (hd : ∀ p, G.IsOver p → G.winner p ≠ none)
-    (p : P) : ¬ (G.CanDraw .white p ∧ G.CanDraw .black p) := by
+    (p : P) : ¬ (G.CanAvoidLoss .white p ∧ G.CanAvoidLoss .black p) := by
   rintro ⟨hw, hb⟩
-  exact (canWin_or_canWin hG hd p).elim (·.not_canDraw_other hb) (·.not_canDraw_other hw)
+  exact (canWin_or_canWin hG hd p).elim (·.not_canAvoidLoss_other hb) (·.not_canAvoidLoss_other hw)
 
 -- If neither side can force a win, then both can avoid a loss.
 example (p : P) (hw : ¬ G.CanWin .white p) (hb : ¬ G.CanWin .black p) :
-    G.CanDraw .white p ∧ G.CanDraw .black p :=
-  ((G.canWin_or_canWin_or_canDraw p).resolve_left hw).resolve_left hb
+    G.CanAvoidLoss .white p ∧ G.CanAvoidLoss .black p :=
+  ((G.canWin_or_canWin_or_canAvoidLoss p).resolve_left hw).resolve_left hb
 
-example (i : Side) (p : P) (h : ¬ G.CanDraw i.other p) : G.CanWin i p :=
+example (i : Side) (p : P) (h : ¬ G.CanAvoidLoss i.other p) : G.CanWin i p :=
   not_not.mp (h ∘ G.not_canWin_iff.mp)
 
 -- From a winning position, a strategy that only looks at the current position is enough.

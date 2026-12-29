@@ -412,7 +412,7 @@ run_cmd do
 #print axioms GameTheoryLib.BoardGame.exists_positional_wins
 #print axioms GameTheoryLib.BoardGame.exists_positional_neverLoses
 #print axioms GameTheoryLib.BoardGame.not_canWin_iff
-#print axioms GameTheoryLib.BoardGame.canWin_or_canWin_or_canDraw
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss
 #print axioms GameTheoryLib.BoardGame.canWin_or_canWin
 
 -- Phase 7 · Mean field games (7A–7G)

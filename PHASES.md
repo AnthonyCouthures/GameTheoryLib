@@ -1314,7 +1314,7 @@ and `[BO99]` §§5.2, 5.6 and 6.2.2.
   [positions](GameTheoryLib/ExtensiveForm/BoardGame/Defs.lean). The game ends when there is no move.
   Positions can repeat, there can be infinitely many of them, and an endless play counts as a draw.
   Finite game trees do not cover this case. From [every position](GameTheoryLib/ExtensiveForm/BoardGame/Zermelo.lean),
-  one side can force a win, or both can force at least a draw (`canWin_or_canWin_or_canDraw`).
+  one side can force a win, or both can force at least a draw (`canWin_or_canWin_or_canAvoidLoss`).
   - Strategies may use the whole past, but one positional strategy for each side is enough from all
     positions at once (`exists_positional_wins`, `exists_positional_neverLoses`).
   - If every play ends, and never with a draw, then one side can force a win (`canWin_or_canWin`).

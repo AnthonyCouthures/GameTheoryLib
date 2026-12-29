@@ -568,7 +568,7 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
 
 \begin{definition}[Board game]
   \label{def:board-game}
-  \lean{GameTheoryLib.BoardGame, GameTheoryLib.BoardGame.IsPlay, GameTheoryLib.BoardGame.IsWonBy, GameTheoryLib.BoardGame.Strategy, GameTheoryLib.BoardGame.CanWin, GameTheoryLib.BoardGame.CanDraw}
+  \lean{GameTheoryLib.BoardGame, GameTheoryLib.BoardGame.IsPlay, GameTheoryLib.BoardGame.IsWonBy, GameTheoryLib.BoardGame.Strategy, GameTheoryLib.BoardGame.CanWin, GameTheoryLib.BoardGame.CanAvoidLoss}
   \leanok
   A \emph{board game} has a set of positions, a relation that gives the legal moves, a side to move at
   each position, and a winner or a draw at each position without a move. Positions can repeat, and a play
@@ -579,7 +579,7 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
 
 \begin{theorem}[Zermelo]
   \label{thm:zermelo}
-  \lean{GameTheoryLib.BoardGame.winningSet, GameTheoryLib.BoardGame.exists_positional_wins, GameTheoryLib.BoardGame.exists_positional_neverLoses, GameTheoryLib.BoardGame.not_canWin_iff, GameTheoryLib.BoardGame.canWin_or_canWin_or_canDraw, GameTheoryLib.BoardGame.canWin_or_canWin, GameTheoryLib.Examples.TakeAway.canWin_iff, GameTheoryLib.Examples.EndlessPlay.not_canWin}
+  \lean{GameTheoryLib.BoardGame.winningSet, GameTheoryLib.BoardGame.exists_positional_wins, GameTheoryLib.BoardGame.exists_positional_neverLoses, GameTheoryLib.BoardGame.not_canWin_iff, GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss, GameTheoryLib.BoardGame.canWin_or_canWin}
   \leanok
   \uses{def:board-game}
   From every position, White can win, or Black can win, or both can force at least a draw
@@ -593,4 +593,22 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   or reaches the set with the next move. Give each of them the ordinal number of the stage at which it
   enters the set. The side moves to a position of smaller rank, so it wins after finitely many moves.
   Outside the set, the opponent can always stay outside, and never loses.
+\end{proof}
+
+\begin{proposition}[Taking stones and an endless game]
+  \label{prop:board-game-examples}
+  \lean{GameTheoryLib.Examples.TakeAway.canWin_iff, GameTheoryLib.Examples.EndlessPlay.winner_ne_none, GameTheoryLib.Examples.EndlessPlay.not_canWin}
+  \leanok
+  \uses{thm:zermelo}
+  \begin{enumerate}
+    \item Two sides take one, two or three stones in turn, and whoever takes the last stone wins. The side
+          to move can force a win if and only if the number of stones is not a multiple of four.
+    \item At its turn, a side either waits or resigns, and then the other side wins. No end of this game is
+          a draw, but while nobody has resigned, neither side can force a win.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  For~(1), leave a multiple of four after each move. For~(2), a side that always waits never loses.
 \end{proof}

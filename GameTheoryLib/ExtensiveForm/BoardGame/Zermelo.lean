@@ -31,12 +31,12 @@ universe u
 variable {P : Type u} (G : BoardGame P)
 
 /-- The positions from which `i` wins at once, or reaches a position in `S` with the next move. -/
-@[expose] def step (i : Side) (S : Set P) : Set P :=
+@[expose] def winningStep (i : Side) (S : Set P) : Set P :=
   {p | (G.IsOver p ∧ G.winner p = some i) ∨
     (¬ G.IsOver p ∧ G.turn p = i ∧ ∃ q ∈ S, G.move p q) ∨
     (¬ G.IsOver p ∧ G.turn p ≠ i ∧ ∀ q, G.move p q → q ∈ S)}
 
-private theorem step_mono (i : Side) : Monotone (G.step i) := by
+private theorem winningStep_mono (i : Side) : Monotone (G.winningStep i) := by
   rintro S T h p (hp | ⟨h₀, hi, q, hq, hm⟩ | ⟨h₀, hi, hp⟩)
   · exact .inl hp
   · exact .inr (.inl ⟨h₀, hi, q, h hq, hm⟩)
@@ -44,28 +44,28 @@ private theorem step_mono (i : Side) : Monotone (G.step i) := by
 
 /-- The winning positions of `i`: the least set that contains every position from which `i` wins at
 once or reaches the set with the next move. -/
-@[expose] def winningSet (i : Side) : Set P := ⋂₀ {S | G.step i S ⊆ S}
+@[expose] def winningSet (i : Side) : Set P := ⋂₀ {S | G.winningStep i S ⊆ S}
 
-private def stepHom (i : Side) : Set P →o Set P := ⟨G.step i, G.step_mono i⟩
+private def winningStepHom (i : Side) : Set P →o Set P := ⟨G.winningStep i, G.winningStep_mono i⟩
 
-private theorem winningSet_eq (i : Side) : G.winningSet i = (G.stepHom i).lfp := rfl
+private theorem winningSet_eq (i : Side) : G.winningSet i = (G.winningStepHom i).lfp := rfl
 
 /-- The winning positions are a fixed point of the backward step. -/
-theorem step_winningSet (i : Side) : G.step i (G.winningSet i) = G.winningSet i :=
-  (G.stepHom i).map_lfp
+theorem winningStep_winningSet (i : Side) : G.winningStep i (G.winningSet i) = G.winningSet i :=
+  (G.winningStepHom i).map_lfp
 
 /-- The positions that are won before the ordinal `a`. -/
 private noncomputable def wonBefore (i : Side) (a : Ordinal.{u}) : Set P :=
-  lfpApprox (G.stepHom i) ⊥ a
+  lfpApprox (G.winningStepHom i) ⊥ a
 
 private theorem mem_wonBefore {i : Side} {a : Ordinal.{u}} {p : P} :
-    p ∈ G.wonBefore i a ↔ ∃ b < a, p ∈ G.step i (G.wonBefore i b) := by
-  have h : G.wonBefore i a = ⊥ ⊔ ⨆ b < a, G.step i (G.wonBefore i b) := lfpApprox.eq_def ..
+    p ∈ G.wonBefore i a ↔ ∃ b < a, p ∈ G.winningStep i (G.wonBefore i b) := by
+  have h : G.wonBefore i a = ⊥ ⊔ ⨆ b < a, G.winningStep i (G.wonBefore i b) := lfpApprox.eq_def ..
   rw [h]
   simp
 
 private theorem exists_rank {i : Side} {p : P} (hp : p ∈ G.winningSet i) :
-    ∃ a, p ∈ G.step i (G.wonBefore i a) := by
+    ∃ a, p ∈ G.winningStep i (G.wonBefore i a) := by
   rw [winningSet_eq, ← lfpApprox_ord_eq_lfp] at hp
   obtain ⟨b, -, hb⟩ := G.mem_wonBefore.mp (show p ∈ G.wonBefore i _ from hp)
   exact ⟨b, hb⟩
@@ -76,13 +76,13 @@ theorem exists_positional_wins (i : Side) :
       ∀ p ∈ G.winningSet i, (G.positional σ hσ).Wins p := by
   classical
   have hsub (a : Ordinal.{u}) : G.wonBefore i a ⊆ G.winningSet i :=
-    lfpApprox_le_of_mem_fixedPoints _ (G.stepHom i).map_lfp bot_le a
-  let rank (p : P) : Ordinal.{u} := sInf {a | p ∈ G.step i (G.wonBefore i a)}
-  have hrank {p : P} (hp : p ∈ G.winningSet i) : p ∈ G.step i (G.wonBefore i (rank p)) :=
-    csInf_mem (s := {a | p ∈ G.step i (G.wonBefore i a)}) (G.exists_rank hp)
+    lfpApprox_le_of_mem_fixedPoints _ (G.winningStepHom i).map_lfp bot_le a
+  let rank (p : P) : Ordinal.{u} := sInf {a | p ∈ G.winningStep i (G.wonBefore i a)}
+  have hrank {p : P} (hp : p ∈ G.winningSet i) : p ∈ G.winningStep i (G.wonBefore i (rank p)) :=
+    csInf_mem (s := {a | p ∈ G.winningStep i (G.wonBefore i a)}) (G.exists_rank hp)
   have hlt {p q : P} (hq : q ∈ G.wonBefore i (rank p)) : rank q < rank p := by
     obtain ⟨b, hb, hqb⟩ := G.mem_wonBefore.mp hq
-    exact (csInf_le' (s := {a | q ∈ G.step i (G.wonBefore i a)}) hqb).trans_lt hb
+    exact (csInf_le' (s := {a | q ∈ G.winningStep i (G.wonBefore i a)}) hqb).trans_lt hb
   -- Move to a position of smaller rank if there is one, and anywhere otherwise.
   have hex (p : P) : ∃ q, (¬ G.IsOver p → G.move p q) ∧
       (p ∈ G.winningSet i → G.turn p = i → ¬ G.IsOver p → q ∈ G.wonBefore i (rank p)) := by
@@ -131,7 +131,7 @@ theorem exists_positional_neverLoses (i : Side) :
     · exact ⟨p, fun h => (h h₀).elim, fun _ _ h => (h h₀).elim⟩
     by_cases h : p ∉ G.winningSet i.other ∧ G.turn p = i
     · have h' : ¬ ∀ q, G.move p q → q ∈ G.winningSet i.other := fun h' => h.1 <| by
-        rw [← step_winningSet]
+        rw [← winningStep_winningSet]
         exact .inr (.inr ⟨h₀, h.2 ▸ (Side.other_ne _).symm, h'⟩)
       push Not at h'
       obtain ⟨q, hm, hq⟩ := h'
@@ -151,12 +151,12 @@ theorem exists_positional_neverLoses (i : Side) :
         exact hσ' (x n) ih hi hover
       · intro hq
         refine ih ?_
-        rw [← step_winningSet]
+        rw [← winningStep_winningSet]
         exact .inr (.inl ⟨hover, Side.ne_iff.mp hi, _, hq,
           (hx n).resolve_right fun h => hover h.1⟩)
   rintro ⟨n, hover, hw⟩
   refine hout n ?_
-  rw [← step_winningSet]
+  rw [← winningStep_winningSet]
   exact .inl ⟨hover, hw⟩
 
 /-- A side can force a win exactly from its winning positions. -/
@@ -164,26 +164,26 @@ theorem canWin_iff_mem_winningSet {i : Side} {p : P} : G.CanWin i p ↔ p ∈ G.
   refine ⟨fun h => ?_, fun h => ?_⟩
   · by_contra hp
     obtain ⟨σ, hσ, hw⟩ := G.exists_positional_neverLoses i.other
-    exact h.not_canDraw_other ⟨_, hw p (by rwa [Side.other_other])⟩
+    exact h.not_canAvoidLoss_other ⟨_, hw p (by rwa [Side.other_other])⟩
   · obtain ⟨σ, hσ, hw⟩ := G.exists_positional_wins i
     exact ⟨_, hw p h⟩
 
 /-- Exactly one of two things holds: one side can force a win, or the other can force at least a
 draw. -/
-theorem not_canWin_iff {i : Side} {p : P} : ¬ G.CanWin i p ↔ G.CanDraw i.other p := by
-  refine ⟨fun h => ?_, fun h hw => hw.not_canDraw_other h⟩
+theorem not_canWin_iff {i : Side} {p : P} : ¬ G.CanWin i p ↔ G.CanAvoidLoss i.other p := by
+  refine ⟨fun h => ?_, fun h hw => hw.not_canAvoidLoss_other h⟩
   rw [canWin_iff_mem_winningSet] at h
   obtain ⟨σ, hσ, hw⟩ := G.exists_positional_neverLoses i.other
   exact ⟨_, hw p (by rwa [Side.other_other])⟩
 
 /-- **Zermelo's theorem.** From every position of a board game, White can force a win, or Black can
 force a win, or both can force at least a draw. Only one of the three holds, see
-`CanWin.not_canDraw_other`. Positions can repeat, and infinite plays count as draws.
+`CanWin.not_canAvoidLoss_other`. Positions can repeat, and infinite plays count as draws.
 
 Reference: Amir & Evstigneev, *On Zermelo's theorem* (2016), arXiv:1610.07160, Theorem 1, for games
 with a bounded number of moves. The historical source is Zermelo (1913). -/
-theorem canWin_or_canWin_or_canDraw (p : P) :
-    G.CanWin .white p ∨ G.CanWin .black p ∨ G.CanDraw .white p ∧ G.CanDraw .black p := by
+theorem canWin_or_canWin_or_canAvoidLoss (p : P) :
+    G.CanWin .white p ∨ G.CanWin .black p ∨ G.CanAvoidLoss .white p ∧ G.CanAvoidLoss .black p := by
   by_cases hw : G.CanWin .white p
   · exact .inl hw
   by_cases hb : G.CanWin .black p

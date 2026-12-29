@@ -22,6 +22,8 @@ namespace GameTheoryLib
 
 @[expose] public section
 
+namespace BoardGame
+
 /-- The two sides of a board game. -/
 inductive Side
   | white
@@ -49,6 +51,9 @@ theorem ne_iff {i j : Side} : j ≠ i ↔ j = i.other := by cases i <;> cases j 
 
 end Side
 
+end BoardGame
+
+open BoardGame in
 /-- A game of two sides with perfect information and without chance. -/
 structure BoardGame (P : Type*) where
   /-- `move p q` says that the side to move at `p` can move to `q`. -/
@@ -106,8 +111,8 @@ variable (G) in
 def CanWin (i : Side) (p : P) : Prop := ∃ σ : G.Strategy i, σ.Wins p
 
 variable (G) in
-/-- The side `i` can force at least a draw from `p`. -/
-def CanDraw (i : Side) (p : P) : Prop := ∃ σ : G.Strategy i, σ.NeverLoses p
+/-- The side `i` can avoid a loss from `p`: it can force at least a draw. -/
+def CanAvoidLoss (i : Side) (p : P) : Prop := ∃ σ : G.Strategy i, σ.NeverLoses p
 
 /-- The play that follows if one side uses `σ` and the other one uses `τ`. -/
 noncomputable def playOf {i : Side} (σ : G.Strategy i) (τ : G.Strategy i.other) (p : P) : ℕ → P
@@ -168,8 +173,8 @@ theorem IsPlay.not_isWonBy_other {x : ℕ → P} (hx : G.IsPlay x) {i : Side} (h
   exact i.other_ne (Option.some.inj hw).symm
 
 /-- One side cannot force a win if the other side can force at least a draw. -/
-theorem CanWin.not_canDraw_other {i : Side} {p : P} (h : G.CanWin i p) :
-    ¬ G.CanDraw i.other p := by
+theorem CanWin.not_canAvoidLoss_other {i : Side} {p : P} (h : G.CanWin i p) :
+    ¬ G.CanAvoidLoss i.other p := by
   rintro ⟨τ, hτ⟩
   obtain ⟨σ, hσ⟩ := h
   have hx := isPlay_playOf σ τ p
@@ -178,7 +183,7 @@ theorem CanWin.not_canDraw_other {i : Side} {p : P} (h : G.CanWin i p) :
   exact hσ _ hx (playOf_zero σ τ p) (follows_playOf_left σ τ p)
 
 /-- A side that can force a win can avoid a loss. -/
-theorem CanWin.canDraw {i : Side} {p : P} (h : G.CanWin i p) : G.CanDraw i p := by
+theorem CanWin.canAvoidLoss {i : Side} {p : P} (h : G.CanWin i p) : G.CanAvoidLoss i p := by
   obtain ⟨σ, hσ⟩ := h
   exact ⟨σ, fun x hx h₀ hf => hx.not_isWonBy_other (hσ x hx h₀ hf)⟩
 

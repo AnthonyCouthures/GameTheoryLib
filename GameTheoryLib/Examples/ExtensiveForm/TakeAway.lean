@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.ExtensiveForm.BoardGame.Zermelo
 
-
 /-!
 # Taking stones from a pile
 
@@ -36,7 +35,7 @@ private theorem mem_winningSet (n : ℕ) (i : Side) :
       (n % 4 = 0 → (n, i) ∈ game.winningSet i.other) := by
   induction n using Nat.strong_induction_on generalizing i with
   | ind n ih =>
-    refine ⟨fun hn => ?_, fun hn => ?_⟩ <;> rw [← step_winningSet]
+    refine ⟨fun hn => ?_, fun hn => ?_⟩ <;> rw [← winningStep_winningSet]
     · -- Leave a multiple of four.
       refine .inr (.inl ⟨fun h => ?_, rfl, (n - n % 4, i.other), ?_, ?_, ?_, rfl⟩)
       · have := isOver_iff.mp h
@@ -61,15 +60,15 @@ private theorem mem_winningSet (n : ℕ) (i : Side) :
 theorem canWin_iff (n : ℕ) (i : Side) : game.CanWin i (n, i) ↔ n % 4 ≠ 0 := by
   refine ⟨fun h hn => ?_, fun hn =>
     (canWin_iff_mem_winningSet game).mpr ((mem_winningSet n i).1 hn)⟩
-  exact h.not_canDraw_other
-    ((canWin_iff_mem_winningSet game).mpr ((mem_winningSet n i).2 hn)).canDraw
+  exact h.not_canAvoidLoss_other
+    ((canWin_iff_mem_winningSet game).mpr ((mem_winningSet n i).2 hn)).canAvoidLoss
 
 /-- The other side can force a win exactly if the number of stones is a multiple of four. -/
 theorem canWin_other_iff (n : ℕ) (i : Side) : game.CanWin i.other (n, i) ↔ n % 4 = 0 := by
   refine ⟨fun h => ?_, fun hn =>
     (canWin_iff_mem_winningSet game).mpr ((mem_winningSet n i).2 hn)⟩
   by_contra hn
-  exact ((canWin_iff n i).mpr hn).not_canDraw_other h.canDraw
+  exact ((canWin_iff n i).mpr hn).not_canAvoidLoss_other h.canAvoidLoss
 
 end
 
