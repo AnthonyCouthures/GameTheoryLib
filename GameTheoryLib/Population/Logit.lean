@@ -53,7 +53,8 @@ theorem IsLogitEquilibrium.groupPayoff_le [Fintype A] (hη : 0 ≤ η)
 
 Reference: McKelvey & Palfrey, *Quantal Response Equilibria for Normal Form Games* (1995), for
 finitely many players. -/
-theorem isNashEquilibrium_of_tendsto [Finite A] (hG : ∀ a, Continuous fun x => G.payoff x a)
+theorem isNashEquilibrium_of_tendsto_isLogitEquilibrium [Finite A]
+    (hG : ∀ a, Continuous fun x => G.payoff x a)
     {ι : Type*} {l : Filter ι} [l.NeBot] {temp : ι → ℝ} {state : ι → StdSimplex ℝ A}
     (h₀ : ∀ i, 0 ≤ temp i) (h : ∀ i, G.IsLogitEquilibrium (temp i) (state i))
     (htemp : Tendsto temp l (𝓝 0)) (hstate : Tendsto state l (𝓝 x)) : G.IsNashEquilibrium x := by

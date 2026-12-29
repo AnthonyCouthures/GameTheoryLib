@@ -8,6 +8,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 The entropy is the average of minus the logarithm of the weights. Logarithms are natural, so the
 entropy is in nats.
+
+This `entropy` is a function of a law in `StdSimplex ℝ A`. The function `negEntropy` in
+`NegEntropy.lean` has the opposite sign and takes a point of `EuclideanSpace ℝ A`, for mirror maps.
 -/
 
 namespace GameTheoryLib.MathlibExtras

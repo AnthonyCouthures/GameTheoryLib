@@ -269,10 +269,10 @@ Equilibria with an entropy reward are in \leanmod{GameTheoryLib.Population.Logit
 
 \begin{theorem}[Existence, uniqueness and limits]
   \label{thm:logit-equilibrium}
-  \lean{GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le, GameTheoryLib.MathlibExtras.eq_gibbs_of_le, GameTheoryLib.PopulationGame.isLogitEquilibrium_iff, GameTheoryLib.PopulationGame.exists_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsLogitEquilibrium.groupPayoff_le, GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le, GameTheoryLib.MathlibExtras.eq_gibbs_of_le, GameTheoryLib.PopulationGame.isLogitEquilibrium_iff, GameTheoryLib.PopulationGame.exists_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsLogitEquilibrium.groupPayoff_le, GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto_isLogitEquilibrium}
   \leanok
   \uses{def:logit-equilibrium, thm:contractive-games}
-  Let there be $n$ actions.
+  Let there be $n \ge 1$ actions.
   \begin{enumerate}
     \item A state is a logit equilibrium if and only if $x_a$ is proportional to $e^{F_a(x)/\eta}$.
     \item If payoffs are continuous, then a logit equilibrium exists. If the game is also contractive, then

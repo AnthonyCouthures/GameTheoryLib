@@ -505,7 +505,7 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.eq_gibbs_of_le
 #print axioms GameTheoryLib.PopulationGame.exists_isLogitEquilibrium
 #print axioms GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium
-#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto
+#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto_isLogitEquilibrium
 
 -- Phase 10A · Pure discounted games and Nash reversion
 #print axioms GameTheoryLib.MathlibExtras.discounted_tsum_le

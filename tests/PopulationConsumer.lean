@@ -56,7 +56,7 @@ example {G : PopulationGame Bool} {x : StdSimplex ℝ Bool} (h : G.IsLogitEquili
 -- A state that is a logit equilibrium for the weights `1 / (n + 1)` is a Nash equilibrium.
 example [Finite A] {G : PopulationGame A} (hG : ∀ a, Continuous fun x => G.payoff x a)
     (h : ∀ n : ℕ, G.IsLogitEquilibrium (1 / (n + 1)) x) : G.IsNashEquilibrium x :=
-  isNashEquilibrium_of_tendsto hG (fun _ => by positivity) h
+  isNashEquilibrium_of_tendsto_isLogitEquilibrium hG (fun _ => by positivity) h
     tendsto_one_div_add_atTop_nhds_zero_nat tendsto_const_nhds
 
 -- The case without an entropy reward needs no finiteness.

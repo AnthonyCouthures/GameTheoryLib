@@ -1723,7 +1723,7 @@ all imitative dynamics.
     (`IsContractive.existsUnique_isLogitEquilibrium`).
   - With $n$ actions, nobody gains more than $\eta\log n$ in payoff by a change
     (`IsLogitEquilibrium.groupPayoff_le`). If $\eta\to0$ and the equilibria converge, then the limit is a Nash
-    equilibrium (`isNashEquilibrium_of_tendsto`).
+    equilibrium (`isNashEquilibrium_of_tendsto_isLogitEquilibrium`).
 
 The set of actions is finite. Densities on a continuous set of actions are not covered.
 
