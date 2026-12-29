@@ -909,3 +909,121 @@ example [Finite Z] {P : Experiment H.stage.Profile Y} {Q : Experiment H.stage.Pr
   correlatedPayoffs_subset_of_garbling H h
 
 end PublicMonitoring
+
+section PublicFolk
+
+open PublicGame Filter Topology Metric
+
+variable {N Y : Type*} [Fintype N] [DecidableEq N] (D : PublicGame N Y)
+  {l v : N → ℝ} {α : D.game.stage.mixedExtension.Profile}
+
+-- At zero discount the forward implication is still available.
+example (h : v ∈ D.B {z | l ⬝ᵥ z ≤ l ⬝ᵥ v}) : ((l ⬝ᵥ v : ℝ) : EReal) ≤ D.maxScore l :=
+  D.le_maxScore (D.scorable_of_mem_B h)
+
+example (h : v ∈ D.scorable l) {d : ℝ} (hd : 0 < d) (hd' : d < 1) :
+    v ∈ (D.atDiscount d hd.le hd').B {z | l ⬝ᵥ z ≤ l ⬝ᵥ v} := by
+  rwa [PublicGame.mem_B_halfSpace_iff _ hd, atDiscount_scorable]
+
+-- Transfer methods infer the public game from the witness, including after translation.
+example {x : Y → N → ℝ} (h : D.EnforcesTransfer α x v) (w : N → ℝ)
+    (hx : ∀ y, l ⬝ᵥ (x y + (w - v)) ≤ 0) : l ⬝ᵥ w ≤ l ⬝ᵥ D.game.stage.expectedPayoff α :=
+  (h.translate w).score_le hx
+
+-- A minmax target may randomize. Only its opponents need independent deviation rows.
+example (p : N → D.game.stage.mixedExtension.Profile)
+    (he : ∀ i, D.game.stage.expectedPayoff (p i) i = D.game.stage.mixedMinmax i)
+    (hb : ∀ i a, D.game.stage.expectedPayoff (StrategicGame.deviate (p i) i (.single a)) i ≤
+      D.game.stage.mixedMinmax i)
+    (hr : ∀ i j, j ≠ i → D.IndividualFullRank (p i) j) : D.FullRankAtMinmax :=
+  fun i => ⟨p i, (D.game.stage.isPureMinmax_mixedExtension_iff i _).mpr ⟨he i, hb i⟩, hr i⟩
+
+example (h : v ∈ interior D.boundingSet) (hl : l ≠ 0) : ∃ w ∈ D.scorable l, l ⬝ᵥ v < l ⬝ᵥ w :=
+  D.exists_higher_score h hl
+
+variable [Finite Y] [∀ i, Finite (D.game.stage.strategy i)]
+
+example {Ω : Type*} [Finite Ω] : D.payoffs Ω ⊆ D.game.stage.weakMixedIR :=
+  ((D.payoffs_subset_correlatedPayoffs Ω).trans D.correlatedPayoffs_subset_boundingSet).trans
+    D.boundingSet_subset_weakMixedIR
+
+example {v : N → ℝ} (hv : v ∈ D.ppePayoffs) (i : N) : D.game.stage.mixedMinmax i ≤ v i :=
+  D.mixedMinmax_le_of_mem_boundingSet (D.ppePayoffs_subset_boundingSet hv) i
+
+example : IsCompact D.boundingSet ∧ Convex ℝ D.boundingSet :=
+  ⟨D.isCompact_boundingSet, D.convex_boundingSet⟩
+
+example {c : N → ℝ} {r : ℝ} (hr : 0 < r)
+    (hs : euclideanClosedBall c r ⊆ interior D.boundingSet) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1),
+      euclideanClosedBall c r ⊆ (D.atDiscount d h₀ h₁).B (euclideanClosedBall c r) :=
+  (D.eventually_selfGeneration (isCompact_euclideanClosedBall _ _) (convex_euclideanClosedBall _ _)
+    (D.locallySelfGenerating_ball hr hs)).mono fun _ h h₀ h₁ => (h h₀ h₁).1
+
+-- The threshold can be shared by targets in a disconnected compact set.
+example {K : Set (N → ℝ)} (hk : IsCompact K) (hi : K ⊆ interior D.boundingSet) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1),
+      K ⊆ (D.atDiscount d h₀ h₁).correlatedPayoffs := by
+  filter_upwards [D.eventually_subset_ppePayoffs hk hi] with d hd h₀ h₁
+  exact (hd h₀ h₁).trans ((D.atDiscount d h₀ h₁).ppePayoffs_subset_payoffs (Labels N))
+
+example (hi : (interior D.boundingSet).Nonempty) :
+    Tendsto (fun d : Set.Ico (0 : ℝ) 1 =>
+      hausdorffDist (D.atDiscount d d.2.1 d.2.2).ppePayoffs D.boundingSet) atTop (𝓝 0) :=
+  D.tendsto_hausdorffDist_boundingSet Unit hi
+
+example (hi : (interior D.boundingSet).Nonempty) :
+    Tendsto (fun d : Set.Ico (0 : ℝ) 1 =>
+      hausdorffDist (D.atDiscount d d.2.1 d.2.2).correlatedPayoffs D.boundingSet) atTop (𝓝 0) :=
+  D.tendsto_hausdorffDist_boundingSet (Labels N) hi
+
+-- Rank for one active pair is enough to balance the other coordinates.
+example {i j : N} (hr : D.PairwiseFullRank α i j) (hi : l i ≠ 0) (hj : l j ≠ 0)
+    (ha : ∀ k, D.IndividualFullRank α k) :
+    D.game.stage.expectedPayoff α ∈ D.scorable l := by
+  obtain ⟨_, he⟩ := D.exists_enforcesTransfer_of_individualFullRank ha
+    (D.game.stage.expectedPayoff α)
+  exact (hr.orthogonallyEnforceable hi hj he).mem_scorable
+
+variable [Nontrivial N]
+
+-- A single coordinate threat per player also works with the opposite sign.
+example (hr : D.FullRankAtExtremes) (hv : v ∈ D.game.stage.feasiblePayoffs)
+    (ht : ∀ i, ∃ β, D.game.stage.expectedPayoff β i ≤ v i ∧
+      D.OrthogonallyEnforceable β (Pi.single i 1)) : v ∈ D.boundingSet := by
+  apply D.mem_boundingSet_of_threats hr hv
+  intro i
+  obtain ⟨β, hβ, he⟩ := ht i
+  exact ⟨β, hβ, by simpa using he.smul (-1)⟩
+
+-- The target's own deviation laws need no rank assumption.
+example (i : N) (hb : D.game.stage.mixedExtension.IsBestResponse α i (α i))
+    (hr : ∀ j, j ≠ i → D.IndividualFullRank α j) :
+    D.game.stage.expectedPayoff α ∈ D.scorable (Pi.single i (-1)) := by
+  apply OrthogonallyEnforceable.mem_scorable
+  refine D.orthogonallyEnforceable_single_of_individualFullRank i _ (fun a => ?_) hr
+  simpa only [StrategicGame.deviate_eq_self] using hb (.single a)
+
+example (hr : D.FullRankAtExtremes) (hn : D.game.stage.mixedExtension.IsNashEquilibrium α)
+    (hv : v ∈ interior {w ∈ D.game.stage.feasiblePayoffs | D.game.stage.expectedPayoff α ≤ w}) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1),
+      v ∈ (D.atDiscount d h₀ h₁).ppePayoffs :=
+  D.publicFolk_of_nash hr hn hv
+
+example (hr : D.FullRankAtExtremes) (hm : D.FullRankAtMinmax) :
+    D.boundingSet = D.game.stage.weakMixedIR :=
+  D.boundingSet_eq_weakMixedIR hr hm
+
+example (hr : D.FullRankAtExtremes) (hm : D.FullRankAtMinmax)
+    (hv : v ∈ interior D.game.stage.weakMixedIR) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1),
+      v ∈ (D.atDiscount d h₀ h₁).ppePayoffs :=
+  D.publicFolk hr hm hv
+
+example (hr : D.FullRankAtExtremes) (hm : D.FullRankAtMinmax)
+    (hi : (interior D.game.stage.weakMixedIR).Nonempty) :
+    Tendsto (fun d : Set.Ico (0 : ℝ) 1 =>
+      hausdorffDist (D.atDiscount d d.2.1 d.2.2).ppePayoffs D.game.stage.weakMixedIR) atTop (𝓝 0) :=
+  D.tendsto_hausdorffDist_weakMixedIR Unit hr hm hi
+
+end PublicFolk

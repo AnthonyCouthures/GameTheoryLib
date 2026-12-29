@@ -1717,8 +1717,8 @@ all imitative dynamics.
 ## 10 Discounted repeated games
 
 The [Phase 10 outline](plans/REPEATED_FOLK.md) moves from perfect to imperfect
-public monitoring. Later subphases cover the public monitoring folk theorem
-(10D) and other observation structures (10E).
+public monitoring and the public monitoring folk theorem. Phase 10E leaves
+the next observation structure open.
 
 ### 10A Pure strategies and Nash reversion
 
@@ -1787,6 +1787,24 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 **Plan & Read.** [Implementation plan and proof notes](plans/10C.md).
 `[MS06]` §§7.1–7.4, `[APS90]` and `[Kan92]`.
+
+### 10D Public monitoring folk theorem
+
+- [x] Prove [half-space bounds](GameTheoryLib/Repeated/PublicMonitoring/HalfSpace.lean)
+  for every discount, including with finite public lotteries. The bounding
+  set is compact, convex, feasible and weakly individually rational.
+- [x] Prove [local self-generation and Hausdorff convergence](GameTheoryLib/Repeated/PublicMonitoring/Limit.lean)
+  by [approximation from within](GameTheoryLib/MathlibExtras/ConvexApproximation.lean).
+  Every compact subset of the interior is eventually sustainable without a lottery.
+- [x] Derive [orthogonal transfers from rank](GameTheoryLib/Repeated/PublicMonitoring/Rank.lean)
+  by [interpolating expectations](GameTheoryLib/MathlibExtras/SignalInterpolation.lean).
+  Prove the [stage Nash and mixed minmax versions of the folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean).
+- [x] [Compare pooled and named failures](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean)
+  in the noisy prisoners' dilemma. Prove a binary welfare bound for arbitrary
+  mixtures and full pairwise rank for the three-signal refinement.
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10D.md).
+`[MS06]` §§8.1, 8.4, 9.1–9.2 and 9.4, `[FL94]` and `[FLM94]`.
 
 ---
 

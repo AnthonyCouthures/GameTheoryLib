@@ -155,7 +155,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   discounted repeated games (one-shot deviations, Nash reversion, optimal
   penal codes and folk theorems for pure and mixed minmax without public
   randomization), perfect public equilibria under noisy monitoring,
-  self-generation and Blackwell comparison with public correlation,
+  self-generation, Blackwell comparison with public correlation, half-space
+  bounds, Hausdorff limits and the public monitoring folk theorem,
   discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate

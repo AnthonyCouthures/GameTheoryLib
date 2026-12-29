@@ -3,6 +3,10 @@ module
 public import GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma
 public import GameTheoryLib.Repeated.PublicMonitoring.BlackwellOrder
 public import GameTheoryLib.Repeated.PublicMonitoring.Compact
+public import GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem
+
+import Mathlib.Analysis.Convex.Combination
+import Mathlib.Tactic.FinCases
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -15,6 +19,8 @@ import Mathlib.Tactic.Ring
 A good signal is more likely with joint effort. Grim trigger never
 forgives a bad signal. The forgiving strategy forgets all but the last
 signal. In either plan the bad state may be reached without a deviation.
+With equally spaced binary probabilities the score bound gives a uniform
+efficiency gap. Revealing one extra distinction restores the folk theorem.
 -/
 
 namespace GameTheoryLib.Examples.NoisyPrisonersDilemma
@@ -286,6 +292,240 @@ theorem grim_cutoffs :
   rw [grim_iff, grim_iff]
   norm_num [informative, thin]
   constructor <;> constructor <;> intro h <;> linarith
+
+/-! ## Efficiency with two signals -/
+
+private theorem deviation_gap (hs : c.p.val - c.q.val = c.q.val - c.r.val)
+    (α : stage.mixedExtension.Profile) (i : Bool) (f : Bool → ℝ) :
+    ((monitored c h₀ h₁).deviationLaw α i false).iConvexComb f -
+      ((monitored c h₀ h₁).deviationLaw α i true).iConvexComb f =
+        (c.p.val - c.q.val) * (f true - f false) := by
+  rw [PublicGame.iConvexComb_deviationLaw, PublicGame.iConvexComb_deviationLaw, ← iConvexComb_sub]
+  refine (iConvexComb_congr (g := fun _ => (c.p.val - c.q.val) * (f true - f false))
+    ?_).trans (iConvexComb_const _ _)
+  intro a _
+  change (channel c (Function.update a i false)).iConvexComb f -
+    (channel c (Function.update a i true)).iConvexComb f = _
+  rw [channel, channel, coin_eq, coin_eq]
+  cases i <;> cases ht : a true <;> cases hf : a false <;>
+    simp [ht, hf] <;> linarith only [congrArg (· * (f true - f false)) hs]
+
+private theorem effort_incentive (hs : c.p.val - c.q.val = c.q.val - c.r.val)
+    {α : stage.mixedExtension.Profile} {x : Bool → Bool → ℝ} {v : Bool → ℝ}
+    (he : (monitored c h₀ h₁).EnforcesTransfer α x v) (i : Bool)
+    (hi : false ∈ (α i).weights.support) :
+    1 ≤ (c.p.val - c.q.val) * (x true i - x false i) := by
+  rw [← deviation_gap c h₀ h₁ hs α i (fun y => x y i)]
+  have h := he.optimal i hi true
+  change stage.expectedPayoff (deviate α i (.single true)) i + _ ≤
+    stage.expectedPayoff (deviate α i (.single false)) i + _ at h
+  linarith only [h, shirk α i]
+
+private theorem total_eq (v : Bool → ℝ) : (1 : Bool → ℝ) ⬝ᵥ v = v true + v false := by
+  simp [dotProduct]
+
+/-- A uniform welfare bound for binary output, including asymmetric mixed
+prescriptions. The two terms come from at most one effort and joint effort.
+
+Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), §8.4.3. -/
+theorem binary_maxScore_le (hs : c.p.val - c.q.val = c.q.val - c.r.val)
+    (hq : c.q.val < c.p.val) :
+    (monitored c h₀ h₁).maxScore 1 ≤
+      ((max 2 (4 - 2 * (1 - c.p.val) / (c.p.val - c.q.val)) : ℝ) : EReal) := by
+  apply (monitored c h₀ h₁).maxScore_le_iff.mpr
+  rintro v ⟨α, x, he, hx⟩
+  rw [he.score_eq_average]
+  refine (iConvexComb_mono (g := fun _ => max 2 (4 - 2 * (1 - c.p.val) /
+    (c.p.val - c.q.val))) ?_).trans_eq (iConvexComb_const _ _)
+  intro a ha
+  by_cases h : a true = false ∧ a false = false
+  · have hsupp (i : Bool) : false ∈ (α i).weights.support := by
+      have hai : a i = false := by cases i <;> simp [h.1, h.2]
+      rw [Finsupp.mem_support_iff, ← hai]
+      rw [Finsupp.mem_support_iff, independentProduct_weights] at ha
+      exact Finset.prod_ne_zero_iff.mp ha i (Finset.mem_univ _)
+    have hgap : 2 / (c.p.val - c.q.val) ≤
+        (1 : Bool → ℝ) ⬝ᵥ x true - (1 : Bool → ℝ) ⬝ᵥ x false := by
+      rw [div_le_iff₀ (sub_pos.mpr hq), total_eq, total_eq]
+      linarith only [effort_incentive c h₀ h₁ hs he true (hsupp true),
+        effort_incentive c h₀ h₁ hs he false (hsupp false)]
+    apply le_max_of_le_right
+    change (1 : Bool → ℝ) ⬝ᵥ stage.payoff a +
+      (channel c a).iConvexComb (fun y => (1 : Bool → ℝ) ⬝ᵥ x y) ≤ _
+    have hp : (1 : Bool → ℝ) ⬝ᵥ stage.payoff a = 4 := by
+      rw [total_eq]
+      unfold stage game
+      norm_num [pairPayoff, h.1, h.2]
+    rw [hp, channel, ite_eq_right (by simp [h.1]), ite_eq_right (by simp [h.2]), coin_eq,
+      mul_comm (2 : ℝ), mul_div_assoc]
+    linarith only [hx true, mul_le_mul_of_nonneg_left hgap (sub_nonneg.mpr c.p.property.2)]
+  · apply le_max_of_le_left
+    have hcost : ((monitored c h₀ h₁).signal a).iConvexComb
+        (fun y => (1 : Bool → ℝ) ⬝ᵥ x y) ≤ 0 :=
+      (iConvexComb_mono (g := fun _ => 0) fun y _ => hx y).trans_eq (iConvexComb_const _ _)
+    refine (add_le_of_nonpos_right hcost).trans ?_
+    change (1 : Bool → ℝ) ⬝ᵥ stage.payoff a ≤ 2
+    rw [total_eq]
+    unfold stage game
+    cases ht : a true <;> cases hf : a false
+    · exact (h ⟨ht, hf⟩).elim
+    all_goals norm_num [pairPayoff, ht, hf]
+
+/-- Positive false-alarm probability rules out efficient total payoff at
+every discount, even allowing public lotteries.
+
+Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), §8.4.3. -/
+theorem binary_inefficiency (hs : c.p.val - c.q.val = c.q.val - c.r.val)
+    (hq : c.q.val < c.p.val) (hp : c.p.val < 1) {v : Bool → ℝ}
+    (hv : v ∈ (monitored c h₀ h₁).correlatedPayoffs) : v true + v false < 4 := by
+  have h := ((monitored c h₀ h₁).correlatedPayoffs_subset_boundingSet hv 1).trans
+    (binary_maxScore_le c h₀ h₁ hs hq)
+  rw [EReal.coe_le_coe_iff, total_eq] at h
+  exact h.trans_lt (max_lt (by norm_num)
+    (sub_lt_self _ (div_pos (mul_pos (by norm_num) (sub_pos.mpr hp)) (sub_pos.mpr hq))))
+
+/-! ## Splitting bad reports -/
+
+/-- Good-report probabilities when only success or failure is disclosed. -/
+noncomputable def pooled : Noise :=
+  ⟨⟨3/4, by constructor <;> norm_num⟩, ⟨1/2, by constructor <;> norm_num⟩,
+    ⟨1/4, by constructor <;> norm_num⟩⟩
+
+/-- Inspect one player uniformly. Success is anonymous and failure names
+the inspected player. Even effort can fail, and even shirking can pass. -/
+noncomputable def inspection : Experiment stage.Profile (Option Bool) :=
+  fun a => (coin pooled.q).iConvexComb fun i =>
+    (coin (if a i then pooled.r else pooled.p)).map (fun good => if good then none else some i)
+
+/-- The repeated dilemma with three possible public reports. -/
+noncomputable abbrev inspected : PublicGame Bool (Option Bool) :=
+  ⟨stage.repeated δ h₀ h₁, inspection⟩
+
+/-- Forgetting the identity on failure gives the equally spaced binary experiment. -/
+theorem pooled_garbling : (channel pooled).IsGarblingOf inspection := by
+  let L : Experiment (Option Bool) Bool := fun y => .single y.isNone
+  refine ⟨L, ?_⟩
+  funext a
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun b => ?_)
+  rw [Experiment.weights_postprocess, inspection, ← iConvexComb_assoc, coin_eq,
+    iConvexComb_map, iConvexComb_map, coin_eq, coin_eq]
+  cases b <;> cases ht : a true <;> cases hf : a false <;>
+    norm_num [channel, ht, hf, L, coin, StdSimplex.duple, pooled]
+
+private theorem inspection_gap (α : stage.mixedExtension.Profile) (i : Bool)
+    (f : Option Bool → ℝ) :
+    ((inspected h₀ h₁).deviationLaw α i true).iConvexComb f -
+      ((inspected h₀ h₁).deviationLaw α i false).iConvexComb f =
+        (f (some i) - f none) / 4 := by
+  rw [PublicGame.iConvexComb_deviationLaw, PublicGame.iConvexComb_deviationLaw, ← iConvexComb_sub]
+  refine (iConvexComb_congr (g := fun _ => (f (some i) - f none) / 4)
+    ?_).trans (iConvexComb_const _ _)
+  intro a _
+  change (inspection (Function.update a i true)).iConvexComb f -
+    (inspection (Function.update a i false)).iConvexComb f = _
+  simp only [inspection, ← iConvexComb_assoc, coin_eq, iConvexComb_map]
+  cases i <;> simp [pooled] <;> ring
+
+private theorem interpolate_inspection (α : stage.mixedExtension.Profile)
+    (i : Bool) (u : Bool → ℝ) (f : Option Bool → ℝ)
+    (hf : f (some i) - f none = 4 * (u true - u false))
+    (hm : ((inspected h₀ h₁).signalLaw α).iConvexComb f = (α i).iConvexComb u) (a : Bool) :
+    ((inspected h₀ h₁).deviationLaw α i a).iConvexComb f = u a := by
+  let g (b : Bool) := ((inspected h₀ h₁).deviationLaw α i b).iConvexComb f
+  have he (b : Bool) : g b - u b = g false - u false := by
+    cases b
+    · rfl
+    · unfold g
+      linarith only [inspection_gap h₀ h₁ α i f, hf]
+  have h : (α i).iConvexComb (fun b => g b - u b) = 0 := by
+    rw [iConvexComb_sub, show (α i).iConvexComb g = _ from
+      (inspected h₀ h₁).average_deviationLaw α i f, hm, sub_self]
+  rw [funext he, iConvexComb_const] at h
+  exact sub_eq_zero.mp ((he a).trans h)
+
+/-- The two failure labels give independent control of each player's
+deviation returns, even at mixed prescriptions.
+
+Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), §8.4.4. -/
+theorem inspection_pairwise (α : stage.mixedExtension.Profile) (i j : Bool) (hij : i ≠ j) :
+    (inspected h₀ h₁).PairwiseFullRank α i j := by
+  rw [PublicGame.pairwiseFullRank_iff_interpolate (D := inspected h₀ h₁) (i := i) (j := j)]
+  intro u v huv
+  let g : Option Bool → ℝ
+    | none => 0
+    | some k => if k = i then 4 * (u true - u false) else 4 * (v true - v false)
+  let m := (α i).iConvexComb u - ((inspected h₀ h₁).signalLaw α).iConvexComb g
+  let f y := g y + m
+  have hm : ((inspected h₀ h₁).signalLaw α).iConvexComb f = (α i).iConvexComb u := by
+    unfold f m
+    rw [iConvexComb_add_const, add_sub_cancel]
+  exact ⟨f, interpolate_inspection h₀ h₁ α i u f (by simp [f, g]) hm,
+    interpolate_inspection h₀ h₁ α j v f (by simp [f, g, hij.symm]) (hm.trans huv)⟩
+
+/-- Splitting failures restores the whole feasible, weakly individually
+rational region as the intersection of maximal half-spaces. -/
+theorem inspection_boundingSet : (inspected h₀ h₁).boundingSet = stage.weakMixedIR := by
+  apply (inspected h₀ h₁).boundingSet_eq_weakMixedIR
+  · exact (inspected h₀ h₁).fullRankAtExtremes_of_pure fun _ _ => inspection_pairwise h₀ h₁ _
+  · intro i
+    obtain ⟨α, ha⟩ := stage.exists_isMixedMinmax i
+    exact ⟨α, (stage.isPureMinmax_mixedExtension_iff i α).mpr ⟨ha.payoff_eq, ha.best⟩,
+      fun j hj => (inspection_pairwise h₀ h₁ α j i hj).individual⟩
+
+open Filter Set
+open scoped Topology
+
+private theorem symmetric_interior {t : ℝ} (ht : 1 < t) (ht' : t < 2) :
+    (fun _ => t) ∈ interior stage.weakMixedIR := by
+  let a : Fin 3 → stage.Profile := ![fun _ => false, id, Bool.not]
+  let w (v : Bool → ℝ) : Fin 3 → ℝ :=
+    ![(v true + v false) / 2 - 1, 1 - (v true + 3 * v false) / 8,
+      1 - (3 * v true + v false) / 8]
+  have hw : ∀ᶠ v in 𝓝 (fun _ : Bool => t), ∀ j, 0 < w v j := by
+    refine eventually_all.mpr fun j => ?_
+    have hc : Continuous (fun v => w v j) := by
+      fin_cases j <;> dsimp [w] <;> fun_prop
+    exact hc.continuousAt.eventually (lt_mem_nhds (by fin_cases j <;> simp [w] <;> linarith))
+  have hv : ∀ᶠ v in 𝓝 (fun _ : Bool => t), ∀ i, 0 < v i :=
+    eventually_all.mpr fun i => (continuous_apply i).continuousAt.eventually
+      (lt_mem_nhds (zero_lt_one.trans ht))
+  apply mem_interior_iff_mem_nhds.mpr
+  filter_upwards [hw, hv] with v hwv hp
+  constructor
+  · refine mem_convexHull_of_exists_fintype (w v) (fun j => stage.payoff (a j))
+      (fun j => (hwv j).le) ?_ (fun _ => ⟨_, rfl⟩) ?_
+    · simp [w, Fin.sum_univ_three]
+      ring
+    · funext i
+      cases i <;> simp [w, a, Fin.sum_univ_three, stage, game, pairPayoff] <;> ring
+  · intro i
+    refine (stage.mixedMinmax_le_pureMinmax i).trans (le_trans ?_ (hp i).le)
+    apply pureMinmax_le (stage.boundedPayoff_of_finite i) (fun _ => true)
+    intro b
+    change Bool at b
+    unfold stage game
+    cases i <;> cases b <;> norm_num [pairPayoff, deviate]
+
+/-- Every common payoff strictly between one and two is eventually
+sustainable with named failures and no public lottery. -/
+theorem inspection_patient {t : ℝ} (ht : 1 < t) (ht' : t < 2) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (hd : 0 ≤ d) (hd' : d < 1),
+      (fun _ => t) ∈ (inspected hd hd').ppePayoffs := by
+  let D := inspected (δ := 0) le_rfl zero_lt_one
+  apply D.eventually_mem_ppePayoffs
+  rw [inspection_boundingSet]
+  exact symmetric_interior ht ht'
+
+/-- The same targets are impossible after pooling failures, even with a
+public lottery and arbitrarily patient players. -/
+theorem pooled_exclusion {t : ℝ} (ht : 1 < t) :
+    (fun _ => t) ∉ (monitored pooled h₀ h₁).correlatedPayoffs := by
+  intro hv
+  have h := ((monitored pooled h₀ h₁).correlatedPayoffs_subset_boundingSet hv 1).trans
+    (binary_maxScore_le pooled h₀ h₁ (by norm_num [pooled]) (by norm_num [pooled]))
+  rw [EReal.coe_le_coe_iff, total_eq] at h
+  norm_num [pooled] at h
+  linarith
 
 end
 

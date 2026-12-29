@@ -581,6 +581,28 @@ run_cmd do
 #print axioms GameTheoryLib.PublicGame.correlatedPayoffs_subset_of_garbling
 #print axioms GameTheoryLib.PublicGame.correlatedPayoff_le_of_constant
 
+-- Phase 10D · Public monitoring folk theorem
+#print axioms GameTheoryLib.MathlibExtras.exists_common_iConvexComb
+#print axioms GameTheoryLib.MathlibExtras.eventually_mem_euclideanClosedBall
+#print axioms GameTheoryLib.MathlibExtras.tendsto_hausdorffDist_of_interior
+#print axioms GameTheoryLib.PublicGame.mem_B_halfSpace_iff
+#print axioms GameTheoryLib.PublicGame.correlatedPayoffs_subset_boundingSet
+#print axioms GameTheoryLib.PublicGame.boundingSet_subset_weakMixedIR
+#print axioms GameTheoryLib.PublicGame.locallySelfGenerating_ball
+#print axioms GameTheoryLib.PublicGame.eventually_subset_ppePayoffs
+#print axioms GameTheoryLib.PublicGame.eventually_mem_ppePayoffs
+#print axioms GameTheoryLib.PublicGame.tendsto_hausdorffDist_boundingSet
+#print axioms GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate
+#print axioms GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank
+#print axioms GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable
+#print axioms GameTheoryLib.StrategicGame.isPureMinmax_mixedExtension_iff
+#print axioms GameTheoryLib.PublicGame.orthogonallyEnforceable_single_of_individualFullRank
+#print axioms GameTheoryLib.PublicGame.mem_boundingSet_of_threats
+#print axioms GameTheoryLib.PublicGame.publicFolk_of_nash
+#print axioms GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR
+#print axioms GameTheoryLib.PublicGame.publicFolk
+#print axioms GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -707,6 +729,13 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.thin_garbling
 #print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.grim_cutoffs
 #print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.strict_garbling
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_maxScore_le
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_inefficiency
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_garbling
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_pairwise
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_boundingSet
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_patient
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_exclusion
 #print axioms GameTheoryLib.Examples.RepeatedPrisonersDilemma.grimTrigger_iff
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
 #print axioms GameTheoryLib.Examples.TruncatedTarget.isBSet_target

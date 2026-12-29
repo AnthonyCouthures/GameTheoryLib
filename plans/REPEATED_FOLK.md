@@ -272,6 +272,10 @@ correlation.
 ---
 
 ### Phase 10D · Imperfect Public Monitoring Folk Theorem (Fudenberg–Levine 1994 & FLM 1994)
+
+See the [implementation plan and handoff](10D.md) for the proved assumptions,
+the rank criterion and the three-signal example.
+
 **Goal:** Establish half-space upper bounds when monitoring limits efficiency,
 and prove both Fudenberg–Levine (1994) and the pairwise full-rank FLM (1994)
 Folk Theorem via elementary closed-ball self-generation (avoiding
@@ -286,7 +290,11 @@ $`C^2`$-submanifolds, Nash existence, and unnecessary rank hypotheses).
        - At interior points $z \in B(c, r)$, extract *any* enforceable pair $(\alpha, x)$ directly from $`k^*(\lambda) \ge \lambda \cdot c > -\infty`$ and set $`\gamma_{\tilde{z}}(y) = \tilde{z} + \frac{1-\delta}{\delta}(x(y) - v_0 + \tilde{z})`$—eliminating both `[MS06]` p. 294's hidden Nash-existence appeal and any individual full-rank assumption.
        - Covering homothetic shrinks $`K_t = (1-t)M + t\{c_0\} \subset \mathrm{int}\, M`$ ($`c_0 \in \mathrm{int}\, M`$) by finitely many closed balls yields both pointwise convergence ($`\forall v \in \mathrm{int}\, M`$, eventually $`v \in E(\delta)`$) and Hausdorff convergence $`\lim_{\delta\to 1} E(\delta) = \lim_{\delta\to 1} E^{\mathrm{pc}}(\delta) = M`$ even **without** public correlation.
      - **Rank conditions & FLM (1994):** Individual full rank and pairwise full rank (linear independence of signal distributions via Mathlib linear algebra; require `[Nontrivial N]` so pairwise full rank implies individual full rank, and ensure each minmax profile $`\hat{\alpha}^i`$ sets $`\hat{\alpha}^i_i`$ to a best reply attaining $`v_i^{\mathrm{mix}}`$), orthogonal enforceability in pairwise directions (`[MS06]` Lemmas 9.2.1–9.2.2), and the **Imperfect Public Monitoring Folk Theorem** (`[MS06]` Prop. 9.2.1)—stating the pointwise result directly for `∀ v ∈ interior F*` (fixing `[MS06]` Prop. 9.2.1's imprecise "$`\underline{v}`$ is inefficient" wording, which does not rule out empty interior of $`F^*`$) and the Hausdorff-limit result under `(interior F*).Nonempty`.
-- **Worked example:** Extend `Examples/Repeated/NoisyPrisonersDilemma.lean` (Part 2, `[MS06]` §8.4): contrast a 2-signal monitoring structure in the regime $p - q = q - r > 0$ (`[MS06]` §8.4.3, where Kandori–Obara asymmetric mixing of §8.4.5 is ruled out and $`k^*(\lambda)`$ bounds all PPE payoffs strictly below efficiency) against a 3-signal structure satisfying pairwise full rank and recovering $`M = F^*`$.
+- **Worked example.** Extend `Examples/Repeated/NoisyPrisonersDilemma.lean`
+  (Part 2, `[MS06]` §8.4). With two signals, $p - q = q - r > 0$ and
+  $p<1$, the total score bounds all PPE payoffs strictly below efficiency,
+  including asymmetric mixtures (§§8.4.3, 8.4.5). With three signals,
+  pairwise full rank recovers $`M = F^*`$.
 
 ---
 

@@ -2,6 +2,7 @@ module
 
 public import GameTheoryLib.MathlibExtras.Brouwer
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
+public import GameTheoryLib.MathlibExtras.ConvexApproximation
 public import GameTheoryLib.MathlibExtras.CoordinateSeparation
 public import GameTheoryLib.MathlibExtras.DiscountedChain
 public import GameTheoryLib.MathlibExtras.DiscountedExpectation
@@ -31,6 +32,7 @@ public import GameTheoryLib.MathlibExtras.Pseudoinverse
 public import GameTheoryLib.MathlibExtras.QuadraticOptimization
 public import GameTheoryLib.MathlibExtras.RelativeEntropy
 public import GameTheoryLib.MathlibExtras.SchurComplement
+public import GameTheoryLib.MathlibExtras.SignalInterpolation
 public import GameTheoryLib.MathlibExtras.SimplexProduct
 public import GameTheoryLib.MathlibExtras.SimplexProjection
 public import GameTheoryLib.MathlibExtras.SimplexSlice
