@@ -50,6 +50,16 @@ learning in the \texttt{Repeated/} pillar.
   \item \textbf{Imperfect public monitoring (Phase~10C).}
         \leanmod{GameTheoryLib.Repeated.PublicMonitoring} characterizes perfect
         public equilibria and compares signal precision with public correlation.
+  \item \textbf{Public monitoring folk theorem (Phase~10D).}
+        \leanmod{GameTheoryLib.Repeated.PublicMonitoring.Limit} identifies
+        limit payoffs, and \leanmod{GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem}
+        gives rank conditions for the Nash and minmax versions.
+  \item \textbf{Private monitoring (Phase~10E1).}
+        \leanmod{GameTheoryLib.Repeated.PrivateMonitoring} studies belief-free
+        equilibria and strong self-generation.
+  \item \textbf{Observed stochastic games (Phase~10E2).}
+        \leanmod{GameTheoryLib.Repeated.StochasticFolk} derives statewise
+        security limits and folk theorems with public correlation.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -2215,4 +2225,584 @@ Throughout this section, each player's stage payoffs are bounded.
   enforceable prescription is then a stage Nash equilibrium, which
   yields zero. Maximizing each coordinate over the compact correlated
   set bounds it above by zero.
+\end{proof}
+
+\section{The public monitoring folk theorem}
+
+\begin{definition}[Transfers and maximal scores]
+  \label{def:public-score}
+  \lean{GameTheoryLib.StrategicGame.weakMixedIR, GameTheoryLib.PublicGame.EnforcesTransfer, GameTheoryLib.PublicGame.scorable, GameTheoryLib.PublicGame.maxScore, GameTheoryLib.PublicGame.boundingSet}
+  \leanok
+  \uses{def:public-generation, prop:independent-minmax}
+  Write $F^*_{\ge}$ for the feasible vectors weakly above independent
+  mixed minmax, including equality. A transfer $x:Y\to\mathbb R^N$
+  enforces $\alpha$ at $v$ when, for all $i$ and $a_i$,
+  \[
+     v_i=u_i(\alpha)+\mathbb E_\alpha x_i
+         \ge u_i(a_i,\alpha_{-i})+\mathbb E_{a_i,\alpha_{-i}}x_i.
+  \]
+  For each direction $\lambda$, take the supremum $k^*(\lambda)$ of
+  $\lambda\cdot v$ subject to these constraints and
+  $\lambda\cdot x(y)\le0$ at every signal. An empty program has score
+  $-\infty$. Let $M$ be the intersection of the closed half-spaces
+  $\lambda\cdot v\le k^*(\lambda)$. See \cite[\S8.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Half-space bounds]
+  \label{thm:public-outer}
+  \lean{GameTheoryLib.PublicGame.enforces_iff_transfer, GameTheoryLib.PublicGame.mem_B_halfSpace_iff, GameTheoryLib.PublicGame.EnforcesTransfer.score_le, GameTheoryLib.PublicGame.correlatedPayoffs_subset_boundingSet, GameTheoryLib.PublicGame.boundingSet_subset_weakMixedIR, GameTheoryLib.PublicGame.convex_boundingSet, GameTheoryLib.PublicGame.isCompact_boundingSet}
+  \leanok
+  \uses{def:public-score, thm:public-iteration}
+  For every $0\le\delta<1$,
+  \[
+    E(\delta)\subseteq E^{\mathrm{pc}}(\delta)\subseteq M\subseteq F^*_{\ge}.
+  \]
+  The set $M$ is compact and convex. For $\delta>0$ the score constraints
+  on $v$ are equivalent to decomposition on the half-space
+  $\{z:\lambda\cdot z\le\lambda\cdot v\}$.
+  See \cite{FudenbergLevine1994} and
+  \cite[Proposition~8.1.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-generation, thm:public-iteration, prop:independent-minmax}
+  Put $x(y)=\delta(\gamma(y)-v)/(1-\delta)$. This map can be inverted
+  for positive discounts. Maximize the direction over the compact set
+  $B(E^{\mathrm{pc}})$. Its convex hull has the same maximum, so the
+  maximizing decomposition has all promises in its supporting half-space.
+  Every score is bounded by the directional stage payoff. Separation
+  therefore gives feasibility, and direction $-e_i$ forces $x_i\ge0$,
+  giving the lower bound by a best response.
+\end{proof}
+
+\begin{theorem}[Limit payoffs with public signals]
+  \label{thm:public-limit}
+  \lean{GameTheoryLib.MathlibExtras.euclideanClosedBall, GameTheoryLib.MathlibExtras.eventually_mem_euclideanClosedBall, GameTheoryLib.MathlibExtras.tendsto_hausdorffDist_of_interior, GameTheoryLib.PublicGame.exists_higher_score, GameTheoryLib.PublicGame.locallySelfGenerating_ball, GameTheoryLib.PublicGame.eventually_subset_ppePayoffs, GameTheoryLib.PublicGame.eventually_mem_ppePayoffs, GameTheoryLib.PublicGame.tendsto_hausdorffDist_boundingSet}
+  \leanok
+  \uses{thm:public-outer, thm:public-patience}
+  Every compact subset of $\mathrm{int}\,M$ lies in $E(\delta)$ for
+  all sufficiently high discounts. If $M$ has nonempty interior, the
+  payoff sets for every fixed finite nonempty lottery alphabet converge
+  to $M$ in Hausdorff distance as $\delta$ increases to one.
+  See \cite[Proposition~9.1.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-patience, thm:public-outer}
+  Take a positive-radius closed Euclidean ball in $\mathrm{int}\,M$
+  with center $c$. At each $w\ne c$ in the ball choose a feasible score
+  strictly larger than $(w-c)\cdot w$ in direction $w-c$, delivered at
+  $v$ by transfers $x$. To deliver a nearby $z$, translate the transfers
+  to $f_y(z)=x(y)+z-v$. With $t=(1-\delta)/\delta$ the promises are
+  $z+t f_y(z)$. The change in squared distance to $c$ is
+  \[
+    t\bigl(2(z-c)\cdot f_y(z)+t\|f_y(z)\|^2\bigr).
+  \]
+  The expression in parentheses is strictly negative at $(w,0)$ for
+  every signal. Joint continuity and finite signals give a common
+  neighborhood and step bound. At the center use any prescription from
+  the zero direction. Local self-generation and a finite cover by ball
+  interiors give the compact-subset claim. Contracting $M$ slightly
+  toward an interior point gives a compact subset of its interior
+  uniformly close to every point of $M$.
+\end{proof}
+
+\begin{definition}[Individual and pairwise full rank]
+  \label{def:public-rank}
+  \lean{GameTheoryLib.PublicGame.deviationLaw, GameTheoryLib.PublicGame.IndividualFullRank, GameTheoryLib.PublicGame.PairwiseFullRank, GameTheoryLib.PublicGame.OrthogonallyEnforceable, GameTheoryLib.PublicGame.FullRankAtExtremes, GameTheoryLib.PublicGame.FullRankAtMinmax}
+  \leanok
+  \uses{def:public-score}
+  Player $i$ has individual full rank at $\alpha$ when the rows
+  $P(\cdot\mid a_i,\alpha_{-i})$ are linearly independent. Pairwise
+  full rank means that the stacked rows of $i,j$ have rank
+  $|A_i|+|A_j|-1$. Both families average to the prescribed law.
+  Delete one row of $j$ with positive mixing weight and test the
+  remaining rows for independence. Orthogonal enforcement at the
+  stage payoff requires $\lambda\cdot x(y)=0$ for every $y$.
+  See \cite[\S5]{FudenbergLevineMaskin1994}.
+\end{definition}
+
+\begin{theorem}[The public monitoring folk theorem]
+  \label{thm:public-folk}
+  \lean{GameTheoryLib.MathlibExtras.exists_common_iConvexComb, GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate, GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank, GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable, GameTheoryLib.StrategicGame.isPureMinmax_mixedExtension_iff, GameTheoryLib.PublicGame.orthogonallyEnforceable_single_of_individualFullRank, GameTheoryLib.PublicGame.mem_boundingSet_of_threats, GameTheoryLib.PublicGame.publicFolk_of_nash, GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR, GameTheoryLib.PublicGame.publicFolk, GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR}
+  \leanok
+  \uses{def:public-rank, thm:public-limit, prop:independent-minmax}
+  Suppose there are at least two players. At each extreme feasible
+  payoff assume some prescription has full rank for every pair.
+  For any stage Nash equilibrium, every target interior to the feasible
+  region weakly dominating its payoff is eventually an ordinary PPE payoff.
+  For the minmax version, suppose each player $i$ has an independent minmax
+  profile at which $i$ plays a possibly mixed best reply and each
+  $j\ne i$ has individual full rank. Then $M=F^*_{\ge}$.
+  Every interior target is eventually an ordinary PPE payoff. With
+  nonempty interior the Hausdorff limit is $F^*_{\ge}$.
+  This relaxes the rank assumption at the minmax profiles in
+  \cite[Proposition~9.2.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:public-rank, thm:public-outer, thm:public-limit}
+  Maximize the direction at an extreme feasible payoff. Individual rank
+  gives transfers making every pure action indifferent. If $\lambda_i$
+  and $\lambda_j$ are nonzero, let $f=\lambda\cdot x$. Interpolate a
+  function $g$ with the same means as $f$ under all $i$ deviations and
+  zero means under all $j$ deviations. The omitted equation follows
+  by averaging since $f$ has mean zero. Subtract $(f-g)/\lambda_i$
+  and $g/\lambda_j$ from the two transfers. This balances the score
+  while preserving every incentive. For a positive coordinate, the
+  maximizing profile makes that player a best responder. For $-e_i$
+  use a Nash or minmax threat. Player $i$ is already best responding,
+  so set $x_i=0$. At a minmax profile solve the indifference equations
+  only for the opponents. These transfers remain orthogonal to every
+  multiple of $-e_i$.
+\end{proof}
+
+\begin{proposition}[The value of naming failures]
+  \label{prop:public-inspection}
+  \lean{GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_maxScore_le, GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_inefficiency, GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_garbling, GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_pairwise, GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_boundingSet, GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_patient, GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_exclusion}
+  \leanok
+  \uses{prop:noisy-dilemma, thm:public-outer, thm:public-folk}
+  When $p-q=q-r>0$ and $p<1$, even with public lotteries the sum of
+  payoffs is at most $\max\{2,4-2(1-p)/(p-q)\}<4$. Inspect a uniformly
+  chosen player, who passes with probability $3/4$ under effort and $1/4$
+  otherwise. Naming that player only upon failure yields three signals
+  and eventually supports every common payoff in $(1,2)$. Pooling failures
+  rules out all those payoffs. Compare \cite[\S8.4]{MailathSamuelson2006}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-outer, thm:public-folk}
+  If joint effort is in the support, the transfer gap for each player
+  must be at least $1/(p-q)$. Since total transfers are nonpositive,
+  false alarms reduce the joint-effort score. Every other pure outcome
+  pays at most two in total. Average over the support. Under inspection,
+  shirking moves probability $1/4$ from success to the player's own
+  failure label, independently of the other action. These two changes
+  allow arbitrary compatible deviation means. Pooling instead gives
+  $(p,q,r)=(3/4,1/2,1/4)$, with total payoff at most two.
+\end{proof}
+
+\section{Private monitoring and belief-free equilibria}
+
+\begin{definition}[Private histories and local states]
+  \label{def:private-monitoring}
+  \lean{GameTheoryLib.PrivateGame, GameTheoryLib.PrivateGame.marginal, GameTheoryLib.PrivateGame.Observation, GameTheoryLib.PrivateGame.History, GameTheoryLib.PrivateGame.Strategy, GameTheoryLib.PrivateGame.draw, GameTheoryLib.PrivateGame.payoff, GameTheoryLib.PrivateGame.Plan, GameTheoryLib.PrivateGame.ofHistory, GameTheoryLib.PrivateGame.Plan.IsBeliefFree, GameTheoryLib.PrivateGame.IsBeliefFree, GameTheoryLib.PrivateGame.beliefFreePayoffs}
+  \leanok
+  \uses{def:behavioral-spe, def:experiment-garbling, def:trajectory-measure}
+  Fix finite players, actions and reports, and a common $0\le\delta<1$.
+  Independent mixed actions produce a profile $a$, then an experiment
+  draws $z\in\prod_i Z_i$ with joint law $P(\cdot\mid a)$. Player $i$
+  remembers only $(a_i,z_i)$ from each period. The ex ante stage payoff
+  $u_i(a)$ enters the normalized discounted sum. A local state
+  $w_i\in W_{ti}$ determines the mixture and updates using $(a_i,z_i)$.
+  A plan is belief-free if the continuation strategies are mutual best
+  replies at every tuple of local states at each date. Using the full
+  private histories as states gives the criterion of
+  \cite[Definition~1]{ElyHornerOlszewski2005}, including histories of
+  probability zero. See also \cite[\S\S12.2, 14.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Belief-free verification]
+  \label{thm:belief-free}
+  \lean{GameTheoryLib.PrivateGame.payoff_eq, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.profile, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.payoff_eq, GameTheoryLib.PrivateGame.oneShot_payoff, GameTheoryLib.PrivateGame.Plan.isBeliefFree_iff, GameTheoryLib.PrivateGame.Plan.Enforces.payoff_eq, GameTheoryLib.PrivateGame.Plan.Enforces.isBeliefFree, GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_nash}
+  \leanok
+  \uses{def:private-monitoring, thm:behavioral-generation}
+  A plan is belief-free exactly when every pure one-period deviation
+  followed by a return to the plan yields at most the continuation
+  payoff. A uniformly bounded candidate value satisfying these bounds
+  with equality on the prescribed supports is the actual payoff and
+  certifies belief-free play from every state. In a belief-free plan,
+  fixing the date and opponents' states fixes one's payoff, as in
+  \cite[Lemma~14.1.1]{MailathSamuelson2006}. Repeating a mixed stage
+  Nash equilibrium works for every experiment.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:private-monitoring, thm:behavioral-generation}
+  Average successor values under the report law conditional on the
+  realized profile, including when a player deviates. This gives the
+  pure returns of behavioral enforcement. Average the inequalities
+  over each successive choice of a private strategy and telescope.
+  Boundedness makes the discounted remainder vanish. A one-period
+  deviation remembers its realized action, so the converse tests the
+  same returns. At two tuples differing only in one coordinate the
+  player may switch to the other continuation strategy in either
+  direction. Both inequalities must be equalities.
+\end{proof}
+
+\begin{definition}[Strong decomposition for two players]
+  \label{def:strong-decomposition}
+  \lean{GameTheoryLib.PrivateGame.Regime, GameTheoryLib.PrivateGame.response, GameTheoryLib.PrivateGame.Supports, GameTheoryLib.PrivateGame.strongB, GameTheoryLib.PrivateGame.StronglyGenerates, GameTheoryLib.PrivateGame.StronglySelfGenerating, GameTheoryLib.PrivateGame.IsGeneratingSequence}
+  \leanok
+  \uses{def:private-monitoring}
+  Let $i,j$ be the two players. A regime specifies sets $R_i,R_j$
+  of allowed actions. To deliver $v_i$, player $j$ chooses a mixture
+  $p_j$ supported in $R_j$ and promises $\gamma_i(y,z_j)\in U_i$.
+  For every action $x$ of $i$ require
+  \[
+    \sum_y p_j(y)\left((1-\delta)u_i(x,y)+
+    \delta\sum_{z_j}P_j(z_j\mid x,y)\gamma_i(y,z_j)\right)\le v_i
+  \]
+  with equality throughout $R_i$. Here $P_j$ is the marginal report law.
+  These values form $B^R_j(U_i)$. The menus $U$ generate $V$ if
+  $V_i\subseteq B^R_j(U_i)$ for each $i$ and its opponent $j$.
+  Setting $U=V$ gives strong self-generation
+  \cite[Definitions~14.2.1--14.2.3]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Two-player belief-free payoffs]
+  \label{thm:strong-generation}
+  \lean{GameTheoryLib.PrivateGame.pureReturn_eq_response, GameTheoryLib.PrivateGame.Plan.enforces_of_supports, GameTheoryLib.PrivateGame.StronglySelfGenerating.stationary, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.range_payoff_eq, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.stronglyGenerates, GameTheoryLib.PrivateGame.stronglySelfGenerating_of_stationary, GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_iff}
+  \leanok
+  \uses{def:strong-decomposition, thm:belief-free}
+  Without public lotteries a pair $v$ is a belief-free payoff exactly
+  when there are uniformly bounded menus $V_t$ and regimes $R_t$ with
+  $v_i\in V_{0i}$ and $V_{t+1}$ generating $V_t$ under $R_t$ for all $t$.
+  Constant data give a stationary implementation. Conversely a stationary
+  plan passing the all-state test has a product of continuation payoffs
+  that is strongly self-generating
+  \cite[Propositions~14.2.1--14.2.2]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:strong-decomposition, thm:belief-free}
+  Give $j$ a state in $V_{ti}$ and use the selected mixture and promise
+  as local rules. The two scalar decompositions give the support
+  equalities and deviation bounds for the vector of promised payoffs.
+  Conversely take the union of each player's supports at date $t$
+  and the projections of the payoff range. Player $i$'s payoff depends
+  only on $j$'s state. Hence coordinates can be chosen independently.
+  Fix $j$'s state and vary $i$'s to test every action in the union.
+  At the next date the payoff to $i$ again depends only on $j$'s state,
+  giving the required promise rule. Apply this to full histories
+  to obtain necessity for arbitrary behavioral profiles.
+\end{proof}
+
+\begin{proposition}[A three-player obstruction]
+  \label{prop:private-payoff-range}
+  \lean{GameTheoryLib.Examples.PrivatePayoffRange.reachable, GameTheoryLib.Examples.PrivatePayoffRange.isBeliefFree, GameTheoryLib.Examples.PrivatePayoffRange.payoff, GameTheoryLib.Examples.PrivatePayoffRange.range_ne_product}
+  \leanok
+  \uses{thm:belief-free}
+  With three players the continuation range of a belief-free plan
+  need not be the product of its projections, even if every next state
+  has positive probability from every current state. This qualifies
+  \cite[Remark~14.1.1]{MailathSamuelson2006}. Compare
+  \cite[\S6]{ElyHornerOlszewski2005}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:belief-free}
+  Each player plays their last private fair bit. These bits are
+  independent of actions and of each other. The first player earns zero,
+  and their action alone determines a common payoff $+1$ or $-1$ for
+  both others. No player can affect their own payoff. All future bits
+  have mean payoff zero, so the two nonconstant values always agree
+  and can both equal either $1-\delta$ or $-(1-\delta)$.
+\end{proof}
+
+\begin{theorem}[Comparison of private reports]
+  \label{thm:private-blackwell}
+  \lean{GameTheoryLib.PrivateGame.convex_strongB, GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_convex_generates, GameTheoryLib.PrivateGame.observationLaw, GameTheoryLib.PrivateGame.strongB_subset_of_garbling, GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_observation, GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_garbling, GameTheoryLib.PrivateGame.beliefFreePayoffs_eq_of_marginal}
+  \leanok
+  \uses{thm:strong-generation, def:experiment-garbling}
+  For convex $U_i$, $B^R_j(U_i)$ is convex. In the preceding bounded
+  sequence criterion one may allow promises in the convex hull of
+  each next menu. Fix the two-player repeated game. If each player's
+  report under $Q$ can be simulated from their own action and report
+  under $P$, every belief-free payoff under $Q$ is attainable under
+  $P$. Equal marginal laws therefore give identical payoff sets.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:strong-generation, lem:bayes-plausibility}
+  Mix decompositions within a single regime. After observing the
+  promisor's own action, average the promise rules with the conditional
+  weights of the decompositions given that action. The resulting return
+  is the original weighted average for every test action. This gives
+  convexity and allows convexification at all dates. Compare
+  \cite[Definition~3 and Propositions~2--3]{ElyHornerOlszewski2005}.
+  Now average each old promise over the simulated report. This preserves
+  every return and places the new promise in the convexified menu.
+\end{proof}
+
+\begin{proposition}[A sharp cutoff in the private dilemma]
+  \label{prop:private-dilemma}
+  \lean{GameTheoryLib.Examples.PrivatePrisonersDilemma.channel, GameTheoryLib.Examples.PrivatePrisonersDilemma.card_menu_le, GameTheoryLib.Examples.PrivatePrisonersDilemma.menu_stronglySelfGenerating, GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_beliefFreePayoffs, GameTheoryLib.Examples.PrivatePrisonersDilemma.subset_interval, GameTheoryLib.Examples.PrivatePrisonersDilemma.exists_menu_iff, GameTheoryLib.Examples.PrivatePrisonersDilemma.Accurate, GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_of_accurate, GameTheoryLib.Examples.PrivatePrisonersDilemma.almostPerfect}
+  \leanok
+  \uses{prop:noisy-dilemma, thm:strong-generation, thm:private-blackwell}
+  Use the dilemma with temptation $3$, reward $2$, punishment $0$ and
+  sucker payoff $-1$. Each player privately receives good news with
+  probability $p$ after the other cooperates and $q<p$ after defection.
+  For $g=p-q$, a nonempty bounded self-generating coordinate menu with
+  both actions optimal exists exactly when $3\delta g\ge 1$. The largest
+  such menu is then $[L,H]$ with $L=q/g$ and $H=3-(1-q)/g$.
+  Any point of $[L,H]^2$ is attainable with at most five local states
+  per player in the independent binary experiment. The payoff guarantee
+  extends to arbitrary joint reports admitting private tests with true
+  positive rate at least $p$ and false positive rate at most $q$ for
+  either own action. For each $v\in(0,2)^2$ and $d>1/3$, sufficiently
+  accurate tests suffice uniformly for $d\le\delta<1$.
+  See \cite[\S3]{ElyValimaki2002} and
+  \cite[Remark~14.1.4]{MailathSamuelson2006}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:strong-decomposition, thm:strong-generation, thm:private-blackwell}
+  Averaging the good and bad promises over the reporter's action gives
+  $c,b$. Indifference forces $\delta g(c-b)=1-\delta$. If the menu has
+  infimum $l$ and supremum $u$, eliminating one promise at a time bounds
+  each value between $(1-\delta)L+\delta l$ and $(1-\delta)H+\delta u$.
+  Thus $l\ge L$ and $u\le H$, giving the cutoff. Conversely set
+  $s=(1-\delta)/(\delta g)$. After defection promise $(L,L+s)$ for
+  bad and good news, and after cooperation promise $(H-s,H)$.
+  These fit exactly when $s\le H-L$. Cooperating with probability
+  $(v_i-L)/(H-L)$ delivers $v_i$. Store these four promises and the
+  initial value. For each own action, rescale the private test by an
+  affine map into $[0,1]$ to match $p,q$ exactly. Finally take
+  $p=1-\varepsilon$ and $q=\varepsilon$ and let $\varepsilon$ decrease
+  to zero.
+\end{proof}
+
+\section{Folk theorems for observed stochastic games}
+
+\begin{definition}[Public plans and subgame perfection]
+  \label{def:stochastic-plan}
+  \lean{GameTheoryLib.StochasticGame.Plan, GameTheoryLib.StochasticGame.Plan.value, GameTheoryLib.StochasticGame.Plan.eval, GameTheoryLib.StochasticGame.Reply, GameTheoryLib.StochasticGame.Plan.IsSPE, GameTheoryLib.StochasticGame.Plan.NoOneShotGain, GameTheoryLib.StochasticGame.spePayoffs}
+  \leanok
+  \uses{def:n-player-stochastic-game, def:discounted-sum}
+  Fix finite nonempty sets of players, physical states and actions.
+  All observe the state $s$
+  and public memory $w$ before acting. A pure prescription gives the
+  joint move. After the realized move $a$, everyone observes the next
+  state $y$ drawn from $q(\cdot\mid s,a)$ and a public memory draw $z$
+  conditional on $(w,s,a,y)$. Public draws have finite support.
+  Write
+  \[
+    Q_i(V,w,s,a)=(1-\delta)u_i(s,a)+
+      \delta\sum_y q(y\mid s,a)\,\mathbb E[V_i(z,y)\mid w,s,a,y].
+  \]
+  The plan is subgame perfect if no behavioral reply using the full
+  observed past improves its normalized value at any $(w,s)$.
+  An initial public draw may depend on $s$.
+  See \cite[\S5.7.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[One-shot verification]
+  \label{thm:stochastic-verification}
+  \lean{GameTheoryLib.MathlibExtras.le_of_discounted_gap, GameTheoryLib.MathlibExtras.markovAverage_eq, GameTheoryLib.StochasticGame.Plan.value_eq, GameTheoryLib.StochasticGame.Plan.value_ofPolicy, GameTheoryLib.StochasticGame.Plan.replyValue_eq, GameTheoryLib.StochasticGame.Plan.isSPE_iff}
+  \leanok
+  \uses{def:stochastic-plan, thm:stationary-policy-value}
+  For a pure stationary policy, plan value equals $1-\delta$ times the
+  stationary discounted sum. A plan with arbitrary memory is subgame
+  perfect exactly when its prescription at each $(w,s)$ is a Nash
+  equilibrium for the payoffs $Q_i(V,w,s,\cdot)$ evaluated at plan
+  values. This tests all pairs, including inaccessible ones.
+  See \cite[Propositions~5.7.1--5.7.3]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:stochastic-plan}
+  Include the residual reply in the state. If $K$ bounds its gain over
+  obedience at every state, averaging the pure deviation inequalities
+  gives the bound $\delta K$. Apply this to the supremum of all gains.
+  Conversely a reply can change one action and then follow the plan.
+\end{proof}
+
+\begin{theorem}[Pure statewise self-generation]
+  \label{thm:stochastic-self-generation}
+  \lean{GameTheoryLib.StochasticGame.Plan.Deterministic, GameTheoryLib.StochasticGame.pureSPEPayoffs, GameTheoryLib.StochasticGame.Decomposable, GameTheoryLib.StochasticGame.Plan.decomposes, GameTheoryLib.StochasticGame.selfGeneration, GameTheoryLib.StochasticGame.Plan.mem_pureSPEPayoffs, GameTheoryLib.StochasticGame.isGreatest_pureSPEPayoffs}
+  \leanok
+  \uses{def:stochastic-plan}
+  The pure equilibrium payoffs form the greatest bounded family
+  $(W_s)_s$ with the following property. Each $v\in W_s$ has a pure
+  prescription and promises $\gamma(a,y)\in W_y$ that deliver $v$
+  and deter unilateral deviations under the appropriate transition law.
+  See \cite[Proposition~5.7.4 and Corollary~5.7.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-verification}
+  Store one promise per physical state. After any realized action
+  profile replace the vector by the promised vector for that profile.
+  Discounted comparison identifies bounded promises with actual values.
+  Conversely the range of a deterministic equilibrium's values at
+  each physical state is bounded and decomposes on itself. Applying
+  self-generation to these ranges allows arbitrary memory spaces.
+\end{proof}
+
+\begin{theorem}[Limits of pure security levels]
+  \label{thm:stochastic-security}
+  \lean{GameTheoryLib.MathlibExtras.exists_harmonic_decomposition, GameTheoryLib.MathlibExtras.exists_tendsto_markovAverage, GameTheoryLib.StochasticGame.Pure, GameTheoryLib.StochasticGame.pureMinmax, GameTheoryLib.StochasticGame.IsSecurityPolicy, GameTheoryLib.StochasticGame.exists_securityPolicy, GameTheoryLib.StochasticGame.exists_tendsto_purePolicy, GameTheoryLib.StochasticGame.stationary_minmax_bounds, GameTheoryLib.StochasticGame.limitingMinmax, GameTheoryLib.StochasticGame.tendsto_pureMinmax}
+  \leanok
+  \uses{def:pure-minmax, def:n-player-stochastic-game, lem:discounted-sum}
+  With nonempty action sets the normalized pure minmax
+  $m_i^\delta(s)=\inf_{\sigma_{-i}}\sup_{\sigma_i}
+    U_i^\delta(\sigma\mid s)$ over full histories is attained by
+  stationary coalition play and a stationary best response.
+  Its limit $m_i(s)$ exists in every finite game.
+  See \cite[equation~(5.7.2)]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:discounted-sum, thm:stochastic-verification}
+  Take a fixed point on a bounded box of the recursion that minimizes
+  over coalition moves the maximum over pure replies. A best reply
+  to a fixed coalition strategy can infer its prescription from the past.
+  Discounted comparison proves both security inequalities.
+
+  For a stationary profile with transition $P$, write a reward as
+  $f=h-Ph+g$ with $Pg=g$. Rank-nullity applies because if $h-Ph$ is
+  harmonic then $P^n h=h-n(h-Ph)$ is bounded, so $h-Ph=0$.
+  The normalized value is
+  $g+(1-\delta)(h-(1-\delta)D_\delta Ph)$, which tends to $g$.
+  Convergence is uniform over the finitely many stationary coalition
+  policies and replies. The stationary bounds now give convergence of
+  their minmax.
+\end{proof}
+
+\begin{definition}[Feasibility and player-specific punishments]
+  \label{def:stochastic-punishments}
+  \lean{GameTheoryLib.StochasticGame.Feasible, GameTheoryLib.StochasticGame.commonFeasible, GameTheoryLib.StochasticGame.PlayerSpecific, GameTheoryLib.StochasticGame.PatientPayoff}
+  \leanok
+  \uses{def:stochastic-plan, thm:stochastic-security}
+  Let $F_s$ consist of limits as $\delta$ tends to one of state-$s$
+  payoffs from public lotteries over pure strategies, which may depend on
+  $\delta$. For target $v(s)$ require feasible punishment payoffs
+  $r^j(s)\in F_s$ with
+  \[
+    m_i(x)<r^i_i(y)<v_i(z),\qquad
+    r^i_i(y)<r^j_i(z)\quad (j\ne i)
+  \]
+  for every $i,x,y,z$. The first two inequalities imply strict
+  individual rationality. The textbook uses fixed pure profiles for
+  punishments and defines feasibility using Markov strategies.
+  See \cite[equations~(5.7.1)--(5.7.4)]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{lemma}[Public stopping rules]
+  \label{lem:stochastic-renewal}
+  \lean{GameTheoryLib.StochasticGame.Clock, GameTheoryLib.StochasticGame.Clock.rescale, GameTheoryLib.StochasticGame.Plan.scaled, GameTheoryLib.StochasticGame.Plan.BlockValue.restart_eq, GameTheoryLib.StochasticGame.Separated.equalize, GameTheoryLib.StochasticGame.Scheme.value_punish, GameTheoryLib.StochasticGame.Scheme.target_best, GameTheoryLib.StochasticGame.Scheme.isSPE_of_bounds, GameTheoryLib.StochasticGame.eventually_clocks}
+  \leanok
+  \uses{def:stochastic-plan, def:stochastic-punishments}
+  Continue a block with public probability $r$ after each transition.
+  Write $b=\delta r$ and $k=(1-\delta)/(1-b)$. With common exit value $c$
+  the payoff is $kV_b+(1-k)c$. If the exit restarts the block and the
+  entry lottery at each state averages $V_b$ to $c$, the actual
+  restart value is exactly $c$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-verification}
+  Substitute the affine expression in the one-step recursion.
+  Bounded comparison gives equality, and one-sided comparison gives
+  the corresponding upper and lower bounds for restart values.
+\end{proof}
+
+\begin{theorem}[Patient implementation in stochastic games]
+  \label{thm:stochastic-folk}
+  \lean{GameTheoryLib.StochasticGame.PlayerSpecific.eventually_punishments, GameTheoryLib.StochasticGame.Punishments.eventually_implement, GameTheoryLib.StochasticGame.PlayerSpecific.eventually_stationary, GameTheoryLib.StochasticGame.PlayerSpecific.stationary_folk, GameTheoryLib.StochasticGame.PlayerSpecific.folk_of_common, GameTheoryLib.StochasticGame.Communicating, GameTheoryLib.StochasticGame.Communicating.exists_drift, GameTheoryLib.StochasticGame.abs_pureValue_seek_le, GameTheoryLib.StochasticGame.Communicating.mem_commonFeasible, GameTheoryLib.StochasticGame.Communicating.folk, GameTheoryLib.StochasticGame.Communicating.pureFolk}
+  \leanok
+  \uses{def:stochastic-punishments, lem:stochastic-renewal}
+  Suppose the player-specific gaps hold and $v(s)\in F_s$ for all $s$.
+  If every state can reach every other by a path of positive-probability
+  transitions, then for every $\varepsilon>0$ and all sufficiently high
+  discounts there is a single subgame-perfect plan whose payoff differs
+  from $v_i(s)$ by less than $\varepsilon$ for every $s,i$.
+  Without communication the conclusion holds if each target lies in
+  $\bigcap_s F_s$, or for limits of stationary target policies. In the
+  stationary case the equilibrium implements the policy's actual discounted
+  payoff exactly. See \cite[Proposition~5.7.5 and p.~199]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:stochastic-renewal, thm:stochastic-security, thm:stochastic-verification}
+  To reach $t$, maximize the discounted value $V$ of an absorbing
+  unit reward at $t$ with discount $1/2$. Every entry is positive.
+  The maximizing policy reduces $H=(1-V)/\min V$ by at least one in
+  expectation outside $t$. With absolute stage bound $M$, delaying
+  an arbitrary strategy until reaching $t$ costs at most
+  $2M(1-\delta)H(s)$. Thus all $F_s$ coincide.
+
+  Select $l_i<c_i<h_i$ above all $m_i(s)$, with $c_i$ above every own
+  punishment payoff and $h_i$ below every target and other punishment
+  payoff for $i$. At one fixed high block discount, mix punishment and
+  target lotteries separately by state so that release pays $i$ exactly
+  $c_i$ and each $j\ne i$ at least $h_j$. Renew these rewards publicly.
+  The fixed block discount makes the weight of the unfinished block
+  vanish, uniformly controlling all reward histories.
+
+  An identified deviator $i$ starts a minmax block of small fixed
+  positive weight $\lambda$. Its effective discount tends to one.
+  The target's own action changes leave the stopping rule intact and
+  are unprofitable by the security certificate at that effective discount.
+  All other deviations yield at most
+  $(1-\delta)M+\delta(\lambda l_i+(1-\lambda)c_i)$ to the deviator $i$,
+  eventually below the reward floor and the floor
+  $-\lambda M+(1-\lambda)h_i$ during someone else's minmax block.
+  For common targets remember the initial state and renew a lottery
+  approximating its target from each current state. Stationary policies
+  already clear the required floor at every continuation.
+\end{proof}
+
+\begin{corollary}[Interior targets under irreducibility]
+  \label{cor:irreducible-folk}
+  \lean{GameTheoryLib.StochasticGame.convex_feasible, GameTheoryLib.StochasticGame.folk_of_interior, GameTheoryLib.StochasticGame.CommunicatesWithout, GameTheoryLib.StochasticGame.CommunicatesWithout.limitingMinmax_eq, GameTheoryLib.StochasticGame.folk_of_communication, GameTheoryLib.StochasticGame.Irreducible, GameTheoryLib.StochasticGame.Irreducible.communicatesWithout, GameTheoryLib.StochasticGame.Irreducible.folk, GameTheoryLib.StochasticGame.Irreducible.folk_of_convexHull}
+  \leanok
+  \uses{thm:stochastic-folk}
+  Suppose every stationary pure profile induces an irreducible chain.
+  At any one state $s$, take $u$ in the interior of $F_s$ with
+  $u_i>m_i(s)$ for all players. Then patient equilibrium payoffs
+  approximate $u$ from every initial state. Interior membership in
+  the convex hull of pure limiting payoffs suffices.
+  See \cite[p.~199]{MailathSamuelson2006}.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-folk, thm:stochastic-security}
+  For every coalition prescription choose a response giving expected
+  next security at least current limiting security. Such a response
+  exists by convergence and finiteness. From a maximizing state every
+  successor in its support is again maximizing. Communication against
+  that response makes security constant. Public lotteries give convexity.
+  Lowering just coordinate $i$ slightly gives the $i$th punishment.
+\end{proof}
+
+\begin{proposition}[A stochastic prisoners' dilemma]
+  \label{prop:stochastic-dilemma}
+  \lean{GameTheoryLib.Examples.StochasticPrisonersDilemma.game, GameTheoryLib.Examples.StochasticPrisonersDilemma.irreducible, GameTheoryLib.Examples.StochasticPrisonersDilemma.cooperation_value, GameTheoryLib.Examples.StochasticPrisonersDilemma.deviation_gain, GameTheoryLib.Examples.StochasticPrisonersDilemma.security, GameTheoryLib.Examples.StochasticPrisonersDilemma.reward_value, GameTheoryLib.Examples.StochasticPrisonersDilemma.limiting_minmax, GameTheoryLib.Examples.StochasticPrisonersDilemma.player_specific, GameTheoryLib.Examples.StochasticPrisonersDilemma.eventually_cooperation, GameTheoryLib.Examples.StochasticPrisonersDilemma.folk}
+  \leanok
+  \uses{thm:stochastic-folk}
+  Add the current boom indicator $s$ to the dilemma payoffs
+  $(T,R,P,S)=(3,2,0,-1)$. Next period is a boom with probability $3/4$
+  after mutual cooperation and $1/4$ otherwise. Unconditional cooperation
+  is vulnerable at every discount. Its payoff
+  $2+(1-\delta)s+3\delta/4$ is attainable in equilibrium for sufficiently
+  patient players.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:stochastic-folk, thm:stochastic-security}
+  A one-period defection gains $(1-\delta)(1-\delta/2)>0$ against
+  unconditional cooperation. Mutual defection certifies the security
+  value $(1-\delta)s+\delta/4$. For the punishment reward cooperate
+  together in booms, with only the target cooperating in slumps.
+  The other player gets three. The target gets
+  $1+(2s-1)4(1-\delta)/(2-\delta)$, which tends to one.
+  The strict gaps follow from $1/4<1<11/4$ and $1<3$.
 \end{proof}

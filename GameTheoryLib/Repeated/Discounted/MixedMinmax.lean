@@ -31,6 +31,12 @@ The player's own coordinate is overwritten. Pure replies suffice by linearity.
 Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), (2.7.1). -/
 @[expose] noncomputable def mixedMinmax (i : N) : ℝ := S.mixedExtension.pureMinmax i
 
+/-- Feasible payoffs weakly above the independent mixed minmax vector, denoted by `F*`.
+
+Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), §8.1. -/
+@[expose] def weakMixedIR : Set (N → ℝ) :=
+  {v ∈ S.feasiblePayoffs | ∀ i, S.mixedMinmax i ≤ v i}
+
 /-- Feasible payoffs strictly above the independent mixed minmax vector. -/
 @[expose] def mixedIR : Set (N → ℝ) :=
   {v ∈ S.feasiblePayoffs | ∀ i, S.mixedMinmax i < v i}
@@ -71,6 +77,19 @@ private theorem expectedPayoff_le_of_pure {i : N} (α : S.mixedExtension.Profile
   rw [expectedPayoff_update]
   exact (iConvexComb_mono (g := fun _ => b) fun x _ => h x).trans_eq (iConvexComb_const _ _)
 
+omit [∀ j, Finite (S.strategy j)] in
+/-- Minmax in the mixed extension allows the target to mix among best replies.
+Testing pure deviations suffices even when the action sets are infinite. -/
+theorem isPureMinmax_mixedExtension_iff (i : N) (α : S.mixedExtension.Profile) :
+    S.mixedExtension.IsPureMinmax i α ↔ S.expectedPayoff α i = S.mixedMinmax i ∧
+      ∀ a, S.expectedPayoff (deviate α i (.single a)) i ≤ S.mixedMinmax i := by
+  rw [IsPureMinmax, IsBestResponse, deviate_eq_self]
+  constructor
+  · rintro ⟨hb, he⟩
+    exact ⟨he, fun a => (hb (.single a)).trans_eq he⟩
+  · rintro ⟨he, hb⟩
+    exact ⟨fun p => (S.expectedPayoff_le_of_pure α hb p).trans_eq he.symm, he⟩
+
 /-- The infimum of pure-reply maxima over full mixed profiles. -/
 theorem mixedMinmax_eq (i : N) :
     S.mixedMinmax i = ⨅ α : S.mixedExtension.Profile, ⨆ x : S.strategy i,
@@ -101,13 +120,10 @@ variable [∀ j, Nonempty (S.strategy j)]
 Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), §2.7.1. -/
 theorem exists_isMixedMinmax (i : N) : ∃ α, S.IsMixedMinmax i α := by
   have : Nonempty S.mixedExtension.Profile := ⟨fun j => .single (Classical.arbitrary _)⟩
-  obtain ⟨α, hbr, he⟩ := exists_isPureMinmax (S := S.mixedExtension) S.continuous_expectedPayoff i
+  obtain ⟨α, hα⟩ := exists_isPureMinmax (S := S.mixedExtension) S.continuous_expectedPayoff i
+  obtain ⟨he, hu⟩ := (S.isPureMinmax_mixedExtension_iff i α).mp hα
   obtain ⟨x, hx⟩ := (α i).support_weights_nonempty
-  have h := (S.isBestResponse_mixedExtension_iff α i (α i)).mp hbr x hx
-  have hu (y : S.strategy i) : S.expectedPayoff (deviate α i (.single y)) i ≤ S.mixedMinmax i := by
-    have := hbr (.single y)
-    rw [deviate_eq_self] at this
-    exact this.trans_eq he
+  have h := (S.isBestResponse_mixedExtension_iff α i (α i)).mp hα.1 x hx
   refine ⟨deviate α i (.single x), ⟨x, by simp⟩, le_antisymm (hu x) ?_, ?_⟩
   · have hl := S.expectedPayoff_le_of_pure α h (α i)
     rw [deviate_eq_self] at hl

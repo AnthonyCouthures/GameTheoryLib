@@ -20,6 +20,9 @@ public import GameTheoryLib.Examples.Repeated.OnlineLinear
 public import GameTheoryLib.Examples.Repeated.OpposingStates
 public import GameTheoryLib.Examples.Repeated.PlanarTargets
 public import GameTheoryLib.Examples.Repeated.PrisonersDilemma
+public import GameTheoryLib.Examples.Repeated.PrivatePayoffRange
+public import GameTheoryLib.Examples.Repeated.PrivatePrisonersDilemma
+public import GameTheoryLib.Examples.Repeated.StochasticPrisonersDilemma
 public import GameTheoryLib.Examples.Repeated.TruncatedTarget
 public import GameTheoryLib.Examples.Repeated.TwoState
 public import GameTheoryLib.Examples.Repeated.WeightedLearning
@@ -27,6 +30,6 @@ public import GameTheoryLib.Examples.Repeated.WeightedLearning
 /-!
 # Repeated and stochastic game examples
 
-Worked games and counterexamples for credible punishments, stochastic games,
+Worked games and counterexamples for credible punishments, monitoring, stochastic games,
 learning, approachability and private information.
 -/

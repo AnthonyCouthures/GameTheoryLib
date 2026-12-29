@@ -5,6 +5,47 @@ open GameTheoryLib.MathlibExtras
 
 -- Keep sections sorted alphabetically by topic.
 
+section Berge
+
+-- The largest value of a continuous function on a fixed compact set depends continuously on `x`.
+example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
+    Continuous fun x => sSup (f x '' Set.Icc 0 1) :=
+  continuous_iff_continuousAt.mpr fun _ => continuousAt_sSup_image (Γ := fun _ => Set.Icc 0 1) hf
+    (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
+    isCompact_Icc ⟨0, by simp⟩
+
+-- If every maximizer at `x` is positive, then the maximizers close to `x` are positive too.
+example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
+    {x : X} (h : ∀ y ∈ Set.Icc (0 : ℝ) 1, IsMaxOn (f x) (Set.Icc 0 1) y → 0 < y) :
+    ∀ᶠ x' in nhds x, ∀ y ∈ Set.Icc (0 : ℝ) 1, IsMaxOn (f x') (Set.Icc 0 1) y → 0 < y := by
+  have hu := upperHemicontinuousAt_setOf_isMaxOn (x := x) (Γ := fun _ => Set.Icc 0 1) hf
+    (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
+    isCompact_Icc
+  filter_upwards [hu.forall_isOpen (Set.Ioi 0) isOpen_Ioi fun y hy => h y hy.1 hy.2]
+    with x' hx' y hy hmax
+  exact hx' ⟨hy, hmax⟩
+
+end Berge
+
+section ProductMeasure
+
+open MeasureTheory
+
+-- A function of one coordinate has the mean of the new factor.
+example {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : ℝ → ℝ}
+    (hf : Integrable (fun x : Fin 2 → ℝ => f (x 0))
+      (Measure.pi (Function.update (fun _ => μ) 0 ν))) :
+    ∫ x : Fin 2 → ℝ, f (x 0) ∂Measure.pi (Function.update (fun _ => μ) 0 ν) = ∫ a, f a ∂ν := by
+  rw [integral_pi_update hf]
+  simp
+
+-- Redraw a coordinate from its own law: the product measure does not change.
+example (μ : Fin 2 → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (i : Fin 2) :
+    ((μ i).prod (Measure.pi μ)).map (fun p => Function.update p.2 i p.1) = Measure.pi μ := by
+  exact (map_update_prod_pi μ i (μ i)).trans (by rw [Function.update_eq_self])
+
+end ProductMeasure
+
 section ConcaveEnvelopes
 
 open Convexity
@@ -35,6 +76,32 @@ example (p : StdSimplex ℝ ℕ) (f : ℕ → Bool → ℝ) :
   average_mem_convexHull p (fun _ => Set.mem_range_self _)
 
 end ConcaveEnvelopes
+
+section ConvexApproximation
+
+open Filter Metric Topology
+
+-- At the center every continuous direction works.
+example {ι : Type*} [Fintype ι] (c u : ι → ℝ) :
+    ∀ᶠ p : (ι → ℝ) × ℝ in 𝓝 (c, 0), p.1 ∈ euclideanClosedBall c 1 → 0 ≤ p.2 →
+      p.1 + p.2 • u ∈ euclideanClosedBall c 1 :=
+  eventually_mem_euclideanClosedBall (f := fun _ => u) zero_lt_one continuous_const
+    (fun h => (h rfl).elim)
+
+-- A closed Euclidean ball fits into any given neighborhood in the Pi topology.
+example {ι : Type*} [Fintype ι] {c : ι → ℝ} {K : Set (ι → ℝ)} (h : c ∈ interior K) :
+    ∃ B ∈ 𝓝 c, IsCompact B ∧ Convex ℝ B ∧ B ⊆ K := by
+  obtain ⟨r, hr, hs⟩ := exists_euclideanClosedBall_subset (mem_interior_iff_mem_nhds.mp h)
+  exact ⟨_, euclideanClosedBall_mem_nhds c hr, isCompact_euclideanClosedBall _ _,
+    convex_euclideanClosedBall _ _, hs⟩
+
+example {K : Set ℝ} (hk : IsCompact K) (hc : Convex ℝ K) (hi : (interior K).Nonempty)
+    {s : ℕ → Set ℝ} (hs : ∀ n, s n ⊆ K)
+    (he : ∀ C, IsCompact C → C ⊆ interior K → ∀ᶠ n in atTop, C ⊆ s n) :
+    Tendsto (fun n => hausdorffDist (s n) K) atTop (𝓝 0) :=
+  tendsto_hausdorffDist_of_interior hk hc hi (.of_forall hs) he
+
+end ConvexApproximation
 
 section CoordinateSeparation
 
@@ -99,6 +166,29 @@ example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discounted
   abs_discountedSum_sub_discountedSum_le hβ (fun y => by rw [iConvexComb_single]; exact h y) s
 
 end DiscountedChains
+
+section DiscountedComparison
+
+open Convexity
+
+variable {X : Type*} {δ M : ℝ} {f g : X → ℝ} (P : X → StdSimplex ℝ X)
+
+example (hδ : δ < 1) (hm : ∀ x, f x ≤ g x + M)
+    (h : ∀ K, (∀ x, f x ≤ g x + K) → ∀ x, f x ≤ g x + δ * K) : f ≤ g :=
+  le_of_discounted_gap hδ ⟨M, hm⟩ h
+
+example (hf : ∀ x, |f x| ≤ M) (n : ℕ) (x : X) : |(nextMean P)^[n] f x| ≤ M :=
+  abs_iterate_nextMean_le P hf n x
+
+example (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hf : ∀ x, |f x| ≤ M) (x : X) :
+    |markovAverage P δ f x| ≤ M :=
+  abs_markovAverage_le h₀ h₁ hf x
+
+example (h₀ : 0 ≤ δ) (h₁ : δ < 1) (hf : ∀ x, |f x| ≤ M) (x : X) :
+    markovAverage P δ f x = (1 - δ) * f x + δ * (P x).iConvexComb (markovAverage P δ f) :=
+  markovAverage_eq h₀ h₁ hf x
+
+end DiscountedComparison
 
 section DiscountedExpectations
 
@@ -293,6 +383,49 @@ example : ∃ x : Set.Icc (-1 : ℝ) 1, SolvesVI (Set.Icc (-1) 1) (fun x => -x) 
   exists_solvesVI_of_isCompact ⟨0, by simp⟩ isCompact_Icc (convex_Icc _ _)
     continuous_neg.continuousOn
 
+-- A set-valued map with a jump: it is `{1}` left of `1 / 2`, `{0}` on the right, and `[0, 1]` there.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1,
+    x ∈ {y ∈ Set.Icc (0 : ℝ) 1 | ∀ z ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * z ≤ (1 - 2 * x) * y} := by
+  refine exists_mem_of_isClosed_graph ⟨0, by simp⟩ isCompact_Icc (convex_Icc 0 1)
+    (Φ := fun x => {y ∈ Set.Icc (0 : ℝ) 1 | ∀ z ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * z ≤ (1 - 2 * x) * y})
+    (fun _ _ _ h => h.1) (fun x _ => ?_) (fun x _ => ?_) ?_
+  · exact isCompact_Icc.exists_isMaxOn ⟨0, by simp⟩ (f := fun y => (1 - 2 * x) * y) (by fun_prop)
+  · intro y hy z hz a b ha hb hab
+    refine ⟨convex_Icc _ _ hy.1 hz.1 ha hb hab, fun w hw => ?_⟩
+    have h₁ := mul_le_mul_of_nonneg_left (hy.2 w hw) ha
+    have h₂ := mul_le_mul_of_nonneg_left (hz.2 w hw) hb
+    calc (1 - 2 * x) * w = a * ((1 - 2 * x) * w) + b * ((1 - 2 * x) * w) := by
+          rw [← add_mul, hab, one_mul]
+      _ ≤ _ := (add_le_add h₁ h₂).trans_eq (by simp only [smul_eq_mul]; ring)
+  · have h (z : ℝ) : IsClosed {p : ℝ × ℝ | (1 - 2 * p.1) * z ≤ (1 - 2 * p.1) * p.2} :=
+      isClosed_le (by fun_prop) (by fun_prop)
+    convert ((isClosed_Icc (a := (0 : ℝ)) (b := 1)).preimage continuous_fst).inter
+      (((isClosed_Icc (a := (0 : ℝ)) (b := 1)).preimage continuous_snd).inter
+        (isClosed_biInter fun z (_ : z ∈ Set.Icc (0 : ℝ) 1) => h z)) using 1
+    ext p
+    simp
+
+-- An update of beliefs on an interval has a belief that it does not change.
+example {T : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1) →
+    MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1)} (hT : Continuous T) : ∃ μ, T μ = μ :=
+  exists_fixedPoint_probabilityMeasure hT
+
+-- The cosine has a fixed point between zero and one.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1, Real.cos x = x := by
+  refine exists_fixedPoint_of_isCompact_of_locallyConvexSpace ⟨0, by simp⟩ isCompact_Icc
+    (convex_Icc 0 1) Real.continuous_cos.continuousOn fun x hx => ⟨?_, Real.cos_le_one x⟩
+  exact Real.cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith [Real.pi_pos, hx.1])
+    (by linarith [Real.one_le_pi_div_two, hx.2])
+
+-- For each continuous function, some probability measure has the largest mean.
+example (f : C(Set.Icc (0 : ℝ) 1, ℝ)) :
+    ∃ μ : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
+      ∀ ν : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
+        ∫ x, f x ∂(ν : MeasureTheory.Measure _) ≤ ∫ x, f x ∂(μ : MeasureTheory.Measure _) := by
+  obtain ⟨μ, h⟩ := exists_forall_integral_le (ι := Unit) (A := fun _ => Set.Icc (0 : ℝ) 1)
+    (F := fun _ _ => f) fun _ => continuous_const
+  exact ⟨μ (), h ()⟩
+
 end FixedPoints
 
 section FrankWolfe
@@ -404,6 +537,21 @@ example (X : EdgeFlow G) :
   (GraphFlow.helmholtz G).existsUnique X
 
 end Graph
+
+section MarkovLimits
+
+open Convexity Filter Topology
+
+variable {S : Type*} [Finite S] (P : S → StdSimplex ℝ S) (f : S → ℝ)
+
+example : ∃ g h : S → ℝ, nextMean P g = g ∧ f = h - nextMean P h + g :=
+  exists_harmonic_decomposition P f
+
+example {d : ℕ → ℝ} (hd : Tendsto d atTop (𝓝 1)) (h : ∀ n, d n ∈ Set.Ico (0 : ℝ) 1) :
+    ∃ g : S → ℝ, ∀ s, Tendsto (fun n => markovAverage P (d n) f s) atTop (𝓝 (g s)) :=
+  exists_tendsto_markovAverage P hd h f
+
+end MarkovLimits
 
 section MirrorMaps
 
@@ -681,6 +829,35 @@ example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
   exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm h₁ (sq_nonneg _)))
 
 end RelativeEntropy
+
+section SignalInterpolation
+
+open Convexity
+
+-- Reading the input without noise permits arbitrary prescribed means.
+example {Y : Type*} [Finite Y] :
+    LinearIndependent ℝ (fun a y : Y => (StdSimplex.single (R := ℝ) a).weights y) :=
+  (linearIndependent_weights_iff (P := fun a => StdSimplex.single a)).mpr
+    fun u => ⟨u, fun a => iConvexComb_single a u⟩
+
+-- A centered target for the first family can leave every mean of the second at zero.
+example {A B Y : Type*} [Finite Y] {p : StdSimplex ℝ A} {q : StdSimplex ℝ B}
+    {P : A → StdSimplex ℝ Y} {Q : B → StdSimplex ℝ Y} {b : B} (hb : b ∈ q.weights.support)
+    (hl : LinearIndependent ℝ (Sum.elim (fun a y => (P a).weights y)
+      (fun j : {j // j ≠ b} => fun y => (Q j).weights y)))
+    (hm : ∀ f : Y → ℝ, (p.iConvexComb fun a => (P a).iConvexComb f) =
+      q.iConvexComb fun j => (Q j).iConvexComb f)
+    {u : A → ℝ} (hu : p.iConvexComb u = 0) :
+    ∃ f : Y → ℝ, (∀ a, (P a).iConvexComb f = u a) ∧ ∀ j, (Q j).iConvexComb f = 0 :=
+  exists_common_iConvexComb hb hl hm (v := fun _ => 0) (hu.trans (iConvexComb_const q 0).symm)
+
+-- The exceptional index can lie in an infinite alphabet.
+example (p : StdSimplex ℝ ℕ) {a : ℕ} (ha : a ∈ p.weights.support)
+    {f : ℕ → ℝ} (he : p.iConvexComb f = 0) (ho : ∀ i, i ≠ a → f i = 0) : f a = 0 :=
+  eq_of_iConvexComb_eq_of_eq_except (g := fun _ => 0) ha
+    (he.trans (iConvexComb_const _ _).symm) ho
+
+end SignalInterpolation
 
 section SimplexProduct
 

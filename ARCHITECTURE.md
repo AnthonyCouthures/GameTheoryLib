@@ -39,8 +39,8 @@ creates collisions. `GameTheoryLib` therefore follows three strict structural ru
    `Population/NormalForm.lean`, or future `MeanField/LQ/`), never in a pillar's
    `Defs.lean` or `Basic.lean`, so core definitions stay low-coupling. Pillar
    layers (`L0`/`L1`/`L2`/`L3+` on the dependency graph) are emergent
-   longest-path depths in the acyclic import DAG. The bridge from
-   `Information/Experiments` to `Repeated/PublicMonitoring` leaves the core
+   longest-path depths in the acyclic import DAG. The bridges from
+   `Information/Experiments` to `Repeated/{PublicMonitoring, PrivateMonitoring}` leave the core
    `RepeatedGame` independent of experiments. Planned bridges include
    `Information ──► Dynamic` and `Dynamic/LQ ──► MeanField`.
 
@@ -60,10 +60,13 @@ GameTheoryLib.lean                      (umbrella) exports all reusable theory p
 GameTheoryLib/
 ├── MathlibExtras.lean                  (umbrella)
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
+│   ├── Berge.lean                        Berge's maximum theorem
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
+│   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedComparison.lean         bounded gaps and Markov averages on arbitrary memory spaces
 │   ├── DiscountedExpectation.lean        bounded Bellman values with arbitrary states and finite draws
 │   ├── DiscountedOptimum.lean            optimal selectors after observing a random label
 │   ├── DiscountedStream.lean             normalized averages and Bellman inequalities for sequences
@@ -78,7 +81,9 @@ GameTheoryLib/
 │   ├── Gibbs.lean                        Gibbs distributions & their variational principle
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
 │   ├── Mixture.lean                      mixtures of two laws as paths in the simplex
@@ -86,11 +91,14 @@ GameTheoryLib/
 │   ├── MultiAffine.lean                  first-order expansion of averages over players
 │   ├── NegEntropy.lean                   negative entropy on the simplex & its mirror map softmax
 │   ├── PiL2.lean                         feasible displacements in finite Hilbert products
+│   ├── ProbabilityMeasureFixedPoint.lean fixed points & maximizers for probability measures
 │   ├── ProductLaw.lean                   changing the factors of a product law
+│   ├── ProductMeasure.lean               changing one factor of a product measure
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
+│   ├── SignalInterpolation.lean          interpolation under independent probability rows
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
@@ -110,6 +118,7 @@ GameTheoryLib/
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
+│   ├── ContinuousGames.lean              mixed equilibria of continuous games
 │   ├── Correlated.lean                   departure functions, CE, CCE, product laws & perturbations
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Existence.lean                    Nash equilibria of concave games & finite games
@@ -243,7 +252,20 @@ GameTheoryLib/
 │   │   ├── Compact.lean                    compact decompositions and payoff sets
 │   │   ├── Iteration.lean                  decreasing iteration from the feasible hull
 │   │   ├── Discount.lean                   patience and local self-generation
-│   │   └── BlackwellOrder.lean             comparison of public experiments
+│   │   ├── BlackwellOrder.lean             comparison of public experiments
+│   │   ├── HalfSpace.lean                  normalized transfers, scores and outer bounds
+│   │   ├── Limit.lean                      local self-generation on balls and Hausdorff convergence
+│   │   ├── Rank.lean                       deviation laws, rank and orthogonal transfers
+│   │   └── FolkTheorem.lean                stage Nash and mixed minmax threats under public monitoring
+│   ├── PrivateMonitoring.lean          (umbrella)
+│   ├── PrivateMonitoring/                repeated games with private signals
+│   │   ├── Strategies.lean                 joint report law, private histories and discounted payoffs
+│   │   ├── Automaton.lean                  dated local states and belief-free profiles
+│   │   ├── BeliefFree.lean                 one-shot verification and bounded payoff certificates
+│   │   ├── Decomposition.lean              two-player regimes and strong decompositions
+│   │   ├── SelfGeneration.lean             implementation by local promise states
+│   │   ├── Factorization.lean              product menus, stationary converse and dated characterization
+│   │   └── BlackwellOrder.lean             convexification and marginal experiment comparison
 │   ├── Stochastic.lean                 (umbrella)
 │   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
@@ -260,6 +282,21 @@ GameTheoryLib/
 │   │       ├── PolicyGradient.lean           visits, policy gradients and stationary policies
 │   │       ├── Smoothness.lean               quadratic bound for Markov potentials
 │   │       └── GradientPlay.lean             independent projected gradient play and its rate
+│   ├── StochasticFolk.lean             (umbrella)
+│   ├── StochasticFolk/                   public plans in observed stochastic games
+│   │   ├── Plan.lean                       public memory and normalized payoffs
+│   │   ├── Verification.lean               behavioral replies and one-shot deviations
+│   │   ├── Pure.lean                       pure histories, stationary policies and statewise minmax
+│   │   ├── SelfGeneration.lean             greatest bounded family of pure equilibrium payoffs
+│   │   ├── Minmax.lean                     stationary threat and response certificates
+│   │   ├── Renewal.lean                    geometric stopping and renewal values
+│   │   ├── Punishment.lean                 public punishment and reward blocks
+│   │   ├── Patience.lean                   discount limits and stopping probabilities
+│   │   ├── SecurityLimit.lean              convergence of pure minmax values
+│   │   ├── Implementation.lean             release lotteries and implementation
+│   │   ├── Limits.lean                     feasible payoffs and strict cross-state gaps
+│   │   ├── FolkTheorem.lean                stationary and commonly feasible targets
+│   │   └── Communication.lean              reachability, security and irreducible games
 │   ├── NoRegret.lean                   (umbrella)
 │   ├── NoRegret/                         learning from repeated play
 │   │   ├── Defs.lean                       external regret and empirical distributions
@@ -374,6 +411,8 @@ Active module flow:
   MathlibExtras/MetricProjection ──► MathlibExtras/Brouwer
   MathlibExtras/{Brouwer, VariationalInequality} ──► MathlibExtras/KyFan
   MathlibExtras/KyFan + NormalForm/{Constrained, MixedStrategy} ──► NormalForm/Existence
+  MathlibExtras/KyFan ──► MathlibExtras/KakutaniFan ──► MathlibExtras/ProbabilityMeasureFixedPoint
+  MathlibExtras/{ProbabilityMeasureFixedPoint, ProductMeasure} + NormalForm/Basic ──► NormalForm/ContinuousGames
   MathlibExtras/{KyFan, StdSimplex} ──► MathlibExtras/SimplexProduct
   MathlibExtras/SimplexProduct + MeanField/Basic ──► MeanField/Existence
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
@@ -411,7 +450,15 @@ Active module flow:
       ──► Repeated/PublicMonitoring/Defs ──► Strategies ──► Deviation ──► SelfGeneration
   MathlibExtras/DiscountedOptimum + Repeated/PublicMonitoring/Deviation ──► BestReply
   Repeated/PublicMonitoring/SelfGeneration ──► Perfect, Discount, Compact
-  Repeated/PublicMonitoring/Compact ──► Iteration, BlackwellOrder
+  Repeated/PublicMonitoring/Compact ──► Iteration, BlackwellOrder, HalfSpace
+  MathlibExtras/ConvexApproximation + Repeated/PublicMonitoring/{HalfSpace, Discount} ──► Limit
+  MathlibExtras/{ProductLaw, SignalInterpolation} + Repeated/PublicMonitoring/HalfSpace ──► Rank
+  Repeated/PublicMonitoring/{Limit, Rank} ──► Repeated/PublicMonitoring/FolkTheorem
+  Information/Experiments/Defs + Repeated/Discounted/BehavioralGeneration
+      ──► Repeated/PrivateMonitoring/Strategies ──► Automaton ──► BeliefFree
+      ──► Decomposition ──► SelfGeneration ──► Factorization
+  Information/Experiments/{Blackwell, Posterior} + Repeated/PrivateMonitoring/Factorization
+      ──► Repeated/PrivateMonitoring/BlackwellOrder
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
@@ -430,6 +477,13 @@ Active module flow:
   MathlibExtras/{Mixture, ProductLaw} + Repeated/Stochastic/NPlayer/MarkovPotential
       ──► Repeated/Stochastic/NPlayer/PolicyGradient ──► Repeated/Stochastic/NPlayer/Smoothness
   MathlibExtras/SimplexProjection + Repeated/Stochastic/NPlayer/Smoothness ──► Repeated/Stochastic/NPlayer/GradientPlay
+  MathlibExtras/{DiscountedExpectation, DiscountedSum} ──► DiscountedComparison ──► MarkovLimit
+  MathlibExtras/DiscountedComparison + Repeated/Stochastic/NPlayer/Value ──► Repeated/StochasticFolk/Plan
+  Repeated/StochasticFolk/Plan + Repeated/Discounted/PureMinmax ──► Pure ──► Minmax
+  Repeated/StochasticFolk/{Pure, Verification} ──► SelfGeneration
+  Repeated/StochasticFolk/{Minmax, Verification, Renewal} ──► Punishment ──► Patience ──► Implementation
+  MathlibExtras/MarkovLimit + Repeated/StochasticFolk/Patience ──► SecurityLimit
+  Repeated/StochasticFolk/{SecurityLimit, Implementation} ──► Limits ──► FolkTheorem ──► Communication
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
   NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
   NormalForm/Correlated ──► NormalForm/Smoothness
@@ -516,7 +570,7 @@ library grows.
    into a standalone `Learning/` pillar (keeping
    `Repeated/Stochastic/NPlayer/GradientPlay.lean` inside `Repeated/Stochastic/`)
    remains a separate structural change. Static-game learning has no
-   dependency on the experiments used by public monitoring. Longer-term directions such as
+   dependency on the experiments used by public and private monitoring. Longer-term directions such as
    `Information/Bayesian/` → `MechanismDesign/` and `Matching/` will be added to
    the active tree only when proved code lands.
 
@@ -608,7 +662,7 @@ library grows.
   $0\le δ<1$. Players choose simultaneously, observe the entire action profile
   and condition their next actions on the history `Fin t → G.stage.Profile`.
   The normalized payoff $(1-δ)\sum_{t\ge0}δ^t u_i(a_t)$ keeps constant streams
-  on the stage payoff scale. The stochastic models use unnormalized sums.
+  on the stage payoff scale. Stationary stochastic values use unnormalized sums.
   Per-player bounds `S.BoundedPayoff i` follow from finite profiles or compact
   actions with continuous payoffs. `G.BoundedPayoff i` uses that same predicate on `G.stage`.
   `payoffAt` and `IsOptimalAt` also accept individual discounts. The deterministic
@@ -633,12 +687,30 @@ library grows.
   on the profile reuses `RepeatedGame.Enforces`. A singleton draw gives
   `ppePayoffs`. A fixed alphabet of player count plus one suffices for
   `correlatedPayoffs` with arbitrary finite public lotteries.
+  `EnforcesTransfer` measures changes in promises in units of current payoff.
+  The resulting `maxScore` and `boundingSet` depend only on the stage game
+  and experiment. The stage game's `weakMixedIR` includes the minmax boundary.
+  The limit argument uses closed Euclidean balls in the product topology on
+  `N → ℝ`. Hausdorff distance uses the ambient sup norm.
+* **`PrivateGame N Z`** pairs a `RepeatedGame N` with a joint experiment
+  over `∀ i, Z i`. An outcome records the profile and all reports for
+  payoff integration. Player `i` observes only their action and report.
+  A `Plan W` gives each player a state in `W t i` and a local transition.
+  Storing the full private history recovers every behavioral strategy.
+  `Plan.IsBeliefFree` tests best replies at every tuple of same-date
+  states. For two players, a state can store the payoff promised to
+  the opponent. In `strongB two R j U`, player `j` makes the promise
+  and `U` is the opponent's continuation menu.
 * **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
   not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
   Its `value` is a `MathlibExtras.discountedSum` over states, which needs no
   measure theory. For history-dependent strategies, `discountedPayoff` is an
   expectation over paths of steps `(action, next)`, whose law comes from
-  `MathlibExtras.Trajectory.law`.
+  `MathlibExtras.Trajectory.law`. Under perfect observation, `StochasticGame.Plan`
+  carries a separate public memory, with a finite lottery after observing the
+  realized actions and next state. Its `value` uses normalized rewards.
+  `Plan.value_ofPolicy` recovers the stationary value multiplied by $1-δ$.
+  The one-shot test checks every pair of memory and physical state.
 * **`ExtensiveGame N`** bundles finite information sets and menus with a rooted
   `GameTree` and a proof that every label occurs. The same label may occur in
   multiple branches or repeatedly along a path. A subtree accepts the original
@@ -656,7 +728,7 @@ library grows.
   direction of `≤` is readable from the field name alone. (Derived quantities
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
 * **Payoff-maximizing (higher is better):** `StrategicGame`, `RepeatedGame`, `PublicGame`,
-  `StochasticGame`, `TwoPlayerGame`,
+  `PrivateGame`, `StochasticGame`, `TwoPlayerGame`,
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and
   `Information/Communication/`.
