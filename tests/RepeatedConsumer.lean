@@ -830,3 +830,82 @@ example {v : N → ℝ} (hi : (interior S.mixedIR).Nonempty) (hv : v ∈ S.feasi
   mixedFolk hi hv hl
 
 end Behavioral
+
+section PublicMonitoring
+
+open PublicGame Filter Topology
+
+variable {N Y Z Ω W : Type*} [Fintype N] [DecidableEq N]
+  (D : PublicGame N Y) [Finite Y] [∀ i, Finite (D.game.stage.strategy i)]
+
+-- Private replies can condition on the past actions of the deviator.
+example [Finite Ω] (σ : D.Plan Ω W) (h : σ.NoOneShotGain)
+    (w : W) (o : Ω) (i : N) (τ : D.Deviation Ω i) :
+    σ.privatePayoff w o i τ ≤ σ.conditional w o i :=
+  σ.isPPE_iff.mpr h w o i τ
+
+-- Even outside equilibrium a public best reply exists at every state.
+example [Finite Ω] (σ : D.Plan Ω W) (i : N) [Nonempty (D.game.stage.strategy i)] :
+    ∃ f : W → Ω → D.game.stage.strategy i, ∀ w o (τ : D.Deviation Ω i),
+      σ.privatePayoff w o i τ ≤ σ.privatePayoff w o i (σ.publicReply i f w) :=
+  σ.exists_public_bestReply i
+
+example [Finite Ω] (σ : D.Plan Ω W) (h : σ.IsPPE) (w : W) :
+    σ.payoff w ∈ D.correlatedPayoffs :=
+  D.payoffs_subset_correlatedPayoffs Ω (σ.mem_payoffs h w)
+
+example : D.ppePayoffs ⊆ D.correlatedPayoffs := D.payoffs_subset_correlatedPayoffs Unit
+
+example : D.ppePayoffs = D.B D.ppePayoffs := D.ppePayoffs_eq
+
+example : D.correlatedPayoffs = convexHull ℝ (D.B D.correlatedPayoffs) :=
+  D.correlatedPayoffs_eq
+
+example : IsCompact D.correlatedPayoffs ∧ Convex ℝ D.correlatedPayoffs :=
+  ⟨D.isCompact_correlatedPayoffs, D.convex_correlatedPayoffs⟩
+
+example : IsCompact D.ppePayoffs := D.isCompact_ppePayoffs
+
+example {v : N → ℝ} (h : ∀ n : ℕ, v ∈ D.B^[n] D.game.stage.feasiblePayoffs) :
+    v ∈ D.ppePayoffs := D.iInter_iterate_B.subset (Set.mem_iInter.mpr h)
+
+example {K : Set (N → ℝ)} (hb : ∀ i, ∃ M, ∀ v ∈ K, |v i| ≤ M) (h : K ⊆ D.B K) :
+    D.B K ⊆ D.ppePayoffs :=
+  D.selfGeneration_B hb h
+
+example {K : Set (N → ℝ)} (hb : ∀ i, ∃ M, ∀ v ∈ K, |v i| ≤ M)
+    (h : K ⊆ convexHull ℝ (D.B K)) : K ⊆ D.correlatedPayoffs :=
+  h.trans (D.selfGeneration_convexHull hb h)
+
+example {d : ℝ} (hd : D.game.discount < d) (h₁ : d < 1) (hc : Convex ℝ D.ppePayoffs) :
+    D.ppePayoffs ⊆ (D.atDiscount d (D.game.discount_nonneg.trans hd.le) h₁).ppePayoffs :=
+  D.ppePayoffs_higher_discount hd h₁ hc
+
+example {d : ℝ} (hd : D.game.discount < d) (h₁ : d < 1) :
+    D.correlatedPayoffs ⊆ (D.atDiscount d (D.game.discount_nonneg.trans hd.le) h₁).correlatedPayoffs :=
+  D.correlatedPayoffs_higher_discount hd h₁
+
+example {K : Set (N → ℝ)} (hk : IsCompact K) (hc : Convex ℝ K) (hl : D.LocallySelfGenerating K) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1), K ⊆ (D.atDiscount d h₀ h₁).ppePayoffs :=
+  (D.eventually_selfGeneration hk hc hl).mono fun _ h h₀ h₁ =>
+    (h h₀ h₁).1.trans (h h₀ h₁).2
+
+variable (H : RepeatedGame N) [∀ i, Finite (H.stage.strategy i)]
+
+example (σ : H.BehavioralProfile) :
+    ((perfect H).ofPublicProfile σ).IsPPE ↔ H.IsBehavioralSPE σ := isPPE_perfect_iff H σ
+
+example : (perfect H).ppePayoffs = H.behavioralSPEPayoffs := ppePayoffs_perfect H
+
+-- The two signal spaces can be unrelated, including in cardinality.
+example [Finite Z] {P : Experiment H.stage.Profile Y} {Q : Experiment H.stage.Profile Z}
+    (h : Q.IsGarblingOf P) (hc : Convex ℝ (PublicGame.mk H Q).ppePayoffs) :
+    (PublicGame.mk H Q).ppePayoffs ⊆ (PublicGame.mk H P).ppePayoffs :=
+  ppePayoffs_subset_of_garbling H h hc
+
+example [Finite Z] {P : Experiment H.stage.Profile Y} {Q : Experiment H.stage.Profile Z}
+    (h : Q.IsGarblingOf P) :
+    (PublicGame.mk H Q).correlatedPayoffs ⊆ (PublicGame.mk H P).correlatedPayoffs :=
+  correlatedPayoffs_subset_of_garbling H h
+
+end PublicMonitoring

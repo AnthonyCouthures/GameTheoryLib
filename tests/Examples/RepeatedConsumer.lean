@@ -289,6 +289,41 @@ example : ∃ μ : MixedStrategy guessing.Profile, ∀ x : guessing.strategy 0,
 
 end MixedMinimaxPunishment
 
+section NoisyPrisonersDilemma
+
+open NoisyPrisonersDilemma
+
+example :
+    (policy informative (δ := 1/2) (by norm_num) (by norm_num) false).payoff false true = 20/11 := by
+  rw [policy_payoff]
+  norm_num [informative, recovery, value]
+
+-- At this discount either rule can sustain effort. Erasing the output
+-- signal destroys the grim equilibrium and strictly reduces the payoff set.
+example : (policy informative (δ := 1/2) (by norm_num) (by norm_num) true).IsPPE := by
+  rw [forgiving_iff]
+  norm_num [informative]
+
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) : ¬ (policy blind h₀ h₁ false).IsPPE :=
+  (grim_separation h₀ h₁).2
+
+example : (monitored blind (δ := 1/2) (by norm_num) (by norm_num)).correlatedPayoffs ⊂
+    (monitored informative (δ := 1/2) (by norm_num) (by norm_num)).correlatedPayoffs :=
+  strict_garbling
+
+-- Losing one fifth of good reports moves the cutoff past one half.
+example :
+    ¬ (policy (thin informative ⟨4/5, by constructor <;> norm_num⟩)
+      (δ := 1/2) (by norm_num) (by norm_num) false).IsPPE := by
+  rw [(grim_cutoffs (δ := 1/2) (by norm_num) (by norm_num)).2]
+  norm_num
+
+example (c : Noise) (t : Set.Icc (0 : ℝ) 1) {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
+    (monitored (thin c t) h₀ h₁).correlatedPayoffs ⊆ (monitored c h₀ h₁).correlatedPayoffs :=
+  PublicGame.correlatedPayoffs_subset_of_garbling (stage.repeated _ h₀ h₁) (thin_garbling c t)
+
+end NoisyPrisonersDilemma
+
 section OneMistake
 
 open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame

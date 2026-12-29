@@ -23,6 +23,17 @@ example {ι : Type*} [Finite ι] {f : StdSimplex ℝ ι → ℝ} (hf : Continuou
   rwa [iConvexComb_map, show (p.map StdSimplex.single).sConvexComb = p from
     StdSimplex.iConvexComb_single p] at h
 
+-- Four labels suffice for any target in a three-dimensional hull.
+example {K : Set (Fin 3 → ℝ)} {v : Fin 3 → ℝ} (hv : v ∈ convexHull ℝ K) :
+    ∃ (p : StdSimplex ℝ (Fin 4)) (z : Fin 4 → Fin 3 → ℝ),
+      (∀ i, z i ∈ K) ∧ ∑ i, p.weights i • z i = v :=
+  exists_fin_simplex_of_mem_convexHull hv (by simp)
+
+-- The averaging index itself need not be finite.
+example (p : StdSimplex ℝ ℕ) (f : ℕ → Bool → ℝ) :
+    (fun j => p.iConvexComb fun i => f i j) ∈ convexHull ℝ (Set.range f) :=
+  average_mem_convexHull p (fun _ => Set.mem_range_self _)
+
 end ConcaveEnvelopes
 
 section CoordinateSeparation
@@ -111,6 +122,20 @@ example (p : W → StdSimplex ℝ X) (step : W → X → W) (r : W → X → ℝ
 
 end DiscountedExpectations
 
+section DiscountedOptima
+
+open Convexity
+
+-- The policy can select a different optimal action for each observed label.
+example {W : Type*} (r : W → Bool → Bool → ℝ) (hr : ∀ w b x, |r w b x| ≤ 1) :
+    ∃ f : W → Bool → Bool, ∀ w b x, r w b x ≤ r w b (f w b) := by
+  obtain ⟨_, f, _, _, h⟩ := exists_discounted_maximum
+    (fun _ => (.barycenter : StdSimplex ℝ Bool)) (fun _ _ _ => .single ()) r
+    (fun w _ _ => w) le_rfl zero_le_one zero_le_one hr
+  exact ⟨f, by simpa using h⟩
+
+end DiscountedOptima
+
 section DiscountedStreams
 
 variable {δ M : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
@@ -171,6 +196,14 @@ example {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
     ∫ _ : ℕ → X, ∑' n : ℕ, β ^ n * (1 - β) ∂Trajectory.law p = 1 := by
   refine Trajectory.integral_tsum_eq p (W := fun _ _ => 1) (r := fun _ _ _ => 1 - β)
     h₀ h₁ (fun _ _ _ => le_rfl) (fun _ _ => le_rfl) fun n u => ?_
+  simp
+
+-- Discrete trajectory expectations need no ambient measurable-space instance.
+example {X : Type*} [Finite X] (p : (n : ℕ) → (Fin n → X) → Convexity.StdSimplex ℝ X)
+    {d : ℝ} (h₀ : 0 ≤ d) (h₁ : d < 1) :
+    Trajectory.expectedSum d p (fun _ _ _ => 1 - d) = 1 := by
+  refine Trajectory.expectedSum_eq p (W := fun _ _ => 1) h₀ h₁
+    (fun _ _ _ => le_rfl) (fun _ _ => le_rfl) fun _ _ => ?_
   simp
 
 end DiscountedTrajectories

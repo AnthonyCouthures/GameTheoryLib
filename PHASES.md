@@ -1716,9 +1716,9 @@ all imitative dynamics.
 
 ## 10 Discounted repeated games
 
-The [Phase 10 outline](plans/REPEATED_FOLK.md) starts with perfect monitoring.
-Later subphases cover public monitoring (10C–10D) and other observation
-structures (10E).
+The [Phase 10 outline](plans/REPEATED_FOLK.md) moves from perfect to imperfect
+public monitoring. Later subphases cover the public monitoring folk theorem
+(10D) and other observation structures (10E).
 
 ### 10A Pure strategies and Nash reversion
 
@@ -1770,6 +1770,23 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 **Plan & Read.** [Implementation plan and proof notes](plans/10B2.md).
 `[MS06]` §§2.1.3–2.1.4, 2.7.1, 3.2.4 and 3.8, `[FM86]` and `[FM91]`.
+
+### 10C Imperfect public monitoring
+
+- [x] Define [public plans](GameTheoryLib/Repeated/PublicMonitoring/Strategies.lean).
+  Prove [public best replies](GameTheoryLib/Repeated/PublicMonitoring/BestReply.lean),
+  the [one-shot test against private deviations](GameTheoryLib/Repeated/PublicMonitoring/Deviation.lean)
+  and [equivalence with behavioral SPE under perfect monitoring](GameTheoryLib/Repeated/PublicMonitoring/Perfect.lean).
+- [x] Prove [self-generation and factorization](GameTheoryLib/Repeated/PublicMonitoring/SelfGeneration.lean)
+  with and without finite public lotteries, [compactness](GameTheoryLib/Repeated/PublicMonitoring/Compact.lean),
+  [iteration from the feasible hull](GameTheoryLib/Repeated/PublicMonitoring/Iteration.lean)
+  and [discount comparison and local self-generation](GameTheoryLib/Repeated/PublicMonitoring/Discount.lean).
+- [x] Prove [Blackwell monotonicity with public correlation](GameTheoryLib/Repeated/PublicMonitoring/BlackwellOrder.lean).
+  Solve the grim and forgiving incentives and exhibit strict payoff-set inclusion
+  in the [noisy prisoners' dilemma](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10C.md).
+`[MS06]` §§7.1–7.4, `[APS90]` and `[Kan92]`.
 
 ---
 
