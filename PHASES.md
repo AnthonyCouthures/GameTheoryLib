@@ -1327,7 +1327,8 @@ multiple of four. In a [game that only a mistake can end](GameTheoryLib/Examples
 every end has a winner, but no side can force a win.
 
 **Plan and reading.** [Implementation notes](plans/6D.md) · [Consumer tests](tests/ExtensiveFormConsumer.lean) ·
-[Blueprint chapter 8](blueprint/src/chapters/08-extensive.tex) · `[AE16]` (historical: `[Zer13]`).
+[Blueprint chapter 8](blueprint/src/chapters/08-extensive.tex) · `[MSZ20]` ch. 1 and `[AE16]`
+(historical: `[Zer13]`).
 
 ---
 

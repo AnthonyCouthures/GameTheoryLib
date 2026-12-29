@@ -180,8 +180,9 @@ theorem not_canWin_iff {i : Side} {p : P} : ¬ G.CanWin i p ↔ G.CanAvoidLoss i
 force a win, or both can force at least a draw. Only one of the three holds, see
 `CanWin.not_canAvoidLoss_other`. Positions can repeat, and infinite plays count as draws.
 
-Reference: Amir & Evstigneev, *On Zermelo's theorem* (2016), arXiv:1610.07160, Theorem 1, for games
-with a bounded number of moves. The historical source is Zermelo (1913). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed., 2020), Theorem 1.4 for games with a
+bounded number of moves and Exercise 1.3 for infinite plays. See also Amir & Evstigneev, *On
+Zermelo's theorem* (2016), arXiv:1610.07160, Theorem 1. The historical source is Zermelo (1913). -/
 theorem canWin_or_canWin_or_canAvoidLoss (p : P) :
     G.CanWin .white p ∨ G.CanWin .black p ∨ G.CanAvoidLoss .white p ∧ G.CanAvoidLoss .black p := by
   by_cases hw : G.CanWin .white p
