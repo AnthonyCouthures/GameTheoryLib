@@ -113,7 +113,8 @@ absent, read from `textbooks/` in the main checkout).
 *(Additional papers to consult/add as needed in Phases 10B–10E: Abreu 1988;
 Fudenberg & Maskin 1986, 1991; Sorin 1986; Abreu, Dutta & Smith 1994; Abreu,
 Pearce & Stacchetti 1990; Kandori 1992; Fudenberg & Levine 1994; Fudenberg,
-Levine & Maskin 1994; Ely & Välimäki 2002; Dutta 1995; Renault & Tomala 1998.)*
+Levine & Maskin 1994; Ely & Välimäki 2002; Ely, Hörner & Olszewski 2005;
+Dutta 1995; Renault & Tomala 1998.)*
 
 ---
 
@@ -163,10 +164,8 @@ GameTheoryLib/
 │   │   ├── BlackwellOrder.lean           [10C]  Kandori (1992): B_Q(W) ⊆ B_P(co(W)) & E^pc(δ; Q) ⊆ E^pc(δ; P)
 │   │   ├── HalfSpace.lean                [10D]  Score upper bounds k*(λ) & bounding set M ⊆ F* (Fudenberg–Levine 1994)
 │   │   └── FolkTheorem.lean              [10D]  Closed-ball local self-generation (FL 1994), pairwise full rank & FLM (1994) Folk Theorem
-│   └── [Phase 10E — chosen by research focus]
-│       ├── PrivateMonitoring/            Belief-free equilibria & strong self-generation ([MS06] Ch. 14)
-│       ├── StochasticFolk/               Dutta (1995) irreducible stochastic-game Folk Theorem (bridging 5G + 10B/10C)
-│       └── NetworkMonitoring/            Renault–Tomala (1998) 2-connected monitoring graphs (undiscounted)
+│   ├── PrivateMonitoring.lean          (umbrella — Phase 10E1)
+│   └── PrivateMonitoring/               [10E1] Belief-free equilibria, strong self-generation and marginal comparisons
 ├── Papers/                             (opt-in showcase layer; audit PDF line-by-line before committing)
 │   └── [Abreu1988.lean / FudenbergMaskin1986.lean — optional, only after full PDF audit]
 └── Examples/Repeated/
@@ -174,7 +173,9 @@ GameTheoryLib/
     ├── CournotCollusion.lean             [10A]  Collusion via Nash reversion on Examples/NormalForm/Cournot (n ≥ 2, c < a)
     ├── MinimaxVsNashReversion.lean       [10B1] Payoff beating pure minmax but not any stage Nash, plus Fig. 3.4.1 3-player counterexample
     ├── MixedMinimaxPunishment.lean       [10B2] Game where mixed minmax strictly beats pure minmax
-    └── NoisyPrisonersDilemma.lean        [10C/D] Garbling threshold shift & 2-signal (p−q = q−r > 0) vs. 3-signal efficiency ([MS06] §§7.2, 8.4)
+    ├── NoisyPrisonersDilemma.lean        [10C/D] Garbling threshold shift & 2-signal (p−q = q−r > 0) vs. 3-signal efficiency ([MS06] §§7.2, 8.4)
+    ├── PrivatePayoffRange.lean           [10E1] Three-player counterexample to product structure
+    └── PrivatePrisonersDilemma.lean      [10E1] Full-action cutoff and partial folk theorem under accurate reports
 ```
 
 ---
@@ -298,16 +299,15 @@ $`C^2`$-submanifolds, Nash existence, and unnecessary rank hypotheses).
 
 ---
 
-### Phase 10E · Frontier Observation Structures *(Supervisor-Aligned Branch)*
-**Goal:** Extend the framework to whichever observation structure aligns best
-with ongoing research. Pick one branch after Phase 10C/10D:
+### Phase 10E · Frontier Observation Structures
 
-- **Branch 10E1 · Private Monitoring (`Repeated/PrivateMonitoring/`) — *Recommended default; highest synergy with 10C–10D*:**
-  Private monitoring channels $`A \to \Delta(\prod_i Y_i)`$; formalize
-  **belief-free equilibria** and strong self-generation (`[MS06]` Ch. 14;
-  Ely & Välimäki 2002 / Ely, Hörner & Olszewski 2005), reusing finite automata,
-  self-generation, and `Information/Experiments/` without off-path Bayesian
-  updating complexity, completing the Perfect → Public → Private monitoring arc.
+The selected branch is **10E1 · Private Monitoring**. See the [implementation
+and handoff](10E1.md) for private histories, all-state verification, the
+two-player payoff characterization, marginal experiments and the private
+dilemma. The readings are `[MS06]` Ch. 14, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
+
+Other possible research directions remain open.
+
 - **Branch 10E2 · Irreducible Stochastic-Game Folk Theorem (`Repeated/StochasticFolk/`) — *Strong control/MDP bridge to Phase 5G*:**
   Bridge `Repeated/Stochastic/NPlayer/` (Phase 5G) with Phases 10B–10C to prove
   **Dutta (1995)** (*A Folk Theorem for Stochastic Games* with perfectly
@@ -335,5 +335,6 @@ with ongoing research. Pick one branch after Phase 10C/10D:
 - **Public correlation, private deviations & closed balls:** Model 10C public correlation on the finite alphabet $`\Omega = \mathrm{Fin}(|N| + 1)`$ (compatible with `Trajectory.law` + Carathéodory) and prove private-deviation immunity (`[MS06]` Lemma 7.1.1). In 10D, use closed Euclidean balls with $`\delta`$-independent boundary radius $\eta$, *any* enforceable profile from $`k^*(\lambda) > -\infty`$ at interior points, homothetic shrinks for Hausdorff convergence, and `∀ v ∈ interior F*` + `[Nontrivial N]` for FLM (1994).
 
 ### Still open
-1. **Target for Phase 10E:** Confirm with your supervisor whether **belief-free private monitoring (10E1, recommended default)**, **stochastic-game Folk Theorems / Dutta 1995 (10E2)**, or **network monitoring / Renault–Tomala 1998 (10E3)** best matches your research focus.
-2. **Optional `Papers/` showcase PDF audit:** When reaching Phase 10B1, place `Abreu1988.pdf` (and/or `FudenbergMaskin1986.pdf`) in `textbooks/` and audit its numbered results before deciding whether to add a `Papers/` showcase.
+**Optional `Papers/` showcase PDF audit.** Place `Abreu1988.pdf` or
+`FudenbergMaskin1986.pdf` in `textbooks/` and audit its numbered results
+before deciding whether to add a `Papers/` showcase.

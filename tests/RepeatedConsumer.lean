@@ -1027,3 +1027,94 @@ example (hr : D.FullRankAtExtremes) (hm : D.FullRankAtMinmax)
   D.tendsto_hausdorffDist_weakMixedIR Unit hr hm hi
 
 end PublicFolk
+
+section PrivateMonitoring
+
+open PrivateGame
+
+variable {N : Type*} {Z : N → Type*} {G : PrivateGame N Z} {W : ℕ → N → Type*}
+  {A : G.Plan W}
+
+-- Running a local automaton and then restarting it uses only the local prefix.
+example (σ : G.Profile) (t : ℕ) (h : ∀ i, G.History i t) (i : N) (n : ℕ) (k : G.History i n) :
+    (G.ofHistory σ).profile t h i n k = σ i (t + n) (Fin.append (h i) k) :=
+  profile_ofHistory σ t h i n k
+
+example (t : ℕ) (w : ∀ i, W t i) {n : ℕ} (h : Fin n → G.Outcome) :
+    G.tails (A.profile t w) h = A.profile (t + n) (A.run t w h) :=
+  A.tails_profile t w h
+
+variable [Fintype N] [DecidableEq N] [Finite (∀ i, Z i)] [Finite G.game.stage.Profile]
+
+example {α : G.game.stage.mixedExtension.Profile}
+    (h : G.game.stage.mixedExtension.IsNashEquilibrium α) :
+    G.game.stage.expectedPayoff α ∈ G.beliefFreePayoffs :=
+  G.mem_beliefFreePayoffs_of_nash h
+
+-- A bounded local certificate also gives the payoff after any choice of initial states.
+example {V : ∀ t, (∀ i, W t i) → N → ℝ} (he : A.Enforces V) (hb : Plan.Bounded V)
+    (t : ℕ) (w : ∀ i, W t i) : V t w ∈ G.beliefFreePayoffs :=
+  ⟨_, (he.isBeliefFree hb).profile t w, congrFun (congrFun (he.payoff_eq hb) t) w⟩
+
+example (ha : A.IsBeliefFree) (t : ℕ) (w : ∀ i, W t i) (i : N) (s : W t i) :
+    A.payoff t (Function.update w i s) i = A.payoff t w i :=
+  ha.payoff_eq _ _ _ fun _ hj => Function.update_of_ne hj _ _
+
+example (ha : A.IsBeliefFree) (t : ℕ) (w : ∀ i, W t i) (i : N) (x : G.game.stage.strategy i) :
+    G.game.pureReturn (A.action t w) (G.promise fun o => A.payoff (t + 1) (A.step t w o)) i x ≤
+      A.payoff t w i :=
+  A.isBeliefFree_iff.mp ha t w i x
+
+variable (two : Nat.card N = 2)
+
+-- Coordinates chosen at different tuples of states can be attained together.
+include two in
+example (ha : A.IsBeliefFree) (t : ℕ) {v : N → ℝ} (hv : ∀ i, v i ∈ A.menu t i) :
+    v ∈ G.beliefFreePayoffs := by
+  obtain ⟨w, rfl⟩ := (ha.range_payoff_eq two t).symm.subset hv
+  exact ⟨_, ha.profile t w, rfl⟩
+
+example {v : N → ℝ} (h : v ∈ G.beliefFreePayoffs) :
+    ∃ (R : G.Regime) (V : ℕ → N → Set ℝ), G.StronglyGenerates two R (V 1) (V 0) ∧
+      ∀ i, v i ∈ V 0 i := by
+  obtain ⟨R, V, hs, hv⟩ := (G.mem_beliefFreePayoffs_iff two v).mp h
+  exact ⟨R 0, V, hs.generates 0, hv⟩
+
+example {R : G.Regime} {V : N → Set ℝ} (h : G.StronglySelfGenerating two R V)
+    (hb : ∀ i, ∃ M : ℝ, ∀ v ∈ V i, |v| ≤ M) :
+    ∃ (p : ∀ j, Promises two V j → MixedStrategy (G.game.stage.strategy j))
+      (s : ∀ j, Promises two V j → G.Observation j → Promises two V j),
+      G.StronglySelfGenerating two ((G.stationary p s).regime 0) ((G.stationary p s).menu 0) := by
+  obtain ⟨p, s, ha, _⟩ := h.stationary hb
+  exact ⟨p, s, stronglySelfGenerating_of_stationary ha two⟩
+
+-- A fixed regime can use convex combinations of next-period promises.
+example {R : G.Regime} {V : N → Set ℝ}
+    (h : G.StronglyGenerates two R (fun i => convexHull ℝ (V i)) V)
+    (hb : ∀ i, ∃ M : ℝ, ∀ v ∈ V i, |v| ≤ M)
+    {v : N → ℝ} (hv : ∀ i, v i ∈ convexHull ℝ (V i)) : v ∈ G.beliefFreePayoffs :=
+  mem_beliefFreePayoffs_of_convex_generates (R := fun _ => R) (V := fun _ => V)
+    (fun i => (hb i).imp fun _ h _ => h) (fun _ => h) hv
+
+variable (H : RepeatedGame N) [Finite H.stage.Profile]
+  {P Q : Experiment H.stage.Profile (∀ i, Z i)}
+
+include two
+
+example {Y : N → Type*} {D : Experiment H.stage.Profile (∀ i, Y i)} (j : N)
+    (h : ((PrivateGame.mk H D).marginal j).IsGarblingOf ((PrivateGame.mk H P).observationLaw j))
+    (R : ∀ i, Set (H.stage.strategy i)) (U : Set ℝ) :
+    (PrivateGame.mk H D).strongB two R j U ⊆
+      (PrivateGame.mk H P).strongB two R j (convexHull ℝ U) :=
+  strongB_subset_of_garbling H two j h R U
+
+example (h : ∀ i, (PrivateGame.mk H Q).marginal i = (PrivateGame.mk H P).marginal i) :
+    (PrivateGame.mk H Q).beliefFreePayoffs = (PrivateGame.mk H P).beliefFreePayoffs :=
+  beliefFreePayoffs_eq_of_marginal H two h
+
+example {Y : N → Type*} [Finite (∀ i, Y i)] {D : Experiment H.stage.Profile (∀ i, Y i)}
+    (h : ∀ i, ((PrivateGame.mk H D).marginal i).IsGarblingOf ((PrivateGame.mk H P).marginal i)) :
+    (PrivateGame.mk H D).beliefFreePayoffs ⊆ (PrivateGame.mk H P).beliefFreePayoffs :=
+  beliefFreePayoffs_subset_of_garbling H two h
+
+end PrivateMonitoring

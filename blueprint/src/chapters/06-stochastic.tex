@@ -54,6 +54,9 @@ learning in the \texttt{Repeated/} pillar.
         \leanmod{GameTheoryLib.Repeated.PublicMonitoring.Limit} identifies
         limit payoffs, and \leanmod{GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem}
         gives rank conditions for the Nash and minmax versions.
+  \item \textbf{Private monitoring (Phase~10E1).}
+        \leanmod{GameTheoryLib.Repeated.PrivateMonitoring} studies belief-free
+        equilibria and strong self-generation.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -2378,4 +2381,190 @@ Throughout this section, each player's stage payoffs are bounded.
   failure label, independently of the other action. These two changes
   allow arbitrary compatible deviation means. Pooling instead gives
   $(p,q,r)=(3/4,1/2,1/4)$, with total payoff at most two.
+\end{proof}
+
+\section{Private monitoring and belief-free equilibria}
+
+\begin{definition}[Private histories and local states]
+  \label{def:private-monitoring}
+  \lean{GameTheoryLib.PrivateGame, GameTheoryLib.PrivateGame.marginal, GameTheoryLib.PrivateGame.Observation, GameTheoryLib.PrivateGame.History, GameTheoryLib.PrivateGame.Strategy, GameTheoryLib.PrivateGame.draw, GameTheoryLib.PrivateGame.payoff, GameTheoryLib.PrivateGame.Plan, GameTheoryLib.PrivateGame.ofHistory, GameTheoryLib.PrivateGame.Plan.IsBeliefFree, GameTheoryLib.PrivateGame.IsBeliefFree, GameTheoryLib.PrivateGame.beliefFreePayoffs}
+  \leanok
+  \uses{def:behavioral-spe, def:experiment-garbling, def:trajectory-measure}
+  Fix finite players, actions and reports, and a common $0\le\delta<1$.
+  Independent mixed actions produce a profile $a$, then an experiment
+  draws $z\in\prod_i Z_i$ with joint law $P(\cdot\mid a)$. Player $i$
+  remembers only $(a_i,z_i)$ from each period. The ex ante stage payoff
+  $u_i(a)$ enters the normalized discounted sum. A local state
+  $w_i\in W_{ti}$ determines the mixture and updates using $(a_i,z_i)$.
+  A plan is belief-free if the continuation strategies are mutual best
+  replies at every tuple of local states at each date. Using the full
+  private histories as states gives the criterion of
+  \cite[Definition~1]{ElyHornerOlszewski2005}, including histories of
+  probability zero. See also \cite[\S\S12.2, 14.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Belief-free verification]
+  \label{thm:belief-free}
+  \lean{GameTheoryLib.PrivateGame.payoff_eq, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.profile, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.payoff_eq, GameTheoryLib.PrivateGame.oneShot_payoff, GameTheoryLib.PrivateGame.Plan.isBeliefFree_iff, GameTheoryLib.PrivateGame.Plan.Enforces.payoff_eq, GameTheoryLib.PrivateGame.Plan.Enforces.isBeliefFree, GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_nash}
+  \leanok
+  \uses{def:private-monitoring, thm:behavioral-generation}
+  A plan is belief-free exactly when every pure one-period deviation
+  followed by a return to the plan yields at most the continuation
+  payoff. A uniformly bounded candidate value satisfying these bounds
+  with equality on the prescribed supports is the actual payoff and
+  certifies belief-free play from every state. In a belief-free plan,
+  fixing the date and opponents' states fixes one's payoff, as in
+  \cite[Lemma~14.1.1]{MailathSamuelson2006}. Repeating a mixed stage
+  Nash equilibrium works for every experiment.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:private-monitoring, thm:behavioral-generation}
+  Average successor values under the report law conditional on the
+  realized profile, including when a player deviates. This gives the
+  pure returns of behavioral enforcement. Average the inequalities
+  over each successive choice of a private strategy and telescope.
+  Boundedness makes the discounted remainder vanish. A one-period
+  deviation remembers its realized action, so the converse tests the
+  same returns. At two tuples differing only in one coordinate the
+  player may switch to the other continuation strategy in either
+  direction. Both inequalities must be equalities.
+\end{proof}
+
+\begin{definition}[Strong decomposition for two players]
+  \label{def:strong-decomposition}
+  \lean{GameTheoryLib.PrivateGame.Regime, GameTheoryLib.PrivateGame.response, GameTheoryLib.PrivateGame.Supports, GameTheoryLib.PrivateGame.strongB, GameTheoryLib.PrivateGame.StronglyGenerates, GameTheoryLib.PrivateGame.StronglySelfGenerating, GameTheoryLib.PrivateGame.IsGeneratingSequence}
+  \leanok
+  \uses{def:private-monitoring}
+  Let $i,j$ be the two players. A regime specifies sets $R_i,R_j$
+  of allowed actions. To deliver $v_i$, player $j$ chooses a mixture
+  $p_j$ supported in $R_j$ and promises $\gamma_i(y,z_j)\in U_i$.
+  For every action $x$ of $i$ require
+  \[
+    \sum_y p_j(y)\left((1-\delta)u_i(x,y)+
+    \delta\sum_{z_j}P_j(z_j\mid x,y)\gamma_i(y,z_j)\right)\le v_i
+  \]
+  with equality throughout $R_i$. Here $P_j$ is the marginal report law.
+  These values form $B^R_j(U_i)$. The menus $U$ generate $V$ if
+  $V_i\subseteq B^R_j(U_i)$ for each $i$ and its opponent $j$.
+  Setting $U=V$ gives strong self-generation
+  \cite[Definitions~14.2.1--14.2.3]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Two-player belief-free payoffs]
+  \label{thm:strong-generation}
+  \lean{GameTheoryLib.PrivateGame.pureReturn_eq_response, GameTheoryLib.PrivateGame.Plan.enforces_of_supports, GameTheoryLib.PrivateGame.StronglySelfGenerating.stationary, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.range_payoff_eq, GameTheoryLib.PrivateGame.Plan.IsBeliefFree.stronglyGenerates, GameTheoryLib.PrivateGame.stronglySelfGenerating_of_stationary, GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_iff}
+  \leanok
+  \uses{def:strong-decomposition, thm:belief-free}
+  Without public lotteries a pair $v$ is a belief-free payoff exactly
+  when there are uniformly bounded menus $V_t$ and regimes $R_t$ with
+  $v_i\in V_{0i}$ and $V_{t+1}$ generating $V_t$ under $R_t$ for all $t$.
+  Constant data give a stationary implementation. Conversely a stationary
+  plan passing the all-state test has a product of continuation payoffs
+  that is strongly self-generating
+  \cite[Propositions~14.2.1--14.2.2]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:strong-decomposition, thm:belief-free}
+  Give $j$ a state in $V_{ti}$ and use the selected mixture and promise
+  as local rules. The two scalar decompositions give the support
+  equalities and deviation bounds for the vector of promised payoffs.
+  Conversely take the union of each player's supports at date $t$
+  and the projections of the payoff range. Player $i$'s payoff depends
+  only on $j$'s state. Hence coordinates can be chosen independently.
+  Fix $j$'s state and vary $i$'s to test every action in the union.
+  At the next date the payoff to $i$ again depends only on $j$'s state,
+  giving the required promise rule. Apply this to full histories
+  to obtain necessity for arbitrary behavioral profiles.
+\end{proof}
+
+\begin{proposition}[A three-player obstruction]
+  \label{prop:private-payoff-range}
+  \lean{GameTheoryLib.Examples.PrivatePayoffRange.reachable, GameTheoryLib.Examples.PrivatePayoffRange.isBeliefFree, GameTheoryLib.Examples.PrivatePayoffRange.payoff, GameTheoryLib.Examples.PrivatePayoffRange.range_ne_product}
+  \leanok
+  \uses{thm:belief-free}
+  With three players the continuation range of a belief-free plan
+  need not be the product of its projections, even if every next state
+  has positive probability from every current state. This qualifies
+  \cite[Remark~14.1.1]{MailathSamuelson2006}. Compare
+  \cite[\S6]{ElyHornerOlszewski2005}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:belief-free}
+  Each player plays their last private fair bit. These bits are
+  independent of actions and of each other. The first player earns zero,
+  and their action alone determines a common payoff $+1$ or $-1$ for
+  both others. No player can affect their own payoff. All future bits
+  have mean payoff zero, so the two nonconstant values always agree
+  and can both equal either $1-\delta$ or $-(1-\delta)$.
+\end{proof}
+
+\begin{theorem}[Comparison of private reports]
+  \label{thm:private-blackwell}
+  \lean{GameTheoryLib.PrivateGame.convex_strongB, GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_convex_generates, GameTheoryLib.PrivateGame.observationLaw, GameTheoryLib.PrivateGame.strongB_subset_of_garbling, GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_observation, GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_garbling, GameTheoryLib.PrivateGame.beliefFreePayoffs_eq_of_marginal}
+  \leanok
+  \uses{thm:strong-generation, def:experiment-garbling}
+  For convex $U_i$, $B^R_j(U_i)$ is convex. In the preceding bounded
+  sequence criterion one may allow promises in the convex hull of
+  each next menu. Fix the two-player repeated game. If each player's
+  report under $Q$ can be simulated from their own action and report
+  under $P$, every belief-free payoff under $Q$ is attainable under
+  $P$. Equal marginal laws therefore give identical payoff sets.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:strong-generation, lem:bayes-plausibility}
+  Mix decompositions within a single regime. After observing the
+  promisor's own action, average the promise rules with the conditional
+  weights of the decompositions given that action. The resulting return
+  is the original weighted average for every test action. This gives
+  convexity and allows convexification at all dates. Compare
+  \cite[Definition~3 and Propositions~2--3]{ElyHornerOlszewski2005}.
+  Now average each old promise over the simulated report. This preserves
+  every return and places the new promise in the convexified menu.
+\end{proof}
+
+\begin{proposition}[A sharp cutoff in the private dilemma]
+  \label{prop:private-dilemma}
+  \lean{GameTheoryLib.Examples.PrivatePrisonersDilemma.channel, GameTheoryLib.Examples.PrivatePrisonersDilemma.card_menu_le, GameTheoryLib.Examples.PrivatePrisonersDilemma.menu_stronglySelfGenerating, GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_beliefFreePayoffs, GameTheoryLib.Examples.PrivatePrisonersDilemma.subset_interval, GameTheoryLib.Examples.PrivatePrisonersDilemma.exists_menu_iff, GameTheoryLib.Examples.PrivatePrisonersDilemma.Accurate, GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_of_accurate, GameTheoryLib.Examples.PrivatePrisonersDilemma.almostPerfect}
+  \leanok
+  \uses{prop:noisy-dilemma, thm:strong-generation, thm:private-blackwell}
+  Use the dilemma with temptation $3$, reward $2$, punishment $0$ and
+  sucker payoff $-1$. Each player privately receives good news with
+  probability $p$ after the other cooperates and $q<p$ after defection.
+  For $g=p-q$, a nonempty bounded self-generating coordinate menu with
+  both actions optimal exists exactly when $3\delta g\ge 1$. The largest
+  such menu is then $[L,H]$ with $L=q/g$ and $H=3-(1-q)/g$.
+  Any point of $[L,H]^2$ is attainable with at most five local states
+  per player in the independent binary experiment. The payoff guarantee
+  extends to arbitrary joint reports admitting private tests with true
+  positive rate at least $p$ and false positive rate at most $q$ for
+  either own action. For each $v\in(0,2)^2$ and $d>1/3$, sufficiently
+  accurate tests suffice uniformly for $d\le\delta<1$.
+  See \cite[\S3]{ElyValimaki2002} and
+  \cite[Remark~14.1.4]{MailathSamuelson2006}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:strong-decomposition, thm:strong-generation, thm:private-blackwell}
+  Averaging the good and bad promises over the reporter's action gives
+  $c,b$. Indifference forces $\delta g(c-b)=1-\delta$. If the menu has
+  infimum $l$ and supremum $u$, eliminating one promise at a time bounds
+  each value between $(1-\delta)L+\delta l$ and $(1-\delta)H+\delta u$.
+  Thus $l\ge L$ and $u\le H$, giving the cutoff. Conversely set
+  $s=(1-\delta)/(\delta g)$. After defection promise $(L,L+s)$ for
+  bad and good news, and after cooperation promise $(H-s,H)$.
+  These fit exactly when $s\le H-L$. Cooperating with probability
+  $(v_i-L)/(H-L)$ delivers $v_i$. Store these four promises and the
+  initial value. For each own action, rescale the private test by an
+  affine map into $[0,1]$ to match $p,q$ exactly. Finally take
+  $p=1-\varepsilon$ and $q=\varepsilon$ and let $\varepsilon$ decrease
+  to zero.
 \end{proof}

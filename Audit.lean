@@ -603,6 +603,33 @@ run_cmd do
 #print axioms GameTheoryLib.PublicGame.publicFolk
 #print axioms GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR
 
+-- Phase 10E1 · Private monitoring and belief-free equilibria
+#print axioms GameTheoryLib.PrivateGame.marginal_eq
+#print axioms GameTheoryLib.PrivateGame.payoff_eq
+#print axioms GameTheoryLib.PrivateGame.profile_ofHistory
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.profile
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.payoff_eq
+#print axioms GameTheoryLib.PrivateGame.oneShot_payoff
+#print axioms GameTheoryLib.PrivateGame.Plan.deviation_le
+#print axioms GameTheoryLib.PrivateGame.Plan.isBeliefFree_iff
+#print axioms GameTheoryLib.PrivateGame.Plan.isBeliefFree_iff_enforces
+#print axioms GameTheoryLib.PrivateGame.Plan.Enforces.isBeliefFree
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_nash
+#print axioms GameTheoryLib.PrivateGame.pureReturn_eq_response
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_generates
+#print axioms GameTheoryLib.PrivateGame.StronglySelfGenerating.stationary
+#print axioms GameTheoryLib.PrivateGame.StronglySelfGenerating.mem_beliefFreePayoffs
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.range_payoff_eq
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.stronglyGenerates
+#print axioms GameTheoryLib.PrivateGame.stronglySelfGenerating_of_stationary
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_iff
+#print axioms GameTheoryLib.PrivateGame.convex_strongB
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_convex_generates
+#print axioms GameTheoryLib.PrivateGame.strongB_subset_of_garbling
+#print axioms GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_observation
+#print axioms GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_garbling
+#print axioms GameTheoryLib.PrivateGame.beliefFreePayoffs_eq_of_marginal
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -736,6 +763,21 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_boundingSet
 #print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_patient
 #print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_exclusion
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.reachable
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.isBeliefFree
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.payoff
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.range_ne_product
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.marginal
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.stronglySelfGenerating
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.finite_menu
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.card_menu_le
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.menu_stronglySelfGenerating
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_beliefFreePayoffs
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.subset_interval
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.exists_menu_iff
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.garbling_of_accurate
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_of_accurate
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.almostPerfect
 #print axioms GameTheoryLib.Examples.RepeatedPrisonersDilemma.grimTrigger_iff
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
 #print axioms GameTheoryLib.Examples.TruncatedTarget.isBSet_target
