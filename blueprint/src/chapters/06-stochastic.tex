@@ -1477,7 +1477,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{proposition}[Uniform play in the coordination game]
   \label{prop:coordination-uniform}
-  \lean{GameTheoryLib.Examples.Coordination.isExactPotential, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
+  \lean{GameTheoryLib.Examples.Coordination.game, GameTheoryLib.Examples.Coordination.isExactPotential, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
   \leanok
   \uses{def:nash-eq, def:strategic-mixed-extension, def:potential-games}
   In the two-player coordination game, each player has the same two actions and earns one if both
@@ -1495,7 +1495,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{thm:fictitious-play}
   \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.exists_isFictitiousPlay, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium}
   \leanok
-  \uses{prop:mixed-potential}
+  \uses{def:nash-eq, prop:mixed-potential}
   In a \emph{fictitious play}, every action after the first round is a best response to the
   empirical distributions of all past actions. In a finite game every first profile starts a
   fictitious play. In a finite game with a positively weighted
