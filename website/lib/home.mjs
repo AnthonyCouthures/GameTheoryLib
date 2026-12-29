@@ -4,6 +4,7 @@ import {
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
 import { paperMaps } from './papers.mjs'
+import external from './papers/external.mjs'
 
 // A few well-known results per pillar. The build fails if one is renamed or removed.
 const highlights = {
@@ -167,7 +168,8 @@ export function home(data) {
     <div class="wrap meta-strip-inner">
       <div class="meta-facts">
         ${facts.map(f => `<span><strong>${f.split(' ')[0]}</strong> ${f.split(' ')[1]}</span>`).join('')}
-        <a href="papers.html"><strong>${paperMaps(data).length}</strong> formalized papers</a>
+        <a href="papers.html#core"><strong>${paperMaps(data).length}</strong> library ${paperMaps(data).length === 1 ? 'paper' : 'papers'}</a>
+        ${external.length ? `<a href="papers.html#external"><strong>${external.length}</strong> community ${external.length === 1 ? 'paper' : 'papers'}</a>` : ''}
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">

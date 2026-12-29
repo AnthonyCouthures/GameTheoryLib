@@ -173,6 +173,23 @@ write('formalize.html', formalize(data))
     themeBtnHtml: themeButton(),
     homeHref: 'index.html',
   })))
+  const cmopDir = root + 'scripts/paper-report/cmop11/'
+  if (existsSync(cmopDir + 'paper.json')) {
+    const cmopManifest = JSON.parse(readFileSync(cmopDir + 'paper.json', 'utf8'))
+    const cmopGraph = buildGraph(cmopManifest)
+    write('cmop11-report.html', inject(renderHtmlReport(cmopManifest, cmopGraph, {
+      graphHref: 'cmop11-dep-graph.html',
+      themeScript: '<script src="theme.js"></script>',
+      themeBtnHtml: themeButton(),
+      homeHref: 'index.html',
+    })))
+    write('cmop11-dep-graph.html', inject(renderDepGraphHtml(cmopManifest, cmopGraph, {
+      reportHref: 'cmop11-report.html',
+      themeScript: '<script src="theme.js"></script>',
+      themeBtnHtml: themeButton(),
+      homeHref: 'index.html',
+    })))
+  }
 }
 write('progress.html', progress(data))
 write('start.html', start(data))
@@ -309,6 +326,8 @@ if (serving) {
       filePath = bpPdfFile
     } else if (built.has(safe)) {
       filePath = resolve(distRoot, safe)
+    } else {
+      filePath = resolveUnder(distRoot, safe)
     }
     if (!filePath) return res.writeHead(404).end('Page not found')
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })

@@ -420,6 +420,12 @@ test('authors can list a paper from both pages, and outside papers stay apart fr
   for (const key of ['SVMB26', 'VMLM18']) {
     assert.ok(papersHtml.includes(`id="${key}"`), `Missing external paper card #${key}`)
   }
+  assert.ok(papersHtml.includes('id="paper-filter"') && papersHtml.includes('data-filter="core"') && papersHtml.includes('data-filter="community"'))
+  assert.ok(papersHtml.includes('class="papers-topic-bar"') && papersHtml.includes('data-topic="potential games"'))
+  assert.ok(papersHtml.includes('class="paper-map-details"') && papersHtml.includes('sample-report.html') && papersHtml.includes('sample-dep-graph.html'))
+  assert.ok(papersHtml.includes('cmop11-report.html') && papersHtml.includes('cmop11-dep-graph.html'))
+  assert.ok(read('cmop11-report.html').includes('Flows and Decompositions of Games') && read('cmop11-dep-graph.html').includes('id="dep-toolbar"'))
+  assert.ok(papersHtml.includes('papers.js'))
   const badApi = structuredClone(external[0])
   badApi.uses = ['GameTheoryLib.DoesNotExist']
   assert.throws(() => externalPapers([badApi], data), /Unknown GameTheoryLib declaration/)

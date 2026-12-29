@@ -473,7 +473,7 @@ ${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n\\rowcolors{2}{bpRowAlt}
 \\textbf{\\sffamily\\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \\texttt{sorry} and only standard Lean axioms (\\texttt{propext}, \\texttt{Classical.choice}, \\texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
 
 \\medskip
-\\textbf{\\sffamily\\color{bpPlum} What Lean does not automatically check:} Equivalence between Lean definitions and the paper's informal prose, external domain cutoffs or parameters left outside the formal statement, and results marked \\emph{Out of scope}. The Blind LaTeX Audit below addresses semantic alignment.
+\\textbf{\\sffamily\\color{bpPlum} What Lean does not automatically check:} Equivalence between Lean definitions and the paper's informal prose, external domain cutoffs or parameters left outside the formal statement, and results marked \\emph{Out of scope}.${blindAuditMd ? ' The Blind LaTeX Audit below addresses semantic alignment.' : ' Human review against the published paper addresses semantic alignment.'}
 \\end{tcolorbox}
 
 ${blindAuditMd
