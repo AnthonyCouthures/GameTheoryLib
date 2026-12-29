@@ -14,7 +14,7 @@
 \usepackage[most]{tcolorbox}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric,arrows.meta,positioning}
-\usepackage[colorlinks=true,linkcolor=bpPlum,urlcolor=bpAccent]{hyperref}
+\usepackage[colorlinks=true,linkcolor=bpPlum,citecolor=bpPlum,urlcolor=bpAccent]{hyperref}
 
 \definecolor{bpPlum}{HTML}{4D227A}
 \definecolor{bpAccent}{HTML}{9C1963}
@@ -51,7 +51,8 @@
 \title{\vspace{-1.3cm}{\small\sffamily\bfseries\color{bpPlum} GAMETHEORYLIB $\cdot$ FORMALIZATION AUDIT REPORT}\\[5pt]
 \textbf{Fictitious Play Property for Games with Identical Interests}}
 \author{Dov Monderer, Lloyd S. Shapley\\{\small\emph{Journal of Economic Theory, 68(1), 258--265, (1996)}}}
-\date{{\small Formalized by GameTheoryLib contributors}}
+\date{\small Formalized by: GameTheoryLib contributors\\[2pt]
+Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
 
 \begin{document}
 \sloppy
@@ -64,15 +65,15 @@
 \textbf{Scorecard:} & 4 proved as stated $\cdot$ 1 proved (fixed) $\cdot$ 2 counterexamples $\cdot$ 1 out of scope \\
 \textbf{Findings:} & 3 discrepancies \\
 \textbf{Environment:} & Lean v4.36.0 $\cdot$ GameTheoryLib (\texttt{main}) \\
-\textbf{Paper edition:} & Published PDF (Journal of Economic Theory 68(1), 258--265, 1996) (audited 2026-12-29) \\
+\textbf{Paper edition:} & Published PDF (Journal of Economic Theory 68(1), 258--265, 1996)~\cite{paper} (audited 2026-12-29) \\
 \textbf{AI / tooling:} & Formalization: Human + AI-assisted (GameTheoryLib maintainers) $\cdot$ Blind audit: Independent session (no PDF access) \\
 \textbf{Human review:} & GameTheoryLib maintainers \\
 \textbf{Non-vacuity:} & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{remark2}} --- Instantiates finite identical-interests coordination games and explicit fictitious play paths. \\
 \textbf{License:} & \texttt{Apache-2.\allowbreak 0} $\cdot$ Documented in GameTheoryLib paper notes \\
 \textbf{Interactive web:} & \href{https://gametheorylib.org/sample-dep-graph.html}{Interactive Blueprint Graph} $\cdot$ \href{https://gametheorylib.org/sample-report.html}{Interactive HTML Report} \\
-\textbf{Repository:} & \url{https://github.com/GameTheoryLib/GameTheoryLib} \\
+\textbf{Repository:} & \url{https://github.com/GameTheoryLib/GameTheoryLib}~\cite{gametheorylib} \\
 \textbf{Paper DOI:} & \href{https://doi.org/10.1006/jeth.1996.0014}{\texttt{10.1006/jeth.1996.0014}} \\
-\textbf{In this report:} & {\small \hyperref[sec:graph]{Blueprint Graph (p.~\pageref{sec:graph})} $\cdot$ \hyperref[sec:errata]{Findings (p.~\pageref{sec:errata})} $\cdot$ \hyperref[sec:map]{Summary Table (p.~\pageref{sec:map})} $\cdot$ \hyperref[sec:scope]{Scope \& Deltas (p.~\pageref{sec:scope})} $\cdot$ \hyperref[sec:audit]{Blind Audit (p.~\pageref{sec:audit})} $\cdot$ \hyperref[sec:appendix]{Lean Index (p.~\pageref{sec:appendix})}} \\
+\textbf{In this report:} & {\small \hyperref[sec:graph]{Blueprint Graph (p.~\pageref{sec:graph})} $\cdot$ \hyperref[sec:map]{Summary Table (p.~\pageref{sec:map})} $\cdot$ \hyperref[sec:errata]{Findings (p.~\pageref{sec:errata})} $\cdot$ \hyperref[sec:scope]{Scope \& Deltas (p.~\pageref{sec:scope})} $\cdot$ \hyperref[sec:audit]{Blind Audit (p.~\pageref{sec:audit})} $\cdot$ \hyperref[sec:appendix]{Lean Index (p.~\pageref{sec:appendix})} $\cdot$ \hyperref[sec:references]{References (p.~\pageref{sec:references})}} \\
 \end{tabularx}
 \end{tcolorbox}
 
@@ -130,21 +131,54 @@
 \end{tikzpicture}
 \end{center}
 
-\clearpage
+\Needspace{0.3\textheight}
+\section*{Summary of Verified Paper Results}\label{sec:map}
+{\small\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration. Some results link to a finding that explains them.}
+
+\medskip
+\renewcommand{\arraystretch}{1.35}
+\rowcolors{2}{bpRowAlt}{white}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-6.1cm-4\tabcolsep\relax}@{}}
+\rowcolor{bpLibFill}
+\textbf{\sffamily Paper result} & \textbf{\sffamily Status} & \textbf{\sffamily Mathematical summary} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\leavevmode\phantomsection\label{result:1}\textbf{Beliefs \& FPP}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean\#L282}{\texttt{Has\allowbreak Fictitious\allowbreak Play\allowbreak Property}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:2}\textbf{Lemma 1}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L38}{\texttt{lemma1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:3}\textbf{Eq. (1.6) Bound}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean\#L102}{\texttt{exists\_\allowbreak is\allowbreak Fictitious\allowbreak Play\_\allowbreak rise\_\allowbreak lt}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$.\newline{\footnotesize\color{bpMuted}See \hyperref[finding:1]{Finding 1 (p.~\pageref{finding:1})}.} \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:4}\textbf{Theorem A}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L51}{\texttt{theorem\allowbreak A}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Every finite game with identical interests has the Fictitious Play Property. \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:5}\textbf{Remark 1 (Miyasawa)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L69}{\texttt{remark1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:6}\textbf{Remark 2 (Ties)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{remark2}})} & \bppill{bpFixedBg}{bpFixedStroke}{Fixed} & Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule.\newline{\footnotesize\color{bpMuted}See \hyperref[finding:2]{Finding 2 (p.~\pageref{finding:2})}.} \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:7}\textbf{Remark 3 (FPPS)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{remark3}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds.\newline{\footnotesize\color{bpMuted}See \hyperref[finding:3]{Finding 3 (p.~\pageref{finding:3})}.} \\
+\addlinespace[5pt]
+\leavevmode\phantomsection\label{result:8}\textbf{Remark 3 Conjectures} & \bppill{bpScopeFill}{bpScopeStroke}{Out of scope} & Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper. \\
+\end{longtable}
+\rowcolors{1}{}{}
+
+\Needspace{0.3\textheight}
 \section*{Audit Findings: Discrepancies, Counterexamples, and Strengthenings}\label{sec:errata}
-{\small\color{bpMuted} All items below are stated in the paper's own mathematical notation; formal Lean witnesses appear in each card footer.}
+{\small\color{bpMuted} Each finding explains a result in the table above, in the paper's own notation. Formal Lean witnesses appear in each card footer.}
 
 \medskip
 \begin{tcolorbox}[
-  colback=bpCounterBg, colframe=bpCounterStroke,
+  colback=bpFixedBg, colframe=bpCounterStroke,
   colbacklower=white,
   boxrule=0.8pt, arc=3.5pt,
   left=10pt, right=10pt, top=8pt, bottom=8pt,
-  title={\sffamily\bfseries Second-order error constant in eq. (1.6) is too small for n $\ge$ 3},
+  title={\sffamily\bfseries Finding 1: Second-order error constant in eq. (1.6) is too small for n $\ge$ 3},
+  phantomlabel={finding:1},
   subtitle style={boxrule=0pt, colback=bpCounterStroke!14!white, colupper=bpCounterStroke, fontupper=\sffamily\scriptsize\bfseries},
   breakable
 ]
-\tcbsubtitle{Eq. (1.6), p. 262 $\cdot$ Counterexample proved}
+\tcbsubtitle{Eq. (1.6), p. 262 $\cdot$ Counterexample proved $\cdot$ \hyperref[result:3]{Table entry: Eq. (1.6) Bound}}
 \textbf{Printed in paper:} With payoffs bounded by $2^{-n}$, eq. (1.6) claims $U(f(t+1)) - U(f(t)) \ge \frac{1}{t+1}\sum_i (v^i(f(t)) - U(f(t))) - \frac{1}{(t+1)^2}$.
 
 \medskip
@@ -163,11 +197,12 @@
   colbacklower=white,
   boxrule=0.8pt, arc=3.5pt,
   left=10pt, right=10pt, top=8pt, bottom=8pt,
-  title={\sffamily\bfseries Remark 2 requires Footnote 6's tie-breaking rule},
+  title={\sffamily\bfseries Finding 2: Remark 2 requires Footnote 6's tie-breaking rule},
+  phantomlabel={finding:2},
   subtitle style={boxrule=0pt, colback=bpFixedStroke!14!white, colupper=bpFixedStroke, fontupper=\sffamily\scriptsize\bfseries},
   breakable
 ]
-\tcbsubtitle{Remark 2, p. 264 $\cdot$ Discrepancy / extra hypothesis}
+\tcbsubtitle{Remark 2, p. 264 $\cdot$ Discrepancy / extra hypothesis $\cdot$ \hyperref[result:6]{Table entry: Remark 2 (Ties)}}
 \textbf{Printed in paper:} Remark 2 states that fictitious play in the $2 \times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.
 
 \medskip
@@ -182,15 +217,16 @@
 \medskip
 
 \begin{tcolorbox}[
-  colback=bpCounterBg, colframe=bpCounterStroke,
+  colback=bpFixedBg, colframe=bpCounterStroke,
   colbacklower=white,
   boxrule=0.8pt, arc=3.5pt,
   left=10pt, right=10pt, top=8pt, bottom=8pt,
-  title={\sffamily\bfseries FPPS is NOT invariant under strictly increasing utility transformations},
+  title={\sffamily\bfseries Finding 3: FPPS is NOT invariant under strictly increasing utility transformations},
+  phantomlabel={finding:3},
   subtitle style={boxrule=0pt, colback=bpCounterStroke!14!white, colupper=bpCounterStroke, fontupper=\sffamily\scriptsize\bfseries},
   breakable
 ]
-\tcbsubtitle{Remark 3, p. 264 $\cdot$ Counterexample proved}
+\tcbsubtitle{Remark 3, p. 264 $\cdot$ Counterexample proved $\cdot$ \hyperref[result:7]{Table entry: Remark 3 (FPPS)}}
 \textbf{Printed in paper:} Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.
 
 \medskip
@@ -202,38 +238,6 @@
 {\raggedright\footnotesize\color{bpMuted}\textbf{Formal proof witness:} \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{remark3}} \,(in \texttt{Game\allowbreak Theory\allowbreak Lib/\allowbreak Papers/\allowbreak Monderer\allowbreak Shapley1996b.\allowbreak lean})\par}
 \end{tcolorbox}
 
-
-\Needspace{0.3\textheight}
-\section*{Summary of Verified Paper Results}\label{sec:map}
-{\small\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.}
-
-\medskip
-\renewcommand{\arraystretch}{1.35}
-\rowcolors{2}{bpRowAlt}{white}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\centering\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-6.1cm-4\tabcolsep\relax}@{}}
-\rowcolor{bpLibFill}
-\textbf{\sffamily Paper result} & \textbf{\sffamily Status} & \textbf{\sffamily Mathematical summary} \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
-\textbf{Beliefs \& FPP}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean\#L282}{\texttt{Has\allowbreak Fictitious\allowbreak Play\allowbreak Property}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. \\
-\addlinespace[5pt]
-\textbf{Lemma 1}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L38}{\texttt{lemma1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. \\
-\addlinespace[5pt]
-\textbf{Eq. (1.6) Bound}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean\#L102}{\texttt{exists\_\allowbreak is\allowbreak Fictitious\allowbreak Play\_\allowbreak rise\_\allowbreak lt}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. \\
-\addlinespace[5pt]
-\textbf{Theorem A}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L51}{\texttt{theorem\allowbreak A}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Every finite game with identical interests has the Fictitious Play Property. \\
-\addlinespace[5pt]
-\textbf{Remark 1 (Miyasawa)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L69}{\texttt{remark1}})} & \bppill{bpProvedBg}{bpProvedStroke}{Proved} & Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. \\
-\addlinespace[5pt]
-\textbf{Remark 2 (Ties)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L85}{\texttt{remark2}})} & \bppill{bpFixedBg}{bpFixedStroke}{Fixed} & Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. \\
-\addlinespace[5pt]
-\textbf{Remark 3 (FPPS)}\newline{\scriptsize\color{bpMuted}(Lean: \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean\#L112}{\texttt{remark3}})} & \bppill{bpCounterBg}{bpCounterStroke}{Counterexample} & Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. \\
-\addlinespace[5pt]
-\textbf{Remark 3 Conjectures} & \bppill{bpScopeFill}{bpScopeStroke}{Out of scope} & Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper. \\
-\end{longtable}
-\rowcolors{1}{}{}
 
 \Needspace{0.4\textheight}
 \section*{Modeling Assumptions and What Lean Does Not Check}\label{sec:scope}
@@ -327,5 +331,13 @@ Remark 3 (FPPS) & \href{https://github.com/GameTheoryLib/GameTheoryLib/blob/main
 \end{longtable}
 \rowcolors{1}{}{}
 
+
+\normalsize
+\Needspace{0.25\textheight}
+\phantomsection\label{sec:references}
+\begin{thebibliography}{9}
+\bibitem{gametheorylib} Hassan Munif, Anthony Couthures, Vineeth Varma, Samson Lasaulce. \emph{GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4}. Version 0.1.0, 2026. \href{https://doi.org/10.5281/zenodo.25460552}{doi:10.5281/zenodo.25460552}. \url{https://github.com/GameTheoryLib/GameTheoryLib}.
+\bibitem{paper} Dov Monderer, Lloyd S. Shapley. Fictitious Play Property for Games with Identical Interests. \emph{Journal of Economic Theory} 68(1), 258--265, 1996. \href{https://doi.org/10.1006/jeth.1996.0014}{doi:10.1006/jeth.1996.0014}.
+\end{thebibliography}
 
 \end{document}

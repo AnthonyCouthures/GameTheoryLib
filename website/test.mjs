@@ -29,6 +29,7 @@ import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 import { generateReport } from '../scripts/paper-report/generate.mjs'
+import { getReferences } from '../scripts/paper-report/references.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -462,6 +463,21 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
       assert.equal((table.match(/Long result \d+/g) ?? []).length, 40)
     }
     assert.equal(longTex.split('\\begin{tabularx}').length - 1, 1, 'Only the short certificate may use tabularx')
+    // The results table comes before the findings, and the two link to each other.
+    for (const [file, order, links] of [
+      ['AUDIT_REPORT.tex', ['\\label{sec:map}', '\\label{sec:errata}', '\\label{sec:scope}', '\\begin{thebibliography}'], ['\\hyperref[finding:1]', 'phantomlabel={finding:1}', '\\hyperref[result:3]', '\\label{result:3}']],
+      ['AUDIT_REPORT.html', ['id="paper-map"', 'id="errata"', 'id="modeling-scope"', 'id="references"'], ['href="#erratum-second-order-error"', 'id="erratum-second-order-error"', 'href="#result-3"', 'id="result-3"']],
+    ]) {
+      const text = outputs[file]
+      const at = order.map(s => text.indexOf(s))
+      assert.ok(at.every((p, i) => p > (at[i - 1] ?? 0)), `${file}: sections out of order`)
+      for (const link of links) assert.ok(text.includes(link), `${file}: missing ${link}`)
+      assert.ok(text.includes('Formalized by: ') && text.includes('10.5281/zenodo.25460552') && text.includes(manifest.paper.doi))
+    }
+    // An archived paper also cites its own repository.
+    assert.equal(getReferences(manifest).length, 2)
+    const archived = getReferences({ ...manifest, repo: 'https://github.com/GameTheoryLib/papers' })
+    assert.deepEqual(archived.map(r => r.key), ['gametheorylib', 'paper', 'formalization'])
     const withStrength = structuredClone(manifest)
     withStrength.errata.push({ id: 'str1', kind: 'strengthening', title: 'Weaker hyp', paperRef: 'Thm 1', printed: 'A', issue: 'B', latexFix: 'C' })
     const strOut = generateReport({ manifest: withStrength })

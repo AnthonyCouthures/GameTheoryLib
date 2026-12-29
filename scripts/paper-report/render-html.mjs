@@ -1,4 +1,5 @@
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
+import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
 
 const esc = s => String(s ?? '')
@@ -158,7 +159,9 @@ export function renderHtmlReport(
     return 'tag-fixed'
   }
 
+  const { resultOf, findingsOf } = linkFindings(manifest)
   const errataCards = findings.map((e, idx) => {
+    const result = manifest.results?.[resultOf[idx]]
     const meta = FINDING_META[e.kind] ?? FINDING_META.fixed
     const tagClass = findingKindClass(e.kind)
     const url = repoBlobUrl(manifest, e.file, e.line)
@@ -176,7 +179,8 @@ export function renderHtmlReport(
       <header class="erratum-head">
         <span class="pill ${tagClass}">${esc(meta.label)}</span>
         <span class="erratum-ref">${esc(e.paperRef ?? '')}</span>
-        <h3>${esc(e.title)}</h3>
+        ${result ? `<a class="erratum-back" href="#result-${resultOf[idx] + 1}">Table entry: ${esc(result.label)}</a>` : ''}
+        <h3>Finding ${idx + 1}: ${esc(e.title)}</h3>
       </header>
       <div class="erratum-grid">
         <div class="erratum-col">
@@ -255,17 +259,29 @@ export function renderHtmlReport(
         <dl class="prov-grid">${provRows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
       </div>` : ''
 
-  const resultRows = (manifest.results ?? []).map(r => {
+  const resultRows = (manifest.results ?? []).map((r, i) => {
+    const links = findingsOf[i].map(f => `<a href="#erratum-${esc(findings[f].id || f + 1)}">Finding ${f + 1}</a>`).join(', ')
     const st = STATUS_STYLE[r.status] ?? STATUS_STYLE.proved
     const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
     const url = repoBlobUrl(manifest, r.file, r.line)
-    return `<tr>
+    return `<tr id="result-${i + 1}">
       <td><button type="button" class="row-node-btn" data-open-node="${esc(id)}">${esc(r.label)}</button></td>
       <td><span class="pill pill-${esc(r.status)}">${esc(st.short)}</span></td>
       <td>${r.leanDecl ? (url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><code>${esc(r.leanDecl)}</code></a>` : `<code>${esc(r.leanDecl)}</code>`) : '—'}</td>
-      <td>${formatInline(r.summary ?? '')}</td>
+      <td>${formatInline(r.summary ?? '')}${links ? ` <span class="finding-links">See ${links}.</span>` : ''}</td>
     </tr>`
   }).join('\n')
+
+  const referenceItems = getReferences(manifest).map(r => {
+    const parts = [
+      r.authors.length && esc(r.authors.join(', ')),
+      r.venue ? esc(r.title) : `<em>${esc(r.title)}</em>`,
+      [r.venue && `<em>${esc(r.venue)}</em>`, esc(r.details)].filter(Boolean).join(' '),
+      r.doi && `<a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">doi:${esc(r.doi)}</a>`,
+      r.url && `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`,
+    ].filter(Boolean)
+    return `<li id="ref-${r.key}"><span>[${r.n}]</span><span>${parts.join('. ')}.</span></li>`
+  }).join('\n        ')
 
   const topNavItems = [
     papersHref && `<a class="nav-back" href="${esc(papersHref)}">← All papers</a>`,
@@ -418,6 +434,10 @@ export function renderHtmlReport(
     .erratum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px }
     .erratum-head h3 { margin: 2px 0 0; font-size: 1.04rem; flex: 1 0 100% }
     .erratum-ref { font: 600 .8rem var(--mono); color: var(--muted) }
+    .erratum-back { font-size: .8rem; margin-left: auto }
+    .finding-links { white-space: nowrap; font-size: .84rem; color: var(--muted) }
+    .references { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: .92rem; overflow-wrap: anywhere }
+    .references li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) }
     .erratum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
     .erratum-col { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; font-size: .9rem; overflow-wrap: anywhere }
     .erratum-col code, .map-table code { overflow-wrap: anywhere; word-break: break-word }
@@ -545,7 +565,8 @@ export function renderHtmlReport(
         ${prov.auditDate ? `<span>Audited ${esc(prov.auditDate)}</span>` : ''}
         ${prov.nonVacuityWitness?.leanDecl ? (nonVacUrl ? `<a href="${esc(nonVacUrl)}" target="_blank" rel="noopener">✓ Non-vacuity witness ↗</a>` : '<span>✓ Non-vacuity witness</span>') : ''}
         ${prov.license ? `<span>License <code>${esc(prov.license)}</code></span>` : ''}
-        ${manifest.formalizer ? `<span>Formalized by <strong>${esc(manifest.formalizer)}</strong></span>` : ''}
+        ${manifest.formalizer ? `<span>Formalized by: <strong>${esc(manifest.formalizer)}</strong></span>` : ''}
+        <span>Built on: <a href="https://gametheorylib.org/">GameTheoryLib</a> <a href="#ref-gametheorylib">[1]</a></span>
         ${paper.doi ? `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">DOI ↗</a>` : ''}
         ${manifest.repo ? `<a href="${esc(manifest.repo)}" target="_blank" rel="noopener">Repository ↗</a>` : ''}
       </div>
@@ -607,12 +628,6 @@ export function renderHtmlReport(
       </div>
     </section>
 
-    ${errataCards ? `<section id="errata">
-      <h2>Audit Findings: Discrepancies, Counterexamples &amp; Strengthenings</h2>
-      ${findingStripParts ? `<div class="findings-strip">${findingStripParts}</div>` : ''}
-      <div class="errata-list">${errataCards}</div>
-    </section>` : ''}
-
     <section id="paper-map">
       <h2>Paper-to-Lean Result Map</h2>
       <div style="overflow-x:auto">
@@ -622,6 +637,12 @@ export function renderHtmlReport(
         </table>
       </div>
     </section>
+
+    ${errataCards ? `<section id="errata">
+      <h2>Audit Findings: Discrepancies, Counterexamples &amp; Strengthenings</h2>
+      ${findingStripParts ? `<div class="findings-strip">${findingStripParts}</div>` : ''}
+      <div class="errata-list">${errataCards}</div>
+    </section>` : ''}
 
     <section id="modeling-scope">
       <h2>Modeling Assumptions &amp; What Lean Does Not Check</h2>
@@ -681,6 +702,13 @@ export function renderHtmlReport(
         </div>
         <pre><code>${esc(reproCmds)}</code></pre>
       </div>
+    </section>
+
+    <section id="references">
+      <h2>References</h2>
+      <ol class="references">
+        ${referenceItems}
+      </ol>
     </section>
   </main>
 
