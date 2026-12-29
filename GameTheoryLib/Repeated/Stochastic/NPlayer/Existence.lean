@@ -52,7 +52,8 @@ and finite nonempty action sets, has a Nash policy: stationary mixed actions fro
 gains by a change of policy, from any first state. By `isNashPolicy_iff_forall_strategy`,
 strategies that depend on the past do not help either.
 
-Reference: Fink, *Equilibrium in a Stochastic n-Person Game* (1964). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed., 2020), §15.3.6, Theorem 15.41. The
+historical source is Fink, *Equilibrium in a Stochastic n-Person Game* (1964). -/
 theorem exists_isNashPolicy (G : StochasticGame N S A) [∀ i, Nonempty (A i)] :
     ∃ π, G.IsNashPolicy π := by
   obtain ⟨p, hp⟩ := exists_forall_iConvexComb_le (ι := N × S) (A := fun z => A z.1)

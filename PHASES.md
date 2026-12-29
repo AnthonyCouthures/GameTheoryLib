@@ -1216,7 +1216,7 @@ mixing stays there, at half of the largest value.
 
 **Plan and reading.** [Implementation plan](plans/5G.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
-`[Fin64]`, `[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
+`[MSZ20]` §15.3.6 (historical: `[Fin64]`), `[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
 
 ### 5H Repeated games with incomplete information
 
