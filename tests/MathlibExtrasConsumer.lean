@@ -36,6 +36,32 @@ example (p : StdSimplex ℝ ℕ) (f : ℕ → Bool → ℝ) :
 
 end ConcaveEnvelopes
 
+section ConvexApproximation
+
+open Filter Metric Topology
+
+-- At the center every continuous direction works.
+example {ι : Type*} [Fintype ι] (c u : ι → ℝ) :
+    ∀ᶠ p : (ι → ℝ) × ℝ in 𝓝 (c, 0), p.1 ∈ euclideanClosedBall c 1 → 0 ≤ p.2 →
+      p.1 + p.2 • u ∈ euclideanClosedBall c 1 :=
+  eventually_mem_euclideanClosedBall (f := fun _ => u) zero_lt_one continuous_const
+    (fun h => (h rfl).elim)
+
+-- A closed Euclidean ball fits into any given neighborhood in the Pi topology.
+example {ι : Type*} [Fintype ι] {c : ι → ℝ} {K : Set (ι → ℝ)} (h : c ∈ interior K) :
+    ∃ B ∈ 𝓝 c, IsCompact B ∧ Convex ℝ B ∧ B ⊆ K := by
+  obtain ⟨r, hr, hs⟩ := exists_euclideanClosedBall_subset (mem_interior_iff_mem_nhds.mp h)
+  exact ⟨_, euclideanClosedBall_mem_nhds c hr, isCompact_euclideanClosedBall _ _,
+    convex_euclideanClosedBall _ _, hs⟩
+
+example {K : Set ℝ} (hk : IsCompact K) (hc : Convex ℝ K) (hi : (interior K).Nonempty)
+    {s : ℕ → Set ℝ} (hs : ∀ n, s n ⊆ K)
+    (he : ∀ C, IsCompact C → C ⊆ interior K → ∀ᶠ n in atTop, C ⊆ s n) :
+    Tendsto (fun n => hausdorffDist (s n) K) atTop (𝓝 0) :=
+  tendsto_hausdorffDist_of_interior hk hc hi (.of_forall hs) he
+
+end ConvexApproximation
+
 section CoordinateSeparation
 
 variable {ι : Type*} {F : Set (ι → ℝ)} {v : ι → ℝ} (hc : Convex ℝ F) (hv : v ∈ F)
@@ -630,6 +656,24 @@ example {ι : Type*} [Fintype ι] {p x : StdSimplex ℝ ι}
   exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (le_antisymm h₁ (sq_nonneg _)))
 
 end RelativeEntropy
+
+section SignalInterpolation
+
+open Convexity
+
+-- Reading the input without noise permits arbitrary prescribed means.
+example {Y : Type*} [Finite Y] :
+    LinearIndependent ℝ (fun a y : Y => (StdSimplex.single (R := ℝ) a).weights y) :=
+  (linearIndependent_weights_iff (P := fun a => StdSimplex.single a)).mpr
+    fun u => ⟨u, fun a => iConvexComb_single a u⟩
+
+-- The exceptional index can lie in an infinite alphabet.
+example (p : StdSimplex ℝ ℕ) {a : ℕ} (ha : a ∈ p.weights.support)
+    {f : ℕ → ℝ} (he : p.iConvexComb f = 0) (ho : ∀ i, i ≠ a → f i = 0) : f a = 0 :=
+  eq_of_iConvexComb_eq_of_eq_except (g := fun _ => 0) ha
+    (he.trans (iConvexComb_const _ _).symm) ho
+
+end SignalInterpolation
 
 section SimplexProduct
 

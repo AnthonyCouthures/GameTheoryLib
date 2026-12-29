@@ -11,6 +11,6 @@ public import GameTheoryLib.Repeated.Stochastic
 /-!
 # Repeated and stochastic games
 
-Folk theorems under perfect monitoring, public equilibria under noisy monitoring,
+Folk theorems under perfect and imperfect public monitoring,
 stochastic games, learning, approachability and zero-sum play with private information.
 -/

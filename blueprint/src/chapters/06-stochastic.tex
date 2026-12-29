@@ -50,6 +50,10 @@ learning in the \texttt{Repeated/} pillar.
   \item \textbf{Imperfect public monitoring (Phase~10C).}
         \leanmod{GameTheoryLib.Repeated.PublicMonitoring} characterizes perfect
         public equilibria and compares signal precision with public correlation.
+  \item \textbf{Public monitoring folk theorem (Phase~10D).}
+        \leanmod{GameTheoryLib.Repeated.PublicMonitoring.Limit} identifies
+        limit payoffs, and \leanmod{GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem}
+        gives rank conditions for the Nash and minmax versions.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -2215,4 +2219,159 @@ Throughout this section, each player's stage payoffs are bounded.
   enforceable prescription is then a stage Nash equilibrium, which
   yields zero. Maximizing each coordinate over the compact correlated
   set bounds it above by zero.
+\end{proof}
+
+\section{The public monitoring folk theorem}
+
+\begin{definition}[Transfers and maximal scores]
+  \label{def:public-score}
+  \lean{GameTheoryLib.StrategicGame.weakMixedIR, GameTheoryLib.PublicGame.EnforcesTransfer, GameTheoryLib.PublicGame.scorable, GameTheoryLib.PublicGame.maxScore, GameTheoryLib.PublicGame.boundingSet}
+  \leanok
+  \uses{def:public-generation, prop:independent-minmax}
+  Write $F^*_{\ge}$ for the feasible vectors weakly above independent
+  mixed minmax, including equality. A transfer $x:Y\to\mathbb R^N$
+  enforces $\alpha$ at $v$ when, for all $i$ and $a_i$,
+  \[
+     v_i=u_i(\alpha)+\mathbb E_\alpha x_i
+         \ge u_i(a_i,\alpha_{-i})+\mathbb E_{a_i,\alpha_{-i}}x_i.
+  \]
+  For each direction $\lambda$, take the supremum $k^*(\lambda)$ of
+  $\lambda\cdot v$ subject to these constraints and
+  $\lambda\cdot x(y)\le0$ at every signal. An empty program has score
+  $-\infty$. Let $M$ be the intersection of the closed half-spaces
+  $\lambda\cdot v\le k^*(\lambda)$. See \cite[\S8.1]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Half-space bounds]
+  \label{thm:public-outer}
+  \lean{GameTheoryLib.PublicGame.enforces_iff_transfer, GameTheoryLib.PublicGame.mem_B_halfSpace_iff, GameTheoryLib.PublicGame.EnforcesTransfer.score_le, GameTheoryLib.PublicGame.correlatedPayoffs_subset_boundingSet, GameTheoryLib.PublicGame.boundingSet_subset_weakMixedIR, GameTheoryLib.PublicGame.convex_boundingSet, GameTheoryLib.PublicGame.isCompact_boundingSet}
+  \leanok
+  \uses{def:public-score, thm:public-iteration}
+  For every $0\le\delta<1$,
+  \[
+    E(\delta)\subseteq E^{\mathrm{pc}}(\delta)\subseteq M\subseteq F^*_{\ge}.
+  \]
+  The set $M$ is compact and convex. For $\delta>0$ the score constraints
+  on $v$ are equivalent to decomposition on the half-space
+  $\{z:\lambda\cdot z\le\lambda\cdot v\}$.
+  See \cite{FudenbergLevine1994} and
+  \cite[Proposition~8.1.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-generation, thm:public-iteration, prop:independent-minmax}
+  Put $x(y)=\delta(\gamma(y)-v)/(1-\delta)$. This map can be inverted
+  for positive discounts. Maximize the direction over the compact set
+  $B(E^{\mathrm{pc}})$. Its convex hull has the same maximum, so the
+  maximizing decomposition has all promises in its supporting half-space.
+  Every score is bounded by the directional stage payoff. Separation
+  therefore gives feasibility, and direction $-e_i$ forces $x_i\ge0$,
+  giving the lower bound by a best response.
+\end{proof}
+
+\begin{theorem}[Limit payoffs with public signals]
+  \label{thm:public-limit}
+  \lean{GameTheoryLib.MathlibExtras.euclideanClosedBall, GameTheoryLib.MathlibExtras.eventually_mem_euclideanClosedBall, GameTheoryLib.MathlibExtras.tendsto_hausdorffDist_of_interior, GameTheoryLib.PublicGame.exists_higher_score, GameTheoryLib.PublicGame.locallySelfGenerating_ball, GameTheoryLib.PublicGame.eventually_subset_ppePayoffs, GameTheoryLib.PublicGame.eventually_mem_ppePayoffs, GameTheoryLib.PublicGame.tendsto_hausdorffDist_boundingSet}
+  \leanok
+  \uses{thm:public-outer, thm:public-patience}
+  Every compact subset of $\mathrm{int}\,M$ lies in $E(\delta)$ for
+  all sufficiently high discounts. If $M$ has nonempty interior, the
+  payoff sets for every fixed finite nonempty lottery alphabet converge
+  to $M$ in Hausdorff distance as $\delta$ increases to one.
+  See \cite[Proposition~9.1.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-patience, thm:public-outer}
+  Take a positive-radius closed Euclidean ball in $\mathrm{int}\,M$
+  with center $c$. At each $w\ne c$ in the ball choose a feasible score
+  strictly larger than $(w-c)\cdot w$ in direction $w-c$, delivered at
+  $v$ by transfers $x$. To deliver a nearby $z$, translate the transfers
+  to $f_y(z)=x(y)+z-v$. With $t=(1-\delta)/\delta$ the promises are
+  $z+t f_y(z)$. The change in squared distance to $c$ is
+  \[
+    t\bigl(2(z-c)\cdot f_y(z)+t\|f_y(z)\|^2\bigr).
+  \]
+  The expression in parentheses is strictly negative at $(w,0)$ for
+  every signal. Joint continuity and finite signals give a common
+  neighborhood and step bound. At the center use any prescription from
+  the zero direction. Local self-generation and a finite cover by ball
+  interiors give the compact-subset claim. Contracting $M$ slightly
+  toward an interior point gives a compact subset of its interior
+  uniformly close to every point of $M$.
+\end{proof}
+
+\begin{definition}[Individual and pairwise full rank]
+  \label{def:public-rank}
+  \lean{GameTheoryLib.PublicGame.deviationLaw, GameTheoryLib.PublicGame.IndividualFullRank, GameTheoryLib.PublicGame.PairwiseFullRank, GameTheoryLib.PublicGame.OrthogonallyEnforceable, GameTheoryLib.PublicGame.FullRankAtExtremes, GameTheoryLib.PublicGame.FullRankAtMinmax}
+  \leanok
+  \uses{def:public-score}
+  Player $i$ has individual full rank at $\alpha$ when the rows
+  $P(\cdot\mid a_i,\alpha_{-i})$ are linearly independent. Pairwise
+  full rank means that the stacked rows of $i,j$ have rank
+  $|A_i|+|A_j|-1$. Both families average to the prescribed law.
+  Delete one row of $j$ with positive mixing weight and test the
+  remaining rows for independence. Orthogonal enforcement at the
+  stage payoff requires $\lambda\cdot x(y)=0$ for every $y$.
+  See \cite[\S5]{FudenbergLevineMaskin1994}.
+\end{definition}
+
+\begin{theorem}[The public monitoring folk theorem]
+  \label{thm:public-folk}
+  \lean{GameTheoryLib.MathlibExtras.exists_common_iConvexComb, GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate, GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank, GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable, GameTheoryLib.PublicGame.mem_boundingSet_of_threats, GameTheoryLib.PublicGame.publicFolk_of_nash, GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR, GameTheoryLib.PublicGame.publicFolk, GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR}
+  \leanok
+  \uses{def:public-rank, thm:public-limit, prop:independent-minmax}
+  Suppose there are at least two players. At each extreme feasible
+  payoff assume some prescription has full rank for every pair.
+  For any stage Nash equilibrium, every target interior to the feasible
+  region weakly dominating its payoff is eventually an ordinary PPE payoff.
+  If each player has a minmax profile with a pure best reply for that
+  player and individual full rank for all players, then $M=F^*_{\ge}$.
+  Every interior target is eventually an ordinary PPE payoff. With
+  nonempty interior the Hausdorff limit is $F^*_{\ge}$.
+  See \cite[Proposition~9.2.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:public-rank, thm:public-outer, thm:public-limit}
+  Maximize the direction at an extreme feasible payoff. Individual rank
+  gives transfers making every pure action indifferent. If $\lambda_i$
+  and $\lambda_j$ are nonzero, let $f=\lambda\cdot x$. Interpolate a
+  function $g$ with the same means as $f$ under all $i$ deviations and
+  zero means under all $j$ deviations. The omitted equation follows
+  by averaging since $f$ has mean zero. Subtract $(f-g)/\lambda_i$
+  and $g/\lambda_j$ from the two transfers. This balances the score
+  while preserving every incentive. For a coordinate direction set the
+  player's transfer to zero at a best response. A positive coordinate
+  uses the maximizing profile. A negative coordinate uses a Nash or
+  minmax threat.
+\end{proof}
+
+\begin{proposition}[The value of naming failures]
+  \label{prop:public-inspection}
+  \lean{GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_maxScore_le, GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_inefficiency, GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_garbling, GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_pairwise, GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_boundingSet, GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_patient, GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_exclusion}
+  \leanok
+  \uses{prop:noisy-dilemma, thm:public-outer, thm:public-folk}
+  When $p-q=q-r>0$ and $p<1$, even with public lotteries the sum of
+  payoffs is at most $\max\{2,4-2(1-p)/(p-q)\}<4$. Inspect a uniformly
+  chosen player, who passes with probability $3/4$ under effort and $1/4$
+  otherwise. Naming that player only upon failure yields three signals
+  and eventually supports every common payoff in $(1,2)$. Pooling failures
+  rules out all those payoffs. Compare \cite[\S8.4]{MailathSamuelson2006}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:public-outer, thm:public-folk}
+  If joint effort is in the support, the transfer gap for each player
+  must be at least $1/(p-q)$. Since total transfers are nonpositive,
+  false alarms reduce the joint-effort score. Every other pure outcome
+  pays at most two in total. Average over the support. Under inspection,
+  shirking moves probability $1/4$ from success to the player's own
+  failure label, independently of the other action. These two changes
+  allow arbitrary compatible deviation means. Pooling instead gives
+  $(p,q,r)=(3/4,1/2,1/4)$, with total payoff at most two.
 \end{proof}

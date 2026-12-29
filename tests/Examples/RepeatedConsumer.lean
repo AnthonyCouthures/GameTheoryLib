@@ -322,6 +322,29 @@ example (c : Noise) (t : Set.Icc (0 : ℝ) 1) {δ : ℝ} (h₀ : 0 ≤ δ) (h₁
     (monitored (thin c t) h₀ h₁).correlatedPayoffs ⊆ (monitored c h₀ h₁).correlatedPayoffs :=
   PublicGame.correlatedPayoffs_subset_of_garbling (stage.repeated _ h₀ h₁) (thin_garbling c t)
 
+open Filter Topology
+
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) {v : Bool → ℝ}
+    (hv : v ∈ (monitored pooled h₀ h₁).ppePayoffs) : v true + v false < 4 :=
+  binary_inefficiency pooled h₀ h₁ (by norm_num [pooled]) (by norm_num [pooled])
+    (by norm_num [pooled]) ((monitored pooled h₀ h₁).payoffs_subset_correlatedPayoffs Unit hv)
+
+example (α : stage.mixedExtension.Profile) :
+    (inspected (δ := 0) le_rfl zero_lt_one).IndividualFullRank α false :=
+  (inspection_pairwise le_rfl zero_lt_one α true false (by decide)).symm.individual
+
+example : (inspected (δ := 0) le_rfl zero_lt_one).boundingSet = stage.weakMixedIR :=
+  inspection_boundingSet le_rfl zero_lt_one
+
+-- The anonymous version loses the common target 3/2 even with public lotteries.
+example : ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1),
+    (monitored pooled h₀ h₁).correlatedPayoffs ⊂ (inspected h₀ h₁).correlatedPayoffs := by
+  filter_upwards [inspection_patient (t := 3/2) (by norm_num) (by norm_num)] with d h h₀ h₁
+  refine ⟨PublicGame.correlatedPayoffs_subset_of_garbling (stage.repeated d h₀ h₁)
+    pooled_garbling, fun hs => ?_⟩
+  exact pooled_exclusion h₀ h₁ (t := 3/2) (by norm_num)
+    (hs ((inspected h₀ h₁).payoffs_subset_correlatedPayoffs Unit (h h₀ h₁)))
+
 end NoisyPrisonersDilemma
 
 section OneMistake

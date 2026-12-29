@@ -31,6 +31,12 @@ The player's own coordinate is overwritten. Pure replies suffice by linearity.
 Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), (2.7.1). -/
 @[expose] noncomputable def mixedMinmax (i : N) : ℝ := S.mixedExtension.pureMinmax i
 
+/-- Feasible payoffs weakly above the independent mixed minmax vector, denoted by `F*`.
+
+Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), §8.1. -/
+@[expose] def weakMixedIR : Set (N → ℝ) :=
+  {v ∈ S.feasiblePayoffs | ∀ i, S.mixedMinmax i ≤ v i}
+
 /-- Feasible payoffs strictly above the independent mixed minmax vector. -/
 @[expose] def mixedIR : Set (N → ℝ) :=
   {v ∈ S.feasiblePayoffs | ∀ i, S.mixedMinmax i < v i}
