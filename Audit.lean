@@ -513,6 +513,26 @@ run_cmd do
 #print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff_threshold
 #print axioms GameTheoryLib.RepeatedGame.friedman
 
+-- Phase 10B1 · Penal codes, deterministic convexification and the pure folk theorem
+#print axioms GameTheoryLib.RepeatedGame.Automaton.isSubgamePerfect_iff
+#print axioms GameTheoryLib.RepeatedGame.selfGeneration
+#print axioms GameTheoryLib.RepeatedGame.isCompact_spePayoffs
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_simpleProfile_iff
+#print axioms GameTheoryLib.RepeatedGame.exists_isOptimalPenalCode
+#print axioms GameTheoryLib.RepeatedGame.IsOptimalPenalCode.supports_iff
+#print axioms GameTheoryLib.MathlibExtras.exists_simplexTracking
+#print axioms GameTheoryLib.MathlibExtras.SimplexTracking.l1Dist_le
+#print axioms GameTheoryLib.RepeatedGame.exists_tracking_path
+#print axioms GameTheoryLib.RepeatedGame.friedman_feasible
+#print axioms GameTheoryLib.StrategicGame.exists_isPureMinmax
+#print axioms GameTheoryLib.RepeatedGame.pureMinmax_le_of_mem_spePayoffs
+#print axioms GameTheoryLib.RepeatedGame.exists_fixed_punishment_length
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_two
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_of_playerSpecific
+#print axioms GameTheoryLib.MathlibExtras.exists_strict_coordinate_minima
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_of_neu
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_of_interior
+
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
 #print axioms GameTheoryLib.Examples.MatchingPennies.mixed_minimax_eq_half
@@ -625,6 +645,10 @@ run_cmd do
 -- Headline worked examples · Repeated
 #print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff
 #print axioms GameTheoryLib.Examples.CournotCollusion.duopoly_iff
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.two_target_patient
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.two_no_reversion
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.three_spe_lower_bound
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.three_counterexample
 #print axioms GameTheoryLib.Examples.RepeatedPrisonersDilemma.grimTrigger_iff
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
 #print axioms GameTheoryLib.Examples.TruncatedTarget.isBSet_target

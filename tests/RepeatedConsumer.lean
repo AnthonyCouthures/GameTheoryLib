@@ -610,4 +610,148 @@ example [Finite N] (S : StrategicGame N ℝ) {a p : S.Profile}
   obtain ⟨δ, hδ, h⟩ := RepeatedGame.friedman S hb hp hg
   exact ⟨⟨S, δ, hδ.1, hδ.2⟩, rfl, _, h δ hδ.1 hδ.2 le_rfl⟩
 
+section PenalCodes
+
+open RepeatedGame
+
+variable (hb : ∀ j, G.BoundedPayoff j) (y : ℕ → G.stage.Profile)
+  (q : N → ℕ → G.stage.Profile)
+
+example {W : Type*} (A : G.Automaton W) (w : W) {n : ℕ} (h : G.History n) (k : ℕ) :
+    G.outcome (G.continuation (A.profile w) h) k = A.output (A.run (A.state w h) k) := by
+  rw [A.continuation_profile, A.outcome_profile]
+
+-- An actual change restarts the corresponding path, regardless of earlier deviations.
+example (x : G.stage.strategy i) (hx : x ≠ a i) :
+    G.respond a (StrategicGame.deviate a i x) y q = q i :=
+  G.respond_deviate a y q hx
+
+include hb
+
+-- On a singleton set of promises, self-generation reduces to repeating a Nash profile.
+example (ha : G.stage.IsNashEquilibrium a) : G.stage.payoff a ∈ G.spePayoffs := by
+  have hw (j : N) : ∃ M : ℝ, ∀ v ∈ ({G.stage.payoff a} : Set (N → ℝ)), |v j| ≤ M :=
+    ⟨|G.stage.payoff a j|, by simp⟩
+  refine G.selfGeneration hb hw ?_ (Set.mem_singleton _)
+  rintro _ rfl
+  refine ⟨a, fun _ => ⟨_, rfl⟩, fun j => ?_, fun j x => ?_⟩
+  · dsimp
+    ring
+  · dsimp
+    linarith only [mul_le_mul_of_nonneg_left (ha j x) (sub_nonneg.mpr G.discount_lt_one.le)]
+
+example (hσ : G.IsSubgamePerfect σ) (t : ℕ) :
+    G.Decomposable G.spePayoffs (G.tailPayoff (G.outcome σ) t) := by
+  obtain ⟨τ, hτ, he⟩ := hσ.tail t
+  exact G.decomposable_of_mem_spePayoffs hb
+    ⟨τ, hτ, congrArg (G.pathPayoff G.discount) he⟩
+
+example (hσ : G.IsSubgamePerfect σ) : G.stage.pureMinmax i ≤ G.payoffAt G.discount σ i :=
+  pureMinmax_le_of_mem_spePayoffs hb ⟨σ, hσ, rfl⟩ i
+
+example (hy : G.Deters y q) (hq : ∀ j, G.Deters (q j) q) :
+    G.pathPayoff G.discount y ∈ G.spePayoffs :=
+  ⟨_, G.isSubgamePerfect_simpleProfile y q hb hy hq,
+    congrArg (G.pathPayoff G.discount) (G.outcome_simpleProfile y q)⟩
+
+example (hp : G.IsOptimalPenalCode q) :
+    G.Deters y q ↔ ∃ τ, G.IsSubgamePerfect τ ∧ G.outcome τ = y :=
+  (hp.simpleProfile_iff_deters hb y).symm.trans (hp.supports_iff hb y)
+
+-- A one-period punishment is a prefix of weight one minus the discount.
+example : G.pathPayoff G.discount (punishmentPath a 1 y) i =
+    (1 - G.discount) * G.stage.payoff a i + G.discount * G.pathPayoff G.discount y i := by
+  simpa only [pow_one] using pathPayoff_punishmentPath (G := G) a 1 y i (hb i)
+
+omit hb
+
+variable [∀ j, TopologicalSpace (G.stage.strategy j)] [∀ j, CompactSpace (G.stage.strategy j)]
+  (hc : Continuous G.stage.payoff)
+
+include hc
+
+-- Compactness does not require existence. A single equilibrium supplies that separately.
+example : IsCompact G.spePayoffs := G.isCompact_spePayoffs hc
+
+example (hσ : G.IsSubgamePerfect σ) :
+    ∃ p, G.IsOptimalPenalCode p ∧ G.IsSubgamePerfect (G.simpleProfile (G.outcome σ) p) := by
+  obtain ⟨p, hp⟩ := exists_isOptimalPenalCode (G := G) hc ⟨_, σ, hσ, rfl⟩
+  exact ⟨p, hp, (hp.supports_iff (G.stage.boundedPayoff_of_continuous hc) _).mpr ⟨σ, hσ, rfl⟩⟩
+
+example (h : ∃ τ, G.IsSubgamePerfect τ ∧ G.outcome τ = y) :
+    ∃ p, G.IsSubgamePerfect (G.simpleProfile y p) :=
+  (exists_simpleProfile_iff (G := G) hc y).mpr h
+
+example [Nonempty G.stage.Profile] :
+    ∃ b, G.stage.IsBestResponse b i (b i) ∧ G.stage.payoff b i = G.stage.pureMinmax i :=
+  StrategicGame.exists_isPureMinmax (S := G.stage) hc i
+
+end PenalCodes
+
+section PureFolk
+
+open RepeatedGame Filter
+open scoped Topology
+
+variable (S : StrategicGame N ℝ) (v : N → ℝ) (hb : ∀ j, ∃ M : ℝ, ∀ b, |S.payoff b j| ≤ M)
+
+-- Exact realization needs no global stage bounds.
+example [Finite N] (hd : 0 < G.discount)
+    (hn : (Nat.card N + (1 : ℝ)) * (1 - G.discount) ≤ 1) (hv : v ∈ G.stage.feasiblePayoffs) :
+    ∃ y, G.pathPayoff G.discount y = v := by
+  obtain ⟨y, hy, _⟩ := G.exists_tracking_path hd hn hv
+  exact ⟨y, hy⟩
+
+include hb
+
+-- The two-player theorem preserves constant play when the target is pure.
+example (hn : Nat.card N = 2) (b : S.Profile) (hv : S.payoff b ∈ S.pureIR) :
+    ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1),
+      let H := S.repeated δ h₀ h₁
+      ∃ τ, H.IsSubgamePerfect τ ∧ H.outcome τ = fun _ => b := by
+  filter_upwards [eventually_supportsAbove_two hn hb hv] with δ h h₀ h₁ H
+  obtain ⟨p, hp⟩ := h h₀ h₁
+  exact ⟨_, hp.constant (a := b) le_rfl, H.outcome_simpleProfile _ p⟩
+
+variable [Finite N]
+
+example {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1),
+      let H := S.repeated δ h₀ h₁
+      ∀ z ∈ S.feasiblePayoffs, ∃ y, H.pathPayoff δ y = z ∧ ∀ t j, |H.tailPayoff y t j - z j| < ε :=
+  eventually_exists_path S hb hε
+
+example (b : S.Profile) (hne : S.IsNashEquilibrium b)
+    (hv : v ∈ S.feasiblePayoffs) (h : ∀ i, S.payoff b i < v i) : S.IsPatientSPEPayoff v :=
+  friedman_feasible S hb hne hv h
+
+example (hv : v ∈ S.feasiblePayoffs) (hp : AllowsPlayerSpecificPunishments S.pureIR v) :
+    S.IsPatientSPEPayoff v :=
+  pureFolk_of_playerSpecific hb hv hp
+
+example (hv : v ∈ S.pureIR) (hne : S.NonEquivalentUtilities) :
+    ∃ δ₀ ∈ Set.Ico (0 : ℝ) 1, ∀ (δ : ℝ) (h₀ : 0 ≤ δ) (h₁ : δ < 1), δ₀ ≤ δ →
+      v ∈ (S.repeated δ h₀ h₁).spePayoffs :=
+  (pureFolk_of_neu hb hne hv).exists_cutoff
+
+-- The textbook's interior assumption on the rational region implies the
+-- weaker assumption on the feasible hull. No lower-boundary exclusion.
+example (hv : v ∈ S.pureIR) (hi : (interior S.pureIR).Nonempty) : S.IsPatientSPEPayoff v :=
+  pureFolk_of_interior hb (hi.mono (interior_mono (Set.sep_subset _ _))) hv
+
+-- The same length works at every sufficiently high discount and for all
+-- targets that dominate the diagonal of the reward table.
+example (a : N → S.Profile) (w : N → N → ℝ) (hw : ∀ i, w i ∈ S.feasiblePayoffs)
+    (hd : ∀ i, ∃ d < w i i, ∀ x, S.payoff (StrategicGame.deviate (a i) i x) i ≤ d)
+    (hmin : ∀ i j, w i i ≤ w j i) (hs : ∀ i j, a j = a i ∨ w i i < w j i) :
+    ∃ L : ℕ, ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1),
+      ∃ r : N → ℕ → S.Profile, (S.repeated δ h₀ h₁).SupportsAbove
+        (fun j => punishmentPath (a j) L (r j)) (fun i => w i i) := by
+  obtain ⟨L, hL⟩ := exists_fixed_punishment_length hb a w hw hd hmin hs
+  refine ⟨L, ?_⟩
+  filter_upwards [hL] with δ h h₀ h₁
+  exact (h h₀ h₁).imp fun _ hr => hr.2
+
+end PureFolk
+
 end Discounted

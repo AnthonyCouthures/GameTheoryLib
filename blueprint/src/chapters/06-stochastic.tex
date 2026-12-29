@@ -1,8 +1,8 @@
 \chapter{Stochastic and Repeated Games}
 \label{chap:stochastic}
 
-This chapter develops discounted stochastic games, no-regret learning and
-regularized learning in the \texttt{Repeated/} pillar, together with approachability.
+This chapter develops repeated and stochastic games, approachability and
+learning in the \texttt{Repeated/} pillar.
 \begin{itemize}
   \item \leanmod{GameTheoryLib.MathlibExtras.TrajectoryMeasure} constructs
         Ionescu--Tulcea laws for sequences of draws conditional on finite prefixes.
@@ -38,6 +38,10 @@ regularized learning in the \texttt{Repeated/} pillar, together with approachabi
         \leanmod{GameTheoryLib.Repeated.Discounted} proves continuity at infinity,
         the one-shot deviation principle and Friedman's Nash-reversion theorem on
         arbitrary action spaces.
+  \item \textbf{Pure folk theorems (Phase~10B1).}
+        \leanmod{GameTheoryLib.Repeated.Discounted.PenalCodes} constructs optimal
+        punishments. \leanmod{GameTheoryLib.Repeated.Discounted.PureFolk} sustains
+        feasible payoffs with fixed-length punishments and deterministic rewards.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -1646,4 +1650,237 @@ feasible set of a game with continuous actions. All feedback is exact.
   profile is Nash by Proposition~\ref{prop:concave-potential-examples}, and
   completing the square shows that $q^d$ attains the maximum deviation profit
   $b (q^d)^2$.
+\end{proof}
+
+\section{Optimal penal codes and pure folk theorems}
+
+Write $E^p(\delta)$ for the set of pure SPE payoffs and $U^t_i(y)$ for
+the normalized payoff on the tail of path $y$ starting at date $t$.
+Throughout this section, each player's stage payoffs are bounded.
+
+\begin{definition}[Automata and promises]
+  \label{def:pure-promises}
+  \lean{GameTheoryLib.RepeatedGame.Automaton, GameTheoryLib.RepeatedGame.Automaton.profile, GameTheoryLib.RepeatedGame.Automaton.Accessible, GameTheoryLib.RepeatedGame.spePayoffs, GameTheoryLib.RepeatedGame.Decomposable}
+  \leanok
+  \uses{def:repeated-game}
+  A public automaton prescribes an action profile in each state and
+  updates the state after observing the actual profile. A payoff $v$
+  decomposes on $W$ if there are an action $a$ and promises $\gamma:A\to W$
+  such that for every $i$ and $b=(x_i,a_{-i})$,
+  \[
+    v_i=(1-\delta)u_i(a)+\delta\gamma_i(a)
+       \ge (1-\delta)u_i(b)+\delta\gamma_i(b).
+  \]
+  See \cite[\S\S2.3--2.5]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[Self-generation and compactness]
+  \label{thm:pure-self-generation}
+  \lean{GameTheoryLib.RepeatedGame.Automaton.isSubgamePerfect_iff, GameTheoryLib.MathlibExtras.discountedAverage_eq_of_rec, GameTheoryLib.RepeatedGame.decomposable_of_mem_spePayoffs, GameTheoryLib.RepeatedGame.selfGeneration, GameTheoryLib.RepeatedGame.isCompact_spePayoffs}
+  \leanok
+  \uses{def:pure-promises, thm:one-shot-deviation}
+  Every pure SPE payoff decomposes on $E^p(\delta)$. Any bounded set
+  decomposing on itself lies in $E^p(\delta)$. With compact action spaces
+  and continuous payoffs, $E^p(\delta)$ is compact, possibly empty.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:one-shot-deviation}
+  Take continuation equilibria as promises in one direction. Conversely,
+  use the promised vectors as states. Discounted telescoping identifies
+  promises with actual payoffs, and the one-shot test applies at each
+  accessible state. This proves self-generation as in
+  \cite[Proposition~2.5.1]{MailathSamuelson2006}.
+
+  For compactness assume the set is nonempty. Its closure $W$ is compact
+  inside the product of the stage bounds. Choose $p^i\in W$ minimizing
+  coordinate $i$. Pairs $(a,w)\in A\times W$ satisfying
+  \[
+    (1-\delta)u_i(a)+\delta w_i
+      \ge (1-\delta)u_i(x_i,a_{-i})+\delta p^i_i
+  \]
+  for all $i,x_i$ form a closed subset. Its compact payoff image contains
+  all equilibrium payoffs, hence their closure. Each image point decomposes
+  on $W$ by promising $p^i$ after a unilateral change by $i$ and $w$ otherwise.
+  Self-generation gives $W\subseteq E^p(\delta)$.
+\end{proof}
+
+\begin{proposition}[Incentives for simple strategies]
+  \label{prop:simple-strategies}
+  \lean{GameTheoryLib.RepeatedGame.tailPayoff, GameTheoryLib.RepeatedGame.simpleProfile, GameTheoryLib.RepeatedGame.Deters, GameTheoryLib.RepeatedGame.isSubgamePerfect_simpleProfile_iff, GameTheoryLib.RepeatedGame.isSubgamePerfect_simpleProfile}
+  \leanok
+  \uses{def:pure-promises, thm:one-shot-deviation}
+  A simple profile follows a path until exactly one player $i$ changes
+  action, then starts path $p^i$ at date zero. This rule also applies during
+  punishments. It is an SPE if and only if at each accessible date $t$
+  of any path $y$, for every player $i$ and $x_i\ne y_{t,i}$,
+  \[
+    U^t_i(y)\ge (1-\delta)u_i(x_i,y_{t,-i})+\delta U^0_i(p^i).
+  \]
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:one-shot-deviation}
+  A genuine change restarts the corresponding path. Keeping the prescribed
+  action continues the current path, so the one-shot test is then an equality.
+  Checking the displayed inequality for all actions, as in
+  \cite[Lemma~2.6.1]{MailathSamuelson2006}, always suffices. Necessity for
+  arbitrary codes requires the restriction above. For example, coordination
+  may pay one on the main path, two on the punishment path and zero on a
+  mismatch. At $\delta=1/2$ a change on the main path gives one, whereas
+  a fictitious switch after compliance would give $3/2$.
+\end{proof}
+
+\begin{theorem}[Abreu's optimal penal codes]
+  \label{thm:optimal-penal-codes}
+  \lean{GameTheoryLib.RepeatedGame.IsOptimalPenalCode, GameTheoryLib.RepeatedGame.exists_isOptimalPenalCode, GameTheoryLib.RepeatedGame.IsOptimalPenalCode.simpleProfile_iff_deters, GameTheoryLib.RepeatedGame.IsOptimalPenalCode.supports_iff, GameTheoryLib.RepeatedGame.exists_simpleProfile_iff}
+  \leanok
+  \uses{prop:simple-strategies, thm:pure-self-generation}
+  For compact actions, continuous payoffs and nonempty
+  $E^p(\delta)$ there is one credible code $(p^i)_i$ supporting every pure
+  SPE outcome. Each $U^0_i(p^i)$ is the least equilibrium payoff for $i$.
+  See \cite{Abreu1988} and \cite[Proposition~2.6.1]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pure-self-generation, prop:simple-strategies}
+  Choose for each punishment an equilibrium path minimizing that coordinate.
+  Every tail of any equilibrium is an equilibrium outcome. Replacing
+  the old deviation promises by the minima can only lower the right side.
+  This works on every punishment path too. For this optimal code the
+  inequality also holds for $x_i=y_{t,i}$, and checking the main path suffices.
+\end{proof}
+
+\begin{theorem}[Exact deterministic convexification]
+  \label{thm:pure-convexification}
+  \lean{GameTheoryLib.StrategicGame.feasiblePayoffs, GameTheoryLib.MathlibExtras.SimplexTracking, GameTheoryLib.MathlibExtras.exists_simplexTracking, GameTheoryLib.MathlibExtras.SimplexTracking.deficit_le, GameTheoryLib.MathlibExtras.SimplexTracking.l1Dist_le, GameTheoryLib.MathlibExtras.SimplexTracking.discountedAverage_eq, GameTheoryLib.RepeatedGame.exists_tracking_path, GameTheoryLib.RepeatedGame.eventually_tracking, GameTheoryLib.RepeatedGame.eventually_exists_path, GameTheoryLib.RepeatedGame.friedman_feasible}
+  \leanok
+  \uses{def:repeated-game, prop:simple-strategies}
+  Let $n=|N|$ be finite, $F^\dagger$ the convex hull of pure stage payoffs
+  and $|u_i|\le M_i$. If $0<\delta<1$ and $(n+1)(1-\delta)\le1$, every
+  $v\in F^\dagger$ has a deterministic realization $U^0(y)=v$ with
+  \[
+    |U_i^t(y)-v_i|\le 2 M_i n(n+1)(1-\delta)/\delta
+    \quad\text{for all }t,i.
+  \]
+  Thus any feasible payoff strictly above a given stage Nash payoff
+  can be sustained by permanent reversion for sufficiently patient players.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{prop:simple-strategies}
+  By Carathéodory choose $K\le n+1$ profiles with weights $\lambda$.
+  Start at $R_0=\lambda$ and choose $k$ maximizing $R_t(k)-\lambda_k$
+  among coordinates with $R_t(k)\ge1-\delta$. At least one qualifies.
+  Play $k$ and set $R_{t+1}=(R_t-(1-\delta)e_k)/\delta$.
+  If the maximal eligible excess is negative, every other excess is
+  at most $1-\delta$. Since excesses sum to zero, the chosen excess is
+  at least $-(K-1)(1-\delta)$. Unchosen weights can only increase.
+  Hence the deficit never exceeds $K(1-\delta)/\delta$ per coordinate.
+  At most $K-1$ deficits are positive, and absolute errors sum to twice
+  total deficit. The recursion telescopes to the exact discounted frequencies.
+  This gives an explicit rate for the conclusions of
+  \cite{Sorin1986,FudenbergMaskin1991}, as stated in
+  \cite[Lemmas~3.7.1--2]{MailathSamuelson2006}. For Nash reversion the
+  positive payoff gap absorbs both this error and the one-period temptation.
+\end{proof}
+
+\begin{definition}[Strict pure individual rationality]
+  \label{def:pure-minmax}
+  \lean{GameTheoryLib.StrategicGame.pureMinmax, GameTheoryLib.StrategicGame.IsPureMinmax, GameTheoryLib.StrategicGame.pureIR, GameTheoryLib.StrategicGame.IsPatientSPEPayoff, GameTheoryLib.RepeatedGame.AllowsPlayerSpecificPunishments}
+  \leanok
+  \uses{def:repeated-game}
+  Put $m_i=\inf_a\sup_x u_i(x,a_{-i})$ and
+  $F^{\dagger p}=\{v\in F^\dagger:v_i>m_i\text{ for every }i\}$.
+  Player-specific punishments for $v$ have rewards $w^i\in F^{\dagger p}$
+  such that $w^i_i<v_i$ and $w^i_i<w^j_i$ for $j\ne i$.
+\end{definition}
+
+\begin{theorem}[Pure folk theorem with a fixed punishment length]
+  \label{thm:pure-folk}
+  \lean{GameTheoryLib.StrategicGame.exists_isPureMinmax, GameTheoryLib.RepeatedGame.pureMinmax_le_of_mem_spePayoffs, GameTheoryLib.RepeatedGame.punishmentPath, GameTheoryLib.RepeatedGame.SupportsAbove, GameTheoryLib.RepeatedGame.exists_fixed_punishment_length, GameTheoryLib.RepeatedGame.pureFolk_two, GameTheoryLib.RepeatedGame.pureFolk_of_playerSpecific}
+  \leanok
+  \uses{def:pure-minmax, thm:pure-convexification}
+  Every pure SPE payoff is at least $m_i$ for player $i$. For finitely many
+  players and $v\in F^{\dagger p}$, suppose there are two players or $v$
+  admits player-specific punishments. For every sufficiently high discount
+  there is a pure SPE paying exactly $v$ without public randomization.
+  The punishment length can be chosen before the discount.
+  See \cite{FudenbergMaskin1986} and \cite[\S\S3.3--3.4, 3.7]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pure-self-generation, thm:pure-convexification}
+  Take the infimum of each player's equilibrium payoffs in the one-shot
+  inequalities for the lower bound. On compact action spaces with continuous
+  payoffs, minimize over the closed set of best replies to attain the minmax.
+  In general choose a punishment action profile $a^i$ where all replies by
+  $i$ earn at most $d_i<w^i_i$. For two players combine the two opponents'
+  actions into one mutual punishment and use $w^i=v$ for both players.
+
+  Play $a^i$ for $L$ periods, then realize $w^i$ deterministically.
+  Write $b_i=u_i(a^i)$ and bound the tail error by $(1-\delta)C_i$.
+  On reward paths it suffices that
+  \[
+    M_i-w^i_i+C_i \le
+    \delta\left(\sum_{k=0}^{L-1}\delta^k\right)(w^i_i-b_i).
+  \]
+  Choose $L$ making this strict at one. During the punishment the initial
+  payoff tends to $w^i_i>d_i$ and every remaining tail pays at least the
+  initial payoff. Restarting cannot help. In another player's punishment
+  the strict reward ranking works by continuity at the finitely many dates.
+\end{proof}
+
+\begin{theorem}[Non-equivalent utilities]
+  \label{thm:pure-folk-neu}
+  \lean{GameTheoryLib.StrategicGame.NonEquivalentUtilities, GameTheoryLib.MathlibExtras.exists_strict_coordinate_minima, GameTheoryLib.RepeatedGame.allowsPlayerSpecificPunishments_of_neu, GameTheoryLib.RepeatedGame.pureFolk_of_neu, GameTheoryLib.RepeatedGame.pureFolk_of_interior}
+  \leanok
+  \uses{thm:pure-folk}
+  If no two players' utilities differ by a positive affine transformation,
+  every $v\in F^{\dagger p}$ admits player-specific punishments, even on the
+  lower boundary. Nonempty interior of $F^\dagger$ suffices as well.
+  See \cite{AbreuDuttaSmith1994} and \cite[\S3.5]{MailathSamuelson2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pure-folk}
+  Each coordinate can fall below its target somewhere. Without oppositely
+  ranked points for a pair of coordinates, comparisons along line segments
+  force a positive affine relation. Start with each player's minimum on
+  a finite menu containing a low point for every player. For each pair,
+  mix each player's vector slightly toward the endpoint they rank lower
+  in an oppositely ranked pair. This makes the selected comparison strict
+  and preserves all previous rankings. Contract the resulting vectors
+  toward $v$ by a common factor until every coordinate clears its minmax.
+  A positive affine relation would put the hull in a hyperplane.
+\end{proof}
+
+\begin{proposition}[Limits of Nash reversion and individual rationality]
+  \label{prop:minmax-vs-reversion}
+  \lean{GameTheoryLib.Examples.MinimaxVsNashReversion.two_target_patient, GameTheoryLib.Examples.MinimaxVsNashReversion.two_no_reversion, GameTheoryLib.Examples.MinimaxVsNashReversion.three_spe_lower_bound, GameTheoryLib.Examples.MinimaxVsNashReversion.three_counterexample}
+  \leanok
+  \uses{thm:pure-folk}
+  A two-player target $(2,2)$ can be sustained even though the only stage
+  Nash payoff is $(4,4)$. In the three-player unanimity game of
+  \cite[Figure~3.4.1]{MailathSamuelson2006} the pure minmax is zero but
+  every pure SPE pays at least one.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pure-folk, thm:pure-self-generation}
+  In the first game the unanimous profiles pay zero and four, and
+  choosing the dominant action alone pays one against the other action.
+  The midpoint clears minmax. For $\delta>1/2$ reversion pays more than
+  two after even a zero-payoff deviation. In the second game each player
+  can be blocked by two disagreeing opponents, but someone can always
+  match both others. The minimum common equilibrium payoff $m$ therefore
+  satisfies $m\ge1-\delta+\delta m$. The feasible vector paying everyone
+  $1/8$ is excluded at every discount.
 \end{proof}

@@ -25,6 +25,26 @@ example {ι : Type*} [Finite ι] {f : StdSimplex ℝ ι → ℝ} (hf : Continuou
 
 end ConcaveEnvelopes
 
+section CoordinateSeparation
+
+variable {ι : Type*} {F : Set (ι → ℝ)} {v : ι → ℝ} (hc : Convex ℝ F) (hv : v ∈ F)
+  (hl : ∀ i, ∃ x ∈ F, x i < v i)
+
+include hc hv hl
+
+-- If no pair has the same positive affine class, every coordinate
+-- can be the unique minimum of its own column in a common finite table.
+example [Finite ι] (ha : ∀ i j, i ≠ j → ¬∃ c d : ℝ, 0 < d ∧ ∀ z ∈ F, z i = c + d * z j) :
+    ∃ w : ι → ι → ℝ, (∀ i, w i ∈ F) ∧ ∀ i j, i ≠ j → w i i < w j i := by
+  obtain ⟨w, hw, _, hs⟩ := exists_strict_coordinate_minima hc hv hl ha
+  exact ⟨w, hw, hs⟩
+
+example (i j : ι) (h : ∀ x ∈ F, ∀ y ∈ F, x i < y i → x j ≤ y j) :
+    ∃ c d : ℝ, 0 < d ∧ ∀ z ∈ F, z i = c + d * z j :=
+  exists_affine_of_no_opposite hc hv (hl i) (hl j) h
+
+end CoordinateSeparation
+
 section DiscountedChains
 
 open Convexity MeasureTheory
@@ -88,6 +108,12 @@ example {r w : ℕ → ℝ} {B : ℝ} (hr : ∀ t, |r t| ≤ M) (hw : ∀ t, |w 
     (h : ∀ t, (1 - δ) * r t + δ * w (t + 1) ≤ w t) :
     discountedAverage δ r ≤ w 0 :=
   discounted_tsum_le h₀ h₁ (hasSum_discountedAverage h₀ h₁ hr) hw h
+
+-- Bounded continuation promises satisfying equality give the exact sum.
+example {r w : ℕ → ℝ} (hr : ∀ t, |r t| ≤ M) (hw : ∀ t, |w t| ≤ M)
+    (h : ∀ t, (1 - δ) * r t + δ * w (t + 1) = w t) :
+    discountedAverage δ r = w 0 :=
+  discountedAverage_eq_of_rec h₀ h₁ hr hw h
 
 end DiscountedStreams
 
@@ -583,6 +609,32 @@ example {ι : Type*} [Finite ι] {x : ℕ → StdSimplex ℝ ι} {p : StdSimplex
     (Metric.tendsto_nhds.mp (h i) _ hδ)
 
 end SimplexTopology
+
+section SimplexTracking
+
+open Convexity
+
+-- One schedule realizes all observables, with an explicit bound at every date.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] (p : StdSimplex ℝ ι) {δ : ℝ}
+    (h₀ : 0 < δ) (h₁ : δ < 1) (hK : Fintype.card ι * (1 - δ) ≤ (1 : ℝ)) :
+    ∃ (k : ℕ → ι) (R : ℕ → StdSimplex ℝ ι), SimplexTracking δ p k R ∧
+      (∀ f : ι → ℝ, discountedAverage δ (fun t => f (k t)) = p.iConvexComb f) ∧
+      ∀ t, l1Dist (R t) p ≤ 2 * Fintype.card ι * (Fintype.card ι - (1 : ℝ)) * (1 - δ) / δ ∧
+        ∀ i, p.weights i - (R t).weights i ≤ Fintype.card ι * (1 - δ) / δ := by
+  obtain ⟨k, R, h⟩ := exists_simplexTracking p h₀ hK
+  refine ⟨k, R, h, fun f => ?_, fun t => ⟨h.l1Dist_le h₀ h₁.le t, h.deficit_le h₀ h₁.le t⟩⟩
+  simpa only [zero_add, h.initial] using h.discountedAverage_eq h₀.le h₁ f 0
+
+-- At the threshold the construction still gives a binary expansion.
+example (p : StdSimplex ℝ Bool) : ∃ k : ℕ → Bool,
+    discountedAverage (1 / 2) (fun t => if k t then 1 else 0) = p.weights true := by
+  obtain ⟨k, R, h⟩ := exists_simplexTracking p (δ := 1 / 2) (by norm_num)
+    (by norm_num [Fintype.card_bool])
+  refine ⟨k, ?_⟩
+  simpa only [zero_add, h.initial, iConvexComb_ite, mul_one] using
+    h.discountedAverage_eq (by norm_num) (by norm_num) (fun i => if i = true then 1 else 0) 0
+
+end SimplexTracking
 
 section SmallSupport
 
