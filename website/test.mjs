@@ -418,8 +418,16 @@ test('authors can list a paper from both pages, and outside papers stay apart fr
   // Verify live listed external papers and /docs/ API validation.
   const papersHtml = read('papers.html')
   assert.ok(external.length >= 2)
-  for (const key of ['SVMB26', 'VMLM18']) {
+  for (const { key } of external) {
     assert.ok(papersHtml.includes(`id="${key}"`), `Missing external paper card #${key}`)
+  }
+  // Archived papers link to their own folder and to the reports on this site.
+  const archived = external.filter(e => e.archived)
+  assert.ok(archived.length >= 3)
+  for (const { key, commit } of archived) {
+    assert.ok(papersHtml.includes(`https://github.com/GameTheoryLib/papers/tree/${commit}/papers/${key}"`), key)
+    assert.ok(papersHtml.includes(`https://github.com/GameTheoryLib/papers/blob/${commit}/papers/${key}/NOTES.md"`), key)
+    assert.ok(papersHtml.includes(`https://gametheorylib.org/papers/${key}/AUDIT_REPORT.html"`), key)
   }
   assert.ok(papersHtml.includes('id="paper-filter"') && papersHtml.includes('data-filter="core"') && papersHtml.includes('data-filter="community"'))
   assert.ok(papersHtml.includes('class="papers-topic-bar"') && papersHtml.includes('data-topic="potential games"'))
