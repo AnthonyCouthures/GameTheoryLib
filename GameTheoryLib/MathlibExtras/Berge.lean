@@ -54,29 +54,31 @@ theorem eventually_forall_lt_of_upperHemicontinuousAt (hf : Continuous (Function
     (subset_interior_iff_mem_nhdsSet.mpr ht)] with x' hx' hsub y' hy'
   exact hut (mk_mem_prod hx' (interior_subset (hsub hy')))
 
-/-- **Berge's maximum theorem**, for the maximum. If the feasible sets are nonempty, compact, and
-upper and lower hemicontinuous at `x`, then the maximum of a continuous function is continuous at
-`x`.
+/-- **Berge's maximum theorem**, for the maximum. If the feasible sets are upper and lower
+hemicontinuous at `x`, and the feasible set at `x` is nonempty and compact, then the maximum of a
+continuous function is continuous at `x`.
 
-Reference: Aliprantis & Border, *Infinite Dimensional Analysis* (3rd ed., 2006), Theorem 17.31. The
-statement here was not compared with it. -/
+Reference: Aliprantis & Border, *Infinite Dimensional Analysis* (3rd ed., 2006), Theorem 17.31, for
+sets that are nonempty and compact at every point. -/
 theorem continuousAt_sSup_image (hf : Continuous (Function.uncurry f))
     (hu : UpperHemicontinuousAt Γ x) (hl : LowerHemicontinuousAt Γ x)
-    (hK : ∀ x, IsCompact (Γ x)) (hne : ∀ x, (Γ x).Nonempty) :
+    (hK : IsCompact (Γ x)) (hne : (Γ x).Nonempty) :
     ContinuousAt (fun x => sSup (f x '' Γ x)) x := by
-  have hfx (x : X) : Continuous (f x) := hf.comp (Continuous.prodMk_right x)
-  have hmax (x : X) := (hK x).exists_sSup_image_eq (hne x) (hfx x).continuousOn
-  have hle (x : X) {y : Y} (hy : y ∈ Γ x) : f x y ≤ sSup (f x '' Γ x) :=
-    le_csSup ((hK x).image (hfx x)).bddAbove (mem_image_of_mem _ hy)
+  have hfx : Continuous (f x) := hf.comp (Continuous.prodMk_right x)
+  obtain ⟨y, hy, hmax⟩ := hK.exists_sSup_image_eq hne hfx.continuousOn
+  have hle {c : ℝ} (hc : sSup (f x '' Γ x) < c) :
+      ∀ᶠ x' in 𝓝 x, ∀ y' ∈ Γ x', f x' y' < c :=
+    eventually_forall_lt_of_upperHemicontinuousAt hf hu hK fun z hz =>
+      (le_csSup (hK.image hfx).bddAbove (mem_image_of_mem _ hz)).trans_lt hc
   refine tendsto_order.mpr ⟨fun c hc => ?_, fun c hc => ?_⟩
-  · obtain ⟨y, hy, h⟩ := hmax x
-    replace hc : c < f x y := h ▸ hc
-    filter_upwards [eventually_exists_lt_of_lowerHemicontinuousAt hf hl hy hc] with x' ⟨y', hy', h'⟩
-    exact h'.trans_le (hle x' hy')
-  · filter_upwards [eventually_forall_lt_of_upperHemicontinuousAt hf hu (hK x)
-      fun y hy => (hle x hy).trans_lt hc] with x' h'
-    obtain ⟨y, hy, h⟩ := hmax x'
-    exact h ▸ h' y hy
+  · filter_upwards [eventually_exists_lt_of_lowerHemicontinuousAt hf hl hy (hc.trans_eq hmax),
+      hle (lt_add_one _)] with x' ⟨y', hy', h⟩ hb
+    exact h.trans_le (le_csSup ⟨_, forall_mem_image.mpr fun z hz => (hb z hz).le⟩
+      (mem_image_of_mem _ hy'))
+  · obtain ⟨c', h₁, h₂⟩ := exists_between hc
+    filter_upwards [hle h₁, hl univ ⟨isOpen_univ, y, hy, trivial⟩] with x' h ⟨_, y', hy', _⟩
+    exact (csSup_le ⟨_, mem_image_of_mem _ hy'⟩
+      (forall_mem_image.mpr fun z hz => (h z hz).le)).trans_lt h₂
 
 /-- **Berge's maximum theorem**, for the maximizers. If the feasible sets are compact, and upper and
 lower hemicontinuous at `x`, then the set of maximizers of a continuous function is upper

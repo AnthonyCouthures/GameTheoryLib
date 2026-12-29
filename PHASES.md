@@ -587,8 +587,8 @@ $6$ is optimal, so $5/2$ is attained (`socialCost_neighbours_eq`).
   [Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/Existence.lean)
   (`StrategicGame.exists_isNashEquilibrium_mixedExtension`).
 
-The same file proves a more general result. Let there be finitely many players, and let the action sets be nonempty, compact and convex in finite
-dimension. If payoffs are continuous and each payoff is concave in the own action, then a Nash
+The same file proves a more general result. Let there be finitely many players, and let the action sets be nonempty,
+compact and convex. If payoffs are continuous and each payoff is concave in the own action, then a Nash
 equilibrium exists (`ConstrainedGame.exists_isNashEquilibrium_of_concaveOn`). Payoffs do not have to be
 differentiable, and the gradient field of 2C does not have to be monotone.
 

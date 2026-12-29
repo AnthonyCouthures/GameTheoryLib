@@ -12,9 +12,39 @@ example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuou
     Continuous fun x => sSup (f x '' Set.Icc 0 1) :=
   continuous_iff_continuousAt.mpr fun _ => continuousAt_sSup_image (Γ := fun _ => Set.Icc 0 1) hf
     (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
-    (fun _ => isCompact_Icc) fun _ => ⟨0, by simp⟩
+    isCompact_Icc ⟨0, by simp⟩
+
+-- If every maximizer at `x` is positive, then the maximizers close to `x` are positive too.
+example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
+    {x : X} (h : ∀ y ∈ Set.Icc (0 : ℝ) 1, IsMaxOn (f x) (Set.Icc 0 1) y → 0 < y) :
+    ∀ᶠ x' in nhds x, ∀ y ∈ Set.Icc (0 : ℝ) 1, IsMaxOn (f x') (Set.Icc 0 1) y → 0 < y := by
+  have hu := upperHemicontinuousAt_setOf_isMaxOn (x := x) (Γ := fun _ => Set.Icc 0 1) hf
+    (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
+    isCompact_Icc
+  filter_upwards [hu.forall_isOpen (Set.Ioi 0) isOpen_Ioi fun y hy => h y hy.1 hy.2]
+    with x' hx' y hy hmax
+  exact hx' ⟨hy, hmax⟩
 
 end Berge
+
+section ProductMeasure
+
+open MeasureTheory
+
+-- A function of one coordinate has the mean of the new factor.
+example {μ ν : Measure ℝ} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {f : ℝ → ℝ}
+    (hf : Integrable (fun x : Fin 2 → ℝ => f (x 0))
+      (Measure.pi (Function.update (fun _ => μ) 0 ν))) :
+    ∫ x : Fin 2 → ℝ, f (x 0) ∂Measure.pi (Function.update (fun _ => μ) 0 ν) = ∫ a, f a ∂ν := by
+  rw [integral_pi_update hf]
+  simp
+
+-- Redraw a coordinate from its own law: the product measure does not change.
+example (μ : Fin 2 → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (i : Fin 2) :
+    ((μ i).prod (Measure.pi μ)).map (fun p => Function.update p.2 i p.1) = Measure.pi μ := by
+  exact (map_update_prod_pi μ i (μ i)).trans (by rw [Function.update_eq_self])
+
+end ProductMeasure
 
 section ConcaveEnvelopes
 
@@ -315,6 +345,22 @@ example : ∃ x ∈ Set.Icc (0 : ℝ) 1,
 example {T : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1) →
     MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1)} (hT : Continuous T) : ∃ μ, T μ = μ :=
   exists_fixedPoint_probabilityMeasure hT
+
+-- The cosine has a fixed point between zero and one.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1, Real.cos x = x := by
+  refine exists_fixedPoint_of_isCompact_of_locallyConvexSpace ⟨0, by simp⟩ isCompact_Icc
+    (convex_Icc 0 1) Real.continuous_cos.continuousOn fun x hx => ⟨?_, Real.cos_le_one x⟩
+  exact Real.cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith [Real.pi_pos, hx.1])
+    (by linarith [Real.one_le_pi_div_two, hx.2])
+
+-- For each continuous function, some probability measure has the largest mean.
+example (f : C(Set.Icc (0 : ℝ) 1, ℝ)) :
+    ∃ μ : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
+      ∀ ν : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1),
+        ∫ x, f x ∂(ν : MeasureTheory.Measure _) ≤ ∫ x, f x ∂(μ : MeasureTheory.Measure _) := by
+  obtain ⟨μ, h⟩ := exists_forall_integral_le (ι := Unit) (A := fun _ => Set.Icc (0 : ℝ) 1)
+    (F := fun _ _ => f) fun _ => continuous_const
+  exact ⟨μ (), h ()⟩
 
 end FixedPoints
 

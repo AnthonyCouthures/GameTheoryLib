@@ -58,18 +58,22 @@ theorem map_update_prod_pi (μ : ∀ i, Measure (X i)) [∀ i, IsProbabilityMeas
   exact congrArg _ (Finset.prod_congr rfl fun j hj => by
     rw [update_of_ne (Finset.ne_of_mem_erase hj), update_of_ne (Finset.ne_of_mem_erase hj)])
 
+variable {μ : ∀ i, Measure (X i)} [∀ i, IsProbabilityMeasure (μ i)] {i : ι} {ν : Measure (X i)}
+  [IsProbabilityMeasure ν] {f : (∀ i, X i) → ℝ}
+
+/-- The integral over the other coordinates is an integrable function of coordinate `i`. -/
+theorem integrable_integral_update (hf : Integrable f (Measure.pi (update μ i ν))) :
+    Integrable (fun a => ∫ b, f (update b i a) ∂Measure.pi μ) ν := by
+  rw [← map_update_prod_pi] at hf
+  exact (hf.comp_measurable (measurable_update_prod i)).integral_prod_left
+
 /-- To integrate for a product measure with factor `i` replaced by `ν`, draw coordinate `i` from `ν`
 and the other coordinates from the old product measure. -/
-theorem integral_pi_update {μ : ∀ i, Measure (X i)} [∀ i, IsProbabilityMeasure (μ i)] {i : ι}
-    {ν : Measure (X i)} [IsProbabilityMeasure ν] {f : (∀ i, X i) → ℝ}
-    (hf : Integrable f (Measure.pi (update μ i ν))) :
-    Integrable (fun a => ∫ b, f (update b i a) ∂Measure.pi μ) ν ∧
-      ∫ x, f x ∂Measure.pi (update μ i ν) = ∫ a, ∫ b, f (update b i a) ∂Measure.pi μ ∂ν := by
+theorem integral_pi_update (hf : Integrable f (Measure.pi (update μ i ν))) :
+    ∫ x, f x ∂Measure.pi (update μ i ν) = ∫ a, ∫ b, f (update b i a) ∂Measure.pi μ ∂ν := by
   rw [← map_update_prod_pi] at hf ⊢
-  have h := hf.comp_measurable (measurable_update_prod i)
-  refine ⟨h.integral_prod_left, ?_⟩
   rw [integral_map (measurable_update_prod i).aemeasurable hf.aestronglyMeasurable]
-  exact integral_prod _ h
+  exact integral_prod _ (hf.comp_measurable (measurable_update_prod i))
 
 end
 

@@ -51,14 +51,20 @@ private theorem integral_payoff_update {μ : ∀ i, ProbabilityMeasure (G.strate
     {ν : ProbabilityMeasure (G.strategy i)}
     (hint : Integrable (fun a => G.payoff a i)
       (ProbabilityMeasure.pi (update μ i ν) : Measure (∀ i, G.strategy i))) :
-    Integrable (fun a => ∫ b, G.payoff (deviate b i a) i
-        ∂(ProbabilityMeasure.pi μ : Measure (∀ i, G.strategy i))) (ν : Measure (G.strategy i)) ∧
-      ∫ a, G.payoff a i ∂(ProbabilityMeasure.pi (update μ i ν) : Measure (∀ i, G.strategy i)) =
-        ∫ a, ∫ b, G.payoff (deviate b i a) i
-          ∂(ProbabilityMeasure.pi μ : Measure (∀ i, G.strategy i))
-          ∂(ν : Measure (G.strategy i)) := by
+    ∫ a, G.payoff a i ∂(ProbabilityMeasure.pi (update μ i ν) : Measure (∀ i, G.strategy i)) =
+      ∫ a, ∫ b, G.payoff (deviate b i a) i
+        ∂(ProbabilityMeasure.pi μ : Measure (∀ i, G.strategy i)) ∂(ν : Measure (G.strategy i)) := by
   rw [pi_update] at hint ⊢
   exact integral_pi_update hint
+
+private theorem integrable_payoff_update {μ : ∀ i, ProbabilityMeasure (G.strategy i)} {i : N}
+    {ν : ProbabilityMeasure (G.strategy i)}
+    (hint : Integrable (fun a => G.payoff a i)
+      (ProbabilityMeasure.pi (update μ i ν) : Measure (∀ i, G.strategy i))) :
+    Integrable (fun a => ∫ b, G.payoff (deviate b i a) i
+      ∂(ProbabilityMeasure.pi μ : Measure (∀ i, G.strategy i))) (ν : Measure (G.strategy i)) := by
+  rw [pi_update] at hint
+  exact integrable_integral_update hint
 
 /-- The expected payoff of a deviation to `ν` is the average over `a` of the expected payoffs of the
 deviations to the pure action `a`. -/
@@ -69,7 +75,7 @@ theorem measureExtension_payoff_deviate {μ : G.measureExtension.Profile} {i : N
     G.measureExtension.payoff (deviate μ i ν) i =
       ∫ a, ∫ b, G.payoff (deviate b i a) i
         ∂(ProbabilityMeasure.pi μ : Measure (∀ i, G.strategy i)) ∂(ν : Measure (G.strategy i)) :=
-  (integral_payoff_update hint).2
+  integral_payoff_update hint
 
 /-- For bounded measurable payoffs, a mixed profile is a Nash equilibrium if and only if no player
 gains from a deviation to a pure action. -/
@@ -89,7 +95,7 @@ theorem isNashEquilibrium_measureExtension_iff {μ : G.measureExtension.Profile}
       ∂(ProbabilityMeasure.pi μ : Measure (∀ i, G.strategy i))) a ?_).symm
     exact ((hm i).comp (measurable_update_prod i)).stronglyMeasurable.integral_prod_right'
   · refine (measureExtension_payoff_deviate (hint i _)).trans_le ?_
-    refine (integral_mono (integral_payoff_update (hint i _)).1 (integrable_const _)
+    refine (integral_mono (integrable_payoff_update (hint i _)) (integrable_const _)
       (h i)).trans_eq ?_
     simp
 
@@ -122,9 +128,9 @@ theorem exists_isNashEquilibrium_measureExtension [∀ i, TopologicalSpace (G.st
   obtain ⟨μ, hμ⟩ := exists_forall_integral_le (F := F) fun i =>
     ContinuousMap.continuous_of_continuous_uncurry _ (hU i)
   refine ⟨μ, fun i ν => ?_⟩
-  have h₂ := (integral_payoff_update (hint i (update μ i (μ i)))).2
-  rw [update_eq_self] at h₂
-  exact ((integral_payoff_update (hint i _)).2.trans_le (hμ i ν)).trans_eq h₂.symm
+  have h₂ := measureExtension_payoff_deviate (hint i (update μ i (μ i)))
+  have h₃ := congrArg (G.measureExtension.payoff · i) (update_eq_self i μ)
+  exact ((measureExtension_payoff_deviate (hint i _)).trans_le (hμ i ν)).trans_eq (h₂.symm.trans h₃)
 
 end
 

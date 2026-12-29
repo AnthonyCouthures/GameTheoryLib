@@ -111,8 +111,8 @@ GameTheoryLib/
 │   ├── TwoPlayer.lean                    TwoPlayer, TwoPlayerGame, ZeroSumGame (def) & bridges
 │   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
-│   ├── ContinuousGames.lean              mixed equilibria of continuous games
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
+│   ├── ContinuousGames.lean              mixed equilibria of continuous games
 │   ├── Correlated.lean                   departure functions, CE, CCE, product laws & perturbations
 │   ├── Dominance.lean                    strict dominance, IESDS, dominance-solvable uniqueness
 │   ├── Existence.lean                    Nash equilibria of concave games & finite games
