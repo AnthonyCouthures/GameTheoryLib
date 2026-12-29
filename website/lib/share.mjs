@@ -28,7 +28,8 @@ export function externalPapers(entries = external, data = null) {
       throw new Error('Check the fields of the external paper ' + (e.title ?? JSON.stringify(e)))
     }
     const base = e.repo.replace(/\/$/, '')
-    const blob = p => `${base}/blob/${e.commit}/${p}`
+    const folder = e.folder ? `/${e.folder}` : ''
+    const blob = p => `${base}/blob/${e.commit}${folder}/${p}`
     const c = e.counts ?? {}
 
     for (const id of e.uses ?? []) {
@@ -46,7 +47,7 @@ export function externalPapers(entries = external, data = null) {
       primaryBtns,
       link(esc(e.paper), 'Paper'),
       e.preprint && https(e.preprint) ? link(esc(e.preprint), 'Preprint') : '',
-      link(esc(`${base}/tree/${e.commit}`), `Lean code at ${e.commit.slice(0, 7)}`),
+      link(esc(`${base}/tree/${e.commit}${folder}`), `Lean code at ${e.commit.slice(0, 7)}`),
       e.notesPath ? link(esc(blob(e.notesPath)), 'Notes & errata') : '',
       e.auditPath ? link(esc(blob(e.auditPath)), 'Blind LaTeX audit') : '',
       e.checkPath ? link(esc(blob(e.checkPath)), 'Axiom check') : '',
