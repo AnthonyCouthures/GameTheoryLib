@@ -107,7 +107,14 @@ const BUILTIN_THEME_BTN = `<button type="button" id="theme" aria-label="Switch t
 export function renderHtmlReport(
   manifest,
   graph,
-  { blindAuditMd = '', graphHref = '', themeScript = '', themeBtnHtml = '', homeHref = 'https://gametheorylib.org/' } = {}
+  {
+    blindAuditMd = '',
+    graphHref = '',
+    themeScript = '',
+    themeBtnHtml = '',
+    homeHref = 'https://gametheorylib.org/',
+    papersHref = 'https://gametheorylib.org/papers.html',
+  } = {}
 ) {
   const counts = summarizeCounts(manifest)
   const total = Math.max(1, counts.proved + counts.fixed + counts.counterexample + counts.out_of_scope)
@@ -261,9 +268,11 @@ export function renderHtmlReport(
   }).join('\n')
 
   const topNavItems = [
+    papersHref && `<a class="nav-back" href="${esc(papersHref)}">← All papers</a>`,
     '<a href="#" aria-current="page">Audit Report</a>',
     graphHref && `<a href="${esc(graphHref)}">Dependency graph</a>`,
     manifest.pdfUrl && `<a href="${esc(manifest.pdfUrl)}">PDF</a>`,
+    paper.doi && `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">Paper DOI ↗</a>`,
     manifest.repo && `<a href="${esc(manifest.repo)}" target="_blank" rel="noopener">GitHub ↗</a>`,
   ].filter(Boolean).join('\n        ')
 
@@ -339,6 +348,8 @@ export function renderHtmlReport(
     .top-nav a:hover { color: var(--accent); text-decoration: none }
     .top-nav a[aria-current="page"] { color: var(--heading); font-weight: 600 }
     .top-nav a[aria-current="page"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--mark-dot) }
+    .top-nav a.nav-back { color: var(--plum); font-weight: 600 }
+    .top-nav a.nav-back:hover { color: var(--accent) }
     .top-tools { display: flex; align-items: center; gap: 10px }
     .top-btn { border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 5px 11px; font: 600 .82rem var(--sans); cursor: pointer }
     .top-btn:hover { border-color: var(--accent); color: var(--accent) }
@@ -404,8 +415,8 @@ export function renderHtmlReport(
     .erratum-card.tag-counter { border-left-color: var(--counter) }
     .erratum-card.tag-strength { border-left-color: var(--strength) }
     .erratum-card.tag-omitted { border-left-color: var(--scope) }
-    .erratum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px }
-    .erratum-head h3 { margin: 0; font-size: 1.04rem; flex: 1 1 240px }
+    .erratum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px }
+    .erratum-head h3 { margin: 2px 0 0; font-size: 1.04rem; flex: 1 0 100% }
     .erratum-ref { font: 600 .8rem var(--mono); color: var(--muted) }
     .erratum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
     .erratum-col { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; font-size: .9rem; overflow-wrap: anywhere }
@@ -632,7 +643,7 @@ export function renderHtmlReport(
         <div class="scope-box scope-no">
           <h3>What Lean does not automatically check</h3>
           <ul>
-            <li>Whether the Lean definitions faithfully capture the paper’s informal mathematical prose or economic interpretation (audited via the Blind LaTeX Audit below).</li>
+            <li>Whether the Lean definitions faithfully capture the paper’s informal mathematical prose or economic interpretation (${blindAuditMd ? 'audited via the Blind LaTeX Audit below' : 'checked by human review against the published paper'}).</li>
             <li>Any implicit domain assumptions, external cutoffs, or modeling deltas left outside the formalized statement.</li>
             <li>Results marked <strong>Out of scope</strong> (such as numerical plots or open conjectures).</li>
           </ul>

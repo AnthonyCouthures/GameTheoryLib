@@ -39,7 +39,14 @@ const MARK_SVG = `<svg class="mark" aria-hidden="true" width="22" height="22" vi
 export function renderDepGraphHtml(
   manifest,
   graph,
-  { reportHref = 'AUDIT_REPORT.html', siteNavHtml = '', themeScript = '', themeBtnHtml = '', homeHref = '' } = {}
+  {
+    reportHref = 'AUDIT_REPORT.html',
+    siteNavHtml = '',
+    themeScript = '',
+    themeBtnHtml = '',
+    homeHref = '',
+    papersHref = 'https://gametheorylib.org/papers.html',
+  } = {}
 ) {
   const paper = manifest.paper ?? {}
   const counts = summarizeCounts(manifest)
@@ -71,12 +78,15 @@ export function renderDepGraphHtml(
   const payload = JSON.stringify({ nodes: nodeData, errata: errataById }).replaceAll('<', '\\u003c')
   const title = paper.title ?? manifest.title ?? 'Paper Formalization'
 
-  const defaultNav = `<nav class="site-nav" aria-label="Site">
-    ${reportHref ? `<a href="${esc(reportHref)}">Audit Report</a>` : ''}
-    <a href="#" aria-current="page">Dependency graph</a>
-    ${paper.doi ? `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">Paper DOI</a>` : ''}
-    ${manifest.repo ? `<a href="${esc(manifest.repo)}" target="_blank" rel="noopener">GitHub</a>` : ''}
-  </nav>`
+  const navItems = [
+    papersHref && `<a class="nav-back" href="${esc(papersHref)}">← All papers</a>`,
+    reportHref && `<a href="${esc(reportHref)}">Audit Report</a>`,
+    '<a href="#" aria-current="page">Dependency graph</a>',
+    manifest.pdfUrl && `<a href="${esc(manifest.pdfUrl)}">PDF</a>`,
+    paper.doi && `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">Paper DOI ↗</a>`,
+    manifest.repo && `<a href="${esc(manifest.repo)}" target="_blank" rel="noopener">GitHub ↗</a>`,
+  ].filter(Boolean).join('\n    ')
+  const defaultNav = `<nav class="site-nav" aria-label="Site">\n    ${navItems}\n  </nav>`
 
   const builtInThemeBtn = `<button type="button" id="theme" aria-label="Switch theme" title="Switch theme">
     <svg class="theme-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
@@ -145,6 +155,7 @@ export function renderDepGraphHtml(
     .site-nav a { padding: 8px 0 }
     .site-nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
     .site-nav a[aria-current] { font-weight: 600; color: var(--accent) }
+    .site-nav a.nav-back { color: var(--plum); font-weight: 600 }
     .ax-pill { font: 700 11.5px/1 var(--sans); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--good-line); background: var(--good-bg); color: var(--good) }
     .ax-pill.warn { border-color: var(--counter-line); background: var(--counter-bg); color: var(--counter) }
 

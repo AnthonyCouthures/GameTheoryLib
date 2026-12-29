@@ -1,0 +1,346 @@
+{
+  "key": "CMOP11",
+  "title": "Flows and Decompositions of Games: Harmonic and Potential Games",
+  "formalizer": "GameTheoryLib contributors",
+  "repo": "https://github.com/GameTheoryLib/GameTheoryLib",
+  "commit": "main",
+  "lean": "4.36.0",
+  "gtlRev": "main",
+  "checkFile": "Audit.lean",
+  "graphUrl": "https://gametheorylib.org/cmop11-dep-graph.html",
+  "reportUrl": "https://gametheorylib.org/cmop11-report.html",
+  "gtlDocsBase": "https://gametheorylib.org/docs/",
+  "gtlBlueprintBase": "https://gametheorylib.org/blueprint/",
+  "paper": {
+    "title": "Flows and Decompositions of Games: Harmonic and Potential Games",
+    "authors": [
+      "Ozan Candogan",
+      "Ishai Menache",
+      "Asuman Ozdaglar",
+      "Pablo A. Parrilo"
+    ],
+    "journal": "Mathematics of Operations Research",
+    "volume": 36,
+    "number": 3,
+    "pages": "474–503",
+    "year": 2011,
+    "doi": "10.1287/moor.1110.0500",
+    "url": "https://arxiv.org/abs/1005.2405v2"
+  },
+  "libraryNodes": [
+    {
+      "id": "GameTheoryLib.MathlibExtras.GraphFlow.helmholtz",
+      "label": "Graph Helmholtz Split",
+      "kind": "theorem",
+      "module": "GameTheoryLib.MathlibExtras.Helmholtz",
+      "blueprintLabel": "thm:graph-helmholtz",
+      "summary": "Orthogonal decomposition of flows on a finite simple graph into gradient, harmonic, and curl-adjoint subspaces."
+    },
+    {
+      "id": "GameTheoryLib.PayoffSpace.pinv_playerDiff",
+      "label": "Player Pseudoinverse",
+      "kind": "theorem",
+      "module": "GameTheoryLib.NormalForm.Decomposition.Operators",
+      "blueprintLabel": "lem:cmop-player-operators",
+      "summary": "Closed-form Moore–Penrose pseudoinverse $D_m^\\dagger = h_m^{-1} D_m^*$ for each player's unilateral difference operator."
+    },
+    {
+      "id": "GameTheoryLib.PayoffSpace.orthogonalFamily_hodgeSubspace",
+      "label": "Orthogonal Game Split",
+      "kind": "theorem",
+      "module": "GameTheoryLib.NormalForm.Decomposition.Hodge",
+      "blueprintLabel": "thm:hodge-decomposition",
+      "summary": "Direct-sum orthogonal decomposition of finite games into normalized potential, normalized harmonic, and nonstrategic subspaces."
+    },
+    {
+      "id": "GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range",
+      "label": "Haar-Null Generic Rank",
+      "kind": "theorem",
+      "module": "GameTheoryLib.MathlibExtras.GenericMatrix",
+      "blueprintLabel": "thm:cmop-two-player",
+      "summary": "Measure-theoretic Fubini argument establishing Haar nullity of rank-deficient game subspaces."
+    }
+  ],
+  "results": [
+    {
+      "id": "ex1_1",
+      "label": "Example 1.1 (Road Sharing)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.example1_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 37,
+      "summary": "3-player cube splits into gradient + 6-edge circulation; refutes literal §3 prose omitting zero-divergence.",
+      "statement": "In the 3-player road-sharing game on the binary cube, the pairwise payoff differences decompose explicitly into a potential gradient and a 6-edge harmonic circulation; the full flow is curl-free yet has nonzero divergence, refuting the informal prose calling every curl-free nongradient flow harmonic."
+    },
+    {
+      "id": "thm3_1",
+      "label": "Theorem 3.1 (Helmholtz)",
+      "kind": "theorem",
+      "status": "proved",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem3_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 83,
+      "summary": "Helmholtz orthogonal decomposition of edge flows on any finite simple graph into gradient, harmonic, and curl-adjoint components.",
+      "statement": "On any finite simple graph $G$, the space of alternating edge flows decomposes orthogonally into $\\operatorname{im}(\\operatorname{grad}) \\oplus \\ker(\\Delta_1) \\oplus \\operatorname{im}(\\operatorname{curl}^*)$, with $\\ker(\\Delta_1) = \\ker(\\operatorname{curl}) \\cap \\ker(\\operatorname{div})$.",
+      "usesLibrary": ["GameTheoryLib.MathlibExtras.GraphFlow.helmholtz"]
+    },
+    {
+      "id": "lem4_4",
+      "label": "Lemma 4.4 (Pseudoinverses)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.lemma4_4",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 131,
+      "summary": "Five pseudoinverse identities; proves $D_m^\\dagger = h_m^{-1} D_m^*$ as stated, correcting the reciprocal lost in Appendix A's proof.",
+      "statement": "For every player $m$ with action count $h_m$, $D_m^\\dagger = h_m^{-1} D_m^*$, and the four composite pseudoinverse identities linking $D_m$, the coboundary $\\delta_0$, and the game Laplacian $\\Delta_0$ hold.",
+      "dependsOn": ["thm3_1"],
+      "usesLibrary": ["GameTheoryLib.PayoffSpace.pinv_playerDiff"]
+    },
+    {
+      "id": "thm4_1",
+      "label": "Theorem 4.1 (Canonical Split)",
+      "kind": "theorem",
+      "status": "proved",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem4_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 175,
+      "summary": "Every finite game decomposes uniquely and orthogonally into normalized potential, normalized harmonic, and nonstrategic parts.",
+      "statement": "The space of finite strategic games admits the orthogonal direct-sum decomposition $\\mathcal{G} = \\mathcal{P} \\oplus \\mathcal{H} \\oplus \\mathcal{N}$ into normalized potential, normalized harmonic, and nonstrategic games.",
+      "dependsOn": ["lem4_4"],
+      "usesLibrary": ["GameTheoryLib.PayoffSpace.orthogonalFamily_hodgeSubspace"]
+    },
+    {
+      "id": "prop4_1",
+      "label": "Proposition 4.1 (Dimensions)",
+      "kind": "theorem",
+      "status": "proved",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.proposition4_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 189,
+      "summary": "Exact subspace dimensions of $\\mathcal{P}$, $\\mathcal{H}$, and $\\mathcal{N}$ for any finite nonempty action sets.",
+      "statement": "For nonempty finite action sets with $|A| = \\prod_i h_i$, $\\dim \\mathcal{P} = |A| - 1$, $\\dim \\mathcal{N} = \\sum_i |A_{-i}|$, and $\\dim \\mathcal{H} = (|N|-1)|A| - \\sum_i |A_{-i}| + 1$.",
+      "dependsOn": ["thm4_1"]
+    },
+    {
+      "id": "thm5_1",
+      "label": "Theorems 5.1–5.2 (Potential)",
+      "kind": "theorem",
+      "status": "proved",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem5_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 217,
+      "summary": "Potential-game characterization, pure Nash existence, and finite improvement property (FIP).",
+      "statement": "A finite game is potential iff its payoff flow lies in $\\operatorname{im}(\\delta_0)$; every finite potential game admits a pure Nash equilibrium and satisfies the finite improvement property.",
+      "dependsOn": ["thm4_1"]
+    },
+    {
+      "id": "cor5_2",
+      "label": "Corollary 5.2 (Harmonic Mixed NE)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.corollary5_2",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 310,
+      "summary": "Mixed NE condition in harmonic games holds for all pure actions; fixes eq. (40)'s $x^m(p^m) \\ge 0$ typo to $> 0$ for general games.",
+      "statement": "In a harmonic game, a mixed profile is Nash iff every pure action yields equal expected payoff; in general games, the equality condition in eq. (40) applies strictly to positive-support actions $x^m(p^m) > 0$.",
+      "dependsOn": ["thm4_1"]
+    },
+    {
+      "id": "thm5_6",
+      "label": "Theorem 5.6 (Harmonic Test)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem5_6",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 343,
+      "summary": "Normalized harmonic test $\\sum_m h_m \\Pi_m u^m = 0$, fixing the journal index typo $h_m \\Pi_k u^k$ in eq. (43).",
+      "statement": "A normalized game $u$ is harmonic iff $\\sum_m h_m \\Pi_m u^m = 0$ (correcting the printed free-index typo $\\Pi_k u^k$ in journal eq. (43)).",
+      "dependsOn": ["thm4_1"]
+    },
+    {
+      "id": "thm5_7",
+      "label": "Theorem 5.7 (Bimatrix Table)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem5_7",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 372,
+      "summary": "Dimension table for $h \\times h$ bimatrix subspaces (requires $h \\ge 1$; corrects proof citation from Prop. 5.1 to Prop. 4.1) and clarifies zero-sum qualification.",
+      "statement": "For $h \\times h$ bimatrix games ($h \\ge 1$), the nine subspace dimensions match Tables 4–6; normalized harmonic games with equal action counts are zero-sum, whereas unequal action counts or non-normalized harmonic games need not be.",
+      "dependsOn": ["prop4_1", "thm5_6"]
+    },
+    {
+      "id": "thm6_1",
+      "label": "Theorems 6.1–6.3 (Closest Games)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem6_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 394,
+      "summary": "Nearest potential and harmonic games via orthogonal projection and $2\\delta$-approximate Nash bounds (fixes $u_N^m \\to u_H^m$ proof typo).",
+      "statement": "The orthogonal projection onto $\\mathcal{P} \\oplus \\mathcal{N}$ (resp. $\\mathcal{H} \\oplus \\mathcal{N}$) gives the closest potential (resp. harmonic) game, transferring approximate Nash equilibria within $2\\delta$.",
+      "dependsOn": ["thm4_1", "thm5_1"]
+    },
+    {
+      "id": "thmB_2",
+      "label": "Thm. B.2 & Cor. B.1 (2-Player CE)",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theoremB_2",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 488,
+      "summary": "Generic coincidence of CE and mixed NE in 2-player harmonic games (and unique uniform equilibrium for $h_1 = h_2$); zero game refutes unqualified summaries.",
+      "statement": "Generically (outside a Haar-null set), in a two-player harmonic game with $h_1 \\ge h_2$, every correlated equilibrium is a product mixed Nash equilibrium (and is uniquely uniform when $h_1 = h_2$).",
+      "dependsOn": ["cor5_2"],
+      "usesLibrary": ["GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range"]
+    },
+    {
+      "id": "thmB_3",
+      "label": "Theorem B.3 (Non-Product CE)",
+      "kind": "theorem",
+      "status": "proved",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theoremB_3",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 529,
+      "summary": "With $\\ge 3$ players (or $2$ players with unequal action counts), harmonic games admit correlated equilibria outside the mixed Nash set.",
+      "statement": "Whenever a harmonic game has at least three active players (or two players with $h_1 \\ne h_2$), there exist correlated equilibria that are not product mixed Nash distributions, constructed via a zero-marginal perturbation around the uniform CE.",
+      "dependsOn": ["thmB_2"]
+    },
+    {
+      "id": "companion_5_9",
+      "label": "Footnote 7 & arXiv Thm. 5.9",
+      "kind": "theorem",
+      "status": "fixed",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 577,
+      "summary": "Nonstrategic shift making pure Nash equilibria Pareto optimal; arXiv equivalence requires existence of a pure Nash equilibrium.",
+      "statement": "Every finite game admits a nonstrategic shift under which every pure Nash equilibrium is Pareto optimal; the converse equality of the two sets in arXiv v2 Theorem 5.9 holds provided a pure Nash equilibrium exists.",
+      "dependsOn": ["thm4_1"]
+    }
+  ],
+  "blindAuditProtocol": "Cross-checked line-by-line against both the published 2011 Mathematics of Operations Research PDF and arXiv:1005.2405v2 by GameTheoryLib maintainers (full edition notes in plans/CMOP11-errata.md).",
+  "provenance": {
+    "auditDate": "2026-12-29",
+    "paperVersion": "Published PDF (MOR 36(3), 474–503, 2011) + arXiv:1005.2405v2",
+    "formalizerModel": "Human + AI-assisted (GameTheoryLib maintainers)",
+    "blindAuditModel": "Edition-by-edition verification & Lean consumer audit",
+    "humanReviewedBy": "GameTheoryLib maintainers",
+    "nonVacuityWitness": {
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.example1_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 37,
+      "note": "Explicitly evaluates the potential and harmonic decomposition on the 3-player road-sharing cube and Battle of the Sexes."
+    },
+    "errataStatus": "Documented in plans/CMOP11-errata.md (15 findings checked across journal and preprint)",
+    "license": "Apache-2.0"
+  },
+  "modelingAssumptions": [
+    {
+      "scope": "Subspace normalization convention",
+      "paper": "Paper defines $\\mathcal{P}$ and $\\mathcal{H}$ as already normalized; nonstrategic games form $\\mathcal{N}$.",
+      "lean": "`potentialSubspace` and `harmonicSubspace` include nonstrategic summands, while `normalizedPotentialSubspace` and `normalizedHarmonicSubspace` are the paper's $\\mathcal{P}$ and $\\mathcal{H}$.",
+      "boundary": "Pure naming convention; `theorem4_1` proves the exact orthogonal direct sum $\\mathcal{P} \\oplus \\mathcal{H} \\oplus \\mathcal{N}$."
+    },
+    {
+      "scope": "Genericity (almost-everywhere)",
+      "paper": "Uses \"generically\" in Table 3, Theorem B.2, and Corollary B.1.",
+      "lean": "Formalized measure-theoretically as holding outside a Haar-null (Lebesgue measure-zero) subset of the harmonic subspace.",
+      "boundary": "Proved via Fubini on polynomial determinants (`GenericMatrix.lean`), strictly capturing generic rank."
+    },
+    {
+      "scope": "Triangle inner product scaling",
+      "paper": "Ordered triangle sums in eq. (8) omit the factor $1/6$.",
+      "lean": "Counts each unordered triangle once.",
+      "boundary": "Positive scalar rescaling preserves the curl kernel, image, and orthogonal Helmholtz splitting."
+    }
+  ],
+  "errata": [
+    {
+      "id": "two-player-genericity",
+      "kind": "counterexample",
+      "title": "2-player harmonic CE = mixed NE summaries omit 'generically'",
+      "paperRef": "Table 3 (p. 489), §5.2.2 (p. 493), App. B (p. 500)",
+      "resultId": "thmB_2",
+      "leanDecl": "GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct",
+      "file": "GameTheoryLib/Examples/NormalForm/CMOP11.lean",
+      "line": 295,
+      "printed": "Summary paragraphs state without qualification that in 2-player harmonic games, correlated equilibria coincide with mixed Nash equilibria (and are uniquely uniform when $h_1 = h_2$).",
+      "issue": "The formal theorems (Thm. B.2, Cor. B.1) hold generically, but fail on degenerate harmonic games such as the $2 \\times 2$ zero game.",
+      "counterexample": "In the $2 \\times 2$ zero game (which is harmonic), putting probability $1/2$ on each diagonal outcome is a correlated equilibrium with uniform marginals, yet it does not equal the product of its marginals ($1/4$ on each cell) — so it is a correlated equilibrium that is not a mixed Nash equilibrium.",
+      "latexFix": "Add \"generically\" (outside a measure-zero set) to Table 3, §5.2.2, and the opening paragraph of Appendix B to match Theorem B.2 and Corollary B.1."
+    },
+    {
+      "id": "zero-sum-overstatement",
+      "kind": "counterexample",
+      "title": "2-player harmonic games are zero-sum only when normalized with equal action counts",
+      "paperRef": "Footnote 8 (p. 493) & §7 (p. 496)",
+      "resultId": "thm5_7",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.exampleB_1",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 463,
+      "printed": "The parenthetical remark on p. 496 describes two-player harmonic games as zero-sum without stating normalization or equal action counts.",
+      "issue": "With unequal action counts $h_1 \\ne h_2$, normalized harmonic payoffs satisfy a weighted sum $h_1 u_1 + h_2 u_2 = 0$ rather than $u_1 + u_2 = 0$.",
+      "counterexample": "In the $2 \\times 3$ normalized harmonic game `tableB 1 0` (Example B.1), the first profile pays $(3, -2)$: $2\\cdot 3 + 3\\cdot(-2) = 0$, but $3 + (-2) = 1 \\ne 0$.",
+      "latexFix": "Qualify the §7 remark to \"normalized two-player harmonic games with equal action counts are zero-sum\" (matching p. 493 and arXiv p. 37)."
+    },
+    {
+      "id": "projected-payoff-typo",
+      "kind": "fixed",
+      "title": "Index typo in eq. (43): Π_k u^k should be Π_m u^m",
+      "paperRef": "Eq. (43), p. 493",
+      "resultId": "thm5_6",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.theorem5_6",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 343,
+      "printed": "Journal eq. (43) sums over $m$ but prints $\\sum_m h_m \\Pi_k u^k = 0$ with the free index $k$.",
+      "issue": "Summing a fixed player $k$'s term would force every centered payoff $\\Pi_k u^k = 0$, ruling out nonzero harmonic games like Matching Pennies.",
+      "counterexample": "Matching Pennies is normalized harmonic and satisfies $\\sum_m h_m \\Pi_m u^m = 0$, whereas $\\Pi_k u^k \\ne 0$ for each player $k$.",
+      "latexFix": "Replace $\\sum_m h_m \\Pi_k u^k = 0$ in eq. (43) with $\\sum_m h_m \\Pi_m u^m = 0$ (as in arXiv eq. (47))."
+    },
+    {
+      "id": "mixed-support-typo",
+      "kind": "fixed",
+      "title": "Mixed NE support condition in eq. (40) requires x^m(p^m) > 0, not ≥ 0",
+      "paperRef": "Eq. (40), p. 492",
+      "resultId": "cor5_2",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.corollary5_2",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 310,
+      "printed": "The first case of the general mixed Nash equilibrium condition in eq. (40) writes $x^m(p^m) \\ge 0$.",
+      "issue": "Every probability satisfies $x^m(p^m) \\ge 0$; strictly dominated unused actions earn strictly less than equilibrium payoff.",
+      "counterexample": "When a player has actions paying $1$ and $0$, the unused action has $x^m = 0$ and strictly lower expected payoff. Corollary 5.2 for harmonic games still holds for all actions.",
+      "latexFix": "Replace $x^m(p^m) \\ge 0$ with $x^m(p^m) > 0$ in the first case of eq. (40)."
+    },
+    {
+      "id": "pareto-pure-ne",
+      "kind": "fixed",
+      "title": "arXiv Theorem 5.9 Pareto–Nash equivalence requires pure NE existence",
+      "paperRef": "Footnote 7 (p. 488) & arXiv Thm. 5.9 (p. 32)",
+      "resultId": "companion_5_9",
+      "leanDecl": "GameTheoryLib.Papers.Candogan2011.Companion.theorem5_9",
+      "file": "GameTheoryLib/Papers/Candogan2011.lean",
+      "line": 577,
+      "printed": "arXiv v2 Theorem 5.9 states that a nonstrategic shift makes the set of Pareto-optimal profiles coincide with the set of pure Nash equilibria.",
+      "issue": "Every finite game has at least one Pareto-optimal profile, so equality with the pure Nash set is impossible when no pure Nash equilibrium exists.",
+      "counterexample": "In Matching Pennies, the pure Nash set is empty while Pareto-optimal profiles always exist; Footnote 7's one-way inclusion still holds unconditionally.",
+      "latexFix": "Add the hypothesis that the game possesses at least one pure Nash equilibrium to Theorem 5.9."
+    },
+    {
+      "id": "zero-sum-n-players",
+      "kind": "strengthening",
+      "title": "Normalized harmonic zero-sum inclusion generalizes to N players with equal action counts",
+      "paperRef": "§5.3 & Theorem 5.7, p. 493",
+      "resultId": "thm5_7",
+      "leanDecl": "GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum",
+      "file": "GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean",
+      "line": 57,
+      "printed": "The paper states that normalized two-player harmonic games with equal action counts are zero-sum.",
+      "issue": "The same proof establishes $\\sum_{i=1}^N u_i = 0$ for any number of players $N$ whenever all players have the same number of actions.",
+      "counterexample": "Proved for arbitrary finite player sets $N$ in `normalizedHarmonicSubspace_le_zeroSum`, strictly strengthening the two-player statement.",
+      "latexFix": "Optionally note in §5.3 that the zero-sum property extends verbatim to $N$-player normalized harmonic games with equal action counts."
+    }
+  ]
+}
