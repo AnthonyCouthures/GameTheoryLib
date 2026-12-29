@@ -413,6 +413,59 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
   applies after every history.
 \end{proof}
 
+\begin{theorem}[Solvability of the coupled recursion]
+  \label{thm:lq-nash-solvability}
+  \lean{GameTheoryLib.NashLQGame.HasConvexCosts, GameTheoryLib.NashLQGame.HasConvexCosts.posSemidef_riccati, GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_iff, GameTheoryLib.NashLQGame.isUnit_responseMatrix_iff, GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_subsingleton, GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_common, GameTheoryLib.NashLQGame.scaleEffort, GameTheoryLib.NashLQGame.HasConvexCosts.eventually_wellPosed, GameTheoryLib.NashLQGame.HasConvexCosts.exists_isFeedbackNash_of_subsingleton, GameTheoryLib.NashLQGame.HasConvexCosts.eventually_exists_isFeedbackNash}
+  \leanok
+  \uses{def:lq-coupled-riccati, thm:lq-feedback-nash}
+  Let $Q_{i,s}\succeq0$, $R_{i,-i,t}\succeq0$ and $R_{ii,t}\succ0$. Then
+  $P_{i,s}\succeq0$, and the recursion of Definition~\ref{def:lq-coupled-riccati}
+  is solvable if and only if every $\Phi_t$ is invertible. This is equivalent to
+  the invertibility of
+  \[
+    I+\sum_{i=1}^2 B_{i,t}R_{ii,t}^{-1}B_{i,t}^\top P_{i,t+1}.
+  \]
+  The recursion is solvable, so a feedback Nash equilibrium exists, if
+  \begin{enumerate}
+    \item the state is a scalar, or
+    \item the two players have the same cost, or
+    \item all effort weights are multiplied by a sufficiently large $\rho$.
+  \end{enumerate}
+  The sign conditions and the invertibility test are
+  from~\cite[Corollary~6.1 and Remark~6.5]{BasarOlsder1999}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:lq-coupled-riccati, thm:lq-feedback-nash}
+  Each Riccati step is a sum of congruences of positive semidefinite matrices,
+  so $P_{i,s}\succeq0$ and $H_{i,t}\succ0$. Write
+  $\Phi_t=D+UV$ with $D=\operatorname{diag}(R_{11},R_{22})$, $V=(B_1\;B_2)$ and
+  $U$ the stack of $B_i^\top P_i$. Then $\det\Phi_t=\det D\,\det(I+VD^{-1}U)$.
+  For a scalar state, $I+VD^{-1}U\ge1$. For equal costs, $P_1=P_2=P$ and
+  $\Phi_t=D+V^\top PV\succ0$. For large $\rho$, go backward in time: if
+  $P_{i,t+1}$ converges as $\rho\to\infty$, then $\rho^{-1}\Phi_t\to D$, so
+  $\Phi_t$ is invertible for large $\rho$ and $\rho K_t$ converges. Hence $P_{i,t}$
+  converges.
+\end{proof}
+
+\begin{proposition}[A planar game without an equilibrium]
+  \label{prop:planar-lq-nash}
+  \lean{GameTheoryLib.Examples.PlanarLQNash.game, GameTheoryLib.Examples.PlanarLQNash.hasConvexCosts, GameTheoryLib.Examples.PlanarLQNash.not_isNashEquilibrium_stageGame, GameTheoryLib.Examples.PlanarLQNash.not_exists_isFeedbackNash, GameTheoryLib.Examples.PlanarLQNash.not_wellPosed}
+  \leanok
+  \uses{thm:lq-feedback-nash, thm:lq-nash-solvability}
+  Let $x_1=x_0+(u,v)$ in $\R^2$. Player~$1$ pays $u^2+(x_{1,1}+2x_{1,2})^2$ and
+  player~$2$ pays $v^2+(2x_{1,1}+x_{1,2})^2$. The sign conditions of
+  Theorem~\ref{thm:lq-nash-solvability} hold, but there is no feedback Nash
+  equilibrium.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:lq-feedback-nash}
+  At $x_0=(1,0)$ the best-response equations are $2u+2v=-1$ and $2u+2v=-2$.
+\end{proof}
+
 \begin{proposition}[Two asymmetric controllers on a scalar state]
   \label{prop:scalar-lq-nash-example}
   \lean{GameTheoryLib.Examples.ScalarLQNash.game, GameTheoryLib.Examples.ScalarLQNash.det_responseMatrix, GameTheoryLib.Examples.ScalarLQNash.wellPosed, GameTheoryLib.Examples.ScalarLQNash.gain_eq, GameTheoryLib.Examples.ScalarLQNash.feedback_eq, GameTheoryLib.Examples.ScalarLQNash.riccati_zero, GameTheoryLib.Examples.ScalarLQNash.isFeedbackNash, GameTheoryLib.Examples.ScalarLQNash.cost_le_deviation, GameTheoryLib.Examples.ScalarLQNash.row_deviation, GameTheoryLib.Examples.ScalarLQNash.col_deviation, GameTheoryLib.Examples.ScalarLQNash.asymmetric_gains, GameTheoryLib.Examples.ScalarLQNash.asymmetric_costs}

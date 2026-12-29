@@ -188,7 +188,8 @@ GameTheoryLib/
 │       └── Nash/                           non-zero-sum LQ feedback Nash games (Phase 4C)
 │           ├── Defs.lean                     NashLQGame, joint response matrix & coupled recursion
 │           ├── CoupledRiccati.lean           symmetry, stationarity & unique stage Nash profiles
-│           └── Verification.lean             cost identities, unilateral bounds & feedback Nash
+│           ├── Verification.lean             cost identities, unilateral bounds & feedback Nash
+│           └── Existence.lean                solvability for scalar states, equal costs & large effort weights
 │
 ├── Information.lean                    (umbrella)
 ├── Information/                        information structures and decentralized decisions
@@ -516,7 +517,7 @@ Active module flow:
   MathlibExtras/SchurComplement + Dynamic/LQ/ZeroSum/Defs ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
   NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/Nash/Defs
   MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
-      ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification
+      ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification ──► Dynamic/LQ/Nash/Existence
   Dynamic/Invariance ──► Dynamic/{InvariantCover, Reachability}
   Coalitional/Defs ──► Coalitional/Core ──► Coalitional/Domination
   MathlibExtras/FinsetInversion + Coalitional/Defs ──► Coalitional/Dividend ──► Coalitional/HartMasColell

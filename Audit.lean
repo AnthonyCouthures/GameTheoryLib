@@ -265,6 +265,12 @@ run_cmd do
 #print axioms GameTheoryLib.NashLQGame.costToGo_eq
 #print axioms GameTheoryLib.NashLQGame.WellPosed.le_costToGo
 #print axioms GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_iff
+#print axioms GameTheoryLib.NashLQGame.isUnit_responseMatrix_iff
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_subsingleton
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_common
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.eventually_wellPosed
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.eventually_exists_isFeedbackNash
 
 -- Phase 4D · Decentralized teams and Radner optimality
 #print axioms GameTheoryLib.MathlibExtras.isMinOn_of_coordinatewise
@@ -761,6 +767,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
 #print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
 #print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
+#print axioms GameTheoryLib.Examples.PlanarLQNash.not_exists_isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQ.wellPosed_iff
 #print axioms GameTheoryLib.Examples.ScalarLQ.boundary_saddle
 #print axioms GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt
