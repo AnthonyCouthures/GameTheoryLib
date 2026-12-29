@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.Repeated.Discounted.PureMinmax
 
-import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Linarith
@@ -68,22 +67,6 @@ private theorem tail_reward (a : G.stage.Profile) (L : ℕ) (y : ℕ → G.stage
   congr 1
   funext n
   rw [punishmentPath, ite_eq_right (by omega), show t + n - L = t - L + n by omega]
-
-/-- At the limit the geometric sum is the fixed length `L`. After division
-by the current weight, the required margin is independent of the discount. -/
-private theorem reward_incentive {u w M C : ℝ} {L : ℕ}
-    (hL : M - w + C < L * (w - u)) :
-    ∀ᶠ δ in 𝓝[<] (1 : ℝ),
-      (1 - δ) * M + δ * ((1 - δ ^ L) * u + δ ^ L * w) ≤ w - (1 - δ) * C := by
-  have hc : Continuous (fun δ : ℝ => δ * (∑ n ∈ Finset.range L, δ ^ n) * (w - u)) := by
-    fun_prop
-  have he : ∀ᶠ δ in 𝓝 (1 : ℝ),
-      M - w + C < δ * (∑ n ∈ Finset.range L, δ ^ n) * (w - u) :=
-    hc.continuousAt.eventually (lt_mem_nhds (by simpa using hL))
-  filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with δ h hδ
-  have h₁ : δ < 1 := hδ
-  have hm := mul_le_mul_of_nonneg_right h.le (sub_nonneg.mpr h₁.le)
-  linear_combination hm + δ * (w - u) * geom_sum_mul_neg δ L
 
 private theorem during_punishment {u w d M b r : ℝ} (L : ℕ)
     (hu : u ≤ d) (hd : d < w) (hwr : w ≤ r) (hs : b = u ∨ w < r) :
@@ -174,7 +157,7 @@ theorem exists_fixed_punishment_length [Finite N] (hb : ∀ i, S.BoundedPayoff i
       (eventually_gt_atTop ((M i - w i i + C i) / (w i i - S.payoff (a i) i)))).mono
         fun L h => (div_lt_iff₀ hpos).mp h
   obtain ⟨L, hL⟩ := hlarge.exists
-  have hreward := eventually_all.mpr fun i => reward_incentive (hL i)
+  have hreward := eventually_all.mpr fun i => eventually_discounted_block_le (hL i)
   have hblock := eventually_all.mpr fun i => eventually_all.mpr fun j =>
     during_punishment (M := M i) (b := S.payoff (a j) i) L (hu i) (hlt i) (hmin i j)
       ((hsep i j).imp_left fun e => by rw [e])

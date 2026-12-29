@@ -1737,9 +1737,9 @@ for $\eta>0$.
 
 ## 10 Discounted repeated games
 
-The [Phase 10 outline](plans/REPEATED_FOLK.md) starts with perfect monitoring.
-Later subphases cover mixed minmax (10B2), public monitoring (10C–10D) and
-other observation structures (10E).
+The [Phase 10 outline](plans/REPEATED_FOLK.md) moves from perfect to imperfect
+public monitoring. Later subphases cover the public monitoring folk theorem
+(10D) and other observation structures (10E).
 
 ### 10A Pure strategies and Nash reversion
 
@@ -1774,6 +1774,40 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan & Read.** [Implementation plan and proof notes](plans/10B1.md).
 `[MS06]` §§2.3–2.6, 3.3–3.5 and 3.7, `[MSZ20]` §§13.6–13.7,
 `[Abr88]`, `[ADS94]`, `[FM86]`, `[FM91]` and `[Sor86]`.
+
+### 10B2 Behavioral strategies and the mixed-minmax folk theorem
+
+- [x] Define [behavioral play and prove the one-shot deviation principle](GameTheoryLib/Repeated/Discounted/Behavioral.lean).
+  Identify [bounded recursive values](GameTheoryLib/MathlibExtras/DiscountedExpectation.lean)
+  with [expected discounted sums](GameTheoryLib/MathlibExtras/DiscountedTrajectory.lean).
+  Embedding pure strategies preserves payoffs and subgame perfection.
+- [x] Prove [self-generation and indifference on support](GameTheoryLib/Repeated/Discounted/BehavioralGeneration.lean),
+  [independent mixed minmax attainment and two-player minimax](GameTheoryLib/Repeated/Discounted/MixedMinmax.lean)
+  and the [lower bound for every behavioral SPE](GameTheoryLib/Repeated/Discounted/MixedIncentives.lean).
+- [x] Use [realized-action compensation](GameTheoryLib/Repeated/Discounted/MixedBlock.lean)
+  and fixed-length punishments to prove the [mixed-minmax folk theorem](GameTheoryLib/Repeated/Discounted/MixedFolk.lean).
+  Full dimension and strict individual rationality suffice even on the lower boundary.
+- [x] [Separate pure and behavioral payoffs, and independent and privately correlated punishments](GameTheoryLib/Examples/Repeated/MixedMinimaxPunishment.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10B2.md).
+`[MS06]` §§2.1.3–2.1.4, 2.7.1, 3.2.4 and 3.8, `[FM86]` and `[FM91]`.
+
+### 10C Imperfect public monitoring
+
+- [x] Define [public plans](GameTheoryLib/Repeated/PublicMonitoring/Strategies.lean).
+  Prove [public best replies](GameTheoryLib/Repeated/PublicMonitoring/BestReply.lean),
+  the [one-shot test against private deviations](GameTheoryLib/Repeated/PublicMonitoring/Deviation.lean)
+  and [equivalence with behavioral SPE under perfect monitoring](GameTheoryLib/Repeated/PublicMonitoring/Perfect.lean).
+- [x] Prove [self-generation and factorization](GameTheoryLib/Repeated/PublicMonitoring/SelfGeneration.lean)
+  with and without finite public lotteries, [compactness](GameTheoryLib/Repeated/PublicMonitoring/Compact.lean),
+  [iteration from the feasible hull](GameTheoryLib/Repeated/PublicMonitoring/Iteration.lean)
+  and [discount comparison and local self-generation](GameTheoryLib/Repeated/PublicMonitoring/Discount.lean).
+- [x] Prove [Blackwell monotonicity with public correlation](GameTheoryLib/Repeated/PublicMonitoring/BlackwellOrder.lean).
+  Solve the grim and forgiving incentives and exhibit strict payoff-set inclusion
+  in the [noisy prisoners' dilemma](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10C.md).
+`[MS06]` §§7.1–7.4, `[APS90]` and `[Kan92]`.
 
 ---
 

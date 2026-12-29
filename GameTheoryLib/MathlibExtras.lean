@@ -4,6 +4,8 @@ public import GameTheoryLib.MathlibExtras.Brouwer
 public import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 public import GameTheoryLib.MathlibExtras.CoordinateSeparation
 public import GameTheoryLib.MathlibExtras.DiscountedChain
+public import GameTheoryLib.MathlibExtras.DiscountedExpectation
+public import GameTheoryLib.MathlibExtras.DiscountedOptimum
 public import GameTheoryLib.MathlibExtras.DiscountedStream
 public import GameTheoryLib.MathlibExtras.DiscountedSum
 public import GameTheoryLib.MathlibExtras.DiscountedTrajectory

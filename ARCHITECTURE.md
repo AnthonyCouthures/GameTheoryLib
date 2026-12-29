@@ -39,10 +39,10 @@ creates collisions. `GameTheoryLib` therefore follows three strict structural ru
    `Population/NormalForm.lean`, or future `MeanField/LQ/`), never in a pillar's
    `Defs.lean` or `Basic.lean`, so core definitions stay low-coupling. Pillar
    layers (`L0`/`L1`/`L2`/`L3+` on the dependency graph) are emergent
-   longest-path depths in the acyclic import DAG, not fixed buckets: planned
-   bridges (`Information/Experiments ──► Repeated/PublicMonitoring`,
-   `Information ──► Dynamic`, and `Dynamic/LQ ──► MeanField`) naturally lift richer pillars to higher layers
-   without forcing artificial dependencies.
+   longest-path depths in the acyclic import DAG. The bridge from
+   `Information/Experiments` to `Repeated/PublicMonitoring` leaves the core
+   `RepeatedGame` independent of experiments. Planned bridges include
+   `Information ──► Dynamic` and `Dynamic/LQ ──► MeanField`.
 
 Create a new top-level pillar or subdirectory **only** when landing proved,
 `sorry`-free Lean code for it — never commit empty placeholder directories.
@@ -64,9 +64,11 @@ GameTheoryLib/
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedExpectation.lean        bounded Bellman values with arbitrary states and finite draws
+│   ├── DiscountedOptimum.lean            optimal selectors after observing a random label
 │   ├── DiscountedStream.lean             normalized averages and Bellman inequalities for sequences
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
-│   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
+│   ├── DiscountedTrajectory.lean         bounds and identities for history-dependent discounted rewards
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── Entropy.lean                      Shannon entropy of finitely supported laws
 │   ├── FinsetInversion.lean              inversion of sums over subsets
@@ -206,7 +208,7 @@ GameTheoryLib/
 │   │   ├── Basic.lean                      approachable convex targets (Blackwell's theorem)
 │   │   └── BSet.lean                       approachable targets that need not be convex
 │   ├── Discounted.lean                 (umbrella)
-│   ├── Discounted/                       pure repeated play with perfect monitoring
+│   ├── Discounted/                       pure and behavioral play with perfect monitoring
 │   │   ├── Defs.lean                       histories, strategies, paths and normalized payoffs
 │   │   ├── OneShot.lean                    subgame perfection via one-shot deviations
 │   │   ├── NashReversion.lean              credible punishment and discount thresholds
@@ -216,7 +218,13 @@ GameTheoryLib/
 │   │   ├── Convexification.lean            deterministic paths for feasible payoffs
 │   │   ├── PureMinmax.lean                 pure individual rationality and attainment
 │   │   ├── PureFolk.lean                   fixed-length punishments and pure folk theorems
-│   │   └── NonEquivalentUtilities.lean     NEU and full-dimensional games
+│   │   ├── NonEquivalentUtilities.lean     NEU and full-dimensional games
+│   │   ├── Behavioral.lean                 expected payoffs, one-shot deviations and pure embedding
+│   │   ├── BehavioralGeneration.lean       indifference on support and self-generation
+│   │   ├── MixedMinmax.lean                independent punishments and two-player security values
+│   │   ├── MixedIncentives.lean            restart after unsupported actions and the minmax bound
+│   │   ├── MixedBlock.lean                 compensation for realized payoffs during punishments
+│   │   └── MixedFolk.lean                  mixed-minmax folk theorem with a fixed punishment length
 │   ├── IncompleteInformation.lean      (umbrella)
 │   ├── IncompleteInformation/            zero-sum play with one informed player (Phase 5H)
 │   │   ├── Defs.lean                       IncompleteInfoGame, average game & expected average cost
@@ -224,6 +232,18 @@ GameTheoryLib/
 │   │   ├── Informed.lean                   splitting strategies of the informed player
 │   │   ├── Uninformed.lean                 steering strategies of the uninformed player
 │   │   └── Value.lean                      finite and uniform values (Aumann–Maschler)
+│   ├── PublicMonitoring.lean           (umbrella)
+│   ├── PublicMonitoring/                 repeated games with public signals
+│   │   ├── Defs.lean                       PublicGame, signal promises and the generating operator
+│   │   ├── Strategies.lean                 public plans, trajectories and payoff verification
+│   │   ├── Deviation.lean                  perfect public equilibrium and private deviations
+│   │   ├── BestReply.lean                  simultaneous deterministic public best replies
+│   │   ├── SelfGeneration.lean             factorization with and without public correlation
+│   │   ├── Perfect.lean                    identity experiment and behavioral SPE
+│   │   ├── Compact.lean                    compact decompositions and payoff sets
+│   │   ├── Iteration.lean                  decreasing iteration from the feasible hull
+│   │   ├── Discount.lean                   patience and local self-generation
+│   │   └── BlackwellOrder.lean             comparison of public experiments
 │   ├── Stochastic.lean                 (umbrella)
 │   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
@@ -382,6 +402,16 @@ Active module flow:
   MathlibExtras/{SimplexTracking, ProductLaw} + Repeated/Discounted/PenalCodes
       ──► Repeated/Discounted/Convexification ──► PureMinmax ──► PureFolk
   MathlibExtras/CoordinateSeparation + Repeated/Discounted/PureFolk ──► NonEquivalentUtilities
+  MathlibExtras/{DiscountedExpectation, DiscountedTrajectory, ProductLaw} + NormalForm/MixedStrategy
+      + Repeated/Discounted/OneShot ──► Behavioral ──► BehavioralGeneration
+  NormalForm/ZeroSum/Minimax + Repeated/Discounted/PureMinmax ──► MixedMinmax
+  Repeated/Discounted/{BehavioralGeneration, MixedMinmax} ──► MixedIncentives ──► MixedBlock
+  Repeated/Discounted/{MixedBlock, NonEquivalentUtilities} ──► MixedFolk
+  Information/Experiments/Defs + Repeated/Discounted/BehavioralGeneration
+      ──► Repeated/PublicMonitoring/Defs ──► Strategies ──► Deviation ──► SelfGeneration
+  MathlibExtras/DiscountedOptimum + Repeated/PublicMonitoring/Deviation ──► BestReply
+  Repeated/PublicMonitoring/SelfGeneration ──► Perfect, Discount, Compact
+  Repeated/PublicMonitoring/Compact ──► Iteration, BlackwellOrder
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
@@ -485,9 +515,8 @@ library grows.
    Approachability, IncompleteInformation}`. Splitting `NoRegret/` + `Learning/`
    into a standalone `Learning/` pillar (keeping
    `Repeated/Stochastic/NPlayer/GradientPlay.lean` inside `Repeated/Stochastic/`)
-   is planned as a dedicated structural PR ahead of
-   `Repeated/PublicMonitoring/` importing `Information/Experiments/`, so
-   static-game learning stays at L2. Longer-term directions such as
+   remains a separate structural change. Static-game learning has no
+   dependency on the experiments used by public monitoring. Longer-term directions such as
    `Information/Bayesian/` → `MechanismDesign/` and `Matching/` will be added to
    the active tree only when proved code lands.
 
@@ -588,7 +617,22 @@ library grows.
   subset strictly above pure minmax. The repeated game owns `spePayoffs` at
   a fixed discount. `S.IsPatientSPEPayoff v` quantifies over all sufficiently
   high admissible discounts for one fixed target. Simple profiles restart
-  only after a unilateral action change.
+  only after a unilateral action change. In finite games a `BehavioralProfile`
+  draws independently at each history. Its `behavioralPayoff` integrates
+  normalized rewards against `Trajectory.law`. The stage game's `mixedIR`
+  uses independent mixed minmax and the repeated game's `behavioralSPEPayoffs`
+  allows arbitrary unilateral behavioral deviations. `Enforces` tests pure
+  moves against continuations indexed by realized profiles. A state may also
+  record a punishment target and the number of periods left.
+* **`PublicGame N Y`** pairs a `RepeatedGame N` with an experiment from
+  realized action profiles to public signals in `Y`. A `Plan Ω W` chooses a
+  public lottery in each state, prescribes independent mixed actions after
+  the draw and updates the state using the draw and signal. The state can
+  be the entire public history. `Plan.IsPPE` tests deviations that also
+  remember the player's own actions. Averaging signal promises conditional
+  on the profile reuses `RepeatedGame.Enforces`. A singleton draw gives
+  `ppePayoffs`. A fixed alphabet of player count plus one suffices for
+  `correlatedPayoffs` with arbitrary finite public lotteries.
 * **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
   not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
   Its `value` is a `MathlibExtras.discountedSum` over states, which needs no
@@ -611,7 +655,8 @@ library grows.
   is better) — never a neutral `u` or `value` on a structure — so the
   direction of `≤` is readable from the field name alone. (Derived quantities
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
-* **Payoff-maximizing (higher is better):** `StrategicGame`, `RepeatedGame`, `StochasticGame`, `TwoPlayerGame`,
+* **Payoff-maximizing (higher is better):** `StrategicGame`, `RepeatedGame`, `PublicGame`,
+  `StochasticGame`, `TwoPlayerGame`,
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and
   `Information/Communication/`.

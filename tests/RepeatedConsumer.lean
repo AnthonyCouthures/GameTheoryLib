@@ -743,3 +743,169 @@ example (a : N → S.Profile) (w : N → N → ℝ) (hw : ∀ i, w i ∈ S.feasi
 end PureFolk
 
 end Discounted
+
+section Behavioral
+
+open RepeatedGame StrategicGame Filter Topology
+
+variable {N : Type*} [Fintype N] [DecidableEq N] (G : RepeatedGame N)
+  [∀ i, Finite (G.stage.strategy i)]
+
+-- Embedding pure strategies preserves payoffs and allows arbitrary behavioral deviations.
+example : G.spePayoffs ⊆ G.behavioralSPEPayoffs := by
+  rintro _ ⟨σ, hs, rfl⟩
+  exact ⟨G.toBehavioral σ, (G.isBehavioralSPE_toBehavioral_iff σ).mpr hs,
+    G.behavioralPayoff_toBehavioral σ⟩
+
+example (σ : G.BehavioralProfile) (h : G.NoBehavioralOneShotGain σ)
+    {t : ℕ} (u : G.History t) (i : N) (τ : G.BehavioralStrategy i) :
+    G.behavioralPayoff (Function.update (G.behavioralContinuation σ u) i τ) i ≤
+      G.behavioralPayoff (G.behavioralContinuation σ u) i :=
+  (G.isBehavioralSPE_iff σ).mpr h t u i τ
+
+example (σ : G.BehavioralProfile) (hs : G.IsBehavioralSPE σ) :
+    G.NoBehavioralOneShotGain σ :=
+  (G.isBehavioralSPE_iff σ).mp hs
+
+example {v : N → ℝ} (hv : v ∈ G.behavioralSPEPayoffs) : G.stage.mixedMinmax ≤ v :=
+  G.mixedMinmax_le_of_mem_behavioralSPEPayoffs hv
+
+-- After any history, every supported action has the same continuation return.
+example (σ : G.BehavioralProfile) (hs : G.IsBehavioralSPE σ)
+    {t : ℕ} (u : G.History t) (i : N) (x : G.stage.strategy i)
+    (hx : x ∈ (G.behavioralAction σ u i).weights.support) :
+    G.pureReturn (G.behavioralAction σ u)
+      (fun a => G.behavioralPayoff (G.behavioralContinuation σ (Fin.snoc u a))) i x =
+      G.behavioralPayoff (G.behavioralContinuation σ u) i :=
+  ((G.isBehavioralSPE_iff_enforces σ).mp hs t u i x).1 hx
+
+-- Repeating a mixed stage equilibrium needs only one state.
+example (α : G.stage.mixedExtension.Profile) (h : G.stage.mixedExtension.IsNashEquilibrium α) :
+    G.stage.expectedPayoff α ∈ G.behavioralSPEPayoffs := by
+  refine G.behavioralGeneration (fun _ : Unit => G.stage.expectedPayoff α)
+    (fun _ => ⟨_, fun _ => le_rfl⟩) ?_ ()
+  intro w
+  refine ⟨α, fun _ => w, ?_⟩
+  intro i x
+  rw [G.pureReturn_eq_of_const α _ i x (c := G.stage.expectedPayoff α i) (fun _ _ => rfl)]
+  constructor
+  · intro hx
+    rw [← h.expectedPayoff_eq_of_pos (lt_of_le_of_ne ((α i).weights_nonneg x)
+      (Finsupp.mem_support_iff.mp hx).symm)]
+    ring
+  · intro _
+    have hb : G.stage.expectedPayoff (deviate α i (.single x)) i ≤
+        G.stage.expectedPayoff α i := h i (.single x)
+    linarith only [mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr G.discount_lt_one.le)]
+
+variable (S : StrategicGame N ℝ) [∀ i, Finite (S.strategy i)] [∀ i, Nonempty (S.strategy i)]
+
+-- The minimizer can be chosen with its target playing a pure best reply.
+example (i : N) : ∃ α : S.mixedExtension.Profile, (∃ x, α i = .single x) ∧
+    S.expectedPayoff α i = S.mixedMinmax i ∧
+    ∀ x, S.expectedPayoff (deviate α i (.single x)) i ≤ S.mixedMinmax i := by
+  obtain ⟨α, h⟩ := S.exists_isMixedMinmax i
+  exact ⟨α, h.pure, h.payoff_eq, h.best⟩
+
+example (i j : N) (h : ∀ k, k = i ∨ k = j) (a : S.Profile) :
+    S.mixedMinmax i = ⨆ q, ⨅ p, (S.securityGame a i j).expectedCost p q :=
+  S.mixedMinmax_eq_maxmin a h
+
+-- A common punishment length certifies credible threats at all patient discounts.
+example (b : N → ℝ) (hb : ∀ i, S.mixedMinmax i < b i) (r : N → N → ℝ)
+    (hr : ∀ k, r k ∈ interior S.feasiblePayoffs) (he : ∀ k, r k k = b k)
+    (hs : ∀ k i, i ≠ k → b i < r k i) :
+    ∃ L : ℕ, 0 < L ∧ ∀ᶠ δ in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ δ) (h₁ : δ < 1) i,
+      ∃ z ∈ (S.repeated δ h₀ h₁).behavioralSPEPayoffs,
+        z i = (S.repeated δ h₀ h₁).blockPayoff b L i := by
+  obtain ⟨L, hL, h⟩ := exists_fixed_mixed_punishment_length hb r hr he hs
+  exact ⟨L, hL, h.mono fun _ hδ h₀ h₁ => (hδ h₀ h₁).1⟩
+
+example {v : N → ℝ} (hi : (interior S.feasiblePayoffs).Nonempty) (hv : v ∈ S.mixedIR) :
+    S.IsPatientBehavioralSPEPayoff v :=
+  mixedFolk_of_interior hi hv
+
+example {v : N → ℝ} (hi : (interior S.mixedIR).Nonempty) (hv : v ∈ S.feasiblePayoffs)
+    (hl : ∃ w ∈ S.mixedIR, ∀ i, w i < v i) : S.IsPatientBehavioralSPEPayoff v :=
+  mixedFolk hi hv hl
+
+end Behavioral
+
+section PublicMonitoring
+
+open PublicGame Filter Topology
+
+variable {N Y Z Ω W : Type*} [Fintype N] [DecidableEq N]
+  (D : PublicGame N Y) [Finite Y] [∀ i, Finite (D.game.stage.strategy i)]
+
+-- Private replies can condition on the past actions of the deviator.
+example [Finite Ω] (σ : D.Plan Ω W) (h : σ.NoOneShotGain)
+    (w : W) (o : Ω) (i : N) (τ : D.Deviation Ω i) :
+    σ.privatePayoff w o i τ ≤ σ.conditional w o i :=
+  σ.isPPE_iff.mpr h w o i τ
+
+-- Even outside equilibrium a public best reply exists at every state.
+example [Finite Ω] (σ : D.Plan Ω W) (i : N) [Nonempty (D.game.stage.strategy i)] :
+    ∃ f : W → Ω → D.game.stage.strategy i, ∀ w o (τ : D.Deviation Ω i),
+      σ.privatePayoff w o i τ ≤ σ.privatePayoff w o i (σ.publicReply i f w) :=
+  σ.exists_public_bestReply i
+
+example [Finite Ω] (σ : D.Plan Ω W) (h : σ.IsPPE) (w : W) :
+    σ.payoff w ∈ D.correlatedPayoffs :=
+  D.payoffs_subset_correlatedPayoffs Ω (σ.mem_payoffs h w)
+
+example : D.ppePayoffs ⊆ D.correlatedPayoffs := D.payoffs_subset_correlatedPayoffs Unit
+
+example : D.ppePayoffs = D.B D.ppePayoffs := D.ppePayoffs_eq
+
+example : D.correlatedPayoffs = convexHull ℝ (D.B D.correlatedPayoffs) :=
+  D.correlatedPayoffs_eq
+
+example : IsCompact D.correlatedPayoffs ∧ Convex ℝ D.correlatedPayoffs :=
+  ⟨D.isCompact_correlatedPayoffs, D.convex_correlatedPayoffs⟩
+
+example : IsCompact D.ppePayoffs := D.isCompact_ppePayoffs
+
+example {v : N → ℝ} (h : ∀ n : ℕ, v ∈ D.B^[n] D.game.stage.feasiblePayoffs) :
+    v ∈ D.ppePayoffs := D.iInter_iterate_B.subset (Set.mem_iInter.mpr h)
+
+example {K : Set (N → ℝ)} (hb : ∀ i, ∃ M, ∀ v ∈ K, |v i| ≤ M) (h : K ⊆ D.B K) :
+    D.B K ⊆ D.ppePayoffs :=
+  D.selfGeneration_B hb h
+
+example {K : Set (N → ℝ)} (hb : ∀ i, ∃ M, ∀ v ∈ K, |v i| ≤ M)
+    (h : K ⊆ convexHull ℝ (D.B K)) : K ⊆ D.correlatedPayoffs :=
+  h.trans (D.selfGeneration_convexHull hb h)
+
+example {d : ℝ} (hd : D.game.discount < d) (h₁ : d < 1) (hc : Convex ℝ D.ppePayoffs) :
+    D.ppePayoffs ⊆ (D.atDiscount d (D.game.discount_nonneg.trans hd.le) h₁).ppePayoffs :=
+  D.ppePayoffs_higher_discount hd h₁ hc
+
+example {d : ℝ} (hd : D.game.discount < d) (h₁ : d < 1) :
+    D.correlatedPayoffs ⊆ (D.atDiscount d (D.game.discount_nonneg.trans hd.le) h₁).correlatedPayoffs :=
+  D.correlatedPayoffs_higher_discount hd h₁
+
+example {K : Set (N → ℝ)} (hk : IsCompact K) (hc : Convex ℝ K) (hl : D.LocallySelfGenerating K) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1), K ⊆ (D.atDiscount d h₀ h₁).ppePayoffs :=
+  (D.eventually_selfGeneration hk hc hl).mono fun _ h h₀ h₁ =>
+    (h h₀ h₁).1.trans (h h₀ h₁).2
+
+variable (H : RepeatedGame N) [∀ i, Finite (H.stage.strategy i)]
+
+example (σ : H.BehavioralProfile) :
+    ((perfect H).ofPublicProfile σ).IsPPE ↔ H.IsBehavioralSPE σ := isPPE_perfect_iff H σ
+
+example : (perfect H).ppePayoffs = H.behavioralSPEPayoffs := ppePayoffs_perfect H
+
+-- The two signal spaces can be unrelated, including in cardinality.
+example [Finite Z] {P : Experiment H.stage.Profile Y} {Q : Experiment H.stage.Profile Z}
+    (h : Q.IsGarblingOf P) (hc : Convex ℝ (PublicGame.mk H Q).ppePayoffs) :
+    (PublicGame.mk H Q).ppePayoffs ⊆ (PublicGame.mk H P).ppePayoffs :=
+  ppePayoffs_subset_of_garbling H h hc
+
+example [Finite Z] {P : Experiment H.stage.Profile Y} {Q : Experiment H.stage.Profile Z}
+    (h : Q.IsGarblingOf P) :
+    (PublicGame.mk H Q).correlatedPayoffs ⊆ (PublicGame.mk H P).correlatedPayoffs :=
+  correlatedPayoffs_subset_of_garbling H h
+
+end PublicMonitoring

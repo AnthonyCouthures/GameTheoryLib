@@ -23,6 +23,17 @@ example {ι : Type*} [Finite ι] {f : StdSimplex ℝ ι → ℝ} (hf : Continuou
   rwa [iConvexComb_map, show (p.map StdSimplex.single).sConvexComb = p from
     StdSimplex.iConvexComb_single p] at h
 
+-- Four labels suffice for any target in a three-dimensional hull.
+example {K : Set (Fin 3 → ℝ)} {v : Fin 3 → ℝ} (hv : v ∈ convexHull ℝ K) :
+    ∃ (p : StdSimplex ℝ (Fin 4)) (z : Fin 4 → Fin 3 → ℝ),
+      (∀ i, z i ∈ K) ∧ ∑ i, p.weights i • z i = v :=
+  exists_fin_simplex_of_mem_convexHull hv (by simp)
+
+-- The averaging index itself need not be finite.
+example (p : StdSimplex ℝ ℕ) (f : ℕ → Bool → ℝ) :
+    (fun j => p.iConvexComb fun i => f i j) ∈ convexHull ℝ (Set.range f) :=
+  average_mem_convexHull p (fun _ => Set.mem_range_self _)
+
 end ConcaveEnvelopes
 
 section CoordinateSeparation
@@ -89,6 +100,42 @@ example {β c : ℝ} (hβ : |β| < 1) (h : ∀ s, |(P s).iConvexComb (discounted
 
 end DiscountedChains
 
+section DiscountedExpectations
+
+open Convexity
+
+variable {X W : Type*} {δ M : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
+
+include h₀ h₁
+
+example (p : StdSimplex ℝ X) (f : ℕ → X → ℝ) (hf : ∀ t x, |f t x| ≤ M) :
+    discountedAverage δ (fun t => p.iConvexComb (f t)) =
+      p.iConvexComb (fun x => discountedAverage δ fun t => f t x) :=
+  discountedAverage_iConvexComb p f h₀ h₁ hf
+
+-- A bounded value exists even on an infinite state space with no topology.
+example (p : W → StdSimplex ℝ X) (step : W → X → W) (r : W → X → ℝ)
+    (hr : ∀ w x, |r w x| ≤ M) :
+    ∃ V : W → ℝ, ∀ w, V w = (p w).iConvexComb fun x => (1 - δ) * r w x + δ * V (step w x) := by
+  obtain ⟨V, _, hV⟩ := exists_discounted_value p step r h₀ h₁ hr
+  exact ⟨V, hV⟩
+
+end DiscountedExpectations
+
+section DiscountedOptima
+
+open Convexity
+
+-- The policy can select a different optimal action for each observed label.
+example {W : Type*} (r : W → Bool → Bool → ℝ) (hr : ∀ w b x, |r w b x| ≤ 1) :
+    ∃ f : W → Bool → Bool, ∀ w b x, r w b x ≤ r w b (f w b) := by
+  obtain ⟨_, f, _, _, h⟩ := exists_discounted_maximum
+    (fun _ => (.barycenter : StdSimplex ℝ Bool)) (fun _ _ _ => .single ()) r
+    (fun w _ _ => w) le_rfl zero_le_one zero_le_one hr
+  exact ⟨f, by simpa using h⟩
+
+end DiscountedOptima
+
 section DiscountedStreams
 
 variable {δ M : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
@@ -115,6 +162,13 @@ example {r w : ℕ → ℝ} (hr : ∀ t, |r t| ≤ M) (hw : ∀ t, |w t| ≤ M)
     discountedAverage δ r = w 0 :=
   discountedAverage_eq_of_rec h₀ h₁ hr hw h
 
+omit h₀ h₁ in
+open Filter Topology in
+example {u w C : ℝ} {L : ℕ} (hL : M - w + C < L * (w - u)) :
+    ∀ᶠ d in 𝓝[<] (1 : ℝ),
+      (1 - d) * M + d * ((1 - d ^ L) * u + d ^ L * w) ≤ w - (1 - d) * C :=
+  eventually_discounted_block_le hL
+
 end DiscountedStreams
 
 section DiscountedTrajectories
@@ -135,6 +189,22 @@ example {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
       have he : 1 + β * (1 / (1 - β)) = 1 / (1 - β) := by field_simp; ring
       linarith
   rwa [Convexity.iConvexComb_const, add_zero] at h
+
+-- A constant normalized reward of one pays one for every history-dependent law.
+example {X : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
+    (p : (n : ℕ) → (Fin n → X) → Convexity.StdSimplex ℝ X) {β : ℝ} (h₀ : 0 ≤ β) (h₁ : β < 1) :
+    ∫ _ : ℕ → X, ∑' n : ℕ, β ^ n * (1 - β) ∂Trajectory.law p = 1 := by
+  refine Trajectory.integral_tsum_eq p (W := fun _ _ => 1) (r := fun _ _ _ => 1 - β)
+    h₀ h₁ (fun _ _ _ => le_rfl) (fun _ _ => le_rfl) fun n u => ?_
+  simp
+
+-- Discrete trajectory expectations need no ambient measurable-space instance.
+example {X : Type*} [Finite X] (p : (n : ℕ) → (Fin n → X) → Convexity.StdSimplex ℝ X)
+    {d : ℝ} (h₀ : 0 ≤ d) (h₁ : d < 1) :
+    Trajectory.expectedSum d p (fun _ _ _ => 1 - d) = 1 := by
+  refine Trajectory.expectedSum_eq p (W := fun _ _ => 1) h₀ h₁
+    (fun _ _ _ => le_rfl) (fun _ _ => le_rfl) fun _ _ => ?_
+  simp
 
 end DiscountedTrajectories
 
@@ -701,6 +771,14 @@ end SmallSupport
 section StdSimplex
 
 open Convexity MeasureTheory
+
+example {R : Type*} [CommSemiring R] [PartialOrder R] [IsStrictOrderedRing R] (x : Fin 3 → Bool) :
+    independentProduct (fun i => .single (x i)) = (.single x : StdSimplex R (Fin 3 → Bool)) :=
+  independentProduct_single x
+
+example {X : Type*} (p : StdSimplex ℝ X) (f g : X → ℝ) :
+    (p.iConvexComb fun x => f x + g x) = p.iConvexComb f + p.iConvexComb g :=
+  iConvexComb_add p f g
 
 attribute [local instance] ConvexSpace.ofModule in
 example {X E : Type*} [MeasurableSpace X] [Finite X] [MeasurableSingletonClass X]

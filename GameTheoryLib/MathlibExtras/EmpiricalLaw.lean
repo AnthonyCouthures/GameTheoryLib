@@ -180,13 +180,8 @@ theorem iConvexComb_independentProduct_kernel {Ψ : ι → Type*}
 theorem map_independentProduct {Ψ : ι → Type*} (g : ∀ i, Ω i → Ψ i) :
     ((independentProduct p).map fun x i => g i (x i)) =
       independentProduct fun i => (p i).map (g i) := by
-  have hsingle (y : ∀ i, Ψ i) : independentProduct (fun i => .single (y i)) =
-      (.single y : StdSimplex ℝ (∀ i, Ψ i)) := by
-    classical
-    refine StdSimplex.weights_inj.mp (Finsupp.ext fun z => ?_)
-    simp [Finsupp.single_apply, Finset.prod_ite_zero, funext_iff]
   have h := iConvexComb_independentProduct_kernel p fun i ω => .single (g i ω)
-  simpa only [hsingle, iConvexComb_single_comp] using h
+  simpa only [independentProduct_single, iConvexComb_single_comp] using h
 
 variable {Y : Type*} [Fintype Y] (f : ∀ i, Ω i → Y) {m : StdSimplex ℝ Y}
 
