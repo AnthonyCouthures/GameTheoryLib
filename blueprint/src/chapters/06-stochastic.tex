@@ -1181,7 +1181,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{theorem}[Regret of dual averaging]
   \label{thm:dual-averaging-regret}
-  \lean{GameTheoryLib.MathlibExtras.add_sq_norm_sub_le_of_isMinOn, GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling, GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_le, GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling, GameTheoryLib.Examples.OnlineLinear.regret_eq}
+  \lean{GameTheoryLib.MathlibExtras.add_sq_norm_sub_le_of_isMinOn, GameTheoryLib.MathlibExtras.IsMirrorMap.sq_norm_sub_le_fenchelCoupling, GameTheoryLib.MathlibExtras.IsMirrorMap.fenchelCoupling_le, GameTheoryLib.NoRegret.sum_inner_le_fenchelCoupling}
   \leanok
   \uses{def:dual-averaging}
   Let $h$ be $m$-strongly convex on $K$ with $m>0$. For arbitrary vectors $v_k$, every
@@ -1190,8 +1190,6 @@ feasible set of a game with continuous actions. All feedback is exact.
     \sum_{k<n}\gamma_k\langle v_k,p-x_k\rangle\;\le\;
     F_h(p,y_0)+\frac{1}{2m}\sum_{k<n}\gamma_k^2\|v_k\|^2 .
   \]
-  For payoffs that alternate between $1$ and $-1$ on $[-1,1]$, Euclidean steps
-  $\eta\le1$ have regret exactly $T\eta$ after $2T$ rounds. The bound adds at most $1/(2\eta)$.
 \end{theorem}
 
 \begin{proof}
@@ -1201,6 +1199,25 @@ feasible set of a game with continuous actions. All feedback is exact.
   $F_h(p,y)\ge\frac m2\|p-Q(y)\|^2\ge0$. With Young's inequality this gives
   $F_h(p,y')\le F_h(p,y)+\langle y'-y,Q(y)-p\rangle+\|y'-y\|^2/(2m)$.
   Apply it to each update and add up the inequalities.
+\end{proof}
+
+\begin{proposition}[Alternating payoffs]
+  \label{prop:alternating-payoffs}
+  \lean{GameTheoryLib.Examples.OnlineLinear.regret_eq, GameTheoryLib.Examples.OnlineLinear.regret_le}
+  \leanok
+  \uses{def:dual-averaging, thm:dual-averaging-regret}
+  Let $h(x)=x^2/2$ on $[-1,1]$, and let the payoffs $v_k=(-1)^k$ alternate between $1$ and $-1$.
+  Dual averaging from the score $0$ with a constant step $0<\eta\le1$ has regret exactly $T\eta$
+  after $2T$ rounds, against every fixed point. The bound of
+  Theorem~\ref{thm:dual-averaging-regret} adds at most $1/(2\eta)$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:dual-averaging, thm:dual-averaging-regret}
+  The score is $0$ in even rounds and $\eta$ in odd rounds, and the projection to $[-1,1]$ does
+  not move these points. So the learner loses $\eta$ in every two rounds, while a fixed point
+  breaks even. In the bound, $F_h(p,0)=p^2/2\le1/2$ and $\|v_k\|=1$. Divide by $\eta$.
 \end{proof}
 
 \begin{proposition}[Projection to a disc]
@@ -1251,7 +1268,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{proposition}[Stable sets and equilibria]
   \label{prop:variational-stability}
-  \lean{GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff, GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed, GameTheoryLib.MathlibExtras.IsVariationallyStable.convex, GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.not_strictlyMonotoneOn}
+  \lean{GameTheoryLib.MathlibExtras.SolvesVI.isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.solvesVI_iff, GameTheoryLib.MathlibExtras.IsVariationallyStable.eq_of_isVariationallyStable, GameTheoryLib.MathlibExtras.IsVariationallyStable.isClosed, GameTheoryLib.MathlibExtras.IsVariationallyStable.convex, GameTheoryLib.ConstrainedGame.solvesVI_of_isNashEquilibrium, GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable}
   \leanok
   \uses{def:variational-stability, def:vi-monotone, thm:constrained-game-vi}
   A solution of the variational inequality for a strictly monotone field is stable. If $F$
@@ -1259,8 +1276,6 @@ feasible set of a game with continuous actions. All feedback is exact.
   solution set of the variational inequality. In a game with convex action sets and
   differentiable payoffs, a stable set for the weighted gradients consists of the pure Nash
   equilibria~\cite[Proposition~2.7]{MertikopoulosZhou2019}, even if payoffs are not concave.
-  For the loss $\sqrt{1+x}$ on $[0,1]$, the point $0$ is stable although the derivative is
-  decreasing.
 \end{proposition}
 
 \begin{proof}
@@ -1274,6 +1289,21 @@ feasible set of a game with continuous actions. All feedback is exact.
   payoff, because the derivative along the segment is nonpositive.
 \end{proof}
 
+\begin{proposition}[Stability without monotonicity]
+  \label{prop:square-root-loss}
+  \lean{GameTheoryLib.Examples.SquareRootLoss.isVariationallyStable, GameTheoryLib.Examples.SquareRootLoss.not_strictlyMonotoneOn}
+  \leanok
+  \uses{def:variational-stability, def:vi-monotone}
+  For the loss $\sqrt{1+x}$ on $[0,1]$, the point $0$ is variationally stable for the derivative,
+  although the derivative is decreasing and therefore not strictly monotone.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The derivative $1/(2\sqrt{1+x})$ is positive, so its product with $x-0$ is nonnegative and
+  vanishes only at $x=0$. It is larger at $0$ than at $1$.
+\end{proof}
+
 \begin{definition}[Learning dynamics]
   \label{def:learning-dynamics}
   \lean{GameTheoryLib.IsDualAveraging, GameTheoryLib.ConstrainedGame.isDualAveraging_iff}
@@ -1285,7 +1315,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{theorem}[Convergence of dual averaging]
   \label{thm:dual-averaging-convergence}
-  \lean{GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator, GameTheoryLib.IsDualAveraging.tendsto_infDist, GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI, GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto, GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le, GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le, GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging}
+  \lean{GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator, GameTheoryLib.IsDualAveraging.tendsto_infDist, GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI, GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto, GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le, GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le}
   \leanok
   \uses{def:learning-dynamics, def:variational-stability}
   Let $K$ be compact, $F$ continuous on $K$, $h$ strongly convex, $\gamma_n\ge0$,
@@ -1326,18 +1356,34 @@ feasible set of a game with continuous actions. All feedback is exact.
   $\Omega/(\gamma n)+\gamma V^2/(2m)$ for each constant step $\gamma$.
 \end{proof}
 
+\begin{proposition}[Learning in the coupled quadratic game]
+  \label{prop:coupled-quadratic-learning}
+  \lean{GameTheoryLib.Examples.CoupledQuadratic.tendsto_dualAveraging}
+  \leanok
+  \uses{def:learning-dynamics, prop:coupled-quadratic}
+  In the game of Proposition~\ref{prop:coupled-quadratic}, dual averaging with the steps
+  $\gamma_n=1/(n+1)^p$, where $1/2<p\le1$, converges to the equilibrium $(1,1/2)$. This holds for
+  every strongly convex regularizer and any initial score.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:dual-averaging-convergence, prop:coupled-quadratic}
+  The field is strongly monotone and Lipschitz, and the unit square is compact. The steps satisfy
+  $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$, so
+  Theorem~\ref{thm:dual-averaging-convergence}(1) applies.
+\end{proof}
+
 \begin{theorem}[Learning without knowing the weights]
   \label{thm:decentralized-learning}
-  \lean{GameTheoryLib.IsDualAveraging.rescale, GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable, GameTheoryLib.ConstrainedGame.tendsto_of_strictlyMonotoneOn, GameTheoryLib.Examples.WeightedLearning.not_isVariationallyStable, GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging}
+  \lean{GameTheoryLib.IsDualAveraging.rescale, GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable, GameTheoryLib.ConstrainedGame.tendsto_of_strictlyMonotoneOn}
   \leanok
   \uses{def:learning-dynamics, def:variational-stability}
   Let $S$ be variationally stable for the field that scales the gradient of player $i$ by
   some $r_i>0$. Under the assumptions of Theorem~\ref{thm:dual-averaging-convergence},
   players who follow their own unscaled gradients with their own regularizers approach $S$.
   In particular, they converge to a Nash equilibrium if the field is strictly monotone for
-  some weights. On $[-1,1]^2$, let two players maximize
-  $w_i(-(x+y)^2/2-(x^2+y^2)/4)$ with $w=(100,1)$. The equilibrium $0$ is not stable for the
-  unscaled gradients, but play converges to it.
+  some weights.
 \end{theorem}
 
 \begin{proof}
@@ -1346,6 +1392,26 @@ feasible set of a game with continuous actions. All feedback is exact.
   Replace the score $y_i$ by $r_iy_i$ and the regularizer $h_i$ by $r_ih_i$. The play is
   unchanged and follows dual averaging for the scaled field with regularizer
   $\sum_ir_ih_i(x_i)$, which is strongly convex.
+\end{proof}
+
+\begin{proposition}[Players with different payoff scales]
+  \label{prop:weighted-learning}
+  \lean{GameTheoryLib.Examples.WeightedLearning.not_isVariationallyStable, GameTheoryLib.Examples.WeightedLearning.tendsto_dualAveraging}
+  \leanok
+  \uses{def:learning-dynamics, def:variational-stability, thm:constrained-game-vi}
+  On $[-1,1]^2$, let two players maximize $w_i(-(x+y)^2/2-(x^2+y^2)/4)$ with $w=(100,1)$. The
+  equilibrium $0$ is not variationally stable for the unscaled gradients. But players who follow
+  these gradients converge to it, for all strongly convex regularizers and all steps
+  $\gamma_n\ge0$ with $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:decentralized-learning}
+  At $(-1/2,1)$, the inner product of the negative unscaled gradients with the position is
+  $-23/2<0$. If each gradient is scaled by $1/w_i$, the inner product at $(x,y)$ is
+  $(x+y)^2+(x^2+y^2)/2$. So $0$ is stable for this scaling, and
+  Theorem~\ref{thm:decentralized-learning} applies.
 \end{proof}
 
 \begin{proposition}[Monotonicity is not enough]
@@ -1392,14 +1458,13 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{proposition}[Potentials of mixed extensions]
   \label{prop:mixed-potential}
-  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension, GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension, GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension, GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension, GameTheoryLib.StrategicGame.exists_isWeightedPotential_mixedExtension_iff, GameTheoryLib.StrategicGame.isExactPotentialGame_mixedExtension_iff, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
+  \lean{GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension, GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension, GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension, GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension, GameTheoryLib.StrategicGame.exists_isWeightedPotential_mixedExtension_iff, GameTheoryLib.StrategicGame.isExactPotentialGame_mixedExtension_iff}
   \leanok
   \uses{def:strategic-mixed-extension, def:potential-games}
   The expected value of a weighted potential under independent mixed strategies is a
   potential of the mixed extension with the same weights. Conversely, a weighted potential
   of the mixed extension restricts to one of the
-  game~\cite[Lemma~2.10]{MondererShapley1996}. In the two-player coordination game, the
-  uniform profile is a mixed equilibrium that does not maximize the expected potential.
+  game~\cite[Lemma~2.10]{MondererShapley1996}.
 \end{proposition}
 
 \begin{proof}
@@ -1410,9 +1475,25 @@ feasible set of a game with continuous actions. All feedback is exact.
   the potential at pure actions.
 \end{proof}
 
+\begin{proposition}[Uniform play in the coordination game]
+  \label{prop:coordination-uniform}
+  \lean{GameTheoryLib.Examples.Coordination.isExactPotential, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
+  \leanok
+  \uses{def:nash-eq, def:strategic-mixed-extension, def:potential-games}
+  In the two-player coordination game, each player has the same two actions and earns one if both
+  choose the same action, and zero otherwise. The common payoff is an exact potential. The uniform
+  profile is a mixed equilibrium that does not maximize the expected potential.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  Against a uniform opponent, every mixed strategy earns $1/2$. If both players choose the same
+  pure action, the potential is $1$.
+\end{proof}
+
 \begin{theorem}[Fictitious play in finite potential games]
   \label{thm:fictitious-play}
-  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.exists_isFictitiousPlay, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle}
+  \lean{GameTheoryLib.MathlibExtras.abs_piecewise_sub_sum_le, GameTheoryLib.MathlibExtras.tendsto_zero_of_summable_mul, GameTheoryLib.StrategicGame.IsFictitiousPlay, GameTheoryLib.StrategicGame.isFictitiousPlay_iff, GameTheoryLib.StrategicGame.exists_isFictitiousPlay, GameTheoryLib.StrategicGame.IsWeightedPotential.eventually_isApproxNashEquilibrium, GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium}
   \leanok
   \uses{prop:mixed-potential}
   In a \emph{fictitious play}, every action after the first round is a best response to the
@@ -1420,12 +1501,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   fictitious play. In a finite game with a positively weighted
   potential, these beliefs are eventually an $\varepsilon$-equilibrium, for every
   $\varepsilon>0$~\cite[Theorem~2.4]{MondererShapley1996}. For identical payoffs this
-  is~\cite[Theorem~A]{MondererShapleyFictitious1996}. In the coordination game, alternating
-  between the two miscoordinated profiles is a fictitious play. Its beliefs converge to the
-  uniform equilibrium, and every round pays zero. If the players instead break the tie of the
-  third round toward the same action, they agree forever and the beliefs converge to a pure
-  equilibrium. So the limit in~\cite[Remark~2]{MondererShapleyFictitious1996} depends on how
-  ties are broken.
+  is~\cite[Theorem~A]{MondererShapleyFictitious1996}.
 \end{theorem}
 
 \begin{proof}
@@ -1436,6 +1512,28 @@ feasible set of a game with continuous actions. All feedback is exact.
   mixture, so $U$ rises by at least $a_t/(t+2)-C/(t+2)^2$. Since $U$ is bounded,
   $\sum_ta_t/(t+2)<\infty$. Also $a_{t+1}\le a_t+C'/(t+2)$, so $a_t\to0$ by the step size
   argument of Theorem~\ref{thm:dual-averaging-convergence}.
+\end{proof}
+
+\begin{proposition}[Fictitious play in the coordination game]
+  \label{prop:coordination-fictitious-play}
+  \lean{GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs, GameTheoryLib.Examples.FictitiousPlay.payoff_play, GameTheoryLib.Examples.FictitiousPlay.isFictitiousPlay_settle, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_settle}
+  \leanok
+  \uses{thm:fictitious-play, prop:coordination-uniform}
+  In the coordination game of Proposition~\ref{prop:coordination-uniform}, alternating
+  between the two miscoordinated profiles is a fictitious play. Its beliefs converge to the
+  uniform equilibrium, and every round pays zero. If the players instead break the tie of the
+  third round toward the same action, they agree forever and the beliefs converge to a pure
+  equilibrium. So the limit in~\cite[Remark~2]{MondererShapleyFictitious1996} depends on how
+  ties are broken.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  In the alternating play, the beliefs are uniform after an even number of rounds, so every action
+  is a best response. After an odd number of rounds, each player has used their first action once
+  more than the other one. So the best response of the opponent is to switch to this action. The
+  beliefs differ from $1/2$ by at most $1/(2t)$ after $t$ rounds. In the second play, each player
+  uses the other action only once.
 \end{proof}
 
 \begin{proposition}[The second-order error with three players]
@@ -1503,7 +1601,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{prop:fictitious-play-fpps}
   \lean{GameTheoryLib.StrategicGame.StaysOnBestResponse, GameTheoryLib.StrategicGame.HasFPPS, GameTheoryLib.TwoPlayerGame.payoff₁_lt_of_switch, GameTheoryLib.TwoPlayerGame.payoff₂_lt_of_switch, GameTheoryLib.TwoPlayerGame.eventually_const_of_no_simultaneous_switch, GameTheoryLib.Examples.FictitiousPlay.eq_stayPlay_of_staysOnBestResponse, GameTheoryLib.Examples.FictitiousPlay.tendsto_beliefs_of_staysOnBestResponse, GameTheoryLib.Examples.FictitiousPlay.not_hasFPPS, GameTheoryLib.Examples.FictitiousPlayTransform.strictMono_transform, GameTheoryLib.Examples.FictitiousPlayTransform.not_hasFPPS_game, GameTheoryLib.Examples.FictitiousPlayTransform.hasFPPS_transformed}
   \leanok
-  \uses{thm:fictitious-play}
+  \uses{thm:fictitious-play, prop:coordination-uniform}
   Under the tie-breaking rule of staying on the previous action whenever it remains a best
   response~\cite[Footnote~6]{MondererShapleyFictitious1996}:
   \begin{enumerate}
