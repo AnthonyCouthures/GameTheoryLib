@@ -109,7 +109,7 @@ player's payoff is the cost minimized by the first player.
   \label{prop:extensive-outcome-correspondence}
   \lean{GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff, GameTheoryLib.ExtensiveGame.mixedOutcome_weights, GameTheoryLib.ExtensiveGame.mixedOutcome_expectation, GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_sum, GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_of_mixedOutcome_eq, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support, GameTheoryLib.ExtensiveGame.mixedOutcome_single, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff}
   \leanok
-  \uses{def:nash-eq, def:extensive-mixed-outcome, def:extensive-to-normal, lem:extensive-evaluation}
+  \uses{def:nash-eq, def:strategic-mixed-extension, def:extensive-mixed-outcome, def:extensive-to-normal, lem:extensive-evaluation}
   Let $\Gamma$ be a finite extensive-form game with normal-form reduction
   $G(\Gamma)$~\cite[\S\S4.2, 5.1]{MaschlerSolanZamir2020}.
   \begin{enumerate}
@@ -316,7 +316,7 @@ player's payoff is the cost minimized by the first player.
   \label{thm:kuhn-theorem}
   \lean{GameTheoryLib.MathlibExtras.eventWeight, GameTheoryLib.MathlibExtras.condOn, GameTheoryLib.MathlibExtras.eventWeight_mul_iConvexComb_condOn, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent, GameTheoryLib.GameTree.conditionalBehavioral, GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral, GameTheoryLib.GameTree.conditionalBehavioral_weights, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral, GameTheoryLib.ExtensiveGame.kuhn, GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome, GameTheoryLib.ExtensiveGame.exists_behavioral_payoff_eq}
   \leanok
-  \uses{def:extensive-to-normal, def:behavioral-perfect-recall, lem:perfect-recall-consequences, def:realization-equivalent, prop:realization-outcome, lem:behavioral-to-mixed}
+  \uses{def:strategic-mixed-extension, def:extensive-to-normal, def:behavioral-perfect-recall, lem:perfect-recall-consequences, def:realization-equivalent, prop:realization-outcome, lem:behavioral-to-mixed}
   Let player~$i$ have perfect recall and let
   $\mu_i \in \DeltaSimp(S_i)$~\cite[Theorem~6.15]{MaschlerSolanZamir2020}. Every
   behavioral strategy $b_i$ satisfying

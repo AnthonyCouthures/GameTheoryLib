@@ -2,7 +2,8 @@
 \label{chap:foundations}
 
 This chapter introduces the core normal-form game models in
-\leanmod{GameTheoryLib.NormalForm.Basic} and \leanmod{GameTheoryLib.NormalForm.TwoPlayer},
+\leanmod{GameTheoryLib.NormalForm.Basic} and \leanmod{GameTheoryLib.NormalForm.TwoPlayer}
+and mixed strategies in \leanmod{GameTheoryLib.NormalForm.MixedStrategy},
 alongside the baseline dominance and improvement theorems in
 \leanmod{GameTheoryLib.NormalForm.Dominance} and \leanmod{GameTheoryLib.NormalForm.Improvement}.
 Action sets are arbitrary types without built-in finiteness, allowing the same
@@ -57,23 +58,31 @@ control spaces.
   is definitionally identical to the best-response condition for $\sigma_i$.
 \end{proof}
 
-\begin{definition}[Mixed strategies and mixed extension]
+\begin{definition}[Mixed strategies and independent draws]
   \label{def:mixed-strategy}
-  \lean{GameTheoryLib.MixedStrategy, GameTheoryLib.MathlibExtras.independentProduct, GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension}
+  \lean{GameTheoryLib.MixedStrategy, GameTheoryLib.MathlibExtras.independentProduct}
   \leanok
-  \uses{def:strategic-game}
   For any action type $A$, a \emph{mixed strategy} $p \in \DeltaSimp(A)$ is a
   finitely supported real probability distribution on $A$ (formalized via
-  Mathlib's \texttt{Convexity.StdSimplex}). Let $G$ be a strategic game with
-  finitely many players and real payoffs. Its \emph{mixed extension} is the
-  strategic game in which player $i$ chooses $\mu_i \in \DeltaSimp(A_i)$ and
-  receives the expected payoff under independent
-  draws~\cite[Definitions~5.2 and~5.3]{MaschlerSolanZamir2020}:
+  Mathlib's \texttt{Convexity.StdSimplex})~\cite[Definition~5.2]{MaschlerSolanZamir2020}.
+  Given finitely many mixed strategies $\mu_j \in \DeltaSimp(A_j)$, the
+  \emph{law of the independent draws} on $\prod_j A_j$ gives $\sigma$ the weight
+  $\prod_j \mu_j(\sigma_j)$.
+\end{definition}
+
+\begin{definition}[Mixed extension of a strategic game]
+  \label{def:strategic-mixed-extension}
+  \lean{GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension}
+  \leanok
+  \uses{def:strategic-game, def:mixed-strategy}
+  Let $G$ be a strategic game with finitely many players and real payoffs. Its
+  \emph{mixed extension} is the strategic game in which player $i$ chooses
+  $\mu_i \in \DeltaSimp(A_i)$ and receives the expected payoff under independent
+  draws~\cite[Definition~5.3]{MaschlerSolanZamir2020}:
   \[
     U_i(\mu) = \sum_{\sigma} \Bigl(\prod_{j \in N} \mu_j(\sigma_j)\Bigr) u_i(\sigma).
   \]
-  The weights $\prod_j \mu_j(\sigma_j)$ form the law of the independent draws. The
-  sum runs over the finite product of the supports, so the action types may be
+  The sum runs over the finite product of the supports, so the action types may be
   infinite.
 \end{definition}
 
@@ -193,14 +202,28 @@ $w \in W$.
   $i \in N$ and action $a \in A_i$.
 \end{definition}
 
-\begin{proposition}[Improvement sinks and dominance counterexample]
+\begin{lemma}[Nash equilibria are the improvement sinks]
+  \label{lem:nash-iff-no-improvement}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement}
+  \leanok
+  \uses{def:nash-eq, def:improvement}
+  With linearly ordered payoffs, a profile is a pure Nash equilibrium if and only
+  if it admits no strict improvement~\cite[\S4.8]{MaschlerSolanZamir2020}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:nash-eq, def:improvement}
+  In a linear order, $u_i\dev{\sigma}{i}{a} \le u_i(\sigma)$ is the negation of
+  $u_i(\sigma) < u_i\dev{\sigma}{i}{a}$.
+\end{proof}
+
+\begin{proposition}[Dominance solvability allows improvement cycles]
   \label{prop:matching-pennies-exit}
-  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement, GameTheoryLib.Examples.MatchingPenniesExit.solvable, GameTheoryLib.Examples.MatchingPenniesExit.unique_nash, GameTheoryLib.Examples.MatchingPenniesExit.improvement_cycle}
+  \lean{GameTheoryLib.Examples.MatchingPenniesExit.solvable, GameTheoryLib.Examples.MatchingPenniesExit.unique_nash, GameTheoryLib.Examples.MatchingPenniesExit.improvement_cycle}
   \leanok
   \uses{def:nash-eq, def:dominance-solvable, def:improvement}
-  With linearly ordered payoffs, a profile is a pure Nash equilibrium if and only
-  if it admits no strictly profitable unilateral deviation~\cite[\S4.8]{MaschlerSolanZamir2020}. Nevertheless,
-  dominance solvability does not preclude cycles of strictly improving unilateral
+  Dominance solvability does not preclude cycles of strictly improving unilateral
   moves: in \emph{matching pennies with an exit}
   \begin{center}
   \begin{tabular}{l|cc}
@@ -224,7 +247,6 @@ $w \in W$.
 \begin{proof}
   \leanok
   \uses{thm:dominance-unique-nash}
-  The sink characterization follows directly from the definition of linear order.
   In the six-outcome game, $\mathrm{Exit}$ strictly dominates $\mathrm{Top}$ and
   $\mathrm{Bottom}$ in round~$1$, after which $\mathrm{Left}$ strictly dominates
   $\mathrm{Right}$ in round~$2$; Theorem~\ref{thm:dominance-unique-nash} yields

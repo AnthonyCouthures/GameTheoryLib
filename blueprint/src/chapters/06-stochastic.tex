@@ -135,10 +135,10 @@ strategic communication (Phase~5E), both in
           cost in $G_s(v)$. Then
           \[
             (\mathcal{T}_\beta v)(s)
-            \;=\; \operatorname{val}\bigl(G_s(v)\bigr)
             \;=\; \inf_{p \in \DeltaSimp(U)} \sup_{q \in \DeltaSimp(W)} M_{s, v}(p, q).
           \]
-          By Theorem~\ref{thm:von-neumann} the order of play does not matter.
+          By Theorem~\ref{thm:von-neumann} the order of play does not matter, so
+          this is the mixed minimax value $\operatorname{val}(G_s(v))$.
   \end{enumerate}
 \end{definition}
 
@@ -307,7 +307,7 @@ strategic communication (Phase~5E), both in
   \label{def:n-player-stochastic-game}
   \lean{GameTheoryLib.StochasticGame, GameTheoryLib.StochasticGame.Policy, GameTheoryLib.StochasticGame.auxiliary, GameTheoryLib.StochasticGame.value, GameTheoryLib.StochasticGame.Strategy, GameTheoryLib.StochasticGame.pathMeasure, GameTheoryLib.StochasticGame.discountedPayoff}
   \leanok
-  \uses{def:mixed-strategy, def:discounted-sum, def:trajectory-measure}
+  \uses{def:strategic-mixed-extension, def:discounted-sum, def:trajectory-measure}
   Finitely many players observe a state in a finite set $S$ and choose actions
   $a_i \in A_i$ simultaneously. Player $i$ receives $r_i(s, a)$, the next state has
   law $P(\cdot \mid s, a)$, and all players discount by
@@ -1014,7 +1014,7 @@ strategic communication (Phase~5E), both in
   \label{def:coarse-correlated-eq}
   \lean{GameTheoryLib.StrategicGame.IsApproxCCE, GameTheoryLib.StrategicGame.deviationLoss}
   \leanok
-  \uses{def:strategic-game, def:mixed-strategy}
+  \uses{def:strategic-game, def:strategic-mixed-extension}
   Let $G$ be a finite strategic game with finite player set $N$, finite nonempty
   action sets $(A_i)_{i \in N}$, and real payoffs $u_i$. For $\varepsilon \ge 0$,
   a joint distribution $\mu \in \DeltaSimp\bigl(\prod_{j \in N} A_j\bigr)$ is an
@@ -1394,7 +1394,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{prop:mixed-potential}
   \lean{GameTheoryLib.StrategicGame.IsWeightedPotential.mixedExtension, GameTheoryLib.StrategicGame.IsExactPotential.mixedExtension, GameTheoryLib.StrategicGame.isWeightedPotential_of_mixedExtension, GameTheoryLib.StrategicGame.isExactPotential_of_mixedExtension, GameTheoryLib.StrategicGame.exists_isWeightedPotential_mixedExtension_iff, GameTheoryLib.StrategicGame.isExactPotentialGame_mixedExtension_iff, GameTheoryLib.Examples.Coordination.isNashEquilibrium_of_uniform, GameTheoryLib.Examples.Coordination.expectedValue_lt_of_uniform}
   \leanok
-  \uses{def:mixed-strategy, def:potential-games}
+  \uses{def:strategic-mixed-extension, def:potential-games}
   The expected value of a weighted potential under independent mixed strategies is a
   potential of the mixed extension with the same weights. Conversely, a weighted potential
   of the mixed extension restricts to one of the
@@ -1404,7 +1404,7 @@ feasible set of a game with continuous actions. All feedback is exact.
 
 \begin{proof}
   \leanok
-  \uses{def:mixed-strategy, def:potential-games}
+  \uses{def:strategic-mixed-extension, def:potential-games}
   The payoff minus the weighted potential does not depend on the player's own action, so its
   expected value does not depend on the player's own mixed strategy. For the converse, evaluate
   the potential at pure actions.
@@ -1913,7 +1913,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{thm:behavioral-generation}
   \lean{GameTheoryLib.MathlibExtras.exists_discounted_value, GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_eq, GameTheoryLib.RepeatedGame.behavioralPayoff_eq, GameTheoryLib.RepeatedGame.pureReturn, GameTheoryLib.RepeatedGame.isBehavioralSPE_iff, GameTheoryLib.RepeatedGame.isBehavioralSPE_toBehavioral_iff, GameTheoryLib.RepeatedGame.Enforces, GameTheoryLib.RepeatedGame.isBehavioralSPE_iff_enforces, GameTheoryLib.RepeatedGame.behavioralGeneration}
   \leanok
-  \uses{def:behavioral-spe, thm:one-shot-deviation}
+  \uses{def:strategic-mixed-extension, def:behavioral-spe, thm:one-shot-deviation}
   A profile is a behavioral SPE exactly when every pure action $x$ satisfies
   \[
     \mathbb{E}_{a_{-i}\sim\alpha_{-i}}
@@ -2040,7 +2040,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{def:public-plan}
   \lean{GameTheoryLib.PublicGame, GameTheoryLib.PublicGame.PublicStrategy, GameTheoryLib.PublicGame.Plan, GameTheoryLib.PublicGame.ofHistory, GameTheoryLib.PublicGame.ofPublicProfile, GameTheoryLib.PublicGame.Plan.payoff, GameTheoryLib.PublicGame.Deviation, GameTheoryLib.PublicGame.Plan.privatePayoff, GameTheoryLib.PublicGame.Plan.IsPPE}
   \leanok
-  \uses{def:repeated-game, def:mixed-strategy, def:experiment-garbling, def:trajectory-measure}
+  \uses{def:repeated-game, def:strategic-mixed-extension, def:experiment-garbling, def:trajectory-measure}
   Fix finite action and signal sets, long-lived players and a common
   discount $0\le\delta<1$. After action profile $a$, an experiment
   $P(\cdot\mid a)$ produces a public signal $y$. The payoffs $u_i(a)$
@@ -2399,7 +2399,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{def:private-monitoring}
   \lean{GameTheoryLib.PrivateGame, GameTheoryLib.PrivateGame.marginal, GameTheoryLib.PrivateGame.Observation, GameTheoryLib.PrivateGame.History, GameTheoryLib.PrivateGame.Strategy, GameTheoryLib.PrivateGame.draw, GameTheoryLib.PrivateGame.payoff, GameTheoryLib.PrivateGame.Plan, GameTheoryLib.PrivateGame.ofHistory, GameTheoryLib.PrivateGame.Plan.IsBeliefFree, GameTheoryLib.PrivateGame.IsBeliefFree, GameTheoryLib.PrivateGame.beliefFreePayoffs}
   \leanok
-  \uses{def:repeated-game, def:mixed-strategy, def:experiment-garbling, def:trajectory-measure}
+  \uses{def:repeated-game, def:strategic-mixed-extension, def:experiment-garbling, def:trajectory-measure}
   Fix finite players, actions and reports, and a common $0\le\delta<1$.
   Independent mixed actions produce a profile $a$, then an experiment
   draws $z\in\prod_i Z_i$ with joint law $P(\cdot\mid a)$. Player $i$
