@@ -80,6 +80,8 @@ theorem enforces_iff_transfer
     ← sub_nonpos (a := D.eval _ _ _), he, hle, sub_nonpos]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.delivery, h.incentive⟩⟩
 
+variable {D}
+
 /-- Translate a transfer by a signal-independent vector to deliver any target. -/
 theorem EnforcesTransfer.translate (h : D.EnforcesTransfer α x v) (w : N → ℝ) :
     D.EnforcesTransfer α (fun y => x y + (w - v)) w := by
@@ -97,6 +99,8 @@ theorem EnforcesTransfer.enforces (h : D.EnforcesTransfer α x v) (hd : 0 < D.ga
   refine (D.enforces_iff_transfer ?_).mpr h
   intro y
   rw [add_sub_cancel_left, smul_smul, mul_div_cancel₀ _ hd.ne']
+
+variable (D)
 
 /-- Decomposition on a supporting half-space gives a score even at discount zero. -/
 theorem scorable_of_mem_B (h : v ∈ D.B {w | l ⬝ᵥ w ≤ l ⬝ᵥ v}) : v ∈ D.scorable l := by
@@ -117,7 +121,7 @@ theorem mem_B_halfSpace_iff (hd : 0 < D.game.discount) :
     v ∈ D.B {w | l ⬝ᵥ w ≤ l ⬝ᵥ v} ↔ v ∈ D.scorable l := by
   refine ⟨D.scorable_of_mem_B, ?_⟩
   rintro ⟨α, x, he, hx⟩
-  refine ⟨α, _, fun y => ?_, he.enforces D hd⟩
+  refine ⟨α, _, fun y => ?_, he.enforces hd⟩
   simp only [mem_ofPred_eq, dotProduct_add, dotProduct_smul, smul_eq_mul, add_le_iff_nonpos_right]
   exact mul_nonpos_of_nonneg_of_nonpos
     (div_nonneg (sub_nonneg.mpr D.game.discount_lt_one.le) hd.le) (hx y)
@@ -159,6 +163,8 @@ theorem convex_boundingSet : Convex ℝ D.boundingSet := by
   exact convex_iInter fun l => convex_iInter fun b => convex_iInter fun _ =>
     convex_halfSpace_le (dotProductEquiv ℝ N l).isLinear b
 
+variable {D}
+
 /-- The score splits into its stage part and the expected directional transfer. -/
 theorem EnforcesTransfer.score (h : D.EnforcesTransfer α x v) (l : N → ℝ) :
     l ⬝ᵥ v = l ⬝ᵥ D.game.stage.expectedPayoff α +
@@ -171,7 +177,7 @@ pure profiles. This permits pointwise score bounds on the support. -/
 theorem EnforcesTransfer.score_eq_average (h : D.EnforcesTransfer α x v) (l : N → ℝ) :
     l ⬝ᵥ v = (independentProduct α).iConvexComb (fun a =>
       l ⬝ᵥ D.game.stage.payoff a + (D.signal a).iConvexComb (fun y => l ⬝ᵥ x y)) := by
-  rw [h.score D l, iConvexComb_add, signalLaw, ← iConvexComb_assoc]
+  rw [h.score l, iConvexComb_add, signalLaw, ← iConvexComb_assoc]
   simp only [dotProduct, iConvexComb_finsetSum, iConvexComb_const_mul,
     iConvexComb_independentProduct, expectedPayoff]
 
@@ -180,10 +186,10 @@ theorem EnforcesTransfer.score_eq_average (h : D.EnforcesTransfer α x v) (l : N
 Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), Lemma 8.1.1. -/
 theorem EnforcesTransfer.score_le (h : D.EnforcesTransfer α x v) (hx : ∀ y, l ⬝ᵥ x y ≤ 0) :
     l ⬝ᵥ v ≤ l ⬝ᵥ D.game.stage.expectedPayoff α := by
-  rw [h.score D l, add_le_iff_nonpos_right]
+  rw [h.score l, add_le_iff_nonpos_right]
   exact (iConvexComb_mono (g := fun _ => 0) fun y _ => hx y).trans_eq (iConvexComb_const _ _)
 
-variable [∀ j, Finite (D.game.stage.strategy j)]
+variable (D) [∀ j, Finite (D.game.stage.strategy j)]
 
 /-- Separation by a linear functional excludes every infeasible payoff. -/
 theorem boundingSet_subset_feasiblePayoffs : D.boundingSet ⊆ D.game.stage.feasiblePayoffs := by
@@ -199,7 +205,7 @@ theorem boundingSet_subset_feasiblePayoffs : D.boundingSet ⊆ D.game.stage.feas
   rw [← he]
   apply D.mem_boundingSet_iff.mp hv
   rintro w ⟨α, x, h, hx⟩
-  exact (h.score_le D hx).trans ((he _).trans_le
+  exact (h.score_le hx).trans ((he _).trans_le
     (hr _ (D.game.stage.expectedPayoff_mem_feasiblePayoffs α)).le)
 
 /-- Negative coordinate tests give the independent mixed minmax lower bounds.

@@ -35,12 +35,14 @@ Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), Corolla
   ∀ w ∈ D.game.stage.feasiblePayoffs.extremePoints ℝ,
     ∃ α, D.game.stage.expectedPayoff α = w ∧ ∀ i j, i ≠ j → D.PairwiseFullRank α i j
 
-/-- Each player has an independent minmax profile with a pure best reply
-for the target and individual full rank for every player.
+/-- Each player has an independent minmax profile at which every opponent
+has individual full rank. A strategy of the mixed extension is a distribution,
+so the target may mix among best replies.
 
 Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), Proposition 9.2.1. -/
 @[expose] def FullRankAtMinmax : Prop :=
-  ∀ i, ∃ α, D.game.stage.IsMixedMinmax i α ∧ ∀ j, D.IndividualFullRank α j
+  ∀ i, ∃ α, D.game.stage.mixedExtension.IsPureMinmax i α ∧
+    ∀ j, j ≠ i → D.IndividualFullRank α j
 
 /-- It suffices to check pure action profiles yielding extreme payoffs. -/
 theorem fullRankAtExtremes_of_pure
@@ -69,11 +71,11 @@ private theorem exists_maximizing_profile (h : D.FullRankAtExtremes)
 variable [Nontrivial N] [Finite Y]
 
 /-- Pairwise full rank at the extremes leaves only the negative coordinate
-tests. Each player may use a different threat to pass that test. -/
+tests. Each player needs just one threat in direction `-eᵢ`. -/
 theorem mem_boundingSet_of_threats (hr : D.FullRankAtExtremes)
     (hv : v ∈ D.game.stage.feasiblePayoffs)
     (ht : ∀ i, ∃ α, D.game.stage.expectedPayoff α i ≤ v i ∧
-      ∀ t : ℝ, t < 0 → D.OrthogonallyEnforceable α (Pi.single i t)) :
+      D.OrthogonallyEnforceable α (-Pi.single i 1)) :
     v ∈ D.boundingSet := by
   apply D.mem_boundingSet_iff.mpr
   intro l b hb
@@ -94,7 +96,10 @@ theorem mem_boundingSet_of_threats (hr : D.FullRankAtExtremes)
     rw [hl] at hb hm ⊢
     rcases lt_or_gt_of_ne hi with hneg | hpos
     · obtain ⟨β, hβ, he⟩ := ht i
-      refine le_trans ?_ (hb _ (he _ hneg).mem_scorable)
+      have he' : D.OrthogonallyEnforceable β (Pi.single i (l i)) := by
+        simpa only [smul_neg, neg_smul, neg_neg, ← Pi.single_smul', smul_eq_mul, mul_one]
+          using he.smul (-l i)
+      refine le_trans ?_ (hb _ he'.mem_scorable)
       rw [single_dotProduct, single_dotProduct]
       exact mul_le_mul_of_nonpos_left hβ hneg.le
     · refine (hm v hv).trans (hb _ ((hx.orthogonallyEnforceable_single_iff i hi).mpr
@@ -115,7 +120,7 @@ theorem publicFolk_of_nash (hr : D.FullRankAtExtremes)
       v ∈ (D.atDiscount d h₀ h₁).ppePayoffs := by
   refine D.eventually_mem_ppePayoffs (interior_mono ?_ hv)
   exact fun _ hw => D.mem_boundingSet_of_threats hr hw.1 fun i =>
-    ⟨α, hw.2 i, fun _ _ => D.orthogonallyEnforceable_of_nash hn _⟩
+    ⟨α, hw.2 i, D.orthogonallyEnforceable_of_nash hn _⟩
 
 /-- With full rank at extremes and minmax threats, the bounding set is
 exactly the feasible, weakly individually rational region. No interior
@@ -127,11 +132,11 @@ theorem boundingSet_eq_weakMixedIR (hr : D.FullRankAtExtremes) (hm : D.FullRankA
   refine Subset.antisymm D.boundingSet_subset_weakMixedIR fun w hw =>
     D.mem_boundingSet_of_threats hr hw.1 fun i => ?_
   obtain ⟨α, ha, hα⟩ := hm i
-  obtain ⟨x, hx⟩ := D.exists_enforcesTransfer_of_individualFullRank hα
-    (D.game.stage.expectedPayoff α)
-  refine ⟨α, ha.payoff_eq.trans_le (hw.2 i), fun t ht =>
-    (hx.orthogonallyEnforceable_single_iff i ht.ne).mpr fun a => ?_⟩
-  exact (ha.best a).trans_eq ha.payoff_eq.symm
+  obtain ⟨he, hb⟩ := (D.game.stage.isPureMinmax_mixedExtension_iff i α).mp ha
+  refine ⟨α, he.trans_le (hw.2 i), ?_⟩
+  rw [← Pi.single_neg]
+  exact D.orthogonallyEnforceable_single_of_individualFullRank i _
+    (fun a => (hb a).trans_eq he.symm) hα
 
 /-- The imperfect public monitoring folk theorem. Every interior target is
 an ordinary PPE payoff for all sufficiently high discounts.

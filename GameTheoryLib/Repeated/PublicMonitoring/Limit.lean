@@ -31,11 +31,17 @@ theorem atDiscount_enforcesTransfer_iff {d : ℝ} (h₀ : 0 ≤ d) (h₁ : d < 1
     (D.atDiscount d h₀ h₁).EnforcesTransfer α x w ↔ D.EnforcesTransfer α x w :=
   ⟨fun h => ⟨h.delivery, h.incentive⟩, fun h => ⟨h.delivery, h.incentive⟩⟩
 
+/-- The set of attainable scores in a direction is independent of the discount. -/
+@[simp]
+theorem atDiscount_scorable {d : ℝ} (h₀ : 0 ≤ d) (h₁ : d < 1) (l : N → ℝ) :
+    (D.atDiscount d h₀ h₁).scorable l = D.scorable l := by
+  simp only [scorable, atDiscount_enforcesTransfer_iff]
+
 /-- All admissible discounts have the same bounding set. -/
 @[simp]
 theorem atDiscount_boundingSet {d : ℝ} (h₀ : 0 ≤ d) (h₁ : d < 1) :
     (D.atDiscount d h₀ h₁).boundingSet = D.boundingSet := by
-  simp only [boundingSet, maxScore, scorable, atDiscount_enforcesTransfer_iff]
+  simp only [boundingSet, maxScore, atDiscount_scorable]
 
 /-- An interior point admits a strictly higher score in every nonzero
 direction. A maximizing prescription need not exist. -/
@@ -98,7 +104,7 @@ theorem locallySelfGenerating_ball {r : ℝ} (hr : 0 < r)
   rintro z ⟨hz, hzK⟩
   let G := D.atDiscount d h₀.le h₁
   have h : G.EnforcesTransfer α x v := (D.atDiscount_enforcesTransfer_iff h₀.le h₁).mpr he
-  refine ⟨α, _, fun y => ?_, (h.translate G z).enforces G h₀⟩
+  refine ⟨α, _, fun y => ?_, (h.translate z).enforces h₀⟩
   exact hPQ (hU hz) hd y hzK (div_nonneg (sub_nonneg.mpr h₁.le) h₀.le)
 
 variable [∀ j, Finite (D.game.stage.strategy j)]

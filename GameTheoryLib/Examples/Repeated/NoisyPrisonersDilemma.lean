@@ -334,7 +334,7 @@ theorem binary_maxScore_le (hs : c.p.val - c.q.val = c.q.val - c.r.val)
       ((max 2 (4 - 2 * (1 - c.p.val) / (c.p.val - c.q.val)) : ℝ) : EReal) := by
   apply (monitored c h₀ h₁).maxScore_le_iff.mpr
   rintro v ⟨α, x, he, hx⟩
-  rw [he.score_eq_average (monitored c h₀ h₁)]
+  rw [he.score_eq_average]
   refine (iConvexComb_mono (g := fun _ => max 2 (4 - 2 * (1 - c.p.val) /
     (c.p.val - c.q.val))) ?_).trans_eq (iConvexComb_const _ _)
   intro a ha
@@ -469,7 +469,8 @@ theorem inspection_boundingSet : (inspected h₀ h₁).boundingSet = stage.weakM
   · exact (inspected h₀ h₁).fullRankAtExtremes_of_pure fun _ _ => inspection_pairwise h₀ h₁ _
   · intro i
     obtain ⟨α, ha⟩ := stage.exists_isMixedMinmax i
-    exact ⟨α, ha, PublicGame.individualFullRank_of_pairwise (inspection_pairwise h₀ h₁ α)⟩
+    exact ⟨α, (stage.isPureMinmax_mixedExtension_iff i α).mpr ⟨ha.payoff_eq, ha.best⟩,
+      fun j hj => (inspection_pairwise h₀ h₁ α j i hj).individual⟩
 
 open Filter Set
 open scoped Topology

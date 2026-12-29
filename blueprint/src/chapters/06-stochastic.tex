@@ -2320,18 +2320,20 @@ Throughout this section, each player's stage payoffs are bounded.
 
 \begin{theorem}[The public monitoring folk theorem]
   \label{thm:public-folk}
-  \lean{GameTheoryLib.MathlibExtras.exists_common_iConvexComb, GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate, GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank, GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable, GameTheoryLib.PublicGame.mem_boundingSet_of_threats, GameTheoryLib.PublicGame.publicFolk_of_nash, GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR, GameTheoryLib.PublicGame.publicFolk, GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR}
+  \lean{GameTheoryLib.MathlibExtras.exists_common_iConvexComb, GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate, GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank, GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable, GameTheoryLib.StrategicGame.isPureMinmax_mixedExtension_iff, GameTheoryLib.PublicGame.orthogonallyEnforceable_single_of_individualFullRank, GameTheoryLib.PublicGame.mem_boundingSet_of_threats, GameTheoryLib.PublicGame.publicFolk_of_nash, GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR, GameTheoryLib.PublicGame.publicFolk, GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR}
   \leanok
   \uses{def:public-rank, thm:public-limit, prop:independent-minmax}
   Suppose there are at least two players. At each extreme feasible
   payoff assume some prescription has full rank for every pair.
   For any stage Nash equilibrium, every target interior to the feasible
   region weakly dominating its payoff is eventually an ordinary PPE payoff.
-  If each player has a minmax profile with a pure best reply for that
-  player and individual full rank for all players, then $M=F^*_{\ge}$.
+  For the minmax version, suppose each player $i$ has an independent minmax
+  profile at which $i$ plays a possibly mixed best reply and each
+  $j\ne i$ has individual full rank. Then $M=F^*_{\ge}$.
   Every interior target is eventually an ordinary PPE payoff. With
   nonempty interior the Hausdorff limit is $F^*_{\ge}$.
-  See \cite[Proposition~9.2.1]{MailathSamuelson2006}.
+  This relaxes the rank assumption at the minmax profiles in
+  \cite[Proposition~9.2.1]{MailathSamuelson2006}.
 \end{theorem}
 
 \begin{proof}
@@ -2344,10 +2346,12 @@ Throughout this section, each player's stage payoffs are bounded.
   zero means under all $j$ deviations. The omitted equation follows
   by averaging since $f$ has mean zero. Subtract $(f-g)/\lambda_i$
   and $g/\lambda_j$ from the two transfers. This balances the score
-  while preserving every incentive. For a coordinate direction set the
-  player's transfer to zero at a best response. A positive coordinate
-  uses the maximizing profile. A negative coordinate uses a Nash or
-  minmax threat.
+  while preserving every incentive. For a positive coordinate, the
+  maximizing profile makes that player a best responder. For $-e_i$
+  use a Nash or minmax threat. Player $i$ is already best responding,
+  so set $x_i=0$. At a minmax profile solve the indifference equations
+  only for the opponents. These transfers remain orthogonal to every
+  multiple of $-e_i$.
 \end{proof}
 
 \begin{proposition}[The value of naming failures]

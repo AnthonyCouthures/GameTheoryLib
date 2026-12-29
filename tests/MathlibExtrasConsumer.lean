@@ -667,6 +667,17 @@ example {Y : Type*} [Finite Y] :
   (linearIndependent_weights_iff (P := fun a => StdSimplex.single a)).mpr
     fun u => ⟨u, fun a => iConvexComb_single a u⟩
 
+-- A centered target for the first family can leave every mean of the second at zero.
+example {A B Y : Type*} [Finite Y] {p : StdSimplex ℝ A} {q : StdSimplex ℝ B}
+    {P : A → StdSimplex ℝ Y} {Q : B → StdSimplex ℝ Y} {b : B} (hb : b ∈ q.weights.support)
+    (hl : LinearIndependent ℝ (Sum.elim (fun a y => (P a).weights y)
+      (fun j : {j // j ≠ b} => fun y => (Q j).weights y)))
+    (hm : ∀ f : Y → ℝ, (p.iConvexComb fun a => (P a).iConvexComb f) =
+      q.iConvexComb fun j => (Q j).iConvexComb f)
+    {u : A → ℝ} (hu : p.iConvexComb u = 0) :
+    ∃ f : Y → ℝ, (∀ a, (P a).iConvexComb f = u a) ∧ ∀ j, (Q j).iConvexComb f = 0 :=
+  exists_common_iConvexComb hb hl hm (v := fun _ => 0) (hu.trans (iConvexComb_const q 0).symm)
+
 -- The exceptional index can lie in an infinite alphabet.
 example (p : StdSimplex ℝ ℕ) {a : ℕ} (ha : a ∈ p.weights.support)
     {f : ℕ → ℝ} (he : p.iConvexComb f = 0) (ho : ∀ i, i ≠ a → f i = 0) : f a = 0 :=

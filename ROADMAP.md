@@ -654,9 +654,10 @@ bound perfect public equilibrium payoffs at every discount. With nonempty
 interior the intersection of maximal half-spaces is the
 [Hausdorff limit](GameTheoryLib/Repeated/PublicMonitoring/Limit.lean) with or
 without a public lottery. [Pairwise full rank](GameTheoryLib/Repeated/PublicMonitoring/Rank.lean)
-at extreme feasible payoffs and individual full rank at independent minmax
-profiles identify that limit with the feasible, weakly individually rational
-region. The [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean)
+at extreme feasible payoffs and individual full rank for each target's
+opponents at its minmax profile identify the limit with the feasible, weakly
+individually rational region. The target may mix among best replies.
+The [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean)
 also gives exact implementation of every interior target for patient players.
 In the [noisy dilemma](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean),
 naming the inspected player after failure makes common payoffs between one

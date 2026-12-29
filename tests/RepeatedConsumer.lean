@@ -923,9 +923,20 @@ example (h : v ∈ D.B {z | l ⬝ᵥ z ≤ l ⬝ᵥ v}) : ((l ⬝ᵥ v : ℝ) : 
 
 example (h : v ∈ D.scorable l) {d : ℝ} (hd : 0 < d) (hd' : d < 1) :
     v ∈ (D.atDiscount d hd.le hd').B {z | l ⬝ᵥ z ≤ l ⬝ᵥ v} := by
-  rw [PublicGame.mem_B_halfSpace_iff _ hd]
-  obtain ⟨β, x, he, hx⟩ := h
-  exact ⟨β, x, (D.atDiscount_enforcesTransfer_iff hd.le hd').mpr he, hx⟩
+  rwa [PublicGame.mem_B_halfSpace_iff _ hd, atDiscount_scorable]
+
+-- Transfer methods infer the public game from the witness, including after translation.
+example {x : Y → N → ℝ} (h : D.EnforcesTransfer α x v) (w : N → ℝ)
+    (hx : ∀ y, l ⬝ᵥ (x y + (w - v)) ≤ 0) : l ⬝ᵥ w ≤ l ⬝ᵥ D.game.stage.expectedPayoff α :=
+  (h.translate w).score_le hx
+
+-- A minmax target may randomize. Only its opponents need independent deviation rows.
+example (p : N → D.game.stage.mixedExtension.Profile)
+    (he : ∀ i, D.game.stage.expectedPayoff (p i) i = D.game.stage.mixedMinmax i)
+    (hb : ∀ i a, D.game.stage.expectedPayoff (StrategicGame.deviate (p i) i (.single a)) i ≤
+      D.game.stage.mixedMinmax i)
+    (hr : ∀ i j, j ≠ i → D.IndividualFullRank (p i) j) : D.FullRankAtMinmax :=
+  fun i => ⟨p i, (D.game.stage.isPureMinmax_mixedExtension_iff i _).mpr ⟨he i, hb i⟩, hr i⟩
 
 example (h : v ∈ interior D.boundingSet) (hl : l ≠ 0) : ∃ w ∈ D.scorable l, l ⬝ᵥ v < l ⬝ᵥ w :=
   D.exists_higher_score h hl
@@ -975,6 +986,23 @@ example {i j : N} (hr : D.PairwiseFullRank α i j) (hi : l i ≠ 0) (hj : l j �
   exact (hr.orthogonallyEnforceable hi hj he).mem_scorable
 
 variable [Nontrivial N]
+
+-- A single coordinate threat per player also works with the opposite sign.
+example (hr : D.FullRankAtExtremes) (hv : v ∈ D.game.stage.feasiblePayoffs)
+    (ht : ∀ i, ∃ β, D.game.stage.expectedPayoff β i ≤ v i ∧
+      D.OrthogonallyEnforceable β (Pi.single i 1)) : v ∈ D.boundingSet := by
+  apply D.mem_boundingSet_of_threats hr hv
+  intro i
+  obtain ⟨β, hβ, he⟩ := ht i
+  exact ⟨β, hβ, by simpa using he.smul (-1)⟩
+
+-- The target's own deviation laws need no rank assumption.
+example (i : N) (hb : D.game.stage.mixedExtension.IsBestResponse α i (α i))
+    (hr : ∀ j, j ≠ i → D.IndividualFullRank α j) :
+    D.game.stage.expectedPayoff α ∈ D.scorable (Pi.single i (-1)) := by
+  apply OrthogonallyEnforceable.mem_scorable
+  refine D.orthogonallyEnforceable_single_of_individualFullRank i _ (fun a => ?_) hr
+  simpa only [StrategicGame.deviate_eq_self] using hb (.single a)
 
 example (hr : D.FullRankAtExtremes) (hn : D.game.stage.mixedExtension.IsNashEquilibrium α)
     (hv : v ∈ interior {w ∈ D.game.stage.feasiblePayoffs | D.game.stage.expectedPayoff α ≤ w}) :

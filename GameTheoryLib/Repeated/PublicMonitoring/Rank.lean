@@ -71,16 +71,21 @@ theorem average_deviationLaw (α : D.game.stage.mixedExtension.Profile) (i : N) 
   rw [signalLaw, ← iConvexComb_assoc]
   exact iConvexComb_independentProduct_resample α i (fun s => (D.signal s).iConvexComb f)
 
-/-- Indifference across all own actions suffices to deliver the prescribed payoff. -/
-theorem enforcesTransfer_of_indifferent (h : ∀ i a,
+private theorem delivery_of_indifferent {f : Y → ℝ} {w : ℝ} (h : ∀ a,
     D.game.stage.expectedPayoff (deviate α i (.single a)) i +
-      (D.deviationLaw α i a).iConvexComb (fun y => x y i) = v i) :
-    D.EnforcesTransfer α x v := by
-  refine ⟨fun i => ?_, fun i a => (h i a).le⟩
+      (D.deviationLaw α i a).iConvexComb f = w) :
+    D.game.stage.expectedPayoff α i + (D.signalLaw α).iConvexComb f = w := by
   have he := D.game.stage.expectedPayoff_update α i (α i)
   rw [deviate_eq_self] at he
   rw [he, ← D.average_deviationLaw α i, ← iConvexComb_add]
   simp only [h, iConvexComb_const]
+
+/-- Indifference across all own actions suffices to deliver the prescribed payoff. -/
+theorem enforcesTransfer_of_indifferent (h : ∀ i a,
+    D.game.stage.expectedPayoff (deviate α i (.single a)) i +
+      (D.deviationLaw α i a).iConvexComb (fun y => x y i) = v i) :
+    D.EnforcesTransfer α x v :=
+  ⟨fun i => D.delivery_of_indifferent (h i), fun i a => (h i a).le⟩
 
 /-- An enforcing transfer makes every supported pure action optimal. -/
 theorem EnforcesTransfer.optimal {D : PublicGame N Y} {α : D.game.stage.mixedExtension.Profile}
@@ -129,6 +134,33 @@ theorem OrthogonallyEnforceable.mem_scorable (h : D.OrthogonallyEnforceable α l
   obtain ⟨x, he, hx⟩ := h
   exact ⟨α, x, he, fun y => (hx y).le⟩
 
+/-- Scaling the direction preserves orthogonality of the same transfers. -/
+theorem OrthogonallyEnforceable.smul (h : D.OrthogonallyEnforceable α l) (t : ℝ) :
+    D.OrthogonallyEnforceable α (t • l) := by
+  obtain ⟨x, he, hx⟩ := h
+  exact ⟨x, he, fun y => by rw [smul_dotProduct, hx, smul_zero]⟩
+
+-- Use a zero transfer for the best responder, and enforce each opponent separately.
+private theorem orthogonallyEnforceable_single_of_others (i : N) (t : ℝ)
+    (hb : ∀ a, D.game.stage.expectedPayoff (deviate α i (.single a)) i ≤
+      D.game.stage.expectedPayoff α i)
+    (ho : ∀ j, j ≠ i → ∃ f : Y → ℝ,
+      D.game.stage.expectedPayoff α j + (D.signalLaw α).iConvexComb f =
+        D.game.stage.expectedPayoff α j ∧
+      ∀ a, D.game.stage.expectedPayoff (deviate α j (.single a)) j +
+        (D.deviationLaw α j a).iConvexComb f ≤ D.game.stage.expectedPayoff α j) :
+    D.OrthogonallyEnforceable α (Pi.single i t) := by
+  choose! f hd hi using ho
+  let x (y : Y) (j : N) := if j = i then 0 else f j y
+  refine ⟨x, ⟨fun j => ?_, fun j a => ?_⟩, fun y => by simp [x]⟩
+  · by_cases hj : j = i
+    · simp [x, hj]
+    · simpa only [x, hj, ↓reduceIte] using hd j hj
+  · by_cases hj : j = i
+    · subst j
+      simpa [x] using hb a
+    · simpa only [x, hj, ↓reduceIte] using hi j hj a
+
 /-- For an enforceable profile the only extra condition in a nonzero
 coordinate direction is that the player is already best responding.
 
@@ -144,19 +176,30 @@ theorem EnforcesTransfer.orthogonallyEnforceable_single_iff (h : D.EnforcesTrans
       exact (mul_eq_zero.mp ((single_dotProduct (f y) t i).symm.trans (hf y))).resolve_left ht
     simpa only [hz, iConvexComb_const, add_zero] using he.incentive i a
   · intro hb
-    let u := D.game.stage.expectedPayoff α
-    let f (y : Y) (k : N) := if k = i then 0 else x y k + (u - v) k
-    have he := h.translate D u
-    refine ⟨f, ⟨fun k => ?_, fun k a => ?_⟩, fun y => by simp [f]⟩
-    · by_cases hk : k = i
-      · simp [f, hk]
-      · simpa only [f, hk, ↓reduceIte, Pi.add_apply] using he.delivery k
-    · by_cases hk : k = i
-      · subst k
-        simpa [f, iConvexComb_const] using hb a
-      · simpa only [f, hk, ↓reduceIte, Pi.add_apply] using he.incentive k a
+    have he := h.translate (D.game.stage.expectedPayoff α)
+    exact orthogonallyEnforceable_single_of_others i t hb fun j _ =>
+      ⟨_, he.delivery j, he.incentive j⟩
 
 variable [Finite Y]
+
+private theorem IndividualFullRank.exists_indifferent (h : D.IndividualFullRank α i) (w : ℝ) :
+    ∃ f : Y → ℝ, ∀ a, D.game.stage.expectedPayoff (deviate α i (.single a)) i +
+      (D.deviationLaw α i a).iConvexComb f = w := by
+  obtain ⟨f, hf⟩ := exists_iConvexComb_eq_of_linearIndependent h
+    (fun a => w - D.game.stage.expectedPayoff (deviate α i (.single a)) i)
+  exact ⟨f, fun a => by rw [hf, add_sub_cancel]⟩
+
+variable (D) in
+/-- To enforce a coordinate direction, only the other players need full
+rank when the designated player is already best responding. -/
+theorem orthogonallyEnforceable_single_of_individualFullRank (i : N) (t : ℝ)
+    (hb : ∀ a, D.game.stage.expectedPayoff (deviate α i (.single a)) i ≤
+      D.game.stage.expectedPayoff α i)
+    (hr : ∀ j, j ≠ i → D.IndividualFullRank α j) :
+    D.OrthogonallyEnforceable α (Pi.single i t) := by
+  refine orthogonallyEnforceable_single_of_others i t hb fun j hj => ?_
+  obtain ⟨f, he⟩ := (hr j hj).exists_indifferent (D.game.stage.expectedPayoff α j)
+  exact ⟨f, D.delivery_of_indifferent he, fun a => (he a).le⟩
 
 /-- Jointly interpolate two sets of deviation returns with a common expected value. -/
 theorem PairwiseFullRank.interpolate (h : D.PairwiseFullRank α i j)
@@ -221,10 +264,8 @@ Reference: Mailath & Samuelson, *Repeated Games and Reputations* (2006), Lemma 9
 theorem exists_enforcesTransfer_of_individualFullRank
     (h : ∀ i, D.IndividualFullRank α i) (v : N → ℝ) :
     ∃ x, D.EnforcesTransfer α x v := by
-  choose f hf using fun i => exists_iConvexComb_eq_of_linearIndependent (h i)
-    (fun a => v i - D.game.stage.expectedPayoff (deviate α i (.single a)) i)
-  refine ⟨fun y i => f i y, D.enforcesTransfer_of_indifferent fun i a => ?_⟩
-  rw [hf, add_sub_cancel]
+  choose f hf using fun i => (h i).exists_indifferent (v i)
+  exact ⟨fun y i => f i y, D.enforcesTransfer_of_indifferent hf⟩
 
 variable {D}
 
@@ -253,7 +294,7 @@ theorem PairwiseFullRank.orthogonallyEnforceable (h : D.PairwiseFullRank α i j)
     D.OrthogonallyEnforceable α l := by
   let f (y : Y) := l ⬝ᵥ x y
   have hzero : (D.signalLaw α).iConvexComb f = 0 :=
-    (add_eq_left.mp (he.score D l).symm)
+    (add_eq_left.mp (he.score l).symm)
   obtain ⟨g, hgi, hgj⟩ := h.interpolate (u := fun a => (D.deviationLaw α i a).iConvexComb f)
     (v := fun _ => 0) (by rw [D.average_deviationLaw, hzero, iConvexComb_const])
   let z (y : Y) : N → ℝ :=

@@ -595,6 +595,9 @@ run_cmd do
 #print axioms GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate
 #print axioms GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank
 #print axioms GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable
+#print axioms GameTheoryLib.StrategicGame.isPureMinmax_mixedExtension_iff
+#print axioms GameTheoryLib.PublicGame.orthogonallyEnforceable_single_of_individualFullRank
+#print axioms GameTheoryLib.PublicGame.mem_boundingSet_of_threats
 #print axioms GameTheoryLib.PublicGame.publicFolk_of_nash
 #print axioms GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR
 #print axioms GameTheoryLib.PublicGame.publicFolk
