@@ -2265,10 +2265,10 @@ weights are equal and cancel from the harmonicity test.
   \lean{GameTheoryLib.MathlibExtras.exists_forall_nonpos_of_quasiconcaveOn, GameTheoryLib.MathlibExtras.exists_solvesVI_of_isCompact}
   \leanok
   \uses{def:vi-monotone, thm:brouwer}
-  Let $C$ be a nonempty compact convex set in finite dimension. Let $\psi(x, y)$ be continuous in $x$ and
+  Let $C$ be a nonempty compact convex set in a real topological vector space. Let $\psi(x, y)$ be continuous in $x$ and
   quasiconcave in $y$, with $\psi(x, x) \le 0$. Then some $x \in C$ satisfies $\psi(x, y) \le 0$ for all
   $y \in C$. The original source is~\cite{Fan1972}, which was not compared with this statement. In
-  particular, $\operatorname{VI}(C, F)$ has a solution for every continuous
+  finite dimension, $\operatorname{VI}(C, F)$ has a solution for every continuous
   $F$~\cite[Corollary~2.2.5]{FacchineiPang2003}. The source also states that the set of solutions is
   compact.
 \end{theorem}
@@ -2276,9 +2276,11 @@ weights are equal and cancel from the harmonicity test.
 \begin{proof}
   \leanok
   \uses{thm:brouwer}
-  Otherwise, by compactness, there are $y_1, \dots, y_k \in C$ such that every $x$ has some $j$ with
+  Start with finite dimension. Otherwise, by compactness, there are $y_1, \dots, y_k \in C$ such that every $x$ has some $j$ with
   $\psi(x, y_j) > 0$. Map $x$ to the average of the $y_j$ with weights proportional to
-  $\max(\psi(x, y_j), 0)$. At a fixed point $x$, quasiconcavity gives $\psi(x, x) > 0$, a contradiction. For
+  $\max(\psi(x, y_j), 0)$. At a fixed point $x$, quasiconcavity gives $\psi(x, x) > 0$, a contradiction.
+  In general, the set of $x$ with $\psi(x, y) \le 0$ is closed in $C$ for every $y$. By compactness, it is enough to find
+  a common point for finitely many $y$. Their averages are the image of a simplex, which has finite dimension. For
   the variational inequality, take $\psi(x, y) = \langle F(x), x - y \rangle$.
 \end{proof}
 
@@ -2340,4 +2342,85 @@ weights are equal and cancel from the harmonicity test.
   \leanok
   Against every mixed strategy with finite support, a player can choose a larger number and win for sure. So
   both players would win one unit in an equilibrium, but their payoffs sum to zero.
+\end{proof}
+
+\section{Continuous games}
+
+This section follows \leanmod{GameTheoryLib.NormalForm.ContinuousGames}. The fixed-point theorems are in
+\leanmod{GameTheoryLib.MathlibExtras.KakutaniFan} and
+\leanmod{GameTheoryLib.MathlibExtras.ProbabilityMeasureFixedPoint}. The sources were not compared with the
+statements here.
+
+\begin{theorem}[Fixed points in infinite dimension]
+  \label{thm:kakutani-fan}
+  \lean{GameTheoryLib.MathlibExtras.exists_mem_of_isClosed_graph, GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_of_locallyConvexSpace, GameTheoryLib.MathlibExtras.exists_fixedPoint_probabilityMeasure}
+  \leanok
+  \uses{thm:ky-fan}
+  Let $C$ be a nonempty compact convex set in a locally convex Hausdorff space.
+  \begin{enumerate}
+    \item Let $\Phi(x) \subseteq C$ be nonempty and convex for every $x \in C$, and let the graph of $\Phi$ be closed.
+          Then $x \in \Phi(x)$ for some $x \in C$ (Kakutani--Fan--Glicksberg).
+    \item Every continuous map from $C$ to $C$ has a fixed point (Schauder--Tychonoff).
+    \item Every continuous map from the probability measures on a nonempty compact metrizable space to themselves
+          has a fixed point.
+  \end{enumerate}
+  See~\cite[Chapter~17]{AliprantisBorder2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Suppose that $x \notin \Phi(x)$ for all $x$. By the Hahn--Banach theorem, a continuous linear function $g$ and a
+  number $c$ satisfy $g(x) < c$ and $g > c$ on $\Phi(x)$. The graph is closed, so this also holds near $x$. Take
+  finitely many such functions $g_i$ and a partition of unity $\rho_i$ for their neighborhoods. For
+  $\psi(x, y) = \sum_i \rho_i(x) g_i(y - x)$, every $y \in \Phi(x)$ gives $\psi(x, y) > 0$. This contradicts
+  Theorem~\ref{thm:ky-fan}. The second part is the case $\Phi(x) = \{f(x)\}$. For the third part, describe a
+  measure by its integrals of all continuous functions.
+\end{proof}
+
+\begin{definition}[Mixed strategies as probability measures]
+  \label{def:measure-extension}
+  \lean{GameTheoryLib.StrategicGame.measureExtension}
+  \leanok
+  \uses{def:strategic-game}
+  Let every action set be a measurable space, with finitely many players. In the mixed game, every player $i$
+  chooses a probability measure $\mu_i$ on the actions. The payoff of player $i$ is
+  $\int u_i \, d(\textstyle\prod_j \mu_j)$.
+\end{definition}
+
+\begin{theorem}[Glicksberg's theorem]
+  \label{thm:glicksberg}
+  \lean{GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension, GameTheoryLib.StrategicGame.isNashEquilibrium_measureExtension_iff, GameTheoryLib.MathlibExtras.exists_forall_integral_le}
+  \leanok
+  \uses{def:measure-extension, def:nash-eq, thm:ky-fan}
+  Let there be finitely many players. If the action spaces are nonempty, compact and metrizable, and payoffs are
+  continuous, then the mixed game has a Nash equilibrium~\cite{Glicksberg1952},
+  \cite[Theorem~1.3]{FudenbergTirole1991}. For bounded measurable payoffs, a mixed profile is a Nash
+  equilibrium if and only if no player gains from a deviation to a pure action.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Let $F_i(\mu)(a)$ be the expected payoff of player $i$ for the action $a$ if the others play $\mu$. It depends
+  continuously on $\mu$ in the uniform norm. Apply Theorem~\ref{thm:ky-fan} to
+  $\psi(\mu, \nu) = \sum_i \int F_i(\mu) \, d(\nu_i - \mu_i)$. The probability measures form a compact
+  convex set. The last part holds because the payoff of $\nu_i$ is the average of the payoffs of pure actions.
+\end{proof}
+
+\begin{theorem}[Berge's maximum theorem]
+  \label{thm:berge}
+  \lean{GameTheoryLib.MathlibExtras.continuousAt_sSup_image, GameTheoryLib.MathlibExtras.upperHemicontinuousAt_setOf_isMaxOn}
+  \leanok
+  Let $f(x, y)$ be continuous, and let the sets $\Gamma(x)$ be nonempty, compact, and upper and lower
+  hemicontinuous in $x$. Then $\max_{y \in \Gamma(x)} f(x, y)$ is continuous in $x$, and the set of maximizers is
+  upper hemicontinuous in $x$~\cite[Theorem~17.31]{AliprantisBorder2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $c$ be below the maximum at $x$. Some feasible point has a value above $c$, and by lower hemicontinuity
+  this also holds near $x$. If $c$ is above the maximum, then upper hemicontinuity and compactness give the other
+  half. Feasible points outside an open set that contains all maximizers have values below some $c$ that is
+  below the maximum, also near $x$. So they are not maximizers there.
 \end{proof}

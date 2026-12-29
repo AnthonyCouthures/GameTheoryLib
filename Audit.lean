@@ -47,7 +47,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2I)
+-- Phase 2 · Static non-zero-sum games (2A–2J)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
@@ -112,6 +112,14 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.exists_forall_iConvexComb_le
 #print axioms GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn
 #print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension
+#print axioms GameTheoryLib.MathlibExtras.exists_mem_of_isClosed_graph
+#print axioms GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_of_locallyConvexSpace
+#print axioms GameTheoryLib.MathlibExtras.exists_fixedPoint_probabilityMeasure
+#print axioms GameTheoryLib.MathlibExtras.exists_forall_integral_le
+#print axioms GameTheoryLib.MathlibExtras.continuousAt_sSup_image
+#print axioms GameTheoryLib.MathlibExtras.upperHemicontinuousAt_setOf_isMaxOn
+#print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension
+#print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_measureExtension_iff
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff
 #print axioms GameTheoryLib.MathlibExtras.isPenrose_pinv

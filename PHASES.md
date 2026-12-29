@@ -14,7 +14,7 @@ proved results.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -169,7 +169,8 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
 `NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Only the bound for
-repeated play in 2H uses 5C. Topic 2I needs only constrained games and mixed strategies.
+repeated play in 2H uses 5C. Topic 2I needs only constrained games and mixed strategies, and 2J
+builds on the fixed-point theorems of 2I.
 
 ### 2A Potential and congestion games
 
@@ -593,8 +594,7 @@ differentiable, and the gradient field of 2C does not have to be monotone.
 
 The proof needs [Brouwer's fixed-point theorem](GameTheoryLib/MathlibExtras/Brouwer.lean), which compares
 the volume of a ball with the volume of its image. A corollary is
-[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean) on a nonempty compact convex set in finite
-dimension: if $\psi(x,y)$ is continuous in $x$ and quasiconcave in $y$, and $\psi(x,x)\le0$, then some
+[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean) on a nonempty compact convex set: if $\psi(x,y)$ is continuous in $x$ and quasiconcave in $y$, and $\psi(x,x)\le0$, then some
 $x$ in the set satisfies $\psi(x,y)\le0$ for all $y$ in the set. For equilibria, $\psi(x,y)$ is the sum of
 the gains of all players from their own deviations, a function used by `[Ros65]`. It also gives
 solutions of variational inequalities for all continuous fields on compact convex sets
@@ -606,6 +606,31 @@ finitely many actions.
 
 **Plan & Read.** [Implementation plan](plans/2I.md). `[MSZ20]` §§5.1 and 5.3, `[FP03]` §2.2,
 `[Ros65]` Theorem 1, for independent action sets.
+
+### 2J Continuous games and fixed points in infinite dimension
+
+- [x] **Prove Glicksberg's theorem.** Let finitely many players have nonempty compact metrizable spaces of
+  actions and continuous payoffs. Then there is a
+  [Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/ContinuousGames.lean)
+  (`StrategicGame.exists_isNashEquilibrium_measureExtension`). A mixed strategy is a Borel probability
+  measure. For bounded measurable payoffs, it is enough to check deviations to pure actions
+  (`StrategicGame.isNashEquilibrium_measureExtension_iff`).
+- [x] **Prove the fixed-point theorems for compact convex sets in infinite dimension.** In a locally convex
+  Hausdorff space, there are the theorems of
+  [Kakutani–Fan–Glicksberg](GameTheoryLib/MathlibExtras/KakutaniFan.lean) for set-valued maps
+  (`exists_mem_of_isClosed_graph`) and of Schauder–Tychonoff for continuous maps
+  (`exists_fixedPoint_of_isCompact_of_locallyConvexSpace`).
+- [x] **Apply them to probability measures.** On a nonempty compact metrizable space, every continuous map from the
+  [probability measures](GameTheoryLib/MathlibExtras/ProbabilityMeasureFixedPoint.lean) to themselves has a
+  fixed point (`exists_fixedPoint_probabilityMeasure`). For payoff functions that depend continuously on the
+  measures, there are measures that are best replies to each other (`exists_forall_integral_le`). With one
+  measure, this is an equilibrium of a large population with a continuous set of actions.
+- [x] **Prove [Berge's maximum theorem](GameTheoryLib/MathlibExtras/Berge.lean).** Maximize a continuous
+  function over compact feasible sets that are upper and lower hemicontinuous. The maximum is continuous
+  (`continuousAt_sSup_image`), and the set of maximizers is upper hemicontinuous
+  (`upperHemicontinuousAt_setOf_isMaxOn`).
+
+**Plan & Read.** [Implementation plan](plans/2J.md). `[AB06]` ch. 17, `[FT91]` §1.3 (historical: `[Gli52]`).
 
 ---
 

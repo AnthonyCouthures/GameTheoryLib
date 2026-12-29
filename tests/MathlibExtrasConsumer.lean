@@ -5,6 +5,17 @@ open GameTheoryLib.MathlibExtras
 
 -- Keep sections sorted alphabetically by topic.
 
+section Berge
+
+-- The largest value of a continuous function on a fixed compact set depends continuously on `x`.
+example {X : Type*} [TopologicalSpace X] {f : X → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
+    Continuous fun x => sSup (f x '' Set.Icc 0 1) :=
+  continuous_iff_continuousAt.mpr fun _ => continuousAt_sSup_image (Γ := fun _ => Set.Icc 0 1) hf
+    (.of_forall_isOpen fun _ _ h => .of_forall fun _ => h) (fun _ h => .of_forall fun _ => h)
+    (fun _ => isCompact_Icc) fun _ => ⟨0, by simp⟩
+
+end Berge
+
 section ConcaveEnvelopes
 
 open Convexity
@@ -181,6 +192,33 @@ example : ∃ x ∈ Set.Icc (0 : ℝ) 1, ∀ y ∈ Set.Icc (0 : ℝ) 1, (1 - 2 *
 example : ∃ x : Set.Icc (-1 : ℝ) 1, SolvesVI (Set.Icc (-1) 1) (fun x => -x) x :=
   exists_solvesVI_of_isCompact ⟨0, by simp⟩ isCompact_Icc (convex_Icc _ _)
     continuous_neg.continuousOn
+
+-- A set-valued map with a jump: it is `{1}` left of `1 / 2`, `{0}` on the right, and `[0, 1]` there.
+example : ∃ x ∈ Set.Icc (0 : ℝ) 1,
+    x ∈ {y ∈ Set.Icc (0 : ℝ) 1 | ∀ z ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * z ≤ (1 - 2 * x) * y} := by
+  refine exists_mem_of_isClosed_graph ⟨0, by simp⟩ isCompact_Icc (convex_Icc 0 1)
+    (Φ := fun x => {y ∈ Set.Icc (0 : ℝ) 1 | ∀ z ∈ Set.Icc (0 : ℝ) 1, (1 - 2 * x) * z ≤ (1 - 2 * x) * y})
+    (fun _ _ _ h => h.1) (fun x _ => ?_) (fun x _ => ?_) ?_
+  · exact isCompact_Icc.exists_isMaxOn ⟨0, by simp⟩ (f := fun y => (1 - 2 * x) * y) (by fun_prop)
+  · intro y hy z hz a b ha hb hab
+    refine ⟨convex_Icc _ _ hy.1 hz.1 ha hb hab, fun w hw => ?_⟩
+    have h₁ := mul_le_mul_of_nonneg_left (hy.2 w hw) ha
+    have h₂ := mul_le_mul_of_nonneg_left (hz.2 w hw) hb
+    calc (1 - 2 * x) * w = a * ((1 - 2 * x) * w) + b * ((1 - 2 * x) * w) := by
+          rw [← add_mul, hab, one_mul]
+      _ ≤ _ := (add_le_add h₁ h₂).trans_eq (by simp only [smul_eq_mul]; ring)
+  · have h (z : ℝ) : IsClosed {p : ℝ × ℝ | (1 - 2 * p.1) * z ≤ (1 - 2 * p.1) * p.2} :=
+      isClosed_le (by fun_prop) (by fun_prop)
+    convert ((isClosed_Icc (a := (0 : ℝ)) (b := 1)).preimage continuous_fst).inter
+      (((isClosed_Icc (a := (0 : ℝ)) (b := 1)).preimage continuous_snd).inter
+        (isClosed_biInter fun z (_ : z ∈ Set.Icc (0 : ℝ) 1) => h z)) using 1
+    ext p
+    simp
+
+-- An update of beliefs on an interval has a belief that it does not change.
+example {T : MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1) →
+    MeasureTheory.ProbabilityMeasure (Set.Icc (0 : ℝ) 1)} (hT : Continuous T) : ∃ μ, T μ = μ :=
+  exists_fixedPoint_probabilityMeasure hT
 
 end FixedPoints
 

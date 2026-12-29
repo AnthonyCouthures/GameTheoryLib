@@ -546,6 +546,12 @@ example : ∃ σ, (⟨fun _ => Icc 0 1, fun x i => -|x i - x (!i)|⟩ :
     ((convexOn_dist (x (!i)) (convex_Icc 0 1)).neg).congr fun a _ => by simp [Real.dist_eq]
   exact h.congr fun a _ => by simp [ConstrainedGame.ownPayoff]
 
+-- One player wants to be close to the other player on an interval, who wants to be far away.
+example : ∃ μ, (⟨fun _ => Icc (0 : ℝ) 1, fun x i => if i then dist (x i) (x (!i))
+    else -dist (x i) (x (!i))⟩ : StrategicGame Bool ℝ).measureExtension.IsNashEquilibrium μ := by
+  refine StrategicGame.exists_isNashEquilibrium_measureExtension fun i => ?_
+  cases i <;> simp <;> fun_prop
+
 end Existence
 
 section MonotoneVI
