@@ -9,8 +9,9 @@
 //   commit: '<full 40-character SHA>',          // the version that proves the result
 //   result: 'One sentence on the main theorem.',
 // }
-// Optional showcase fields: key, venue, formalizer, lean, loc, notesPath, auditPath,
-// checkPath, counts ({ proved, fixed, counterexamples, outOfScope }), findings[], uses[].
+// Optional showcase fields: key, venue, formalizer, lean, loc, tags[], preprint,
+// reportUrl, graphUrl, archived, notesPath, auditPath, checkPath,
+// counts ({ proved, fixed, counterexamples, outOfScope }), findings[], uses[].
 export default [
   {
     key: 'SVMB26',

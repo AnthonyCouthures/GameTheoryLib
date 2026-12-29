@@ -66,10 +66,12 @@ function article(p) {
   const count = sections.reduce((n, s) => n + s.rows.length, 0)
   const companionCount = companion ? companion.rows.length : 0
   const tags = p.tags ?? []
+  const allRows = sections.flatMap(s => s.rows).concat(companion?.rows ?? [])
   const searchTerms = [
     p.key, p.title, ...p.authors, p.journal, String(p.year), p.module, p.overview,
     ...tags, ...sections.map(s => s.title),
-  ].join(' ').toLowerCase()
+    ...allRows.flatMap(r => [r.label, r.d.id, r.d.summary]),
+  ].filter(Boolean).join(' ').toLowerCase()
 
   const primaryBtns = [
     p.reportHref ? `<a class="button primary" href="${esc(p.reportHref)}">Audit report</a>` : '',

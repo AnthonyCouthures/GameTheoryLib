@@ -29,10 +29,11 @@
   },
   "libraryNodes": [
     {
-      "id": "GameTheoryLib.GraphFlow.helmholtz",
+      "id": "GameTheoryLib.MathlibExtras.GraphFlow.helmholtz",
       "label": "Graph Helmholtz Split",
       "kind": "theorem",
-      "module": "GameTheoryLib.NormalForm.Decomposition.GraphFlow",
+      "module": "GameTheoryLib.MathlibExtras.Helmholtz",
+      "blueprintLabel": "thm:graph-helmholtz",
       "summary": "Orthogonal decomposition of flows on a finite simple graph into gradient, harmonic, and curl-adjoint subspaces."
     },
     {
@@ -40,6 +41,7 @@
       "label": "Player Pseudoinverse",
       "kind": "theorem",
       "module": "GameTheoryLib.NormalForm.Decomposition.Operators",
+      "blueprintLabel": "thm:hodge-decomposition",
       "summary": "Closed-form Moore–Penrose pseudoinverse $D_m^\\dagger = h_m^{-1} D_m^*$ for each player's unilateral difference operator."
     },
     {
@@ -47,13 +49,15 @@
       "label": "Orthogonal Game Split",
       "kind": "theorem",
       "module": "GameTheoryLib.NormalForm.Decomposition.Hodge",
+      "blueprintLabel": "thm:hodge-decomposition",
       "summary": "Direct-sum orthogonal decomposition of finite games into normalized potential, normalized harmonic, and nonstrategic subspaces."
     },
     {
-      "id": "GameTheoryLib.MathlibExtras.GenericMatrix",
+      "id": "GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range",
       "label": "Haar-Null Generic Rank",
       "kind": "theorem",
       "module": "GameTheoryLib.MathlibExtras.GenericMatrix",
+      "blueprintLabel": "thm:harmonic-uniform-nash",
       "summary": "Measure-theoretic Fubini argument establishing Haar nullity of rank-deficient game subspaces."
     }
   ],
@@ -61,7 +65,7 @@
     {
       "id": "ex1_1",
       "label": "Example 1.1 (Road Sharing)",
-      "kind": "definition",
+      "kind": "theorem",
       "status": "fixed",
       "leanDecl": "GameTheoryLib.Papers.Candogan2011.example1_1",
       "file": "GameTheoryLib/Papers/Candogan2011.lean",
@@ -79,7 +83,7 @@
       "line": 83,
       "summary": "Helmholtz orthogonal decomposition of edge flows on any finite simple graph into gradient, harmonic, and curl-adjoint components.",
       "statement": "On any finite simple graph $G$, the space of alternating edge flows decomposes orthogonally into $\\operatorname{im}(\\operatorname{grad}) \\oplus \\ker(\\Delta_1) \\oplus \\operatorname{im}(\\operatorname{curl}^*)$, with $\\ker(\\Delta_1) = \\ker(\\operatorname{curl}) \\cap \\ker(\\operatorname{div})$.",
-      "usesLibrary": ["GameTheoryLib.GraphFlow.helmholtz"]
+      "usesLibrary": ["GameTheoryLib.MathlibExtras.GraphFlow.helmholtz"]
     },
     {
       "id": "lem4_4",
@@ -190,7 +194,7 @@
       "summary": "Generic coincidence of CE and mixed NE in 2-player harmonic games (and unique uniform equilibrium for $h_1 = h_2$); zero game refutes unqualified summaries.",
       "statement": "Generically (outside a Haar-null set), in a two-player harmonic game with $h_1 \\ge h_2$, every correlated equilibrium is a product mixed Nash equilibrium (and is uniquely uniform when $h_1 = h_2$).",
       "dependsOn": ["cor5_2"],
-      "usesLibrary": ["GameTheoryLib.MathlibExtras.GenericMatrix"]
+      "usesLibrary": ["GameTheoryLib.MathlibExtras.ae_det_ne_zero_of_one_mem_range"]
     },
     {
       "id": "thmB_3",
@@ -262,10 +266,10 @@
       "resultId": "thmB_2",
       "leanDecl": "GameTheoryLib.Examples.CMOP11.zeroGame_nonproduct",
       "file": "GameTheoryLib/Examples/NormalForm/CMOP11.lean",
-      "line": 120,
+      "line": 295,
       "printed": "Summary paragraphs state without qualification that in 2-player harmonic games, correlated equilibria coincide with mixed Nash equilibria (and are uniquely uniform when $h_1 = h_2$).",
       "issue": "The formal theorems (Thm. B.2, Cor. B.1) hold generically, but fail on degenerate harmonic games such as the $2 \\times 2$ zero game.",
-      "counterexample": "In the $2 \\times 2$ zero game (which is harmonic), putting probability $1/2$ on each diagonal outcome is a correlated equilibrium with uniform marginals, yet its product distribution puts $1/4$ on each cell (not a mixed NE).",
+      "counterexample": "In the $2 \\times 2$ zero game (which is harmonic), putting probability $1/2$ on each diagonal outcome is a correlated equilibrium with uniform marginals, yet it does not equal the product of its marginals ($1/4$ on each cell) — so it is a correlated equilibrium that is not a mixed Nash equilibrium.",
       "latexFix": "Add \"generically\" (outside a measure-zero set) to Table 3, §5.2.2, and the opening paragraph of Appendix B to match Theorem B.2 and Corollary B.1."
     },
     {
@@ -332,7 +336,7 @@
       "resultId": "thm5_7",
       "leanDecl": "GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum",
       "file": "GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean",
-      "line": 1,
+      "line": 57,
       "printed": "The paper states that normalized two-player harmonic games with equal action counts are zero-sum.",
       "issue": "The same proof establishes $\\sum_{i=1}^N u_i = 0$ for any number of players $N$ whenever all players have the same number of actions.",
       "counterexample": "Proved for arbitrary finite player sets $N$ in `normalizedHarmonicSubspace_le_zeroSum`, strictly strengthening the two-player statement.",

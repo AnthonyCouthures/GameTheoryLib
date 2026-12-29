@@ -87,18 +87,26 @@
   input?.addEventListener('input', applyFilter)
   resetBtn?.addEventListener('click', resetAll)
 
-  // Deep-linking: if a hash points to a theorem or section inside a collapsed
-  // core paper map, reset filters if needed, open the details panel, and scroll.
+  // Deep-linking: if a hash points to a hidden section/card or to a theorem/section
+  // inside a collapsed core paper map, reset filters, open details, and scroll cleanly.
   function revealHash() {
     if (!location.hash || location.hash.length < 2) return
-    const id = decodeURIComponent(location.hash.slice(1))
+    let id
+    try { id = decodeURIComponent(location.hash.slice(1)) } catch { return }
     const target = document.getElementById(id)
     if (!target) return
     const card = target.closest('[data-paper-kind]')
-    if (card?.hidden) resetAll()
+    let changed = false
+    if (target.hidden || card?.hidden || target.closest('[hidden]')) {
+      resetAll()
+      changed = true
+    }
     const details = target.closest('details.paper-map-details')
     if (details && !details.open) {
       details.open = true
+      changed = true
+    }
+    if (changed) {
       requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     }
   }

@@ -37,7 +37,7 @@
       "id": "GameTheoryLib.StrategicGame.HasIdenticalInterests",
       "label": "Identical-Interests Game",
       "kind": "definition",
-      "module": "GameTheoryLib.NormalForm.Potential.Weighted",
+      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
       "blueprintLabel": "thm:fictitious-play-identical-interests",
       "summary": "Finite game mixed-best-response equivalent to an identical-payoff (weighted potential) game."
     },
@@ -45,7 +45,7 @@
       "id": "GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium",
       "label": "Weighted Potential FPP",
       "kind": "theorem",
-      "module": "GameTheoryLib.Repeated.Learning.Potential",
+      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
       "blueprintLabel": "thm:fictitious-play",
       "summary": "Every fictitious play of a finite bounded exact-potential game enters the $\\varepsilon$-Nash set."
     },
@@ -66,7 +66,7 @@
       "status": "proved",
       "leanDecl": "GameTheoryLib.StrategicGame.HasFictitiousPlayProperty",
       "file": "GameTheoryLib/Repeated/Learning/FictitiousPlay.lean",
-      "line": 120,
+      "line": 282,
       "summary": "Empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text.",
       "statement": "A finite game has the Fictitious Play Property (FPP) if every fictitious play path $(y(t))_{t \\ge 1}$ has empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ that converge in beliefs to the set of mixed Nash equilibria.",
       "usesLibrary": [

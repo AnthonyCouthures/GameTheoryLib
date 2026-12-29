@@ -466,6 +466,38 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
   const sampleGraphHtml = read('sample-dep-graph.html')
   assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
   assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
+
+  // Validate every bundled paper.json manifest against the compiled Lean catalog so doc-gen4
+  // links, modules, file paths, and line numbers never drift out of sync.
+  for (const rel of ['scripts/paper-report/sample/paper.json', 'scripts/paper-report/cmop11/paper.json']) {
+    const m = JSON.parse(readFileSync(join(root, rel), 'utf8'))
+    for (const n of m.libraryNodes ?? []) {
+      const d = data.byId.get(n.id)
+      assert.ok(d, `${rel}: unknown libraryNode ${n.id}`)
+      if (n.module) assert.equal(d.file.name, n.module, `${rel}: wrong module for ${n.id}`)
+    }
+    for (const r of m.results ?? []) {
+      if (!r.leanDecl) continue
+      const d = data.byId.get(r.leanDecl)
+      assert.ok(d, `${rel}: unknown result ${r.leanDecl}`)
+      if (r.file) assert.equal(d.file.path, r.file, `${rel}: wrong file for ${r.leanDecl}`)
+      if (r.line) assert.equal(d.line, r.line, `${rel}: wrong line for ${r.leanDecl}`)
+    }
+    for (const e of m.errata ?? []) {
+      if (!e.leanDecl) continue
+      const d = data.byId.get(e.leanDecl)
+      assert.ok(d, `${rel}: unknown erratum ${e.leanDecl}`)
+      if (e.file) assert.equal(d.file.path, e.file, `${rel}: wrong file for ${e.leanDecl}`)
+      if (e.line) assert.equal(d.line, e.line, `${rel}: wrong line for ${e.leanDecl}`)
+    }
+    const w = m.provenance?.nonVacuityWitness
+    if (w?.leanDecl) {
+      const d = data.byId.get(w.leanDecl)
+      assert.ok(d, `${rel}: unknown nonVacuityWitness ${w.leanDecl}`)
+      if (w.file) assert.equal(d.file.path, w.file, `${rel}: wrong file for ${w.leanDecl}`)
+      if (w.line) assert.equal(d.line, w.line, `${rel}: wrong line for ${w.leanDecl}`)
+    }
+  }
 })
 
 test('the homepage lists games before support code, with counts and main results', () => {
@@ -1068,7 +1100,7 @@ test('theme script applies, switches, saves and follows the shared theme choice'
 })
 
 test('every page has the theme toggle, and both palettes are complete and readable', () => {
-  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f) && f !== 'sample-report.html')) {
+  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
     const html = read(file)
     assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
     assert.ok(html.indexOf('theme.js?v=') > 0 && html.indexOf('theme.js?v=') < html.indexOf('rel="stylesheet"'),
