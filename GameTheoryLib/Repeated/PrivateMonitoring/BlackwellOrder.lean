@@ -23,14 +23,14 @@ public section
 
 open MathlibExtras Convexity
 
-variable {N : Type*} {Z : N → Type*} (G : PrivateGame N Z) (two : Nat.card N = 2)
+variable {N : Type*} {Z : N → Type*} (G : PrivateGame N Z)
 
 /-- With a convex continuation menu the set of strongly decomposable values
 is convex. Promises must be mixed using action-conditional weights.
 
 Reference: Ely, Hörner & Olszewski, *Belief-Free Equilibria in Repeated Games*
 (2005), Proposition 3, fixed regime. -/
-theorem convex_strongB (R : G.Regime) (j : N) {U : Set ℝ} (hu : Convex ℝ U) :
+theorem convex_strongB (two : Nat.card N = 2) (R : G.Regime) (j : N) {U : Set ℝ} (hu : Convex ℝ U) :
     Convex ℝ (G.strongB two R j U) := by
   refine convexHull_eq_self.mp (Set.Subset.antisymm ?_ (subset_convexHull _ _))
   intro v hv
@@ -77,7 +77,8 @@ no-public-lottery case of strong generation with convexified promises.
 
 Reference: Ely, Hörner & Olszewski, *Belief-Free Equilibria in Repeated Games*
 (2005), Definition 3 and Proposition 2. -/
-theorem mem_beliefFreePayoffs_of_convex_generates [Fintype N] [DecidableEq N]
+theorem mem_beliefFreePayoffs_of_convex_generates {G : PrivateGame N Z} {two : Nat.card N = 2}
+    [Fintype N] [DecidableEq N]
     [Finite G.game.stage.Profile] [Finite (∀ i, Z i)] {R : ℕ → G.Regime} {V : ℕ → N → Set ℝ}
     (hb : ∀ i, ∃ M : ℝ, ∀ t v, v ∈ V t i → |v| ≤ M)
     (hg : ∀ t, G.StronglyGenerates two (R t) (fun i => convexHull ℝ (V (t + 1) i)) (V t))
@@ -101,7 +102,7 @@ variable {Y : N → Type*} (H : RepeatedGame N)
 
 /-- Simulating a report from the promisor's private observation preserves
 all their decompositions when the continuation menu can be convexified. -/
-theorem strongB_subset_of_garbling (j : N)
+theorem strongB_subset_of_garbling (two : Nat.card N = 2) (j : N)
     (h : ((PrivateGame.mk H Q).marginal j).IsGarblingOf ((PrivateGame.mk H P).observationLaw j))
     (R : ∀ i, Set (H.stage.strategy i)) (U : Set ℝ) :
     (PrivateGame.mk H Q).strongB two R j U ⊆
@@ -134,9 +135,9 @@ theorem beliefFreePayoffs_subset_of_observation (two : Nat.card N = 2)
     (PrivateGame.mk H Q).beliefFreePayoffs ⊆ (PrivateGame.mk H P).beliefFreePayoffs := by
   intro v hv
   obtain ⟨R, V, hV, h₀⟩ := ((PrivateGame.mk H Q).mem_beliefFreePayoffs_iff two v).mp hv
-  refine (PrivateGame.mk H P).mem_beliefFreePayoffs_of_convex_generates two
-    (R := R) (V := V) hV.bounded ?_ (fun i => subset_convexHull ℝ _ (h₀ i))
-  exact fun t j => (hV.generates t j).trans (strongB_subset_of_garbling two H j (h j) _ _)
+  exact mem_beliefFreePayoffs_of_convex_generates (V := V) hV.bounded
+    (fun t j => (hV.generates t j).trans (strongB_subset_of_garbling H two j (h j) _ _))
+    (fun i => subset_convexHull ℝ _ (h₀ i))
 
 /-- Two-player belief-free payoffs increase weakly with each player's
 marginal information. Neither private report independence nor a public
