@@ -43,8 +43,8 @@ are written, and keeping `ROADMAP.md` reserved for proved milestones).
    `Information/Experiments/` into `Repeated/PublicMonitoring/` in Phase 10C
    keeps the pillar graph strictly acyclic (`NormalForm ──► Information ──► Repeated`,
    verified dynamically by `website/test.mjs`). Place pure-math helpers with zero
-   game semantics (deterministic discounted telescoping, `DiscountedTrajectory.integral_tsum_eq`,
-   $`O(1-\delta)`$ simplex tracking, and finite-dimensional `IsCompact.convexHull`)
+   game semantics (deterministic discounted telescoping, `Trajectory.integral_tsum_eq`,
+   $`O(1-\delta)`$ simplex tracking, and finite-dimensional `isCompact_convexHull`)
    in `GameTheoryLib/MathlibExtras/`.
 3. **Payoff-maximizing, normalized, lightweight common-discount core.** Unlike
    cost-minimizing `Repeated/Stochastic/` (zero-sum) and loss-minimizing
@@ -123,9 +123,10 @@ Levine & Maskin 1994; Ely & Välimäki 2002; Dutta 1995; Renault & Tomala 1998.)
 GameTheoryLib/
 ├── MathlibExtras/                      (reusable pure-math helpers added as needed)
 │   ├── DiscountedStream.lean             [10A]   Normalized discounted averages & deterministic Bellman telescoping
-│   ├── DiscountedTrajectory.lean         [10A/C] Reuses `discounted_tsum_le`; add `integral_tsum_eq` in 10C
+│   ├── DiscountedExpectation.lean        [10B2]  Bounded Bellman values on arbitrary state spaces
+│   ├── DiscountedTrajectory.lean         [10B2]  Trajectory.integral_tsum_eq complements integral_tsum_le
 │   ├── SimplexTracking.lean              [10B1]  Explicit O(1−δ) greedy simplex-tracking sequence (via Carathéodory)
-│   └── CompactConvexHull.lean            [10C]   `IsCompact.convexHull` in finite dimensions (via Carathéodory)
+│   └── ConcaveEnvelope.lean              [10C]   Reuse `isCompact_convexHull` in finite dimensions
 ├── Repeated.lean                       (umbrella: add Discounted, later PublicMonitoring, ...)
 ├── Repeated/
 │   ├── Approachability/                (existing Phase 5B)
@@ -141,7 +142,11 @@ GameTheoryLib/
 │   │   ├── PenalCodes.lean               [10B1] Automata, simple strategies, pure self-generation, compactness of E^p(δ) & Abreu's penal codes
 │   │   ├── Convexification.lean          [10B1] Deterministic schedules on F† with O(1−δ) continuation tracking (Sorin 1986 & FM 1991)
 │   │   ├── PureFolk.lean                 [10B1] Pure-minmax SPE Folk Theorems on F†p (2-player, N-player full-dim & NEU, fixed L, no public corr.)
-│   │   ├── Behavioral.lean               [10B2] Behavioral strategies (Trajectory.law), behavioral OSD, 2-player & N-player mixed minmax
+│   │   ├── Behavioral.lean               [10B2] Behavioral strategies, trajectory payoffs and one-shot deviations
+│   │   ├── BehavioralGeneration.lean     [10B2] Support indifference and behavioral self-generation
+│   │   ├── MixedMinmax.lean              [10B2] Independent mixed minmax and two-player security values
+│   │   ├── MixedIncentives.lean          [10B2] Restart after unsupported actions and the SPE lower bound
+│   │   ├── MixedBlock.lean               [10B2] Realized-action compensation during fixed punishment blocks
 │   │   └── MixedFolk.lean                [10B2] Mixed-minmax SPE Folk Theorem ([MS06] Prop. 3.8.1, fixed L + indifference continuations)
 │   ├── PublicMonitoring.lean           (umbrella — Phases 10C–10D; imports Information/Experiments & Repeated/Discounted/Defs)
 │   ├── PublicMonitoring/
@@ -212,6 +217,11 @@ strategies with zero measure theory.
 ---
 
 ### Phase 10B2 · Behavioral Strategies & Mixed-Minmax Folk Theorem
+
+See the [implementation and handoff notes](10B2.md) for the full-dimensional
+result including lower-boundary targets, the fixed-length construction and
+the distinction between independent and privately correlated punishments.
+
 **Goal:** Extend `Repeated/Discounted/` to finite-action behavioral strategies
 and prove the full mixed-action individual rationality Folk Theorem without
 observable mixtures or public correlation.
@@ -224,7 +234,7 @@ observable mixtures or public correlation.
      ```
      (using full profiles `α` rather than a dependent `OtherProfile i` subtype so existence follows directly from `Pi.compactSpace` + `StdSimplex.compactSpace` and continuity, while choosing $`\hat{\alpha}^i_i`$ to be a pure best reply attaining $`v_i^{\mathrm{mix}}`$).
      - For **2 players**, bridge directly to `NormalForm/ZeroSum/Minimax.lean` (`ZeroSumGame.exists_mixed_saddlePoint`, `mixed_minimax`: minmax = maxmin).
-     - For **$`N \ge 3`$ players**, note explicitly that $`\prod_{j \ne i}\Delta(A_j)`$ is nonconvex, so von Neumann/Sion does not apply and independent mixed minmax can strictly exceed correlated minmax.
+     - For **$`N \ge 3`$ players**, the product $`\prod_{j \ne i}\Delta(A_j)`$ is convex. Its image as independent joint laws can be nonconvex. Expected payoff need not be jointly convex in the opponents' marginals, and private correlation can strictly lower minmax.
   2. `MixedFolk.lean`: **Mixed-minmax SPE Folk Theorem** (`[MS06]` Prop. 3.8.1) using Phase 10B1's $`O(1-\delta)`$ `Convexification.lean` bound—which allows a **single fixed integer punishment length $L$ independent of $\delta$** (eliminating `[MS06]`'s $\ell$, $`L_\ell(\delta) \approx \frac{2}{\ell(1-\delta)\kappa}`$, $`e^{-2/(\ell\kappa)}`$, and l'Hôpital's rule)—together with realized-history indifference continuations $`v'(z^j)`$ after mixed punishment phases (making sure every unilateral deviation outside support by any player $j$, including $j = k$, restarts Phase $j$, fixing the omission in `[MS06]` p. 103's transition prose).
 - **Worked example:** `Examples/Repeated/MixedMinimaxPunishment.lean`—a finite game where mixed minmax is strictly below pure minmax (e.g., matching-pennies punishment gadget), separating 10B2 from 10B1.
 
@@ -238,10 +248,10 @@ correlation.
 
 - **Reading:** `[MS06]` Ch. 7 (§§7.1–7.4); APS (1990); Kandori (1992).
 - **Library deliverables (`MathlibExtras/` helpers + `Repeated/PublicMonitoring/`):**
-  1. `Defs.lean`: Wrap/extend `RepeatedGame N` with a public monitoring channel modeled directly as `Information/Experiments`'s `Experiment G.stage.Profile Y` ($`\pi : A \to \Delta(Y)`$) for finite actions and finite public signals `Y`. Define public histories `Fin t → Y`, public strategies, path laws via `Trajectory.law` + `DiscountedTrajectory.integral_tsum_le` (adding a companion `integral_tsum_eq` in `MathlibExtras/DiscountedTrajectory.lean`), **Perfect Public Equilibria (PPE)**, and the perfect-monitoring embedding (`Experiment.deterministic id`).
+  1. `Defs.lean`: Wrap/extend `RepeatedGame N` with a public monitoring channel modeled directly as `Information/Experiments`'s `Experiment G.stage.Profile Y` ($`\pi : A \to \Delta(Y)`$) for finite actions and finite public signals `Y`. Define public histories `Fin t → Y`, public strategies, path laws via `Trajectory.law` + `Trajectory.integral_tsum_le` and `Trajectory.integral_tsum_eq` from 10B2, **Perfect Public Equilibria (PPE)**, and the perfect-monitoring embedding (`Experiment.deterministic id`).
      - **Private-deviation immunity (`[MS06]` Lemma 7.1.1):** Prove via `Trajectory.integral_tsum_le` (mirroring `Stochastic/NPlayer/BestResponse.lean`) that against public opponents $`\sigma_{-i}`$, no private history-dependent strategy `(t : ℕ) → (Fin t → A_i × Y) → MixedStrategy (A_i)` can strictly beat $`\sigma_i`$—so PPE is genuine sequential optimality against all deviations, not just public ones.
      - **Finite-alphabet public correlation:** Represent publicly correlated strategies via history-dependent exogenous randomization $`\mu_t : (\mathrm{Fin}\, t \to \Omega \times Y) \to \mathrm{StdSimplex}\, \mathbb{R}\,\Omega`$ on the fixed finite alphabet $`\Omega = \mathrm{Fin}(|N| + 1)`$ and $`\sigma_i(t) : (\mathrm{Fin}\, t \to \Omega \times Y) \to \Omega \to \mathrm{MixedStrategy}(A_i)`$. Because $`\Omega \times Y`$ is finite, `Trajectory.law` applies directly, while Carathéodory on $`\mathbb{R}^N`$ ensures every point of $`\mathrm{co}(B(W))`$ is realized in one step without continuum signals or Lyapunov (`[MS06]` §7.5).
-  2. `SelfGeneration.lean` (with finite-dimensional `IsCompact.convexHull` in `MathlibExtras/CompactConvexHull.lean` via Carathéodory): **Abreu–Pearce–Stacchetti (1990)**—enforceability of stage profiles via continuation promises $\gamma : Y \to W$, operators $B(W)$ and $`\mathrm{co}(B(W))`$, self-generation ($W \subseteq B(W) \implies B(W) \subseteq E(\delta)$ and $`W \subseteq \mathrm{co}(B(W)) \implies \mathrm{co}(B(W)) \subseteq E^{\mathrm{pc}}(\delta)`$ for bounded $W$), factorization ($E(\delta) = B(E(\delta))$ and $`E^{\mathrm{pc}}(\delta) = \mathrm{co}(B(E^{\mathrm{pc}}(\delta)))`$), convexity and compactness of $`E^{\mathrm{pc}}(\delta)`$, iterative computation $`\bigcap_m B^m(F^\dagger) = E(\delta)`$, and discount-factor monotonicity for convex self-generating sets / $`E^{\mathrm{pc}}(\delta)`$ across $`0 \le \delta_1 < \delta_2 < 1`$ (`[MS06]` Props. 7.3.1–7.3.4, Cors. 7.3.2–7.3.3).
+  2. `SelfGeneration.lean` (reuse `isCompact_convexHull` from `MathlibExtras/ConcaveEnvelope.lean`): **Abreu–Pearce–Stacchetti (1990)**—enforceability of stage profiles via continuation promises $\gamma : Y \to W$, operators $B(W)$ and $`\mathrm{co}(B(W))`$, self-generation ($W \subseteq B(W) \implies B(W) \subseteq E(\delta)$ and $`W \subseteq \mathrm{co}(B(W)) \implies \mathrm{co}(B(W)) \subseteq E^{\mathrm{pc}}(\delta)`$ for bounded $W$), factorization ($E(\delta) = B(E(\delta))$ and $`E^{\mathrm{pc}}(\delta) = \mathrm{co}(B(E^{\mathrm{pc}}(\delta)))`$), convexity and compactness of $`E^{\mathrm{pc}}(\delta)`$, iterative computation $`\bigcap_m B^m(F^\dagger) = E(\delta)`$, and discount-factor monotonicity for convex self-generating sets / $`E^{\mathrm{pc}}(\delta)`$ across $`0 \le \delta_1 < \delta_2 < 1`$ (`[MS06]` Props. 7.3.1–7.3.4, Cors. 7.3.2–7.3.3).
   3. `BlackwellOrder.lean`: **Kandori (1992)** (`[MS06]` Prop. 7.4.1)—connect Phase 5D's `Experiment.IsGarblingOf` to APS self-generation via `iConvexComb_assoc`:
      - In general (without convexity), if $Q$ is a garbling of $P$, then $`B_Q(W) \subseteq B_P(\mathrm{co}(W))`$ (since garbled continuation promises $`\gamma_P(y) = \sum_z K(y,z)\,\gamma_Q(z)`$ lie in $`\mathrm{co}(W)`$).
      - For convex $W$, $`B_Q(W) \subseteq B_P(W)`$; hence under public correlation, **$`E^{\mathrm{pc}}(\delta; Q) \subseteq E^{\mathrm{pc}}(\delta; P)`$** (and note why convexity is necessary for finite signal spaces).

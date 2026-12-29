@@ -151,8 +151,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
-  pure discounted repeated games (one-shot deviations, Nash reversion,
-  optimal penal codes and pure-minmax folk theorems without public
+  discounted repeated games (one-shot deviations, Nash reversion, optimal
+  penal codes and folk theorems for pure and mixed minmax without public
   randomization), discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate

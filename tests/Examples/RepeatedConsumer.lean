@@ -266,6 +266,29 @@ example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
 
 end MinimaxVsNashReversion
 
+section MixedMinimaxPunishment
+
+open MixedMinimaxPunishment
+
+example : game.mixedMinmax false < game.pureMinmax false := by
+  rw [row_mixedMinmax, row_pureMinmax]
+  norm_num
+
+example : ∃ δ₀ ∈ Set.Ioo (0 : ℝ) 1, ∀ (δ : ℝ) (h₀ : 0 ≤ δ) (h₁ : δ < 1), δ₀ ≤ δ →
+    (fun _ => (3 / 4 : ℝ)) ∈
+      (game.repeated δ h₀ h₁).behavioralSPEPayoffs \ (game.repeated δ h₀ h₁).spePayoffs := by
+  obtain ⟨d, hd, h⟩ := target_patient.exists_cutoff
+  exact ⟨d, hd, fun δ h₀ h₁ hδ => ⟨h δ h₀ h₁ hδ, target_not_pure h₀ h₁⟩⟩
+
+-- A shared private coin makes every reply worse than independent minmax.
+example : ∃ μ : MixedStrategy guessing.Profile, ∀ x : guessing.strategy 0,
+    (μ.iConvexComb fun a => guessing.payoff (StrategicGame.deviate a 0 x) 0) <
+      guessing.mixedMinmax 0 := by
+  obtain ⟨μ, h⟩ := shared_guess
+  exact ⟨μ, fun x => by rw [h x, guessing_mixedMinmax]; norm_num⟩
+
+end MixedMinimaxPunishment
+
 section OneMistake
 
 open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame

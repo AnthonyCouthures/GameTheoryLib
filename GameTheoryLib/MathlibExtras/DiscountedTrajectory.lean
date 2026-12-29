@@ -73,6 +73,22 @@ theorem integral_tsum_le (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n
     simp [w, this]
   exact (discounted_tsum_le h₀ h₁ (hasSum_integral_discounted p h₀ h₁ hr) hw hstep).trans_eq hw₀
 
+/-- Exact delivery of bounded promises identifies the expected discounted
+sum, including at a fresh start after any prescribed history. -/
+theorem integral_tsum_eq (h₀ : 0 ≤ β) (h₁ : β < 1) (hr : ∀ n u x, |r n u x| ≤ R)
+    (hB : ∀ n u, |W n u| ≤ B)
+    (hW : ∀ n u, ((p n u).iConvexComb fun x => r n u x + β * W (n + 1) (Fin.snoc u x)) = W n u) :
+    ∫ x, ∑' n : ℕ, β ^ n * r n (past n x) (x n) ∂law p = W 0 Fin.elim0 := by
+  refine le_antisymm (integral_tsum_le p h₀ h₁ hr hB fun n u => (hW n u).le) ?_
+  have h := integral_tsum_le p (r := fun n u x => -r n u x) (W := fun n u => -W n u)
+    (R := R) (B := B) h₀ h₁ (by simpa only [abs_neg] using hr)
+    (by simpa only [abs_neg] using hB) (by
+      intro n u
+      rw [← hW n u]
+      simp only [mul_neg, ← neg_add, iConvexComb_eq_sum, Finsupp.sum, smul_neg,
+        Finset.sum_neg_distrib, le_refl])
+  simpa only [mul_neg, tsum_neg, integral_neg, neg_le_neg_iff] using h
+
 end
 
 end GameTheoryLib.MathlibExtras.Trajectory
