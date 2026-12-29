@@ -11,6 +11,7 @@ public import GameTheoryLib.Examples.Repeated.FictitiousPlayStep
 public import GameTheoryLib.Examples.Repeated.FictitiousPlayTransform
 public import GameTheoryLib.Examples.Repeated.HiddenState
 public import GameTheoryLib.Examples.Repeated.LogisticHedge
+public import GameTheoryLib.Examples.Repeated.MinimaxVsNashReversion
 public import GameTheoryLib.Examples.Repeated.NoRegret
 public import GameTheoryLib.Examples.Repeated.OneMistake
 public import GameTheoryLib.Examples.Repeated.OnlineLinear
@@ -24,6 +25,6 @@ public import GameTheoryLib.Examples.Repeated.WeightedLearning
 /-!
 # Repeated and stochastic game examples
 
-Worked benchmarks and counterexamples for Nash reversion, discounted stochastic games, no-regret
-dynamics, dual averaging, fictitious play, approachability, and private information.
+Worked games and counterexamples for credible punishments, stochastic games,
+learning, approachability and private information.
 -/
