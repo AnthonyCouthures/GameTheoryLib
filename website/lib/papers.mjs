@@ -97,10 +97,11 @@ function article(p) {
 export function papers(data) {
   const maps = paperMaps(data)
   const index = maps.length > 1 ? `<ul class="refs">${maps.map(p =>
-    `<li><a href="#${p.key}">${esc(p.title)} (${p.year})</a></li>`).join('')}</ul>` : ''
+    `<li><a href="#${p.key}">${esc(p.title)} (${p.year})</a></li>`).join('')}
+    <li><a href="#external">Papers using GameTheoryLib (external repositories)</a></li></ul>` : ''
   return layout(data, 'papers', 'Formalized papers',
     'Follow a paper in publication order. Open a result for the Lean statement or its graph for the proof dependencies.',
     `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}
-    ${externalPapers()}
+    ${externalPapers(undefined, data)}
     ${shareBox()}</div>`, [], { path: 'papers.html' })
 }

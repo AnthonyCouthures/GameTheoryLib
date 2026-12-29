@@ -121,6 +121,17 @@ the owning library or example module.
 Papers formalized in other repositories go in [external.mjs](lib/papers/external.mjs)
 instead. They appear in their own section, because our build does not check them.
 
+### Paper Audit Report & Blueprint Graph Toolkit (`scripts/paper-report/`)
+
+External authors (and coding agents) can generate a scannable `README.md`, a
+full-screen interactive classical Lean blueprint `dep_graph.html` (plus
+`dep_graph.svg` and `dep_graph.dot`), a single-file `AUDIT_REPORT.html`, and a
+referee-ready `AUDIT_REPORT.tex` directly from
+`.lake/packages/GameTheoryLib/scripts/paper-report/`. See
+[scripts/paper-report/README.md](../scripts/paper-report/README.md) and the
+live previews built into `website/dist/sample-dep-graph.html` and
+`website/dist/sample-report.html`.
+
 ## Architecture & scaling
 
 - **Standard `doc-gen4` API reference (`/docs/`):** Full module pages,

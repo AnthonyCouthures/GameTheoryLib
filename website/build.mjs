@@ -10,7 +10,8 @@ import { dependencies, graphData } from './lib/dependencies.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
 import { formalize } from './lib/formalize.mjs'
 import { papers } from './lib/papers.mjs'
-import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo } from './lib/html.mjs'
+import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo, themeButton } from './lib/html.mjs'
+import { buildGraph, renderDepGraphHtml, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -152,6 +153,27 @@ write('dependencies.html', dependencies(data))
 write('examples.html', examples(data))
 write('papers.html', papers(data))
 write('formalize.html', formalize(data))
+{
+  const sampleDir = root + 'scripts/paper-report/sample/'
+  const sampleManifest = JSON.parse(readFileSync(sampleDir + 'paper.json', 'utf8'))
+  const sampleAudit = existsSync(sampleDir + 'BLIND_AUDIT.md') ? readFileSync(sampleDir + 'BLIND_AUDIT.md', 'utf8') : ''
+  const sampleGraph = buildGraph(sampleManifest)
+  const tag = analyticsTag()
+  const inject = html => tag ? html.replace(/<\/body>/i, `${tag}\n</body>`) : html
+  write('sample-report.html', inject(renderHtmlReport(sampleManifest, sampleGraph, {
+    blindAuditMd: sampleAudit,
+    graphHref: 'sample-dep-graph.html',
+    themeScript: '<script src="theme.js"></script>',
+    themeBtnHtml: themeButton(),
+    homeHref: 'index.html',
+  })))
+  write('sample-dep-graph.html', inject(renderDepGraphHtml(sampleManifest, sampleGraph, {
+    reportHref: 'sample-report.html',
+    themeScript: '<script src="theme.js"></script>',
+    themeBtnHtml: themeButton(),
+    homeHref: 'index.html',
+  })))
+}
 write('progress.html', progress(data))
 write('start.html', start(data))
 write('404.html', notFound())
@@ -204,6 +226,33 @@ if (hasBuiltBlueprintWeb) {
 
 if (hasBuiltBlueprintPdf && !serving) {
   copyFileSync(blueprintPdfOut, dist + 'blueprint.pdf')
+}
+
+// Optionally mount version-pinned community papers from GameTheoryLib/papers at `/papers/<Key>/`.
+const papersArchiveDir = process.env.GTL_PAPERS_DIR || (existsSync(root + '.papers-archive/papers') ? root + '.papers-archive/papers' : null)
+const ARCHIVE_WEB_FILES = [
+  'AUDIT_REPORT.html', 'AUDIT_REPORT.pdf', 'AUDIT_REPORT.tex',
+  'dep_graph.html', 'dep_graph.svg', 'dep_graph.dot', 'BLIND_AUDIT.md', 'README.md',
+]
+let mountedArchiveCount = 0
+if (papersArchiveDir && existsSync(papersArchiveDir)) {
+  mkdirSync(dist + 'papers', { recursive: true })
+  writeFileSync(
+    dist + 'papers/index.html',
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../papers.html"><link rel="canonical" href="https://gametheorylib.org/papers.html"><title>Papers · GameTheoryLib</title></head><body><p>Redirecting to <a href="../papers.html">Formalized papers</a>…</p></body></html>\n'
+  )
+  for (const key of readdirSync(papersArchiveDir).sort()) {
+    const srcDir = resolve(papersArchiveDir, key)
+    if (!statSync(srcDir).isDirectory() || !existsSync(resolve(srcDir, 'paper.json'))) continue
+    const destDir = resolve(dist, 'papers', key)
+    mkdirSync(destDir, { recursive: true })
+    for (const file of ARCHIVE_WEB_FILES) {
+      const srcFile = resolve(srcDir, file)
+      if (existsSync(srcFile)) copyFileSync(srcFile, resolve(destDir, file))
+    }
+    mountedArchiveCount++
+  }
+  injectAnalytics(dist + 'papers')
 }
 
 console.log(

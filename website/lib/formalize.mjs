@@ -203,7 +203,37 @@ Workflow:
 4. Prove with zero sorry, verify with \`lake env lean -EhasSorry\` and
    \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.
 5. Finish by applying the main theorem to the concrete example from step 2,
-   which shows that its hypotheses can hold together.`
+   which shows that its hypotheses can hold together.
+6. Write \`paper.json\` and \`BLIND_AUDIT.md\` in the paper's own mathematical
+   notation (short Lean names only in parentheses / witness footers so referees
+   can read the PDF without knowing Lean; paraphrase statements rather than
+   copy-pasting paywalled prose). Distinguish discrepancies (\`fixed\` /
+   \`counterexample\`) from strengthenings (\`strengthening\`, weaker hypotheses)
+   and routine omitted cases (\`omitted_case\`); for any counterexample, state
+   the exact failing inequality/claim; record explicit \`modelingAssumptions\`
+   beyond the paper, short \`leanSnippet\` excerpts, and a \`provenance\` block
+   (\`auditDate\`, \`paperVersion\`, \`formalizerModel\`, \`blindAuditModel\`,
+   \`humanReviewedBy\`, \`nonVacuityWitness\` from step 5, and \`license\`); in
+   \`BLIND_AUDIT.md\`, introduce every Lean identifier in plain math first (e.g.
+   "Firm 1 (\`row\`)") so referees can read it without opening the \`.lean\` file.
+   Then generate all human deliverables (so \`#print axioms\` is machine-extracted):
+   \`lake env lean --run .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean MyPaper MyPaper inspect.json\`
+   \`node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs --manifest paper.json --inspect inspect.json --audit BLIND_AUDIT.md --out .\``
+
+const reportSnippet = `# 1. Extract the Lean dependency graph + axiom audit from your compiled root module
+lake env lean --run \\
+  .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean \\
+  MyPaper MyPaper inspect.json
+
+# 2. Generate README.md, dep_graph.html, dep_graph.svg, dep_graph.dot, AUDIT_REPORT.html, AUDIT_REPORT.tex
+node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \\
+  --manifest paper.json \\
+  --inspect inspect.json \\
+  --audit BLIND_AUDIT.md \\
+  --out .
+
+# 3. Optional: compile a referee-ready PDF (or open AUDIT_REPORT.html -> Print / Save PDF)
+pdflatex AUDIT_REPORT.tex && pdflatex AUDIT_REPORT.tex`
 
 const axiomSnippet = `-- Verify your headline theorem uses only Lean's standard axioms
 -- (propext, Classical.choice, Quot.sound) and zero sorry.
@@ -310,6 +340,7 @@ export function formalize(data) {
       <aside class="paper-index guide-index" aria-label="Guide sections">
         <h2>Part I · With an agent</h2>
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
+        <a href="#report-outputs"><span>II</span>Audit report &amp; blueprint</a>
         <h2 class="paper-group">Part II · Write Lean yourself</h2>
         ${manualSteps.map(s => `<a href="#${s.id}"><span>${esc(s.num)}</span>${esc(s.navTitle)}</a>`).join('')}
         <a class="paper-extra" href="#share">List your paper</a>
@@ -352,8 +383,38 @@ export function formalize(data) {
             <div class="guide-note">
               <strong>Blind LaTeX audit &amp; non-vacuity check (no Lean reading required):</strong> Do not rely on the same chat that read your PDF to summarize what it proved. Instead: (1) open a <em>fresh</em> agent session <strong>without</strong> your paper, pass it <em>only</em> the <code>.lean</code> file, and ask it to reconstruct the definitions and theorem statements in exact LaTeX — then diff that against your paper; (2) check that the file includes a concrete <code>example</code> that <em>applies the main theorem</em> to a specific game, since instantiating the definitions alone does not show that the theorem’s hypotheses can hold together; (3) verify <code>lake env lean -EhasSorry</code> passes and <code>#print axioms</code> reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.
             </div>
+            <div class="guide-note">
+              <strong>Real-world examples:</strong> See <a href="papers.html#SVMB26">Sântejudean et al. (2026)</a> (<code>dapd-lean</code>, ~2,600 lines, caught 4 flaws with machine-checked counterexamples) and <a href="papers.html#VMLM18">Varma et al. (2018)</a> (<code>marketing-duopoly-lean</code>, includes a full blind LaTeX audit) under <a href="papers.html#external">Papers using GameTheoryLib</a>.
+            </div>
             <div class="guide-footer">
               <span></span>
+              <a class="button" href="#report-outputs" data-step-target="report-outputs">Next: Human-friendly audit report ${icon('arrow', 15)}</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-part" id="report-outputs">
+          <div class="guide-part-head">
+            <span class="guide-eyebrow">Human-readable deliverables · No Lean required to read</span>
+            <h2>Audit report, errata cards &amp; interactive blueprint graph</h2>
+          </div>
+          <div class="guide-card">
+            <p>A silent <code>lake build</code> exit code is opaque to coauthors and referees. Every repository that depends on <code>GameTheoryLib</code> already ships our zero-dependency report toolkit under <code>.lake/packages/GameTheoryLib/scripts/paper-report/</code> — run it once to turn your formalization into shareable, referee-ready outputs:</p>
+            <ul class="guide-list">
+              <li><strong>Interactive Blueprint Dependency Graph (<code>dep_graph.html</code>, <code>dep_graph.svg</code> &amp; <code>dep_graph.dot</code>):</strong> full-screen pan/zoom blueprint graph matching <code>GameTheoryLib</code>’s own blueprint (rectangles for definitions, ellipses for theorems, hover prerequisite/dependent highlighting, search, collapsible legend, and click-to-open KaTeX statement modals).</li>
+              <li><strong>Scannable GitHub <code>README.md</code>:</strong> <code>0 sorry</code> / standard-axiom badges, visual scorecard, plain-math <em>“What Lean caught”</em> highlights, clickable <code>dep_graph.svg</code>, and a linked paper-to-Lean status table.</li>
+              <li><strong>Interactive single-file <code>AUDIT_REPORT.html</code>:</strong> verification certificate, embedded blueprint graph, side-by-side <strong>Errata &amp; Revision cards</strong> with copy-pasteable LaTeX fixes, KaTeX math, dark mode, and Print-to-PDF.</li>
+              <li><strong>Referee-ready <code>AUDIT_REPORT.tex</code> (→ PDF):</strong> verification certificate with clickable section &amp; web links, styled <code>tcolorbox</code> errata cards, matching blueprint TikZ graph, zebra-striped summary table, and typeset blind LaTeX audit (written in the paper’s own notation, with full Lean paths in an appendix).</li>
+            </ul>
+            ${codebox('Generate report from any paper repo', reportSnippet, '', 'plain')}
+            <div class="guide-note">
+              <strong>Concrete reference template &amp; copyright hygiene:</strong> Point your agent at ${link(`${repo}/tree/main/scripts/paper-report/sample`, 'scripts/paper-report/sample/')} (built from our own <a href="papers.html#MS96b">MS96b</a> formalization) to mirror the exact <code>paper.json</code> schema and generated outputs. Phrase statements in your own mathematical wording (or via the Blind LaTeX Audit) rather than copy-pasting verbatim paragraphs or figures from paywalled PDFs.
+            </div>
+            <div class="guide-footer">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <a class="button primary" href="sample-dep-graph.html" target="_blank" rel="noopener">Interactive Blueprint Graph ${icon('north', 14)}</a>
+                <a class="button" href="sample-report.html" target="_blank" rel="noopener">Sample Audit Report ${icon('north', 14)}</a>
+              </div>
               <a class="button" href="#setup" data-step-target="setup">Prefer to write Lean yourself? Start Part II ${icon('arrow', 15)}</a>
             </div>
           </div>

@@ -11,7 +11,8 @@ import {
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import vm from 'node:vm'
 import { addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
@@ -25,7 +26,9 @@ import { anchors, links, mathProblems } from './lib/markdown.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
+import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
+import { generateReport } from '../scripts/paper-report/generate.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -147,10 +150,11 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
   assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
-  for (const anchor of ['agents', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
+  for (const anchor of ['agents', 'report-outputs', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
   }
   assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX') && formalizeHtml.includes('Blind LaTeX audit'))
+  assert.ok(formalizeHtml.includes('sample-dep-graph.html') && formalizeHtml.includes('sample-report.html') && formalizeHtml.includes('scripts/paper-report/generate.mjs'))
   assert.equal((formalizeHtml.match(/<div class="table-wrap"[^>]*><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
   assert.ok(!formalizeHtml.includes('role="menu'), 'Site navigation should use plain links')
   assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
@@ -409,6 +413,53 @@ test('authors can list a paper from both pages, and outside papers stay apart fr
   assert.ok(html.includes(`https://github.com/x/y/tree/${entry.commit}`))
   for (const bad of [{ commit: 'main' }, { repo: 'javascript:alert(1)' }, { paper: undefined }, { year: '2027' }, { authors: [] }])
     assert.throws(() => externalPapers([{ ...entry, ...bad }]), /Check the fields/)
+
+  // Verify live listed external papers and /docs/ API validation.
+  const papersHtml = read('papers.html')
+  assert.ok(external.length >= 2)
+  for (const key of ['SVMB26', 'VMLM18']) {
+    assert.ok(papersHtml.includes(`id="${key}"`), `Missing external paper card #${key}`)
+  }
+  const badApi = structuredClone(external[0])
+  badApi.uses = ['GameTheoryLib.DoesNotExist']
+  assert.throws(() => externalPapers([badApi], data), /Unknown GameTheoryLib declaration/)
+})
+
+test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, HTML and LaTeX reports', () => {
+  const sampleDir = join(root, 'scripts', 'paper-report', 'sample')
+  const manifest = JSON.parse(readFileSync(join(sampleDir, 'paper.json'), 'utf8'))
+  const blindAuditMd = readFileSync(join(sampleDir, 'BLIND_AUDIT.md'), 'utf8')
+  const tmp = mkdtempSync(join(tmpdir(), 'gtl-report-'))
+  try {
+    const { graph: g, outputs } = generateReport({ manifest, blindAuditMd, outDir: tmp })
+    assert.equal(g.hasUnexpectedAxioms, false)
+    assert.ok(outputs['dep_graph.svg'].includes('<rect') && outputs['dep_graph.svg'].includes('<ellipse'))
+    assert.ok(outputs['dep_graph.dot'].includes('shape=box') && outputs['dep_graph.dot'].includes('shape=ellipse'))
+    assert.ok(outputs['dep_graph.html'].includes('id="dep-toolbar"') && outputs['dep_graph.html'].includes('id="node-actions"'))
+    assert.ok(outputs['README.md'].includes('[![Blueprint dependency graph](dep_graph.svg)]('))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Blueprint Legend') && outputs['AUDIT_REPORT.html'].includes('dep_graph.html'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Modeling Assumptions') && outputs['AUDIT_REPORT.html'].includes('What Lean does not automatically check'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('#print axioms'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
+    assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
+    assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
+    assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
+    const withStrength = structuredClone(manifest)
+    withStrength.errata.push({ id: 'str1', kind: 'strengthening', title: 'Weaker hyp', paperRef: 'Thm 1', printed: 'A', issue: 'B', latexFix: 'C' })
+    const strOut = generateReport({ manifest: withStrength })
+    assert.equal(strOut.counts.strengthenings, 1)
+    assert.ok(strOut.outputs['AUDIT_REPORT.html'].includes('tag-strength') && strOut.outputs['AUDIT_REPORT.html'].includes('1 strengthening'))
+    const noAudit = generateReport({ manifest })
+    assert.ok(noAudit.outputs['AUDIT_REPORT.tex'].includes('\\section*{Formalized Mathematical Statements}'))
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+  const sampleHtml = read('sample-report.html')
+  assert.ok(sampleHtml.includes('Verification Scorecard') && sampleHtml.includes('sample-dep-graph.html'))
+  const sampleGraphHtml = read('sample-dep-graph.html')
+  assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
+  assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
 })
 
 test('the homepage lists games before support code, with counts and main results', () => {
@@ -1011,7 +1062,7 @@ test('theme script applies, switches, saves and follows the shared theme choice'
 })
 
 test('every page has the theme toggle, and both palettes are complete and readable', () => {
-  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f))) {
+  for (const file of [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f) && f !== 'sample-report.html')) {
     const html = read(file)
     assert.equal(html.split('id="theme"').length, 2, 'Expected one theme toggle in ' + file)
     assert.ok(html.indexOf('theme.js?v=') > 0 && html.indexOf('theme.js?v=') < html.indexOf('rel="stylesheet"'),
