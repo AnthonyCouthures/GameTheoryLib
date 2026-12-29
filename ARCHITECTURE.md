@@ -64,9 +64,10 @@ GameTheoryLib/
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
+│   ├── DiscountedExpectation.lean        bounded Bellman values with arbitrary states and finite draws
 │   ├── DiscountedStream.lean             normalized averages and Bellman inequalities for sequences
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
-│   ├── DiscountedTrajectory.lean         bounds for discounted rewards that depend on the past
+│   ├── DiscountedTrajectory.lean         bounds and identities for history-dependent discounted rewards
 │   ├── EmpiricalLaw.lean                 expected ℓ¹ error of independent draws
 │   ├── FinsetInversion.lean              inversion of sums over subsets
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
@@ -204,7 +205,7 @@ GameTheoryLib/
 │   │   ├── Basic.lean                      approachable convex targets (Blackwell's theorem)
 │   │   └── BSet.lean                       approachable targets that need not be convex
 │   ├── Discounted.lean                 (umbrella)
-│   ├── Discounted/                       pure repeated play with perfect monitoring
+│   ├── Discounted/                       pure and behavioral play with perfect monitoring
 │   │   ├── Defs.lean                       histories, strategies, paths and normalized payoffs
 │   │   ├── OneShot.lean                    subgame perfection via one-shot deviations
 │   │   ├── NashReversion.lean              credible punishment and discount thresholds
@@ -214,7 +215,13 @@ GameTheoryLib/
 │   │   ├── Convexification.lean            deterministic paths for feasible payoffs
 │   │   ├── PureMinmax.lean                 pure individual rationality and attainment
 │   │   ├── PureFolk.lean                   fixed-length punishments and pure folk theorems
-│   │   └── NonEquivalentUtilities.lean     NEU and full-dimensional games
+│   │   ├── NonEquivalentUtilities.lean     NEU and full-dimensional games
+│   │   ├── Behavioral.lean                 expected payoffs, one-shot deviations and pure embedding
+│   │   ├── BehavioralGeneration.lean       indifference on support and self-generation
+│   │   ├── MixedMinmax.lean                independent punishments and two-player security values
+│   │   ├── MixedIncentives.lean            restart after unsupported actions and the minmax bound
+│   │   ├── MixedBlock.lean                 compensation for realized payoffs during punishments
+│   │   └── MixedFolk.lean                  mixed-minmax folk theorem with a fixed punishment length
 │   ├── IncompleteInformation.lean      (umbrella)
 │   ├── IncompleteInformation/            zero-sum play with one informed player (Phase 5H)
 │   │   ├── Defs.lean                       IncompleteInfoGame, average game & expected average cost
@@ -379,6 +386,11 @@ Active module flow:
   MathlibExtras/{SimplexTracking, ProductLaw} + Repeated/Discounted/PenalCodes
       ──► Repeated/Discounted/Convexification ──► PureMinmax ──► PureFolk
   MathlibExtras/CoordinateSeparation + Repeated/Discounted/PureFolk ──► NonEquivalentUtilities
+  MathlibExtras/{DiscountedExpectation, DiscountedTrajectory, ProductLaw} + NormalForm/MixedStrategy
+      + Repeated/Discounted/OneShot ──► Behavioral ──► BehavioralGeneration
+  NormalForm/ZeroSum/Minimax + Repeated/Discounted/PureMinmax ──► MixedMinmax
+  Repeated/Discounted/{BehavioralGeneration, MixedMinmax} ──► MixedIncentives ──► MixedBlock
+  Repeated/Discounted/{MixedBlock, NonEquivalentUtilities} ──► MixedFolk
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
@@ -583,7 +595,13 @@ library grows.
   subset strictly above pure minmax. The repeated game owns `spePayoffs` at
   a fixed discount. `S.IsPatientSPEPayoff v` quantifies over all sufficiently
   high admissible discounts for one fixed target. Simple profiles restart
-  only after a unilateral action change.
+  only after a unilateral action change. In finite games a `BehavioralProfile`
+  draws independently at each history. Its `behavioralPayoff` integrates
+  normalized rewards against `Trajectory.law`. The stage game's `mixedIR`
+  uses independent mixed minmax and the repeated game's `behavioralSPEPayoffs`
+  allows arbitrary unilateral behavioral deviations. `Enforces` tests pure
+  moves against continuations indexed by realized profiles. A state may also
+  record a punishment target and the number of periods left.
 * **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
   not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
   Its `value` is a `MathlibExtras.discountedSum` over states, which needs no

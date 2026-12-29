@@ -100,7 +100,7 @@ and references.
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
-| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean) and [pure folk theorems](GameTheoryLib/Repeated/Discounted/PureFolk.lean) | **Proved** · 10A, 10B1 |
+| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean) | **Proved** · 10A, 10B1, 10B2 |
 
 ---
 
@@ -625,6 +625,18 @@ players in two-player games or under
 [non-equivalent utilities](GameTheoryLib/Repeated/Discounted/NonEquivalentUtilities.lean).
 The [three-player unanimity game](GameTheoryLib/Examples/Repeated/MinimaxVsNashReversion.lean)
 shows why the unrestricted many-player claim fails.
+
+In 10B2, [behavioral strategies](GameTheoryLib/Repeated/Discounted/Behavioral.lean)
+condition independent mixtures on realized actions. Every behavioral SPE pays at
+least the [independent mixed minmax](GameTheoryLib/Repeated/Discounted/MixedMinmax.lean).
+For a finite game whose feasible hull has nonempty interior, the
+[mixed-minmax folk theorem](GameTheoryLib/Repeated/Discounted/MixedFolk.lean)
+sustains every feasible target strictly above that bound at all sufficiently
+high discounts. One fixed punishment length suffices. Adjusting continuation
+payoffs after each realized action keeps the punishers indifferent.
+The [examples](GameTheoryLib/Examples/Repeated/MixedMinimaxPunishment.lean)
+separate behavioral from pure SPE and show how privately correlated opponents
+can enforce a lower value than independent opponents.
 
 ### How the Upcoming Tracks Connect
 

@@ -1717,8 +1717,8 @@ all imitative dynamics.
 ## 10 Discounted repeated games
 
 The [Phase 10 outline](plans/REPEATED_FOLK.md) starts with perfect monitoring.
-Later subphases cover mixed minmax (10B2), public monitoring (10C–10D) and
-other observation structures (10E).
+Later subphases cover public monitoring (10C–10D) and other observation
+structures (10E).
 
 ### 10A Pure strategies and Nash reversion
 
@@ -1753,6 +1753,23 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 **Plan & Read.** [Implementation plan and proof notes](plans/10B1.md).
 `[MS06]` §§2.3–2.6, 3.3–3.5 and 3.7, `[MSZ20]` §§13.6–13.7,
 `[Abr88]`, `[ADS94]`, `[FM86]`, `[FM91]` and `[Sor86]`.
+
+### 10B2 Behavioral strategies and the mixed-minmax folk theorem
+
+- [x] Define [behavioral play and prove the one-shot deviation principle](GameTheoryLib/Repeated/Discounted/Behavioral.lean).
+  Identify [bounded recursive values](GameTheoryLib/MathlibExtras/DiscountedExpectation.lean)
+  with [expected discounted sums](GameTheoryLib/MathlibExtras/DiscountedTrajectory.lean).
+  Embedding pure strategies preserves payoffs and subgame perfection.
+- [x] Prove [self-generation and indifference on support](GameTheoryLib/Repeated/Discounted/BehavioralGeneration.lean),
+  [independent mixed minmax attainment and two-player minimax](GameTheoryLib/Repeated/Discounted/MixedMinmax.lean)
+  and the [lower bound for every behavioral SPE](GameTheoryLib/Repeated/Discounted/MixedIncentives.lean).
+- [x] Use [realized-action compensation](GameTheoryLib/Repeated/Discounted/MixedBlock.lean)
+  and fixed-length punishments to prove the [mixed-minmax folk theorem](GameTheoryLib/Repeated/Discounted/MixedFolk.lean).
+  Full dimension and strict individual rationality suffice even on the lower boundary.
+- [x] [Separate pure and behavioral payoffs, and independent and privately correlated punishments](GameTheoryLib/Examples/Repeated/MixedMinimaxPunishment.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10B2.md).
+`[MS06]` §§2.1.3–2.1.4, 2.7.1, 3.2.4 and 3.8, `[FM86]` and `[FM91]`.
 
 ---
 

@@ -42,6 +42,11 @@ learning in the \texttt{Repeated/} pillar.
         \leanmod{GameTheoryLib.Repeated.Discounted.PenalCodes} constructs optimal
         punishments. \leanmod{GameTheoryLib.Repeated.Discounted.PureFolk} sustains
         feasible payoffs with fixed-length punishments and deterministic rewards.
+  \item \textbf{Behavioral strategies and mixed minmax (Phase~10B2).}
+        \leanmod{GameTheoryLib.Repeated.Discounted.Behavioral} tests pure
+        one-shot deviations against behavioral play.
+        \leanmod{GameTheoryLib.Repeated.Discounted.MixedFolk} sustains
+        strictly rational targets in full-dimensional finite games.
 \end{itemize}
 Chapter~\ref{chap:information} treats Blackwell comparison of experiments (Phase~5D) and
 strategic communication (Phase~5E), both in
@@ -1865,4 +1870,146 @@ Throughout this section, each player's stage payoffs are bounded.
   match both others. The minimum common equilibrium payoff $m$ therefore
   satisfies $m\ge1-\delta+\delta m$. The feasible vector paying everyone
   $1/8$ is excluded at every discount.
+\end{proof}
+
+\section{Behavioral play and the mixed-minmax folk theorem}
+
+\begin{definition}[Behavioral subgame perfection]
+  \label{def:behavioral-spe}
+  \lean{GameTheoryLib.RepeatedGame.BehavioralStrategy, GameTheoryLib.RepeatedGame.BehavioralProfile, GameTheoryLib.RepeatedGame.behavioralContinuation, GameTheoryLib.RepeatedGame.behavioralLaw, GameTheoryLib.RepeatedGame.behavioralPayoff, GameTheoryLib.RepeatedGame.IsBehavioralSPE, GameTheoryLib.RepeatedGame.behavioralSPEPayoffs}
+  \leanok
+  \uses{def:repeated-game, def:trajectory-measure}
+  Assume finitely many long-lived players and finite nonempty action sets.
+  At each public history $h$, players draw independently from
+  $\alpha_i=\sigma_i(h)\in\Delta(A_i)$. Only the realized action profile
+  becomes public. Let $V_i(h)$ be the expectation of the normalized
+  discounted sum under the continuation strategy. A behavioral SPE rules
+  out a profitable unilateral change of the entire continuation strategy
+  at every history, including those of probability zero.
+  See \cite[\S\S2.1.3--2.1.4]{MailathSamuelson2006}.
+\end{definition}
+
+\begin{theorem}[One-shot deviations and behavioral self-generation]
+  \label{thm:behavioral-generation}
+  \lean{GameTheoryLib.MathlibExtras.exists_discounted_value, GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_eq, GameTheoryLib.RepeatedGame.behavioralPayoff_eq, GameTheoryLib.RepeatedGame.pureReturn, GameTheoryLib.RepeatedGame.isBehavioralSPE_iff, GameTheoryLib.RepeatedGame.isBehavioralSPE_toBehavioral_iff, GameTheoryLib.RepeatedGame.Enforces, GameTheoryLib.RepeatedGame.isBehavioralSPE_iff_enforces, GameTheoryLib.RepeatedGame.behavioralGeneration}
+  \leanok
+  \uses{def:behavioral-spe, thm:one-shot-deviation}
+  A profile is a behavioral SPE exactly when every pure action $x$ satisfies
+  \[
+    \mathbb{E}_{a_{-i}\sim\alpha_{-i}}
+      [(1-\delta)u_i(x,a_{-i})+\delta V_i(h\cdot(x,a_{-i}))]\le V_i(h)
+  \]
+  at every history for every player. Equality holds for every $x$ in
+  the support of $\alpha_i$. Embedding pure strategies as point masses
+  preserves both payoffs and subgame perfection. Any bounded system of
+  state promises with these inequalities and support equalities generates
+  equilibrium payoffs if each observed profile specifies a successor state.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:trajectory-measure, thm:mixed-br-support}
+  Iterate conditional expectations of single-period rewards and take
+  their discounted average. The resulting bounded function solves the
+  Bellman equation on continuation strategies. Integrating the telescoping
+  inequalities in both directions identifies this function with path payoffs.
+  A one-period pure change is an admissible deviation. Conversely, average
+  the inequalities under the deviator's arbitrary history-dependent draws
+  and telescope to bound the complete deviation. Averaging under the
+  prescription gives equality, forcing every supported action to attain
+  the bound. For a state system, read the state along each finite history.
+  The same Bellman identity delivers its promise.
+\end{proof}
+
+\begin{proposition}[Independent mixed minmax]
+  \label{prop:independent-minmax}
+  \lean{GameTheoryLib.StrategicGame.mixedMinmax, GameTheoryLib.StrategicGame.mixedIR, GameTheoryLib.StrategicGame.mixedMinmax_eq, GameTheoryLib.StrategicGame.exists_isMixedMinmax, GameTheoryLib.StrategicGame.mixedMinmax_le_pureMinmax, GameTheoryLib.StrategicGame.mixedMinmax_eq_maxmin, GameTheoryLib.RepeatedGame.mixedMinmax_le_of_mem_behavioralSPEPayoffs}
+  \leanok
+  \uses{thm:behavioral-generation, def:pure-minmax}
+  Every behavioral SPE pays player $i$ at least
+  \[
+    m_i^{\mathrm{mix}}=\min_{\alpha\in\prod_j\Delta(A_j)}
+          \max_{x\in A_i}\mathbb{E}_{a_{-i}\sim\alpha_{-i}} u_i(x,a_{-i}).
+  \]
+  This value is at most pure minmax. A minimizing profile can prescribe
+  a pure best reply to player $i$. With one opponent the value equals the
+  mixed maxmin. Write $F^*$ for the points of $F^\dagger$ strictly above
+  these mixed minmax values in every coordinate.
+  See \cite[eq.~(2.7.1)]{MailathSamuelson2006}.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:behavioral-generation, thm:von-neumann}
+  The infimum $b$ of player $i$'s continuation values satisfies
+  $b\ge (1-\delta)m_i^{\mathrm{mix}}+\delta b$ by the one-shot test.
+  The maximum of finitely many continuous pure reply payoffs attains
+  its minimum on the product of simplices. Replacing the player's own
+  marginal by a maximizing point mass preserves the reply problem.
+  Against one opponent, apply minimax to the zero-sum game with payoff
+  $u_i$. With several opponents the image of the marginal simplices
+  in the space of joint laws can fail to be convex.
+\end{proof}
+
+\begin{theorem}[Mixed-minmax folk theorem]
+  \label{thm:mixed-folk}
+  \lean{GameTheoryLib.StrategicGame.IsPatientBehavioralSPEPayoff, GameTheoryLib.RepeatedGame.enforces_restart, GameTheoryLib.StrategicGame.compensate_eq, GameTheoryLib.StrategicGame.eventually_blockReady, GameTheoryLib.RepeatedGame.behavioralGeneration_of_blocks, GameTheoryLib.RepeatedGame.exists_fixed_mixed_punishment_length, GameTheoryLib.RepeatedGame.allowsPlayerSpecificPunishments_mixedIR, GameTheoryLib.RepeatedGame.mixedFolk_of_interior, GameTheoryLib.RepeatedGame.mixedFolk}
+  \leanok
+  \uses{prop:independent-minmax, thm:pure-convexification, thm:pure-folk-neu}
+  If $F^\dagger$ has nonempty interior, every $v\in F^*$ is an exact
+  behavioral SPE payoff for all sufficiently high discounts, without
+  public randomization or observable mixtures. One positive punishment
+  length works throughout. This includes the case of
+  \cite[Proposition~3.8.1]{MailathSamuelson2006}, which assumes that
+  $F^*$ has nonempty interior and contains a point strictly below $v$
+  in every coordinate.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:behavioral-generation, prop:independent-minmax, thm:pure-convexification, thm:pure-folk-neu}
+  Each minimizing profile gives a feasible point below $v$ in its own
+  coordinate. Coordinate separation gives distinct rewards. Move them
+  slightly toward a common interior point to get interior rewards $r^k$
+  with $m_i^{\mathrm{mix}}<b_i=r^i_i<v_i$ and $b_i<r^k_i$ for $i\ne k$.
+  The diagonal $b$ need not be feasible. Choose $L$ so that
+  $M_i-b_i+C_i<L(b_i-m_i^{\mathrm{mix}})$ for the stage bound $M_i$ and
+  tail error coefficient $C_i$. As for pure punishments, this deters
+  deviations on every deterministic reward path tracking a target above $b$.
+
+  With $n$ punishment periods left, player $k$ receives
+  $(1-\delta^n)m_k^{\mathrm{mix}}+\delta^n b_k$. Every other player starts
+  with promise $c_i=r^k_i$. After observing $a$, set
+  $c'_i=(c_i-(1-\delta)u_i(a))/\delta$. This exactly cancels realized
+  payoff differences. At $\delta=1$ the update fixes $c$, so for fixed
+  $L$ every possible sequence of updates stays feasible and above $b$
+  for patient players. Implement the final vector by deterministic play.
+  A unique action outside support restarts its player's full punishment,
+  including when that player is $k$. A best reply and the cost of a
+  longer block rule out a gain for $k$. The other players face the same
+  deviation bound as on reward paths. Apply behavioral self-generation.
+\end{proof}
+
+\begin{proposition}[Two separations for mixed punishments]
+  \label{prop:mixed-minmax-examples}
+  \lean{GameTheoryLib.Examples.MixedMinimaxPunishment.row_pureMinmax, GameTheoryLib.Examples.MixedMinimaxPunishment.row_mixedMinmax, GameTheoryLib.Examples.MixedMinimaxPunishment.col_mixedMinmax, GameTheoryLib.Examples.MixedMinimaxPunishment.target_patient, GameTheoryLib.Examples.MixedMinimaxPunishment.target_not_pure, GameTheoryLib.Examples.MixedMinimaxPunishment.guessing_mixedMinmax, GameTheoryLib.Examples.MixedMinimaxPunishment.shared_guess}
+  \leanok
+  \uses{thm:mixed-folk, thm:pure-folk}
+  A two-player game admits $(3/4,3/4)$ in behavioral SPE for patient
+  players and excludes it in pure SPE at every discount. In a separate
+  three-player game, opponents sharing a private coin can hold a player
+  to $1/2$ despite an independent minmax of $3/4$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:mixed-folk, thm:pure-folk, thm:von-neumann}
+  In the first game, matching either bit pays the row player one.
+  Only matching on one pays the column player one. The feasible hull is
+  a triangle. Row can match any pure choice but guarantees only $1/2$
+  against a fair coin. Column can be held to zero. In the second game,
+  a player earns one unless two opponents both guess the player's bit.
+  With independent guesses some bit has probabilities summing to at most
+  one, hence product at most $1/4$. Fair independent guesses attain that
+  bound. Copying one private fair bit doubles the chance of a joint hit.
 \end{proof}
