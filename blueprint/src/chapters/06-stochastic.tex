@@ -1317,7 +1317,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{thm:dual-averaging-convergence}
   \lean{GameTheoryLib.MathlibExtras.eventually_lt_of_summable_indicator, GameTheoryLib.IsDualAveraging.tendsto_infDist, GameTheoryLib.IsDualAveraging.tendsto_of_solvesVI, GameTheoryLib.IsDualAveraging.solvesVI_of_tendsto, GameTheoryLib.IsDualAveraging.sum_sq_norm_sub_le, GameTheoryLib.IsDualAveraging.average_sq_norm_sub_le}
   \leanok
-  \uses{def:learning-dynamics, def:variational-stability}
+  \uses{def:learning-dynamics, def:variational-stability, def:vi-monotone}
   Let $K$ be compact, $F$ continuous on $K$, $h$ strongly convex, $\gamma_n\ge0$,
   $\sum_n\gamma_n=\infty$ and $\sum_n\gamma_n^2<\infty$.
   \begin{enumerate}
@@ -1378,7 +1378,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{thm:decentralized-learning}
   \lean{GameTheoryLib.IsDualAveraging.rescale, GameTheoryLib.ConstrainedGame.tendsto_infDist_of_isVariationallyStable, GameTheoryLib.ConstrainedGame.tendsto_of_strictlyMonotoneOn}
   \leanok
-  \uses{def:learning-dynamics, def:variational-stability}
+  \uses{def:learning-dynamics, def:variational-stability, def:nash-eq, def:vi-monotone}
   Let $S$ be variationally stable for the field that scales the gradient of player $i$ by
   some $r_i>0$. Under the assumptions of Theorem~\ref{thm:dual-averaging-convergence},
   players who follow their own unscaled gradients with their own regularizers approach $S$.
@@ -1418,7 +1418,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{prop:bilinear-learning}
   \lean{GameTheoryLib.MathlibExtras.IsMirrorMap.add_inner_le_fenchelCoupling, GameTheoryLib.Examples.BilinearDualAveraging.solvesVI_zero, GameTheoryLib.Examples.BilinearDualAveraging.not_tendsto_zero}
   \leanok
-  \uses{def:learning-dynamics}
+  \uses{def:learning-dynamics, def:vi-monotone}
   In the zero-sum game with payoff $xy$ on $[-1,1]^2$, dual averaging with a
   continuous strongly convex regularizer does not converge to the equilibrium $0$ unless
   $x_0=0$, for any steps.
@@ -1580,7 +1580,7 @@ feasible set of a game with continuous actions. All feedback is exact.
   \label{thm:miyasawa-2x2}
   \lean{GameTheoryLib.TwoPlayerGame.IsNondegenerate, GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum, GameTheoryLib.TwoPlayerGame.hasFictitiousPlayProperty_zeroSum, GameTheoryLib.TwoPlayerGame.IsNondegenerate.hasFictitiousPlayProperty}
   \leanok
-  \uses{thm:fictitious-play-identical-interests}
+  \uses{thm:fictitious-play-identical-interests, def:saddle-point}
   Every $2\times 2$ game with nonzero diagonal payoff differences for both players is
   best-response equivalent in mixed strategies either to an identical-payoff game or to a
   zero-sum game with the same property, and therefore has the fictitious play
@@ -1863,7 +1863,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{thm:pure-convexification}
   \lean{GameTheoryLib.StrategicGame.feasiblePayoffs, GameTheoryLib.MathlibExtras.SimplexTracking, GameTheoryLib.MathlibExtras.exists_simplexTracking, GameTheoryLib.MathlibExtras.SimplexTracking.deficit_le, GameTheoryLib.MathlibExtras.SimplexTracking.l1Dist_le, GameTheoryLib.MathlibExtras.SimplexTracking.discountedAverage_eq, GameTheoryLib.RepeatedGame.exists_tracking_path, GameTheoryLib.RepeatedGame.eventually_tracking, GameTheoryLib.RepeatedGame.eventually_exists_path, GameTheoryLib.RepeatedGame.friedman_feasible}
   \leanok
-  \uses{def:repeated-game, prop:simple-strategies}
+  \uses{def:repeated-game, prop:simple-strategies, def:pure-minmax}
   Let $n=|N|$ be finite, $F^\dagger$ the convex hull of pure stage payoffs
   and $|u_i|\le M_i$. If $0<\delta<1$ and $(n+1)(1-\delta)\le1$, every
   $v\in F^\dagger$ has a deterministic realization $U^0(y)=v$ with
@@ -1898,7 +1898,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{def:pure-minmax}
   \lean{GameTheoryLib.StrategicGame.pureMinmax, GameTheoryLib.StrategicGame.IsPureMinmax, GameTheoryLib.StrategicGame.pureIR, GameTheoryLib.StrategicGame.IsPatientSPEPayoff, GameTheoryLib.RepeatedGame.AllowsPlayerSpecificPunishments}
   \leanok
-  \uses{def:repeated-game}
+  \uses{def:repeated-game, def:pure-promises}
   Put $m_i=\inf_a\sup_x u_i(x,a_{-i})$ and
   $F^{\dagger p}=\{v\in F^\dagger:v_i>m_i\text{ for every }i\}$.
   Player-specific punishments for $v$ have rewards $w^i\in F^{\dagger p}$
@@ -2043,7 +2043,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{prop:independent-minmax}
   \lean{GameTheoryLib.StrategicGame.mixedMinmax, GameTheoryLib.StrategicGame.mixedIR, GameTheoryLib.StrategicGame.mixedMinmax_eq, GameTheoryLib.StrategicGame.exists_isMixedMinmax, GameTheoryLib.StrategicGame.mixedMinmax_le_pureMinmax, GameTheoryLib.StrategicGame.mixedMinmax_eq_maxmin, GameTheoryLib.RepeatedGame.mixedMinmax_le_of_mem_behavioralSPEPayoffs}
   \leanok
-  \uses{thm:behavioral-generation, def:pure-minmax}
+  \uses{thm:behavioral-generation, def:pure-minmax, def:mixed-extension}
   Every behavioral SPE pays player $i$ at least
   \[
     m_i^{\mathrm{mix}}=\min_{\alpha\in\prod_j\Delta(A_j)}
@@ -2156,7 +2156,7 @@ Throughout this section, each player's stage payoffs are bounded.
   \label{thm:public-reply}
   \lean{GameTheoryLib.MathlibExtras.exists_discounted_maximum, GameTheoryLib.PublicGame.Plan.exists_public_bestReply, GameTheoryLib.PublicGame.Plan.payoff_eq, GameTheoryLib.PublicGame.Plan.isPPE_iff, GameTheoryLib.PublicGame.Plan.isPPE_iff_enforces, GameTheoryLib.PublicGame.payoff_perfect, GameTheoryLib.PublicGame.isPPE_perfect_iff}
   \leanok
-  \uses{def:public-plan, thm:behavioral-generation}
+  \uses{def:public-plan, thm:behavioral-generation, def:public-generation}
   Against any public opponents one deterministic public rule is optimal
   at every state and label among all private behavioral replies. A plan
   is a PPE exactly when replacing one prescribed action by any pure

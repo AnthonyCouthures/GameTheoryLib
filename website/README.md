@@ -64,6 +64,16 @@ automatically in [pages.yml](../.github/workflows/pages.yml) in parallel with
 `doc-gen4`, while `node check.mjs` verifies every `\lean{...}` declaration name
 and `\uses{...}` label locally without requiring Python or TeX Live.
 
+The check also compares the `\uses{...}` arrows with the compiled Lean dependencies
+([blueprint-uses.mjs](lib/blueprint-uses.mjs)). It fails in these cases:
+
+- **Unsupported arrow:** no Lean declaration of the statement depends on the target. Correct the
+  arrow. If only the prose needs it, add it to `proseArrows` with a reason.
+- **Missing arrow:** the Lean statement names a definition that the blueprint statement does not
+  reach. Add the arrow, or add it to `omittedArrows` with a reason. What only a Lean proof needs
+  is not reported.
+- **Cycle or stale exception:** the arrows form a cycle, or an exception is no longer needed.
+
 ## Updating the catalog
 
 `website/catalog.json` is a gitignored local build artifact generated from the

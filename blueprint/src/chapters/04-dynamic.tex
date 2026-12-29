@@ -557,7 +557,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:invariant-cover}
   \lean{GameTheoryLib.Invariance.safeRegion, GameTheoryLib.Invariance.CanMaintainWith, GameTheoryLib.Invariance.CanMaintainWith.isControlledInvariant, GameTheoryLib.Invariance.canMaintainWith_iff_cover, GameTheoryLib.DynamicGame.trajectory_mem_of_invariant_code}
   \leanok
-  \uses{def:observation-refinement, def:controlled-invariance}
+  \uses{def:observation-refinement, def:controlled-invariance, def:adversary-guarantees}
   For a stationary transition $f : X \times U \times W \to X$ and set
   $S \subseteq X$, define the \emph{safe region} of control $u \in U$ by
   $C_u = \{x \in S : \forall w \in W,\, f(x, u, w) \in S\}$. Say that $S$
