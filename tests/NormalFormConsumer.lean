@@ -546,6 +546,29 @@ example : ∃ σ, (⟨fun _ => Icc 0 1, fun x i => -|x i - x (!i)|⟩ :
     ((convexOn_dist (x (!i)) (convex_Icc 0 1)).neg).congr fun a _ => by simp [Real.dist_eq]
   exact h.congr fun a _ => by simp [ConstrainedGame.ownPayoff]
 
+-- One player wants to be close to the other player on an interval, who wants to be far away.
+example : ∃ μ, (⟨fun _ => Icc (0 : ℝ) 1, fun x i => if i then dist (x i) (x (!i))
+    else -dist (x i) (x (!i))⟩ : StrategicGame Bool ℝ).measureExtension.IsNashEquilibrium μ := by
+  refine StrategicGame.exists_isNashEquilibrium_measureExtension fun i => ?_
+  cases i <;> simp <;> fun_prop
+
+-- In an equilibrium in probability measures, no player gains from a pure action.
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, MeasurableSpace (G.strategy i)] {μ : G.measureExtension.Profile}
+    (hm : ∀ i, Measurable fun a => G.payoff a i) (hb : ∀ i, ∃ C, ∀ a, |G.payoff a i| ≤ C)
+    (h : G.measureExtension.IsNashEquilibrium μ) (i : N) (a : G.strategy i) :
+    ∫ b, G.payoff (StrategicGame.deviate b i a) i
+      ∂(MeasureTheory.ProbabilityMeasure.pi μ : MeasureTheory.Measure (∀ i, G.strategy i)) ≤
+        G.measureExtension.payoff μ i :=
+  (StrategicGame.isNashEquilibrium_measureExtension_iff hm hb).mp h i a
+
+-- The payoff of a deviation is an average over pure actions.
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, MeasurableSpace (G.strategy i)] {μ : G.measureExtension.Profile} {i : N}
+    {ν : MeasureTheory.ProbabilityMeasure (G.strategy i)} {c : ℝ} (hc : ∀ a, G.payoff a i = c) :
+    G.measureExtension.payoff (StrategicGame.deviate μ i ν) i = c := by
+  rw [StrategicGame.measureExtension_payoff_deviate] <;> simp [hc]
+
 end Existence
 
 section MonotoneVI

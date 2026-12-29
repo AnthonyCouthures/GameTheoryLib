@@ -58,8 +58,8 @@ GameTheoryLib/
   Dynamic/        Discrete-time state-space games, causal observations, invariance & covers, guarantees,
                   minimax DP, feedback Nash, reachability, coupled LQ Riccati equations & H∞ control
   Information/    Static teams, Radner optimality, Blackwell experiments, Bayesian persuasion and cheap talk
-  Repeated/       Discounted repeated and stochastic games, stationary mixed saddles,
-                  no-regret and regularized learning
+  Repeated/       Discounted repeated games, public and private monitoring, stochastic games,
+                  stationary mixed saddles, no-regret and regularized learning
   ExtensiveForm/  Finite trees, chance, information sets, terminal laws, normal-form reduction,
                   behavioral strategies, perfect recall, Kuhn's theorem, backward induction,
                   subgame perfection, pure saddle values and the feedback Nash bridge
@@ -92,7 +92,7 @@ and references.
 |---|---|---|
 | **[Architecture Refactor & Rename](plans/REFACTOR.md)** | Rename `Lean4Games` → `GameTheoryLib`, migrate Phases 0–3 to representation-first pillars (`NormalForm/` + `NormalForm/ZeroSum/`, `Dynamic/{Observation,Invariance,InvariantCover}`), add directory umbrellas, and update checks/docs/blueprint | **Done** |
 | [1. Zero-sum normal-form games](PHASES.md#1-zero-sum-games) | Characterize pure saddles and mixed best responses, then prove mixed minimax via Sion | **Proved** · 1A, 1B, 1C |
-| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, and existence of Nash equilibria | **Proved** · 2A–2I |
+| [2. Non-zero-sum normal-form games](PHASES.md#2-static-non-zero-sum-games) | Potential/congestion convergence, Stackelberg commitment, concave VIs, harmonic Hodge decomposition (`[CMOP11]`), recognizing, building and maximizing potentials, the price of anarchy, existence of Nash equilibria, and continuous games | **Proved** · 2A–2J |
 | [3. Dynamic games & information](PHASES.md#3-dynamic-games) | Compare observations, verify minimax DP and feedback Nash policies, and characterize safety/reachability & invariance codes | **Proved** · 3A, 3B, 3C, 3D |
 | [4. Quadratic (LQ) & decentralized games](PHASES.md#4-quadratic-and-decentralized-games) | Quadratic saddles (4A), Riccati feedback laws & $H_\infty$ bounds (4B), non-zero-sum LQ feedback Nash (4C), and Radner team optimality (4D) | **Proved** · 4A–4D |
 | [5. Repeated, stochastic & communication games](PHASES.md#5-stochastic-and-repeated-games) | Discounted stochastic values, Markov potential games, Blackwell approachability, repeated games with one informed player, no-regret bounds, Blackwell experiments, strategic communication and regularized learning | **Proved** · 5A–5H |
@@ -100,7 +100,7 @@ and references.
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), and the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean) | **Proved** · 9A–9B |
-| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean) and [pure folk theorems](GameTheoryLib/Repeated/Discounted/PureFolk.lean) | **Proved** · 10A, 10B1 |
+| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean), [pure](GameTheoryLib/Repeated/Discounted/PureFolk.lean) and [mixed-minmax folk theorems](GameTheoryLib/Repeated/Discounted/MixedFolk.lean), [public monitoring and self-generation](GameTheoryLib/Repeated/PublicMonitoring.lean), [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean), [belief-free equilibria and strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring.lean), [stochastic-game folk theorems](GameTheoryLib/Repeated/StochasticFolk.lean) | **Proved** · 10A, 10B1, 10B2, 10C, 10D, 10E1, 10E2 |
 
 ---
 
@@ -215,6 +215,12 @@ Games with finitely many players also have a Nash equilibrium if their action se
 convex in finite dimension, and payoffs are continuous and concave in the own action. The proof goes through [Brouwer's fixed-point theorem](GameTheoryLib/MathlibExtras/Brouwer.lean).
 If two players [choose the largest number](GameTheoryLib/Examples/NormalForm/LargestNumber.lean), there is
 no equilibrium in mixed strategies with finite support.
+
+In 2J, every game with compact metrizable action spaces and continuous payoffs has a
+[Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/ContinuousGames.lean), where mixed strategies
+are probability measures. The proof uses Ky Fan's inequality in infinite dimension. This inequality also gives
+the fixed-point theorems of [Kakutani–Fan–Glicksberg and Schauder–Tychonoff](GameTheoryLib/MathlibExtras/KakutaniFan.lean).
+[Berge's maximum theorem](GameTheoryLib/MathlibExtras/Berge.lean) shows how best responses depend on parameters.
 
 In 2D, [`PayoffSpace`](GameTheoryLib/NormalForm/Decomposition/PayoffSpace.lean)
 and [`FlowGraph`](GameTheoryLib/NormalForm/Decomposition/FlowGraph.lean) equip
@@ -627,6 +633,71 @@ players in two-player games or under
 [non-equivalent utilities](GameTheoryLib/Repeated/Discounted/NonEquivalentUtilities.lean).
 The [three-player unanimity game](GameTheoryLib/Examples/Repeated/MinimaxVsNashReversion.lean)
 shows why the unrestricted many-player claim fails.
+
+In 10B2, [behavioral strategies](GameTheoryLib/Repeated/Discounted/Behavioral.lean)
+condition independent mixtures on realized actions. Every behavioral SPE pays at
+least the [independent mixed minmax](GameTheoryLib/Repeated/Discounted/MixedMinmax.lean).
+For a finite game whose feasible hull has nonempty interior, the
+[mixed-minmax folk theorem](GameTheoryLib/Repeated/Discounted/MixedFolk.lean)
+sustains every feasible target strictly above that bound at all sufficiently
+high discounts. One fixed punishment length suffices. Adjusting continuation
+payoffs after each realized action keeps the punishers indifferent.
+The [examples](GameTheoryLib/Examples/Repeated/MixedMinimaxPunishment.lean)
+separate behavioral from pure SPE and show how privately correlated opponents
+can enforce a lower value than independent opponents.
+
+In 10C, a [public best reply](GameTheoryLib/Repeated/PublicMonitoring/BestReply.lean)
+is optimal even against alternatives that remember private actions.
+[Self-generation](GameTheoryLib/Repeated/PublicMonitoring/SelfGeneration.lean)
+characterizes perfect public equilibrium payoffs with and without a public
+lottery. With public correlation, [more informative signals](GameTheoryLib/Repeated/PublicMonitoring/BlackwellOrder.lean)
+can only enlarge the payoff set, holding expected stage payoffs fixed.
+In the [noisy prisoners' dilemma](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean),
+suppressing one fifth of good reports raises the grim-trigger threshold
+from $10/23$ to $25/46$. Replacing reports by a fair coin strictly shrinks
+the correlated payoff set at $δ=1/2$.
+
+In 10D, [directional scores](GameTheoryLib/Repeated/PublicMonitoring/HalfSpace.lean)
+bound perfect public equilibrium payoffs at every discount. With nonempty
+interior the intersection of maximal half-spaces is the
+[Hausdorff limit](GameTheoryLib/Repeated/PublicMonitoring/Limit.lean) with or
+without a public lottery. [Pairwise full rank](GameTheoryLib/Repeated/PublicMonitoring/Rank.lean)
+at extreme feasible payoffs and individual full rank for each target's
+opponents at its minmax profile identify the limit with the feasible, weakly
+individually rational region. The target may mix among best replies.
+The [public monitoring folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean)
+also gives exact implementation of every interior target for patient players.
+In the [noisy dilemma](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean),
+naming the inspected player after failure makes common payoffs between one
+and two attainable. Pooling failures rules them out at every discount.
+
+In 10E1, each player sees only their own action and private report.
+[Belief-free equilibria](GameTheoryLib/Repeated/PrivateMonitoring/BeliefFree.lean)
+pass a one-shot test at every tuple of same-date histories. For two players,
+[bounded sequences of payoff menus](GameTheoryLib/Repeated/PrivateMonitoring/Factorization.lean)
+characterize the payoffs without public lotteries.
+A [three-player example](GameTheoryLib/Examples/Repeated/PrivatePayoffRange.lean)
+shows why the product argument stops at two players.
+[Improving each marginal experiment](GameTheoryLib/Repeated/PrivateMonitoring/BlackwellOrder.lean)
+can only enlarge the two-player payoff set. In the [private dilemma](GameTheoryLib/Examples/Repeated/PrivatePrisonersDilemma.lean),
+good reports have probabilities $p>q$ after cooperation and defection
+respectively. A nonempty bounded menu making both moves optimal exists
+exactly when $3δ(p-q) ≥ 1$. For $p=0.9$, $q=0.1$ and $δ=1/2$, each
+player's payoff can be chosen independently in $[1/8,15/8]$.
+
+In 10E2, states and actions are public. A deviation can change the next state,
+so [one-shot verification](GameTheoryLib/Repeated/StochasticFolk/Verification.lean)
+uses the transition law at the changed action. [Pure self-generation](GameTheoryLib/Repeated/StochasticFolk/SelfGeneration.lean)
+assigns promises to each next state. The [pure minmax converges](GameTheoryLib/Repeated/StochasticFolk/SecurityLimit.lean)
+even when the game has several closed classes. With public correlation,
+[player-specific punishment gaps](GameTheoryLib/Repeated/StochasticFolk/Limits.lean)
+suffice for stationary targets or targets feasible from every state.
+[Communication](GameTheoryLib/Repeated/StochasticFolk/Communication.lean)
+makes feasibility independent of the initial state. Under irreducibility,
+interior feasibility and strict individual rationality at a single state suffice.
+In a [two-state dilemma](GameTheoryLib/Examples/Repeated/StochasticPrisonersDilemma.lean),
+patient players sustain the exact cooperative payoff from a boom or a slump.
+Both values approach $11/4$, while the pure minmax approaches $1/4$.
 
 ### How the Upcoming Tracks Connect
 

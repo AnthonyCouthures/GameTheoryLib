@@ -266,6 +266,87 @@ example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
 
 end MinimaxVsNashReversion
 
+section MixedMinimaxPunishment
+
+open MixedMinimaxPunishment
+
+example : game.mixedMinmax false < game.pureMinmax false := by
+  rw [row_mixedMinmax, row_pureMinmax]
+  norm_num
+
+example : ∃ δ₀ ∈ Set.Ioo (0 : ℝ) 1, ∀ (δ : ℝ) (h₀ : 0 ≤ δ) (h₁ : δ < 1), δ₀ ≤ δ →
+    (fun _ => (3 / 4 : ℝ)) ∈
+      (game.repeated δ h₀ h₁).behavioralSPEPayoffs \ (game.repeated δ h₀ h₁).spePayoffs := by
+  obtain ⟨d, hd, h⟩ := target_patient.exists_cutoff
+  exact ⟨d, hd, fun δ h₀ h₁ hδ => ⟨h δ h₀ h₁ hδ, target_not_pure h₀ h₁⟩⟩
+
+-- A shared private coin makes every reply worse than independent minmax.
+example : ∃ μ : MixedStrategy guessing.Profile, ∀ x : guessing.strategy 0,
+    (μ.iConvexComb fun a => guessing.payoff (StrategicGame.deviate a 0 x) 0) <
+      guessing.mixedMinmax 0 := by
+  obtain ⟨μ, h⟩ := shared_guess
+  exact ⟨μ, fun x => by rw [h x, guessing_mixedMinmax]; norm_num⟩
+
+end MixedMinimaxPunishment
+
+section NoisyPrisonersDilemma
+
+open NoisyPrisonersDilemma
+
+example :
+    (policy informative (δ := 1/2) (by norm_num) (by norm_num) false).payoff false true = 20/11 := by
+  rw [policy_payoff]
+  norm_num [informative, recovery, value]
+
+-- At this discount either rule can sustain effort. Erasing the output
+-- signal destroys the grim equilibrium and strictly reduces the payoff set.
+example : (policy informative (δ := 1/2) (by norm_num) (by norm_num) true).IsPPE := by
+  rw [forgiving_iff]
+  norm_num [informative]
+
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) : ¬ (policy blind h₀ h₁ false).IsPPE :=
+  (grim_separation h₀ h₁).2
+
+example : (monitored blind (δ := 1/2) (by norm_num) (by norm_num)).correlatedPayoffs ⊂
+    (monitored informative (δ := 1/2) (by norm_num) (by norm_num)).correlatedPayoffs :=
+  strict_garbling
+
+-- Losing one fifth of good reports moves the cutoff past one half.
+example :
+    ¬ (policy (thin informative ⟨4/5, by constructor <;> norm_num⟩)
+      (δ := 1/2) (by norm_num) (by norm_num) false).IsPPE := by
+  rw [(grim_cutoffs (δ := 1/2) (by norm_num) (by norm_num)).2]
+  norm_num
+
+example (c : Noise) (t : Set.Icc (0 : ℝ) 1) {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) :
+    (monitored (thin c t) h₀ h₁).correlatedPayoffs ⊆ (monitored c h₀ h₁).correlatedPayoffs :=
+  PublicGame.correlatedPayoffs_subset_of_garbling (stage.repeated _ h₀ h₁) (thin_garbling c t)
+
+open Filter Topology
+
+example {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1) {v : Bool → ℝ}
+    (hv : v ∈ (monitored pooled h₀ h₁).ppePayoffs) : v true + v false < 4 :=
+  binary_inefficiency pooled h₀ h₁ (by norm_num [pooled]) (by norm_num [pooled])
+    (by norm_num [pooled]) ((monitored pooled h₀ h₁).payoffs_subset_correlatedPayoffs Unit hv)
+
+example (α : stage.mixedExtension.Profile) :
+    (inspected (δ := 0) le_rfl zero_lt_one).IndividualFullRank α false :=
+  (inspection_pairwise le_rfl zero_lt_one α true false (by decide)).symm.individual
+
+example : (inspected (δ := 0) le_rfl zero_lt_one).boundingSet = stage.weakMixedIR :=
+  inspection_boundingSet le_rfl zero_lt_one
+
+-- The anonymous version loses the common target 3/2 even with public lotteries.
+example : ∀ᶠ d in 𝓝[<] (1 : ℝ), ∀ (h₀ : 0 ≤ d) (h₁ : d < 1),
+    (monitored pooled h₀ h₁).correlatedPayoffs ⊂ (inspected h₀ h₁).correlatedPayoffs := by
+  filter_upwards [inspection_patient (t := 3/2) (by norm_num) (by norm_num)] with d h h₀ h₁
+  refine ⟨PublicGame.correlatedPayoffs_subset_of_garbling (stage.repeated d h₀ h₁)
+    pooled_garbling, fun hs => ?_⟩
+  exact pooled_exclusion h₀ h₁ (t := 3/2) (by norm_num)
+    (hs ((inspected h₀ h₁).payoffs_subset_correlatedPayoffs Unit (h h₀ h₁)))
+
+end NoisyPrisonersDilemma
+
 section OneMistake
 
 open Convexity GameTheoryLib.Examples GameTheoryLib.StochasticGame
@@ -367,6 +448,88 @@ example :
 
 end PrisonersDilemma
 
+section PrivatePayoffRange
+
+open PrivatePayoffRange
+
+variable {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
+
+example (w : Fin 3 → Bool) :
+    (monitored h₀ h₁).IsBeliefFree ((copy h₀ h₁).profile 0 w) :=
+  (isBeliefFree h₀ h₁).profile 0 w
+
+example (u w : Fin 3 → Bool) :
+    ∃ o ∈ ((monitored h₀ h₁).draw ((copy h₀ h₁).action 0 u)).weights.support,
+      (copy h₀ h₁).step 0 u o = w :=
+  reachable h₀ h₁ 0 u w
+
+example (w : Fin 3 → Bool) : (copy h₀ h₁).payoff 1 w 1 = (copy h₀ h₁).payoff 1 w 2 := by
+  rw [payoff, payoff]
+  rfl
+
+example : Set.range ((copy h₀ h₁).payoff 1) ≠ {v | ∀ i, v i ∈ (copy h₀ h₁).menu 1 i} :=
+  range_ne_product h₀ h₁ 1
+
+end PrivatePayoffRange
+
+section PrivatePrisonersDilemma
+
+open PrivatePrisonersDilemma Filter Topology
+open NoisyPrisonersDilemma (informative stage coin_eq)
+
+local notation "pGood" => informative.p
+local notation "qGood" => informative.r
+
+-- When only the reporter cooperates the good report has probability 1/10.
+example :
+    ((monitored pGood qGood (δ := 1/2) (by norm_num) (by norm_num)).marginal false id).iConvexComb
+      (fun z => if z then (1 : ℝ) else 0) = 1/10 := by
+  rw [marginal, coin_eq]
+  norm_num [informative]
+
+example (v : Bool → ℝ) (j : Bool) :
+    Nat.card (PrivateGame.Promises two (menu pGood qGood (1/2) v) j) ≤ 5 :=
+  card_menu_le _ _ _ _ _
+
+-- Both boundary payoffs at once, with different initial states.
+example : (fun i : Bool => if i then (15/8 : ℝ) else 1/8) ∈
+    (monitored pGood qGood (δ := 1/2) (by norm_num) (by norm_num)).beliefFreePayoffs := by
+  apply mem_beliefFreePayoffs _ _ (by norm_num [informative]) (by norm_num [informative])
+  intro i
+  cases i <;> norm_num [Set.mem_Icc, low, high, informative]
+
+-- The cutoff is attained even though both reports are noisy.
+example (j : Bool) : ∃ S : Set ℝ, S.Nonempty ∧ Bornology.IsBounded S ∧
+    S ⊆ (monitored pGood qGood (δ := 5/12) (by norm_num) (by norm_num)).strongB two full j S := by
+  rw [exists_menu_iff _ _ (by norm_num [informative])]
+  norm_num [informative]
+
+example (j : Bool) (δ : ℝ) (h₀ : 0 ≤ δ) (h : δ < 5/12) :
+    ¬ ∃ S : Set ℝ, S.Nonempty ∧ Bornology.IsBounded S ∧ S ⊆
+      (monitored pGood qGood h₀ (h.trans (by norm_num))).strongB two full j S := by
+  rw [exists_menu_iff _ _ (by norm_num [informative])]
+  norm_num [informative]
+  linarith
+
+variable {Z : Bool → Type*} [Finite (∀ i, Z i)] (P : Experiment stage.Profile (∀ i, Z i))
+
+-- Only individual accuracy bounds are needed, even at the cutoff.
+example (ha : Accurate P (9/10) (1/10)) :
+    (fun _ => (1 : ℝ)) ∈
+      (PrivateGame.mk (stage.repeated (5/12) (by norm_num) (by norm_num)) P).beliefFreePayoffs := by
+  apply mem_of_accurate (p := pGood) (q := qGood) _ _ P (by norm_num [informative]) ha
+    (by norm_num [informative])
+  intro i
+  norm_num [Set.mem_Icc, low, high, informative]
+
+example {v : Bool → ℝ} (hv : ∀ i, v i ∈ Set.Ioo (0 : ℝ) 2) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), Accurate P (1 - ε) ε →
+      v ∈ (PrivateGame.mk (stage.repeated (1/2) (by norm_num) (by norm_num)) P).beliefFreePayoffs := by
+  filter_upwards [almostPerfect hv (d := 1/2) (by norm_num)] with ε he
+  exact he _ _ le_rfl P
+
+end PrivatePrisonersDilemma
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real
@@ -419,6 +582,56 @@ example {T : ℕ} (hT : 0 < T) (p q : ℕ → MixedStrategy Bool)
   hedge_gap_le hT p q hp hq
 
 end RepeatedMatchingPennies
+
+section StochasticPrisonersDilemma
+
+open StochasticPrisonersDilemma StochasticGame Filter Topology
+
+private noncomputable def halfDiscount : Discount := ⟨1/2, by constructor <;> norm_num⟩
+
+example : game.CommunicatesWithout true := irreducible.communicatesWithout true
+
+-- A slump and a boom have different values at the same discount.
+example : (game.withDiscount halfDiscount).pureValue (purePolicy cooperate) false true = 19/8 := by
+  rw [cooperation_value]
+  norm_num [cooperationValue, halfDiscount]
+
+example : (game.withDiscount halfDiscount).pureValue (purePolicy cooperate) true true = 23/8 := by
+  rw [cooperation_value]
+  norm_num [cooperationValue, halfDiscount]
+
+example : (game.withDiscount halfDiscount).pureMinmax true false = 1/8 := by
+  rw [(security _ _).pureMinmax_eq]
+  norm_num [securityValue, halfDiscount]
+
+example : (game.withDiscount halfDiscount).pureValue (purePolicy (reward true)) false true = -1/3 := by
+  rw [reward_value]
+  norm_num [rewardValue, halfDiscount]
+
+example (s i : Bool) : game.limitingMinmax i s = 1/4 := limiting_minmax i s
+
+example (s : Bool) :
+    Tendsto (fun d => (game.withDiscount d).pureValue (purePolicy (reward true)) s false)
+      atTop (𝓝 3) := reward_limit true s false
+
+-- The policy itself is vulnerable at every discount, yet its payoff is sustainable.
+example (d : Discount) : ¬ (Plan.ofPolicy cooperate).IsSPE (game.withDiscount d) := by
+  intro h
+  have he := ((Plan.ofPolicy cooperate).isSPE_iff _).mp h () false true true
+  have hv (u : Unit) (y : Bool) :
+      (Plan.ofPolicy cooperate).value (game.withDiscount d) u y true = cooperationValue d y :=
+    ((game.withDiscount d).pureValue_policy cooperate y true).symm.trans (cooperation_value d y true)
+  simp only [hv] at he
+  simp only [Plan.eval, Plan.ofPolicy, Convexity.iConvexComb_single] at he
+  exact (deviation_gain d false true).not_ge he
+
+example : ∀ᶠ d : Discount in atTop,
+    (fun s _ => cooperationValue d s) ∈ (game.withDiscount d).spePayoffs :=
+  eventually_cooperation
+
+example : game.PatientPayoff (fun _ _ => 11/4) := folk
+
+end StochasticPrisonersDilemma
 
 section TruncatedTarget
 

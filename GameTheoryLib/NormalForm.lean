@@ -4,6 +4,7 @@ public import GameTheoryLib.NormalForm.Basic
 public import GameTheoryLib.NormalForm.ConcaveVI
 public import GameTheoryLib.NormalForm.Constrained
 public import GameTheoryLib.NormalForm.ConstrainedPiLp
+public import GameTheoryLib.NormalForm.ContinuousGames
 public import GameTheoryLib.NormalForm.Correlated
 public import GameTheoryLib.NormalForm.Decomposition
 public import GameTheoryLib.NormalForm.Dominance

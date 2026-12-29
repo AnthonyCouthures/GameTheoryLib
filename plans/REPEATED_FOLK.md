@@ -43,8 +43,8 @@ are written, and keeping `ROADMAP.md` reserved for proved milestones).
    `Information/Experiments/` into `Repeated/PublicMonitoring/` in Phase 10C
    keeps the pillar graph strictly acyclic (`NormalForm ──► Information ──► Repeated`,
    verified dynamically by `website/test.mjs`). Place pure-math helpers with zero
-   game semantics (deterministic discounted telescoping, `DiscountedTrajectory.integral_tsum_eq`,
-   $`O(1-\delta)`$ simplex tracking, and finite-dimensional `IsCompact.convexHull`)
+   game semantics (deterministic discounted telescoping, `Trajectory.integral_tsum_eq`,
+   $`O(1-\delta)`$ simplex tracking, and finite-dimensional `isCompact_convexHull`)
    in `GameTheoryLib/MathlibExtras/`.
 3. **Payoff-maximizing, normalized, lightweight common-discount core.** Unlike
    cost-minimizing `Repeated/Stochastic/` (zero-sum) and loss-minimizing
@@ -113,7 +113,8 @@ absent, read from `textbooks/` in the main checkout).
 *(Additional papers to consult/add as needed in Phases 10B–10E: Abreu 1988;
 Fudenberg & Maskin 1986, 1991; Sorin 1986; Abreu, Dutta & Smith 1994; Abreu,
 Pearce & Stacchetti 1990; Kandori 1992; Fudenberg & Levine 1994; Fudenberg,
-Levine & Maskin 1994; Ely & Välimäki 2002; Dutta 1995; Renault & Tomala 1998.)*
+Levine & Maskin 1994; Ely & Välimäki 2002; Ely, Hörner & Olszewski 2005;
+Dutta 1995; Renault & Tomala 1998.)*
 
 ---
 
@@ -123,10 +124,12 @@ Levine & Maskin 1994; Ely & Välimäki 2002; Dutta 1995; Renault & Tomala 1998.)
 GameTheoryLib/
 ├── MathlibExtras/                      (reusable pure-math helpers added as needed)
 │   ├── DiscountedStream.lean             [10A]   Normalized discounted averages & deterministic Bellman telescoping
-│   ├── DiscountedTrajectory.lean         [10A/C] Reuses `discounted_tsum_le`; add `integral_tsum_eq` in 10C
+│   ├── DiscountedExpectation.lean        [10B2]  Bounded Bellman values on arbitrary state spaces
+│   ├── DiscountedOptimum.lean            [10C]   Discounted maximum and optimal selectors with observed labels
+│   ├── DiscountedTrajectory.lean         [10B2]  Trajectory.integral_tsum_eq complements integral_tsum_le
 │   ├── SimplexTracking.lean              [10B1]  Explicit O(1−δ) greedy simplex-tracking sequence (via Carathéodory)
-│   └── CompactConvexHull.lean            [10C]   `IsCompact.convexHull` in finite dimensions (via Carathéodory)
-├── Repeated.lean                       (umbrella: add Discounted, later PublicMonitoring, ...)
+│   └── ConcaveEnvelope.lean              [10C]   Reuse `isCompact_convexHull` in finite dimensions
+├── Repeated.lean                       (umbrella)
 ├── Repeated/
 │   ├── Approachability/                (existing Phase 5B)
 │   ├── IncompleteInformation/          (existing Phase 5H)
@@ -141,19 +144,30 @@ GameTheoryLib/
 │   │   ├── PenalCodes.lean               [10B1] Automata, simple strategies, pure self-generation, compactness of E^p(δ) & Abreu's penal codes
 │   │   ├── Convexification.lean          [10B1] Deterministic schedules on F† with O(1−δ) continuation tracking (Sorin 1986 & FM 1991)
 │   │   ├── PureFolk.lean                 [10B1] Pure-minmax SPE Folk Theorems on F†p (2-player, N-player full-dim & NEU, fixed L, no public corr.)
-│   │   ├── Behavioral.lean               [10B2] Behavioral strategies (Trajectory.law), behavioral OSD, 2-player & N-player mixed minmax
+│   │   ├── Behavioral.lean               [10B2] Behavioral strategies, trajectory payoffs and one-shot deviations
+│   │   ├── BehavioralGeneration.lean     [10B2] Support indifference and behavioral self-generation
+│   │   ├── MixedMinmax.lean              [10B2] Independent mixed minmax and two-player security values
+│   │   ├── MixedIncentives.lean          [10B2] Restart after unsupported actions and the SPE lower bound
+│   │   ├── MixedBlock.lean               [10B2] Realized-action compensation during fixed punishment blocks
 │   │   └── MixedFolk.lean                [10B2] Mixed-minmax SPE Folk Theorem ([MS06] Prop. 3.8.1, fixed L + indifference continuations)
-│   ├── PublicMonitoring.lean           (umbrella — Phases 10C–10D; imports Information/Experiments & Repeated/Discounted/Defs)
+│   ├── PublicMonitoring.lean           (umbrella — Phases 10C–10D)
 │   ├── PublicMonitoring/
-│   │   ├── Defs.lean                     [10C]  Public monitoring channel (Experiment G.Profile Y), private-deviation immunity, finite-alphabet public correlation, PPE
-│   │   ├── SelfGeneration.lean           [10C]  APS (1990) decomposability, B(W) & co(B(W)), factorization, compactness, monotonicity
+│   │   ├── Defs.lean                     [10C]  Public experiment, signal-contingent promises and B(W)
+│   │   ├── Strategies.lean               [10C]  Public plans and normalized payoffs
+│   │   ├── Deviation.lean                [10C]  PPE against private deviations and the one-shot test
+│   │   ├── BestReply.lean                [10C]  Deterministic public best replies
+│   │   ├── SelfGeneration.lean           [10C]  APS self-generation and factorization with finite lotteries
+│   │   ├── Perfect.lean                  [10C]  Equivalence with behavioral SPE
+│   │   ├── Compact.lean                  [10C]  Compactness and nested intersections
+│   │   ├── Iteration.lean                [10C]  Iteration from the feasible hull
+│   │   ├── Discount.lean                 [10C]  Raising the discount and local self-generation
 │   │   ├── BlackwellOrder.lean           [10C]  Kandori (1992): B_Q(W) ⊆ B_P(co(W)) & E^pc(δ; Q) ⊆ E^pc(δ; P)
 │   │   ├── HalfSpace.lean                [10D]  Score upper bounds k*(λ) & bounding set M ⊆ F* (Fudenberg–Levine 1994)
 │   │   └── FolkTheorem.lean              [10D]  Closed-ball local self-generation (FL 1994), pairwise full rank & FLM (1994) Folk Theorem
-│   └── [Phase 10E — chosen by research focus]
-│       ├── PrivateMonitoring/            Belief-free equilibria & strong self-generation ([MS06] Ch. 14)
-│       ├── StochasticFolk/               Dutta (1995) irreducible stochastic-game Folk Theorem (bridging 5G + 10B/10C)
-│       └── NetworkMonitoring/            Renault–Tomala (1998) 2-connected monitoring graphs (undiscounted)
+│   ├── PrivateMonitoring.lean          (umbrella — Phase 10E1)
+│   ├── PrivateMonitoring/               [10E1] Belief-free equilibria, strong self-generation and marginal comparisons
+│   ├── StochasticFolk.lean             (umbrella — Phase 10E2)
+│   └── StochasticFolk/                  [10E2] Pure self-generation, minmax limits and stochastic-game folk theorems
 ├── Papers/                             (opt-in showcase layer; audit PDF line-by-line before committing)
 │   └── [Abreu1988.lean / FudenbergMaskin1986.lean — optional, only after full PDF audit]
 └── Examples/Repeated/
@@ -161,7 +175,10 @@ GameTheoryLib/
     ├── CournotCollusion.lean             [10A]  Collusion via Nash reversion on Examples/NormalForm/Cournot (n ≥ 2, c < a)
     ├── MinimaxVsNashReversion.lean       [10B1] Payoff beating pure minmax but not any stage Nash, plus Fig. 3.4.1 3-player counterexample
     ├── MixedMinimaxPunishment.lean       [10B2] Game where mixed minmax strictly beats pure minmax
-    └── NoisyPrisonersDilemma.lean        [10C/D] Garbling threshold shift & 2-signal (p−q = q−r > 0) vs. 3-signal efficiency ([MS06] §§7.2, 8.4)
+    ├── NoisyPrisonersDilemma.lean        [10C/D] Garbling threshold shift & 2-signal (p−q = q−r > 0) vs. 3-signal efficiency ([MS06] §§7.2, 8.4)
+    ├── PrivatePayoffRange.lean           [10E1] Three-player counterexample to product structure
+    ├── PrivatePrisonersDilemma.lean      [10E1] Full-action cutoff and partial folk theorem under accurate reports
+    └── StochasticPrisonersDilemma.lean   [10E2] Cooperation, booms and player-specific rewards
 ```
 
 ---
@@ -212,6 +229,11 @@ strategies with zero measure theory.
 ---
 
 ### Phase 10B2 · Behavioral Strategies & Mixed-Minmax Folk Theorem
+
+See the [implementation and handoff notes](10B2.md) for the full-dimensional
+result including lower-boundary targets, the fixed-length construction and
+the distinction between independent and privately correlated punishments.
+
 **Goal:** Extend `Repeated/Discounted/` to finite-action behavioral strategies
 and prove the full mixed-action individual rationality Folk Theorem without
 observable mixtures or public correlation.
@@ -224,13 +246,17 @@ observable mixtures or public correlation.
      ```
      (using full profiles `α` rather than a dependent `OtherProfile i` subtype so existence follows directly from `Pi.compactSpace` + `StdSimplex.compactSpace` and continuity, while choosing $`\hat{\alpha}^i_i`$ to be a pure best reply attaining $`v_i^{\mathrm{mix}}`$).
      - For **2 players**, bridge directly to `NormalForm/ZeroSum/Minimax.lean` (`ZeroSumGame.exists_mixed_saddlePoint`, `mixed_minimax`: minmax = maxmin).
-     - For **$`N \ge 3`$ players**, note explicitly that $`\prod_{j \ne i}\Delta(A_j)`$ is nonconvex, so von Neumann/Sion does not apply and independent mixed minmax can strictly exceed correlated minmax.
+     - For **$`N \ge 3`$ players**, the product $`\prod_{j \ne i}\Delta(A_j)`$ is convex. Its image as independent joint laws can be nonconvex. Expected payoff need not be jointly convex in the opponents' marginals, and private correlation can strictly lower minmax.
   2. `MixedFolk.lean`: **Mixed-minmax SPE Folk Theorem** (`[MS06]` Prop. 3.8.1) using Phase 10B1's $`O(1-\delta)`$ `Convexification.lean` bound—which allows a **single fixed integer punishment length $L$ independent of $\delta$** (eliminating `[MS06]`'s $\ell$, $`L_\ell(\delta) \approx \frac{2}{\ell(1-\delta)\kappa}`$, $`e^{-2/(\ell\kappa)}`$, and l'Hôpital's rule)—together with realized-history indifference continuations $`v'(z^j)`$ after mixed punishment phases (making sure every unilateral deviation outside support by any player $j$, including $j = k$, restarts Phase $j$, fixing the omission in `[MS06]` p. 103's transition prose).
 - **Worked example:** `Examples/Repeated/MixedMinimaxPunishment.lean`—a finite game where mixed minmax is strictly below pure minmax (e.g., matching-pennies punishment gadget), separating 10B2 from 10B1.
 
 ---
 
 ### Phase 10C · Imperfect Public Monitoring Foundations (APS 1990 & Kandori 1992)
+
+See the [implementation and handoff notes](10C.md) for the all-state PPE
+test, the finite public lottery construction and the interface for 10D.
+
 **Goal:** Introduce noisy public observation channels into repeated games,
 connect them directly to `Information/Experiments/`, and formalize APS
 self-generation and Kandori's Blackwell monotonicity theorem with public
@@ -238,10 +264,10 @@ correlation.
 
 - **Reading:** `[MS06]` Ch. 7 (§§7.1–7.4); APS (1990); Kandori (1992).
 - **Library deliverables (`MathlibExtras/` helpers + `Repeated/PublicMonitoring/`):**
-  1. `Defs.lean`: Wrap/extend `RepeatedGame N` with a public monitoring channel modeled directly as `Information/Experiments`'s `Experiment G.stage.Profile Y` ($`\pi : A \to \Delta(Y)`$) for finite actions and finite public signals `Y`. Define public histories `Fin t → Y`, public strategies, path laws via `Trajectory.law` + `DiscountedTrajectory.integral_tsum_le` (adding a companion `integral_tsum_eq` in `MathlibExtras/DiscountedTrajectory.lean`), **Perfect Public Equilibria (PPE)**, and the perfect-monitoring embedding (`Experiment.deterministic id`).
+  1. `Defs.lean`: Wrap/extend `RepeatedGame N` with a public monitoring channel modeled directly as `Information/Experiments`'s `Experiment G.stage.Profile Y` ($`\pi : A \to \Delta(Y)`$) for finite actions and finite public signals `Y`. Define public histories `Fin t → Y`, public strategies, path laws via `Trajectory.law` + `Trajectory.integral_tsum_le` and `Trajectory.integral_tsum_eq` from 10B2, **Perfect Public Equilibria (PPE)**, and the perfect-monitoring embedding (`Experiment.deterministic id`).
      - **Private-deviation immunity (`[MS06]` Lemma 7.1.1):** Prove via `Trajectory.integral_tsum_le` (mirroring `Stochastic/NPlayer/BestResponse.lean`) that against public opponents $`\sigma_{-i}`$, no private history-dependent strategy `(t : ℕ) → (Fin t → A_i × Y) → MixedStrategy (A_i)` can strictly beat $`\sigma_i`$—so PPE is genuine sequential optimality against all deviations, not just public ones.
      - **Finite-alphabet public correlation:** Represent publicly correlated strategies via history-dependent exogenous randomization $`\mu_t : (\mathrm{Fin}\, t \to \Omega \times Y) \to \mathrm{StdSimplex}\, \mathbb{R}\,\Omega`$ on the fixed finite alphabet $`\Omega = \mathrm{Fin}(|N| + 1)`$ and $`\sigma_i(t) : (\mathrm{Fin}\, t \to \Omega \times Y) \to \Omega \to \mathrm{MixedStrategy}(A_i)`$. Because $`\Omega \times Y`$ is finite, `Trajectory.law` applies directly, while Carathéodory on $`\mathbb{R}^N`$ ensures every point of $`\mathrm{co}(B(W))`$ is realized in one step without continuum signals or Lyapunov (`[MS06]` §7.5).
-  2. `SelfGeneration.lean` (with finite-dimensional `IsCompact.convexHull` in `MathlibExtras/CompactConvexHull.lean` via Carathéodory): **Abreu–Pearce–Stacchetti (1990)**—enforceability of stage profiles via continuation promises $\gamma : Y \to W$, operators $B(W)$ and $`\mathrm{co}(B(W))`$, self-generation ($W \subseteq B(W) \implies B(W) \subseteq E(\delta)$ and $`W \subseteq \mathrm{co}(B(W)) \implies \mathrm{co}(B(W)) \subseteq E^{\mathrm{pc}}(\delta)`$ for bounded $W$), factorization ($E(\delta) = B(E(\delta))$ and $`E^{\mathrm{pc}}(\delta) = \mathrm{co}(B(E^{\mathrm{pc}}(\delta)))`$), convexity and compactness of $`E^{\mathrm{pc}}(\delta)`$, iterative computation $`\bigcap_m B^m(F^\dagger) = E(\delta)`$, and discount-factor monotonicity for convex self-generating sets / $`E^{\mathrm{pc}}(\delta)`$ across $`0 \le \delta_1 < \delta_2 < 1`$ (`[MS06]` Props. 7.3.1–7.3.4, Cors. 7.3.2–7.3.3).
+  2. `SelfGeneration.lean` (reuse `isCompact_convexHull` from `MathlibExtras/ConcaveEnvelope.lean`): **Abreu–Pearce–Stacchetti (1990)**—enforceability of stage profiles via continuation promises $\gamma : Y \to W$, operators $B(W)$ and $`\mathrm{co}(B(W))`$, self-generation ($W \subseteq B(W) \implies B(W) \subseteq E(\delta)$ and $`W \subseteq \mathrm{co}(B(W)) \implies \mathrm{co}(B(W)) \subseteq E^{\mathrm{pc}}(\delta)`$ for bounded $W$), factorization ($E(\delta) = B(E(\delta))$ and $`E^{\mathrm{pc}}(\delta) = \mathrm{co}(B(E^{\mathrm{pc}}(\delta)))`$), convexity and compactness of $`E^{\mathrm{pc}}(\delta)`$, iterative computation $`\bigcap_m B^m(F^\dagger) = E(\delta)`$, and discount-factor monotonicity for convex self-generating sets / $`E^{\mathrm{pc}}(\delta)`$ across $`0 \le \delta_1 < \delta_2 < 1`$ (`[MS06]` Props. 7.3.1–7.3.4, Cors. 7.3.2–7.3.3).
   3. `BlackwellOrder.lean`: **Kandori (1992)** (`[MS06]` Prop. 7.4.1)—connect Phase 5D's `Experiment.IsGarblingOf` to APS self-generation via `iConvexComb_assoc`:
      - In general (without convexity), if $Q$ is a garbling of $P$, then $`B_Q(W) \subseteq B_P(\mathrm{co}(W))`$ (since garbled continuation promises $`\gamma_P(y) = \sum_z K(y,z)\,\gamma_Q(z)`$ lie in $`\mathrm{co}(W)`$).
      - For convex $W$, $`B_Q(W) \subseteq B_P(W)`$; hence under public correlation, **$`E^{\mathrm{pc}}(\delta; Q) \subseteq E^{\mathrm{pc}}(\delta; P)`$** (and note why convexity is necessary for finite signal spaces).
@@ -250,6 +276,10 @@ correlation.
 ---
 
 ### Phase 10D · Imperfect Public Monitoring Folk Theorem (Fudenberg–Levine 1994 & FLM 1994)
+
+See the [implementation plan and handoff](10D.md) for the proved assumptions,
+the rank criterion and the three-signal example.
+
 **Goal:** Establish half-space upper bounds when monitoring limits efficiency,
 and prove both Fudenberg–Levine (1994) and the pairwise full-rank FLM (1994)
 Folk Theorem via elementary closed-ball self-generation (avoiding
@@ -264,27 +294,32 @@ $`C^2`$-submanifolds, Nash existence, and unnecessary rank hypotheses).
        - At interior points $z \in B(c, r)$, extract *any* enforceable pair $(\alpha, x)$ directly from $`k^*(\lambda) \ge \lambda \cdot c > -\infty`$ and set $`\gamma_{\tilde{z}}(y) = \tilde{z} + \frac{1-\delta}{\delta}(x(y) - v_0 + \tilde{z})`$—eliminating both `[MS06]` p. 294's hidden Nash-existence appeal and any individual full-rank assumption.
        - Covering homothetic shrinks $`K_t = (1-t)M + t\{c_0\} \subset \mathrm{int}\, M`$ ($`c_0 \in \mathrm{int}\, M`$) by finitely many closed balls yields both pointwise convergence ($`\forall v \in \mathrm{int}\, M`$, eventually $`v \in E(\delta)`$) and Hausdorff convergence $`\lim_{\delta\to 1} E(\delta) = \lim_{\delta\to 1} E^{\mathrm{pc}}(\delta) = M`$ even **without** public correlation.
      - **Rank conditions & FLM (1994):** Individual full rank and pairwise full rank (linear independence of signal distributions via Mathlib linear algebra; require `[Nontrivial N]` so pairwise full rank implies individual full rank, and ensure each minmax profile $`\hat{\alpha}^i`$ sets $`\hat{\alpha}^i_i`$ to a best reply attaining $`v_i^{\mathrm{mix}}`$), orthogonal enforceability in pairwise directions (`[MS06]` Lemmas 9.2.1–9.2.2), and the **Imperfect Public Monitoring Folk Theorem** (`[MS06]` Prop. 9.2.1)—stating the pointwise result directly for `∀ v ∈ interior F*` (fixing `[MS06]` Prop. 9.2.1's imprecise "$`\underline{v}`$ is inefficient" wording, which does not rule out empty interior of $`F^*`$) and the Hausdorff-limit result under `(interior F*).Nonempty`.
-- **Worked example:** Extend `Examples/Repeated/NoisyPrisonersDilemma.lean` (Part 2, `[MS06]` §8.4): contrast a 2-signal monitoring structure in the regime $p - q = q - r > 0$ (`[MS06]` §8.4.3, where Kandori–Obara asymmetric mixing of §8.4.5 is ruled out and $`k^*(\lambda)`$ bounds all PPE payoffs strictly below efficiency) against a 3-signal structure satisfying pairwise full rank and recovering $`M = F^*`$.
+- **Worked example.** Extend `Examples/Repeated/NoisyPrisonersDilemma.lean`
+  (Part 2, `[MS06]` §8.4). With two signals, $p - q = q - r > 0$ and
+  $p<1$, the total score bounds all PPE payoffs strictly below efficiency,
+  including asymmetric mixtures (§§8.4.3, 8.4.5). With three signals,
+  pairwise full rank recovers $`M = F^*`$.
 
 ---
 
-### Phase 10E · Frontier Observation Structures *(Supervisor-Aligned Branch)*
-**Goal:** Extend the framework to whichever observation structure aligns best
-with ongoing research. Pick one branch after Phase 10C/10D:
+### Phase 10E · Frontier Observation Structures
 
-- **Branch 10E1 · Private Monitoring (`Repeated/PrivateMonitoring/`) — *Recommended default; highest synergy with 10C–10D*:**
-  Private monitoring channels $`A \to \Delta(\prod_i Y_i)`$; formalize
-  **belief-free equilibria** and strong self-generation (`[MS06]` Ch. 14;
-  Ely & Välimäki 2002 / Ely, Hörner & Olszewski 2005), reusing finite automata,
-  self-generation, and `Information/Experiments/` without off-path Bayesian
-  updating complexity, completing the Perfect → Public → Private monitoring arc.
-- **Branch 10E2 · Irreducible Stochastic-Game Folk Theorem (`Repeated/StochasticFolk/`) — *Strong control/MDP bridge to Phase 5G*:**
-  Bridge `Repeated/Stochastic/NPlayer/` (Phase 5G) with Phases 10B–10C to prove
-  **Dutta (1995)** (*A Folk Theorem for Stochastic Games* with perfectly
-  observed irreducible transitions). *(Note: requires irreducible Markov-chain
-  limit geometry distinct from 10C–10D; general partially observable stochastic
-  games such as Hörner, Sugaya, Takahashi & Vieille 2011 are substantially
-  larger and would be a separate follow-on track.)*
+**10E1 · Private Monitoring**. See the [implementation
+and handoff](10E1.md) for private histories, all-state verification, the
+two-player payoff characterization, marginal experiments and the private
+dilemma. The readings are `[MS06]` Ch. 14, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
+
+**10E2 · Stochastic-Game Folk Theorems**. The [implementation and handoff](10E2.md)
+follow `[MS06]` §§5.5 and 5.7. The public plan extends the observed game
+of 5G and uses the pure minmax and deviation detector of 10B1. Statewise
+self-generation, minmax convergence, player-specific punishments and
+communication give the irreducible result. Exact stationary implementation
+and approximation under common feasibility apply more broadly.
+The scope is the textbook treatment of Dutta's theorem. Partially
+observed stochastic games would require separate work.
+
+The following direction is optional.
+
 - **Branch 10E3 · Network / Local Monitoring (`Repeated/NetworkMonitoring/`):**
   Observation graph $G$ where each player sees neighbors' actions; formalize
   **Renault & Tomala (1998)** (*Repeated Proximity Games*: Nash Folk Theorem
@@ -305,5 +340,6 @@ with ongoing research. Pick one branch after Phase 10C/10D:
 - **Public correlation, private deviations & closed balls:** Model 10C public correlation on the finite alphabet $`\Omega = \mathrm{Fin}(|N| + 1)`$ (compatible with `Trajectory.law` + Carathéodory) and prove private-deviation immunity (`[MS06]` Lemma 7.1.1). In 10D, use closed Euclidean balls with $`\delta`$-independent boundary radius $\eta$, *any* enforceable profile from $`k^*(\lambda) > -\infty`$ at interior points, homothetic shrinks for Hausdorff convergence, and `∀ v ∈ interior F*` + `[Nontrivial N]` for FLM (1994).
 
 ### Still open
-1. **Target for Phase 10E:** Confirm with your supervisor whether **belief-free private monitoring (10E1, recommended default)**, **stochastic-game Folk Theorems / Dutta 1995 (10E2)**, or **network monitoring / Renault–Tomala 1998 (10E3)** best matches your research focus.
-2. **Optional `Papers/` showcase PDF audit:** When reaching Phase 10B1, place `Abreu1988.pdf` (and/or `FudenbergMaskin1986.pdf`) in `textbooks/` and audit its numbered results before deciding whether to add a `Papers/` showcase.
+**Optional `Papers/` showcase PDF audit.** Place `Abreu1988.pdf` or
+`FudenbergMaskin1986.pdf` in `textbooks/` and audit its numbered results
+before deciding whether to add a `Papers/` showcase.

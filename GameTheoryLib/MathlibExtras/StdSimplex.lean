@@ -82,12 +82,15 @@ theorem iConvexComb_mono {p : StdSimplex R ι} {f g : ι → R}
   simp only [iConvexComb_eq_sum, Finsupp.sum, smul_eq_mul]
   exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (h i hi) (p.weights_nonneg i)
 
+/-- The average of a sum is the sum of the averages. -/
+theorem iConvexComb_add (p : StdSimplex R ι) (f g : ι → R) :
+    (p.iConvexComb fun i => f i + g i) = p.iConvexComb f + p.iConvexComb g := by
+  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_add, Finset.sum_add_distrib]
+
 /-- Translating every entry translates its average by the same amount. -/
 theorem iConvexComb_add_const (p : StdSimplex R ι) (f : ι → R) (c : R) :
     p.iConvexComb (fun i => f i + c) = p.iConvexComb f + c := by
-  have hc := iConvexComb_const p c
-  simp only [iConvexComb_eq_sum, Finsupp.sum, smul_add, Finset.sum_add_distrib] at hc ⊢
-  rw [hc]
+  rw [iConvexComb_add, iConvexComb_const]
 
 /-- Averaging preserves a uniform one-sided error bound on the support. -/
 theorem iConvexComb_le_add (p : StdSimplex R ι) {f g : ι → R} {c : R}
@@ -290,6 +293,13 @@ noncomputable def independentProduct [IsOrderedRing R] (p : ∀ i, StdSimplex R 
 @[simp]
 theorem independentProduct_weights [IsOrderedRing R] (p : ∀ i, StdSimplex R (X i)) (x : ∀ i, X i) :
     (independentProduct p).weights x = ∏ i, (p i).weights (x i) := rfl
+
+/-- Independent point masses give the point mass at the corresponding tuple. -/
+theorem independentProduct_single [IsStrictOrderedRing R] (y : ∀ i, X i) :
+    independentProduct (fun i => .single (y i)) = (.single y : StdSimplex R (∀ i, X i)) := by
+  classical
+  refine StdSimplex.weights_inj.mp (Finsupp.ext fun z => ?_)
+  simp [Finsupp.single_apply, Finset.prod_ite_zero, funext_iff]
 
 /-- Evaluate an independent product by summing over the product of the supports. -/
 theorem iConvexComb_independentProduct [IsStrictOrderedRing R] (p : ∀ i, StdSimplex R (X i))

@@ -3,7 +3,9 @@ module
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -112,6 +114,22 @@ theorem discountedAverage_eq_of_rec {w : ℕ → ℝ} {B : ℝ} (h₀ : 0 ≤ δ
   · simpa only [abs_neg] using hw
   · intro t
     rw [mul_neg, ← neg_add, hstep]
+
+/-- At the limit the geometric sum is the fixed length `L`. After division
+by the current weight, the required margin is independent of the discount. -/
+theorem eventually_discounted_block_le {u w M C : ℝ} {L : ℕ}
+    (hL : M - w + C < L * (w - u)) :
+    ∀ᶠ δ in 𝓝[<] (1 : ℝ),
+      (1 - δ) * M + δ * ((1 - δ ^ L) * u + δ ^ L * w) ≤ w - (1 - δ) * C := by
+  have hc : Continuous (fun δ : ℝ => δ * (∑ n ∈ Finset.range L, δ ^ n) * (w - u)) := by
+    fun_prop
+  have he : ∀ᶠ δ in 𝓝 (1 : ℝ),
+      M - w + C < δ * (∑ n ∈ Finset.range L, δ ^ n) * (w - u) :=
+    hc.continuousAt.eventually (lt_mem_nhds (by simpa using hL))
+  filter_upwards [he.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with δ h hδ
+  have h₁ : δ < 1 := hδ
+  have hm := mul_le_mul_of_nonneg_right h.le (sub_nonneg.mpr h₁.le)
+  linear_combination hm + δ * (w - u) * geom_sum_mul_neg δ L
 
 end
 
