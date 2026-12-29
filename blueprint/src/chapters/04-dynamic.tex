@@ -151,7 +151,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{prop:sign-cancellation}
   \lean{GameTheoryLib.Examples.SignCancellation.openLoop_upperValue, GameTheoryLib.Examples.SignCancellation.feedback_upperValue, GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop}
   \leanok
-  \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
+  \uses{def:adversary-guarantees, def:security-values}
   Consider the two-stage sign cancellation game on $X = \mathrm{Option\ Bool}$
   with $U = W = \mathrm{Bool}$, zero stage costs, and terminal cost $1$ for a
   nonzero residual ($\mathrm{some}\ b$) and $0$ for zero ($\mathrm{none}$):
@@ -169,7 +169,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{proof}
   \leanok
-  \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
+  \uses{def:adversary-guarantees}
   Under open-loop play the total cost equals the matching-pennies cost of
   $(u_1, w_0)$; for any fixed plan $p$, setting $w_0 = p_1(())$ forces terminal
   cost $1$, giving upper value $1$. Under state feedback, the single law
@@ -465,7 +465,6 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:controlled-invariance}
   \lean{GameTheoryLib.Invariance.controlledPre, GameTheoryLib.Invariance.IsControlledInvariant, GameTheoryLib.Invariance.safetySet, GameTheoryLib.Invariance.reachSet}
   \leanok
-  \uses{def:dynamic-game}
   Let $f : X \times U \times W \to X$ be a stationary transition and
   $S, D \subseteq X$ be constraint and target sets~\cite[\S5.1]{BlanchiniMiani2015}.
   \begin{enumerate}

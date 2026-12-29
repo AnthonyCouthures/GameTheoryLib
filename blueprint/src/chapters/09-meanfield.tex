@@ -395,7 +395,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
   \label{prop:two-sites-rounds}
   \lean{GameTheoryLib.Examples.TwoSites.isConcaveOnSimplex_potential, GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_iff_of_nonpos, GameTheoryLib.Examples.TwoSites.share_two_rounds, GameTheoryLib.Examples.TwoSites.isApproxNashEquilibrium_two_rounds_iff}
   \leanok
-  \uses{prop:two-sites-finite, def:best-reply-averaging}
+  \uses{prop:two-sites, def:mean-field-finite, def:best-reply-averaging}
   In the two-site game with $c = \tfrac12$ and $\kappa = 1$, let nobody move at the start and let
   $\gamma_k = 2/(k+2)$. After two rounds a share $\tfrac13$ moves. If all $N$ players use this
   policy, it is an $\varepsilon$-Nash equilibrium if and only if
@@ -404,7 +404,7 @@ states~\cite[Definition~3.1]{SaldiBasarRaginsky2018}.
 
 \begin{proof}
   \leanok
-  \uses{prop:two-sites-finite}
+  \uses{thm:mean-field-affine}
   Against a share $q$, moving instead of staying gains $\tfrac12 - 2q$. So the best replies are to
   move for $q = 0$ and to stay for $q = 1$, and the shares are $0, 1, \tfrac13$. With $N$ players and
   $q = \tfrac13$, a player who moves with probability $q'$ gains
