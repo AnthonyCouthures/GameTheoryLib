@@ -129,13 +129,34 @@ theorem valueMatrix_eq (hγ : γ ≠ 0) (hR : (G.R t).PosDef) (hP : P.PosSemidef
   simp only [closedLoop, stageGame, transpose_mul, transpose_transpose, hP.isHermitian.isSymm.eq,
     Matrix.mul_add, Matrix.mul_assoc, add_assoc]
 
+/-- One backward step keeps the Riccati matrix positive semidefinite. With zero disturbance the
+stage cost and the future cost are both nonnegative.
+
+Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax
+Design Problems* (2nd ed.), Theorem 3.2(i). -/
+theorem posSemidef_riccati_castSucc (hγ : γ ≠ 0) (hQ : (G.Q t.castSucc).PosSemidef)
+    (hR : (G.R t).PosDef) (hP : (G.riccati γ t.succ).PosSemidef)
+    (hS : (G.curvature γ t (G.riccati γ t.succ)).PosDef) : (G.riccati γ t.castSucc).PosSemidef := by
+  rw [riccati_castSucc, ← valueMatrix_eq hγ hR hP hS]
+  apply StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero
+    _ (rowQuad_posDef hR hP) hS
+    (hQ.add (posSemidef_transpose_mul_mul_same hP (G.A t))).isHermitian.isSymm
+  intro x u
+  rw [← QuadraticGame.toZeroSumGame_cost, ← G.continuationGame_eq γ t hP.isHermitian.isSymm]
+  simp only [DynamicGame.continuationGame, toDynamicGame, outputSq, dotProduct_zero,
+    mul_zero, sub_zero]
+  refine add_nonneg (add_nonneg ?_ ?_) ?_
+  · simpa only [star_trivial] using hQ.dotProduct_mulVec_nonneg x
+  · simpa only [star_trivial] using hR.posSemidef.dotProduct_mulVec_nonneg u
+  · simpa only [star_trivial] using hP.dotProduct_mulVec_nonneg
+      (G.A t *ᵥ x + G.B t *ᵥ u + G.D t *ᵥ 0)
+
 namespace WellPosed
 
 variable (h : G.WellPosed γ)
 include h
 
-/-- All the Riccati matrices are symmetric positive semidefinite. With zero
-disturbance the stage cost and the future cost are both nonnegative.
+/-- All the Riccati matrices are symmetric positive semidefinite.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax
 Design Problems* (2nd ed.), Theorem 3.2(i). -/
@@ -143,19 +164,7 @@ theorem posSemidef_riccati (s : Fin (T + 1)) : (G.riccati γ s).PosSemidef := by
   induction s using Fin.reverseInduction with
   | last => rw [riccati_last]; exact h.state _
   | cast t ih =>
-    rw [riccati_castSucc, ← valueMatrix_eq h.level.ne' (h.control t) ih (h.disturbance t)]
-    apply StateQuadraticGame.posSemidef_valueMatrix_of_nonneg_zero
-      _ (rowQuad_posDef (h.control t) ih) (h.disturbance t)
-      ((h.state t.castSucc).add (posSemidef_transpose_mul_mul_same ih (G.A t))).isHermitian.isSymm
-    intro x u
-    rw [← QuadraticGame.toZeroSumGame_cost, ← G.continuationGame_eq γ t ih.isHermitian.isSymm]
-    simp only [DynamicGame.continuationGame, toDynamicGame, outputSq, dotProduct_zero,
-      mul_zero, sub_zero]
-    refine add_nonneg (add_nonneg ?_ ?_) ?_
-    · simpa only [star_trivial] using (h.state t.castSucc).dotProduct_mulVec_nonneg x
-    · simpa only [star_trivial] using (h.control t).posSemidef.dotProduct_mulVec_nonneg u
-    · simpa only [star_trivial] using ih.dotProduct_mulVec_nonneg
-        (G.A t *ᵥ x + G.B t *ᵥ u + G.D t *ᵥ 0)
+    exact posSemidef_riccati_castSucc h.level.ne' (h.state _) (h.control t) ih (h.disturbance t)
 
 /-- Each backward step has an invertible state-space matrix. -/
 theorem lambda_isUnit (t : Fin T) : IsUnit (G.lambda γ t (G.riccati γ t.succ)) :=

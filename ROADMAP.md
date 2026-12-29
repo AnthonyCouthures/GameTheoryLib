@@ -363,7 +363,8 @@ concavity at every step. It derives invertibility of $\Lambda_t$,
 positive semidefinite value matrices and explicit linear feedback gains.
 [Verification](GameTheoryLib/Dynamic/LQ/ZeroSum/Verification.lean) proves a saddle
 after every history and bounds output plus terminal energy by
-$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The
+$`\gamma^2\sum_t\|w_t\|^2+x_0^\top P_0x_0`$. The strict concavity
+[holds](GameTheoryLib/Dynamic/LQ/ZeroSum/Existence.lean) for all large $\gamma$. The
 [two-stage scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean) has
 sharp gain $\sqrt{1+\sqrt{2}/2}$ including terminal energy. The boundary
 saddle survives zero first-stage disturbance curvature. Below the threshold

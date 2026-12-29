@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Dynamic.LQ.ZeroSum.Defs
+public import GameTheoryLib.Dynamic.LQ.ZeroSum.Existence
 public import GameTheoryLib.Dynamic.LQ.ZeroSum.Riccati
 public import GameTheoryLib.Dynamic.LQ.ZeroSum.Verification
 
@@ -9,5 +10,5 @@ public import GameTheoryLib.Dynamic.LQ.ZeroSum.Verification
 
 Finite-horizon soft-constrained linear-quadratic games, generalized difference
 Riccati recursions, feedback saddles, and H∞ disturbance attenuation
-bounds.
+bounds. All of this applies for large attenuation levels.
 -/

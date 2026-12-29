@@ -731,13 +731,20 @@ only that player's action at each history. The deviator pays at least $V_{i,t}(x
 (`le_costToGo_of_stageNash`) even when using the entire past, establishing
 feedback Nash optimality including after off-path histories.
 
+- [x] **Prove that feedback equilibria exist.** If the stage games have Nash equilibria for all costs to
+  go, then [backward induction](GameTheoryLib/Dynamic/Existence.lean) gives a feedback Nash equilibrium
+  (`exists_isFeedbackNash`). It is enough to consider costs to go with a property that each step keeps
+  (`exists_isFeedbackNash_of_mem`). The same is true for feedback saddles (`exists_isFeedbackSaddle_of_mem`).
+  If only one player moves at a time and all players have finitely many actions, then no assumption on the
+  stage games is needed (`exists_isFeedbackNash_of_mover`).
+
 **Example.** In [backup power](GameTheoryLib/Examples/Dynamic/BackupPower.lean),
 either user can prevent an outage for 1. In the initial open-loop equilibrium (`plan_nash`),
 Row maintains and neither schedules a repair; after an off-path outage, Row can
 cut cost from 4 to 2 (`plan_not_nash_at_outage`). The feedback rule adds the
 repair and is Nash after every history (`feedback_nash`).
 
-**Plan & Read.** [Implementation plan](plans/3C.md). `[BO99]` §§6.2.1–6.2.2, Theorem 6.6, and §6.3.
+**Plan & Read.** [Implementation plan](plans/3C.md). `[BO99]` §§6.2.1–6.2.2, Theorem 6.6, and §6.3, and `[MSZ20]` Theorem 7.9.
 
 ### 3D Reachability and invariance
 
@@ -869,6 +876,11 @@ controller guarantees
 $`\sum_{t<T}\|z_t\|^2+x_T^\top Q_T x_T\le\gamma^2\sum_{t<T}\|w_t\|^2+x_0^\top P_0 x_0`$
 (`energy_add_terminal_le`). Dropping the terminal cost gives `outputEnergy_le`
 and starting from rest gives the finite-horizon $H_\infty$ bound (`hinf_bound`).
+
+- [x] **Prove that the game is solvable for large $\gamma$.** If $Q_s\succeq0$ and $R_t\succ0$, then
+  `WellPosed` [holds](GameTheoryLib/Dynamic/LQ/ZeroSum/Existence.lean) for all large $\gamma$
+  (`eventually_wellPosed`). So a feedback saddle and an attenuating controller exist without a condition on
+  the recursion (`eventually_exists_isFeedbackSaddle`, `eventually_exists_attenuation`).
 
 **Example.** For [two scalar stages](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean)
 with $x^+=x+u+w$, $Q_0=0$ and all remaining weights one, the strict test
