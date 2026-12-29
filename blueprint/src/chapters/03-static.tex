@@ -67,7 +67,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{def:potential-games}
   \lean{GameTheoryLib.StrategicGame.IsExactPotential, GameTheoryLib.StrategicGame.IsOrdinalPotential, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential, GameTheoryLib.StrategicGame.IsMaximalImprovementPath}
   \leanok
-  \uses{def:strategic-game, prop:matching-pennies-exit}
+  \uses{def:strategic-game, def:improvement}
   Let $G$ be a strategic game with player type $N$, payoff scale $U$, and profile
   space $\mathrm{Profile}(G) = \prod_{i \in N} A_i$.
   \begin{enumerate}
@@ -250,7 +250,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
   \label{def:congestion-game}
-  \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.rosenthalPotential}
+  \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.toStrategicGame, GameTheoryLib.CongestionGame.rosenthalPotential}
   \leanok
   \uses{def:strategic-game}
   An \emph{unweighted congestion game}~\cite[\S1]{Rosenthal1973} with finite
@@ -318,7 +318,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{prop:potential-examples}
   \lean{GameTheoryLib.Examples.TwoRoute.potential_eq, GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff, GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential}
   \leanok
-  \uses{prop:matching-pennies-exit, thm:potential-convergence, thm:rosenthal-potential}
+  \uses{prop:matching-pennies-exit, thm:rosenthal-potential}
   \begin{enumerate}
     \item Consider two drivers choosing independently between two parallel roads
           whose latency equals load, $c_r(n) = n \in \Z$. Rosenthal's potential
@@ -676,7 +676,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{prop:stackelberg-examples}
   \lean{GameTheoryLib.Examples.Stackelberg.investment_equilibrium, GameTheoryLib.Examples.Stackelberg.strict_advantage, GameTheoryLib.Examples.Stackelberg.tied_values, GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic}
   \leanok
-  \uses{thm:stackelberg-commitment}
+  \uses{def:nash-eq, def:stackelberg, thm:stackelberg-commitment}
   Consider the two-player investment--adoption game on $\mathrm{Bool} \times \mathrm{Bool}$
   where the leader chooses whether to invest (cost $1$) and earns $3$ if the
   follower adopts and $1$ otherwise:
@@ -708,7 +708,6 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{proof}
   \leanok
-  \uses{thm:stackelberg-commitment}
   Both claims follow by direct verification over the four action pairs: in the
   first game $R(a) = \{a\}$, so committing to invest forces adoption and payoff
   $2 > 1$; in the tied variant $R(\mathrm{false}) = \{\mathrm{false}, \mathrm{true}\}$,
@@ -895,7 +894,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{prop:cyclic-crowding}
   \lean{GameTheoryLib.Examples.CyclicCrowding.monotone, GameTheoryLib.Examples.CyclicCrowding.not_strictlyMonotone, GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff, GameTheoryLib.Examples.CyclicCrowding.not_exists_potential}
   \leanok
-  \uses{def:vi-monotone, thm:monotone-vi}
+  \uses{def:vi-monotone}
   On the simplex of $\R^3$ let $F(x)_i = x_{i+1} - x_{i+2}$ with indices modulo $3$. Then
   $\langle F(x) - F(y), x - y \rangle = 0$ for all $x, y$, so $F$ is monotone but not strictly
   monotone. The uniform distribution is the only solution, and $F$ is not the derivative of
@@ -1541,7 +1540,7 @@ simple graph.
 
 \begin{proof}
   \leanok
-  \uses{lem:cmop-normalization, lem:cmop-player-operators, thm:hodge-decomposition, thm:exact-potential-test}
+  \uses{lem:cmop-player-operators, thm:hodge-decomposition, thm:exact-potential-test}
   The kernels of $D_i$, $\Pi_i$ and $\Delta_{0,i}$ coincide. Each has
   a basis of indicators of the opponents' action profiles, so their
   product over players gives $\dim\mathcal N=s$. Two potentials of the
@@ -1554,9 +1553,9 @@ simple graph.
 
 \begin{theorem}[Uniform mixed Nash equilibrium in harmonic games]
   \label{thm:harmonic-uniform-nash}
-  \lean{GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension, GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension, def:hodge-subspaces, lem:difference-isometry}
+  \uses{def:nash-eq, def:mixed-strategy, def:hodge-subspaces, lem:difference-isometry}
   Let $u \in \mathcal{H}_{\mathrm{norm}} \oplus \mathcal{N}$ be a finite harmonic
   game on fixed nonempty action sets $(A_i)_{i \in N}$. Then the uniform mixed
   strategy profile $\bar{\mu} = (\bar{\mu}_i)_{i \in N}$ with
@@ -1590,7 +1589,7 @@ simple graph.
   \label{prop:hodge-examples}
   \lean{GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_nonStrategicComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash, GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_potentialComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent}
   \leanok
-  \uses{prop:matching-pennies-no-pure, prop:potential-examples, thm:hodge-decomposition, thm:harmonic-uniform-nash}
+  \uses{prop:potential-examples, thm:hodge-decomposition, thm:harmonic-uniform-nash}
   For $N = \{1, 2\}$ and $A_1 = A_2 = \{0, 1\}$:
   \begin{enumerate}
     \item Payoff-form matching pennies ($u_1(a, b) = \mathbf{1}_{a = b}$,
@@ -1663,7 +1662,7 @@ weights are equal and cancel from the harmonicity test.
   \label{prop:cmop-roads}
   \lean{GameTheoryLib.Examples.CMOP11.roadSharing, GameTheoryLib.Examples.CMOP11.roadPotential, GameTheoryLib.Examples.CMOP11.roadSharing_flows, GameTheoryLib.Examples.CMOP11.roadSharing_mixed_flow, GameTheoryLib.Papers.Candogan2011.example1_1}
   \leanok
-  \uses{cor:game-helmholtz, thm:hodge-decomposition}
+  \uses{thm:hodge-decomposition}
   Three players $s,d_1,d_2$ each choose one of two roads.
   Player $s$ loses two per companion. If the drivers meet, $d_1$
   loses one and $d_2$ gains one. Otherwise both drivers receive zero.
@@ -1743,7 +1742,7 @@ weights are equal and cancel from the harmonicity test.
   \label{def:cmop-ce}
   \lean{GameTheoryLib.StrategicGame.IsApproxCE, GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium}
   \leanok
-  \uses{def:coarse-correlated-eq}
+  \uses{def:strategic-game}
   Given a joint law $\mu$, let player $i$ replace a recommended action
   $a$ by $f(a)$. An $\varepsilon$-correlated equilibrium requires
   \[
@@ -1758,7 +1757,7 @@ weights are equal and cancel from the harmonicity test.
   \label{prop:cmop-departure}
   \lean{GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff, GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE, GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff, GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff, GameTheoryLib.StrategicGame.IsApproxCE.perturb, GameTheoryLib.StrategicGame.IsApproxCCE.perturb, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq}
   \leanok
-  \uses{def:cmop-ce, def:mixed-extension}
+  \uses{def:nash-eq, def:cmop-ce, def:coarse-correlated-eq, def:mixed-strategy}
   An approximate CE is an approximate coarse CE. For a product law
   with finitely many players, both are equivalent to approximate mixed
   Nash equilibrium at the same
@@ -1916,7 +1915,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:cmop-intersections}
   \lean{GameTheoryLib.PayoffSpace.zeroSumSubspace, GameTheoryLib.PayoffSpace.identicalInterestSubspace, GameTheoryLib.PayoffSpace.isCompl_zeroSum_identicalInterest, GameTheoryLib.PayoffSpace.zeroSum_add_identicalInterest, GameTheoryLib.PayoffSpace.identicalInterestSubspace_le_potential, GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_harmonic_inf_zeroSum, GameTheoryLib.PayoffSpace.finrank_harmonic_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_bimatrix, GameTheoryLib.TwoPlayerGame.finrank_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_potential, GameTheoryLib.TwoPlayerGame.finrank_harmonic}
   \leanok
-  \uses{prop:cmop-bimatrix, prop:cmop-dimensions}
+  \uses{def:hodge-subspaces, prop:cmop-dimensions}
   Every bimatrix $(A,B)$ splits uniquely into a zero-sum game $(D,-D)$
   and an identical-interest game $(S,S)$, with $D=(A-B)/2$ and $S=(A+B)/2$.
   Write $\mathcal Z$ and $\mathcal I$ for these two subspaces.
@@ -1997,7 +1996,7 @@ weights are equal and cancel from the harmonicity test.
   \label{lem:cmop-perturb}
   \lean{GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb, GameTheoryLib.StrategicGame.abs_expectedPayoff_sub_le, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed}
   \leanok
-  \uses{thm:approximate-improvement, def:mixed-extension}
+  \uses{thm:approximate-improvement, def:mixed-strategy}
   If $|u_i(p)-v_i(p)|\leq\delta_i$ at every profile, then at any
   $\varepsilon_1$-equilibrium of either game player $i$ gains at most
   $2\delta_i+\varepsilon_1$ by deviating in the other game. A common
@@ -2006,7 +2005,7 @@ weights are equal and cancel from the harmonicity test.
 \end{lemma}
 \begin{proof}
   \leanok
-  \uses{def:mixed-extension}
+  \uses{def:mixed-strategy}
   The original payoff and the deviating payoff each change by at most
   $\delta_i$. Averaging over the product law preserves each bound,
   including after a mixed deviation.
@@ -2093,7 +2092,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:smooth-poa}
   \lean{GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le, GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension, def:smooth-game}
+  \uses{def:nash-eq, def:smooth-game}
   Let the game be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that is at most the
   social cost.
   \begin{enumerate}
@@ -2183,7 +2182,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:robust-poa}
   \lean{GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate, GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium, GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le}
   \leanok
-  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:approximate-improvement, thm:smooth-poa, thm:affine-congestion-smooth}
+  \uses{def:mixed-strategy, def:coarse-correlated-eq, thm:approximate-improvement, thm:smooth-poa, thm:affine-congestion-smooth}
   Let a game with real payoffs be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that
   is at most the social cost. Coarse correlated equilibria are those of
   Definition~\ref{def:coarse-correlated-eq}.
@@ -2201,7 +2200,7 @@ weights are equal and cancel from the harmonicity test.
 
 \begin{proof}
   \leanok
-  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
+  \uses{def:mixed-strategy, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
   Part~(1) is Theorem~\ref{thm:smooth-poa}(2) with equal errors. For part~(2), the average
   payoff of always playing $a$ under a product law is the expected payoff when player $i$ plays
   $a$ in the mixed profile, and the payoff of a mixed deviation averages those of the pure ones.
@@ -2288,7 +2287,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:nash-existence}
   \lean{GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn, GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension}
   \leanok
-  \uses{def:strategic-game, def:nash-eq, def:mixed-extension, thm:ky-fan}
+  \uses{def:strategic-game, def:nash-eq, def:mixed-strategy, thm:ky-fan}
   Let $N$ be finite.
   \begin{enumerate}
     \item Suppose that all action sets are nonempty, compact and convex, that payoffs are
@@ -2331,7 +2330,7 @@ weights are equal and cancel from the harmonicity test.
   \label{prop:largest-number}
   \lean{GameTheoryLib.Examples.LargestNumber.game, GameTheoryLib.Examples.LargestNumber.exists_expectedPayoff_eq_one, GameTheoryLib.Examples.LargestNumber.expectedPayoff_add_expectedPayoff, GameTheoryLib.Examples.LargestNumber.not_isNashEquilibrium_mixedExtension}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension}
+  \uses{def:nash-eq, def:mixed-strategy}
   Two players choose natural numbers. The player with the larger number wins one unit from the other. There is
   no Nash equilibrium in mixed strategies with finite support. This adapts
   \cite[Example~5.12]{MaschlerSolanZamir2020}, where mixed strategies can have infinite support and the

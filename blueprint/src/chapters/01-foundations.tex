@@ -57,6 +57,26 @@ control spaces.
   is definitionally identical to the best-response condition for $\sigma_i$.
 \end{proof}
 
+\begin{definition}[Mixed strategies and mixed extension]
+  \label{def:mixed-strategy}
+  \lean{GameTheoryLib.MixedStrategy, GameTheoryLib.MathlibExtras.independentProduct, GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension}
+  \leanok
+  \uses{def:strategic-game}
+  For any action type $A$, a \emph{mixed strategy} $p \in \DeltaSimp(A)$ is a
+  finitely supported real probability distribution on $A$ (formalized via
+  Mathlib's \texttt{Convexity.StdSimplex}). Let $G$ be a strategic game with
+  finitely many players and real payoffs. Its \emph{mixed extension} is the
+  strategic game in which player $i$ chooses $\mu_i \in \DeltaSimp(A_i)$ and
+  receives the expected payoff under independent
+  draws~\cite[Definitions~5.2 and~5.3]{MaschlerSolanZamir2020}:
+  \[
+    U_i(\mu) = \sum_{\sigma} \Bigl(\prod_{j \in N} \mu_j(\sigma_j)\Bigr) u_i(\sigma).
+  \]
+  The weights $\prod_j \mu_j(\sigma_j)$ form the law of the independent draws. The
+  sum runs over the finite product of the supports, so the action types may be
+  infinite.
+\end{definition}
+
 \section{Cost-form zero-sum games and saddle points}
 
 To align with control-theoretic minimax formulations~\cite{BasarOlsder1999,BasarBernhard1995},
@@ -162,11 +182,22 @@ $w \in W$.
   equilibrium.
 \end{proof}
 
+\begin{definition}[Strict improvement]
+  \label{def:improvement}
+  \lean{GameTheoryLib.StrategicGame.Improves}
+  \leanok
+  \uses{def:strategic-game}
+  Let $G$ be a strategic game with a strict order $<$ on $U$. A profile $\tau$
+  is a \emph{strict improvement} of $\sigma$, written $\sigma \to \tau$, if
+  $\tau = \dev{\sigma}{i}{a}$ and $u_i(\sigma) < u_i(\tau)$ for some player
+  $i \in N$ and action $a \in A_i$.
+\end{definition}
+
 \begin{proposition}[Improvement sinks and dominance counterexample]
   \label{prop:matching-pennies-exit}
-  \lean{GameTheoryLib.StrategicGame.Improves, GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement, GameTheoryLib.Examples.MatchingPenniesExit.solvable, GameTheoryLib.Examples.MatchingPenniesExit.unique_nash, GameTheoryLib.Examples.MatchingPenniesExit.improvement_cycle}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement, GameTheoryLib.Examples.MatchingPenniesExit.solvable, GameTheoryLib.Examples.MatchingPenniesExit.unique_nash, GameTheoryLib.Examples.MatchingPenniesExit.improvement_cycle}
   \leanok
-  \uses{thm:dominance-unique-nash}
+  \uses{def:nash-eq, def:dominance-solvable, def:improvement}
   With linearly ordered payoffs, a profile is a pure Nash equilibrium if and only
   if it admits no strictly profitable unilateral deviation~\cite[\S4.8]{MaschlerSolanZamir2020}. Nevertheless,
   dominance solvability does not preclude cycles of strictly improving unilateral

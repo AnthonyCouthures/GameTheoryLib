@@ -108,14 +108,11 @@ von~Neumann's minimax theorems (\leanmod{GameTheoryLib.NormalForm.ZeroSum.Minima
 
 \begin{definition}[Mixed extension of a zero-sum game]
   \label{def:mixed-extension}
-  \lean{GameTheoryLib.MixedStrategy, GameTheoryLib.ZeroSumGame.expectedCost, GameTheoryLib.ZeroSumGame.mixedExtension}
+  \lean{GameTheoryLib.ZeroSumGame.expectedCost, GameTheoryLib.ZeroSumGame.mixedExtension}
   \leanok
-  \uses{def:saddle-point}
-  For any action type $A$, a \emph{mixed strategy} $p \in \DeltaSimp(A)$ is a
-  finitely supported real probability distribution on $A$ (formalized via
-  Mathlib's \texttt{Convexity.StdSimplex}). Given $G = (U, W, c)$ with real costs,
-  its \emph{mixed extension} assigns to $(p, q) \in \DeltaSimp(U) \times \DeltaSimp(W)$
-  the expected cost under independent draws~\cite[\S9.3.3]{LaValle2006}:
+  \uses{def:saddle-point, def:mixed-strategy}
+  Given $G = (U, W, c)$ with real costs, its \emph{mixed extension} assigns to
+  $(p, q) \in \DeltaSimp(U) \times \DeltaSimp(W)$ the expected cost under independent draws~\cite[\S9.3.3]{LaValle2006}:
   \[
     M(p, q) = \sum_{u \in \supp(p)} \sum_{w \in \supp(q)} p(u)\, q(w)\, c(u, w).
   \]
