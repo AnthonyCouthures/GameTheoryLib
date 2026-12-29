@@ -175,7 +175,7 @@ defaultTargets = ["MyPaper"]
 
 [[require]]
 name = "GameTheoryLib"
-git = "https://github.com/hassanmunif/GameTheoryLib"
+git = "https://github.com/GameTheoryLib/GameTheoryLib"
 rev = "${commit}"  # a commit SHA of GameTheoryLib, not of your own repository
 
 [[lean_lib]]
