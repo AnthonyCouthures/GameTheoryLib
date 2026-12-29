@@ -151,8 +151,9 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
-  pure discounted repeated games (continuity at infinity, one-shot deviations,
-  and Friedman's Nash-reversion theorem), discounted zero-sum stochastic games
+  pure discounted repeated games (one-shot deviations, Nash reversion,
+  optimal penal codes and pure-minmax folk theorems without public
+  randomization), discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate
   for independent gradient play in Markov potential games, finite-time Hedge

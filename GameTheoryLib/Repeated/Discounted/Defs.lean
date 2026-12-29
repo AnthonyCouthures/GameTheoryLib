@@ -31,6 +31,20 @@ structure RepeatedGame (N : Type u) where
   /-- The weights decay geometrically. -/
   discount_lt_one : discount < 1
 
+namespace StrategicGame
+
+variable {N : Type*} (S : StrategicGame N ℝ)
+
+/-- Repeat the given stage game at any admissible common discount. -/
+abbrev repeated (δ : ℝ) (h₀ : 0 ≤ δ) (h₁ : δ < 1) : RepeatedGame N :=
+  ⟨S, δ, h₀, h₁⟩
+
+/-- A player-specific absolute bound independent of the action profile. -/
+def BoundedPayoff (i : N) : Prop :=
+  ∃ M : ℝ, ∀ a, |S.payoff a i| ≤ M
+
+end StrategicGame
+
 namespace RepeatedGame
 
 variable {N : Type*} (G : RepeatedGame N)
@@ -66,8 +80,7 @@ def outcome (σ : G.Profile) (t : ℕ) : G.stage.Profile :=
   G.action σ (G.playHistory σ t)
 
 /-- Player `i` has a uniform absolute bound over all stage profiles. -/
-def BoundedPayoff (i : N) : Prop :=
-  ∃ M : ℝ, ∀ a, |G.stage.payoff a i| ≤ M
+def BoundedPayoff (i : N) : Prop := G.stage.BoundedPayoff i
 
 /-- Evaluate a path at an individual player's discount factor.
 

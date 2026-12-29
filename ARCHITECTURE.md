@@ -62,6 +62,7 @@ GameTheoryLib/
 ├── MathlibExtras/                      general math with ZERO game semantics (staged for Mathlib; sorted)
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
+│   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
 │   ├── DiscountedStream.lean             normalized averages and Bellman inequalities for sequences
 │   ├── DiscountedSum.lean                discounted sums and occupancies of a finite Markov chain
@@ -91,6 +92,7 @@ GameTheoryLib/
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
@@ -207,7 +209,14 @@ GameTheoryLib/
 │   ├── Discounted/                       pure repeated play with perfect monitoring
 │   │   ├── Defs.lean                       histories, strategies, paths and normalized payoffs
 │   │   ├── OneShot.lean                    subgame perfection via one-shot deviations
-│   │   └── NashReversion.lean              credible punishment and discount thresholds
+│   │   ├── NashReversion.lean              credible punishment and discount thresholds
+│   │   ├── Automaton.lean                  public states, continuation and accessible-state tests
+│   │   ├── SelfGeneration.lean             promises and compactness of pure SPE payoffs
+│   │   ├── PenalCodes.lean                 simple strategies and optimal penal codes
+│   │   ├── Convexification.lean            deterministic paths for feasible payoffs
+│   │   ├── PureMinmax.lean                 pure individual rationality and attainment
+│   │   ├── PureFolk.lean                   fixed-length punishments and pure folk theorems
+│   │   └── NonEquivalentUtilities.lean     NEU and full-dimensional games
 │   ├── IncompleteInformation.lean      (umbrella)
 │   ├── IncompleteInformation/            zero-sum play with one informed player (Phase 5H)
 │   │   ├── Defs.lean                       IncompleteInfoGame, average game & expected average cost
@@ -319,7 +328,7 @@ GameTheoryLib/
     ├── Population.lean                 (umbrella)
     ├── Population/                       population benchmarks & counterexamples
     ├── Repeated.lean                   (umbrella)
-    └── Repeated/                         stochastic & no-regret benchmarks
+    └── Repeated/                         repeated and stochastic games, learning & counterexamples
 ```
 
 ### Dependency Flow (Acyclic at Both Pillar and Module Level)
@@ -368,6 +377,11 @@ Active module flow:
   Dynamic/FeedbackNash + ExtensiveForm/Simultaneous ──► ExtensiveForm/FeedbackNash
   MathlibExtras/DiscountedStream + MathlibExtras/TrajectoryMeasure ──► MathlibExtras/DiscountedTrajectory
   MathlibExtras/DiscountedStream + NormalForm/Basic ──► Repeated/Discounted/Defs ──► OneShot ──► NashReversion
+  Repeated/Discounted/OneShot ──► Automaton ──► SelfGeneration ──► PenalCodes
+  MathlibExtras/{DiscountedStream, EmpiricalLaw} ──► MathlibExtras/SimplexTracking
+  MathlibExtras/{SimplexTracking, ProductLaw} + Repeated/Discounted/PenalCodes
+      ──► Repeated/Discounted/Convexification ──► PureMinmax ──► PureFolk
+  MathlibExtras/CoordinateSeparation + Repeated/Discounted/PureFolk ──► NonEquivalentUtilities
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
@@ -566,9 +580,15 @@ library grows.
   and condition their next actions on the history `Fin t → G.stage.Profile`.
   The normalized payoff $(1-δ)\sum_{t\ge0}δ^t u_i(a_t)$ keeps constant streams
   on the stage payoff scale. The stochastic models use unnormalized sums.
-  Payoff bounds are per-player hypotheses, automatic on finite profile types.
+  Per-player bounds `S.BoundedPayoff i` follow from finite profiles or compact
+  actions with continuous payoffs. `G.BoundedPayoff i` uses that same predicate on `G.stage`.
   `payoffAt` and `IsOptimalAt` also accept individual discounts. The deterministic
-  path and the one-shot test require no probability model.
+  path and the one-shot test require no probability model. The stage game owns
+  `feasiblePayoffs`, the convex hull of pure payoff vectors, and `pureIR`, its
+  subset strictly above pure minmax. The repeated game owns `spePayoffs` at
+  a fixed discount. `S.IsPatientSPEPayoff v` quantifies over all sufficiently
+  high admissible discounts for one fixed target. Simple profiles restart
+  only after a unilateral action change.
 * **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
   not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
   Its `value` is a `MathlibExtras.discountedSum` over states, which needs no

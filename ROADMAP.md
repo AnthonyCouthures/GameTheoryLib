@@ -100,7 +100,7 @@ and references.
 | [7. Mean field games](PHASES.md#7-mean-field-games) | [Model](GameTheoryLib/MeanField/Basic.lean) of a large population, flows and equilibria, with a [two-site example](GameTheoryLib/Examples/MeanField/TwoSites.lean), [equilibrium as a variational inequality](GameTheoryLib/MeanField/Variational.lean), [uniqueness and existence](GameTheoryLib/MeanField/Monotone.lean) for monotone payoffs, [potential games](GameTheoryLib/MeanField/Potential.lean), [ε-Nash bounds](GameTheoryLib/MeanField/FinitePopulation.lean) for finitely many players, [computed policies](GameTheoryLib/MeanField/BestReplyAveraging.lean), a [bridge to population games](GameTheoryLib/MeanField/Population.lean) for one decision time, and [existence](GameTheoryLib/MeanField/Existence.lean) for continuous payoffs and transitions | **Proved** · 7A–7G |
 | [8. Coalitional games](PHASES.md#8-coalitional-games) | [Model](GameTheoryLib/Coalitional/Defs.lean), [imputations and a convex, compact core](GameTheoryLib/Coalitional/Core.lean), [domination](GameTheoryLib/Coalitional/Domination.lean), with an [empty core](GameTheoryLib/Examples/Coalitional/Majority.lean), and the [Shapley value](GameTheoryLib/Coalitional/ShapleyAxioms.lean), which can lie [outside the core](GameTheoryLib/Examples/Coalitional/Glove.lean) and [characterizes exact potential games](GameTheoryLib/Coalitional/PotentialGames.lean), [convex games](GameTheoryLib/Coalitional/Convex.lean), and the [Bondareva–Shapley theorem](GameTheoryLib/Coalitional/Balanced.lean) | **Proved** · 8A–8E |
 | [9. Population games](PHASES.md#9-population-games) | [Model](GameTheoryLib/Population/Defs.lean), [existence of equilibria](GameTheoryLib/Population/Equilibrium.lean), [evolutionary stability](GameTheoryLib/Population/Stability.lean), the [replicator dynamics](GameTheoryLib/Population/Replicator.lean) with [global solutions](GameTheoryLib/Population/Existence.lean) and [convergence to stable states](GameTheoryLib/Population/Convergence.lean), and [logit equilibria](GameTheoryLib/Population/Logit.lean) | **Proved** · 9A–9C |
-| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion and Friedman's theorem](GameTheoryLib/Repeated/Discounted/NashReversion.lean) | **Proved** · 10A |
+| [10. Discounted repeated games](PHASES.md#10-discounted-repeated-games) | [One-shot deviations](GameTheoryLib/Repeated/Discounted/OneShot.lean), [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean), [optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean) and [pure folk theorems](GameTheoryLib/Repeated/Discounted/PureFolk.lean) | **Proved** · 10A, 10B1 |
 
 ---
 
@@ -617,6 +617,18 @@ sustains the target for sufficiently patient players when the player set is fini
 The exact cutoffs are $(T-R)/(T-P)$ in the [prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrisonersDilemma.lean)
 and $(n+1)^2/((n+1)^2+4n)$ for [Cournot collusion](GameTheoryLib/Examples/Repeated/CournotCollusion.lean)
 with $n\ge2$ firms and enough capacity for the best deviation.
+
+In 10B1, one [optimal penal code](GameTheoryLib/Repeated/Discounted/PenalCodes.lean)
+supports every pure SPE path when actions are compact, payoffs continuous and
+an equilibrium exists. For bounded games with finitely many players,
+[deterministic paths](GameTheoryLib/Repeated/Discounted/Convexification.lean)
+realize feasible targets exactly with a uniform $O(1-δ)$ error on tails.
+[Fixed-length punishments](GameTheoryLib/Repeated/Discounted/PureFolk.lean)
+sustain every target strictly above pure minmax for sufficiently patient
+players in two-player games or under
+[non-equivalent utilities](GameTheoryLib/Repeated/Discounted/NonEquivalentUtilities.lean).
+The [three-player unanimity game](GameTheoryLib/Examples/Repeated/MinimaxVsNashReversion.lean)
+shows why the unrestricted many-player claim fails.
 
 ### How the Upcoming Tracks Connect
 

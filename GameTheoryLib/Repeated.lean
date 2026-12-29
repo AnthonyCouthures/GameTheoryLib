@@ -10,9 +10,7 @@ public import GameTheoryLib.Repeated.Stochastic
 /-!
 # Repeated and stochastic games
 
-Subgame perfection under perfect monitoring, stationary optimal strategies
-for discounted zero-sum stochastic games, values
-of stationary policies with any number of players, finite-time guarantees for
-learning from repeated play, strategies that approach a target set, and zero-sum
-play against an opponent with private information.
+Subgame perfection and pure folk theorems under perfect monitoring, stationary
+strategies in stochastic games, learning guarantees, approachability and
+zero-sum play against an opponent with private information.
 -/
