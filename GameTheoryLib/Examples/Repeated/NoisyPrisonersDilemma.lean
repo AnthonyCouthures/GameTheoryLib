@@ -69,7 +69,8 @@ noncomputable def policy (forgive : Bool) : (monitored c h₀ h₁).Plan Unit Bo
   play s _ _ := .single s
   next s _ y := if s && !forgive then true else !y
 
-private theorem coin_eq (p : Set.Icc (0 : ℝ) 1) (f : Bool → ℝ) :
+/-- Evaluate an arbitrary function of the binary report. -/
+theorem coin_eq (p : Set.Icc (0 : ℝ) 1) (f : Bool → ℝ) :
     (coin p).iConvexComb f = p.val * f true + (1 - p.val) * f false := by
   rw [iConvexComb_eq_univ_sum, Fintype.sum_bool]
   simp [coin, StdSimplex.duple]

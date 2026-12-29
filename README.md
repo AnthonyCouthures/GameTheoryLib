@@ -147,6 +147,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
+  [PrivateMonitoring](GameTheoryLib/Repeated/PrivateMonitoring.lean),
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
   [Approachability](GameTheoryLib/Repeated/Approachability.lean),
   [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
@@ -157,6 +158,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   randomization), perfect public equilibria under noisy monitoring,
   self-generation, Blackwell comparison with public correlation, half-space
   bounds, Hausdorff limits and the public monitoring folk theorem,
+  belief-free equilibria under private monitoring, two-player strong
+  self-generation and comparison of marginal experiments,
   discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
   policies with any number of players, deterministic Nash policies and a rate

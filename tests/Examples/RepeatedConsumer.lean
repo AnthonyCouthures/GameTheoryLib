@@ -441,6 +441,88 @@ example :
 
 end PrisonersDilemma
 
+section PrivatePayoffRange
+
+open PrivatePayoffRange
+
+variable {δ : ℝ} (h₀ : 0 ≤ δ) (h₁ : δ < 1)
+
+example (w : Fin 3 → Bool) :
+    (monitored h₀ h₁).IsBeliefFree ((copy h₀ h₁).profile 0 w) :=
+  (isBeliefFree h₀ h₁).profile 0 w
+
+example (u w : Fin 3 → Bool) :
+    ∃ o ∈ ((monitored h₀ h₁).draw ((copy h₀ h₁).action 0 u)).weights.support,
+      (copy h₀ h₁).step 0 u o = w :=
+  reachable h₀ h₁ 0 u w
+
+example (w : Fin 3 → Bool) : (copy h₀ h₁).payoff 1 w 1 = (copy h₀ h₁).payoff 1 w 2 := by
+  rw [payoff, payoff]
+  rfl
+
+example : Set.range ((copy h₀ h₁).payoff 1) ≠ {v | ∀ i, v i ∈ (copy h₀ h₁).menu 1 i} :=
+  range_ne_product h₀ h₁ 1
+
+end PrivatePayoffRange
+
+section PrivatePrisonersDilemma
+
+open PrivatePrisonersDilemma Filter Topology
+open NoisyPrisonersDilemma (informative stage coin_eq)
+
+local notation "pGood" => informative.p
+local notation "qGood" => informative.r
+
+-- When only the reporter cooperates the good report has probability 1/10.
+example :
+    ((monitored pGood qGood (δ := 1/2) (by norm_num) (by norm_num)).marginal false id).iConvexComb
+      (fun z => if z then (1 : ℝ) else 0) = 1/10 := by
+  rw [marginal, coin_eq]
+  norm_num [informative]
+
+example (v : Bool → ℝ) (j : Bool) :
+    Nat.card (PrivateGame.Promises two (menu pGood qGood (1/2) v) j) ≤ 5 :=
+  card_menu_le _ _ _ _ _
+
+-- Both boundary payoffs at once, with different initial states.
+example : (fun i : Bool => if i then (15/8 : ℝ) else 1/8) ∈
+    (monitored pGood qGood (δ := 1/2) (by norm_num) (by norm_num)).beliefFreePayoffs := by
+  apply mem_beliefFreePayoffs _ _ (by norm_num [informative]) (by norm_num [informative])
+  intro i
+  cases i <;> norm_num [Set.mem_Icc, low, high, informative]
+
+-- The cutoff is attained even though both reports are noisy.
+example (j : Bool) : ∃ S : Set ℝ, S.Nonempty ∧ Bornology.IsBounded S ∧
+    S ⊆ (monitored pGood qGood (δ := 5/12) (by norm_num) (by norm_num)).strongB two full j S := by
+  rw [exists_menu_iff _ _ (by norm_num [informative])]
+  norm_num [informative]
+
+example (j : Bool) (δ : ℝ) (h₀ : 0 ≤ δ) (h : δ < 5/12) :
+    ¬ ∃ S : Set ℝ, S.Nonempty ∧ Bornology.IsBounded S ∧ S ⊆
+      (monitored pGood qGood h₀ (h.trans (by norm_num))).strongB two full j S := by
+  rw [exists_menu_iff _ _ (by norm_num [informative])]
+  norm_num [informative]
+  linarith
+
+variable {Z : Bool → Type*} [Finite (∀ i, Z i)] (P : Experiment stage.Profile (∀ i, Z i))
+
+-- Only individual accuracy bounds are needed, even at the cutoff.
+example (ha : Accurate P (9/10) (1/10)) :
+    (fun _ => (1 : ℝ)) ∈
+      (PrivateGame.mk (stage.repeated (5/12) (by norm_num) (by norm_num)) P).beliefFreePayoffs := by
+  apply mem_of_accurate (p := pGood) (q := qGood) _ _ P (by norm_num [informative]) ha
+    (by norm_num [informative])
+  intro i
+  norm_num [Set.mem_Icc, low, high, informative]
+
+example {v : Bool → ℝ} (hv : ∀ i, v i ∈ Set.Ioo (0 : ℝ) 2) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ), Accurate P (1 - ε) ε →
+      v ∈ (PrivateGame.mk (stage.repeated (1/2) (by norm_num) (by norm_num)) P).beliefFreePayoffs := by
+  filter_upwards [almostPerfect hv (d := 1/2) (by norm_num)] with ε he
+  exact he _ _ le_rfl P
+
+end PrivatePrisonersDilemma
+
 section RepeatedMatchingPennies
 
 open MatchingPennies NoRegret Real

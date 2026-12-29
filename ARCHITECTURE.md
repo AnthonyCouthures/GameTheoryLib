@@ -39,8 +39,8 @@ creates collisions. `GameTheoryLib` therefore follows three strict structural ru
    `Population/NormalForm.lean`, or future `MeanField/LQ/`), never in a pillar's
    `Defs.lean` or `Basic.lean`, so core definitions stay low-coupling. Pillar
    layers (`L0`/`L1`/`L2`/`L3+` on the dependency graph) are emergent
-   longest-path depths in the acyclic import DAG. The bridge from
-   `Information/Experiments` to `Repeated/PublicMonitoring` leaves the core
+   longest-path depths in the acyclic import DAG. The bridges from
+   `Information/Experiments` to `Repeated/{PublicMonitoring, PrivateMonitoring}` leave the core
    `RepeatedGame` independent of experiments. Planned bridges include
    `Information ──► Dynamic` and `Dynamic/LQ ──► MeanField`.
 
@@ -248,6 +248,15 @@ GameTheoryLib/
 │   │   ├── Limit.lean                      local self-generation on balls and Hausdorff convergence
 │   │   ├── Rank.lean                       deviation laws, rank and orthogonal transfers
 │   │   └── FolkTheorem.lean                stage Nash and mixed minmax threats under public monitoring
+│   ├── PrivateMonitoring.lean          (umbrella)
+│   ├── PrivateMonitoring/                repeated games with private signals
+│   │   ├── Strategies.lean                 joint report law, private histories and discounted payoffs
+│   │   ├── Automaton.lean                  dated local states and belief-free profiles
+│   │   ├── BeliefFree.lean                 one-shot verification and bounded payoff certificates
+│   │   ├── Decomposition.lean              two-player regimes and strong decompositions
+│   │   ├── SelfGeneration.lean             implementation by local promise states
+│   │   ├── Factorization.lean              product menus, stationary converse and dated characterization
+│   │   └── BlackwellOrder.lean             convexification and marginal experiment comparison
 │   ├── Stochastic.lean                 (umbrella)
 │   ├── Stochastic/                       discounted stochastic games (zero-sum: Phase 5A)
 │   │   ├── Defs.lean                       ZeroSumStochasticGame, behavioral strategies and auxiliary games
@@ -418,6 +427,11 @@ Active module flow:
   MathlibExtras/ConvexApproximation + Repeated/PublicMonitoring/{HalfSpace, Discount} ──► Limit
   MathlibExtras/{ProductLaw, SignalInterpolation} + Repeated/PublicMonitoring/HalfSpace ──► Rank
   Repeated/PublicMonitoring/{Limit, Rank} ──► Repeated/PublicMonitoring/FolkTheorem
+  Information/Experiments/Defs + Repeated/Discounted/BehavioralGeneration
+      ──► Repeated/PrivateMonitoring/Strategies ──► Automaton ──► BeliefFree
+      ──► Decomposition ──► SelfGeneration ──► Factorization
+  Information/Experiments/{Blackwell, Posterior} + Repeated/PrivateMonitoring/Factorization
+      ──► Repeated/PrivateMonitoring/BlackwellOrder
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
   NormalForm/ZeroSum/Minimax ──► Repeated/Stochastic/Shapley ──► Repeated/Stochastic/Optimality
   MathlibExtras/StdSimplexPMF ──► MathlibExtras/{TrajectoryMeasure, Hoeffding}
@@ -520,7 +534,7 @@ library grows.
    into a standalone `Learning/` pillar (keeping
    `Repeated/Stochastic/NPlayer/GradientPlay.lean` inside `Repeated/Stochastic/`)
    remains a separate structural change. Static-game learning has no
-   dependency on the experiments used by public monitoring. Longer-term directions such as
+   dependency on the experiments used by public and private monitoring. Longer-term directions such as
    `Information/Bayesian/` → `MechanismDesign/` and `Matching/` will be added to
    the active tree only when proved code lands.
 
@@ -642,6 +656,15 @@ library grows.
   and experiment. The stage game's `weakMixedIR` includes the minmax boundary.
   The limit argument uses closed Euclidean balls in the product topology on
   `N → ℝ`. Hausdorff distance uses the ambient sup norm.
+* **`PrivateGame N Z`** pairs a `RepeatedGame N` with a joint experiment
+  over `∀ i, Z i`. An outcome records the profile and all reports for
+  payoff integration. Player `i` observes only their action and report.
+  A `Plan W` gives each player a state in `W t i` and a local transition.
+  Storing the full private history recovers every behavioral strategy.
+  `Plan.IsBeliefFree` tests best replies at every tuple of same-date
+  states. For two players, a state can store the payoff promised to
+  the opponent. In `strongB two R j U`, player `j` makes the promise
+  and `U` is the opponent's continuation menu.
 * **`StochasticGame N S A`** has one payoff per player and a menu `A i` that does
   not depend on the state. A stationary policy is `∀ i, S → MixedStrategy (A i)`.
   Its `value` is a `MathlibExtras.discountedSum` over states, which needs no
@@ -665,7 +688,7 @@ library grows.
   direction of `≤` is readable from the field name alone. (Derived quantities
   such as `minimaxValue` or `stackelbergValue` remain unambiguous.)
 * **Payoff-maximizing (higher is better):** `StrategicGame`, `RepeatedGame`, `PublicGame`,
-  `StochasticGame`, `TwoPlayerGame`,
+  `PrivateGame`, `StochasticGame`, `TwoPlayerGame`,
   `ConstrainedGame` (`ConcaveVI`), `Stackelberg`, `Potential`,
   `NormalForm/Decomposition/`, `ExtensiveForm/`, and
   `Information/Communication/`.

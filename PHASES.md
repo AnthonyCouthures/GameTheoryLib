@@ -1717,8 +1717,7 @@ all imitative dynamics.
 ## 10 Discounted repeated games
 
 The [Phase 10 outline](plans/REPEATED_FOLK.md) moves from perfect to imperfect
-public monitoring and the public monitoring folk theorem. Phase 10E leaves
-the next observation structure open.
+public monitoring, then to belief-free equilibria under private monitoring.
 
 ### 10A Pure strategies and Nash reversion
 
@@ -1805,6 +1804,28 @@ and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
 
 **Plan & Read.** [Implementation plan and proof notes](plans/10D.md).
 `[MS06]` §§8.1, 8.4, 9.1–9.2 and 9.4, `[FL94]` and `[FLM94]`.
+
+### 10E1 Private monitoring
+
+- [x] Define [joint private experiments and behavioral strategies](GameTheoryLib/Repeated/PrivateMonitoring/Strategies.lean)
+  and [local automata](GameTheoryLib/Repeated/PrivateMonitoring/Automaton.lean)
+  with each player's own action and signal history.
+- [x] Prove [belief-free verification by one-shot deviations](GameTheoryLib/Repeated/PrivateMonitoring/BeliefFree.lean)
+  against arbitrary private strategies. Each player's value is independent
+  of their own state.
+- [x] For two players, prove [strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring/SelfGeneration.lean)
+  and an [exact characterization by bounded sequences of menus](GameTheoryLib/Repeated/PrivateMonitoring/Factorization.lean)
+  without public lotteries.
+- [x] Exhibit a [three-player belief-free plan with a nonproduct payoff range](GameTheoryLib/Examples/Repeated/PrivatePayoffRange.lean)
+  even though every tuple of states is reached with positive probability.
+- [x] Prove [convexification within a regime and comparison of marginal experiments](GameTheoryLib/Repeated/PrivateMonitoring/BlackwellOrder.lean).
+  Holding the marginal laws fixed preserves the two-player payoff set.
+- [x] Solve the full-action regime in a [privately monitored prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrivatePrisonersDilemma.lean).
+  Derive the sharp cutoff, a finite implementation and a partial folk
+  theorem for accurate, possibly correlated reports.
+
+**Plan & Read.** [Implementation and handoff notes](plans/10E1.md).
+`[MS06]` §12.2 and §§14.1–14.2, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
 
 ---
 
