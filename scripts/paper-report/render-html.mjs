@@ -384,7 +384,7 @@ export function renderHtmlReport(
     .cert-warn { background: #be123c; color: #fff; padding: 3px 10px; border-radius: 999px; font-weight: 700 }
     .cert-bar a { color: #fff; text-decoration: underline; text-underline-offset: 2px }
 
-    main { padding: 26px 0 64px; display: grid; gap: 34px }
+    main { padding: 26px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px }
     section h2 { margin: 0 0 12px; font-size: clamp(1.24rem, 1.8vw, 1.42rem); color: var(--heading); border-bottom: 1px solid var(--line); padding-bottom: 6px }
 
     .score-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
@@ -525,6 +525,8 @@ export function renderHtmlReport(
     .audit-prose li { margin-bottom: 6px }
     .audit-prose li > ul { margin-top: 5px }
     .math-block { overflow-x: auto; margin: 10px 0 }
+    /* Keeps KaTeX's hidden MathML inside scrolling containers */
+    .katex { position: relative }
 
     @media (max-width: 860px) {
       .score-grid { grid-template-columns: repeat(2, 1fr) }
@@ -534,6 +536,7 @@ export function renderHtmlReport(
       header.topbar, .bp-toolbar, .copy-btn, dialog.bp-modal { display: none !important }
       .bp-stage { max-height: none; overflow: visible }
       .bp-canvas { transform: none !important }
+      .bp-svg { max-width: 100%; height: auto }
       body { font-size: 11pt }
       .erratum-card, .bp-shell { break-inside: avoid }
     }
