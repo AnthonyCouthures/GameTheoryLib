@@ -119,10 +119,10 @@ ${brand()}
     `<a href="${url}"${newTab(child)}>${label}${tabArrow(child)}</a>`).join('')}</div></div>`
 }).join('')}</nav>
 <div class="tools">
-<button id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
+<button type="button" id="search" aria-label="Search the library" aria-keyshortcuts="/" title="Search (/)">${icon('search', 15)}<span>Search</span><kbd>/</kbd></button>
 ${themeButton()}
 <a class="github" href="${repo}" target="_blank" rel="noopener" aria-label="GameTheoryLib on GitHub" title="GitHub repository">${icon('github', 20)}</a>
-<button id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
+<button type="button" id="menu" aria-expanded="false" aria-label="Toggle navigation" aria-controls="nav"><span class="ico-open">${icon('menu', 22)}</span><span class="ico-close">${icon('close', 22)}</span></button>
 </div></div></header>`
   const chrome = isCanvas ? `${header}\n${body}` : `${header}
 <main id="main">${banner}${body}</main>
@@ -168,12 +168,12 @@ ${scholarMeta}
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
-${['search-index', 'site', ...scripts].map(s => `<script defer src="${s}.js"></script>`).join('\n')}
+${['site', ...scripts].map(s => `<script defer src="${s}.js"></script>`).join('\n')}
 </head><body${isCanvas ? ' class="canvas-page"' : ''}>
 ${chrome}
-<dialog id="finder" aria-label="Search the library">
+<dialog id="finder" data-src="search-index.js" aria-label="Search the library">
 <div class="find-input">${icon('search', 22)}<input type="search" aria-label="Search by topic or Lean name" placeholder="Search by topic or Lean name…" autocomplete="off">
-<button data-close aria-label="Close search">${icon('close')}</button></div>
+<button type="button" data-close aria-label="Close search">${icon('close')}</button></div>
 <div class="results" aria-live="polite"></div></dialog>
 ${analyticsTag()}
 </body></html>`
@@ -196,7 +196,7 @@ export function highlight(code) {
 export function codebox(label, code, href = '', lang = 'lean') {
   const rendered = lang === 'lean' ? highlight(code) : esc(code)
   return `<div class="codebox"><div class="codehead">${icon('code', 16)}${href ? link(href, label, 'north') : esc(label)}
-    <button class="copy" aria-label="Copy ${esc(label)}">${icon('copy', 15)}<span>Copy</span></button></div>
+    <button type="button" class="copy" aria-label="Copy ${esc(label)}">${icon('copy', 15)}<span>Copy</span></button></div>
     <pre tabindex="0"><code>${rendered}</code></pre></div>`
 }
 
