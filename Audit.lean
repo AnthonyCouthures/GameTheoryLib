@@ -38,6 +38,19 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement
 
+-- Optimization foundations (MathlibExtras)
+#print axioms GameTheoryLib.MathlibExtras.forall_nonneg_iff_exists_eq_sum_smul
+#print axioms GameTheoryLib.MathlibExtras.not_exists_forall_le_iff
+#print axioms GameTheoryLib.MathlibExtras.forall_le_iff_exists_sum_smul_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_dotProduct_eq_dotProduct
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_slater
+#print axioms GameTheoryLib.MathlibExtras.isGreatest_sInf_of_slater
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_iff_exists_isSaddlePointOn
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_iff_exists_fderiv_nonneg
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_affine
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_eq
+
 -- Phase 1 · Zero-sum games (1A–1C)
 #print axioms GameTheoryLib.ZeroSumGame.IsSaddlePoint.interchange
 #print axioms GameTheoryLib.ZeroSumGame.lowerValue_eq_upperValue_iff
