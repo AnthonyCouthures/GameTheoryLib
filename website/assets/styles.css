@@ -1669,7 +1669,7 @@ input.ps-search {
 .tracks strong { display: block; color: var(--accent) }
 .tracks span { font-size: .92rem }
 .nav-drop { position: relative; display: flex; align-items: stretch }
-svg.nav-caret { opacity: .68; transform: translateY(1px); transition: opacity .15s, transform .15s }
+.nav-drop svg.nav-caret { opacity: .72; stroke-width: 2.2; transform: translateY(1px); transition: opacity .15s, transform .15s }
 .nav-drop:hover svg.nav-caret, .nav-drop:focus-within svg.nav-caret { opacity: 1; transform: translateY(1px) rotate(180deg) }
 .nav-menu { display: none; position: absolute; top: 100%; left: -8px; min-width: 196px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); box-shadow: 0 10px 24px rgba(40, 18, 56, .14); z-index: 30 }
 .nav-drop:hover .nav-menu, .nav-drop:focus-within .nav-menu { display: grid; gap: 2px }

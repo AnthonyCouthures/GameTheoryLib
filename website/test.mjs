@@ -21,7 +21,7 @@ import {
 } from './lib/blueprint-uses.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
-import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { graph, icon, modulePage, page, pagesUrl, source } from './lib/html.mjs'
 import { anchors, links, mathProblems } from './lib/markdown.mjs'
 import { modules as moduleNotes } from './lib/notes.mjs'
 import { paperMaps } from './lib/papers.mjs'
@@ -180,9 +180,11 @@ test('one Library item groups the API docs, blueprint and examples, and the depe
     assert.deepEqual(top, ['Overview', 'Library', 'Dependencies', 'Papers', 'Progress', 'Get Started'], file)
     const caretLabels = [...topNav.matchAll(/>([^<>]+)<svg class="nav-caret"[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/a>/g)].map(m => m[1])
     assert.deepEqual(caretLabels, ['Library', 'Papers'], file)
+    assert.equal(nav.split('class="nav-caret"').length - 1, 2, file)
     assert.equal(nav.split('aria-current').length, 2, file)
     for (const url of ['docs/index.html', 'blueprint/index.html', 'examples.html']) assert.ok(nav.includes(`href="${url}"`), file + ' → ' + url)
   }
+  assert.ok(!icon('chevron').includes('nav-caret'))
   assert.match(read('examples.html'), /<nav class="switch section-switch"[\s\S]*?<a href="examples\.html" aria-current="page">Examples<\/a>/)
   const graph = read('dependencies.html')
   for (const id of ['nav', 'search', 'theme', 'menu', 'focus']) assert.equal(graph.split(`id="${id}"`).length, 2, id)
