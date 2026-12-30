@@ -2423,3 +2423,130 @@ statements here.
   half. Feasible points outside an open set that contains all maximizers have values below some $c$ that is
   below the maximum, also near $x$. So they are not maximizers there.
 \end{proof}
+
+\section{Monotone best responses}
+
+\begin{definition}[Standard map]
+  \label{def:standard-map}
+  \lean{GameTheoryLib.MathlibExtras.IsStandard}
+  \leanok
+  A map $g$ from nonnegative vectors to nonnegative vectors is standard if $x \le y$ implies $g(x) \le g(y)$, and
+  $g(\alpha x) < \alpha g(x)$ in every coordinate for $\alpha > 1$~\cite[Definition~73]{LasaulceTembine2011}.
+\end{definition}
+
+\begin{theorem}[Fixed points of standard maps]
+  \label{thm:standard-map}
+  \lean{GameTheoryLib.MathlibExtras.IsStandard.eq_of_isFixedPt, GameTheoryLib.MathlibExtras.IsStandard.exists_isFixedPt_iff, GameTheoryLib.MathlibExtras.IsStandard.tendsto_iterate}
+  \leanok
+  \uses{def:standard-map}
+  Let $g$ be standard in finitely many coordinates. It has at most one fixed point. It has one if and only if
+  $g(y) \le y$ for some $y$. Then the iterates of $g$ converge to it from every start.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $x$ be a fixed point and $g(y) \le y$. If the largest ratio $\alpha = x_i / y_i$ were above one, then
+  $x \le \alpha y$ would give $x_i \le g_i(\alpha y) < \alpha g_i(y) \le x_i$. So $x \le y$, which gives uniqueness. If
+  $g(y) \le y$, then the iterates from $y$ decrease to some $z$ with $g(z) \le z$. For $\alpha > 1$ they are below $\alpha z$
+  at some time, so $z \le g(\alpha z) \le \alpha g(z)$. Hence $z$ is a fixed point. In the same way the iterates from
+  zero increase to it. Every start lies between zero and a multiple of the fixed point.
+\end{proof}
+
+\begin{theorem}[Standard best responses]
+  \label{thm:standard-best-response}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_eq_of_isStandard, GameTheoryLib.StrategicGame.exists_isNashEquilibrium_iff_of_isStandard, GameTheoryLib.StrategicGame.tendsto_iterate_of_isStandard, GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_isStandard}
+  \leanok
+  \uses{thm:standard-map, def:nash-eq}
+  Let finitely many players choose nonnegative numbers, and let the unique best responses form a standard map $g$.
+  There is at most one pure Nash equilibrium, and one exists if and only if $g(y) \le y$ for some $y$. Best-response
+  play converges to it. If the actions have positive upper bounds, then there is exactly one equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:standard-map}
+  The equilibria are the fixed points of $g$. With upper bounds $P$, the best responses are $\min(g, P)$. This map is
+  standard and does not raise $P$.
+\end{proof}
+
+\begin{definition}[Supermodular game]
+  \label{def:supermodular}
+  \lean{GameTheoryLib.StrategicGame.IsSupermodular}
+  \leanok
+  \uses{def:strategic-game}
+  Let every action set be a lattice. The game is supermodular if
+  $u_i(a) + u_i(b) \le u_i(a \vee b) + u_i(a \wedge b)$ in the own action, and the gain from a higher own action
+  increases with the profile of the others~\cite[Definition~57]{LasaulceTembine2011}.
+\end{definition}
+
+\begin{theorem}[Equilibria of supermodular games]
+  \label{thm:supermodular}
+  \lean{GameTheoryLib.StrategicGame.IsSupermodular.exists_isGreatest_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSupermodular.exists_isLeast_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSupermodular.exists_isNashEquilibrium_ge, GameTheoryLib.TwoPlayerGame.exists_isNashEquilibrium_of_submodular}
+  \leanok
+  \uses{def:supermodular, def:nash-eq}
+  Let the action sets be complete lattices with compact topologies in which order intervals are closed, and let payoffs
+  be upper semicontinuous in the own action. A supermodular game has a greatest and a least pure Nash equilibrium. The
+  greatest one rises if the payoffs reward higher actions more. A two-player game with the opposite sign of the
+  increasing differences also has a pure Nash equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $a$ be a best response at $\sigma$ and $b$ one at $\tau \ge \sigma$. Adding the inequalities shows that $a \vee b$ is a
+  best response at $\tau$ and $a \wedge b$ one at $\sigma$. So the best responses at a profile are closed under joins, and
+  by compactness they have a greatest element. This element is monotone in the profile, and Tarski's theorem gives the
+  greatest equilibrium. The other statements follow in the same way, and by reversing the order of one of two
+  players.
+\end{proof}
+
+\begin{theorem}[Water-filling]
+  \label{thm:water-filling}
+  \lean{GameTheoryLib.MathlibExtras.existsUnique_sum_waterFill_eq, GameTheoryLib.MathlibExtras.isMaxOn_sum_log_iff_exists}
+  \leanok
+  Let $\alpha_i > 0$ and $P > 0$. The unique maximizer of $\sum_i \log(\alpha_i + x_i)$ over $x \ge 0$ with
+  $\sum_i x_i \le P$ is $x_i = \max(\nu - \alpha_i, 0)$, where the level $\nu$ is the unique number for which the budget is
+  used up~\cite[Example~5.2]{BoydVandenberghe2004}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The total $\sum_i \max(\nu - \alpha_i, 0)$ is continuous in $\nu$ and strictly increasing where it is positive. For the
+  optimality, use $\log(y / z) \le y / z - 1$ with $z = \alpha_i + x_i$. Here $z = \nu$ if $x_i > 0$ and $z \ge \nu$
+  otherwise. The sum of the bounds is at most zero, and equality needs $y = z$ in every coordinate.
+\end{proof}
+
+\begin{theorem}[Power control]
+  \label{thm:power-control}
+  \lean{GameTheoryLib.Examples.PowerControl.exists_isNashEquilibrium_iff, GameTheoryLib.Examples.PowerControl.isNashEquilibrium_iff, GameTheoryLib.Examples.PowerControl.existsUnique_isNashEquilibrium_boundedGame}
+  \leanok
+  \uses{thm:standard-best-response}
+  Let $K \ge 1$ users with gains $h_i$ and noise $s$ maximize $R_i f(\gamma_i) / p_i$, where
+  $\gamma_i = h_i p_i / (s + \sum_{j \ne i} h_j p_j)$. Let $f(x) / x$ increase strictly up to $\beta$ and be smaller above
+  $\beta$. An equilibrium exists if and only if $(K - 1) \beta < 1$, and then
+  $h_i p_i = \beta s / (1 - (K - 1) \beta)$. With power limits there is always exactly one equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:standard-best-response}
+  The best response keeps $\gamma_i = \beta$, so it is $\beta (s + \sum_{j \ne i} h_j p_j) / h_i$. This map is standard.
+  Summing the equations $h_i p_i (1 + \beta) = \beta (s + \sum_j h_j p_j)$ gives the condition and the closed form.
+\end{proof}
+
+\begin{theorem}[Power allocation]
+  \label{thm:power-allocation}
+  \lean{GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_isMaxOn, GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_waterFill}
+  \leanok
+  \uses{thm:water-filling, def:nash-eq}
+  Let the users split power budgets over parallel channels and maximize their total rates. A profile is an equilibrium
+  if and only if it maximizes $\sum_q \log(s_q + \sum_j h_{jq} p_{jq})$, and if and only if every user fills water over
+  the interference of the others.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:water-filling}
+  The payoff of user $i$ is this sum minus a term that depends on the others alone. So the sum is an exact potential. It is
+  concave and differentiable, so equilibria are its maximizers. For fixed powers of the others, apply
+  Theorem~\ref{thm:water-filling}.
+\end{proof}

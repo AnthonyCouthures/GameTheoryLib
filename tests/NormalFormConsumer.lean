@@ -608,3 +608,39 @@ example {r : N → ℝ} {S : Set (PiLp 2 V)} (hr : ∀ i, 0 < r i) (hv : ∀ i, 
     (ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable hr hv hd hS _).mpr hp⟩
 
 end VariationalStability
+
+section StandardBestResponse
+
+open Filter MathlibExtras Topology
+open scoped NNReal
+
+variable {N U : Type*} [Finite N] [DecidableEq N] [LE U] {g : (N → ℝ≥0) → N → ℝ≥0}
+  {u : (N → ℝ≥0) → N → U}
+
+-- Best-response play from two starts ends at the same profile.
+example (hg : IsStandard g)
+    (hbr : ∀ σ i a, StrategicGame.IsBestResponse
+      (⟨fun _ => ℝ≥0, u⟩ : StrategicGame N U) σ i a ↔ a = g σ i)
+    {τ : N → ℝ≥0} (hτ : g τ ≤ τ) :
+    ∃ σ, ∀ υ : N → ℝ≥0, Tendsto (fun n => g^[n] υ) atTop (𝓝 σ) := by
+  obtain ⟨σ, hσ⟩ := (StrategicGame.exists_isNashEquilibrium_iff_of_isStandard hg hbr).mpr ⟨τ, hτ⟩
+  exact ⟨σ, StrategicGame.tendsto_iterate_of_isStandard hg hbr hσ⟩
+
+end StandardBestResponse
+
+section Supermodular
+
+variable {N : Type*} [DecidableEq N] {G : StrategicGame N ℝ} [∀ i, CompleteLattice (G.strategy i)]
+  [∀ i, TopologicalSpace (G.strategy i)] [∀ i, CompactSpace (G.strategy i)]
+
+-- If the least and the greatest equilibrium agree, then the equilibrium is unique.
+example [∀ i, OrderClosedTopology (G.strategy i)] (hG : G.IsSupermodular)
+    (hc : ∀ (σ : G.Profile) (i : N),
+      UpperSemicontinuous fun a : G.strategy i => G.payoff (StrategicGame.deviate σ i a) i)
+    (h : ∀ σ τ, G.IsNashEquilibrium σ → G.IsNashEquilibrium τ → σ ≤ τ → σ = τ) :
+    ∃! σ, G.IsNashEquilibrium σ := by
+  obtain ⟨σ, τ, hσ, hτ, hb⟩ := hG.exists_isNashEquilibrium_bounds hc
+  obtain rfl := h σ τ hσ hτ (hb σ hσ).2
+  exact ⟨σ, hσ, fun υ hυ => le_antisymm (hb υ hυ).2 (hb υ hυ).1⟩
+
+end Supermodular

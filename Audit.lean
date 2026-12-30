@@ -47,7 +47,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2J)
+-- Phase 2 · Static non-zero-sum games (2A–2K)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
@@ -120,6 +120,19 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.upperHemicontinuousAt_setOf_isMaxOn
 #print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_measureExtension_iff
+#print axioms GameTheoryLib.MathlibExtras.IsStandard.eq_of_isFixedPt
+#print axioms GameTheoryLib.MathlibExtras.IsStandard.exists_isFixedPt_iff
+#print axioms GameTheoryLib.MathlibExtras.IsStandard.tendsto_iterate
+#print axioms GameTheoryLib.MathlibExtras.existsUnique_sum_waterFill_eq
+#print axioms GameTheoryLib.MathlibExtras.isMaxOn_sum_log_iff_exists
+#print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_eq_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_iff_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.tendsto_iterate_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.IsSupermodular.exists_isGreatest_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsSupermodular.exists_isLeast_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsSupermodular.exists_isNashEquilibrium_ge
+#print axioms GameTheoryLib.TwoPlayerGame.exists_isNashEquilibrium_of_submodular
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff
 #print axioms GameTheoryLib.MathlibExtras.isPenrose_pinv
@@ -704,6 +717,14 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours
 #print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le
 #print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq
+#print axioms GameTheoryLib.Examples.CyclicSubmodular.not_exists_isNashEquilibrium
+#print axioms GameTheoryLib.Examples.PowerControl.exists_isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PowerControl.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PowerControl.existsUnique_isNashEquilibrium_boundedGame
+#print axioms GameTheoryLib.Examples.PowerControl.isNashEquilibrium_limited_iff
+#print axioms GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_isMaxOn
+#print axioms GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_waterFill
+#print axioms GameTheoryLib.Examples.PriceCompetition.exists_isNashEquilibrium_bounds
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame

@@ -15,6 +15,8 @@ public import GameTheoryLib.NormalForm.Pareto
 public import GameTheoryLib.NormalForm.Potential
 public import GameTheoryLib.NormalForm.Smoothness
 public import GameTheoryLib.NormalForm.Stackelberg
+public import GameTheoryLib.NormalForm.StandardBestResponse
+public import GameTheoryLib.NormalForm.Supermodular
 public import GameTheoryLib.NormalForm.TwoPlayer
 public import GameTheoryLib.NormalForm.VariationalStability
 public import GameTheoryLib.NormalForm.ZeroSum
@@ -24,6 +26,6 @@ public import GameTheoryLib.NormalForm.ZeroSum
 
 Strategic, two-player, zero-sum, mixed, correlated, and constrained normal-form
 games, including existence of equilibria, dominance, improvement dynamics, potential
-and congestion games, smoothness, Stackelberg commitment, variational inequalities,
-Hodge decomposition, and minimax theory.
+and congestion games, supermodular games, smoothness, Stackelberg commitment,
+variational inequalities, Hodge decomposition, and minimax theory.
 -/

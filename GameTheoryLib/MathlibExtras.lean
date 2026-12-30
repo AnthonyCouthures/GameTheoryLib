@@ -45,12 +45,14 @@ public import GameTheoryLib.MathlibExtras.SimplexSlice
 public import GameTheoryLib.MathlibExtras.SimplexTopology
 public import GameTheoryLib.MathlibExtras.SimplexTracking
 public import GameTheoryLib.MathlibExtras.SmallSupport
+public import GameTheoryLib.MathlibExtras.StandardFunction
 public import GameTheoryLib.MathlibExtras.StdSimplex
 public import GameTheoryLib.MathlibExtras.StdSimplexPMF
 public import GameTheoryLib.MathlibExtras.StepSizes
 public import GameTheoryLib.MathlibExtras.StrongConvexity
 public import GameTheoryLib.MathlibExtras.TrajectoryMeasure
 public import GameTheoryLib.MathlibExtras.VariationalInequality
+public import GameTheoryLib.MathlibExtras.WaterFilling
 
 /-!
 # Mathlib extras

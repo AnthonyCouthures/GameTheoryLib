@@ -894,6 +894,26 @@ example {n : ℕ} (x : Fin n → ℝ × ℝ) (hx : ∀ i, 0 < (x i).1) {w : Fin 
 
 end SmallSupport
 
+section StandardFunction
+
+open Filter Topology
+open scoped NNReal
+
+-- Two coupled affine updates converge to the same point from any two starts.
+example {A : Fin 2 → Fin 2 → ℝ≥0} {b x : Fin 2 → ℝ≥0} (hb : ∀ i, 0 < b i)
+    (hx : Function.IsFixedPt (fun y i => ∑ j, A i j * y j + b i) x) (y : Fin 2 → ℝ≥0) :
+    Tendsto (fun n => (fun y i => ∑ j, A i j * y j + b i)^[n] y) atTop (𝓝 x) :=
+  (isStandard_affine A hb).tendsto_iterate hx y
+
+-- Without the smallness condition a standard map can lack a fixed point.
+example : ¬ ∃ x, Function.IsFixedPt (fun (y : Unit → ℝ≥0) (_ : Unit) => 2 * y () + 1) x := by
+  rintro ⟨x, hx⟩
+  have h : 2 * x () + 1 = x () := congrFun hx ()
+  have h' : (2 * x () + 1 : ℝ) = x () := by exact_mod_cast h
+  linarith [(x ()).coe_nonneg]
+
+end StandardFunction
+
 section StdSimplex
 
 open Convexity MeasureTheory
@@ -1055,3 +1075,18 @@ example (hS : IsVariationallyStable K F S) (hv : Convex ℝ K) (hF : ContinuousO
   ((hS.solvesVI_iff hv hF p).mpr hp).unique ((hS.solvesVI_iff hv hF q).mpr hq) h
 
 end VariationalStability
+
+section WaterFilling
+
+-- With equal noise levels the budget is split equally.
+example : waterFill (fun _ : Fin 2 => (1 : ℝ)) 2 = fun _ => 1 := by
+  funext i
+  norm_num [waterFill]
+
+example {α x : Fin 2 → ℝ} (hα : ∀ i, 0 < α i) (hx : ∀ i, 0 ≤ x i) (hsum : ∑ i, x i ≤ 1)
+    (h : IsMaxOn (fun y : Fin 2 → ℝ => ∑ i, Real.log (α i + y i))
+      {y | (∀ i, 0 ≤ y i) ∧ ∑ i, y i ≤ 1} x) : ∑ i, x i = 1 :=
+  let ⟨_, _, h⟩ := (isMaxOn_sum_log_iff_exists hα one_pos hx hsum).mp h
+  h
+
+end WaterFilling
