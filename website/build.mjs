@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { basename, extname, normalize, resolve } from 'node:path'
+import { basename, extname, normalize, resolve, sep } from 'node:path'
 import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
@@ -34,7 +34,7 @@ const versions = new Map()
  * browsers keep files for ten minutes, so without it a new page can load with old styles.
  */
 export function versioned(html) {
-  return html.replace(/\b(href|src)="((?:\.\.\/)?)([\w-]+\.(?:css|js|svg))"/g, (full, attr, up, name) =>
+  return html.replace(/\b(href|src|data-src)="((?:\.\.\/)?)([\w-]+\.(?:css|js|svg))"/g, (full, attr, up, name) =>
     versions.has(name) ? `${attr}="${up}${name}?v=${versions.get(name)}"` : full)
 }
 function write(name, content) {
@@ -48,7 +48,7 @@ function write(name, content) {
 }
 
 function localizeSubpage(html, selfHref) {
-  return html.replace(/\b(href|src)="([^"]+)"/g, (full, attr, url) => {
+  return html.replace(/\b(href|src|data-src)="([^"]+)"/g, (full, attr, url) => {
     if (url.startsWith('https://') || url.startsWith('http://') || url.startsWith('#') || url.startsWith('../')) {
       return full
     }
@@ -146,7 +146,7 @@ function sitemapXml(data) {
 }
 
 for (const name of readdirSync(assets)) write(name, readFileSync(assets + name))
-write('search-index.js', 'const searchIndex = ' + JSON.stringify(searchIndex(data)) + '\n')
+write('search-index.js', 'globalThis.searchIndex = ' + JSON.stringify(searchIndex(data)) + '\n')
 write('graph-data.js', 'const graphData = ' + JSON.stringify(graphData(data)) + '\n')
 write('index.html', home(data))
 write('dependencies.html', dependencies(data))
@@ -309,21 +309,26 @@ if (serving) {
 
   function resolveUnder(baseDir, subPath) {
     let candidate = resolve(baseDir, subPath)
-    if (!candidate.startsWith(baseDir) || !existsSync(candidate)) return null
+    if ((candidate !== baseDir && !candidate.startsWith(baseDir + sep)) || !existsSync(candidate)) return null
     if (statSync(candidate).isDirectory()) candidate = resolve(candidate, 'index.html')
     return existsSync(candidate) && statSync(candidate).isFile() ? candidate : null
   }
 
   const server = createServer((req, res) => {
-    let raw = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '')
+    let raw
+    try {
+      raw = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '')
+    } catch {
+      return res.writeHead(400).end('Bad request')
+    }
     if (!raw || raw.endsWith('/')) raw += 'index.html'
     const safe = normalize(raw).replaceAll('\\', '/')
     if (safe.startsWith('..')) return res.writeHead(403).end('Forbidden')
-    // The relative links on blueprint pages only resolve below `/blueprint/`.
-    if (safe === 'blueprint') return res.writeHead(302, { Location: '/blueprint/' }).end()
+    // Relative links on doc-gen4 and blueprint pages only resolve below `/docs/` and `/blueprint/`.
+    if (safe === 'blueprint' || safe === 'docs') return res.writeHead(302, { Location: `/${safe}/` }).end()
     let filePath = null
-    if (hasBuiltDocs && (safe === 'docs' || safe.startsWith('docs/'))) {
-      filePath = resolveUnder(docsRoot, safe === 'docs' ? 'index.html' : safe.slice(5))
+    if (hasBuiltDocs && safe.startsWith('docs/')) {
+      filePath = resolveUnder(docsRoot, safe.slice(5))
     } else if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/')) {
       filePath = resolveUnder(bpWebRoot, safe.slice(10))
     } else if (hasBuiltBlueprintPdf && safe === 'blueprint.pdf') {
@@ -337,7 +342,7 @@ if (serving) {
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
     const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
     if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/' + statementsDir)) return res.end(finishStatements(readFileSync(filePath, 'utf8')))
-    res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
+    res.end(isBlueprintPage ? versioned(finishPage(basename(filePath), readFileSync(filePath, 'utf8'))) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.
   server.once('error', error => {

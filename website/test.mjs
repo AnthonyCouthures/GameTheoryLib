@@ -597,7 +597,11 @@ test('each local page, script, image and fragment resolves', () => {
     assert.ok(html.includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in ' + file)
     assert.ok(html.includes('src="https://gc.zgo.at/count.js"'), 'Missing GoatCounter script in ' + file)
     const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
-    for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert.doesNotMatch(html, /<script\b[^>]*src="(?:\.\.\/)?search-index\.js/, file + ' should lazy-load search-index.js')
+    for (const [, attrs] of html.matchAll(/<button\b([^>]*)>/g)) {
+      assert.match(attrs, /\btype="(?:button|submit|reset)"/, `Missing button type in ${file}: <button${attrs}>`)
+    }
+    for (const [, url] of html.matchAll(/(?:href|src|data-src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
       // Scripts, styles and icons carry the hash of the file that this build published.
       const asset = url.match(/^(?:\.\.\/)?([\w-]+\.(?:css|js|svg))(?:\?v=(\w+))?$/)
@@ -932,6 +936,25 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     assert.ok(pEntry, 'Missing proof pillar model: ' + pillar)
     const pSet = new Set(pEntry.theorems)
     for (const d of owned) assert.ok(pSet.has(d.id), `Pillar ${pillar} missing theorem ${d.id}`)
+  }
+
+  // Every theory pillar has contiguous chapters in data.chapters and unambiguous shortLabels.
+  const seenPillars = new Set()
+  let lastPillar = null
+  for (const m of data.chapters) {
+    if (m.pillar !== lastPillar) {
+      assert.ok(!seenPillars.has(m.pillar), `Pillar ${m.pillar} is split across non-contiguous ranges in data.chapters`)
+      seenPillars.add(m.pillar)
+      lastPillar = m.pillar
+    }
+  }
+  for (const p of gData.arch.pillars) {
+    const labels = new Set()
+    for (const mid of p.modules) {
+      const { shortLabel } = gData.arch.meta[mid]
+      assert.ok(!labels.has(shortLabel), `Duplicate shortLabel "${shortLabel}" in pillar ${p.id}`)
+      labels.add(shortLabel)
+    }
   }
 
   // Every local module appears in graph-data.js with exact local-import closure and architecture classification.

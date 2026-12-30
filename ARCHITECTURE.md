@@ -78,6 +78,7 @@ GameTheoryLib/
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
+│   ├── GlobalSolution.lean               global solutions of bounded Lipschitz differential equations
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
 │   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
@@ -98,11 +99,13 @@ GameTheoryLib/
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
+│   ├── RelativeEntropy.lean              relative entropy of finite distributions
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SignalInterpolation.lean          interpolation under independent probability rows
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema

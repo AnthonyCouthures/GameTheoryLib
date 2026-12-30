@@ -242,6 +242,7 @@
   function dismissInspector() {
     hideInspector()
     clearHighlights()
+    if (focus) focus.value = 'modules'
     const current = decodeHash(location.hash.slice(1))
     if (state.mode === 'modules') {
       state.selectedId = null
@@ -253,6 +254,7 @@
       if (!state.proofConeId && state.proofPillar && graphData.nodes[current] && graphData.nodes[current][0] !== 'Module') {
         history.replaceState(null, '', '#pillar-' + encodeURIComponent(state.proofPillar))
       }
+      if (proofsSidebarBody) renderProofsSidebar()
     }
   }
 
@@ -1364,6 +1366,8 @@
         state.proofConeId = null
         state.proofPillar = p.id
         state.proofSearch = ''
+        state.selectedId = null
+        if (focus) focus.value = 'modules'
         if (decodeHash(location.hash.slice(1)) === p.viewId) {
           ev.preventDefault()
           renderPillarProofDag(p.id, null)
@@ -1390,6 +1394,8 @@
             state.proofModule = m.id
             state.proofConeId = null
             state.proofPillar = p.id
+            state.selectedId = null
+            if (focus) focus.value = 'modules'
             if (decodeHash(location.hash.slice(1)) === p.viewId) {
               renderPillarProofDag(p.id, null)
               if (proofsMainEl) proofsMainEl.scrollTop = 0
@@ -1689,6 +1695,9 @@
       allBtn.append(makeIcon('back', 14), document.createTextNode(' ' + p.title))
       allBtn.addEventListener('click', () => {
         state.proofModule = 'ALL'
+        state.selectedId = null
+        if (focus) focus.value = 'modules'
+        hideInspector()
         renderPillarProofDag(pillarId, null)
         renderProofsSidebar()
       })

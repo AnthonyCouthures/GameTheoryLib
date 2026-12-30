@@ -32,8 +32,11 @@ function subgroupOf(fileName, pillar) {
 }
 
 const keepCaps = new Set([
-  'VI', 'LP', 'LQ', 'DP', 'CCE', 'H∞', 'PiL2', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg',
-  'Hodge', 'Schur', 'Markov', 'Bellman', 'Blackwell', 'Radner', 'Riccati', 'Sion', 'Rosenthal',
+  'VI', 'LP', 'LQ', 'DP', 'CCE', 'CE', 'H∞', 'PiL2', 'SPE', 'PPE', 'FPP', 'FPPS', 'NEU', 'ESS',
+  'KKT', 'MFG', 'PMF', 'Nash', 'Kuhn', 'Shapley', 'Stackelberg', 'Hodge', 'Schur', 'Markov',
+  'Bellman', 'Blackwell', 'Radner', 'Riccati', 'Sion', 'Rosenthal', 'Brouwer', 'Kakutani',
+  'Glicksberg', 'Berge', 'Farkas', 'Miyasawa', 'Aumann', 'Maschler', 'Bondareva', 'Friedman',
+  'Abreu', 'Hedge', 'Cournot', 'Slater', 'Minty', 'Hoeffding',
 ])
 
 const properWords = {
@@ -50,6 +53,22 @@ const properWords = {
   riccati: 'Riccati',
   sion: 'Sion',
   rosenthal: 'Rosenthal',
+  brouwer: 'Brouwer',
+  kakutani: 'Kakutani',
+  glicksberg: 'Glicksberg',
+  berge: 'Berge',
+  farkas: 'Farkas',
+  miyasawa: 'Miyasawa',
+  aumann: 'Aumann',
+  maschler: 'Maschler',
+  bondareva: 'Bondareva',
+  friedman: 'Friedman',
+  abreu: 'Abreu',
+  hedge: 'Hedge',
+  cournot: 'Cournot',
+  slater: 'Slater',
+  minty: 'Minty',
+  hoeffding: 'Hoeffding',
   vi: 'VI',
   lq: 'LQ',
   lp: 'LP',
@@ -59,6 +78,15 @@ const properWords = {
   hinf: 'H∞',
   ce: 'CE',
   pmf: 'PMF',
+  spe: 'SPE',
+  ppe: 'PPE',
+  fpp: 'FPP',
+  fpps: 'FPPS',
+  neu: 'NEU',
+  ess: 'ESS',
+  kkt: 'KKT',
+  mfg: 'MFG',
+  l1: 'ℓ¹',
   frank: 'Frank',
   wolfe: 'Wolfe',
   ky: 'Ky',
@@ -72,6 +100,7 @@ function humanizeSegment(seg) {
   if (seg === 'PiL2') return 'PiL2'
   if (seg === 'StdSimplex') return 'Standard simplex'
   if (seg === 'Defs') return 'Core definitions'
+  if (seg === 'ZeroSum') return 'Zero-sum'
   const words = seg
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
@@ -81,6 +110,19 @@ function humanizeSegment(seg) {
     if (properWords[lower]) return properWords[lower]
     return i === 0 || keepCaps.has(w) ? w : lower
   }).join(' ')
+}
+
+function disambiguateLabel(subgroup, label) {
+  const prefix = humanizeSegment(subgroup)
+  if (label === 'Core definitions') return `${prefix} definitions`
+  const words = label.split(/\s+/)
+  const first = words[0]
+  const lowerFirst = properWords[first.toLowerCase()] || keepCaps.has(first)
+    ? first
+    : first[0].toLowerCase() + first.slice(1)
+  const rest = [lowerFirst, ...words.slice(1)]
+  if (prefix.toLowerCase().endsWith(' ' + rest[0].toLowerCase())) rest.shift()
+  return rest.length ? `${prefix} ${rest.join(' ')}` : prefix
 }
 
 function shortModuleLabel(file, role) {
@@ -150,6 +192,40 @@ const theoremPhraseMap = {
   backupPower: 'Backup Power',
   mixedMinimax: 'mixed minimax',
   perfectRecall: 'perfect recall',
+  iConvexComb: 'convex combination',
+  isBSet: 'B-set',
+  isApproachable: 'approachable',
+  isResponsive: 'responsive',
+  isBalanced: 'balanced',
+  isEvolutionarilyStable: 'evolutionarily stable',
+  isGloballyEvolutionarilyStable: 'globally evolutionarily stable',
+  isBeliefFree: 'belief-free',
+  isPPE: 'PPE',
+  isSPE: 'SPE',
+  isSubgamePerfect: 'subgame-perfect',
+  hasFPPS: 'FPPS',
+  hasFPP: 'FPP',
+  l1Dist: 'ℓ¹ distance',
+  mixedFolk: 'mixed-minmax folk theorem',
+  publicFolk: 'public monitoring folk theorem',
+  pureFolk: 'pure folk theorem',
+  concaveEnvelope: 'concave envelope',
+  shapleyValue: 'Shapley value',
+  hartMasColellPotential: 'Hart–Mas-Colell potential',
+  isMarkovPotential: 'Markov potential',
+  isApproxNashPolicy: 'approximate Nash policy',
+  isNashPolicy: 'Nash policy',
+  isEquilibrium: 'equilibrium',
+  isApproxEquilibrium: 'approximate equilibrium',
+  isApproxCE: 'approximate CE',
+  isCE: 'CE',
+  isCCE: 'CCE',
+  isSmooth: 'smooth',
+  isSmoothAt: 'smooth at',
+  isConvex: 'convex',
+  posDef: 'positive definite',
+  posSemidef: 'positive semidefinite',
+  measureExtension: 'measure extension',
 }
 
 const flagshipTitles = {
@@ -236,15 +312,44 @@ const flagshipTitles = {
   'GameTheoryLib.Examples.NonconvexTeam.convexOn_unilateral': 'Convexity in each rule separately',
   'GameTheoryLib.Invariance.isGreatest_safetySet': 'Greatest controlled safety set',
   'GameTheoryLib.Invariance.canMaintainWith_iff_cover': 'Information cover characterization',
+  'GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension': 'Nash’s existence theorem',
+  'GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension': 'Glicksberg’s existence theorem',
+  'GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition': 'Hodge decomposition of finite games',
+  'GameTheoryLib.PersuasionGame.exists_expectedSenderPayoff_eq': 'Optimal Bayesian persuasion',
+  'GameTheoryLib.VectorGame.IsBSet.isApproachable': 'Blackwell approachability for B-sets',
+  'GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope': 'Aumann–Maschler uniform value theorem',
+  'GameTheoryLib.RepeatedGame.mixedFolk': 'Mixed-minmax folk theorem',
+  'GameTheoryLib.PublicGame.publicFolk': 'Public monitoring folk theorem',
+  'GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_iff': 'Belief-free payoff characterization',
+  'GameTheoryLib.StochasticGame.folk_of_interior': 'Stochastic-game folk theorem',
+  'GameTheoryLib.MeanFieldGame.exists_isEquilibrium': 'Existence of mean field equilibria',
+  'GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced': 'Bondareva–Shapley theorem',
+  'GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff': 'Axiomatic characterization of the Shapley value',
+  'GameTheoryLib.PopulationGame.exists_isNashEquilibrium': 'Existence of population Nash equilibria',
+  'GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto': 'Evolutionarily stable states attract',
 }
 
 const landmarkOrder = [
+  'GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension',
   'GameTheoryLib.ExtensiveGame.exists_isSubgamePerfect',
-  'GameTheoryLib.ExtensiveGame.kuhn',
   'GameTheoryLib.ZeroSumGame.mixed_minimax',
-  'GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle',
   'GameTheoryLib.StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal',
   'GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset',
+  'GameTheoryLib.CoalitionalGame.core_nonempty_iff_isBalanced',
+  'GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition',
+  'GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension',
+  'GameTheoryLib.ExtensiveGame.kuhn',
+  'GameTheoryLib.ZeroSumStochasticGame.exists_stationary_saddle',
+  'GameTheoryLib.RepeatedGame.mixedFolk',
+  'GameTheoryLib.PublicGame.publicFolk',
+  'GameTheoryLib.StochasticGame.folk_of_interior',
+  'GameTheoryLib.VectorGame.IsBSet.isApproachable',
+  'GameTheoryLib.IncompleteInfoGame.isUniformValue_concaveEnvelope',
+  'GameTheoryLib.PersuasionGame.exists_expectedSenderPayoff_eq',
+  'GameTheoryLib.MeanFieldGame.exists_isEquilibrium',
+  'GameTheoryLib.CoalitionalGame.satisfiesShapleyAxioms_iff',
+  'GameTheoryLib.PopulationGame.exists_isNashEquilibrium',
+  'GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto',
   'GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le',
   'GameTheoryLib.CongestionGame.isExactPotential_rosenthalPotential',
   'GameTheoryLib.ConstrainedGame.isNashEquilibrium_iff_solvesVI',
@@ -310,6 +415,21 @@ function buildArchitecture(data, modules) {
     if (role === 'theory') {
       if (!theoryByPillar.has(f.pillar)) theoryByPillar.set(f.pillar, [])
       theoryByPillar.get(f.pillar).push(m)
+    }
+  }
+
+  // Disambiguate colliding leaf labels within a theory pillar using their subgroup.
+  for (const mods of theoryByPillar.values()) {
+    const counts = new Map()
+    for (const m of mods) {
+      const lbl = meta[m.id].shortLabel
+      counts.set(lbl, (counts.get(lbl) ?? 0) + 1)
+    }
+    for (const m of mods) {
+      const entry = meta[m.id]
+      if (counts.get(entry.shortLabel) > 1 && entry.subgroup) {
+        entry.shortLabel = disambiguateLabel(entry.subgroup, entry.shortLabel)
+      }
     }
   }
 
