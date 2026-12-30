@@ -175,8 +175,11 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
 test('one Library item groups the API docs, blueprint and examples, and the dependency graph keeps the menu', () => {
   for (const file of ['index.html', 'examples.html', 'papers.html', 'dependencies.html']) {
     const nav = read(file).match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
-    const top = [...nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
+    const topNav = nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '')
+    const top = [...topNav.replace(/<svg[\s\S]*?<\/svg>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
     assert.deepEqual(top, ['Overview', 'Library', 'Dependencies', 'Papers', 'Progress', 'Get Started'], file)
+    const caretLabels = [...topNav.matchAll(/>([^<>]+)<svg class="nav-caret"[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/a>/g)].map(m => m[1])
+    assert.deepEqual(caretLabels, ['Library', 'Papers'], file)
     assert.equal(nav.split('aria-current').length, 2, file)
     for (const url of ['docs/index.html', 'blueprint/index.html', 'examples.html']) assert.ok(nav.includes(`href="${url}"`), file + ' → ' + url)
   }
