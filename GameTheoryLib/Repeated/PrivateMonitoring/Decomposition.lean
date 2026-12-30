@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Repeated.PrivateMonitoring.BeliefFree
+public import GameTheoryLib.Repeated.PrivateMonitoring.Strategies
 public import Mathlib.SetTheory.Cardinal.Finite
 
 import GameTheoryLib.MathlibExtras.EmpiricalLaw

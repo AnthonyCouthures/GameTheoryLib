@@ -1,6 +1,7 @@
 module
 
 public import GameTheoryLib.Dynamic.LQ.ZeroSum.Defs
+public import GameTheoryLib.Dynamic.Minimax
 
 import GameTheoryLib.MathlibExtras.SchurComplement
 import Mathlib.Tactic.Abel
