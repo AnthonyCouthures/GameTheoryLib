@@ -426,7 +426,7 @@ export function renderHtmlReport(
 
     /* Errata / Findings Cards */
     .findings-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px }
-    .errata-list { display: grid; gap: 16px }
+    .errata-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
     .erratum-card { border: 1px solid var(--line-strong); border-left: 4px solid var(--fixed); border-radius: 9px; background: var(--surface); padding: 15px 18px }
     .erratum-card.tag-counter { border-left-color: var(--counter) }
     .erratum-card.tag-strength { border-left-color: var(--strength) }
@@ -452,7 +452,7 @@ export function renderHtmlReport(
     .finding-details { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px }
     .finding-details summary { cursor: pointer; font: 600 .84rem var(--sans); color: var(--plum); list-style: none }
     .finding-details summary:hover { color: var(--accent) }
-    .finding-details-body { margin-top: 10px; display: grid; gap: 10px }
+    .finding-details-body { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
     .snippet-wrap { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--paper) }
     .snippet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--paper-alt); border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--muted) }
     .snippet-wrap pre { margin: 0; padding: 11px 13px; overflow-x: auto; font: .83rem/1.5 var(--mono); color: var(--ink) }
@@ -509,8 +509,8 @@ export function renderHtmlReport(
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background: var(--paper); border-bottom: 1px solid var(--line) }
     .modal-head h3 { margin: 0; font-size: 1.12rem }
     .modal-close { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-weight: 700 }
-    .modal-body { padding: 16px 20px 20px; display: grid; gap: 12px; font-size: .94rem }
-    .modal-stmt { padding: 12px 14px; background: var(--paper); border-left: 3px solid var(--plum); border-radius: 0 6px 6px 0 }
+    .modal-body { padding: 16px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: .94rem; overflow-wrap: anywhere }
+    .modal-stmt { padding: 12px 14px; background: var(--paper); border-left: 3px solid var(--plum); border-radius: 0 6px 6px 0; overflow-x: auto }
     .modal-chips { display: flex; flex-wrap: wrap; gap: 6px }
     .modal-chip { border: 1px solid var(--line-strong); background: var(--paper-alt); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: .8rem; cursor: pointer }
     .modal-chip:hover { border-color: var(--accent); color: var(--accent) }
@@ -529,13 +529,13 @@ export function renderHtmlReport(
     .katex { position: relative }
 
     @media (max-width: 860px) {
-      .score-grid { grid-template-columns: repeat(2, 1fr) }
-      .erratum-grid, .scope-grid, .prov-grid { grid-template-columns: 1fr }
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      .erratum-grid, .scope-grid, .prov-grid { grid-template-columns: minmax(0, 1fr) }
     }
     @media print {
-      header.topbar, .bp-toolbar, .copy-btn, dialog.bp-modal { display: none !important }
-      .bp-stage { max-height: none; overflow: visible }
-      .bp-canvas { transform: none !important }
+      header.topbar, .bp-toolbar, .bp-legend, .copy-btn, dialog.bp-modal { display: none !important }
+      .bp-stage { min-height: 0; max-height: none; overflow: visible }
+      .bp-canvas { display: block; transform: none !important }
       .bp-svg { max-width: 100%; height: auto }
       body { font-size: 11pt }
       .erratum-card, .bp-shell { break-inside: avoid }
@@ -733,7 +733,7 @@ export function renderHtmlReport(
     const modalBody = document.getElementById('modal-body');
     const nodes = [...document.querySelectorAll('.bp-node')];
     const edges = [...document.querySelectorAll('.bp-edge')];
-    let scale = 1, tx = 0, ty = 0;
+    let scale = 1, fitScale = 1, tx = 0, ty = 0;
 
     function applyTransform() { canvas.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')'; }
     function fitGraph() {
@@ -742,7 +742,7 @@ export function renderHtmlReport(
       const w = parseFloat(svg.getAttribute('width')) || 800;
       const h = parseFloat(svg.getAttribute('height')) || 400;
       const sw = stage.clientWidth - 24, sh = Math.max(340, stage.clientHeight - 24);
-      scale = Math.min(1.15, sw / w, sh / h);
+      scale = fitScale = Math.min(1.15, sw / w, sh / h);
       tx = Math.max(12, (stage.clientWidth - w * scale) / 2);
       ty = 12;
       applyTransform();
@@ -750,7 +750,7 @@ export function renderHtmlReport(
     fitGraph();
 
     document.getElementById('bp-zoom-in').onclick = () => { scale = Math.min(2.4, scale * 1.18); applyTransform(); };
-    document.getElementById('bp-zoom-out').onclick = () => { scale = Math.max(0.35, scale / 1.18); applyTransform(); };
+    document.getElementById('bp-zoom-out').onclick = () => { scale = Math.max(Math.min(0.35, fitScale), scale / 1.18); applyTransform(); };
     document.getElementById('bp-fit').onclick = fitGraph;
     document.getElementById('btn-print').onclick = () => window.print();
     ${themeScript ? '' : `const themeEl = document.getElementById('theme');

@@ -457,8 +457,12 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('#print axioms'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
-    // Layout: a wide graph or hidden KaTeX MathML must not widen the page
-    assert.ok(outputs['AUDIT_REPORT.html'].includes('grid-template-columns: minmax(0, 1fr); gap: 34px') && outputs['AUDIT_REPORT.html'].includes('.katex { position: relative }'))
+    // Layout: wide graphs, code or hidden KaTeX MathML must not widen the page, on screen or in print
+    const css = outputs['AUDIT_REPORT.html'].match(/<style>([\s\S]*?)<\/style>/)[1]
+    assert.match(css, /\bmain \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
+    assert.match(css, /\.katex \{[^}]*position: relative/)
+    assert.match(css.slice(css.indexOf('@media print')), /\.bp-svg \{[^}]*max-width: 100%/)
+    assert.doesNotMatch(css.replaceAll('minmax(0, 1fr)', ''), /\b1fr\b/)
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
