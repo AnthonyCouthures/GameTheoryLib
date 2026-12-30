@@ -1183,7 +1183,7 @@
         const sm = document.createElement('small')
         sm.textContent = m.subgroup ? `${m.pillar} · ${m.subgroup}` : m.pillar
         const title = document.createElement('span')
-        title.textContent = m.shortLabel || m.label
+        title.textContent = (m.subgroup && m.baseLabel) || m.shortLabel || m.label
         a.append(sm, title)
         return a
       },
@@ -1201,7 +1201,7 @@
           a.append(sub)
         }
         const title = document.createElement('strong')
-        title.textContent = m.shortLabel || m.label
+        title.textContent = (m.subgroup && m.baseLabel) || m.shortLabel || m.label
         const counts = document.createElement('span')
         counts.className = 'mod-counts'
         counts.textContent = `${countLabel(m.defs, 'def')} · ${countLabel(m.theorems, 'thm')}`
@@ -1278,7 +1278,8 @@
   function renderProofsSidebar() {
     ensureProofsShell()
     const totalThms = proofsData.pillars.reduce((n, p) => n + p.total, 0)
-    const activeThmMeta = state.selectedId ? proofsData.meta[state.selectedId] : null
+    const activeThmId = state.selectedId ?? state.proofConeId
+    const activeThmMeta = activeThmId ? proofsData.meta[activeThmId] : null
     const activePillar = state.proofPillar ?? activeThmMeta?.pillar ?? null
     const activeMod = state.proofModule !== 'ALL' ? state.proofModule : (state.proofConeId ? activeThmMeta?.moduleId : null)
 
@@ -2097,11 +2098,14 @@
         const tm = proofsData.meta[depId]
         let label = dm?.shortLabel || tm?.title || dep[1]
         if (dm && modMeta && dm.role === 'theory') {
+          const base = dm.baseLabel || dm.shortLabel
           if (dm.pillar !== modMeta.pillar) {
             const scope = dm.subgroup ? `${dm.pillar} · ${dm.subgroup}` : dm.pillar
-            label = `${label} (${scope})`
+            label = `${base} (${scope})`
           } else if (dm.subgroup && dm.subgroup !== modMeta.subgroup) {
-            label = `${dm.subgroup} · ${label}`
+            label = `${dm.subgroup} · ${base}`
+          } else if (dm.subgroup) {
+            label = base
           }
         } else if (tm && thmMeta && tm.pillar !== thmMeta.pillar) {
           label += ` (${tm.pillar})`

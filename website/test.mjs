@@ -23,6 +23,7 @@ import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
 import { anchors, links, mathProblems } from './lib/markdown.mjs'
+import { modules as moduleNotes } from './lib/notes.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
@@ -192,6 +193,261 @@ test('the Lean graphs zoom with the wheel and move by dragging', () => {
   for (const event of ['wheel', 'pointerdown', 'dragstart', 'focusin']) assert.ok(script.includes(`mapEl.addEventListener('${event}'`), event)
   assert.equal(script.match(/setPanZoom\(stage, \w+, canvas\)\n/g).length, 2, 'The overview and the shared graph renderer each set their stage')
   assert.match(read('styles.css'), /@media \(min-width: 821px\) \{\n {2}\.arch-view \{ height: 100% \}\n {2}\.pan-stage /)
+})
+
+test('dependencies graph keeps proof sidebar state on Escape and avoids doubled subgroup labels', () => {
+  const script = read('graph.js')
+  function mountGraph(initialHash) {
+    const docListeners = new Map()
+    const winListeners = new Map()
+    const addListener = (map, type, fn) => {
+      if (!map.has(type)) map.set(type, [])
+      map.get(type).push(fn)
+    }
+    const emit = (map, type, ev = {}) => {
+      for (const fn of map.get(type) ?? []) fn(ev)
+    }
+
+    function matchesSimple(el, sel) {
+      if (el.nodeType !== 1) return false
+      let rest = sel.trim()
+      const attrMatches = []
+      rest = rest.replace(/\[([^\]=]+)(?:="([^"]*)")?\]/g, (_, k, v) => {
+        attrMatches.push([k, v])
+        return ''
+      })
+      const classes = []
+      rest = rest.replace(/\.([a-zA-Z0-9_-]+)/g, (_, c) => { classes.push(c); return '' })
+      let id = null
+      rest = rest.replace(/#([a-zA-Z0-9_-]+)/g, (_, v) => { id = v; return '' })
+      const tag = rest.trim().toLowerCase()
+      if (tag && el.tagName !== tag) return false
+      if (id && el.id !== id) return false
+      for (const c of classes) if (!el.classList.contains(c)) return false
+      for (const [k, v] of attrMatches) {
+        const val = el.getAttribute(k)
+        if (val === null || (v !== undefined && val !== v)) return false
+      }
+      return true
+    }
+
+    function matchesChain(el, selector) {
+      const parts = selector.trim().split(/\s+/)
+      if (!matchesSimple(el, parts.at(-1))) return false
+      let cur = el.parentNode
+      for (let i = parts.length - 2; i >= 0; i--) {
+        while (cur && !matchesSimple(cur, parts[i])) cur = cur.parentNode
+        if (!cur) return false
+        cur = cur.parentNode
+      }
+      return true
+    }
+
+    class FakeEl {
+      constructor(tag, isSvg = false) {
+        this.nodeType = 1
+        this.tagName = tag.toLowerCase()
+        this.children = []
+        this.parentNode = null
+        this.attributes = new Map()
+        this.dataset = {}
+        this.hidden = false
+        this.value = ''
+        this.scrollTop = 0
+        this.clientWidth = 1200
+        this.clientHeight = 800
+        this.scrollWidth = 1200
+        this.scrollHeight = 800
+        this.offsetWidth = 1200
+        this.offsetHeight = 800
+        this._classes = new Set()
+        this._text = ''
+        this._href = ''
+        this._svg = isSvg
+        this._listeners = new Map()
+        this.style = { setProperty(k, v) { this[k] = v } }
+        this.classList = {
+          add: (...cs) => cs.forEach(c => this._classes.add(c)),
+          remove: (...cs) => cs.forEach(c => this._classes.delete(c)),
+          toggle: (c, force) => (force === undefined ? (this._classes.has(c) ? (this._classes.delete(c), false) : (this._classes.add(c), true)) : (force ? (this._classes.add(c), true) : (this._classes.delete(c), false))),
+          contains: c => this._classes.has(c),
+        }
+        if (isSvg) this._svgClass = { baseVal: '' }
+      }
+      get className() { return this._svg ? this._svgClass : [...this._classes].join(' ') }
+      set className(v) {
+        if (this._svg) { this._svgClass.baseVal = v; return }
+        this._classes = new Set(String(v).split(/\s+/).filter(Boolean))
+      }
+      get href() { return this._href }
+      set href(v) { this._href = String(v); this.attributes.set('href', this._href) }
+      get hash() { const i = this._href.indexOf('#'); return i >= 0 ? this._href.slice(i) : '' }
+      get isConnected() {
+        let cur = this
+        while (cur.parentNode) cur = cur.parentNode
+        return cur === rootEl
+      }
+      get childElementCount() { return this.children.filter(c => c.nodeType === 1).length }
+      get textContent() {
+        if (!this.children.length) return this._text
+        return this.children.map(c => c.textContent).join('')
+      }
+      set textContent(v) { this.children = []; this._text = String(v) }
+      set innerHTML(v) { this.children = []; this._text = String(v) }
+      setAttribute(k, v) {
+        this.attributes.set(k, String(v))
+        if (k === 'id') this.id = String(v)
+        if (k === 'class') this.className = String(v)
+        if (k === 'href') this._href = String(v)
+      }
+      getAttribute(k) {
+        if (this.attributes.has(k)) return this.attributes.get(k)
+        if (k.startsWith('data-')) {
+          const prop = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+          if (prop in this.dataset) return String(this.dataset[prop])
+        }
+        return null
+      }
+      append(...nodes) {
+        for (const n of nodes) {
+          if (typeof n === 'string') {
+            this.children.push({ nodeType: 3, textContent: n, parentNode: this })
+          } else if (n && n.nodeType === 11) {
+            for (const c of n.children) { c.parentNode = this; this.children.push(c) }
+            n.children = []
+          } else if (n) {
+            n.parentNode = this
+            this.children.push(n)
+          }
+        }
+      }
+      replaceChildren(...nodes) {
+        for (const c of this.children) c.parentNode = null
+        this.children = []
+        this._text = ''
+        this.append(...nodes)
+      }
+      addEventListener(type, fn) { addListener(this._listeners, type, fn) }
+      contains(node) {
+        for (let cur = node; cur; cur = cur.parentNode) if (cur === this) return true
+        return false
+      }
+      querySelectorAll(sel) {
+        const out = []
+        const parts = sel.split(',').map(s => s.trim())
+        const walk = node => {
+          for (const c of node.children) {
+            if (c.nodeType !== 1) continue
+            if (parts.some(p => matchesChain(c, p))) out.push(c)
+            walk(c)
+          }
+        }
+        walk(this)
+        return out
+      }
+      querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null }
+      getBoundingClientRect() { return { width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 } }
+      scrollIntoView() {}
+      scrollTo() {}
+    }
+
+    const rootEl = new FakeEl('body')
+    const bar = new FakeEl('div'); bar.className = 'graph-bar'
+    const sw = new FakeEl('nav'); sw.className = 'switch'
+    const aMod = new FakeEl('a'); aMod.href = '#modules'
+    const aPrf = new FakeEl('a'); aPrf.href = '#proofs'
+    sw.append(aMod, aPrf)
+    const focus = new FakeEl('select'); focus.id = 'focus'
+    const optDefault = new FakeEl('option'); optDefault.value = 'modules'
+    focus.append(optDefault)
+    const zoomTools = new FakeEl('div'); zoomTools.className = 'zoom-tools'
+    bar.append(sw, focus, zoomTools)
+
+    const area = new FakeEl('div'); area.className = 'map-area'
+    const mapEl = new FakeEl('div'); mapEl.className = 'map'
+    const modulesView = new FakeEl('div'); modulesView.setAttribute('data-view', 'modules'); modulesView.hidden = true
+    const proofsView = new FakeEl('div'); proofsView.setAttribute('data-view', 'proofs'); proofsView.hidden = true
+    const inspector = new FakeEl('aside'); inspector.className = 'inspector'; inspector.hidden = true
+    mapEl.append(modulesView, proofsView)
+    area.append(mapEl, inspector)
+    rootEl.append(bar, area)
+
+    const location = { hash: initialHash }
+    const history = { replaceState(_s, _t, url) { location.hash = url } }
+    const document = {
+      activeElement: null,
+      querySelector: sel => rootEl.querySelector(sel),
+      querySelectorAll: sel => rootEl.querySelectorAll(sel),
+      createElement: tag => new FakeEl(tag, false),
+      createElementNS: (_ns, tag) => new FakeEl(tag, true),
+      createDocumentFragment: () => ({ nodeType: 11, children: [], append(...xs) { this.children.push(...xs) } }),
+      createTextNode: t => ({ nodeType: 3, textContent: String(t), parentNode: null }),
+      addEventListener: (type, fn) => addListener(docListeners, type, fn),
+    }
+    const window = { addEventListener: (type, fn) => addListener(winListeners, type, fn) }
+
+    vm.runInNewContext(script, {
+      graphData: structuredClone(gData),
+      document,
+      window,
+      location,
+      history,
+      matchMedia: () => ({ matches: false, addEventListener() {} }),
+      ResizeObserver: class { observe() {} },
+      requestAnimationFrame: () => 0,
+      cancelAnimationFrame: () => {},
+      setTimeout: () => 0,
+      CSS: { escape: s => s },
+    })
+
+    return {
+      location,
+      focus,
+      inspector,
+      modulesView,
+      proofsView,
+      pressEscape: () => emit(docListeners, 'keydown', { key: 'Escape' }),
+      navigate: hash => { location.hash = hash; emit(winListeners, 'hashchange') },
+    }
+  }
+
+  // Opening a proof chain directly and pressing Escape must keep the sidebar's active pillar and module.
+  const repeatedTitle = gData.proofs.pillars.find(p => p.id === 'Repeated').title
+  const app = mountGraph('#GameTheoryLib.PublicGame.publicFolk')
+  assert.equal(app.inspector.hidden, false)
+  assert.equal(app.inspector.querySelector('.eyebrow').textContent, `${repeatedTitle} · PublicMonitoring · Folk theorem`)
+  assert.ok(app.proofsView.querySelector('.proofs-dag-canvas'))
+  const openBefore = app.proofsView.querySelector('.ps-pillar-group.open')
+  assert.ok(openBefore?.querySelector('.ps-pillar-link')?.textContent.includes(repeatedTitle))
+  assert.equal(app.proofsView.querySelector('.ps-mod-link.active span')?.textContent, 'PublicMonitoring · Folk theorem')
+
+  app.pressEscape()
+  assert.equal(app.inspector.hidden, true)
+  assert.equal(app.focus.value, 'modules')
+  assert.equal(app.location.hash, '#GameTheoryLib.PublicGame.publicFolk')
+  assert.ok(app.proofsView.querySelector('.proofs-dag-canvas'))
+  const openAfter = app.proofsView.querySelector('.ps-pillar-group.open')
+  assert.ok(openAfter?.querySelector('.ps-pillar-link')?.textContent.includes(repeatedTitle),
+    'Closing the inspector on a proof chain collapsed the active pillar in the sidebar')
+  assert.equal(app.proofsView.querySelector('.ps-mod-link.active span')?.textContent, 'PublicMonitoring · Folk theorem',
+    'Closing the inspector on a proof chain cleared the active module in the sidebar')
+
+  // Module overview uses qualified labels (no subgroup shown), while cards/inspector lists avoid repeating the subgroup.
+  app.navigate('#modules')
+  const repeatedChips = app.modulesView.querySelectorAll('.pillar-card[data-pillar="Repeated"] .pillar-mod-chip')
+    .map(el => el.textContent)
+  assert.ok(repeatedChips.includes('Approachability definitions'), `Expected qualified overview chip, got: ${repeatedChips}`)
+
+  app.navigate('#module-GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem')
+  const card = app.modulesView.querySelector('.mod-card[href="#module-GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem"]')
+  assert.equal(card.querySelector('.mod-subgroup')?.textContent, 'PublicMonitoring')
+  assert.equal(card.querySelector('strong')?.textContent, 'Folk theorem')
+  assert.equal(app.inspector.querySelector('h2')?.textContent, 'Public monitoring folk theorem')
+
+  app.navigate('#module-GameTheoryLib.Repeated.IncompleteInformation.Defs')
+  const importLabels = app.inspector.querySelectorAll('.inspector-list a').map(a => a.textContent.trim())
+  assert.ok(importLabels.includes('Approachability · Core definitions'), `Expected unqualified cross-subgroup import, got: ${importLabels}`)
+  assert.ok(!importLabels.some(l => l.includes('Approachability · Approachability')), `Doubled subgroup in inspector list: ${importLabels}`)
 })
 
 test('the blueprint graph gives each view an address, so that Back stays on the page', () => {
@@ -956,6 +1212,33 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
       labels.add(shortLabel)
     }
   }
+
+  // Disambiguated subgroup prefixes stay out of theorem-view labels (which already print the subgroup).
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+  for (const p of gData.proofs.pillars) {
+    for (const m of p.modules) {
+      const am = gData.arch.meta[m.id]
+      const expected = am.baseLabel ?? am.shortLabel
+      assert.equal(m.label, expected, `Proof module ${m.id} should use unqualified label`)
+      if (m.subgroup && !moduleNotes[am.name]?.title) {
+        assert.ok(!norm(m.label).startsWith(norm(m.subgroup)),
+          `Proof module label repeats subgroup: ${m.subgroup} · ${m.label}`)
+      }
+    }
+  }
+  for (const [id, pm] of Object.entries(gData.proofs.meta)) {
+    const am = gData.arch.meta[pm.moduleId]
+    assert.equal(pm.moduleLabel, am.baseLabel ?? am.shortLabel, `Theorem ${id} should use unqualified moduleLabel`)
+  }
+  const publicFolkId = 'GameTheoryLib.PublicGame.publicFolk'
+  const publicFolkModId = 'module-GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem'
+  assert.equal(gData.arch.meta[publicFolkModId].shortLabel, 'Public monitoring folk theorem')
+  assert.equal(gData.arch.meta[publicFolkModId].baseLabel, 'Folk theorem')
+  assert.equal(gData.proofs.meta[publicFolkId].moduleLabel, 'Folk theorem')
+  assert.equal(
+    proofPillarById.get('Repeated').modules.find(m => m.id === publicFolkModId)?.label,
+    'Folk theorem',
+  )
 
   // Every local module appears in graph-data.js with exact local-import closure and architecture classification.
   const localModules = new Set(data.files.map(f => f.name))

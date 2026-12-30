@@ -418,7 +418,8 @@ function buildArchitecture(data, modules) {
     }
   }
 
-  // Disambiguate colliding leaf labels within a theory pillar using their subgroup.
+  // Disambiguate colliding leaf labels within a theory pillar using their subgroup,
+  // keeping baseLabel for views that already print the subgroup beside the module name.
   for (const mods of theoryByPillar.values()) {
     const counts = new Map()
     for (const m of mods) {
@@ -428,6 +429,7 @@ function buildArchitecture(data, modules) {
     for (const m of mods) {
       const entry = meta[m.id]
       if (counts.get(entry.shortLabel) > 1 && entry.subgroup) {
+        entry.baseLabel = entry.shortLabel
         entry.shortLabel = disambiguateLabel(entry.subgroup, entry.shortLabel)
       }
     }
@@ -499,7 +501,7 @@ function buildProofModel(data, proofs, arch) {
       title: humanizeTheorem(d),
       leanName: d.name,
       moduleId: modId,
-      moduleLabel: modMeta?.shortLabel ?? d.file.label,
+      moduleLabel: modMeta?.baseLabel ?? modMeta?.shortLabel ?? d.file.label,
       subgroup: modMeta?.subgroup ?? '',
       pillar: d.file.pillar,
       headline,
@@ -535,7 +537,7 @@ function buildProofModel(data, proofs, arch) {
         const mm = arch.meta[mid]
         modMap.set(mid, {
           id: mid,
-          label: mm?.shortLabel ?? d.file.label,
+          label: mm?.baseLabel ?? mm?.shortLabel ?? d.file.label,
           subgroup: mm?.subgroup ?? '',
           total: 0,
           headlineCount: 0,
