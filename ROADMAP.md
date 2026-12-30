@@ -718,6 +718,10 @@ Both values approach $11/4$, while the pure minmax approaches $1/4$.
 
 ### Further Directions
 
+- **Optimization foundations.** [Farkas' lemma and linear programming duality](GameTheoryLib/MathlibExtras/LinearProgramming.lean),
+  [Lagrangian duality under Slater's condition](GameTheoryLib/MathlibExtras/ConvexDuality.lean), and the
+  [KKT theorem](GameTheoryLib/MathlibExtras/KKT.lean) are proved. Use them for games with shared
+  constraints and for power allocation.
 - **Equilibrium dynamics.** Bound the length of a strictly improving best-reply
   path to the unique survivor in a dominance-solvable game. Study order
   independence under strict dominance and give a weak-dominance counterexample.
