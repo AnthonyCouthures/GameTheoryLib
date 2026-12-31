@@ -323,7 +323,7 @@ GameTheoryLib/
 │       │   ├── Cesaro.lean                 equivalence with Cesàro convergence in beliefs
 │       │   ├── Equivalence.lean            transfer under mixed best-response equivalence
 │       │   └── Potential.lean              weighted potentials & identical interests
-│       ├── FictitiousPlayTwoPlayer.lean (umbrella)
+│       ├── FictitiousPlayTwoPlayer.lean (umbrella, also re-exports FictitiousPlay)
 │       └── FictitiousPlayTwoPlayer/
 │           ├── Switching.lean              improvement principle & eventual constancy
 │           ├── Classification.lean         nondegenerate 2×2 games under best-response equivalence
@@ -829,6 +829,12 @@ library grows.
   ~600 lines or introduces heavier mathematical dependencies (e.g., topology,
   Hilbert spaces, measure theory). Both modes of `node check.mjs` reject
   library modules over 650 lines, including comments and blank lines.
+* **Fictitious play imports.** The two-player umbrella keeps its original
+  public import of `GameTheoryLib.Repeated.Learning.FictitiousPlay`, including
+  the Cesàro criterion. For that criterion alone, import
+  `GameTheoryLib.Repeated.Learning.FictitiousPlay.Cesaro`. Clients that used
+  bimatrix decomposition through the old two-player module should import
+  `GameTheoryLib.NormalForm.Decomposition.Bimatrix` directly.
 * **General statements & zero `sorry`:** Prefer `Finite` over `Fintype` and
   `Preorder` over `LinearOrder` when the proof permits; split `∧`-bundles of 3+
   facts; ban `@`-plumbing in public signatures; reject `sorry`/`admit` via

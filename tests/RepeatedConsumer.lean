@@ -543,7 +543,7 @@ example {u w : ℕ → ℝ} (hu : ∀ t, u t = 0 ∨ u t = 1) (hw : ∀ t, w t =
       0 ≤ (∑ k ∈ range (t + 1), a k) / ((t : ℝ) + 1) := by
     refine div_nonneg (sum_nonneg fun k _ => ?_) (by positivity)
     rcases ha k with h | h <;> simp [h]
-  simpa only [sub_zero] using (TwoPlayerGame.tendsto_gaps_zero_twoByTwo_pos hu hw hr
+  simpa only [sub_zero] using (TwoPlayerGame.tendsto_gaps_zero_twoByTwo hu hw hr
     (fun t h => ((nonneg hw t).not_gt h).elim) hc (fun t h => ((nonneg hu t).not_gt h).elim)).1
 
 -- Every nondegenerate 2×2 game has the fictitious play property (Miyasawa's theorem).

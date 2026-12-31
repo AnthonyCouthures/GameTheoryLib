@@ -172,6 +172,10 @@ function checkConventions() {
         expected.add(moduleName(dir + '/' + entry.name))
       }
     }
+    // This path publicly imported general fictitious play before the module split.
+    if (dir === 'GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer') {
+      expected.add('GameTheoryLib.Repeated.Learning.FictitiousPlay')
+    }
     expectedUmbrellaImports.set(umbrella, expected)
   }
 

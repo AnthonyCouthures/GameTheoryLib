@@ -220,7 +220,7 @@ theorem hasFictitiousPlayProperty_zeroSum (Z : ZeroSumGame (Fin 2) (Fin 2) ℝ)
         rw [hc] at hbr; linarith only [hlt, hbr]
     simp [w, heq]
   obtain ⟨hrow_lim, hcol_lim⟩ :=
-    tendsto_gaps_zero_twoByTwo_pos hu01 hw01 hbrU_pos hbrU_neg hbrW_pos hbrW_neg
+    tendsto_gaps_zero_twoByTwo hu01 hw01 hbrU_pos hbrU_neg hbrW_pos hbrW_neg
   filter_upwards [hrow_lim.eventually (gt_mem_nhds (div_pos hε hα')),
     hcol_lim.eventually (gt_mem_nhds (div_pos hε hα'))] with t hrt hct
   rw [lt_div_iff₀ hα'] at hrt hct

@@ -35,7 +35,7 @@ private theorem tendsto_average_of_eventually_eq {a : ℕ → ℝ} {c : ℝ}
 /-- For binary actions following the normalized zero-sum best-response rules,
 both players' deviation gains vanish. The thresholds can be inside or outside
 the unit interval, and ties may be broken arbitrarily. -/
-theorem tendsto_gaps_zero_twoByTwo_pos {pStar qStar : ℝ}
+theorem tendsto_gaps_zero_twoByTwo {pStar qStar : ℝ}
     {u w : ℕ → ℝ} (hu01 : ∀ t, u t = 0 ∨ u t = 1) (hw01 : ∀ t, w t = 0 ∨ w t = 1)
     (hbrU_pos : ∀ t, qStar < (∑ k ∈ range (t + 1), w k) / ((t : ℝ) + 1) → u (t + 1) = 1)
     (hbrU_neg : ∀ t, (∑ k ∈ range (t + 1), w k) / ((t : ℝ) + 1) < qStar → u (t + 1) = 0)
