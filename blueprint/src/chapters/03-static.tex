@@ -2535,7 +2535,8 @@ statements here.
   \label{thm:water-filling}
   \lean{GameTheoryLib.MathlibExtras.existsUnique_sum_waterFill_eq, GameTheoryLib.MathlibExtras.isMaxOn_sum_log_iff_exists}
   \leanok
-  Let $\alpha_i > 0$ and $P > 0$. The unique maximizer of $\sum_i \log(\alpha_i + x_i)$ over $x \ge 0$ with
+  Let $i$ range over a nonempty finite set, with $\alpha_i > 0$ and $P > 0$.
+  The unique maximizer of $\sum_i \log(\alpha_i + x_i)$ over $x \ge 0$ with
   $\sum_i x_i \le P$ is $x_i = \max(\nu - \alpha_i, 0)$, where the level $\nu$ is the unique number for which the budget is
   used up~\cite[Example~5.2]{BoydVandenberghe2004}.
 \end{theorem}
@@ -2552,17 +2553,21 @@ statements here.
   \lean{GameTheoryLib.Examples.PowerControl.exists_isNashEquilibrium_iff, GameTheoryLib.Examples.PowerControl.isNashEquilibrium_iff, GameTheoryLib.Examples.PowerControl.existsUnique_isNashEquilibrium_boundedGame}
   \leanok
   \uses{thm:standard-best-response}
-  Let $K \ge 1$ users with gains $h_i$ and noise $s$ maximize $R_i f(\gamma_i) / p_i$, where
-  $\gamma_i = h_i p_i / (s + \sum_{j \ne i} h_j p_j)$. Let $f(x) / x$ increase strictly up to $\beta$ and be smaller above
-  $\beta$. An equilibrium exists if and only if $(K - 1) \beta < 1$, and then
-  $h_i p_i = \beta s / (1 - (K - 1) \beta)$. With power limits there is always exactly one equilibrium.
+  Let $K \ge 1$ users have positive gains $h_i$, rates $R_i$ and noise power $s$. Each chooses $p_i \ge 0$
+  to maximize $R_i f(\gamma_i) / p_i$, where $\gamma_i = h_i p_i / (s + \sum_{j \ne i} h_j p_j)$.
+  Take the payoff at $p_i=0$ and the efficiency at $x=0$ to be zero. Suppose $f(x)/x$ increases strictly on
+  $[0,\beta]$ for some $\beta>0$ and is strictly below $f(\beta)/\beta$ for $x>\beta$.
+  Without power limits, an equilibrium exists if and only if $(K - 1) \beta < 1$, and then
+  $h_i p_i = \beta s / (1 - (K - 1) \beta)$. With positive power limits there is exactly one equilibrium.
 \end{theorem}
 
 \begin{proof}
   \leanok
   \uses{thm:standard-best-response}
-  The best response keeps $\gamma_i = \beta$, so it is $\beta (s + \sum_{j \ne i} h_j p_j) / h_i$. This map is standard.
+  The unconstrained best response sets $\gamma_i = \beta$, so it is $\beta (s + \sum_{j \ne i} h_j p_j) / h_i$.
   Summing the equations $h_i p_i (1 + \beta) = \beta (s + \sum_j h_j p_j)$ gives the condition and the closed form.
+  With a power limit, each user takes the smaller of this best response and their limit.
+  This map is standard and bounded, so Theorem~\ref{thm:standard-best-response} gives uniqueness.
 \end{proof}
 
 \begin{theorem}[Power allocation]

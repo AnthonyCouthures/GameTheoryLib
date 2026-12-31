@@ -648,11 +648,13 @@ finitely many actions.
   The greatest equilibrium rises if payoffs reward higher actions more
   (`IsSupermodular.exists_isNashEquilibrium_ge`). Two-player submodular games also have a pure equilibrium, but
   [three players](GameTheoryLib/Examples/NormalForm/CyclicSubmodular.lean) can have none.
-- [x] **Solve the [water-filling](GameTheoryLib/MathlibExtras/WaterFilling.lean) problem.** The only maximizer of
-  $`\sum_i\log(\alpha_i+x_i)`$ under a budget is $`x_i=\max(\nu-\alpha_i,0)`$ (`isMaxOn_sum_log_iff_exists`).
+- [x] **Solve the [water-filling](GameTheoryLib/MathlibExtras/WaterFilling.lean) problem.** For a nonempty finite
+  set of channels with $\alpha_i>0$ and a positive budget, the unique maximizer of
+  $`\sum_i\log(\alpha_i+x_i)`$ is $`x_i=\max(\nu-\alpha_i,0)`$ (`isMaxOn_sum_log_iff_exists`).
 
-**Examples.** In [energy-efficient power control](GameTheoryLib/Examples/NormalForm/PowerControl.lean), $K$ users have an
-equilibrium if and only if $(K-1)\beta<1$, where $\beta$ is the most efficient ratio of signal to interference. In
+**Examples.** In [energy-efficient power control](GameTheoryLib/Examples/NormalForm/PowerControl.lean), assume positive
+gains, rates and noise power, with efficiency peaking at $\beta$ as in `IsPeak`. Without power limits, $K\ge 1$ users
+have an equilibrium if and only if $(K-1)\beta<1$. With positive limits there is exactly one equilibrium. In
 [power allocation over parallel channels](GameTheoryLib/Examples/NormalForm/PowerAllocation.lean) with positive gains
 and noise powers, the equilibria are exactly the maximizers of a concave potential. With positive budgets and at
 least one channel, each user's best response is given by water-filling.

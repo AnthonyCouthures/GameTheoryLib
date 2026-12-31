@@ -8,7 +8,8 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Water-filling
 
-Water-filling splits a budget `P` over finitely many terms to maximize `∑ i, log (α i + x i)`.
+Water-filling splits a budget `P` over a nonempty finite set of channels with `α i > 0`
+to maximize `∑ i, log (α i + x i)`.
 The solution raises every `α i` below a common level `ν` up to that level, so
 `x i = max (ν - α i) 0`. For `P > 0` the level is unique, and the maximizer is unique as well.
 
@@ -34,7 +35,7 @@ omit [Fintype ι] in
 theorem waterFill_nonneg (α : ι → ℝ) (ν : ℝ) (i : ι) : 0 ≤ waterFill α ν i :=
   le_max_right _ _
 
-/-- Every nonnegative budget is used up at some level. -/
+/-- With at least one channel, every nonnegative budget is used up at some level. -/
 theorem exists_sum_waterFill_eq [Nonempty ι] (α : ι → ℝ) (hP : 0 ≤ P) :
     ∃ ν, ∑ i, waterFill α ν i = P := by
   obtain ⟨j, hj⟩ := Finite.exists_min α

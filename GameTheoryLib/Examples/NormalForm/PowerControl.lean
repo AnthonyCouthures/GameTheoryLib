@@ -17,10 +17,11 @@ ratio of the received power `h i * p i` to the noise plus the received powers of
 payoff is the rate of successful transmission per unit of power, where `f` maps the ratio to the
 success rate.
 
-The best response keeps the ratio at the value `β` that maximizes `f x / x`. This map is standard,
-so there is at most one equilibrium. For `K` users one exists if and only if `(K - 1) * β < 1`,
-and it equalizes the received powers. If powers are bounded, there is always exactly one
-equilibrium.
+Assume positive gains, noise power and transmission rates, with `IsPeak f β`. The unconstrained
+best response sets the ratio to `β` and defines a standard map. For `K ≥ 1` users an equilibrium
+exists if and only if `(K - 1) * β < 1`, and it equalizes the received powers. With positive power
+limits, each user takes the smaller of the unconstrained best response and their limit. The
+resulting game has exactly one equilibrium.
 -/
 
 namespace GameTheoryLib.Examples.PowerControl
@@ -222,8 +223,8 @@ theorem isBestResponse_boundedGame_iff (hh : ∀ i, 0 < h i) (hs : 0 < s) (hR : 
     · rw [hb]
     · exact (key hb).le
 
-/-- **With power limits there is exactly one equilibrium**, and best-response play converges to
-it from every start. -/
+/-- **With positive power limits there is exactly one equilibrium**, and best-response play
+converges to it from every start. -/
 theorem existsUnique_isNashEquilibrium_boundedGame (hh : ∀ i, 0 < h i) (hs : 0 < s)
     (hR : ∀ i, 0 < R i) (hf : IsPeak f β) {P : N → ℝ≥0} (hP : ∀ i, 0 < P i) :
     ∃ p : ∀ i, Set.Iic (P i), (∀ q, (boundedGame h s R f P).IsNashEquilibrium q ↔ q = p) ∧
