@@ -130,18 +130,12 @@ ${themeButton()}
 <footer><div class="wrap foot">
   <div class="foot-brand">${brand(20)}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
   <div class="foot-links">
+    <a href="index.html#cite">Cite</a>
     <a href="${docsIndex}"${newTab('docs')}>API Docs${tabArrow('docs')}</a>
     <a href="${blueprintIndex}"${newTab('blueprint')}>Blueprint${tabArrow('blueprint')}</a>
     <a href="${blueprintPdf}">PDF</a>
-    <a href="dependencies.html">Dependencies</a>
-    <a href="examples.html">Examples</a>
-    <a href="papers.html">Papers</a>
-    <a href="formalize.html">Formalize</a>
-    <a href="progress.html">Progress</a>
-    <a href="start.html">Get Started</a>
-    <a href="about.html">About</a>
-    <a href="index.html#cite">Cite</a>
     <a href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 12)}</a>
+    <a href="about.html">About</a>
   </div>
 </div></footer>`
 

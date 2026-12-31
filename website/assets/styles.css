@@ -1864,6 +1864,7 @@ input.ps-search {
   .atlas-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 580px) {
+  .foot-links { column-gap: .75rem }
   .tracks { grid-template-columns: 1fr }
   .paper-index { grid-template-columns: 1fr }
   .paper-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
