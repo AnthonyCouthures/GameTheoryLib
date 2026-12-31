@@ -1,3 +1,4 @@
+import { brand } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
 import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
@@ -91,8 +92,6 @@ function repoBlobUrl(manifest, file, line) {
   const ref = manifest.commit || 'main'
   return `${base}/blob/${ref}/${file}${line ? '#L' + line : ''}`
 }
-
-const MARK_SVG = `<svg class="mark" aria-hidden="true" width="24" height="24" viewBox="0 0 42 42"><path d="M5 30 18 5l19 11-13 21L5 30l32-14M18 5l6 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2"/><circle cx="18" cy="5" r="4.3" fill="currentColor"/><circle cx="37" cy="16" r="4.3" fill="currentColor"/><circle cx="24" cy="37" r="4.3" fill="currentColor"/><circle cx="5" cy="30" r="4.3" fill="currentColor"/><circle cx="21.4" cy="22.8" r="4.3" class="mark-dot"/></svg>`
 
 const BUILTIN_THEME_BTN = `<button type="button" id="theme" aria-label="Switch theme" title="Switch theme">
   <svg class="theme-light" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
@@ -355,10 +354,10 @@ export function renderHtmlReport(
     /* Native GameTheoryLib topbar */
     header.topbar { border-bottom: 1px solid var(--line); background: var(--surface); position: relative; z-index: 40 }
     .bar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 6px 0 }
-    .brand { display: inline-flex; align-items: center; gap: 8px; font: 700 1.04rem/1 var(--sans); letter-spacing: -.025em; color: var(--ink); white-space: nowrap }
+    .brand { display: inline-flex; align-items: baseline; gap: .13em; font: 400 1.26rem/1 var(--sans); letter-spacing: -.02em; color: var(--ink); white-space: nowrap }
     .brand:hover { color: var(--accent); text-decoration: none }
-    .brand .mark { color: var(--mark); flex-shrink: 0 }
-    .brand .mark-dot { fill: var(--mark-dot) }
+    .brand .mark { width: auto; height: .76em; color: var(--mark); flex-shrink: 0 }
+    .brand .mark-accent { color: var(--mark-dot) }
     .top-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: .89rem }
     .top-nav a { color: var(--ink); font-weight: 500; padding: 14px 0; position: relative }
     .top-nav a:hover { color: var(--accent); text-decoration: none }
@@ -545,7 +544,7 @@ export function renderHtmlReport(
 <body>
   <header class="topbar">
     <div class="wrap bar">
-      <a class="brand" href="${esc(homeHref)}">${MARK_SVG}<span>GameTheoryLib</span></a>
+      ${brand(esc(homeHref))}
       <nav class="top-nav" aria-label="Paper navigation">
         ${topNavItems}
       </nav>

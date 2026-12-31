@@ -60,10 +60,10 @@
     /* Native GameTheoryLib topbar */
     header.topbar { border-bottom: 1px solid var(--line); background: var(--surface); position: relative; z-index: 40 }
     .bar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 6px 0 }
-    .brand { display: inline-flex; align-items: center; gap: 8px; font: 700 1.04rem/1 var(--sans); letter-spacing: -.025em; color: var(--ink); white-space: nowrap }
+    .brand { display: inline-flex; align-items: baseline; gap: .13em; font: 400 1.26rem/1 var(--sans); letter-spacing: -.02em; color: var(--ink); white-space: nowrap }
     .brand:hover { color: var(--accent); text-decoration: none }
-    .brand .mark { color: var(--mark); flex-shrink: 0 }
-    .brand .mark-dot { fill: var(--mark-dot) }
+    .brand .mark { width: auto; height: .76em; color: var(--mark); flex-shrink: 0 }
+    .brand .mark-accent { color: var(--mark-dot) }
     .top-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: .89rem }
     .top-nav a { color: var(--ink); font-weight: 500; padding: 14px 0; position: relative }
     .top-nav a:hover { color: var(--accent); text-decoration: none }
@@ -250,7 +250,7 @@
 <body>
   <header class="topbar">
     <div class="wrap bar">
-      <a class="brand" href="https://gametheorylib.org/"><svg class="mark" aria-hidden="true" width="24" height="24" viewBox="0 0 42 42"><path d="M5 30 18 5l19 11-13 21L5 30l32-14M18 5l6 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2"/><circle cx="18" cy="5" r="4.3" fill="currentColor"/><circle cx="37" cy="16" r="4.3" fill="currentColor"/><circle cx="24" cy="37" r="4.3" fill="currentColor"/><circle cx="5" cy="30" r="4.3" fill="currentColor"/><circle cx="21.4" cy="22.8" r="4.3" class="mark-dot"/></svg><span>GameTheoryLib</span></a>
+      <a class="brand" href="https://gametheorylib.org/" aria-label="GameTheoryLib"><svg class="mark" aria-hidden="true" width="53" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="1.85 6.75 272.2 82.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5"><path d="M70.9 29 38 10 5.1 29v38L38 86l32.9-19V48H54M85.5 12l30 72 30-72M100.5 48h30M145.5 84V12l30 38 30-38v72M224.8 12h46v72h-46M232.8 48h38"/><circle class="mark-accent" cx="38" cy="48" r="7" fill="currentColor" stroke="none"/></svg><span>TheoryLib</span></a>
       <nav class="top-nav" aria-label="Paper navigation">
         <a class="nav-back" href="https://gametheorylib.org/papers.html">← All papers</a>
         <a href="#" aria-current="page">Audit Report</a>
