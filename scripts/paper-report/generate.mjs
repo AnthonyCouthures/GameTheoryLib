@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -8,14 +8,14 @@ import { renderDepGraphHtml } from './render-dep-graph.mjs'
 import { renderHtmlReport } from './render-html.mjs'
 import { renderLatexReport } from './render-latex.mjs'
 import { renderReadme, summarizeCounts } from './render-readme.mjs'
+import { catalogInspection } from './verification.mjs'
 
-export { buildGraph, renderBlueprintSvg, renderDepGraphHtml, renderDot, renderHtmlReport, renderLatexReport, renderReadme, summarizeCounts }
+export { buildGraph, catalogInspection, renderBlueprintSvg, renderDepGraphHtml, renderDot, renderHtmlReport, renderLatexReport, renderReadme, summarizeCounts }
 
 /** Parse either raw JSON or `PAPER_INSPECT <json>` stdout from InspectPaper.lean. */
 export function parseInspectFile(text) {
-  const clean = text.replace(/^\uFEFF/, '')
-  const line = clean.split(/\r?\n/).find(l => l.startsWith('PAPER_INSPECT '))
-  return JSON.parse(line ? line.slice('PAPER_INSPECT '.length) : clean)
+  // Parse the entire file so a second inspection can never be silently discarded.
+  return JSON.parse(text.trim().replace(/^PAPER_INSPECT[ \t]+/, ''))
 }
 
 /** Generate all human-friendly audit report artifacts into `outDir`. */
@@ -47,30 +47,30 @@ if (isCli) {
     options: {
       manifest: { type: 'string', short: 'm' },
       inspect: { type: 'string', short: 'i' },
+      catalog: { type: 'boolean', default: false },
       audit: { type: 'string', short: 'a' },
       out: { type: 'string', short: 'o', default: '.' },
       dot: { type: 'boolean', default: false },
     },
   })
-  if (!values.manifest) {
-    console.error('Usage: node generate.mjs --manifest paper.json [--inspect inspect.json] [--audit BLIND_AUDIT.md] [--out dir] [--dot]')
+  if (!values.manifest || (values.catalog && values.inspect !== undefined)) {
+    console.error('Usage: node generate.mjs --manifest paper.json [--inspect inspect.json | --catalog] [--audit BLIND_AUDIT.md] [--out dir] [--dot]')
     process.exit(1)
   }
   const manifest = JSON.parse(readFileSync(values.manifest, 'utf8'))
-  const inspect = values.inspect && existsSync(values.inspect)
-    ? parseInspectFile(readFileSync(values.inspect, 'utf8'))
-    : null
-  const blindAuditMd = values.audit && existsSync(values.audit)
-    ? readFileSync(values.audit, 'utf8')
-    : ''
+  const inspect = values.catalog
+    ? catalogInspection((await import('../../website/lib/catalog.mjs')).catalog())
+    : values.inspect === undefined ? null : parseInspectFile(readFileSync(values.inspect, 'utf8'))
+  const blindAuditMd = values.audit === undefined ? '' : readFileSync(values.audit, 'utf8')
   const outDir = resolve(values.out)
   const { graph, counts } = generateReport({ manifest, inspect, blindAuditMd, outDir, useDot: values.dot })
-  const status = graph.hasUnexpectedAxioms
-    ? `WARNING: ${graph.unexpectedAxioms.length} non-standard axiom(s) detected`
-    : 'PASS: 0 sorry, standard axioms only'
+  const audit = graph.verification
   console.log(`\nPaper Audit Report generated in ${outDir}`)
   console.log(`  Scorecard : ${counts.proved} proved · ${counts.fixed} fixed · ${counts.counterexample} counterexamples · ${counts.out_of_scope} out of scope`)
   console.log(`  Blueprint : ${graph.nodes.length} nodes · ${graph.edges.length} edges`)
-  console.log(`  Axioms    : ${status}`)
+  console.log(`  Axioms    : ${audit.summary} (${audit.source})`)
+  if (audit.missing.length) console.log('  Missing   : ' + audit.missing.join(', '))
+  for (const finding of graph.unexpectedAxioms) console.error('  Unexpected: ' + finding)
+  if ((values.catalog || values.inspect !== undefined) && audit.status !== 'Verified') process.exitCode = 1
   console.log('  Files     : dep_graph.html, dep_graph.svg, dep_graph.dot, README.md, AUDIT_REPORT.html, AUDIT_REPORT.tex\n')
 }

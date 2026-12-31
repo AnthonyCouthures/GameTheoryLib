@@ -58,10 +58,10 @@ Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
 \sloppy
 \maketitle
 
-\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.8pt, arc=4pt, left=10pt, right=10pt, top=7pt, bottom=7pt, title={\sffamily\bfseries Verification Certificate}]
+\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.8pt, arc=4pt, left=10pt, right=10pt, top=7pt, bottom=7pt, title={\sffamily\bfseries Lean Axiom Check and Paper Status}]
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
-\textbf{Axiom audit:} & \bppill{bpProvedBg}{bpProvedStroke}{PASS} \,Zero \texttt{sorry}; only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) \\
+\textbf{Axiom audit:} & Verified $\cdot$ 7/7 results checked $\cdot$ only standard axioms (website/catalog.json) \\
 \textbf{Scorecard:} & 4 proved as stated $\cdot$ 1 proved (fixed) $\cdot$ 2 counterexamples $\cdot$ 1 out of scope \\
 \textbf{Findings:} & 3 discrepancies \\
 \textbf{Environment:} & Lean v4.36.0 $\cdot$ GameTheoryLib (\texttt{main}) \\
@@ -86,18 +86,18 @@ Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
   bpthm/.style={ellipse, draw, line width=0.95pt, align=center, font=\sffamily\scriptsize\bfseries, inner sep=3pt, minimum height=0.76cm},
   bpedge/.style={->, draw=bpEdge, line width=0.75pt}
 ]
-  \node[bpdef, fill=bpProvedFill, draw=bpProvedStroke] (n0) at (8.32,6.79) {Beliefs \& FPP};
-  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n1) at (4.36,4.83) {Lemma 1};
-  \node[bpthm, fill=bpCounterFill, draw=bpCounterStroke] (n2) at (11.94,4.83) {Eq. (1.6) Bound};
-  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n3) at (10.30,2.87) {Theorem A};
-  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n4) at (10.70,0.90) {Remark 1 (Miyasawa)};
-  \node[bpthm, fill=bpFixedFill, draw=bpFixedStroke] (n5) at (7.98,4.83) {Remark 2 (Ties)};
-  \node[bpthm, fill=bpCounterFill, draw=bpCounterStroke] (n6) at (6.68,2.87) {Remark 3 (FPPS)};
-  \node[bpthm, fill=bpScopeFill, draw=bpScopeStroke, dashed] (n7) at (6.02,0.90) {Remark 3 Conjectures};
-  \node[bpdef, fill=bpLibFill, draw=bpLibStroke] (n8) at (2.45,8.87) {Identical-Interests\\Game};
-  \node[bpthm, fill=bpLibFill, draw=bpLibStroke] (n9) at (6.82,8.87) {Weighted Potential\\FPP};
-  \node[bpdef, fill=bpLibFill, draw=bpLibStroke] (n10) at (10.87,8.87) {Fictitious Play};
-  \node[bpthm, fill=bpLibFill, draw=bpLibStroke] (n11) at (14.52,8.87) {2x2 Dichotomy};
+  \node[bpdef, fill=bpProvedFill, draw=bpProvedStroke] (n0) at (8.39,6.79) {Beliefs \& FPP};
+  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n1) at (4.44,4.83) {Lemma 1};
+  \node[bpthm, fill=bpCounterFill, draw=bpCounterStroke] (n2) at (12.01,4.83) {Eq. (1.6) Bound};
+  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n3) at (10.37,2.87) {Theorem A};
+  \node[bpthm, fill=bpProvedFill, draw=bpProvedStroke] (n4) at (10.78,0.90) {Remark 1 (Miyasawa)};
+  \node[bpthm, fill=bpFixedFill, draw=bpFixedStroke] (n5) at (8.05,4.83) {Remark 2 (Ties)};
+  \node[bpthm, fill=bpCounterFill, draw=bpCounterStroke] (n6) at (6.76,2.87) {Remark 3 (FPPS)};
+  \node[bpthm, fill=bpScopeFill, draw=bpScopeStroke, dashed] (n7) at (6.10,0.90) {Remark 3 Conjectures};
+  \node[bpdef, fill=bpLibFill, draw=bpLibStroke] (n8) at (2.45,8.81) {Identical-Interests\\Game};
+  \node[bpthm, fill=bpLibFill, draw=bpLibStroke] (n9) at (6.89,8.81) {Exact Potential FPP};
+  \node[bpdef, fill=bpLibFill, draw=bpLibStroke] (n10) at (11.02,8.81) {Fictitious Play};
+  \node[bpthm, fill=bpLibFill, draw=bpLibStroke] (n11) at (14.67,8.81) {2x2 Dichotomy};
   \draw[bpedge] (n0) -- (n2);
   \draw[bpedge] (n0) -- (n1);
   \draw[bpedge] (n0) -- (n5);
@@ -132,8 +132,8 @@ Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
 \end{center}
 
 \Needspace{0.3\textheight}
-\section*{Summary of Verified Paper Results}\label{sec:map}
-{\small\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration. Some results link to a finding that explains them.}
+\section*{Summary of Paper Results}\label{sec:map}
+{\small\color{bpMuted} The authors classify the listed results. Parenthesized names link to the corresponding Lean declarations. Some results link to a finding that explains them.}
 
 \medskip
 \renewcommand{\arraystretch}{1.35}
@@ -182,7 +182,7 @@ Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
 \textbf{Printed in paper:} With payoffs bounded by $2^{-n}$, eq. (1.6) claims $U(f(t+1)) - U(f(t)) \ge \frac{1}{t+1}\sum_i (v^i(f(t)) - U(f(t))) - \frac{1}{(t+1)^2}$.
 
 \medskip
-\textbf{Machine-checked counterexample:} 3 players with actions $\{0, 1\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.
+\textbf{Counterexample:} 3 players with actions $\{0, 1\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.
 
 \medskip
 \textbf{Suggested LaTeX revision:} Replace $-\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).
@@ -230,7 +230,7 @@ Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
 \textbf{Printed in paper:} Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.
 
 \medskip
-\textbf{Machine-checked counterexample:} The symmetric $2 \times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6's rule (no FPPS), whereas $T(x) = x + 7\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).
+\textbf{Counterexample:} The symmetric $2 \times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6's rule (no FPPS), whereas $T(x) = x + 7\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).
 
 \medskip
 \textbf{Suggested LaTeX revision:} Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \alpha_i u^i(y) + \beta_i(y^{-i})$ with $\alpha_i > 0$ (which preserve expected-payoff best responses).
@@ -259,16 +259,16 @@ Built on: \href{https://gametheorylib.org/}{GameTheoryLib}~\cite{gametheorylib}}
 \rowcolors{1}{}{}
 
 \begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt]
-\textbf{\sffamily\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \texttt{sorry} and only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
+\textbf{Lean axiom check} covers the declarations linked to in-scope results. The only permitted axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \medskip
-\textbf{\sffamily\color{bpPlum} What Lean does not automatically check:} Equivalence between Lean definitions and the paper's informal prose, external domain cutoffs or parameters left outside the formal statement, and results marked \emph{Out of scope}. The Blind LaTeX Audit below addresses semantic alignment.
+\textbf{\sffamily\color{bpPlum} What Lean does not automatically check:} Correspondence with the paper, the authors' summaries, status labels and curated graph edges, or results marked \emph{Out of scope}.
 \end{tcolorbox}
 
 \Needspace{0.4\textheight}
 \section*{Blind LaTeX Audit (Technical Appendix)}\label{sec:audit}
 \begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]
-{\small\textbf{Audit protocol:} Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer \& Shapley (1996) by GameTheoryLib maintainers. Because the blind auditor inspects only the \texttt{.lean} source without the paper, internal Lean declaration names may appear below.}
+{\small\textbf{Audit protocol:} Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer \& Shapley (1996) by GameTheoryLib maintainers.}
 \end{tcolorbox}
 
 \medskip
@@ -297,11 +297,10 @@ Reconstructed purely from the formalized code without consulting the source pape
   \item \textbf{Remark 2 --- Ties in the coordination game} ({\footnotesize\texttt{remark2}}): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6's tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.
   \item \textbf{Remark 3 --- Utility transformations} ({\footnotesize\texttt{remark3}}): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.
 \end{itemize}
-\subsection*{3. Non-Vacuity \& Soundness Checks}
+\subsection*{3. Non-vacuity}
 
 \begin{itemize}[leftmargin=1.4em,itemsep=4pt,topsep=4pt]
   \item Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.
-  \item Every theorem depends only on Lean's standard logical axioms ({\footnotesize\texttt{propext}}, {\footnotesize\texttt{Classical.\allowbreak choice}}, {\footnotesize\texttt{Quot.\allowbreak sound}}).
 \end{itemize}
 
 
