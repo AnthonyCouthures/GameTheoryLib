@@ -583,13 +583,15 @@ strategic communication (Phase~5E), both in
     T \;\ge\; \frac{16\,|S|\,L\,C\,D^2}{(1-\beta)^2\varepsilon^2},
   \]
   one of the first $T$ policies is an $\varepsilon$-Nash policy. One can always take
-  $C = 2nR/(1-\beta)$ and $D = 1/\min_s \mu(s)$.
+  $C = 2nR/(1-\beta)$ and $D = 1/\min_s \mu(s)$. The bound on $C$ adapts
+  the argument for rewards in $[0,1]$ in~\cite[Lemma~18]{DingWeiZhangJovanovic2022}.
 \end{theorem}
 
 \begin{proof}
   \leanok
   \uses{thm:markov-potential-smooth, thm:stationary-nash}
-  By the inequality for the projection and Theorem~\ref{thm:markov-potential-smooth}, a round of
+  By the projection estimate of~\cite[Lemma~3.6]{Bubeck2015} and
+  Theorem~\ref{thm:markov-potential-smooth}, a round of
   length $d$ raises $\Phi_\mu$ by at least $\frac L2 d^2$. So one of the first $T$ rounds has
   $d^2 \le 2C/(LT)$. The policy before this round is $2\sqrt{2|S|}\,Ld$-stationary. Apply
   Theorem~\ref{thm:stationary-nash}.

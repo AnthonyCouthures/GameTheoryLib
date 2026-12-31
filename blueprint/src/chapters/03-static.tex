@@ -23,6 +23,11 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Potential.Concave},
         \leanmod{GameTheoryLib.NormalForm.Potential.CrossDerivative},
         \leanmod{GameTheoryLib.NormalForm.Potential.Approximate}.
+  \item \textbf{Optimization background.} For duality and optimality conditions
+        see~\cite[Chapter~5]{BoydVandenberghe2004} and the modules
+        \leanmod{GameTheoryLib.MathlibExtras.LinearProgramming},
+        \leanmod{GameTheoryLib.MathlibExtras.ConvexDuality} and
+        \leanmod{GameTheoryLib.MathlibExtras.KKT}.
   \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.MathlibExtras.GenericMatrix},
         \leanmod{GameTheoryLib.MathlibExtras.SimplexSlice},
@@ -948,7 +953,9 @@ This chapter develops Phase~2 of GameTheoryLib:
     \item Let finitely many players choose from sets $K_i$ in real normed spaces, and
           let $P$ be an ordinal potential that is concave on $K = \prod_i K_i$. If $P$ is
           differentiable at $x \in K$, then $x$ is a pure Nash equilibrium if and only if
-          $x$ maximizes $P$ on $K$.
+          $x$ maximizes $P$ on $K$. For the related question about exact potentials
+          and mixed equilibria, see the account of Neyman~\cite{Neyman1991}
+          in~\cite[footnote~4]{MondererShapley1996}.
     \item If $P$ is strictly concave and differentiable on $K$, there is at most one pure
           Nash equilibrium. If the sets $K_i$ are also nonempty and compact, there is
           exactly one.
@@ -1061,7 +1068,8 @@ This chapter develops Phase~2 of GameTheoryLib:
   \leanok
   \uses{def:potential-games}
   A profile is an \emph{$\varepsilon$-equilibrium} if no player gains more than
-  $\varepsilon$ by a unilateral move. Let $\Phi$ be an exact potential with values in an
+  $\varepsilon$ by a unilateral move~\cite[Definition~2.9]{LaChewSoong2016}.
+  Let $\Phi$ be an exact potential with values in an
   Archimedean ordered group, and let $\varepsilon > 0$.
   \begin{enumerate}
     \item If $\Phi$ is bounded above, there is no infinite sequence of unilateral moves
@@ -1749,8 +1757,8 @@ weights are equal and cancel from the harmonicity test.
     \sum_s \mu(s)\bigl(u_i(f(s_i),s_{-i})-u_i(s)\bigr)\leq\varepsilon
   \]
   for every player and every such function $f$. At $\varepsilon=0$
-  this is a correlated equilibrium (CE). Only the support of $\mu$
-  needs to be finite.
+  this is a correlated equilibrium (CE)~\cite[Definitions~8.4 and~8.6]{MaschlerSolanZamir2020}.
+  Only the support of $\mu$ needs to be finite.
 \end{definition}
 
 \begin{proposition}[Departure functions and product laws]
@@ -1763,7 +1771,7 @@ weights are equal and cancel from the harmonicity test.
   Nash equilibrium at the same
   tolerance. A uniform payoff error $\delta$ increases either tolerance
   by at most $2\delta$. Identical unilateral differences preserve CE.
-  Exact CE is equivalent to the nonnegativity of each loss
+  Exact CE is equivalent to the nonnegativity of each loss~\cite[Theorem~8.5]{MaschlerSolanZamir2020}
   \[
     L_{iab}(\mu)=\sum_{s:s_i=a}\mu(s)\bigl(u_i(s)-u_i(b,s_{-i})\bigr).
   \]

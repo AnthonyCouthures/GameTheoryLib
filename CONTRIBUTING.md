@@ -61,6 +61,9 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   clear module header (`/-! # Title ... -/`) and declaration docstrings
   (`/-- ... -/`). For textbook or paper results, end the docstring with
   `Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.`
+  Give each cited work a [role and scope](REFERENCES.md#choosing-a-role) and
+  add its full title and publication year to [the bibliography](blueprint/src/references.bib).
+  Identify the version used when numbering differs between editions or drafts.
   `doc-gen4` (under `docbuild/`) generates the full `/docs/` API reference and
   [website/Inspect.lean](website/Inspect.lean) extracts summaries and proof
   dependencies — you do **not** need to edit `website/lib/notes.mjs` for new

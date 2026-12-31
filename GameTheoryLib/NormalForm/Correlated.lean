@@ -35,8 +35,8 @@ def IsApproxCCE (μ : StdSimplex ℝ G.Profile) (ε : ℝ) : Prop :=
 /-- Independent mixed strategies form an `ε`-coarse correlated equilibrium if and only if
 they form an `ε`-equilibrium of the mixed extension.
 
-Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1, for correlated
-equilibria, see `isApproxCE_independentProduct_iff`. -/
+Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1,
+for the coarse equilibrium condition at zero tolerance. -/
 theorem isApproxCCE_independentProduct_iff [Fintype N] (p : G.mixedExtension.Profile)
     (ε : ℝ) :
     G.IsApproxCCE (independentProduct p) ε ↔ G.mixedExtension.IsApproxNashEquilibrium ε p := by
@@ -50,7 +50,10 @@ theorem isApproxCCE_independentProduct_iff [Fintype N] (p : G.mixedExtension.Pro
   · exact fun h a => h (.single a)
 
 /-- A player can condition a deviation on their own recommendation. The
-tolerance bounds the expected gain of the entire departure function. -/
+tolerance bounds the expected gain of the entire departure function.
+
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §8.2, Definitions 8.4
+and 8.6. Here we allow a tolerance `ε` in the obedience condition. -/
 def IsApproxCE (μ : StdSimplex ℝ G.Profile) (ε : ℝ) : Prop :=
   ∀ i (f : G.strategy i → G.strategy i),
     (μ.iConvexComb fun s => G.payoff (deviate s i (f (s i))) i) ≤
@@ -58,8 +61,7 @@ def IsApproxCE (μ : StdSimplex ℝ G.Profile) (ε : ℝ) : Prop :=
 
 /-- Aumann correlated equilibrium of a finitely supported joint law.
 
-Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
-Games: Harmonic and Potential Games* (2011), §5.2.2, Definition 5.1(ii). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §8.2, Definition 8.6. -/
 def IsCorrelatedEquilibrium (μ : StdSimplex ℝ G.Profile) : Prop := G.IsApproxCE μ 0
 
 /-- A constant departure function ignores the recommendation. -/
@@ -70,7 +72,8 @@ theorem IsApproxCE.isApproxCCE {G : StrategicGame N ℝ} {μ : StdSimplex ℝ G.
 /-- Resampling the recommendation independently of the opponents makes
 each departure function a mixture of fixed deviations.
 
-Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1. -/
+Reference: Roughgarden, *Intrinsic Robustness of the Price of Anarchy* (2015), §3.1,
+for the product-law equivalence at zero tolerance. -/
 theorem isApproxCE_independentProduct_iff [Fintype N] (p : G.mixedExtension.Profile)
     (ε : ℝ) :
     G.IsApproxCE (independentProduct p) ε ↔ G.mixedExtension.IsApproxNashEquilibrium ε p := by
@@ -84,8 +87,9 @@ theorem isApproxCE_independentProduct_iff [Fintype N] (p : G.mixedExtension.Prof
 
 /-- A product law is correlated exactly at mixed Nash equilibrium.
 
-Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
-Games: Harmonic and Potential Games* (2011), §5.2.2, Definition 5.1. -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §8.2, Theorem 8.7
+for the implication from mixed Nash to correlated equilibrium. Roughgarden,
+*Intrinsic Robustness of the Price of Anarchy* (2015), §3.1, gives both directions. -/
 theorem isCorrelatedEquilibrium_independentProduct_iff [Fintype N]
     (p : G.mixedExtension.Profile) :
     G.IsCorrelatedEquilibrium (independentProduct p) ↔ G.mixedExtension.IsNashEquilibrium p := by
@@ -94,8 +98,8 @@ theorem isCorrelatedEquilibrium_independentProduct_iff [Fintype N]
 /-- At zero tolerance one can test the switch from each single recommendation
 to each alternative separately. Zero-probability recommendations contribute zero.
 
-Reference: Candogan, Menache, Ozdaglar & Parrilo, *Flows and Decompositions of
-Games: Harmonic and Potential Games* (2011), §5.2.2, Definition 5.1(ii). -/
+Reference: Maschler, Solan & Zamir, *Game Theory* (2nd ed.), §8.2, Theorem 8.5
+and equation (8.9). -/
 theorem isCorrelatedEquilibrium_iff (μ : StdSimplex ℝ G.Profile) :
     G.IsCorrelatedEquilibrium μ ↔ ∀ i (a b : G.strategy i),
       0 ≤ μ.iConvexComb ({s : G.Profile | s i = a}.indicator fun s =>
