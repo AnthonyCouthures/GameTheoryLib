@@ -380,7 +380,11 @@ give the unique Nash action pair in each continuation game.
 gives both quadratic costs and rules out profitable history-dependent
 unilateral deviations after every history. In the [scalar example](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean),
 effort prices $(1,2)$ give controls $(-2x/5,-x/5)$ and costs
-$(8x^2/25,6x^2/25)$. The [4C plan](plans/4C.md) records the conventions.
+$(8x^2/25,6x^2/25)$. Assume positive semidefinite state and cross-effort weights
+and positive definite weights on each player's own effort. The recursion is
+[solvable](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean) if the state is scalar, if the players
+have identical costs, or if all effort weights are multiplied by a sufficiently large common factor.
+The [4C plan](plans/4C.md) records the conventions.
 
 In 4D, [static teams](GameTheoryLib/Information/Teams/Defs.lean) minimize
 a common cost under private signals. [Radner optimality](GameTheoryLib/Information/Teams/Radner.lean)

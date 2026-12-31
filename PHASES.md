@@ -923,6 +923,13 @@ each remaining cost with $x^\top P_{i,t}x$ (`costToGo_eq`). Phase 3C then
 rules out improvements by arbitrary unilateral history-dependent policies
 after every history (`le_costToGo`, `isFeedbackNash`).
 
+- [x] **Prove that the recursion is solvable in common cases.** Let the state weights and the
+  cross weights be positive semidefinite and the own effort weights positive definite. Then
+  [only the joint invertibility remains](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean). It holds
+  for a scalar state, for two equal costs, and when the effort weights are multiplied by a large
+  number. In [a game with a planar state](GameTheoryLib/Examples/Dynamic/PlanarLQNash.lean) it
+  fails, and there is no feedback Nash equilibrium.
+
 **Example.** In [the scalar game](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean)
 with $x^+=x+u_1+u_2$ and costs $r_i u_i^2+(x^+)^2$ for $r_i>0$, the gains
 are $(r_2,r_1)/(r_1r_2+r_1+r_2)$. Both unilateral bounds are explicit
