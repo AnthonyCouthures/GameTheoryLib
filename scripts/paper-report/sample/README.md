@@ -18,7 +18,7 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 - **Formalization model / tooling:** Human + AI-assisted (GameTheoryLib maintainers)
 - **Blind audit model:** Independent session (no PDF access)
 - **Human semantic review:** GameTheoryLib maintainers
-- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85) — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
+- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
 - **Errata / author status:** Documented in GameTheoryLib paper notes
 - **License:** Apache-2.0
 
@@ -48,13 +48,13 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 
 | Paper result | Status | Lean declaration | Notes |
 |---|---|---|---|
-| **Beliefs & FPP** | ✅ Proved | [`GameTheoryLib.StrategicGame.HasFictitiousPlayProperty`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L282) | Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. |
-| **Lemma 1** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.lemma1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38) | Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. |
+| **Beliefs & FPP** | ✅ Proved | [`GameTheoryLib.StrategicGame.HasFictitiousPlayProperty`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.lean#L115) | Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. |
+| **Lemma 1** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.lemma1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L40) | Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. |
 | **Eq. (1.6) Bound** | ❌ Counterexample | [`GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102) | 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. |
-| **Theorem A** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.theoremA`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51) | Every finite game with identical interests has the Fictitious Play Property. |
-| **Remark 1 (Miyasawa)** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.remark1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69) | Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. |
-| **Remark 2 (Ties)** | 🔧 Proved (fixed) | [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85) | Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. |
-| **Remark 3 (FPPS)** | ❌ Counterexample | [`GameTheoryLib.Papers.MondererShapley1996b.remark3`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112) | Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. |
+| **Theorem A** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.theoremA`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L53) | Every finite game with identical interests has the Fictitious Play Property. |
+| **Remark 1 (Miyasawa)** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.remark1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L71) | Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. |
+| **Remark 2 (Ties)** | 🔧 Proved (fixed) | [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) | Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. |
+| **Remark 3 (FPPS)** | ❌ Counterexample | [`GameTheoryLib.Papers.MondererShapley1996b.remark3`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L114) | Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. |
 | **Remark 3 Conjectures** | ⏭️ Out of scope | — | Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper. |
 
 ## Verify locally

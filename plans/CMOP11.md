@@ -121,7 +121,7 @@ The [Phase 2D](2D.md) Hodge decomposition now includes the
 | Published `[CMOP11]` Section / Results | Status in `GameTheoryLib` | Notes |
 |---|---|---|
 | §§1–2 Ex. 1.1 and Ex. 2.1 | Proved | [Road-sharing cube](CMOP11-errata.md#road-sharing) and [Battle of the Sexes](CMOP11-errata.md#battle-of-the-sexes), including all edge weights |
-| §2.1 Lemma 2.1 ($\varepsilon$-eq perturbation) | Proved | [Player-specific and uniform bounds](../GameTheoryLib/NormalForm/Potential/Approximate.lean) for pure and mixed play |
+| §2.1 Lemma 2.1 ($\varepsilon$-eq perturbation) | Proved | [Player-specific and uniform bounds](../GameTheoryLib/NormalForm/ApproximateNash.lean) for pure and mixed play |
 | §3 Curl, Laplacians and Thm. 3.1 | Proved | Abstract, finite graph and game graph Helmholtz decompositions (C1a) |
 | §§4.1–4.2 Lemmas 4.1–4.6, Thm. 4.1 | Proved | Player operators, both products, unique normalization, scalar potential and component formulas |
 | §4.2 Prop. 4.1 | Proved | `Dimensions.lean` includes additive identities valid for zero players |

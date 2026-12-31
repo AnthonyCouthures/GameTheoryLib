@@ -519,6 +519,33 @@ example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
     G.ConvergesInBeliefs s ↔ G.ConvergesInBeliefsCesaro s :=
   G.convergesInBeliefs_iff_cesaro
 
+open Filter Topology
+
+-- At the matching-pennies thresholds, the row imbalance is sublinear.
+example {u w X Y : ℕ → ℝ} (hu : ∀ t, u t = 0 ∨ u t = 1) (hw : ∀ t, w t = 0 ∨ w t = 1)
+    (hx : ∀ t, X (t + 1) = X t + (u (t + 1) - 1 / 2))
+    (hy : ∀ t, Y (t + 1) = Y t + (w (t + 1) - 1 / 2))
+    (hr₁ : ∀ t, 0 < Y t → u (t + 1) = 1) (hr₀ : ∀ t, Y t < 0 → u (t + 1) = 0)
+    (hc₀ : ∀ t, 0 < X t → w (t + 1) = 0) (hc₁ : ∀ t, X t < 0 → w (t + 1) = 1) :
+    Tendsto (fun t => X t / ((t : ℝ) + 1)) atTop (𝓝 0) :=
+  (TwoPlayerGame.tendsto_zero_interior_twoByTwo (pStar := 1 / 2) (qStar := 1 / 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) hu hw hx hy hr₁ hr₀ hc₀ hc₁).1
+
+-- At zero thresholds, a positive empirical frequency forces the opponent's next action.
+open Finset in
+example {u w : ℕ → ℝ} (hu : ∀ t, u t = 0 ∨ u t = 1) (hw : ∀ t, w t = 0 ∨ w t = 1)
+    (hr : ∀ t, 0 < (∑ k ∈ range (t + 1), w k) / ((t : ℝ) + 1) → u (t + 1) = 1)
+    (hc : ∀ t, 0 < (∑ k ∈ range (t + 1), u k) / ((t : ℝ) + 1) → w (t + 1) = 0) :
+    let p := fun t : ℕ => (∑ k ∈ range (t + 1), u k) / ((t : ℝ) + 1)
+    let q := fun t : ℕ => (∑ k ∈ range (t + 1), w k) / ((t : ℝ) + 1)
+    Tendsto (fun t => max ((1 - p t) * q t) (-p t * q t)) atTop (𝓝 0) := by
+  have nonneg {a : ℕ → ℝ} (ha : ∀ t, a t = 0 ∨ a t = 1) (t : ℕ) :
+      0 ≤ (∑ k ∈ range (t + 1), a k) / ((t : ℝ) + 1) := by
+    refine div_nonneg (sum_nonneg fun k _ => ?_) (by positivity)
+    rcases ha k with h | h <;> simp [h]
+  simpa only [sub_zero] using (TwoPlayerGame.tendsto_gaps_zero_twoByTwo_pos hu hw hr
+    (fun t h => ((nonneg hw t).not_gt h).elim) hc (fun t h => ((nonneg hu t).not_gt h).elim)).1
+
 -- Every nondegenerate 2×2 game has the fictitious play property (Miyasawa's theorem).
 example (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ) (h : G.IsNondegenerate) :
     G.toStrategicGame.HasFictitiousPlayProperty :=

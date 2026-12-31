@@ -119,7 +119,9 @@ GameTheoryLib/
 ├── NormalForm/                         normal-form representation & general normal-form theory
 │   ├── Basic.lean                        StrategicGame, Profile, deviate, BestResponse, Nash
 │   ├── TwoPlayer.lean                    TwoPlayer, TwoPlayerGame, ZeroSumGame (def) & bridges
-│   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
+│   ├── MixedStrategy.lean                mixed extensions, expectations & two-player payoff formulas
+│   ├── ApproximateNash.lean              ε-equilibria, ε-improvements & payoff perturbations
+│   ├── BestResponseEquivalence.lean      mixed best responses & transfer of approximate equilibria
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
 │   ├── ContinuousGames.lean              mixed equilibria of continuous games
@@ -146,7 +148,7 @@ GameTheoryLib/
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
 │   │   ├── Mixed.lean                      potentials of mixed extensions
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
-│   │   └── Approximate.lean                ε-improvement paths & pure and mixed equilibrium stability
+│   │   └── Approximate.lean                bounded potential paths & re-export of ApproximateNash
 │   ├── ZeroSum.lean                    (umbrella)
 │   ├── ZeroSum/                          zero-sum normal-form theory
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
@@ -315,8 +317,19 @@ GameTheoryLib/
 │       ├── Convergence.lean                dual averaging & variationally stable sets
 │       ├── Decentralized.lean              own gradients, unknown player weights
 │       ├── Potential.lean                  equilibria of concave potential games
-│       ├── FictitiousPlay.lean             beliefs, Cesàro equivalence & identical-interests FPP
-│       └── FictitiousPlayTwoPlayer.lean    2-player improvement principle & Miyasawa's 2×2 FPP
+│       ├── FictitiousPlay.lean          (umbrella)
+│       ├── FictitiousPlay/
+│       │   ├── Basic.lean                  beliefs, existence, convergence criteria & tie-breaking
+│       │   ├── Cesaro.lean                 equivalence with Cesàro convergence in beliefs
+│       │   ├── Equivalence.lean            transfer under mixed best-response equivalence
+│       │   └── Potential.lean              weighted potentials & identical interests
+│       ├── FictitiousPlayTwoPlayer.lean (umbrella)
+│       └── FictitiousPlayTwoPlayer/
+│           ├── Switching.lean              improvement principle & eventual constancy
+│           ├── Classification.lean         nondegenerate 2×2 games under best-response equivalence
+│           ├── Interior.lean               sublinear deviations for interior switching thresholds
+│           ├── Gaps.lean                   vanishing gains for all thresholds
+│           └── Miyasawa.lean               convergence in nondegenerate 2×2 games
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -423,7 +436,7 @@ Active module flow:
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
   Population/Defs + MeanField/Monotone ──► MeanField/Population
-  {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
+  {MathlibExtras/EmpiricalLaw, NormalForm/ApproximateNash} + MeanField/Flow ──► MeanField/FinitePopulation
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
@@ -475,7 +488,7 @@ Active module flow:
   MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedTrajectory
   MathlibExtras/EmpiricalLaw ──► MathlibExtras/ProductLaw
   MathlibExtras/{MetricProjection, NegEntropy} ──► MathlibExtras/SimplexProjection
-  {MathlibExtras/DiscountedTrajectory, NormalForm/Potential/Approximate} + Repeated/Stochastic/NPlayer/Paths
+  {MathlibExtras/DiscountedTrajectory, NormalForm/ApproximateNash} + Repeated/Stochastic/NPlayer/Paths
       ──► Repeated/Stochastic/NPlayer/BestResponse
   NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
   MathlibExtras/{Mixture, ProductLaw} + Repeated/Stochastic/NPlayer/MarkovPotential
@@ -489,13 +502,14 @@ Active module flow:
   MathlibExtras/MarkovLimit + Repeated/StochasticFolk/Patience ──► SecurityLimit
   Repeated/StochasticFolk/{SecurityLimit, Implementation} ──► Limits ──► FolkTheorem ──► Communication
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
-  NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
+  NormalForm/MixedStrategy ──► NormalForm/ApproximateNash ──► NormalForm/{Correlated, BestResponseEquivalence}
+  NormalForm/{ApproximateNash, Potential/Basic} ──► NormalForm/Potential/Approximate
   NormalForm/Correlated ──► NormalForm/Smoothness
   NormalForm/Correlated + Decomposition/Harmonic ──► Decomposition/HarmonicCE
   Decomposition/{Bimatrix,HarmonicCE} ──► Decomposition/BimatrixCE ──► Decomposition/GenericRank
   Decomposition/{Bimatrix,Dimensions} ──► Decomposition/ZeroSum
   NormalForm/Pareto + Decomposition/Hodge ──► Decomposition/Efficiency
-  MathlibExtras/Projection + NormalForm/Potential/Approximate + Decomposition/Operators ──► Decomposition/NearPotential
+  MathlibExtras/Projection + NormalForm/ApproximateNash + Decomposition/Operators ──► Decomposition/NearPotential
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
@@ -509,8 +523,13 @@ Active module flow:
   Repeated/IncompleteInformation/{Informed, Uninformed} ──► Repeated/IncompleteInformation/Value
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
-  NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay
-  NormalForm/Decomposition/Bimatrix + Repeated/Learning/FictitiousPlay ──► Repeated/Learning/FictitiousPlayTwoPlayer
+  NormalForm/ApproximateNash + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay/Basic
+  FictitiousPlay/Basic ──► FictitiousPlay/Cesaro + FictitiousPlayTwoPlayer/Switching
+  NormalForm/BestResponseEquivalence + FictitiousPlay/Basic ──► FictitiousPlay/Equivalence
+  NormalForm/Potential/Mixed + FictitiousPlay/Equivalence ──► FictitiousPlay/Potential
+  NormalForm/BestResponseEquivalence ──► FictitiousPlayTwoPlayer/Classification
+  FictitiousPlayTwoPlayer/Interior ──► FictitiousPlayTwoPlayer/Gaps
+  FictitiousPlay/Potential + FictitiousPlayTwoPlayer/{Classification, Gaps, Switching} ──► FictitiousPlayTwoPlayer/Miyasawa
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
@@ -808,7 +827,8 @@ library grows.
 * **Module sizing:** Keep individual modules cohesive (typically ~50–500 lines).
   Split a module into a subfolder (`Foo/Defs.lean`, `Foo/...`) once it exceeds
   ~600 lines or introduces heavier mathematical dependencies (e.g., topology,
-  Hilbert spaces, measure theory).
+  Hilbert spaces, measure theory). Both modes of `node check.mjs` reject
+  library modules over 650 lines, including comments and blank lines.
 * **General statements & zero `sorry`:** Prefer `Finite` over `Fintype` and
   `Preorder` over `LinearOrder` when the proof permits; split `∧`-bundles of 3+
   facts; ban `@`-plumbing in public signatures; reject `sorry`/`admit` via

@@ -1,7 +1,7 @@
 module
 
+public import GameTheoryLib.NormalForm.ApproximateNash
 public import GameTheoryLib.NormalForm.Decomposition.Operators
-public import GameTheoryLib.NormalForm.Potential.Approximate
 
 import GameTheoryLib.MathlibExtras.Projection
 import Mathlib.Tactic.Abel

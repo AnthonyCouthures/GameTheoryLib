@@ -1269,6 +1269,19 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const localModules = new Set(data.files.map(f => f.name))
   const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
   const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
+
+  // Check compiled transitive imports so a new helper cannot silently undo these boundaries.
+  for (const name of ['NormalForm.ApproximateNash', 'NormalForm.Correlated', 'MeanField.FinitePopulation',
+    'Repeated.Stochastic.NPlayer.BestResponse', 'Repeated.Learning.FictitiousPlay.Basic']) {
+    for (const dep of trace('module-GameTheoryLib.' + name, leanMod)) {
+      assert.ok(!dep.startsWith('module-GameTheoryLib.NormalForm.Potential.'), name + ' depends on ' + dep)
+    }
+  }
+  for (const name of ['FictitiousPlay', 'FictitiousPlayTwoPlayer']) {
+    const deps = trace('module-GameTheoryLib.Repeated.Learning.' + name, leanMod)
+    assert.ok(!deps.has('module-GameTheoryLib.NormalForm.Decomposition.Bimatrix'), name + ' depends on Bimatrix')
+  }
+
   assert.ok(gData.arch && Array.isArray(gData.arch.pillars) && gData.arch.pillars.length >= 4, 'Missing architecture pillar layers')
   const theoryIds = new Set(gData.arch.pillars.flatMap(p => p.modules))
   for (const f of data.files) {
