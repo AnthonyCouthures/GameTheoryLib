@@ -21,7 +21,6 @@ Reconstructed purely from the formalized code without consulting the source pape
 - **Remark 2 — Ties in the coordination game** (`remark2`): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6's tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.
 - **Remark 3 — Utility transformations** (`remark3`): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.
 
-## 3. Non-Vacuity & Soundness Checks
+## 3. Non-vacuity
 
 - Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.
-- Every theorem depends only on Lean's standard logical axioms (`propext`, `Classical.choice`, `Quot.sound`).

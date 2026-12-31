@@ -2,6 +2,7 @@ import { brand } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
 import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
+import { modalAudit } from './verification.mjs'
 
 const esc = s => String(s ?? '')
   .replaceAll('&', '&amp;')
@@ -11,10 +12,17 @@ const esc = s => String(s ?? '')
   .replaceAll("'", '&#39;')
 
 function formatInline(text) {
+  // Emphasis may enclose math or code, but stars inside a span (e.g. D^*) are literal.
+  // After escaping, the input cannot contain our <span-N> placeholders.
+  const spans = []
   return esc(text)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/`([^`]+)`|\$[^$]+\$/g, (span, code) => {
+      spans.push(code === undefined ? span : '<code>' + code + '</code>')
+      return '<span-' + (spans.length - 1) + '>'
+    })
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/<span-(\d+)>/g, (_, i) => spans[i])
 }
 
 /** Lightweight Markdown-to-HTML renderer for BLIND_AUDIT.md that preserves LaTeX math ($...$, $$...$$), ordered lists, and nested sub-bullets. */
@@ -119,7 +127,8 @@ export function renderHtmlReport(
   const counts = summarizeCounts(manifest)
   const total = Math.max(1, counts.proved + counts.fixed + counts.counterexample + counts.out_of_scope)
   const paper = manifest.paper ?? {}
-  const cleanAxioms = !graph.hasUnexpectedAxioms
+  const audit = graph.verification
+  const verified = audit.status === 'Verified'
   const svg = renderBlueprintSvg(graph, { interactive: true })
 
   const findings = getFindings(manifest)
@@ -136,8 +145,7 @@ export function renderHtmlReport(
     blueprintUrl: n.isLibrary ? n.blueprintUrl : null,
     summary: n.summary,
     statement: n.statement,
-    axioms: n.axioms,
-    unexpectedAxioms: n.unexpectedAxioms,
+    ...modalAudit(n),
     errataIds: n.errataIds,
     preds: graph.preds.get(n.id) ?? [],
     succs: graph.succs.get(n.id) ?? [],
@@ -159,6 +167,8 @@ export function renderHtmlReport(
   }
 
   const { resultOf, findingsOf } = linkFindings(manifest)
+  // Keep published result links stable when a grouped result splits into several rows.
+  const resultAnchor = i => esc(manifest.results[i].anchor ?? 'result-' + (i + 1))
   const errataCards = findings.map((e, idx) => {
     const result = manifest.results?.[resultOf[idx]]
     const meta = FINDING_META[e.kind] ?? FINDING_META.fixed
@@ -178,7 +188,7 @@ export function renderHtmlReport(
       <header class="erratum-head">
         <span class="pill ${tagClass}">${esc(meta.label)}</span>
         <span class="erratum-ref">${esc(e.paperRef ?? '')}</span>
-        ${result ? `<a class="erratum-back" href="#result-${resultOf[idx] + 1}">Table entry: ${esc(result.label)}</a>` : ''}
+        ${result ? `<a class="erratum-back" href="#${resultAnchor(resultOf[idx])}">Table entry: ${esc(result.label)}</a>` : ''}
         <h3>Finding ${idx + 1}: ${esc(e.title)}</h3>
       </header>
       <div class="erratum-grid">
@@ -223,20 +233,17 @@ export function renderHtmlReport(
       ${n.blueprintUrl ? `<a class="gtl-chip-bp" href="${esc(n.blueprintUrl)}" target="_blank" rel="noopener">Blueprint ↗</a>` : ''}
     </span>`).join('\n')
 
-  const trackedDecls = graph.nodes.filter(n => !n.isLibrary && n.leanDecl)
-  const axiomLines = trackedDecls.map(n => {
-    const axs = n.axioms?.length ? n.axioms : ['propext', 'Classical.choice', 'Quot.sound']
-    return `'${n.leanDecl}' depends on axioms: [${axs.join(', ')}]`
-  }).join('\n')
+  const axiomLines = graph.nodes.filter(n => !n.isLibrary && n.status !== 'out_of_scope').map(n =>
+    `${n.leanDecl || n.id} — ${n.axioms === null ? 'no evidence' : '[' + n.axioms.join(', ') + ']'}`)
+  for (const finding of graph.unexpectedAxioms) axiomLines.push('Unexpected: ' + finding)
 
   const reproCmds = [
     'lake exe cache get          # download Mathlib binaries',
-    'lake build                  # verify 0 sorry (-EhasSorry)',
+    'lake build --wfail          # build with warnings as errors',
     `lake env lean ${manifest.checkFile || 'Check.lean'}    # print axioms of headline theorems`,
   ].join('\n')
 
-  const protocolText = manifest.blindAuditProtocol
-    || 'Back-translated from the `.lean` files alone (without access to the paper PDF) in an independent session, then compared against the published paper to check semantic faithfulness of definitions and statements.'
+  const protocolText = manifest.blindAuditProtocol || 'No audit protocol supplied.'
 
   const prov = manifest.provenance ?? {}
   const nonVacUrl = prov.nonVacuityWitness?.file
@@ -260,13 +267,14 @@ export function renderHtmlReport(
 
   const resultRows = (manifest.results ?? []).map((r, i) => {
     const links = findingsOf[i].map(f => `<a href="#erratum-${esc(findings[f].id || f + 1)}">Finding ${f + 1}</a>`).join(', ')
-    const st = STATUS_STYLE[r.status] ?? STATUS_STYLE.proved
+    const st = STATUS_STYLE[r.status]
     const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+    const node = graph.byId.get(id)
     const url = repoBlobUrl(manifest, r.file, r.line)
-    return `<tr id="result-${i + 1}">
+    return `<tr id="${resultAnchor(i)}">
       <td><button type="button" class="row-node-btn" data-open-node="${esc(id)}">${esc(r.label)}</button></td>
       <td><span class="pill pill-${esc(r.status)}">${esc(st.short)}</span></td>
-      <td>${r.leanDecl ? (url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><code>${esc(r.leanDecl)}</code></a>` : `<code>${esc(r.leanDecl)}</code>`) : '—'}</td>
+      <td>${r.leanDecl ? (url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><code>${esc(r.leanDecl)}</code></a>` : `<code>${esc(r.leanDecl)}</code>`) : '—'}${r.status === 'out_of_scope' ? '' : `<br><small>Axiom check · ${node.verification}</small>`}</td>
       <td>${formatInline(r.summary ?? '')}${links ? ` <span class="finding-links">See ${links}.</span>` : ''}</td>
     </tr>`
   }).join('\n')
@@ -561,7 +569,7 @@ export function renderHtmlReport(
       <h1>${esc(paper.title ?? manifest.title ?? 'Paper Formalization')}</h1>
       <p class="hero-meta">${esc((paper.authors ?? []).join(' · '))}${venueParts ? ` — <em>${esc(venueParts)}</em>` : ''}</p>
       <div class="cert-bar">
-        <span class="${cleanAxioms ? 'cert-ok' : 'cert-warn'}">${cleanAxioms ? '✓ 0 sorry · Standard axioms only' : `⚠ ${graph.unexpectedAxioms.length} non-standard axiom(s)`}</span>
+        <span class="${verified ? 'cert-ok' : 'cert-warn'}">Axiom check · ${esc(audit.summary)}</span>
         <span>Lean v${esc(manifest.lean ?? '4.36.0')}</span>
         ${manifest.gtlRev ? `<span>GameTheoryLib <code>${esc(manifest.gtlRev.slice(0, 8))}</code></span>` : ''}
         ${prov.auditDate ? `<span>Audited ${esc(prov.auditDate)}</span>` : ''}
@@ -578,6 +586,7 @@ export function renderHtmlReport(
   <main class="wrap">
     <section id="scorecard">
       <h2>Verification Scorecard</h2>
+      <p>The report classifies the listed results by their correspondence with the paper. A correction can concern a proof or surrounding prose even when the theorem holds as stated. The axiom check covers the linked Lean declarations separately.</p>
       <div class="score-grid">
         <div class="score-card sc-proved"><strong>${counts.proved}</strong><span>Proved as stated</span></div>
         <div class="score-card sc-fixed"><strong>${counts.fixed}</strong><span>Proved (fixed / qualified)</span></div>
@@ -634,7 +643,7 @@ export function renderHtmlReport(
       <h2>Paper-to-Lean Result Map</h2>
       <div style="overflow-x:auto">
         <table class="map-table">
-          <thead><tr><th>Paper result</th><th>Status</th><th>Lean declaration</th><th>Summary</th></tr></thead>
+          <thead><tr><th>Paper result</th><th>Paper status</th><th>Lean declaration</th><th>Summary</th></tr></thead>
           <tbody>${resultRows}</tbody>
         </table>
       </div>
@@ -655,18 +664,16 @@ export function renderHtmlReport(
         </table>
       </div>` : ''}
       <div class="scope-grid">
-        <div class="scope-box scope-yes">
-          <h3>Machine-checked by Lean 4</h3>
-          <ul>
-            <li>Every proved theorem follows logically from the formalized definitions with zero <code>sorry</code> and only standard Lean axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</li>
-            <li>Every counterexample is a constructive, kernel-verified refutation of the formalized claim.</li>
-            <li>All dependency edges and library foundations match the compiled Lean environment.</li>
-          </ul>
+        <div class="scope-box ${verified ? 'scope-yes' : 'scope-no'}">
+          <h3>Lean axiom check · ${audit.status}</h3>
+          <p>${esc(audit.source)} · ${audit.checked}/${audit.total} in-scope results have axiom lists.
+            The check allows only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.
+            It rejects <code>sorryAx</code>.</p>
         </div>
         <div class="scope-box scope-no">
           <h3>What Lean does not automatically check</h3>
           <ul>
-            <li>Whether the Lean definitions faithfully capture the paper’s informal mathematical prose or economic interpretation (${blindAuditMd ? 'audited via the Blind LaTeX Audit below' : 'checked by human review against the published paper'}).</li>
+            <li>Whether the authors’ summaries, classifications, suggested corrections and curated graph edges accurately represent the paper and the proofs.</li>
             <li>Any implicit domain assumptions, external cutoffs, or modeling deltas left outside the formalized statement.</li>
             <li>Results marked <strong>Out of scope</strong> (such as numerical plots or open conjectures).</li>
           </ul>
@@ -676,7 +683,7 @@ export function renderHtmlReport(
 
     ${blindAuditMd ? `<section id="blind-audit">
       <h2>Blind LaTeX Audit (Technical Appendix)</h2>
-      <p class="protocol-note"><strong>Audit protocol:</strong> ${formatInline(protocolText)} Because the blind auditor inspects only the <code>.lean</code> source without the paper, internal Lean declaration names may appear inside this technical appendix.</p>
+      <p class="protocol-note"><strong>Audit protocol:</strong> ${formatInline(protocolText)}</p>
       <details class="audit-details">
         <summary>
           <span>Expand full Blind LaTeX Audit ▾</span>
@@ -690,12 +697,12 @@ export function renderHtmlReport(
       <h2>Verification, Provenance &amp; Reproducibility</h2>
       ${provHtml}
       ${libChipsHtml ? `<p style="margin:0 0 8px;font-size:.9rem;color:var(--muted)"><strong>GameTheoryLib structures &amp; theorems reused:</strong></p><div class="gtl-chips">${libChipsHtml}</div>` : ''}
-      ${axiomLines ? `<details class="axiom-details">
+      ${axiomLines.length ? `<details class="axiom-details">
         <summary>
-          <span>View verbatim <code>#print axioms</code> audit (${trackedDecls.length} declarations) ▾</span>
-          <span class="pill ${cleanAxioms ? 'pill-proved' : 'pill-counterexample'}">${graph.inspected ? 'Machine-extracted via InspectPaper.lean' : (cleanAxioms ? 'Standard axioms only' : 'Check needed')}</span>
+          <span>View axiom evidence · ${esc(audit.source)} ▾</span>
+          <span class="pill ${verified ? 'pill-proved' : 'pill-counterexample'}">${audit.status}</span>
         </summary>
-        <pre><code>${esc(axiomLines)}</code></pre>
+        <pre><code>${esc(axiomLines.join('\n'))}</code></pre>
       </details>` : ''}
       <div class="repro-box">
         <div class="repro-head">
@@ -853,9 +860,9 @@ export function renderHtmlReport(
       const n = DATA.nodes[id];
       if (!n) return;
       modalTitle.textContent = n.label;
-      const axBadge = n.unexpectedAxioms.length
-        ? '<span class="pill pill-counterexample">Unexpected axioms: ' + escHtml(n.unexpectedAxioms.join(', ')) + '</span>'
-        : (n.leanDecl ? '<span class="pill pill-proved">Standard axioms only</span>' : '');
+      const axClass = n.verification === 'Failed' ? 'pill-counterexample' : 'pill-out_of_scope';
+      const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill ' + axClass + '">Axiom check · ' +
+        escHtml(n.axiomLabel) + '</span>';
       const errHtml = n.errataIds.map(eid => {
         const e = DATA.errata[eid];
         return e ? '<div class="modal-stmt"><strong>' + escHtml(e.title) + ':</strong> ' + fmtStmt(e.issue) + (e.latexFix ? '<br><em>Fix:</em> ' + fmtStmt(e.latexFix) : '') + '</div>' : '';

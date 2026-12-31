@@ -39,15 +39,15 @@
       "kind": "definition",
       "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
       "blueprintLabel": "thm:fictitious-play-identical-interests",
-      "summary": "Finite game mixed-best-response equivalent to an identical-payoff (weighted potential) game."
+      "summary": "A game whose mixed best responses agree with those of a game with identical payoffs."
     },
     {
       "id": "GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium",
-      "label": "Weighted Potential FPP",
+      "label": "Exact Potential FPP",
       "kind": "theorem",
       "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
       "blueprintLabel": "thm:fictitious-play",
-      "summary": "Every fictitious play of a finite bounded exact-potential game enters the $\\varepsilon$-Nash set."
+      "summary": "In a finite exact potential game, the beliefs of every fictitious play eventually stay in the $\\varepsilon$-Nash set for each $\\varepsilon>0$."
     },
     {
       "id": "GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum",
