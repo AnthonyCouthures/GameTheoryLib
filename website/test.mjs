@@ -1047,6 +1047,29 @@ test('the \\uses arrows of the blueprint agree with the compiled Lean dependenci
     ['def:cmop-ce -> def:coarse-correlated-eq (statement): no Lean declaration of def:cmop-ce depends on def:coarse-correlated-eq'])
 })
 
+test('the blueprint separates static equilibrium from learning and one-step values from path costs', () => {
+  const chapter = name => blueprintNodes([readFileSync(join(root, 'blueprint/src/chapters', name), 'utf8')])
+  const games = chapter('03-static.tex')
+  const repeated = chapter('06-stochastic.tex')
+  assert.ok(games.get('def:coarse-correlated-eq').lean.includes('GameTheoryLib.StrategicGame.IsApproxCCE'))
+  assert.ok(repeated.get('def:deviation-loss').lean.includes('GameTheoryLib.StrategicGame.deviationLoss'))
+  assert.ok(repeated.get('thm:noregret-cce').statement.includes('def:coarse-correlated-eq'))
+
+  // Follow statement dependencies within Chapter 6, including indirect ones.
+  function prerequisites(label) {
+    const seen = new Set([label])
+    for (const id of seen) {
+      for (const dep of repeated.get(id)?.statement ?? []) seen.add(dep)
+    }
+    return seen
+  }
+  const contraction = prerequisites('lem:shapley-contraction')
+  assert.ok(contraction.has('def:stochastic-game'))
+  assert.ok(!contraction.has('def:trajectory-measure'))
+  const cost = prerequisites('def:discounted-cost')
+  assert.ok(cost.has('def:stochastic-game') && cost.has('def:trajectory-measure'))
+})
+
 test('the arrow check finds wrong, missing and circular arrows and stale exceptions', () => {
   const env = (kind, label, lean, uses) => `\\begin{${kind}}\\label{${label}}\\lean{${lean}}\\uses{${uses}}\\end{${kind}}\n`
   const proof = uses => `\\begin{proof}\\uses{${uses}}\\end{proof}\n`

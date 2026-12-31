@@ -1736,7 +1736,26 @@ weights are equal and cancel from the harmonicity test.
   entries gives the original game as the sum of these three pairs.
 \end{proof}
 
-\subsection{Equilibria in harmonic games}
+\subsection{Correlated and coarse correlated equilibria}
+
+\begin{definition}[Approximate coarse correlated equilibrium]
+  \label{def:coarse-correlated-eq}
+  \lean{GameTheoryLib.StrategicGame.IsApproxCCE}
+  \leanok
+  \uses{def:strategic-game}
+  Let $G$ be a strategic game with real payoffs and let $\mu$ be a
+  finitely supported joint distribution on pure profiles. For $\varepsilon\ge 0$,
+  $\mu$ is an \emph{$\varepsilon$-coarse correlated equilibrium}
+  ($\varepsilon$-CCE) if every player $i$ and every action $a\in A_i$ satisfy
+  \[
+    \E_{\sigma \sim \mu}\!\bigl[u_i\dev{\sigma}{i}{a}\bigr]
+    \;\le\;
+    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon.
+  \]
+  The player commits to $a$ before seeing any recommendation.
+  At $\varepsilon=0$ these are the Hannan set inequalities
+  of~\cite[\S7.4]{CesaBianchiLugosi2006}.
+\end{definition}
 
 \begin{definition}[Correlated equilibrium]
   \label{def:cmop-ce}
@@ -1777,6 +1796,8 @@ weights are equal and cancel from the harmonicity test.
   $2\delta$. Finally, test one switch at a time and sum the resulting
   inequalities over the recommendations in the support.
 \end{proof}
+
+\subsection{Equilibria in harmonic games}
 
 \begin{theorem}[Indifference and pure equilibria]
   \label{thm:cmop-indifference}
