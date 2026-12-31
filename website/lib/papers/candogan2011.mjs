@@ -8,6 +8,9 @@ export default {
   journal: 'Mathematics of Operations Research',
   volume: 36, number: 3, pages: '474–503', year: 2011, doi: '10.1287/moor.1110.0500',
   notes: 'plans/CMOP11-errata.md',
+  reportHref: 'cmop11-report.html',
+  graphHref: 'cmop11-dep-graph.html',
+  tags: ['Potential games', 'Harmonic games', 'Normal-form'],
   overview: 'Every finite game splits uniquely into a normalized potential game, a normalized harmonic game and a term that leaves incentives unchanged. This gives tests for equilibrium and formulas for the nearest potential and harmonic games.',
   sections: [
     ['§§1–3', 'Games and flows', [

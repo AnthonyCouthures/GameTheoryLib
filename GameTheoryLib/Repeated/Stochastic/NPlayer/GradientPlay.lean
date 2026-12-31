@@ -116,8 +116,10 @@ squared length of the step.
 
 Reference: Leonardos, Overman, Panageas & Piliouras, *Global Convergence of
 Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), equation (9), which
-has `1 / (2 * L)` in place of `L / 2`, and another `L`. The inequality for the projected step is
-Lemma 3.6 of Bubeck, *Convex Optimization: Algorithms and Complexity* (2015). -/
+has `1 / (2 * L)` in place of `L / 2`, and another `L`. For the projection use Bubeck,
+*Convex Optimization: Algorithms and Complexity* (2015), equation (3.7) in the proof of
+Lemma 3.6, with the current policy as comparator. The one-step bound then uses smoothness
+without requiring concavity of the potential. -/
 theorem IsMarkovPotential.mul_sqDist_gradientStep_le (hΦ : G.IsMarkovPotential Φ)
     (hR : ∀ s a i, |G.payoff s a i| ≤ R) (hL₀ : 0 < L) (hL : G.smoothness R ≤ L)
     (μ : StdSimplex ℝ S) (π : Policy S A) :

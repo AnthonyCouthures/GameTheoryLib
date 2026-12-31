@@ -64,6 +64,7 @@ GameTheoryLib/
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
+│   ├── ConvexDuality.lean                Slater's condition, strong duality & convex KKT conditions
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
 │   ├── DiscountedComparison.lean         bounded gaps and Markov averages on arbitrary memory spaces
@@ -77,10 +78,13 @@ GameTheoryLib/
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
+│   ├── GlobalSolution.lean               global solutions of bounded Lipschitz differential equations
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LinearProgramming.lean            Farkas' lemma & linear programming duality
 │   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
@@ -95,11 +99,13 @@ GameTheoryLib/
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
+│   ├── RelativeEntropy.lean              relative entropy of finite distributions
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SignalInterpolation.lean          interpolation under independent probability rows
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
@@ -113,7 +119,9 @@ GameTheoryLib/
 ├── NormalForm/                         normal-form representation & general normal-form theory
 │   ├── Basic.lean                        StrategicGame, Profile, deviate, BestResponse, Nash
 │   ├── TwoPlayer.lean                    TwoPlayer, TwoPlayerGame, ZeroSumGame (def) & bridges
-│   ├── MixedStrategy.lean                MixedStrategy (StdSimplex ℝ) & N-player mixedExtension
+│   ├── MixedStrategy.lean                mixed extensions, expectations & two-player payoff formulas
+│   ├── ApproximateNash.lean              ε-equilibria, ε-improvements & payoff perturbations
+│   ├── BestResponseEquivalence.lean      mixed best responses & transfer of approximate equilibria
 │   ├── Constrained.lean                  ConstrainedGame & toStrategicGame
 │   ├── ConstrainedPiLp.lean              PiLp 2 product feasibility & profile equivalence
 │   ├── ContinuousGames.lean              mixed equilibria of continuous games
@@ -140,7 +148,7 @@ GameTheoryLib/
 │   │   ├── Concave.lean                    compact existence, Nash = maximizer for concave potentials
 │   │   ├── Mixed.lean                      potentials of mixed extensions
 │   │   ├── CrossDerivative.lean            equal cross-derivatives ↔ exact potential
-│   │   └── Approximate.lean                ε-improvement paths & pure and mixed equilibrium stability
+│   │   └── Approximate.lean                bounded potential paths & re-export of ApproximateNash
 │   ├── ZeroSum.lean                    (umbrella)
 │   ├── ZeroSum/                          zero-sum normal-form theory
 │   │   ├── SaddlePoint.lean                pure saddles, security values & interchangeability
@@ -310,8 +318,19 @@ GameTheoryLib/
 │       ├── Convergence.lean                dual averaging & variationally stable sets
 │       ├── Decentralized.lean              own gradients, unknown player weights
 │       ├── Potential.lean                  equilibria of concave potential games
-│       ├── FictitiousPlay.lean             beliefs, Cesàro equivalence & identical-interests FPP
-│       └── FictitiousPlayTwoPlayer.lean    2-player improvement principle & Miyasawa's 2×2 FPP
+│       ├── FictitiousPlay.lean          (umbrella)
+│       ├── FictitiousPlay/
+│       │   ├── Basic.lean                  beliefs, existence, convergence criteria & tie-breaking
+│       │   ├── Cesaro.lean                 equivalence with Cesàro convergence in beliefs
+│       │   ├── Equivalence.lean            transfer under mixed best-response equivalence
+│       │   └── Potential.lean              weighted potentials & identical interests
+│       ├── FictitiousPlayTwoPlayer.lean (umbrella, also re-exports FictitiousPlay)
+│       └── FictitiousPlayTwoPlayer/
+│           ├── Switching.lean              improvement principle & eventual constancy
+│           ├── Classification.lean         nondegenerate 2×2 games under best-response equivalence
+│           ├── Interior.lean               sublinear deviations for interior switching thresholds
+│           ├── Gaps.lean                   vanishing gains for all thresholds
+│           └── Miyasawa.lean               convergence in nondegenerate 2×2 games
 ├── ExtensiveForm.lean                  (umbrella)
 ├── ExtensiveForm/                      finite trees, strategic reduction, Kuhn's theorem and subgames
 │   ├── Basic.lean                        InformationSets, GameTree, terminal histories & ExtensiveGame
@@ -362,8 +381,8 @@ GameTheoryLib/
 │   ├── Replicator.lean                   replicator dynamics, rest points & limits
 │   └── Stability.lean                    evolutionary stability & contractive games
 │
-├── Papers.lean                         (opt-in umbrella) results in publication order
-├── Papers/
+├── Papers.lean                         (opt-in umbrella) legacy paper maps
+├── Papers/                             frozen to two maps, maintained for compatibility
 │   ├── Candogan2011.lean                 journal statements, then a separate Pareto companion
 │   └── MondererShapley1996b.lean         fictitious play paper map (Lemma 1, Theorem A, Remarks 1–3)
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -418,7 +437,7 @@ Active module flow:
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
   Population/Defs + MeanField/Monotone ──► MeanField/Population
-  {MathlibExtras/EmpiricalLaw, NormalForm/Potential/Approximate} + MeanField/Flow ──► MeanField/FinitePopulation
+  {MathlibExtras/EmpiricalLaw, NormalForm/ApproximateNash} + MeanField/Flow ──► MeanField/FinitePopulation
   MathlibExtras/FrankWolfe + MeanField/{Potential, FinitePopulation} ──► MeanField/BestReplyAveraging
   NormalForm/Constrained ──► Information/Teams/Defs
   MathlibExtras/FirstOrder + Information/Teams/Defs ──► Information/Teams/Radner
@@ -454,7 +473,8 @@ Active module flow:
   Repeated/PublicMonitoring/{Limit, Rank} ──► Repeated/PublicMonitoring/FolkTheorem
   Information/Experiments/Defs + Repeated/Discounted/BehavioralGeneration
       ──► Repeated/PrivateMonitoring/Strategies ──► Automaton ──► BeliefFree
-      ──► Decomposition ──► SelfGeneration ──► Factorization
+  Repeated/PrivateMonitoring/Strategies ──► Repeated/PrivateMonitoring/Decomposition
+  Repeated/PrivateMonitoring/{BeliefFree, Decomposition} ──► SelfGeneration ──► Factorization
   Information/Experiments/{Blackwell, Posterior} + Repeated/PrivateMonitoring/Factorization
       ──► Repeated/PrivateMonitoring/BlackwellOrder
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
@@ -469,7 +489,7 @@ Active module flow:
   MathlibExtras/{DiscountedSum, TrajectoryMeasure} ──► MathlibExtras/DiscountedTrajectory
   MathlibExtras/EmpiricalLaw ──► MathlibExtras/ProductLaw
   MathlibExtras/{MetricProjection, NegEntropy} ──► MathlibExtras/SimplexProjection
-  {MathlibExtras/DiscountedTrajectory, NormalForm/Potential/Approximate} + Repeated/Stochastic/NPlayer/Paths
+  {MathlibExtras/DiscountedTrajectory, NormalForm/ApproximateNash} + Repeated/Stochastic/NPlayer/Paths
       ──► Repeated/Stochastic/NPlayer/BestResponse
   NormalForm/Potential/Mixed + Repeated/Stochastic/NPlayer/BestResponse ──► Repeated/Stochastic/NPlayer/MarkovPotential
   MathlibExtras/{Mixture, ProductLaw} + Repeated/Stochastic/NPlayer/MarkovPotential
@@ -484,13 +504,14 @@ Active module flow:
   MathlibExtras/MarkovLimit + Repeated/StochasticFolk/Patience ──► SecurityLimit
   Repeated/StochasticFolk/{SecurityLimit, Implementation} ──► Limits ──► FolkTheorem ──► Communication
   MathlibExtras/Hoeffding ──► Repeated/NoRegret/Hedge
-  NormalForm/MixedStrategy ──► NormalForm/Potential/Approximate ──► NormalForm/Correlated
+  NormalForm/MixedStrategy ──► NormalForm/ApproximateNash ──► NormalForm/{Correlated, BestResponseEquivalence}
+  NormalForm/{ApproximateNash, Potential/Basic} ──► NormalForm/Potential/Approximate
   NormalForm/Correlated ──► NormalForm/Smoothness
   NormalForm/Correlated + Decomposition/Harmonic ──► Decomposition/HarmonicCE
   Decomposition/{Bimatrix,HarmonicCE} ──► Decomposition/BimatrixCE ──► Decomposition/GenericRank
   Decomposition/{Bimatrix,Dimensions} ──► Decomposition/ZeroSum
   NormalForm/Pareto + Decomposition/Hodge ──► Decomposition/Efficiency
-  MathlibExtras/Projection + NormalForm/Potential/Approximate + Decomposition/Operators ──► Decomposition/NearPotential
+  MathlibExtras/Projection + NormalForm/ApproximateNash + Decomposition/Operators ──► Decomposition/NearPotential
   NormalForm/Correlated ──► Repeated/NoRegret/CoarseCorrelated
   NormalForm/MixedStrategy ──► Repeated/NoRegret/Defs ──► Repeated/NoRegret/{Hedge, CoarseCorrelated, ZeroSum}
   NormalForm/ZeroSum/Minimax ──► Repeated/NoRegret/ZeroSum
@@ -504,8 +525,13 @@ Active module flow:
   Repeated/IncompleteInformation/{Informed, Uninformed} ──► Repeated/IncompleteInformation/Value
   MathlibExtras/VariationalInequality + Repeated/NoRegret/DualAveraging ──► Repeated/Learning/Convergence
   NormalForm/VariationalStability + Repeated/Learning/Convergence ──► Repeated/Learning/Decentralized ──► Repeated/Learning/Potential
-  NormalForm/Potential/Mixed + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay
-  NormalForm/Decomposition/Bimatrix + Repeated/Learning/FictitiousPlay ──► Repeated/Learning/FictitiousPlayTwoPlayer
+  NormalForm/ApproximateNash + Repeated/NoRegret/Defs ──► Repeated/Learning/FictitiousPlay/Basic
+  FictitiousPlay/Basic ──► FictitiousPlay/Cesaro + FictitiousPlayTwoPlayer/Switching
+  NormalForm/BestResponseEquivalence + FictitiousPlay/Basic ──► FictitiousPlay/Equivalence
+  NormalForm/Potential/Mixed + FictitiousPlay/Equivalence ──► FictitiousPlay/Potential
+  NormalForm/BestResponseEquivalence ──► FictitiousPlayTwoPlayer/Classification
+  FictitiousPlayTwoPlayer/Interior ──► FictitiousPlayTwoPlayer/Gaps
+  FictitiousPlay/Potential + FictitiousPlayTwoPlayer/{Classification, Gaps, Switching} ──► FictitiousPlayTwoPlayer/Miyasawa
   MathlibExtras/MirrorMap ──► Repeated/NoRegret/DualAveraging ──► Repeated/NoRegret/EntropicHedge
   MathlibExtras/MirrorMap ──► MathlibExtras/NegEntropy ──► Repeated/NoRegret/EntropicHedge
   NormalForm/Smoothness + NormalForm/Potential/{Congestion, Concave} ──► NormalForm/Potential/AffineCongestion
@@ -514,8 +540,9 @@ Active module flow:
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
   NormalForm/ZeroSum/Quadratic ──► NormalForm/ZeroSum/StateQuadratic
-  NormalForm/ZeroSum/StateQuadratic + Dynamic/Minimax ──► Dynamic/LQ/ZeroSum/Defs
-  MathlibExtras/SchurComplement + Dynamic/LQ/ZeroSum/Defs ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
+  NormalForm/ZeroSum/StateQuadratic + Dynamic/Defs ──► Dynamic/LQ/ZeroSum/Defs
+  MathlibExtras/SchurComplement + Dynamic/Minimax + Dynamic/LQ/ZeroSum/Defs
+      ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
   NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/Nash/Defs
   MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
       ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification
@@ -780,34 +807,69 @@ library grows.
   and the website module graph render meaningful summaries. Leaf modules under
   `GameTheoryLib/` never import umbrella barrels (publicly or privately) — they
   import only the specific leaf modules they need.
-* **`MathlibExtras/` boundary & namespace:** Must contain zero game-theoretic
-  definitions or terminology; every lemma there should be a self-contained
-  candidate for upstreaming to Mathlib. Declarations in `MathlibExtras/` live
+* **`MathlibExtras/` boundary & namespace.** Each result should make sense
+  without game-theoretic definitions or terminology and be a candidate for
+  Mathlib. Within this package, these files may import only other
+  `GameTheoryLib.MathlibExtras.*` leaves. A specialization to a game model
+  belongs in the pillar that owns the model. Declarations in `MathlibExtras/` live
   under `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean`
   under `namespace GameTheoryLib.MathlibExtras.Trajectory`), keeping the
   `GameTheoryLib` prefix required by `website/Inspect.lean` while keeping the
   top-level `GameTheoryLib` namespace dedicated to game-theoretic concepts.
-* **Worked games and papers.** The root exports reusable theory. Worked games
-  and counterexamples use the separate `GameTheoryLib.Examples` umbrella.
-  `GameTheoryLib.Papers` is a second opt-in import. A paper may import the
-  theory and example leaves it needs. Neither layer imports papers, and
-  theory never imports examples. The repository checks enforce this order.
-* **Paper maps.** Keep proofs in the owning theory or example module. Expose
-  one thin theorem per published number under `GameTheoryLib.Papers.<Paper>`,
-  retaining the parts of a single numbered statement together. Document
-  corrected hypotheses and isolate other editions in `Companion`. Include
-  the wrappers in the axiom audit, search, API and proof graphs. Count them
-  separately from library and example theorems. See the
-  [website workflow](website/README.md#adding-a-formalized-paper).
+* **Import direction.** The root exports reusable theory. Theory never imports
+  examples or paper maps. Worked games and counterexamples use the separate
+  `GameTheoryLib.Examples` umbrella. The legacy `GameTheoryLib.Papers` maps may
+  import theory and example leaves. Neither layer imports the maps.
 * **Module sizing:** Keep individual modules cohesive (typically ~50–500 lines).
   Split a module into a subfolder (`Foo/Defs.lean`, `Foo/...`) once it exceeds
   ~600 lines or introduces heavier mathematical dependencies (e.g., topology,
-  Hilbert spaces, measure theory).
+  Hilbert spaces, measure theory). Both modes of `node check.mjs` reject
+  library modules over 650 lines, including comments and blank lines.
+* **Fictitious play imports.** The two-player umbrella keeps its original
+  public import of `GameTheoryLib.Repeated.Learning.FictitiousPlay`, including
+  the Cesàro criterion. For that criterion alone, import
+  `GameTheoryLib.Repeated.Learning.FictitiousPlay.Cesaro`. Clients that used
+  bimatrix decomposition through the old two-player module should import
+  `GameTheoryLib.NormalForm.Decomposition.Bimatrix` directly.
 * **General statements & zero `sorry`:** Prefer `Finite` over `Fintype` and
   `Preorder` over `LinearOrder` when the proof permits; split `∧`-bundles of 3+
   facts; ban `@`-plumbing in public signatures; reject `sorry`/`admit` via
   `-EhasSorry`; restrict all declarations to `{propext, Classical.choice,
   Quot.sound}` via [Audit.lean](Audit.lean).
+
+### Paper formalizations
+
+**Every new paper, including a foundational one, starts in a downstream Lean
+project.** Pin a GameTheoryLib commit, import its public API and build the
+paper independently. Use an author repository or a project in
+[GameTheoryLib/papers](https://github.com/GameTheoryLib/papers). A paper can
+motivate a library result and be its primary citation without determining the
+library's module names, notation or scope.
+
+| What the formalization needs | Where it belongs |
+|---|---|
+| An existing definition or theorem | Reuse Mathlib or GameTheoryLib. Prove any translation from the paper's conventions downstream. |
+| A reusable mathematical lemma independent of games | Propose it separately under `MathlibExtras/` if Mathlib lacks it. |
+| A reusable game model, property or theorem | Propose a separate library PR in the owning pillar with a descriptive name, source citation and consumer test. |
+| A worked game or counterexample useful beyond this paper | Put it under `Examples/` and test it through the examples API. |
+| A paper-specific model, notation, auxiliary proof, numbered result, table or correction | Keep it in the paper project with the edition, source location and scope notes. |
+| A premise needed by a proof but left unproved | Expose it as an explicit Lean hypothesis. Label the result conditional and identify the remaining obligation. Never add an axiom or a proof gap. |
+| Material outside the claim being proved | List it as excluded with a reason. If a conclusion depends on it, prove the dependency or state it as a hypothesis. |
+
+For example, a paper about learning in a duopoly might use convergence of a
+specific opinion process. Keep that process downstream. A general theorem on
+best responses may warrant a library PR. Until convergence is proved, state
+it as a hypothesis of the application. Simulations unused by the proof can
+be excluded. After a library PR merges, update the downstream pin and use the
+public result in the proof of the paper's independently stated claim.
+
+**Frozen legacy maps.** The opt-in [Papers umbrella](GameTheoryLib/Papers.lean)
+retains exactly [Candogan2011](GameTheoryLib/Papers/Candogan2011.lean) and
+[MondererShapley1996b](GameTheoryLib/Papers/MondererShapley1996b.lean).
+Maintain existing wrappers, citations and corrections for compatibility.
+Add no maps or numbered results. Both stay in the consumer tests, axiom audit,
+API and proof graphs, counted separately from theory. CMOP11 stays in place
+with no downstream rebuild. See the [listing workflow](website/README.md#adding-a-formalized-paper).
 
 ---
 

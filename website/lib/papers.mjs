@@ -1,6 +1,7 @@
 import { codebox, esc, formatDoc, graph, icon, layout, link, modulePage, page, repo } from './html.mjs'
 import { papersSwitch } from './formalize.mjs'
 import { externalPapers, shareBox } from './share.mjs'
+import external from './papers/external.mjs'
 import candogan2011 from './papers/candogan2011.mjs'
 import mondererShapley1996b from './papers/mondererShapley1996b.mjs'
 
@@ -63,44 +64,124 @@ function table(p, group) {
 function article(p) {
   const { companion, sections } = p
   const count = sections.reduce((n, s) => n + s.rows.length, 0)
-  return `<article class="paper" id="${p.key}">
-    <header class="paper-heading">
-      <div class="paper-source">${esc(p.key)} · ${esc(p.journal)} ${p.volume}(${p.number}), ${p.pages} (${p.year})</div>
-      <h2>${esc(p.title)}</h2>
+  const companionCount = companion ? companion.rows.length : 0
+  const tags = p.tags ?? []
+  const allRows = sections.flatMap(s => s.rows).concat(companion?.rows ?? [])
+  const searchTerms = [
+    p.key, p.title, ...p.authors, p.journal, String(p.year), p.module, p.overview,
+    ...tags, ...sections.map(s => s.title),
+    ...allRows.flatMap(r => [r.label, r.d.id, r.d.summary]),
+  ].filter(Boolean).join(' ').toLowerCase()
+
+  const primaryBtns = [
+    p.reportHref ? `<a class="button primary" href="${esc(p.reportHref)}">Audit report</a>` : '',
+    p.graphHref ? `<a class="button" href="${esc(p.graphHref)}">Dependency graph</a>` : '',
+  ].filter(Boolean).join('')
+
+  const tagRow = tags.length
+    ? `<div class="paper-tags" aria-label="Subjects">${tags.map(t =>
+      `<button type="button" class="paper-tag" data-topic-pick="${esc(t.toLowerCase())}">${esc(t)}</button>`
+    ).join('')}</div>`
+    : ''
+
+  return `<article class="paper-card paper-card-core" id="${esc(p.key)}" data-paper-kind="core" data-paper-tags="${esc(tags.map(t => t.toLowerCase()).join('|'))}" data-paper-search="${esc(searchTerms)}">
+    <header class="paper-card-head">
+      <div class="ext-card-top">
+        <span class="paper-source"><a class="paper-key-link" href="#${esc(p.key)}">${esc(p.key)}</a> · ${esc(p.journal)} ${p.volume}(${p.number}), ${p.pages} (${p.year})</span>
+        <span class="ext-badges">
+          <span class="score-pill score-proved">✓ Core audited</span>
+          <span class="score-pill score-meta">${count} published entries</span>
+          ${companionCount ? `<span class="score-pill score-meta">+${companionCount} companion</span>` : ''}
+        </span>
+      </div>
+      <h3>${esc(p.title)}</h3>
       <p class="paper-authors">${esc(p.authors.join(' · '))}</p>
+      ${tagRow}
       <p>${esc(p.overview)}</p>
       <div class="paper-links">
+        ${primaryBtns}
         ${link('https://doi.org/' + p.doi, 'Journal article')}
         ${link(modulePage(p.file), 'Lean module')}
         ${link(`${repo}/blob/main/${p.notes}`, 'Errata and proof notes')}
       </div>
-      <details><summary>Cite this paper</summary>${codebox('BibTeX', bibtex(p), '', 'plain')}</details>
     </header>
-    <div class="paper-layout">
-      <aside class="paper-index" aria-label="Sections of ${esc(p.title)}">
-        <h3>${count} published entries</h3>
-        ${sections.map(s => `<a href="#${s.id}"><span>${esc(s.section)}</span>${esc(s.title)}</a>`).join('')}
-        ${companion ? `<a class="paper-extra" href="#${companion.id}">Companion</a>` : ''}
-      </aside>
-      <div class="paper-results">
-        ${sections.map(s => `<section><h3 id="${s.id}">${esc(s.section)} · ${esc(s.title)}</h3>${table(p, s)}</section>`).join('')}
-        ${companion ? `<section class="paper-companion">
-          <h3 id="${companion.id}">Companion · ${esc(companion.title)}</h3>
-          <p>${esc(companion.description)} ${link(companion.url, 'Preprint')}</p>
-          ${table(p, companion)}
-        </section>` : ''}
+
+    <details class="paper-map-details" id="${esc(p.key)}-map">
+      <summary>
+        <span>Browse all ${count} published entries${companionCount ? ` (+${companionCount} companion)` : ''} in publication order</span>
+        <span class="paper-map-hint">Expand theorem table</span>
+      </summary>
+      <div class="paper-layout">
+        <aside class="paper-index" aria-label="Sections of ${esc(p.title)}">
+          <h4>${count} published entries</h4>
+          ${sections.map(s => `<a href="#${s.id}"><span>${esc(s.section)}</span>${esc(s.title)}</a>`).join('')}
+          ${companion ? `<a class="paper-extra" href="#${companion.id}">Companion</a>` : ''}
+        </aside>
+        <div class="paper-results">
+          ${sections.map(s => `<section><h4 id="${s.id}">${esc(s.section)} · ${esc(s.title)}</h4>${table(p, s)}</section>`).join('')}
+          ${companion ? `<section class="paper-companion">
+            <h4 id="${companion.id}">Companion · ${esc(companion.title)}</h4>
+            <p>${esc(companion.description)} ${link(companion.url, 'Preprint')}</p>
+            ${table(p, companion)}
+          </section>` : ''}
+        </div>
       </div>
-    </div>
+    </details>
+
+    <details class="paper-cite-details">
+      <summary>Cite this paper (BibTeX)</summary>
+      ${codebox('BibTeX', bibtex(p), '', 'plain')}
+    </details>
   </article>`
 }
 
 export function papers(data) {
   const maps = paperMaps(data)
-  const index = maps.length > 1 ? `<ul class="refs">${maps.map(p =>
-    `<li><a href="#${p.key}">${esc(p.title)} (${p.year})</a></li>`).join('')}</ul>` : ''
+  const coreCount = maps.length
+  const extCount = external.length
+  const totalCount = coreCount + extCount
+
+  const tagCounts = new Map()
+  for (const p of [...maps, ...external]) {
+    for (const t of p.tags ?? []) {
+      tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)
+    }
+  }
+  const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+
+  const toolbar = `<div class="papers-controls" role="search" aria-label="Filter papers">
+    <div class="papers-toolbar">
+      <input type="search" id="paper-filter" placeholder="Filter by title, author, subject, or Lean API…" aria-label="Filter papers">
+      <div class="papers-filter-tabs" role="group" aria-label="Paper category">
+        <button type="button" class="filter-tab is-active" data-filter="all" aria-pressed="true">All <span>${totalCount}</span></button>
+        <button type="button" class="filter-tab" data-filter="core" aria-pressed="false">Core audited <span>${coreCount}</span></button>
+        ${extCount ? `<button type="button" class="filter-tab" data-filter="community" aria-pressed="false">Community <span>${extCount}</span></button>` : ''}
+      </div>
+      <span class="papers-count" id="paper-count" aria-live="polite">Showing ${totalCount} of ${totalCount} papers</span>
+    </div>
+    ${sortedTags.length ? `<div class="papers-topic-bar" role="group" aria-label="Filter by subject">
+      <span class="topic-label">Subjects:</span>
+      <button type="button" class="topic-chip is-active" data-topic="all" aria-pressed="true">All subjects</button>
+      ${sortedTags.map(([tag, n]) =>
+        `<button type="button" class="topic-chip" data-topic="${esc(tag.toLowerCase())}" aria-pressed="false">${esc(tag)} <span>${n}</span></button>`
+      ).join('')}
+    </div>` : ''}
+  </div>`
+
   return layout(data, 'papers', 'Formalized papers',
-    'Follow a paper in publication order. Open a result for the Lean statement or its graph for the proof dependencies.',
-    `<div class="wrap page">${papersSwitch('papers')}${index}${maps.map(article).join('')}
-    ${externalPapers()}
-    ${shareBox()}</div>`, [], { path: 'papers.html' })
+    'Browse core papers audited inside GameTheoryLib alongside community formalizations with interactive Audit Reports and Blueprint Graphs.',
+    `<div class="wrap page"><div class="papers-top-row">${papersSwitch('papers')}<a class="button primary" href="#share">Submit a paper ↓</a></div>${toolbar}
+    <section class="papers-group" id="core" data-paper-section="core">
+      <div class="paper-group-head">
+        <h2>Core library papers</h2>
+        <p>Built and audited inside <code>GameTheoryLib</code> on every commit (zero <code>sorry</code>, standard axioms only). Open the Audit Report or expand any card to browse results in publication order.</p>
+      </div>
+      <div class="paper-core-list">${maps.map(article).join('')}</div>
+    </section>
+    ${externalPapers(undefined, data)}
+    <div class="papers-empty" id="papers-empty" hidden>
+      <p>No papers match your current filters.</p>
+      <button type="button" class="button" id="papers-reset">Reset filters</button>
+    </div>
+    ${shareBox()}</div>`, ['papers'], { path: 'papers.html' })
 }

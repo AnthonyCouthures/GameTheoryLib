@@ -14,13 +14,14 @@ Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
 [dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
-Stackelberg, variational inequalities, and harmonic decomposition), dynamic
-games, quadratic and decentralized control, stochastic/repeated and strategic
-communication games, and extensive-form games. Each subphase pairs a theorem
-with an example and readings from [REFERENCES.md](REFERENCES.md). See
-[ARCHITECTURE.md](ARCHITECTURE.md) for the representation-first pillar
-architecture, [ROADMAP.md](ROADMAP.md) for milestones, and
-[CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
+Stackelberg, variational inequalities, harmonic decomposition, and continuous
+games), dynamic games and LQ control, decentralized teams and strategic
+communication, extensive-form game trees, repeated/stochastic/monitoring and
+learning games, mean field games, coalitional games, and population games. Each
+subphase pairs a theorem with an example and readings from
+[REFERENCES.md](REFERENCES.md). See [ARCHITECTURE.md](ARCHITECTURE.md) for the
+representation-first pillar architecture, [ROADMAP.md](ROADMAP.md) for
+milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
 ## Quick start
 
@@ -141,9 +142,13 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   reduction, behavioral strategies, perfect recall and Kuhn's theorem, backward
   induction, subgame-perfect equilibria, pure saddle values, and the history-tree
   bridge to feedback Nash.
-- **[Information](GameTheoryLib/Information.lean)**:
-  static decentralized teams with Radner optimality and statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk.
+- **[Information](GameTheoryLib/Information.lean)** (including
+  [Teams](GameTheoryLib/Information/Teams.lean),
+  [Experiments](GameTheoryLib/Information/Experiments.lean), and
+  [Communication](GameTheoryLib/Information/Communication.lean)):
+  static decentralized teams with Radner optimality, statistical experiments
+  with Blackwell garbling comparison for Bayes and minimax risk, Bayesian
+  persuasion, and cheap talk.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
   [Discounted](GameTheoryLib/Repeated/Discounted.lean),
   [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
@@ -163,15 +168,15 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   self-generation and comparison of marginal experiments,
   discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
-  policies with any number of players, existence of stationary Nash policies
-  (Fink's theorem), deterministic Nash policies and a rate for independent
-  gradient play in Markov potential games, pure self-generation and folk
-  theorems for communicating stochastic games, finite-time Hedge and dual
-  averaging regret bounds, coarse correlated and zero-sum empirical play, price
-  of anarchy under no-regret play, convergence of dual averaging and fictitious
-  play in games, Blackwell's approachability theorem for convex targets and for
-  B-sets, and the theorem of Aumann and Maschler on repeated games with one
-  informed player.
+  policies with any number of players, existence of stationary mixed Nash
+  policies (Fink's theorem), deterministic Nash policies and a rate
+  for independent gradient play in Markov potential games, pure self-generation
+  and folk theorems for communicating stochastic games, finite-time Hedge
+  and dual averaging regret bounds, coarse correlated and zero-sum empirical
+  play, price of anarchy under no-regret play, convergence of dual averaging
+  and fictitious play in games, Blackwell's approachability theorem for convex
+  targets and for B-sets, and the theorem of Aumann and Maschler on repeated
+  games with one informed player.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, existence for continuous payoffs and transitions,
@@ -234,7 +239,7 @@ Copy [lean-toolchain](lean-toolchain) into your downstream project and add
 ```toml
 [[require]]
 name = "GameTheoryLib"
-git = "https://github.com/hassanmunif/GameTheoryLib"
+git = "https://github.com/GameTheoryLib/GameTheoryLib"
 rev = "COMMIT"
 ```
 

@@ -1,8 +1,10 @@
 module
 
+public import GameTheoryLib.Repeated.Discounted.Convexification
 public import GameTheoryLib.Repeated.PublicMonitoring.Compact
 
 import GameTheoryLib.MathlibExtras.ConcaveEnvelope
+import GameTheoryLib.Repeated.Discounted.MixedMinmax
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Tactic.Linarith
 

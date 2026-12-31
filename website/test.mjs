@@ -10,19 +10,29 @@ import {
 } from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import vm from 'node:vm'
 import { addReferences, bibliography, finishPage, isReadingPage, styleReadingPage } from './lib/blueprint.mjs'
+import {
+  blueprintNodes, findCycle, missingArrows, omittedArrows, proseArrows, stripTexComments, unsupportedArrows,
+} from './lib/blueprint-uses.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
-import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { graph, icon, modulePage, page, pagesUrl, publishedRevision, source } from './lib/html.mjs'
 import { anchors, links, mathProblems } from './lib/markdown.mjs'
+import { fullName, projectMeta } from './lib/meta.mjs'
+import { modules as moduleNotes } from './lib/notes.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
+import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
+import { buildGraph, catalogInspection, generateReport } from '../scripts/paper-report/generate.mjs'
+import { getReferences } from '../scripts/paper-report/references.mjs'
+import { checkBibliography } from '../scripts/check-references.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -116,6 +126,22 @@ test('invalid page numbers, duplicate rows and unlisted wrappers fail the build'
   assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Unlisted paper results/)
 })
 
+test('compiled imports keep MathlibExtras independent and the legacy paper maps opt-in', () => {
+  const legacy = [candogan2011.module, mondererShapley1996b.module]
+  assert.deepEqual(data.files.filter(f => f.role === 'paper').map(f => f.name).sort(), legacy)
+  assert.deepEqual([...data.files.find(f => f.name === 'GameTheoryLib.Papers').imports].sort(), legacy)
+  for (const f of data.files) {
+    for (const dep of f.imports) {
+      if (f.pillar === 'MathlibExtras' && (dep === 'GameTheoryLib' || dep.startsWith('GameTheoryLib.'))) {
+        assert.ok(dep.startsWith('GameTheoryLib.MathlibExtras.'), `${f.name} imports ${dep}`)
+      }
+      if (dep === 'GameTheoryLib.Papers' || dep.startsWith('GameTheoryLib.Papers.')) {
+        assert.equal(f.pillar, 'Papers', `${f.name} imports ${dep}`)
+      }
+    }
+  }
+})
+
 test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {
   const progress = read('progress.html')
   assert.ok(read('index.html').includes('href="papers.html"'))
@@ -143,11 +169,17 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
   assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
+  const scope = formalizeHtml.match(/<section class="guide-part" id="paper-scope">([\s\S]+?)<\/section>/)?.[1]
+  for (const term of ['downstream', 'MathlibExtras/', 'Examples/', 'hypothesis', 'conditional',
+    'exclusions', '<code>fixed</code>', 'paper.json', 'Candogan2011', 'MondererShapley1996b', 'ARCHITECTURE.md#paper-formalizations']) {
+    assert.ok(scope?.includes(term), 'Missing paper scope guidance on ' + term)
+  }
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
-  for (const anchor of ['agents', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
+  for (const anchor of ['agents', 'report-outputs', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
   }
   assert.ok(formalizeHtml.includes('AGENTS.md') && formalizeHtml.includes('Starter prompt') && formalizeHtml.includes('exact LaTeX') && formalizeHtml.includes('Blind LaTeX audit'))
+  assert.ok(formalizeHtml.includes('sample-dep-graph.html') && formalizeHtml.includes('sample-report.html') && formalizeHtml.includes('scripts/paper-report/generate.mjs'))
   assert.equal((formalizeHtml.match(/<div class="table-wrap"[^>]*><table class="audit guide-table"/g) ?? []).length, 2, 'Guide tables should scroll on narrow screens')
   assert.ok(!formalizeHtml.includes('role="menu'), 'Site navigation should use plain links')
   assert.ok(formalizeHtml.indexOf('id="agents"') < formalizeHtml.indexOf('id="manual"'), 'Part I (agents) should come before Part II (manual)')
@@ -166,11 +198,16 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
 test('one Library item groups the API docs, blueprint and examples, and the dependency graph keeps the menu', () => {
   for (const file of ['index.html', 'examples.html', 'papers.html', 'dependencies.html']) {
     const nav = read(file).match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
-    const top = [...nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
+    const topNav = nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '')
+    const top = [...topNav.replace(/<svg[\s\S]*?<\/svg>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
     assert.deepEqual(top, ['Overview', 'Library', 'Dependencies', 'Papers', 'Progress', 'Get Started'], file)
+    const caretLabels = [...topNav.matchAll(/>([^<>]+)<svg class="nav-caret"[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/a>/g)].map(m => m[1])
+    assert.deepEqual(caretLabels, ['Library', 'Papers'], file)
+    assert.equal(nav.split('class="nav-caret"').length - 1, 2, file)
     assert.equal(nav.split('aria-current').length, 2, file)
     for (const url of ['docs/index.html', 'blueprint/index.html', 'examples.html']) assert.ok(nav.includes(`href="${url}"`), file + ' → ' + url)
   }
+  assert.ok(!icon('chevron').includes('nav-caret'))
   assert.match(read('examples.html'), /<nav class="switch section-switch"[\s\S]*?<a href="examples\.html" aria-current="page">Examples<\/a>/)
   const graph = read('dependencies.html')
   for (const id of ['nav', 'search', 'theme', 'menu', 'focus']) assert.equal(graph.split(`id="${id}"`).length, 2, id)
@@ -186,6 +223,261 @@ test('the Lean graphs zoom with the wheel and move by dragging', () => {
   assert.match(read('styles.css'), /@media \(min-width: 821px\) \{\n {2}\.arch-view \{ height: 100% \}\n {2}\.pan-stage /)
 })
 
+test('dependencies graph keeps proof sidebar state on Escape and avoids doubled subgroup labels', () => {
+  const script = read('graph.js')
+  function mountGraph(initialHash) {
+    const docListeners = new Map()
+    const winListeners = new Map()
+    const addListener = (map, type, fn) => {
+      if (!map.has(type)) map.set(type, [])
+      map.get(type).push(fn)
+    }
+    const emit = (map, type, ev = {}) => {
+      for (const fn of map.get(type) ?? []) fn(ev)
+    }
+
+    function matchesSimple(el, sel) {
+      if (el.nodeType !== 1) return false
+      let rest = sel.trim()
+      const attrMatches = []
+      rest = rest.replace(/\[([^\]=]+)(?:="([^"]*)")?\]/g, (_, k, v) => {
+        attrMatches.push([k, v])
+        return ''
+      })
+      const classes = []
+      rest = rest.replace(/\.([a-zA-Z0-9_-]+)/g, (_, c) => { classes.push(c); return '' })
+      let id = null
+      rest = rest.replace(/#([a-zA-Z0-9_-]+)/g, (_, v) => { id = v; return '' })
+      const tag = rest.trim().toLowerCase()
+      if (tag && el.tagName !== tag) return false
+      if (id && el.id !== id) return false
+      for (const c of classes) if (!el.classList.contains(c)) return false
+      for (const [k, v] of attrMatches) {
+        const val = el.getAttribute(k)
+        if (val === null || (v !== undefined && val !== v)) return false
+      }
+      return true
+    }
+
+    function matchesChain(el, selector) {
+      const parts = selector.trim().split(/\s+/)
+      if (!matchesSimple(el, parts.at(-1))) return false
+      let cur = el.parentNode
+      for (let i = parts.length - 2; i >= 0; i--) {
+        while (cur && !matchesSimple(cur, parts[i])) cur = cur.parentNode
+        if (!cur) return false
+        cur = cur.parentNode
+      }
+      return true
+    }
+
+    class FakeEl {
+      constructor(tag, isSvg = false) {
+        this.nodeType = 1
+        this.tagName = tag.toLowerCase()
+        this.children = []
+        this.parentNode = null
+        this.attributes = new Map()
+        this.dataset = {}
+        this.hidden = false
+        this.value = ''
+        this.scrollTop = 0
+        this.clientWidth = 1200
+        this.clientHeight = 800
+        this.scrollWidth = 1200
+        this.scrollHeight = 800
+        this.offsetWidth = 1200
+        this.offsetHeight = 800
+        this._classes = new Set()
+        this._text = ''
+        this._href = ''
+        this._svg = isSvg
+        this._listeners = new Map()
+        this.style = { setProperty(k, v) { this[k] = v } }
+        this.classList = {
+          add: (...cs) => cs.forEach(c => this._classes.add(c)),
+          remove: (...cs) => cs.forEach(c => this._classes.delete(c)),
+          toggle: (c, force) => (force === undefined ? (this._classes.has(c) ? (this._classes.delete(c), false) : (this._classes.add(c), true)) : (force ? (this._classes.add(c), true) : (this._classes.delete(c), false))),
+          contains: c => this._classes.has(c),
+        }
+        if (isSvg) this._svgClass = { baseVal: '' }
+      }
+      get className() { return this._svg ? this._svgClass : [...this._classes].join(' ') }
+      set className(v) {
+        if (this._svg) { this._svgClass.baseVal = v; return }
+        this._classes = new Set(String(v).split(/\s+/).filter(Boolean))
+      }
+      get href() { return this._href }
+      set href(v) { this._href = String(v); this.attributes.set('href', this._href) }
+      get hash() { const i = this._href.indexOf('#'); return i >= 0 ? this._href.slice(i) : '' }
+      get isConnected() {
+        let cur = this
+        while (cur.parentNode) cur = cur.parentNode
+        return cur === rootEl
+      }
+      get childElementCount() { return this.children.filter(c => c.nodeType === 1).length }
+      get textContent() {
+        if (!this.children.length) return this._text
+        return this.children.map(c => c.textContent).join('')
+      }
+      set textContent(v) { this.children = []; this._text = String(v) }
+      set innerHTML(v) { this.children = []; this._text = String(v) }
+      setAttribute(k, v) {
+        this.attributes.set(k, String(v))
+        if (k === 'id') this.id = String(v)
+        if (k === 'class') this.className = String(v)
+        if (k === 'href') this._href = String(v)
+      }
+      getAttribute(k) {
+        if (this.attributes.has(k)) return this.attributes.get(k)
+        if (k.startsWith('data-')) {
+          const prop = k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+          if (prop in this.dataset) return String(this.dataset[prop])
+        }
+        return null
+      }
+      append(...nodes) {
+        for (const n of nodes) {
+          if (typeof n === 'string') {
+            this.children.push({ nodeType: 3, textContent: n, parentNode: this })
+          } else if (n && n.nodeType === 11) {
+            for (const c of n.children) { c.parentNode = this; this.children.push(c) }
+            n.children = []
+          } else if (n) {
+            n.parentNode = this
+            this.children.push(n)
+          }
+        }
+      }
+      replaceChildren(...nodes) {
+        for (const c of this.children) c.parentNode = null
+        this.children = []
+        this._text = ''
+        this.append(...nodes)
+      }
+      addEventListener(type, fn) { addListener(this._listeners, type, fn) }
+      contains(node) {
+        for (let cur = node; cur; cur = cur.parentNode) if (cur === this) return true
+        return false
+      }
+      querySelectorAll(sel) {
+        const out = []
+        const parts = sel.split(',').map(s => s.trim())
+        const walk = node => {
+          for (const c of node.children) {
+            if (c.nodeType !== 1) continue
+            if (parts.some(p => matchesChain(c, p))) out.push(c)
+            walk(c)
+          }
+        }
+        walk(this)
+        return out
+      }
+      querySelector(sel) { return this.querySelectorAll(sel)[0] ?? null }
+      getBoundingClientRect() { return { width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0 } }
+      scrollIntoView() {}
+      scrollTo() {}
+    }
+
+    const rootEl = new FakeEl('body')
+    const bar = new FakeEl('div'); bar.className = 'graph-bar'
+    const sw = new FakeEl('nav'); sw.className = 'switch'
+    const aMod = new FakeEl('a'); aMod.href = '#modules'
+    const aPrf = new FakeEl('a'); aPrf.href = '#proofs'
+    sw.append(aMod, aPrf)
+    const focus = new FakeEl('select'); focus.id = 'focus'
+    const optDefault = new FakeEl('option'); optDefault.value = 'modules'
+    focus.append(optDefault)
+    const zoomTools = new FakeEl('div'); zoomTools.className = 'zoom-tools'
+    bar.append(sw, focus, zoomTools)
+
+    const area = new FakeEl('div'); area.className = 'map-area'
+    const mapEl = new FakeEl('div'); mapEl.className = 'map'
+    const modulesView = new FakeEl('div'); modulesView.setAttribute('data-view', 'modules'); modulesView.hidden = true
+    const proofsView = new FakeEl('div'); proofsView.setAttribute('data-view', 'proofs'); proofsView.hidden = true
+    const inspector = new FakeEl('aside'); inspector.className = 'inspector'; inspector.hidden = true
+    mapEl.append(modulesView, proofsView)
+    area.append(mapEl, inspector)
+    rootEl.append(bar, area)
+
+    const location = { hash: initialHash }
+    const history = { replaceState(_s, _t, url) { location.hash = url } }
+    const document = {
+      activeElement: null,
+      querySelector: sel => rootEl.querySelector(sel),
+      querySelectorAll: sel => rootEl.querySelectorAll(sel),
+      createElement: tag => new FakeEl(tag, false),
+      createElementNS: (_ns, tag) => new FakeEl(tag, true),
+      createDocumentFragment: () => ({ nodeType: 11, children: [], append(...xs) { this.children.push(...xs) } }),
+      createTextNode: t => ({ nodeType: 3, textContent: String(t), parentNode: null }),
+      addEventListener: (type, fn) => addListener(docListeners, type, fn),
+    }
+    const window = { addEventListener: (type, fn) => addListener(winListeners, type, fn) }
+
+    vm.runInNewContext(script, {
+      graphData: structuredClone(gData),
+      document,
+      window,
+      location,
+      history,
+      matchMedia: () => ({ matches: false, addEventListener() {} }),
+      ResizeObserver: class { observe() {} },
+      requestAnimationFrame: () => 0,
+      cancelAnimationFrame: () => {},
+      setTimeout: () => 0,
+      CSS: { escape: s => s },
+    })
+
+    return {
+      location,
+      focus,
+      inspector,
+      modulesView,
+      proofsView,
+      pressEscape: () => emit(docListeners, 'keydown', { key: 'Escape' }),
+      navigate: hash => { location.hash = hash; emit(winListeners, 'hashchange') },
+    }
+  }
+
+  // Opening a proof chain directly and pressing Escape must keep the sidebar's active pillar and module.
+  const repeatedTitle = gData.proofs.pillars.find(p => p.id === 'Repeated').title
+  const app = mountGraph('#GameTheoryLib.PublicGame.publicFolk')
+  assert.equal(app.inspector.hidden, false)
+  assert.equal(app.inspector.querySelector('.eyebrow').textContent, `${repeatedTitle} · PublicMonitoring · Folk theorem`)
+  assert.ok(app.proofsView.querySelector('.proofs-dag-canvas'))
+  const openBefore = app.proofsView.querySelector('.ps-pillar-group.open')
+  assert.ok(openBefore?.querySelector('.ps-pillar-link')?.textContent.includes(repeatedTitle))
+  assert.equal(app.proofsView.querySelector('.ps-mod-link.active span')?.textContent, 'PublicMonitoring · Folk theorem')
+
+  app.pressEscape()
+  assert.equal(app.inspector.hidden, true)
+  assert.equal(app.focus.value, 'modules')
+  assert.equal(app.location.hash, '#GameTheoryLib.PublicGame.publicFolk')
+  assert.ok(app.proofsView.querySelector('.proofs-dag-canvas'))
+  const openAfter = app.proofsView.querySelector('.ps-pillar-group.open')
+  assert.ok(openAfter?.querySelector('.ps-pillar-link')?.textContent.includes(repeatedTitle),
+    'Closing the inspector on a proof chain collapsed the active pillar in the sidebar')
+  assert.equal(app.proofsView.querySelector('.ps-mod-link.active span')?.textContent, 'PublicMonitoring · Folk theorem',
+    'Closing the inspector on a proof chain cleared the active module in the sidebar')
+
+  // Module overview uses qualified labels (no subgroup shown), while cards/inspector lists avoid repeating the subgroup.
+  app.navigate('#modules')
+  const repeatedChips = app.modulesView.querySelectorAll('.pillar-card[data-pillar="Repeated"] .pillar-mod-chip')
+    .map(el => el.textContent)
+  assert.ok(repeatedChips.includes('Approachability definitions'), `Expected qualified overview chip, got: ${repeatedChips}`)
+
+  app.navigate('#module-GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem')
+  const card = app.modulesView.querySelector('.mod-card[href="#module-GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem"]')
+  assert.equal(card.querySelector('.mod-subgroup')?.textContent, 'PublicMonitoring')
+  assert.equal(card.querySelector('strong')?.textContent, 'Folk theorem')
+  assert.equal(app.inspector.querySelector('h2')?.textContent, 'Public monitoring folk theorem')
+
+  app.navigate('#module-GameTheoryLib.Repeated.IncompleteInformation.Defs')
+  const importLabels = app.inspector.querySelectorAll('.inspector-list a').map(a => a.textContent.trim())
+  assert.ok(importLabels.includes('Approachability · Core definitions'), `Expected unqualified cross-subgroup import, got: ${importLabels}`)
+  assert.ok(!importLabels.some(l => l.includes('Approachability · Approachability')), `Doubled subgroup in inspector list: ${importLabels}`)
+})
+
 test('the blueprint graph gives each view an address, so that Back stays on the page', () => {
   const page = readFileSync(root + 'blueprint/src/dep-graph.html', 'utf8')
   assert.equal(page.split('id="dep-back"').length, 2)
@@ -194,6 +486,41 @@ test('the blueprint graph gives each view an address, so that Back stays on the 
   assert.equal(page.match(/\bcloseModals\(\)/g).length, 4, 'Use dismissModal() to close a statement')
   const script = page.slice(page.indexOf('  let renderedKey = null'), page.indexOf('  function currentViewKey()'))
   assert.doesNotThrow(() => new Function(script))
+})
+
+test('publication years distinguish books with the same title, editions and draft dates', () => {
+  const refs = readFileSync(join(root, 'REFERENCES.md'), 'utf8')
+  const bib = readFileSync(join(root, 'blueprint/src/references.bib'), 'utf8')
+  function problems(text, register = refs) {
+    const errors = []
+    checkBibliography(errors, new Map(), register, text)
+    return errors
+  }
+  assert.deepEqual(problems(bib), [])
+  // Multi-part publications such as Harsanyi (1967–68) use their first year.
+  const series = ['| Key | Role | Source | Scope |', '|---|---|---|---|',
+    '| `[Har67]` | Historical | Harsanyi, *Games with Incomplete Information* (1967–68) | Parts I–III |'].join('\n')
+  const seriesBib = '@article{Harsanyi1967,\n  title = {Games with Incomplete Information},\n  year = {1967}\n}'
+  assert.deepEqual(problems(seriesBib, series), [])
+  assert.ok(problems(seriesBib, series.replace('1967–68', '1966–67')).length)
+
+  for (const [key, year, wrong] of [
+    ['MaschlerSolanZamir2020', '2020', '1991'],
+    ['CandoganMenacheOzdaglarParrilo2011', '2011', '2010'],
+    ['TomarRunggerZamani2021', '2021', '2019'],
+  ]) {
+    const start = bib.indexOf('{' + key + ',')
+    assert.ok(start >= 0)
+    const end = bib.indexOf('\n}', start)
+    const entry = bib.slice(start, end)
+    const changed = entry.replace(/(\byear\s*=\s*\{)\d{4}/, (_, field) => field + wrong)
+    assert.notEqual(changed, entry)
+    assert.ok(problems(bib.replace(entry, changed)).some(e => e.includes(key) && e.includes('expected ' + year)))
+  }
+  // The key and BibTeX year still agree. Only the draft date matches the published year.
+  const swapped = refs.replace(/^(.*Tomar,.*)\(2021\)(.*)\(2019\)/m, '$1(2019)$2(2021)')
+  assert.notEqual(swapped, refs)
+  assert.ok(problems(bib, swapped).some(e => e.includes('TomarRunggerZamani2021')))
 })
 
 test('blueprint graph statements list their sources', () => {
@@ -391,10 +718,10 @@ test('the Markdown check knows how GitHub treats math', () => {
 })
 
 test('authors can list a paper from both pages, and outside papers stay apart from audited ones', () => {
-  const form = 'issues/new?template=list-paper.yml'
-  assert.ok(existsSync(root + '.github/ISSUE_TEMPLATE/list-paper.yml'))
+  const archiveSubmit = 'https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml'
   for (const file of ['papers.html', 'formalize.html']) {
-    assert.equal(read(file).split(form).length, 2, file)
+    assert.equal(read(file).split(archiveSubmit).length, 2, file)
+    assert.ok(read(file).includes('https://github.com/GameTheoryLib/papers/blob/main/CONTRIBUTING.md'), file)
     assert.ok(read(file).includes('CONTRIBUTING.md#contribute-results-from-a-paper'), file)
   }
   assert.ok(anchors(readFileSync(root + 'CONTRIBUTING.md', 'utf8')).has('contribute-results-from-a-paper'))
@@ -406,6 +733,347 @@ test('authors can list a paper from both pages, and outside papers stay apart fr
   assert.ok(html.includes(`https://github.com/x/y/tree/${entry.commit}`))
   for (const bad of [{ commit: 'main' }, { repo: 'javascript:alert(1)' }, { paper: undefined }, { year: '2027' }, { authors: [] }])
     assert.throws(() => externalPapers([{ ...entry, ...bad }]), /Check the fields/)
+
+  // Verify live listed external papers and /docs/ API validation.
+  const papersHtml = read('papers.html')
+  assert.ok(external.length >= 2)
+  for (const { key } of external) {
+    assert.ok(papersHtml.includes(`id="${key}"`), `Missing external paper card #${key}`)
+  }
+  // Archived papers link to their own folder and to the reports on this site.
+  const archived = external.filter(e => e.archived)
+  assert.ok(archived.length >= 3)
+  for (const { key, commit } of archived) {
+    assert.ok(papersHtml.includes(`https://github.com/GameTheoryLib/papers/tree/${commit}/papers/${key}"`), key)
+    assert.ok(papersHtml.includes(`https://github.com/GameTheoryLib/papers/blob/${commit}/papers/${key}/NOTES.md"`), key)
+    assert.ok(papersHtml.includes(`https://gametheorylib.org/papers/${key}/AUDIT_REPORT.html"`), key)
+  }
+  assert.ok(papersHtml.includes('id="paper-filter"') && papersHtml.includes('data-filter="core"') && papersHtml.includes('data-filter="community"'))
+  assert.ok(papersHtml.includes('class="papers-topic-bar"') && papersHtml.includes('data-topic="potential games"'))
+  assert.ok(papersHtml.includes('class="paper-map-details"') && papersHtml.includes('sample-report.html') && papersHtml.includes('sample-dep-graph.html'))
+  assert.ok(papersHtml.includes('cmop11-report.html') && papersHtml.includes('cmop11-dep-graph.html'))
+  assert.ok(read('cmop11-report.html').includes('Flows and Decompositions of Games') && read('cmop11-dep-graph.html').includes('id="dep-toolbar"'))
+  assert.ok(papersHtml.includes('papers.js'))
+  const badApi = structuredClone(external[0])
+  badApi.uses = ['GameTheoryLib.DoesNotExist']
+  assert.throws(() => externalPapers([badApi], data), /Unknown GameTheoryLib declaration/)
+})
+
+test('paper status and axiom evidence are independent in every report format', () => {
+  const result = { id: 'item', leanDecl: 'P.item', label: 'Item', status: 'fixed', axioms: ['propext'] }
+  const excluded = { id: 'open', label: 'Conjecture', status: 'out_of_scope' }
+  const manifest = { results: [result, excluded] }
+  const good = { id: result.leanDecl, axioms: [] }
+  const run = (inspect, expected) => {
+    const { graph, counts, outputs } = generateReport({ manifest, inspect })
+    assert.equal(graph.verification.status, expected)
+    assert.equal(graph.byId.get('item').status, 'fixed')
+    assert.equal(counts.fixed, 1)
+    assert.equal(counts.out_of_scope, 1)
+    assert.equal(graph.verification.total, 1)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html', 'README.md', 'AUDIT_REPORT.tex']) {
+      assert.ok(outputs[file].includes(expected), file)
+      assert.doesNotMatch(outputs[file], /verbatim|depends on axioms:|kernel-verified|0 sorry|\{PASS\}/i)
+      if (expected !== 'Verified') assert.doesNotMatch(outputs[file], /only standard axioms|standard axioms only/i)
+    }
+    return { graph, outputs }
+  }
+  const preview = run(null, 'Unverified')
+  assert.equal(preview.graph.inspectedCount, 0)
+  assert.equal(preview.graph.byId.get('item').axioms, null)
+  for (const declarations of [[], [{ id: 'Unrelated', axioms: [] }], [{ id: good.id }],
+    [{ id: good.id, axioms: null }]]) {
+    assert.deepEqual(run({ declarations }, 'Unverified').graph.verification.missing, [good.id])
+  }
+  const clean = run({ declarations: [good] }, 'Verified')
+  assert.deepEqual(clean.graph.byId.get('item').axioms, [])
+  assert.ok(clean.outputs['AUDIT_REPORT.html'].includes('P.item — []'))
+  assert.equal(clean.graph.byId.get('open').verification, 'Unverified')
+  const bad = { ...good, axioms: ['sorryAx', 'Private.assumption'], unexpectedAxioms: [] }
+  const failed = run({ declarations: [bad] }, 'Failed')
+  assert.deepEqual(failed.graph.byId.get('item').unexpectedAxioms, bad.axioms)
+  run({ declarations: [good], unexpectedAxioms: ['P.helper: bad'] }, 'Failed')
+  run({ declarations: [good, { ...bad, id: 'P.helper' }] }, 'Failed')
+  run({ declarations: [{ ...good, unexpectedAxioms: ['bad'] }] }, 'Failed')
+
+  const inspect = { declarations: [good] }
+  const audit = results => buildGraph({ results }, inspect).verification
+  for (const rows of [[], [excluded], [{ ...result, leanDecl: null }]]) {
+    assert.equal(audit(rows).status, 'Unverified')
+  }
+  const partial = audit([result, { id: 'missing', label: 'Missing', leanDecl: 'P.missing', status: 'counterexample' }])
+  assert.equal(partial.status, 'Unverified')
+  assert.equal(partial.checked, 1)
+  assert.deepEqual(partial.missing, ['P.missing'])
+  assert.throws(() => audit([{ ...result, status: 'verified' }]), /Invalid paper status/)
+  assert.throws(() => buildGraph(manifest, { declarations: [good, bad] }), /duplicate inspected/)
+  assert.throws(() => buildGraph(manifest, { ...inspect, declarationCount: 2 }), /count/)
+  for (const axioms of ['propext', [''], ['sorryAx', null]]) {
+    assert.throws(() => buildGraph(manifest, { declarations: [{ ...good, axioms }] }), /Invalid axiom list/)
+  }
+})
+
+test('paper graph popups distinguish omitted library evidence from a failed inspection', () => {
+  const lib = 'GameTheoryLib.A'
+  const manifest = { results: [{ label: 'Item', status: 'proved', leanDecl: 'P.item', usesLibrary: [lib] }] }
+  const good = { id: 'P.item', axioms: [] }
+  for (const [evidence, status, label] of [
+    [null, 'Verified', 'No separate evidence'],
+    [{ id: lib, axioms: ['Quot.sound'] }, 'Verified', 'Verified [Quot.sound]'],
+    [{ id: lib, unexpectedAxioms: ['sorryAx'] }, 'Failed', 'Failed · unexpected axioms [sorryAx]'],
+  ]) {
+    const inspect = { declarations: evidence ? [good, evidence] : [good] }
+    const { graph, outputs } = generateReport({ manifest, inspect })
+    assert.equal(graph.verification.status, status)
+    assert.deepEqual(graph.byId.get('lib:' + lib).axioms, evidence?.axioms ?? null)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
+      const { nodes } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
+      assert.equal(nodes['lib:' + lib].axiomLabel, label, file)
+    }
+  }
+})
+
+test('paper graph findings fall back to the Lean declaration when no result ID is given', () => {
+  const manifest = {
+    results: [{ id: 'item', label: 'Item', status: 'fixed', leanDecl: 'P.item' }],
+    findings: [{ id: 'correction', kind: 'fixed', title: 'Correction', leanDecl: 'P.item' }],
+  }
+  const { outputs } = generateReport({ manifest })
+  for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
+    const { nodes, errata } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
+    assert.deepEqual(nodes.item.errataIds, ['correction'])
+    assert.equal(errata.correction.title, 'Correction')
+  }
+})
+
+test('paper CLI distinguishes previews from explicit inspections and rejects ambiguous evidence', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtl-cli-'))
+  try {
+    writeFileSync(join(dir, 'paper.json'), JSON.stringify({
+      results: [{ label: 'One', status: 'proved', leanDecl: 'P.one' }],
+    }))
+    const run = (...args) => spawnSync(process.execPath, [
+      join(root, 'scripts/paper-report/generate.mjs'), '--manifest', 'paper.json', '--out', 'out', ...args,
+    ], { cwd: dir, encoding: 'utf8' })
+    const preview = run()
+    assert.equal(preview.status, 0, preview.stderr)
+    assert.match(preview.stdout, /Unverified/)
+    assert.doesNotMatch(preview.stdout, /PASS/)
+    assert.notEqual(run('--inspect', 'missing.json').status, 0)
+    const inspect = text => {
+      writeFileSync(join(dir, 'inspect.json'), text)
+      return run('--inspect', 'inspect.json')
+    }
+    const good = { id: 'P.one', axioms: [] }
+    const record = (...declarations) => 'PAPER_INSPECT ' + JSON.stringify({ declarations }) + '\n'
+    const bad = record({ ...good, axioms: ['sorryAx'] })
+    for (const text of [record(good) + bad, bad + record(good),
+      record(good, { id: 'P.helper', axioms: ['sorryAx', null] })]) {
+      const rejected = inspect(text)
+      assert.notEqual(rejected.status, 0)
+      assert.doesNotMatch(rejected.stdout, /Verified/)
+      assert.match(readFileSync(join(dir, 'out/README.md'), 'utf8'), /Axioms Unverified/)
+    }
+    for (const [id, axioms, status, code] of [
+      ['P.other', [], 'Unverified', 1], ['P.one', ['sorryAx'], 'Failed', 1], ['P.one', ['Quot.sound'], 'Verified', 0],
+    ]) {
+      const actual = inspect(record({ id, axioms }))
+      assert.equal(actual.status, code, actual.stderr)
+      assert.ok(actual.stdout.includes(status))
+    }
+    const spoof = inspect(JSON.stringify({ source: 'website/catalog.json', declarations: [good] }))
+    assert.equal(spoof.status, 0, spoof.stderr)
+    assert.match(spoof.stdout, /Verified .*InspectPaper\.lean/)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html', 'README.md', 'AUDIT_REPORT.tex']) {
+      const report = readFileSync(join(dir, 'out', file), 'utf8')
+      assert.match(report, /InspectPaper\.lean/, file)
+      assert.doesNotMatch(report, /website\/catalog\.json|--catalog/, file)
+      if (file === 'README.md') assert.match(report, /--inspect inspect\.json/)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('paper reports preserve TeX stars and the emphasis around formulas', () => {
+  const summary = '**Remark for $2 \\times 2$ games** with *adjoints $D^*$ and $E^*$*'
+  const manifest = { results: [{ label: 'Lemma', status: 'proved', summary }] }
+  const { outputs } = generateReport({ manifest })
+  assert.ok(outputs['AUDIT_REPORT.html'].includes('<strong>Remark for $2 \\times 2$ games</strong> with <em>adjoints $D^*$ and $E^*$</em>'))
+  assert.ok(outputs['README.md'].includes('$`D^*`$'))
+  assert.deepEqual(mathProblems(outputs['README.md']), [])
+})
+
+test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, HTML and LaTeX reports', () => {
+  const sampleDir = join(root, 'scripts', 'paper-report', 'sample')
+  const manifest = JSON.parse(readFileSync(join(sampleDir, 'paper.json'), 'utf8'))
+  const blindAuditMd = readFileSync(join(sampleDir, 'BLIND_AUDIT.md'), 'utf8')
+  const tmp = mkdtempSync(join(tmpdir(), 'gtl-report-'))
+  try {
+    const { graph: g, outputs } = generateReport({ manifest, inspect: catalogInspection(data), blindAuditMd, outDir: tmp })
+    assert.equal(g.hasUnexpectedAxioms, false)
+    assert.equal(g.verification.status, 'Verified')
+    assert.deepEqual(mathProblems(outputs['README.md']), [])
+    for (const [name, content] of Object.entries(outputs)) {
+      assert.ok(readFileSync(join(sampleDir, name), 'utf8') === content, 'Regenerate sample/' + name + ' with --catalog')
+    }
+    assert.ok(outputs['dep_graph.svg'].includes('<rect') && outputs['dep_graph.svg'].includes('<ellipse'))
+    assert.ok(outputs['dep_graph.dot'].includes('shape=box') && outputs['dep_graph.dot'].includes('shape=ellipse'))
+    assert.ok(outputs['dep_graph.html'].includes('id="dep-toolbar"') && outputs['dep_graph.html'].includes('id="node-actions"'))
+    assert.ok(outputs['README.md'].includes('[![Blueprint dependency graph](dep_graph.svg)]('))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Blueprint Legend') && outputs['AUDIT_REPORT.html'].includes('dep_graph.html'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Modeling Assumptions') && outputs['AUDIT_REPORT.html'].includes('What Lean does not automatically check'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('View axiom evidence'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
+    // Layout: wide graphs, code or hidden KaTeX MathML must not widen the page, on screen or in print
+    const css = outputs['AUDIT_REPORT.html'].match(/<style>([\s\S]*?)<\/style>/)[1]
+    assert.match(css, /\bmain \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
+    assert.match(css, /\.katex \{[^}]*position: relative/)
+    assert.match(css.slice(css.indexOf('@media print')), /\.bp-svg \{[^}]*max-width: 100%/)
+    assert.doesNotMatch(css.replaceAll('minmax(0, 1fr)', ''), /\b1fr\b/)
+    assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
+    assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
+    assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
+    // Tables of results, assumptions and declarations must split across pages, or long ones lose rows.
+    const long = structuredClone(manifest)
+    long.results = Array.from({ length: 40 }, (_, i) => ({ ...manifest.results[0], id: `long${i}`, label: `Long result ${i}`, dependsOn: [] }))
+    const longTex = generateReport({ manifest: long, blindAuditMd }).outputs['AUDIT_REPORT.tex']
+    const longTables = longTex.match(/\\begin\{longtable\}[\s\S]*?\\end\{longtable\}/g) ?? []
+    assert.equal(longTables.length, 3)
+    for (const table of longTables) assert.ok(table.includes('\\endhead') && table.includes('\\endfoot'))
+    for (const table of [longTables[0], longTables[2]]) {
+      assert.equal((table.match(/Long result \d+/g) ?? []).length, 40)
+    }
+    assert.equal(longTex.split('\\begin{tabularx}').length - 1, 1, 'Only the short certificate may use tabularx')
+    // The results table comes before the findings, and the two link to each other.
+    for (const [file, order, links] of [
+      ['AUDIT_REPORT.tex', ['\\label{sec:map}', '\\label{sec:errata}', '\\label{sec:scope}', '\\begin{thebibliography}'], ['\\hyperref[finding:1]', 'phantomlabel={finding:1}', '\\hyperref[result:3]', '\\label{result:3}']],
+      ['AUDIT_REPORT.html', ['id="paper-map"', 'id="errata"', 'id="modeling-scope"', 'id="references"'], ['href="#erratum-second-order-error"', 'id="erratum-second-order-error"', 'href="#result-3"', 'id="result-3"']],
+    ]) {
+      const text = outputs[file]
+      const at = order.map(s => text.indexOf(s))
+      assert.ok(at.every((p, i) => p > (at[i - 1] ?? 0)), `${file}: sections out of order`)
+      for (const link of links) assert.ok(text.includes(link), `${file}: missing ${link}`)
+      assert.ok(text.includes('Formalized by: ') && text.includes('10.5281/zenodo.25460552') && text.includes(manifest.paper.doi))
+    }
+    // An archived paper also cites its own repository.
+    assert.equal(getReferences(manifest).length, 2)
+    const archived = getReferences({ ...manifest, repo: 'https://github.com/GameTheoryLib/papers' })
+    assert.deepEqual(archived.map(r => r.key), ['gametheorylib', 'paper', 'formalization'])
+    const withStrength = structuredClone(manifest)
+    withStrength.errata.push({ id: 'str1', kind: 'strengthening', title: 'Weaker hyp', paperRef: 'Thm 1', printed: 'A', issue: 'B', latexFix: 'C' })
+    const strOut = generateReport({ manifest: withStrength })
+    assert.equal(strOut.counts.strengthenings, 1)
+    assert.ok(strOut.outputs['AUDIT_REPORT.html'].includes('tag-strength') && strOut.outputs['AUDIT_REPORT.html'].includes('1 strengthening'))
+    const noAudit = generateReport({ manifest })
+    assert.ok(noAudit.outputs['AUDIT_REPORT.tex'].includes('\\section*{Formalized Mathematical Statements}'))
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+  const sampleHtml = read('sample-report.html')
+  assert.ok(sampleHtml.includes('Verification Scorecard') && sampleHtml.includes('sample-dep-graph.html'))
+  const sampleGraphHtml = read('sample-dep-graph.html')
+  assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
+  assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
+})
+
+test('both published reports and graphs use the matching compiled declarations', () => {
+  const blueprint = blueprintNodes(walkTex(join(root, 'blueprint/src/chapters')).map(file => readFileSync(file, 'utf8')))
+  for (const name of ['sample', 'cmop11']) {
+    const rel = 'scripts/paper-report/' + name + '/paper.json'
+    const m = JSON.parse(readFileSync(join(root, rel), 'utf8'))
+    const html = read(name + '-report.html')
+    const graph = read(name + '-dep-graph.html')
+    const total = m.results.filter(r => r.status !== 'out_of_scope').length
+    assert.ok(html.includes(`Axiom check · Verified · ${total}/${total}`))
+    assert.ok(graph.includes('Axioms · Verified'))
+    const ids = new Set(m.results.map(r => r.id))
+    const anchors = m.results.map((r, i) => r.anchor ?? 'result-' + (i + 1))
+    assert.equal(new Set(anchors).size, m.results.length)
+    for (const anchor of anchors) assert.ok(html.includes(`id="${anchor}"`), anchor)
+    for (const page of [html, graph]) {
+      for (const script of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(script[1])
+      assert.ok(page.includes('website/catalog.json'))
+      assert.doesNotMatch(page, /View verbatim|depends on axioms:|Machine-extracted via InspectPaper/)
+      const { nodes } = JSON.parse(page.match(/const DATA = (.+);/)[1])
+      for (const e of m.errata.filter(e => e.resultId)) {
+        const targets = Object.values(nodes).filter(n => n.errataIds.includes(e.id))
+        assert.deepEqual(targets.map(n => n.id), [e.resultId], e.id)
+      }
+      for (const n of Object.values(nodes)) {
+        if (n.status === 'out_of_scope') continue
+        assert.equal(n.verification, 'Verified', n.id)
+        assert.deepEqual(n.axioms, data.byId.get(n.leanDecl).axioms, n.id)
+      }
+    }
+    for (const n of m.libraryNodes ?? []) {
+      const d = data.byId.get(n.id)
+      assert.ok(d, `${rel}: unknown libraryNode ${n.id}`)
+      if (n.module) assert.equal(d.file.name, n.module, `${rel}: wrong module for ${n.id}`)
+      if (n.blueprintLabel) assert.ok(blueprint.get(n.blueprintLabel)?.lean.includes(n.id), n.id)
+    }
+    for (const r of m.results ?? []) {
+      for (const id of r.dependsOn ?? []) assert.ok(ids.has(id), id)
+      for (const id of r.usesLibrary ?? []) assert.ok(m.libraryNodes.some(n => n.id === id), id)
+      if (r.status === 'out_of_scope') continue
+      const d = data.byId.get(r.leanDecl)
+      assert.ok(d, `${rel}: unknown result ${r.leanDecl}`)
+      assert.equal(r.kind, d.kind.toLowerCase(), r.leanDecl)
+      assert.ok(html.includes(`/blob/${publishedRevision ?? m.commit}/${d.file.path}#L${d.line}`))
+      assert.ok(html.includes(`${d.id} — [${d.axioms.join(', ')}]`), d.id)
+      if (r.file) assert.equal(d.file.path, r.file, `${rel}: wrong file for ${r.leanDecl}`)
+      if (r.line) assert.equal(d.line, r.line, `${rel}: wrong line for ${r.leanDecl}`)
+    }
+    for (const e of m.errata ?? []) {
+      if (e.resultId) assert.ok(ids.has(e.resultId), e.resultId)
+      if (!e.leanDecl) continue
+      const d = data.byId.get(e.leanDecl)
+      assert.ok(d, `${rel}: unknown erratum ${e.leanDecl}`)
+      if (e.file) assert.equal(d.file.path, e.file, `${rel}: wrong file for ${e.leanDecl}`)
+      if (e.line) assert.equal(d.line, e.line, `${rel}: wrong line for ${e.leanDecl}`)
+    }
+    const w = m.provenance?.nonVacuityWitness
+    if (w?.leanDecl) {
+      const d = data.byId.get(w.leanDecl)
+      assert.ok(d, `${rel}: unknown nonVacuityWitness ${w.leanDecl}`)
+      if (w.file) assert.equal(d.file.path, w.file, `${rel}: wrong file for ${w.leanDecl}`)
+      if (w.line) assert.equal(d.line, w.line, `${rel}: wrong line for ${w.leanDecl}`)
+    }
+  }
+})
+
+test('CMOP11 summaries keep the source hypotheses and link each result to its own proof', () => {
+  const m = JSON.parse(readFileSync(join(root, 'scripts/paper-report/cmop11/paper.json'), 'utf8'))
+  const { outputs } = generateReport({ manifest: m, inspect: catalogInspection(data) })
+  assert.deepEqual(mathProblems(outputs['README.md']), [])
+  assert.ok(!m.errata.some(e => e.id === 'zero-sum-n-players'))
+  const zeroSum = m.errata.find(e => e.id === 'zero-sum-overstatement')
+  assert.equal(zeroSum.kind, 'counterexample')
+  assert.match(zeroSum.issue, /Footnote 8 .*any number of players/)
+  const results = new Map(m.results.map(r => [r.id, r]))
+  const paper = paperMaps(data).find(p => p.key === 'CMOP11')
+  const rows = [...paper.sections.flatMap(s => s.rows), ...paper.companion.rows]
+  for (const r of m.results) {
+    const row = rows.find(row => row.d.id === r.leanDecl)
+    assert.ok(row && r.label.includes(row.label), r.label)
+  }
+  const b3 = results.get('thmB_3')
+  assert.doesNotMatch(read('cmop11-report.html'), /\^<\/?em>/)
+  assert.equal(b3.anchor, 'result-12')
+  assert.equal(b3.leanDecl, paper.module + '.theoremB_3')
+  for (const text of [b3.summary, b3.statement]) {
+    assert.ok(text.includes(String.raw`\prod_i h_i > 1 + \sum_i (h_i^2 - 1)`))
+    assert.doesNotMatch(text, /at least three|two players with|h_1 \\ne h_2/i)
+  }
+  assert.ok(b3.statement.includes('h^M > 1 + M(h^2 - 1)'))
+  assert.match(results.get('prop4_1').statement, /nonempty finite player set/)
+  assert.match(results.get('thm5_2').statement, /finite nonempty profile space/)
+  assert.match(results.get('thm5_7').statement, /h \\ge 1/)
+  assert.match(results.get('thm6_3').statement, /nearest potential game/)
+  assert.ok(results.get('thm6_3').statement.includes(String.raw`2\alpha/\sqrt{h_m}`))
+  for (const id of ['thmB_2', 'corB_1']) assert.match(results.get(id).statement, /Haar-null/)
+  assert.match(results.get('companion_5_9').statement, /if and only if .*pure Nash equilibrium/)
 })
 
 test('the homepage lists games before support code, with counts and main results', () => {
@@ -438,6 +1106,15 @@ test('the start page separates using the library from working on it, with checke
   assert.ok(html.includes('pennies_no_pure_nash') && existsSync(root + 'tests/Formalize/Starter.lean'))
 })
 
+test('the About page names the authors and a contact, and only the footer links to it', () => {
+  const html = read('about.html')
+  for (const name of projectMeta.authors.map(fullName)) assert.ok(html.includes(name), name)
+  assert.ok(html.includes(`${projectMeta.repo}/issues`) && html.includes('not affiliated with or endorsed by Lean FRO') && html.includes('Soonho Kong'))
+  const home = read('index.html')
+  assert.ok(home.slice(home.indexOf('<footer>')).includes('href="about.html"'))
+  assert.ok(!home.slice(0, home.indexOf('<footer>')).includes('href="about.html"'))
+})
+
 test('unknown addresses get a site page, and shared links have a preview image', () => {
   const html = read('404.html')
   assert.ok(html.includes(`<base href="${pagesUrl}/">`) && html.includes('content="noindex"') && !html.includes('rel="canonical"'))
@@ -447,6 +1124,16 @@ test('unknown addresses get a site page, and shared links have a preview image',
   }
   const png = readFileSync(dist + 'social.png')
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
+})
+
+test('the logo spells the full library name for screen readers and follows the theme', () => {
+  for (const file of ['index.html', 'papers.html', 'sample-report.html']) {
+    const link = read(file).match(/<a class="brand"[^]*?<\/a>/)?.[0] ?? ''
+    assert.ok(link.includes('aria-label="GameTheoryLib"') && link.includes('<span>TheoryLib</span>'), file)
+    assert.ok(link.includes('currentColor') && !/<style|#[0-9a-f]{6}/.test(link), file)
+  }
+  assert.match(read('index.html'), /<link rel="icon" href="mark\.svg\?v=/)
+  assert.ok(read('mark.svg').includes('prefers-color-scheme: dark'))
 })
 
 test('each local page, script, image and fragment resolves', () => {
@@ -464,7 +1151,11 @@ test('each local page, script, image and fragment resolves', () => {
     assert.ok(html.includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in ' + file)
     assert.ok(html.includes('src="https://gc.zgo.at/count.js"'), 'Missing GoatCounter script in ' + file)
     const isSubpage = file === 'docs/index.html' || file === 'blueprint/index.html'
-    for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert.doesNotMatch(html, /<script\b[^>]*src="(?:\.\.\/)?search-index\.js/, file + ' should lazy-load search-index.js')
+    for (const [, attrs] of html.matchAll(/<button\b([^>]*)>/g)) {
+      assert.match(attrs, /\btype="(?:button|submit|reset)"/, `Missing button type in ${file}: <button${attrs}>`)
+    }
+    for (const [, url] of html.matchAll(/(?:href|src|data-src)="([^"]+)"/g)) {
       if (url.startsWith('https://')) continue
       // Scripts, styles and icons carry the hash of the file that this build published.
       const asset = url.match(/^(?:\.\.\/)?([\w-]+\.(?:css|js|svg))(?:\?v=(\w+))?$/)
@@ -540,11 +1231,7 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   const labels = new Set()
   const parsed = []
   for (const file of texFiles) {
-    // Strip LaTeX comments (unescaped `%` to end of line) before scanning macros.
-    const text = readFileSync(file, 'utf8')
-      .split(/\r?\n/)
-      .map(line => line.replace(/(?<!\\)%.*$/, ''))
-      .join('\n')
+    const text = stripTexComments(readFileSync(file, 'utf8'))
     parsed.push({ file, text })
     for (const [, lbl] of text.matchAll(/\\label\{([^}]+)\}/g)) {
       labels.add(lbl.trim())
@@ -605,6 +1292,102 @@ test('blueprint LaTeX \\lean declarations, \\uses labels, \\input files, and bui
   if (hasBuiltDocs) {
     assert.ok(readFileSync(dist + 'docs/index.html', 'utf8').includes('data-goatcounter="https://gametheorylib.goatcounter.com/count"'), 'Missing GoatCounter tag in copied doc-gen4 index')
   }
+})
+
+test('the \\uses arrows of the blueprint agree with the compiled Lean dependencies', () => {
+  const texts = walkTex(join(root, 'blueprint', 'src', 'chapters')).map(file => readFileSync(file, 'utf8'))
+  const nodes = blueprintNodes(texts)
+  const count = key => [...nodes.values()].reduce((n, node) => n + node[key].length, 0)
+  // Every macro must belong to a node, so that no arrow goes unchecked.
+  const macros = name => texts.flatMap(t => [...stripTexComments(t).matchAll(new RegExp(`\\\\${name}\\{([^}]*)\\}`, 'g'))])
+    .flatMap(m => m[1].split(',').filter(s => s.trim())).length
+  assert.equal(count('statement') + count('proof'), macros('uses'), 'A \\uses lies outside the labelled statements and their proofs')
+  assert.equal(count('lean'), macros('lean'), 'A \\lean lies outside the labelled statements')
+
+  const cycle = findCycle(nodes)
+  assert.equal(cycle, null, `The blueprint has a cycle: ${cycle?.join(' -> ')}`)
+  const unsupported = unsupportedArrows(nodes, data.byId, proseArrows)
+  assert.ok(!unsupported.length, ['Correct these \\uses, or explain them in proseArrows (website/lib/blueprint-uses.mjs):',
+    ...unsupported].join('\n  '))
+  const missing = missingArrows(nodes, data.byId, omittedArrows)
+  assert.ok(!missing.length, ['Add these arrows, or explain them in omittedArrows (website/lib/blueprint-uses.mjs):',
+    ...missing].join('\n  '))
+
+  // A wrong arrow in the real blueprint is caught: coarse equilibrium is not part of correlated equilibrium.
+  const ce = nodes.get('def:cmop-ce')
+  nodes.set(ce.label, { ...ce, statement: [...ce.statement, 'def:coarse-correlated-eq'] })
+  assert.deepEqual(unsupportedArrows(nodes, data.byId, proseArrows),
+    ['def:cmop-ce -> def:coarse-correlated-eq (statement): no Lean declaration of def:cmop-ce depends on def:coarse-correlated-eq'])
+})
+
+test('the blueprint separates static equilibrium from learning and one-step values from path costs', () => {
+  const chapter = name => blueprintNodes([readFileSync(join(root, 'blueprint/src/chapters', name), 'utf8')])
+  const games = chapter('03-static.tex')
+  const repeated = chapter('06-stochastic.tex')
+  assert.ok(games.get('def:coarse-correlated-eq').lean.includes('GameTheoryLib.StrategicGame.IsApproxCCE'))
+  assert.ok(repeated.get('def:deviation-loss').lean.includes('GameTheoryLib.StrategicGame.deviationLoss'))
+  assert.ok(repeated.get('thm:noregret-cce').statement.includes('def:coarse-correlated-eq'))
+
+  // A prerequisite can pass through a definition in a different chapter.
+  const nodes = blueprintNodes(walkTex(join(root, 'blueprint', 'src', 'chapters'))
+    .map(file => readFileSync(file, 'utf8')))
+  function prerequisites(label) {
+    const seen = new Set([label])
+    for (const id of seen) {
+      for (const dep of nodes.get(id).statement) seen.add(dep)
+    }
+    return seen
+  }
+  const contraction = prerequisites('lem:shapley-contraction')
+  assert.ok(contraction.has('def:shapley-operator') && contraction.has('def:stochastic-game'))
+  assert.ok(!contraction.has('def:trajectory-measure'))
+  const cost = prerequisites('def:discounted-cost')
+  assert.ok(cost.has('def:stochastic-play') && cost.has('def:stochastic-game') && cost.has('def:trajectory-measure'))
+  assert.ok(!cost.has('def:shapley-operator'))
+})
+
+test('the arrow check finds wrong, missing and circular arrows and stale exceptions', () => {
+  const env = (kind, label, lean, uses) => `\\begin{${kind}}\\label{${label}}\\lean{${lean}}\\uses{${uses}}\\end{${kind}}\n`
+  const proof = uses => `\\begin{proof}\\uses{${uses}}\\end{proof}\n`
+  const lean = new Map(Object.entries({
+    Game: [[], []], Nash: [['Game'], ['Game']], Other: [[], []], helper: [['Nash'], []],
+    main: [['Game', 'helper'], ['Game']],
+  }).map(([id, [resolvedUses, statementUses]]) => [id, { resolvedUses, statementUses }]))
+  const defs = env('definition', 'def:game', 'Game', '') + env('definition', 'def:nash', 'Nash', 'def:game')
+    + env('definition', 'def:other', 'Other', '')
+  const nodes = (statement, inProof) => blueprintNodes([defs + env('theorem', 'thm:main', 'main', statement) + proof(inProof)])
+
+  // The proof needs Nash only through a lemma without a node. Commented arrows do not count.
+  const good = nodes('def:game', 'def:nash')
+  assert.deepEqual(good.get('thm:main').proof, ['def:nash'])
+  assert.deepEqual(unsupportedArrows(good, lean), [])
+  assert.deepEqual(missingArrows(good, lean), [])
+  assert.equal(findCycle(good), null)
+  assert.deepEqual(blueprintNodes(['\\begin{lemma}\\label{a}\n% \\uses{b}\n\\end{lemma}']).get('a').statement, [])
+
+  const wrong = nodes('def:game, def:other', 'def:other')
+  const messages = part => `thm:main -> def:other (${part}): no Lean declaration of thm:main depends on def:other`
+  assert.deepEqual(unsupportedArrows(wrong, lean), [messages('statement'), messages('proof')])
+  assert.deepEqual(unsupportedArrows(wrong, lean, { 'thm:main -> def:other (statement)': 'Prose.' }), [messages('proof')])
+  assert.deepEqual(unsupportedArrows(wrong, lean, {
+    'thm:main -> def:other (statement)': 'Prose.', 'thm:main -> def:other (proof)': '',
+  }), [messages('proof')], 'An exception needs a reason')
+
+  // An exception is stale when its arrow is gone, and also when Lean supports the arrow.
+  for (const arrow of ['thm:main -> def:other (statement)', 'thm:main -> def:game (statement)']) {
+    assert.match(unsupportedArrows(good, lean, { [arrow]: 'Prose.' }).join(), /remove this exception/)
+  }
+
+  // Nash is needed only by the proof, so the statement lacks only Game. An indirect arrow is enough.
+  const missing = nodes('', 'def:nash')
+  assert.deepEqual(missingArrows(missing, lean),
+    ['thm:main -> def:game: add it to the \\uses of the statement, since main uses Game'])
+  assert.deepEqual(missingArrows(missing, lean, { 'thm:main -> def:game': 'Prose.' }), [])
+  assert.deepEqual(missingArrows(nodes('def:nash', ''), lean), [])
+  assert.match(missingArrows(good, lean, { 'thm:main -> def:game': 'Prose.' }).join(), /remove this exception/)
+
+  const circular = blueprintNodes([env('definition', 'a', 'A', 'b') + env('lemma', 'b', 'B', '') + proof('a')])
+  assert.deepEqual(findCycle(circular), ['a', 'b', 'a'])
 })
 
 test('all declarations have doc-backed summaries, valid source lines, and doc-gen4 links', () => {
@@ -735,10 +1518,69 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
     for (const d of owned) assert.ok(pSet.has(d.id), `Pillar ${pillar} missing theorem ${d.id}`)
   }
 
+  // Every theory pillar has contiguous chapters in data.chapters and unambiguous shortLabels.
+  const seenPillars = new Set()
+  let lastPillar = null
+  for (const m of data.chapters) {
+    if (m.pillar !== lastPillar) {
+      assert.ok(!seenPillars.has(m.pillar), `Pillar ${m.pillar} is split across non-contiguous ranges in data.chapters`)
+      seenPillars.add(m.pillar)
+      lastPillar = m.pillar
+    }
+  }
+  for (const p of gData.arch.pillars) {
+    const labels = new Set()
+    for (const mid of p.modules) {
+      const { shortLabel } = gData.arch.meta[mid]
+      assert.ok(!labels.has(shortLabel), `Duplicate shortLabel "${shortLabel}" in pillar ${p.id}`)
+      labels.add(shortLabel)
+    }
+  }
+
+  // Disambiguated subgroup prefixes stay out of theorem-view labels (which already print the subgroup).
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+  for (const p of gData.proofs.pillars) {
+    for (const m of p.modules) {
+      const am = gData.arch.meta[m.id]
+      const expected = am.baseLabel ?? am.shortLabel
+      assert.equal(m.label, expected, `Proof module ${m.id} should use unqualified label`)
+      if (m.subgroup && !moduleNotes[am.name]?.title) {
+        assert.ok(!norm(m.label).startsWith(norm(m.subgroup)),
+          `Proof module label repeats subgroup: ${m.subgroup} · ${m.label}`)
+      }
+    }
+  }
+  for (const [id, pm] of Object.entries(gData.proofs.meta)) {
+    const am = gData.arch.meta[pm.moduleId]
+    assert.equal(pm.moduleLabel, am.baseLabel ?? am.shortLabel, `Theorem ${id} should use unqualified moduleLabel`)
+  }
+  const publicFolkId = 'GameTheoryLib.PublicGame.publicFolk'
+  const publicFolkModId = 'module-GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem'
+  assert.equal(gData.arch.meta[publicFolkModId].shortLabel, 'Public monitoring folk theorem')
+  assert.equal(gData.arch.meta[publicFolkModId].baseLabel, 'Folk theorem')
+  assert.equal(gData.proofs.meta[publicFolkId].moduleLabel, 'Folk theorem')
+  assert.equal(
+    proofPillarById.get('Repeated').modules.find(m => m.id === publicFolkModId)?.label,
+    'Folk theorem',
+  )
+
   // Every local module appears in graph-data.js with exact local-import closure and architecture classification.
   const localModules = new Set(data.files.map(f => f.name))
   const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
   const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
+
+  // Check compiled transitive imports so a new helper cannot silently undo these boundaries.
+  for (const name of ['NormalForm.ApproximateNash', 'NormalForm.Correlated', 'MeanField.FinitePopulation',
+    'Repeated.Stochastic.NPlayer.BestResponse', 'Repeated.Learning.FictitiousPlay.Basic']) {
+    for (const dep of trace('module-GameTheoryLib.' + name, leanMod)) {
+      assert.ok(!dep.startsWith('module-GameTheoryLib.NormalForm.Potential.'), name + ' depends on ' + dep)
+    }
+  }
+  for (const name of ['FictitiousPlay', 'FictitiousPlayTwoPlayer']) {
+    const deps = trace('module-GameTheoryLib.Repeated.Learning.' + name, leanMod)
+    assert.ok(!deps.has('module-GameTheoryLib.NormalForm.Decomposition.Bimatrix'), name + ' depends on Bimatrix')
+  }
+
   assert.ok(gData.arch && Array.isArray(gData.arch.pillars) && gData.arch.pillars.length >= 4, 'Missing architecture pillar layers')
   const theoryIds = new Set(gData.arch.pillars.flatMap(p => p.modules))
   for (const f of data.files) {
@@ -849,7 +1691,7 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
-  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'about.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
   }
 })

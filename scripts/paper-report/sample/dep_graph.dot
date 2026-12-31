@@ -1,0 +1,34 @@
+digraph blueprint {
+  rankdir=TB;
+  bgcolor="transparent";
+  graph [fontname="Helvetica", pad="0.25", nodesep="0.4", ranksep="0.55"];
+  node [fontname="Helvetica", fontsize="11", penwidth="1.6"];
+  edge [color="#6b6375", arrowsize="0.75", penwidth="1.2"];
+  subgraph cluster_gtl {
+    label="GameTheoryLib foundations";
+    style="rounded,filled"; color="#cbbbc8"; fillcolor="#faf7fc"; fontcolor="#4d227a"; fontsize="10";
+    "lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" [label="Identical-Interests\\nGame", shape=box, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
+    "lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" [label="Exact Potential FPP", shape=ellipse, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
+    "lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" [label="Fictitious Play", shape=box, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
+    "lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" [label="2x2 Dichotomy", shape=ellipse, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
+  }
+  "beliefs_def" [label="Beliefs & FPP", shape=box, style="filled", fillcolor="#9cec8b", color="#1a7f37", fontcolor="#0b3d1a"];
+  "lemma1" [label="Lemma 1", shape=ellipse, style="filled", fillcolor="#9cec8b", color="#1a7f37", fontcolor="#0b3d1a"];
+  "eq1_6_counter" [label="Eq. (1.6) Bound", shape=ellipse, style="filled", fillcolor="#fecdd3", color="#be123c", fontcolor="#6b0b22"];
+  "theoremA" [label="Theorem A", shape=ellipse, style="filled", fillcolor="#9cec8b", color="#1a7f37", fontcolor="#0b3d1a"];
+  "remark1" [label="Remark 1 (Miyasawa)", shape=ellipse, style="filled", fillcolor="#9cec8b", color="#1a7f37", fontcolor="#0b3d1a"];
+  "remark2" [label="Remark 2 (Ties)", shape=ellipse, style="filled", fillcolor="#fde68a", color="#b45309", fontcolor="#5c2b06"];
+  "remark3_fpps" [label="Remark 3 (FPPS)", shape=ellipse, style="filled", fillcolor="#fecdd3", color="#be123c", fontcolor="#6b0b22"];
+  "remark3_conjectures" [label="Remark 3 Conjectures", shape=ellipse, style="filled,dashed", fillcolor="#f8fafc", color="#64748b", fontcolor="#475569"];
+  "beliefs_def" -> "eq1_6_counter";
+  "beliefs_def" -> "lemma1";
+  "beliefs_def" -> "remark2";
+  "lemma1" -> "theoremA";
+  "lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" -> "theoremA";
+  "lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" -> "theoremA";
+  "lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" -> "beliefs_def";
+  "lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" -> "remark1";
+  "remark2" -> "remark3_fpps";
+  "remark3_fpps" -> "remark3_conjectures";
+  "theoremA" -> "remark1";
+}

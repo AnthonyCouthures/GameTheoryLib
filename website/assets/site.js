@@ -42,9 +42,30 @@
   const match = (str, q) => q.trim().split(/\s+/).every(word => normalize(str).includes(normalize(word)))
   // Showing thousands of rows freezes phones, and nobody scrolls that far.
   const limit = 60
+  let indexPromise = null
+  function loadSearchIndex() {
+    if (Array.isArray(globalThis.searchIndex)) return Promise.resolve(globalThis.searchIndex)
+    if (!indexPromise) {
+      indexPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = finder.dataset.src || 'search-index.js'
+        script.onload = () => Array.isArray(globalThis.searchIndex)
+          ? resolve(globalThis.searchIndex)
+          : reject(new Error('Search index unavailable'))
+        script.onerror = () => reject(new Error('Failed to load search index'))
+        document.head.append(script)
+      }).catch(err => {
+        indexPromise = null
+        throw err
+      })
+    }
+    return indexPromise
+  }
   function search() {
+    const entries = globalThis.searchIndex
+    if (!Array.isArray(entries)) return
     const term = normalize(input.value)
-    const matches = searchIndex.filter(([title, name, kind, , summary]) =>
+    const matches = entries.filter(([title, name, kind, , summary]) =>
       match([title, name, kind, summary].join(' '), input.value))
     // Prefer a named result over an incidental match in another description.
     const rank = ([title, name]) => [normalize(title), normalize(name), normalize(name.split('.').at(-1))]
@@ -92,10 +113,19 @@
     openMenu(false)
     ignoreSlash = fromSlash
     input.value = ''
-    search()
     finder.showModal()
     input.focus()
     results.scrollTop = 0
+    if (Array.isArray(globalThis.searchIndex)) {
+      search()
+      return
+    }
+    results.textContent = 'Loading search index…'
+    loadSearchIndex().then(() => {
+      if (finder.open) search()
+    }).catch(() => {
+      if (finder.open) results.textContent = 'Could not load search index. Close and try again.'
+    })
   }
   document.querySelector('#search').addEventListener('click', () => show(false))
   input.addEventListener('input', () => {
@@ -126,8 +156,8 @@
   })
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') openMenu(false)
-    if (document.querySelector('dialog[open]') || e.target.matches('input,select,textarea')) return
-    if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key === 'k')) {
+    if (document.querySelector('dialog[open]') || e.target.isContentEditable || e.target.matches('input,select,textarea')) return
+    if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
       e.preventDefault()
       e.stopPropagation()
       const fromSlash = e.key === '/'

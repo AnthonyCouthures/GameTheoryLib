@@ -21,6 +21,8 @@ public section
 
 open TwoPlayer PayoffSpace Module MathlibExtras Convexity MeasureTheory
 
+universe u
+
 variable {A B : Type u} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
 
 /-- Linear centering from all harmonic games onto the normalized games. -/

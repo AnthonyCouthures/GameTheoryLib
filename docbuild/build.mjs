@@ -7,7 +7,7 @@ const docbuildDir = fileURLToPath(new URL('.', import.meta.url))
 const rootDir = resolve(docbuildDir, '..')
 const docOutDir = join(docbuildDir, '.lake', 'build', 'doc')
 const mathlibDocs = 'https://leanprover-community.github.io/mathlib4_docs/'
-const repoUrl = 'https://github.com/hassanmunif/GameTheoryLib'
+const repoUrl = 'https://github.com/GameTheoryLib/GameTheoryLib'
 
 function findExecutable(name) {
   const cmd = process.platform === 'win32' ? 'where.exe' : 'which'

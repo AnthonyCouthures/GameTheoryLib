@@ -15,6 +15,8 @@ namespace GameTheoryLib.ZeroSumGame
 
 public section
 
+universe u v w
+
 variable {U : Type u} {W : Type v} {C : Type w} (G : ZeroSumGame U W C)
 
 /-- Every row maximizer satisfies both tie rules because all maximizers
