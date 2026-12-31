@@ -188,7 +188,9 @@ name = "MyPaper"
 moreLeanArgs = ["-EhasSorry"]`
 
 const agentPromptSnippet = `Formalize Theorem 1 of attached_paper.pdf in Lean 4 using GameTheoryLib.
-Work in a standalone file, MyPaper.lean, in my own project.
+Work in MyPaper.lean in my downstream repository. Pin a GameTheoryLib commit
+and use its public API. Keep the paper's model, notation, local lemmas,
+numbered claims and source notes in this project.
 
 First read AGENTS.md at the root of GameTheoryLib (in a project that depends
 on it: .lake/packages/GameTheoryLib/AGENTS.md) for its game models, sign
@@ -203,8 +205,10 @@ Workflow:
 2. Propose the Lean definitions and theorem statements first, AND add a
    small concrete \`example\` instantiating your definitions (non-vacuity
    sanity check) before proving anything.
-3. Record any missing or implicit paper assumptions in a short notes file
-   rather than silently weakening statements.
+3. Prove each needed premise or state it as an explicit Lean hypothesis.
+   Mark the result conditional in the notes and report if a premise remains
+   unproved. List excluded items and reasons. Never add an axiom to fill a gap.
+   Flag independently reusable results for separate library PRs.
 4. Prove with zero sorry, verify with \`lake env lean -EhasSorry\` and
    \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.
 5. Finish by applying the main theorem to the concrete example from step 2,
@@ -271,7 +275,7 @@ function renderStep(step, prev, next) {
 
 export function formalize(data) {
   const title = 'Formalize your paper'
-  const intro = 'Two paths: hand your paper to a coding agent and audit the results in LaTeX, or work through the Lean 4 tutorials one step at a time.'
+  const intro = 'Build your paper in a separate Lean project. Work with a coding agent and review the mathematics in LaTeX, or follow the Lean tutorials yourself.'
 
   const modelTable = `<div class="table-wrap" tabindex="0" role="region" aria-label="Game models"><table class="audit guide-table" aria-labelledby="model-picker">
     <thead><tr><th scope="col">Paper setting</th><th scope="col">Lean structure</th><th scope="col">Sign</th><th scope="col">Ready-to-use theorems</th></tr></thead>
@@ -325,16 +329,17 @@ export function formalize(data) {
     time: 'Bonus',
     navTitle: 'Full paper workflow',
     title: 'From scratchpad to a formalized paper',
-    teaser: 'Axiom checks, common Lean 4 gotchas, and publishing a numbered paper map.',
-    body: `<p>Once your core theorems compile without <code>sorry</code>, run an axiom check and compile with <code>-EhasSorry</code> to guarantee a clean formal proof:</p>
+    teaser: 'Axiom checks, common Lean 4 gotchas, and submitting your paper project.',
+    body: `<p>Compile with <code>-EhasSorry</code> and check the axioms of each reported theorem. Review its hypotheses against the paper, including any extra assumptions you needed.</p>
       ${codebox('Check axioms', axiomSnippet, '', 'lean')}
       <h4>Common Lean 4 gotchas</h4>
       <ul class="guide-list">
         <li><strong>Annotate numeric binders:</strong> write <code>0 &lt; (T : ℝ)</code> or <code>Set.Icc (0 : ℝ) 1</code> so Lean does not default numerals to <code>ℕ</code>.</li>
         <li><strong>Universe alignment in <code>TwoPlayerGame</code>:</strong> <code>toStrategicGame</code> expects both action types in the same universe (<code>Type u</code>); <code>Bool</code>, <code>Fin n</code>, <code>ℝ</code>, and standard <code>inductive</code> types all live in <code>Type 0</code>.</li>
         <li><strong><code>decide</code> vs. arithmetic tactics:</strong> use <code>cases</code> + <code>decide</code> for small finite types and <code>linarith</code> / <code>nlinarith</code> / <code>ring</code> / <code>positivity</code> for parametric real-valued models.</li>
-        <li><strong>Publishing a full paper map:</strong> organize reusable definitions in library modules and expose numbered publication wrappers (<code>theorem4_1</code>, <code>lemma1</code>, …) as in the <a href="papers.html#CMOP11">Candogan et al. (2011)</a> and <a href="papers.html#MS96b">Monderer &amp; Shapley (1996)</a> formalizations. See ${link(`${repo}/blob/main/website/README.md#adding-a-formalized-paper`, 'Adding a formalized paper')} for the exact checklist.</li>
-      </ul>`,
+      </ul>
+      <h4>Publish your paper</h4>
+      <p>Build and audit the paper in its own repository. Link each numbered result to its Lean statement and record the edition, any corrections, conditional claims and exclusions. <a href="#share">Submit the project or request a listing</a> at a specific commit. See the ${link(`${repo}/blob/main/website/README.md#adding-a-formalized-paper`, 'website checklist')}.</p>`,
   }
 
   const manualSteps = [setupStep, ...tutorialSteps, nextSteps]
@@ -343,7 +348,8 @@ export function formalize(data) {
     <div class="papers-top-row">${papersSwitch('formalize')}<a class="button primary" href="#share">Submit a paper ↓</a></div>
     <div class="paper-layout">
       <aside class="paper-index guide-index" aria-label="Guide sections">
-        <h2>Part I · With an agent</h2>
+        <a href="#paper-scope"><span>§</span>Project scope</a>
+        <h2 class="paper-group">Part I · With an agent</h2>
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
         <a href="#report-outputs"><span>II</span>Audit report &amp; blueprint</a>
         <a href="#share"><span>III</span>Publish &amp; archive</a>
@@ -353,13 +359,26 @@ export function formalize(data) {
         <a class="paper-extra" href="start.html">Local setup</a>
       </aside>
       <div class="paper-results guide-parts">
+        <section class="guide-part" id="paper-scope">
+          <div class="guide-part-head"><h2>Where does each result belong?</h2></div>
+          <div class="guide-card">
+            <p>Start every new paper, including a foundational one, in a downstream project in your own repository or ${link('https://github.com/GameTheoryLib/papers', 'GameTheoryLib/papers')}. <a href="#setup" data-step-target="setup">Pin a GameTheoryLib commit</a> and import its public API.</p>
+            <ul class="guide-list">
+              <li><strong>Keep the paper together.</strong> Define specialized models, notation, helper lemmas and numbered theorems in your project. Explain how your model relates to the library’s definitions.</li>
+              <li><strong>Contribute reusable work separately.</strong> Propose game-independent mathematics in <code>MathlibExtras/</code>, reusable game theory in its owning pillar and worked games in <code>Examples/</code>. After merge, update your pin and rebuild.</li>
+              <li><strong>State unproved premises explicitly.</strong> If a proof needs convergence of a process you have yet to formalize, make convergence a Lean hypothesis and label the result conditional. Never introduce an axiom to close the gap.</li>
+              <li><strong>Explain exclusions.</strong> List material outside the proof, such as unused simulations, with a reason for each omission.</li>
+            </ul>
+            <p>The <code>GameTheoryLib.Papers</code> import is frozen to two legacy maps, <a href="papers.html#CMOP11">Candogan2011</a> and <a href="papers.html#MS96b">MondererShapley1996b</a>. See the ${link(`${repo}/blob/main/ARCHITECTURE.md#paper-formalizations`, 'paper architecture policy')}.</p>
+          </div>
+        </section>
         <section class="guide-part" id="agents">
           <div class="guide-part-head">
             <span class="guide-eyebrow">Part I · No Lean required</span>
             <h2>Formalize with a coding agent or open-source Lean prover</h2>
           </div>
           <div class="guide-card">
-            <p>You do not need to read or write Lean 4 to start formalizing your paper. Because Lean’s kernel rejects any invalid proof step (and <code>-EhasSorry</code> forbids gaps), you can let a coding agent or theorem prover write the Lean code, translate the formalized definitions and theorems back into <strong>plain LaTeX</strong>, and review the math in LaTeX while Lean guarantees the proof.</p>
+            <p>A coding agent can write the Lean code and translate the formal definitions and statements back into <strong>plain LaTeX</strong>. Lean checks each proof against its formal statement. Compare the translation with the paper to catch missing hypotheses, changes in notation and differences in scope.</p>
             <h3>Pick your model or agent stack</h3>
             <div class="table-wrap" tabindex="0" role="region" aria-label="Agent stacks"><table class="audit guide-table">
               <thead><tr><th scope="col">Option</th><th scope="col">Examples</th><th scope="col">Best for</th></tr></thead>
