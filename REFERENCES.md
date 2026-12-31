@@ -53,7 +53,8 @@ Register each cited work here and in [the blueprint bibliography](blueprint/src/
 Use the same title, allowing for an omitted subtitle, and say which direction,
 special case or adaptation the source supports. Keep the short keys here and
 the existing BibTeX keys in the blueprint. Put the publication year in
-parentheses after the italicized title, before any draft dates. A year in the
+parentheses after the italicized title, before any draft dates. For a series
+spanning several years, use the first year of the range in BibTeX. A year in the
 BibTeX key must match its year field. For example, `[TRZ19]` uses the 2019
 draft for numbering and `TomarRunggerZamani2021` for the published article.
 Name modules and blueprint sections

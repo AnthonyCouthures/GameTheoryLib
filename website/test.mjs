@@ -476,6 +476,13 @@ test('publication years distinguish books with the same title, editions and draf
     return errors
   }
   assert.deepEqual(problems(bib), [])
+  // Multi-part publications such as Harsanyi (1967–68) use their first year.
+  const series = ['| Key | Role | Source | Scope |', '|---|---|---|---|',
+    '| `[Har67]` | Historical | Harsanyi, *Games with Incomplete Information* (1967–68) | Parts I–III |'].join('\n')
+  const seriesBib = '@article{Harsanyi1967,\n  title = {Games with Incomplete Information},\n  year = {1967}\n}'
+  assert.deepEqual(problems(seriesBib, series), [])
+  assert.ok(problems(seriesBib, series.replace('1967–68', '1966–67')).length)
+
   for (const [key, year, wrong] of [
     ['MaschlerSolanZamir2020', '2020', '1991'],
     ['CandoganMenacheOzdaglarParrilo2011', '2011', '2010'],

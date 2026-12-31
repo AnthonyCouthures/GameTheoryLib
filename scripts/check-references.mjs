@@ -29,7 +29,7 @@ export function collectReferences(text, file, citations) {
 // A later note can give a different date for the version used for numbering.
 function publicationYear(source) {
   const afterTitle = source.split('*').slice(2).join('*')
-  return afterTitle.match(/\([^()]*?\b(\d{4})(?=[,)])/)?.[1]
+  return afterTitle.match(/\([^()]*?\b(\d{4})(?:[–-](?:\d{4}|\d{2}))?(?=[,)])/)?.[1]
 }
 
 export function checkBibliography(errors, citations, registerText, bib) {
