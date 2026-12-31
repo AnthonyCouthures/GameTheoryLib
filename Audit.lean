@@ -236,6 +236,9 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.isSaddlePoint_of_stageSaddle
 #print axioms GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mem
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mover
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackSaddle_of_mem
 #print axioms GameTheoryLib.Invariance.isGreatest_safetySet
 #print axioms GameTheoryLib.DynamicGame.mem_safetySet_iff
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
@@ -267,6 +270,9 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.costToGo_eq
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_wellPosed
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_exists_isFeedbackSaddle
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_exists_attenuation
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound
 
 -- Phase 4C · Coupled Riccati equations and feedback Nash verification

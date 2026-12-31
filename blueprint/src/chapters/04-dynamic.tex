@@ -423,6 +423,30 @@ This chapter develops Phase~3 of GameTheoryLib:
   subgame.
 \end{proof}
 
+\begin{theorem}[Existence of feedback equilibria]
+  \label{thm:feedback-existence}
+  \lean{GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mem, GameTheoryLib.DynamicGame.exists_isFeedbackNash, GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mover, GameTheoryLib.DynamicGame.exists_isFeedbackSaddle_of_mem, GameTheoryLib.DynamicGame.exists_isFeedbackSaddle}
+  \leanok
+  \uses{thm:feedback-nash-verification, thm:feedback-saddle-verification}
+  \begin{enumerate}
+    \item If for all $t$, $x$ and continuation values the stage game has a pure Nash equilibrium, then the
+          dynamic game has a feedback Nash equilibrium. It is enough to consider sets $K_s$ of
+          continuation values with $g \in K_T$, if the values of the chosen equilibria for $v \in K_{t+1}$
+          are in $K_t$.
+    \item The same is true for saddle points and feedback saddles.
+    \item Suppose that at each $t$ and $x$ only the action of one player affects the next state and the
+          costs, and that all players have finitely many actions. Then the game has a feedback Nash
+          equilibrium.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Choose the equilibria and define $V$ by backward induction, starting from $V_T = g$. Then apply
+  Theorems~\ref{thm:feedback-nash-verification} and~\ref{thm:feedback-saddle-verification}. In the last
+  case, the mover chooses an action with the lowest cost, and no other player can change any cost.
+\end{proof}
+
 \begin{proposition}[Open-loop versus feedback Nash equilibria in backup power]
   \label{prop:backup-power}
   \lean{GameTheoryLib.Examples.BackupPower.plan_nash, GameTheoryLib.Examples.BackupPower.outage_off_path, GameTheoryLib.Examples.BackupPower.plan_not_nash_at_outage, GameTheoryLib.Examples.BackupPower.feedback_nash}

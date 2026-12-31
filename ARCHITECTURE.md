@@ -184,6 +184,7 @@ GameTheoryLib/
 │   ├── Guarantees.lean                   AdversaryObservation, policyGame bridge & observation monotonicity
 │   ├── Minimax.lean                      minimax DP, continuationGame & feedback saddles
 │   ├── FeedbackNash.lean                 stage games, subgames & feedback Nash verification
+│   ├── Existence.lean                    feedback equilibria from equilibria of the stage games
 │   ├── Reachability.lean                 CanStaySafe, CanReachSafely & invariant-code trajectories
 │   ├── LQ.lean                         (umbrella)
 │   └── LQ/                               finite-horizon linear-quadratic games
@@ -191,7 +192,8 @@ GameTheoryLib/
 │       ├── ZeroSum/                        zero-sum LQ games & disturbance attenuation (Phase 4B)
 │       │   ├── Defs.lean                     ZeroSumLQGame, stageGame, riccati, WellPosed & feedback gains
 │       │   ├── Riccati.lean                  invertibility, positive semidefiniteness & closed forms
-│       │   └── Verification.lean             feedback saddles, cost to go & H∞ energy bounds
+│       │   ├── Verification.lean             feedback saddles, cost to go & H∞ energy bounds
+│       │   └── Existence.lean                solvability for large attenuation levels
 │       ├── Nash.lean                     (umbrella)
 │       └── Nash/                           non-zero-sum LQ feedback Nash games (Phase 4C)
 │           ├── Defs.lean                     NashLQGame, joint response matrix & coupled recursion
@@ -539,10 +541,12 @@ Active module flow:
   NormalForm/ZeroSum/SaddlePoint ──► Dynamic/Guarantees
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
+  Dynamic/{FeedbackNash, Minimax} ──► Dynamic/Existence
   NormalForm/ZeroSum/Quadratic ──► NormalForm/ZeroSum/StateQuadratic
   NormalForm/ZeroSum/StateQuadratic + Dynamic/Defs ──► Dynamic/LQ/ZeroSum/Defs
   MathlibExtras/SchurComplement + Dynamic/Minimax + Dynamic/LQ/ZeroSum/Defs
       ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
+      ──► Dynamic/LQ/ZeroSum/Existence
   NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/Nash/Defs
   MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
       ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification

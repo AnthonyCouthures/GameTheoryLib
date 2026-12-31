@@ -500,3 +500,23 @@ example (s : Fin (T + 1)) (k : History (n → ℝ) (Actions m p) s)
   h.le_costToGo .row d s k
 
 end NashLQ
+
+section Existence
+
+open DynamicGame Filter Matrix
+
+-- Two players take turns. Whoever moves pays for the action, and the states can be infinite.
+example {T : ℕ} (c : Fin T → ℤ → Bool → ℝ) (g : ℤ → Fin 2 → ℝ) (f : ℤ → Bool → ℤ) :
+    ∃ p, (⟨fun t x a => f x (a (Fin.ofNat 2 t)), fun t x a _ => c t x (a (Fin.ofNat 2 t)), g⟩ :
+      DynamicGame T ℤ (Fin 2 → Bool) (Fin 2 → ℝ)).IsFeedbackNash p :=
+  exists_isFeedbackNash_of_mover (A := fun _ => Bool) (fun t _ => Fin.ofNat 2 t)
+    (fun _ _ _ _ h => by simp only [h]) fun _ _ _ _ h => by simp only [h]
+
+-- With unit weights, all large levels are attained, whatever the dynamics.
+example {T : ℕ} {n m p : Type*} [Fintype n] [Fintype m] [Fintype p] [DecidableEq n]
+    [DecidableEq m] [DecidableEq p] (A : Fin T → Matrix n n ℝ) (B : Fin T → Matrix n m ℝ)
+    (D : Fin T → Matrix n p ℝ) :
+    ∀ᶠ γ in atTop, (⟨A, B, D, fun _ => 1, fun _ => 1⟩ : ZeroSumLQGame T n m p).WellPosed γ :=
+  ZeroSumLQGame.eventually_wellPosed (fun _ => .one) fun _ => .one
+
+end Existence
