@@ -102,6 +102,8 @@ function parseInspectOutput(output, digest) {
       for (const key of ['uses', 'resolvedUses', 'statementUses']) {
         d[key] = [...new Set(d[key].filter(id => id !== d.id && ids.has(id)))].sort()
       }
+      // new Set(undefined) would silently turn missing evidence into a checked empty list.
+      if (!Array.isArray(d.axioms)) throw new Error('Missing axiom list for ' + d.id)
       d.axioms = [...new Set(d.axioms)].sort()
     }
   }
