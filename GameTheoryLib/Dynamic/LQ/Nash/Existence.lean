@@ -63,14 +63,17 @@ namespace HasConvexCosts
 variable (h : G.HasConvexCosts)
 include h
 
+/-- Each player's cost assigns a positive semidefinite weight to the row player's effort. -/
 theorem rowWeight (t : Fin T) (i : TwoPlayer) : (G.R₁ t i).PosSemidef := by
   cases i
   exacts [(h.rowOwn t).posSemidef, h.rowCross t]
 
+/-- Each player's cost assigns a positive semidefinite weight to the column player's effort. -/
 theorem colWeight (t : Fin T) (i : TwoPlayer) : (G.R₂ t i).PosSemidef := by
   cases i
   exacts [h.colCross t, (h.colOwn t).posSemidef]
 
+/-- Multiplying all effort weights by the same positive factor preserves `HasConvexCosts`. -/
 theorem scaleEffort {ρ : ℝ} (hρ : 0 < ρ) : (G.scaleEffort ρ).HasConvexCosts :=
   ⟨h.state, fun t => (h.rowOwn t).smul hρ, fun t => (h.colOwn t).smul hρ,
     fun t => (h.rowCross t).smul hρ.le, fun t => (h.colCross t).smul hρ.le⟩

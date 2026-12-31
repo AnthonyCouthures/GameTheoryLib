@@ -10,6 +10,7 @@ public import GameTheoryLib.Dynamic.LQ.Nash.Verification
 
 Two-player finite-horizon linear-quadratic games with separate costs, coupled
 Riccati equations, stage Nash uniqueness, and feedback Nash verification after
-every history. For positive semidefinite costs, existence holds for scalar states,
-for equal costs, and for large effort weights.
+every history. Under `HasConvexCosts`, a feedback Nash equilibrium exists when
+the state is scalar, when the players have identical costs, or when all effort
+weights are multiplied by a sufficiently large common factor.
 -/
