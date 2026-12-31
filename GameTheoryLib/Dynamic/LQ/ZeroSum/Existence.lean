@@ -135,8 +135,9 @@ theorem eventually_wellPosed (hQ : ∀ s, (G.Q s).PosSemidef) (hR : ∀ t, (G.R 
   exact ⟨hγ, hQ, hR, hS⟩
 
 omit [DecidableEq n] [DecidableEq m] [DecidableEq p] in
-/-- **Feedback saddles exist for a large weight of the disturbance.** No condition on the Riccati
-recursion is needed.
+/-- **Feedback saddles for large attenuation levels.** With positive semidefinite state weights
+and positive definite control weights, a feedback saddle exists for all sufficiently large `γ`.
+No additional condition on the Riccati recursion is needed.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax
 Design Problems* (2nd ed.), Theorem 3.2(ii) and (3.29a). -/
@@ -148,9 +149,9 @@ theorem eventually_exists_isFeedbackSaddle (hQ : ∀ s, (G.Q s).PosSemidef)
   exact (eventually_wellPosed hQ hR).mono fun γ h => ⟨_, _, h.isFeedbackSaddle⟩
 
 omit [DecidableEq n] [DecidableEq m] [DecidableEq p] in
-/-- **Disturbance attenuation is possible.** For all large `γ`, some state feedback keeps the output
-energy from rest at or below `γ²` times the disturbance energy, even if the disturbance sees the
-current control.
+/-- **Disturbance attenuation.** Assume positive semidefinite state weights and positive definite
+control weights. For all sufficiently large `γ`, some state feedback keeps the output energy from
+rest at or below `γ²` times the disturbance energy, even if the disturbance sees the control.
 
 Reference: Başar & Bernhard, *$H_\infty$-Optimal Control and Related Minimax
 Design Problems* (2nd ed.), §3.3.1, (3.28b) and (3.29a). -/
