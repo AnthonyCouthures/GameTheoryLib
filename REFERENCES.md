@@ -21,10 +21,25 @@ the publication and the version used for numbering.
   supplies a lemma, an independent argument or a comparison.
 * A **Source preprint** supplies a result from a specified draft. A
   **Preprint companion** records material specific to another version of a
-  registered publication.
+  registered publication. A **Source thesis** supplies a result from a dissertation.
 * **Historical** records attribution, including indirect citations.
   **Example source** identifies a worked example. **Related Lean work**
   records independent formalizations.
+
+### Updating a contribution from the previous register
+
+Keep the existing key and any new scope notes from your branch. In the primary
+textbook rows, put the role before the source. When both branches add the
+same bibliography entry, keep one copy and preserve its citation key.
+
+| Previous role | How to choose the new role |
+|---|---|
+| Working textbook, Textbook | Use **Specialist textbook** for a book or **Survey chapter** for a contributed chapter. |
+| Textbook, not compared | Use **Background textbook** and state the limits of the comparison in the scope. |
+| Working paper, Frontier paper | Use **Source paper** for the main result or **Supporting paper** for an auxiliary result. |
+| Working preprint, Working thesis | Use **Source preprint** for a draft or **Source thesis** for a dissertation. |
+| Article, not compared | Use **Historical** for attribution and record which source was actually checked. |
+| Motivation, Source of an example | Use **Example source** for a worked game or **Historical** for context. |
 
 ## Citing a result
 
@@ -37,7 +52,11 @@ Reference: <Author>, *<Title>* (<edition or year>), <section or theorem>.
 Register each cited work here and in [the blueprint bibliography](blueprint/src/references.bib).
 Use the same title, allowing for an omitted subtitle, and say which direction,
 special case or adaptation the source supports. Keep the short keys here and
-the existing BibTeX keys in the blueprint. Name modules and blueprint sections
+the existing BibTeX keys in the blueprint. Put the publication year in
+parentheses after the italicized title, before any draft dates. A year in the
+BibTeX key must match its year field. For example, `[TRZ19]` uses the 2019
+draft for numbering and `TomarRunggerZamani2021` for the published article.
+Name modules and blueprint sections
 descriptively. Keep local PDFs under the gitignored `textbooks/` directory.
 Never commit PDFs or reproduce copyrighted prose.
 
@@ -69,7 +88,7 @@ Never commit PDFs or reproduce copyrighted prose.
 |---|---|---|---|
 | `[AAE05]` | Supporting paper | Baruch Awerbuch, Yossi Azar & Amir Epstein, *"The Price of Routing Unsplittable Flow"*, *Proc. 37th ACM STOC*, 57–66 (2005) | Independent proof of the bound $5/2$ (`NormalForm/Potential/AffineCongestion`, Phase 2H). Numbering of the version in the proceedings. |
 | `[AB06]` | Background textbook | Charalambos D. Aliprantis & Kim C. Border, *Infinite Dimensional Analysis: A Hitchhiker's Guide* (3rd ed., Springer, 2006) | Kakutani–Fan–Glicksberg and Schauder–Tychonoff fixed-point theorems, Berge's maximum theorem (`MathlibExtras/KakutaniFan`, `MathlibExtras/Berge`, Phase 2J). The source has not been compared with the formal statement. |
-| `[Bub15]` | Supporting paper | Sébastien Bubeck, *Convex Optimization: Algorithms and Complexity*, *Foundations and Trends in Machine Learning* 8(3–4), 231–357 (2015), [arXiv:1405.4980v2](https://arxiv.org/abs/1405.4980v2) | Projected gradient bound, Lemma 3.6 (`Repeated/Stochastic/NPlayer/GradientPlay`), and the smoothness estimate in the [Frank–Wolfe notes](plans/GPL22-errata.md). |
+| `[Bub15]` | Supporting paper | Sébastien Bubeck, *Convex Optimization: Algorithms and Complexity*, *Foundations and Trends in Machine Learning* 8(3–4), 231–357 (2015), [arXiv:1405.4980v2](https://arxiv.org/abs/1405.4980v2) | Projection inequality (3.7) in the proof of Lemma 3.6, with the current policy as comparator (`Repeated/Stochastic/NPlayer/GradientPlay`), and the smoothness estimate in the [Frank–Wolfe notes](plans/GPL22-errata.md). |
 | `[BV04]` | Specialist textbook | Stephen Boyd & Lieven Vandenberghe, *Convex Optimization* (Cambridge University Press, 2004) | Farkas' lemma and linear programming duality (`MathlibExtras/LinearProgramming`), Lagrangian duality and Slater's condition (`MathlibExtras/ConvexDuality`), and KKT conditions (`MathlibExtras/KKT`). The book proves the KKT conditions without convexity only under strong duality. |
 | `[CK05a]` | Source paper | George Christodoulou & Elias Koutsoupias, *"The Price of Anarchy of Finite Congestion Games"*, *Proc. 37th ACM STOC*, 67–73 (2005) | The bound $5/2$ for affine congestion games and a game that attains it (`NormalForm/Potential/AffineCongestion`, `Examples/NormalForm/CyclicCongestion`, Phase 2H). Numbering from the authors' version. See the [notes](plans/CK05-errata.md). |
 | `[CK05b]` | Source paper | George Christodoulou & Elias Koutsoupias, *"On the Price of Anarchy and Stability of Correlated Equilibria of Linear Congestion Games"*, *Algorithms – ESA 2005*, LNCS 3669, 59–70 (2005) | The bound $8/5$ for the best equilibrium, and correlated equilibria (`NormalForm/Potential/AffineCongestion`, Phase 2H). Numbering from the authors' version. See the [notes](plans/CK05-errata.md). |

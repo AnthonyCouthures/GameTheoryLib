@@ -590,9 +590,10 @@ strategic communication (Phase~5E), both in
 \begin{proof}
   \leanok
   \uses{thm:markov-potential-smooth, thm:stationary-nash}
-  By the projection estimate of~\cite[Lemma~3.6]{Bubeck2015} and
-  Theorem~\ref{thm:markov-potential-smooth}, a round of
-  length $d$ raises $\Phi_\mu$ by at least $\frac L2 d^2$. So one of the first $T$ rounds has
+  Use the projection inequality~\cite[equation~(3.7) in the proof of Lemma~3.6]{Bubeck2015}
+  with the current policy as comparator. For a step of length $d$ the linear gain is
+  at least $Ld^2$. Theorem~\ref{thm:markov-potential-smooth} bounds the error by
+  $Ld^2/2$, so $\Phi_\mu$ rises by at least $Ld^2/2$ without any concavity assumption. So one of the first $T$ rounds has
   $d^2 \le 2C/(LT)$. The policy before this round is $2\sqrt{2|S|}\,Ld$-stationary. Apply
   Theorem~\ref{thm:stationary-nash}.
 \end{proof}
