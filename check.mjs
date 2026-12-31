@@ -146,33 +146,6 @@ function checkExactSet(errors, file, actual, expected) {
   }
 }
 
-const referenceRoles = new Set([
-  'Primary spine (textbook)', 'Specialist textbook', 'Background textbook', 'Survey chapter',
-  'Source paper', 'Supporting paper', 'Source preprint', 'Preprint companion',
-  'Historical', 'Example source', 'Related Lean work',
-])
-
-// Keep short register keys and BibTeX keys independent. Ignore TeX grouping,
-// spacing, punctuation and case when comparing the titles in the two sources.
-function titleKey(title) {
-  return title.toLowerCase().replaceAll('∞', 'infty').replace(/[^\p{L}\d]/gu, '')
-}
-
-function collectReferences(text, file, citations) {
-  // Only italic titles in a Reference paragraph count, including secondary
-  // citations. Inline Lean can contain multiplication signs.
-  for (const match of text.matchAll(/^[ \t]*(?:\/--\s*)?Reference:\s+([\s\S]*?)(?=-\/|\n\s*\n)/gm)) {
-    const paragraph = match[1].replace(/`[^`]*`/g, '')
-    for (const [, title] of paragraph.matchAll(/\*([^*]+)\*/g)) {
-      const key = titleKey(title)
-      if (!citations.has(key)) {
-        const line = text.slice(0, match.index).split('\n').length
-        citations.set(key, { location: `${file}:${line}`, title: title.replace(/\s+/g, ' ') })
-      }
-    }
-  }
-}
-
 /** Mechanical conventions from ARCHITECTURE.md, CONTRIBUTING.md, and AGENTS.md. */
 function checkConventions() {
   const errors = []
@@ -217,7 +190,6 @@ function checkConventions() {
 
   for (const file of leanFiles) {
     const text = readNormalized(file)
-    collectReferences(text, file, citations)
     const stripped = stripLeanComments(text)
     const strippedLines = stripped.split('\n')
     const codeLines = strippedLines
@@ -228,6 +200,7 @@ function checkConventions() {
       errors.push(`${file}:1: expected Lean 4 \`module\` header`)
     }
 
+    collectReferences(text, file, citations)
     const modDoc = extractModuleDoc(text)
     if (!modDoc) {
       errors.push(`${file}: missing module docstring (\`/-! ... -/\`)`)
@@ -336,6 +309,33 @@ function checkConventions() {
     console.error('\nConvention check failed:')
     for (const err of errors) console.error('  ' + err)
     process.exit(1)
+  }
+}
+
+const referenceRoles = new Set([
+  'Primary spine (textbook)', 'Specialist textbook', 'Background textbook', 'Survey chapter',
+  'Source paper', 'Supporting paper', 'Source preprint', 'Preprint companion',
+  'Historical', 'Example source', 'Related Lean work',
+])
+
+// Keep short register keys and BibTeX keys independent. Ignore TeX grouping,
+// spacing, punctuation and case when comparing the titles in the two sources.
+function titleKey(title) {
+  return title.toLowerCase().replaceAll('∞', 'infty').replace(/[^\p{L}\d]/gu, '')
+}
+
+function collectReferences(text, file, citations) {
+  // Only italic titles in a Reference paragraph count, including secondary
+  // citations. Inline Lean can contain multiplication signs.
+  for (const match of text.matchAll(/^[ \t]*(?:\/--\s*)?Reference:\s+([\s\S]*?)(?=-\/|\n\s*\n)/gm)) {
+    const paragraph = match[1].replace(/`[^`]*`/g, '')
+    for (const [, title] of paragraph.matchAll(/\*([^*]+)\*/g)) {
+      const key = titleKey(title)
+      if (!citations.has(key)) {
+        const line = text.slice(0, match.index).split('\n').length
+        citations.set(key, { location: `${file}:${line}`, title: title.replace(/\s+/g, ' ') })
+      }
+    }
   }
 }
 
