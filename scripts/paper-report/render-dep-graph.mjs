@@ -49,7 +49,7 @@ export function renderDepGraphHtml(
 ) {
   const paper = manifest.paper ?? {}
   const counts = summarizeCounts(manifest)
-  const cleanAxioms = !graph.hasUnexpectedAxioms
+  const audit = graph.verification
   const svg = renderBlueprintSvg(graph, { interactive: true })
 
   const errataById = Object.fromEntries((manifest.errata ?? []).map(e => [e.id, e]))
@@ -66,6 +66,7 @@ export function renderDepGraphHtml(
     blueprintUrl: n.isLibrary ? n.blueprintUrl : null,
     summary: n.summary,
     statement: n.statement,
+    verification: n.verification,
     axioms: n.axioms,
     unexpectedAxioms: n.unexpectedAxioms,
     errataIds: n.errataIds,
@@ -300,7 +301,7 @@ export function renderDepGraphHtml(
   <h1 id="doc_title">
     <a class="brand-mark" href="${esc(homeHref || 'https://gametheorylib.org/')}" title="GameTheoryLib">${mark(22)}</a>
     ${homeHref ? `<a href="${esc(homeHref)}">${esc(title)}</a>` : `<span>${esc(title)}</span>`}
-    <span class="ax-pill${cleanAxioms ? '' : ' warn'}">${cleanAxioms ? '0 sorry · standard axioms' : 'check axioms'}</span>
+    <span class="ax-pill${audit.status === 'Verified' ? '' : ' warn'}" title="${esc(audit.summary)} · ${esc(audit.source)}">Axioms · ${audit.status}</span>
   </h1>
   ${siteNavHtml || defaultNav}
   ${themeBtnHtml || builtInThemeBtn}
@@ -648,9 +649,8 @@ export function renderDepGraphHtml(
     const n = DATA.nodes[id];
     if (!n) return;
     actionsEl.style.display = 'none';
-    const axBadge = n.unexpectedAxioms.length
-      ? '<span class="pill pill-counterexample">Unexpected axioms: ' + escHtml(n.unexpectedAxioms.join(', ')) + '</span>'
-      : (n.leanDecl ? '<span class="pill pill-proved">Standard axioms only</span>' : '');
+    const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill pill-out_of_scope">Axiom check · ' +
+      n.verification + (n.axioms === null ? '' : ' [' + escHtml(n.axioms.join(', ')) + ']') + '</span>';
     const errHtml = n.errataIds.map(eid => {
       const e = DATA.errata[eid];
       if (!e) return '';

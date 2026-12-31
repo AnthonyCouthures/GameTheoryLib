@@ -1,0 +1,76 @@
+/** These are the only axioms allowed by GameTheoryLib's Audit.lean. */
+export const STANDARD_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+
+/** Project the already fingerprint-checked website catalog onto the inspector format.
+ * The paper graph retains its curated edges. Catalog 'uses' has different semantics. */
+export function catalogInspection({ items }) {
+  const declarations = items.map(({ id, kind, file, line, axioms }) =>
+    ({ id, kind, module: file.name, line, axioms }))
+  return { source: 'website/catalog.json', declarations }
+}
+
+function strings(xs) {
+  return Array.isArray(xs) && xs.every(x => typeof x === 'string' && x.trim())
+}
+
+/** Index only machine evidence. An absent axiom list and an inspected [] differ. */
+export function indexInspection(inspect) {
+  const declarations = inspect?.declarations ?? []
+  if (!Array.isArray(declarations) ||
+      (inspect?.declarationCount != null && inspect.declarationCount !== declarations.length)) {
+    throw new Error('Invalid inspection declaration count')
+  }
+  const byId = new Map()
+  const unexpected = new Set()
+  function record(xs, prefix = '') {
+    if (xs === undefined) return
+    if (!strings(xs)) throw new Error('Invalid unexpectedAxioms in inspection')
+    for (const x of xs) unexpected.add(prefix + x)
+  }
+  record(inspect?.unexpectedAxioms)
+  for (const d of declarations) {
+    if (!d || typeof d.id !== 'string' || !d.id.trim() || byId.has(d.id)) {
+      throw new Error('Missing or duplicate inspected declaration: ' + d?.id)
+    }
+    // Recompute even if the inspector supplied an empty unexpectedAxioms list.
+    const axioms = strings(d.axioms) ? d.axioms : null
+    const extra = axioms?.filter(a => !STANDARD_AXIOMS.has(a)) ?? []
+    record(extra, d.id + ': ')
+    record(d.unexpectedAxioms, d.id + ': ')
+    byId.set(d.id, {
+      ...d, axioms, unexpectedAxioms: [...new Set([...extra, ...(d.unexpectedAxioms ?? [])])],
+    })
+  }
+  return { byId, unexpectedAxioms: [...unexpected] }
+}
+
+/** A paper's editorial status never supplies evidence for the axiom check. */
+export function declarationAudit(d) {
+  const axioms = d?.axioms ?? null
+  const unexpectedAxioms = d?.unexpectedAxioms ?? []
+  const verification = unexpectedAxioms.length ? 'Failed' : axioms === null ? 'Unverified' : 'Verified'
+  return { axioms, unexpectedAxioms, verification }
+}
+
+/** Count in-scope results, including those without a Lean name. Zero is never a pass. */
+export function reportAudit(nodes, inspect, unexpectedAxioms) {
+  const results = nodes.filter(n => !n.isLibrary && n.status !== 'out_of_scope')
+  const missing = results.filter(n => n.axioms === null).map(n => n.leanDecl || n.id)
+  const total = results.length
+  const checked = total - missing.length
+  const source = !inspect ? 'No inspection supplied'
+    : inspect.source === 'website/catalog.json' ? inspect.source : 'InspectPaper.lean'
+  let status, detail
+  if (unexpectedAxioms.length) {
+    status = 'Failed'
+    detail = 'unexpected axioms detected'
+  } else if (!total || missing.length) {
+    status = 'Unverified'
+    detail = total ? 'missing axiom evidence' : 'no in-scope results'
+  } else {
+    status = 'Verified'
+    detail = 'only standard axioms'
+  }
+  const summary = `${status} · ${checked}/${total} results checked · ${detail}`
+  return { status, source, checked, total, missing, summary }
+}

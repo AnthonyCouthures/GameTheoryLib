@@ -6,13 +6,13 @@ into human-readable, referee-ready deliverables:
 - **`dep_graph.html` + `dep_graph.svg` + `dep_graph.dot`** — Full-screen interactive classical Lean
   blueprint dependency graph (pan/zoom, search, status filters, `GameTheoryLib` toggle, collapsible
   legend, and click-to-open KaTeX statement + errata modals), plus static SVG/DOT exports.
-- **`README.md`** — GitHub front page with `0 sorry` / axiom badges, visual scorecard,
+- **`README.md`** — GitHub front page with an axiom check, visual scorecard,
   "What Lean found" highlights, embedded `dep_graph.svg`, and paper-to-Lean status table.
 - **`AUDIT_REPORT.html`** — Zero-install single-file interactive report with pan/zoom blueprint graph,
   collapsible legend, click-to-open LaTeX statement modals, side-by-side errata cards with
   copy-pasteable LaTeX fixes, KaTeX math, dark mode, and Print-to-PDF support.
 - **`AUDIT_REPORT.tex`** — Referee-ready LaTeX source (standard packages: `amsmath`, `booktabs`,
-  `longtable`, `needspace`, `tcolorbox`, `tikz`) with a verification certificate, TikZ blueprint graph,
+  `longtable`, `needspace`, `tcolorbox`, `tikz`) with an axiom check, TikZ blueprint graph,
   results table linked to numbered findings, typeset blind LaTeX audit, and references to the paper
   and GameTheoryLib.
 
@@ -22,7 +22,8 @@ Because Lake checks out `GameTheoryLib` inside `.lake/packages/GameTheoryLib/`, 
 your paper repository root:
 
 ```sh
-# 1. Extract Lean declaration graph + axioms from your compiled root module
+# 1. Build, then inspect the same checkout you intend to publish
+lake build --wfail
 lake env lean --run \
   .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean \
   MyPaper MyPaper inspect.json
@@ -41,11 +42,47 @@ pdflatex AUDIT_REPORT.tex
 Pass `--dot` to `generate.mjs` to render `dep_graph.svg` with native Graphviz (`dot -Tsvg`)
 when installed; without Graphviz, a deterministic built-in blueprint SVG layout is used automatically.
 
+## What the axiom check covers
+
+The report's authors assign each result a status (`proved`, `fixed`, `counterexample` or
+`out_of_scope`). These labels drive the scorecard and graph colors. They describe the
+authors' assessment of the paper. Review the mathematical summaries, qualifications,
+errata and curated dependency arrows against the original source and the Lean statements.
+
+The report computes a separate axiom check from `--inspect` or the library's `--catalog`.
+It ignores any axiom lists in `paper.json`.
+
+| Axiom check | Meaning |
+|---|---|
+| Verified | At least one result is in scope. Every in-scope result has a matching Lean name and recorded axiom list. The inspection contains only permitted axioms. |
+| Unverified | No results are in scope, or some names or axiom lists are missing. |
+| Failed | The inspection reports an unexpected axiom, including `sorryAx`, or a recorded list contains one. |
+
+Lean's allowed axioms are `propext`, `Classical.choice` and `Quot.sound`. An inspected
+empty list means the declaration needs no axioms. Library nodes show their own evidence
+when available. The coverage count includes only in-scope result rows.
+
+Omit both flags to preview an unverified report. With either flag, the CLI exits
+unsuccessfully unless the check is Verified. A missing file, duplicate inspected name
+or invalid status is an error. For external projects, regenerate the inspector file
+from the compiled revision on each build. The generator relies on that input for the
+association between the revision and the inspected declarations.
+
 ## Reference example
 
 See [`sample/paper.json`](sample/paper.json) and the generated reference outputs in [`sample/`](sample/)
 (built from `GameTheoryLib`'s own formalization of Monderer & Shapley 1996, `MS96b`).
 Coding agents can mirror `sample/paper.json` directly as a concrete few-shot template.
+
+For the two bundled reports, `--catalog` uses the same source fingerprint check as the
+website. This includes results in theory and example namespaces. To refresh the committed
+sample from the library root after `node check.mjs`, run
+
+```sh
+node scripts/paper-report/generate.mjs --catalog \
+  --manifest scripts/paper-report/sample/paper.json \
+  --audit scripts/paper-report/sample/BLIND_AUDIT.md --out scripts/paper-report/sample
+```
 
 ## Writing human-friendly reports (style guidance for authors & agents)
 
@@ -64,6 +101,7 @@ Coding agents can mirror `sample/paper.json` directly as a concrete few-shot tem
 | `checkFile` | no | Axiom-check file name (e.g. `"Check.lean"` or `"Axioms.lean"`) |
 | `libraryNodes` | no | Optional list of `GameTheoryLib` declarations (`{ id, label, kind, module, blueprintLabel, summary }`) to show as top-layer blueprint foundations |
 | `results` | yes | Ordered paper entries: `{ id, label, kind ("definition"\|"theorem"), status ("proved"\|"fixed"\|"counterexample"\|"out_of_scope"), leanDecl, file, line, summary, statement, dependsOn[], usesLibrary[] }` |
+| `results[].anchor` | no | Stable HTML fragment for published rows. Defaults to `result-1`, `result-2`, etc. |
 | `errata` | no | Audit finding cards: `{ id, kind ("counterexample"\|"fixed"\|"strengthening"\|"omitted_case"), title, paperRef, resultId, leanDecl, file, line, printed, issue, counterexample, latexFix, leanSnippet, blindTranslation }` |
 | `modelingAssumptions` | no | Explicit modeling deltas beyond the paper: `{ scope, paper, lean, boundary }` |
 | `blindAuditProtocol` | no | Optional 1–2 sentence metadata note explaining how `BLIND_AUDIT.md` was produced and checked |

@@ -1,6 +1,6 @@
 # Fictitious Play Property for Games with Identical Interests (Lean 4)
 
-![0 sorry](https://img.shields.io/badge/sorry-0-146c43) ![Standard axioms](https://img.shields.io/badge/axioms-standard%20only-146c43) ![Lean v4.36.0](https://img.shields.io/badge/Lean-v4.36.0-4d227a) [![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/) ![Blind LaTeX Audit](https://img.shields.io/badge/blind%20audit-included-9c1963) ![License Apache-2.0](https://img.shields.io/badge/license-Apache-2.0-475569)
+![Axioms Verified](https://img.shields.io/badge/axioms-Verified-146c43) ![Lean v4.36.0](https://img.shields.io/badge/Lean-v4.36.0-4d227a) [![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/) ![Blind LaTeX Audit](https://img.shields.io/badge/blind%20audit-included-9c1963) ![License Apache-2.0](https://img.shields.io/badge/license-Apache-2.0-475569)
 
 Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Property for Games with Identical Interests*, Journal of Economic Theory, 68(1), 258–265, (1996), built on [GameTheoryLib](https://github.com/GameTheoryLib/GameTheoryLib).
 
@@ -8,9 +8,13 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 
 ## Formalization scorecard
 
-| Proved as stated | Proved (fixed / qualified) | Refuted (counterexample) | Out of scope | Axioms |
-|---:|---:|---:|---:|---|
-| **4** | **1** | **2** | **1** | `propext`, `Classical.choice`, `Quot.sound` |
+**Lean axiom check** · Verified · 7/7 results checked · only standard axioms (website/catalog.json)
+
+The report authors classify the paper results below. The axiom check covers the in-scope Lean declarations.
+
+| Proved as stated | Proved (fixed / qualified) | Refuted (counterexample) | Out of scope |
+|---:|---:|---:|---:|
+| **4** | **1** | **2** | **1** |
 
 ## Audit provenance & disclosure
 
@@ -61,13 +65,13 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 
 ```sh
 lake exe cache get          # download Mathlib binaries
-lake build                  # verify 0 sorry (-EhasSorry)
+lake build --wfail          # build with warnings as errors
 lake env lean Audit.lean   # print axioms of headline theorems
 ```
 
-Regenerate this README, `dep_graph.svg`, `AUDIT_REPORT.html`, and `AUDIT_REPORT.tex` from the pinned `GameTheoryLib` checkout:
+Regenerate the reports with fresh axiom evidence.
 
 ```sh
-node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \
-  --manifest paper.json --audit BLIND_AUDIT.md --out .
+# From the directory containing paper.json after running node check.mjs at the repository root
+node ../generate.mjs --catalog --manifest paper.json --audit BLIND_AUDIT.md --out .
 ```

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
+import { declarationAudit, indexInspection, reportAudit } from './verification.mjs'
 
-export const STANDARD_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
+export { STANDARD_AXIOMS } from './verification.mjs'
 
 /** Classical Lean blueprint palette (definitions = box, theorems = ellipse). */
 export const STATUS_STYLE = {
@@ -195,7 +196,7 @@ function wrapLabel(text, maxChars = 20) {
  * Build the complete classical blueprint graph model from `paper.json` and optional `inspect.json`.
  */
 export function buildGraph(manifest, inspect = null) {
-  const declMap = new Map((inspect?.declarations ?? []).map(d => [d.id, d]))
+  const { byId: declMap, unexpectedAxioms } = indexInspection(inspect)
   const errataList = manifest.errata ?? manifest.findings ?? []
   const errataByDecl = new Map()
   for (const e of errataList) {
@@ -219,24 +220,23 @@ export function buildGraph(manifest, inspect = null) {
 
   for (const r of manifest.results ?? []) {
     const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+    if (byId.has(id)) throw new Error('Duplicate paper result: ' + id)
+    if (!Object.hasOwn(STATUS_STYLE, r.status) || r.status === 'library') {
+      throw new Error(`Invalid paper status for ${id}: ${r.status}`)
+    }
     const inspected = r.leanDecl ? declMap.get(r.leanDecl) : null
-    const axioms = inspected?.axioms ?? r.axioms ?? []
-    const unexpectedAxioms = inspected?.unexpectedAxioms
-      ?? axioms.filter(a => !STANDARD_AXIOMS.has(a))
     const kind = normalizeKind(r.kind ?? inspected?.kind)
-    const status = STATUS_STYLE[r.status] ? r.status : 'proved'
     const node = {
       id,
       label: r.label,
       kind,
-      status,
+      status: r.status,
       leanDecl: r.leanDecl ?? null,
       file: r.file ?? (inspected?.module ? inspected.module.replaceAll('.', '/') + '.lean' : null),
       line: r.line ?? inspected?.line ?? null,
       summary: r.summary ?? inspected?.doc?.split(/\n\s*\n/)[0] ?? '',
       statement: r.statement ?? r.summary ?? '',
-      axioms,
-      unexpectedAxioms,
+      ...declarationAudit(r.status === 'out_of_scope' ? null : inspected),
       errataIds: [
         ...(errataByDecl.get(id) ?? []),
         ...(r.leanDecl ? (errataByDecl.get(r.leanDecl) ?? []) : []),
@@ -297,8 +297,7 @@ export function buildGraph(manifest, inspect = null) {
       line: null,
       summary: meta.summary ?? fallbackSummary,
       statement: meta.statement ?? meta.summary ?? fallbackSummary,
-      axioms: ['Classical.choice', 'Quot.sound', 'propext'],
-      unexpectedAxioms: [],
+      ...declarationAudit(declMap.get(libId)),
       errataIds: [],
       isLibrary: true,
       docsUrl: meta.docsUrl ?? (meta.module
@@ -412,12 +411,6 @@ export function buildGraph(manifest, inspect = null) {
   }
   const totalH = Math.max(160, curY - yGap + padY)
 
-  // Axiom audit summary across all inspected + declared results.
-  const unexpectedList = [
-    ...(inspect?.unexpectedAxioms ?? []),
-    ...nodes.flatMap(n => n.unexpectedAxioms.map(a => `${n.leanDecl ?? n.id}: ${a}`)),
-  ].filter((v, i, a) => a.indexOf(v) === i)
-
   return {
     nodes,
     byId,
@@ -428,10 +421,11 @@ export function buildGraph(manifest, inspect = null) {
     positions,
     width: Math.ceil(totalW),
     height: Math.ceil(totalH),
-    hasUnexpectedAxioms: unexpectedList.length > 0,
-    unexpectedAxioms: unexpectedList,
-    inspected: Boolean(inspect?.declarations?.length),
-    inspectedCount: inspect?.declarationCount ?? nodes.filter(n => !n.isLibrary && n.leanDecl).length,
+    verification: reportAudit(nodes, inspect, unexpectedAxioms),
+    hasUnexpectedAxioms: unexpectedAxioms.length > 0,
+    unexpectedAxioms,
+    inspected: declMap.size > 0,
+    inspectedCount: declMap.size,
   }
 }
 
@@ -459,7 +453,7 @@ export function renderDot(graph) {
     lines.push('  }')
   }
   for (const n of graph.nodes.filter(x => !x.isLibrary)) {
-    const st = STATUS_STYLE[n.status] ?? STATUS_STYLE.proved
+    const st = STATUS_STYLE[n.status]
     const shape = n.kind === 'definition' ? 'box' : 'ellipse'
     const style = st.dashed ? 'filled,dashed' : 'filled'
     lines.push(`  "${dotEsc(n.id)}" [label="${dotEsc(wrapLabel(n.label).join('\\n'))}", shape=${shape}, style="${style}", fillcolor="${st.fill}", color="${st.stroke}", fontcolor="${st.ink}"];`)
@@ -610,7 +604,7 @@ export function renderBlueprintSvg(graph, { interactive = false, useDot = false 
   parts.push('<g class="bp-nodes">')
   for (const n of graph.nodes) {
     const p = graph.positions.get(n.id)
-    const st = STATUS_STYLE[n.status] ?? STATUS_STYLE.proved
+    const st = STATUS_STYLE[n.status]
     const dash = st.dashed ? ' stroke-dasharray="5,4"' : ''
     const nodeAttrs = interactive
       ? ` data-node-id="${xmlEsc(n.id)}" data-status="${xmlEsc(n.status)}" data-kind="${xmlEsc(n.kind)}" tabindex="0" role="button" aria-label="${xmlEsc(n.label)} (${xmlEsc(st.short)})"`
