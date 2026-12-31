@@ -101,8 +101,10 @@ can live in the author's repository or in the
 1. **Check the scope.** Keep the model translation, paper-specific lemmas,
    numbered results, edition notes and errata in the paper project. Identify
    any extra premise in the Lean statement and label the result conditional.
-   Record excluded claims and reasons. A dependency must be proved or stated
-   as a hypothesis. Never fill gaps with axioms or unfinished proofs.
+   Use `fixed` in `paper.json` for a claim proved with an extra hypothesis.
+   Describe the hypothesis and record excluded claims with reasons.
+   Prove each dependency or state it as a hypothesis. Never fill gaps with
+   axioms or unfinished proofs.
 2. **Separate reusable contributions.** Use a library PR for game-independent
    mathematics in `MathlibExtras/`, general game theory in its owning pillar,
    or reusable worked games in `Examples/`. Follow the

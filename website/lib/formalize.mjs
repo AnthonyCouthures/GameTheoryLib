@@ -204,7 +204,9 @@ Workflow:
    sanity check) before proving anything.
 3. Prove each needed premise or state it as an explicit Lean hypothesis.
    Mark the result conditional in the notes and report if a premise remains
-   unproved. List excluded items and reasons. Never add an axiom to fill a gap.
+   unproved. For a hypothesis added to the published claim, use the result
+   status \`fixed\` in paper.json and spell out the extra assumption.
+   List excluded items and reasons. Never add an axiom to fill a gap.
    Flag independently reusable results for separate library PRs.
 4. Prove with zero sorry, verify with \`lake env lean -EhasSorry\` and
    \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.
@@ -363,7 +365,7 @@ export function formalize(data) {
             <ul class="guide-list">
               <li><strong>Keep the paper together.</strong> Define specialized models, notation, helper lemmas and numbered theorems in your project. Explain how your model relates to the library’s definitions.</li>
               <li><strong>Contribute reusable work separately.</strong> Propose game-independent mathematics in <code>MathlibExtras/</code>, reusable game theory in its owning pillar and worked games in <code>Examples/</code>. After merge, update your pin and rebuild.</li>
-              <li><strong>State unproved premises explicitly.</strong> If a proof needs convergence of a process you have yet to formalize, make convergence a Lean hypothesis and label the result conditional. Never introduce an axiom to close the gap.</li>
+              <li><strong>State unproved premises explicitly.</strong> If a proof needs convergence of a process you have yet to formalize, make convergence a Lean hypothesis and label the result conditional. If this adds a hypothesis to the published claim, use <code>fixed</code> as its status in <code>paper.json</code> and describe the extra assumption. Never introduce an axiom to close the gap.</li>
               <li><strong>Explain exclusions.</strong> List material outside the proof, such as unused simulations, with a reason for each omission.</li>
             </ul>
             <p>The <code>GameTheoryLib.Papers</code> import is frozen to two legacy maps, <a href="papers.html#CMOP11">Candogan2011</a> and <a href="papers.html#MS96b">MondererShapley1996b</a>. See the ${link(`${repo}/blob/main/ARCHITECTURE.md#paper-formalizations`, 'paper architecture policy')}.</p>
