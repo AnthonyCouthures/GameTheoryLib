@@ -1,7 +1,6 @@
 module
 
 public import GameTheoryLib.Repeated.PublicMonitoring.SelfGeneration
-public import GameTheoryLib.Repeated.Discounted.MixedMinmax
 
 import GameTheoryLib.MathlibExtras.ConcaveEnvelope
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex

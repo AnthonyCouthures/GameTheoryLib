@@ -267,7 +267,11 @@ export function catalog(rebuild = false) {
   for (const d of items) for (const dep of d.dependencies) dep.usedBy.push(d)
   const chapters = files.filter(m => m.items.length)
   for (const f of files) f.items = f.items.map(d => byId.get(d.id))
-  chapters.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'en'))
+  chapters.sort((a, b) =>
+    (pillarOrder[a.pillar] ?? 900) - (pillarOrder[b.pillar] ?? 900)
+    || a.order - b.order
+    || a.name.localeCompare(b.name, 'en')
+  )
   // Paper maps stay searchable and auditable without owning a workbench pillar.
   const pillars = [...new Set(chapters.filter(m => m.role !== 'paper').map(m => m.pillar))]
   if (rebuild) writeFileSync(root + snapshot, serialize(data))

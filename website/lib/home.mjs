@@ -10,6 +10,7 @@ import external from './papers/external.mjs'
 const highlights = {
   NormalForm: [
     ['StrategicGame.exists_isNashEquilibrium_mixedExtension', 'Nash’s theorem'],
+    ['StrategicGame.exists_isNashEquilibrium_measureExtension', 'Glicksberg’s theorem'],
     ['ZeroSumGame.exists_isSaddlePointOn', 'Sion’s minimax theorem'],
     ['PayoffSpace.existsUnique_hodgeDecomposition', 'Hodge decomposition of games'],
     ['CongestionGame.isExactPotential_rosenthalPotential', 'Rosenthal’s potential'],
@@ -31,6 +32,8 @@ const highlights = {
     ['StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', 'Radner’s theorem for teams'],
   ],
   Repeated: [
+    ['RepeatedGame.mixedFolk', 'Mixed-minmax folk theorem'],
+    ['PublicGame.publicFolk', 'Public monitoring folk theorem'],
     ['VectorGame.IsBSet.isApproachable', 'Blackwell approachability'],
     ['IncompleteInfoGame.isUniformValue_concaveEnvelope', 'Aumann–Maschler theorem'],
     ['ZeroSumStochasticGame.exists_stationary_saddle', 'Shapley’s stochastic games'],
