@@ -129,8 +129,15 @@ full-screen interactive classical Lean blueprint `dep_graph.html` (plus
 referee-ready `AUDIT_REPORT.tex` directly from
 `.lake/packages/GameTheoryLib/scripts/paper-report/`. See
 [scripts/paper-report/README.md](../scripts/paper-report/README.md) and the
-live previews built into `website/dist/sample-dep-graph.html` and
-`website/dist/sample-report.html`.
+live reports at [sample-report.html](https://gametheorylib.org/sample-report.html) and
+[cmop11-report.html](https://gametheorylib.org/cmop11-report.html).
+
+Both reports and their graphs use the fingerprint-checked Lean catalog. The site
+build requires a Verified axiom check for each report. Authors assign paper statuses
+separately. When revising a summary, check the exact source edition and all hypotheses
+against the linked declaration. Give separate claims their own rows and preserve
+published HTML fragments with `anchor`. Regenerate the committed sample with the
+toolkit's `--catalog` command whenever its outputs change.
 
 ## Architecture & scaling
 

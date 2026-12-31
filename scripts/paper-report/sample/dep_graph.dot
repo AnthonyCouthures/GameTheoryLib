@@ -8,7 +8,7 @@ digraph blueprint {
     label="GameTheoryLib foundations";
     style="rounded,filled"; color="#cbbbc8"; fillcolor="#faf7fc"; fontcolor="#4d227a"; fontsize="10";
     "lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" [label="Identical-Interests\\nGame", shape=box, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
-    "lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" [label="Weighted Potential\\nFPP", shape=ellipse, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
+    "lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" [label="Exact Potential FPP", shape=ellipse, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
     "lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" [label="Fictitious Play", shape=box, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
     "lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" [label="2x2 Dichotomy", shape=ellipse, style="filled", fillcolor="#f0eaf7", color="#4d227a", fontcolor="#321963"];
   }
