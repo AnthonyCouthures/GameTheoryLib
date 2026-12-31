@@ -27,6 +27,8 @@ namespace GameTheoryLib.ZeroSumGame
 
 open MathlibExtras Matrix
 
+universe w u v
+
 /-- A state-parameterized quadratic zero-sum game on state space `n → ℝ` with
 cost `uᵀ R u - wᵀ S w + 2 uᵀ M w + 2 (L_u x)ᵀ u + 2 (L_w x)ᵀ w + xᵀ Q x`.
 This packages the linear state-feedback gains and quadratic value matrix reused

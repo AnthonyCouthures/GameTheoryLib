@@ -54,9 +54,11 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   (`module`, `public import`, `@[expose] public section`), keep declarations in
   the `GameTheoryLib` namespace, reuse Mathlib first, and prefer `Finite` over
   `Fintype` or `Preorder` over `LinearOrder` whenever the proof allows it.
-  [lakefile.toml](lakefile.toml) enables `relaxedAutoImplicit = false` and
-  `weak.linter.mathlibStandardSet = true`, and `node check.mjs` builds with
-  `--wfail`. Avoid explicit `@`-plumbing in public signatures.
+  [lakefile.toml](lakefile.toml) sets `autoImplicit = false` and
+  `weak.linter.mathlibStandardSet = true` for the library. Declare named
+  universes with `universe` and bind variables with `variable` or in the
+  declaration itself. Avoid explicit `@`-plumbing in public signatures.
+  `node check.mjs` builds with `--wfail`.
 - **Docstrings & citations power API docs and the website automatically:** Write a
   clear module header (`/-! # Title ... -/`) and declaration docstrings
   (`/-- ... -/`). For textbook or paper results, end the docstring with
