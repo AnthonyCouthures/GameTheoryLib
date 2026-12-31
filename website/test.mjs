@@ -125,6 +125,22 @@ test('invalid page numbers, duplicate rows and unlisted wrappers fail the build'
   assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Unlisted paper results/)
 })
 
+test('compiled imports keep MathlibExtras independent and the legacy paper maps opt-in', () => {
+  const legacy = [candogan2011.module, mondererShapley1996b.module]
+  assert.deepEqual(data.files.filter(f => f.role === 'paper').map(f => f.name).sort(), legacy)
+  assert.deepEqual([...data.files.find(f => f.name === 'GameTheoryLib.Papers').imports].sort(), legacy)
+  for (const f of data.files) {
+    for (const dep of f.imports) {
+      if (f.pillar === 'MathlibExtras' && (dep === 'GameTheoryLib' || dep.startsWith('GameTheoryLib.'))) {
+        assert.ok(dep.startsWith('GameTheoryLib.MathlibExtras.'), `${f.name} imports ${dep}`)
+      }
+      if (dep === 'GameTheoryLib.Papers' || dep.startsWith('GameTheoryLib.Papers.')) {
+        assert.equal(f.pillar, 'Papers', `${f.name} imports ${dep}`)
+      }
+    }
+  }
+})
+
 test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {
   const progress = read('progress.html')
   assert.ok(read('index.html').includes('href="papers.html"'))
@@ -152,6 +168,11 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
   assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
+  const scope = formalizeHtml.match(/<section class="guide-part" id="paper-scope">([\s\S]+?)<\/section>/)?.[1]
+  for (const term of ['downstream', 'MathlibExtras/', 'Examples/', 'hypothesis', 'conditional',
+    'exclusions', '<code>fixed</code>', 'paper.json', 'Candogan2011', 'MondererShapley1996b', 'ARCHITECTURE.md#paper-formalizations']) {
+    assert.ok(scope?.includes(term), 'Missing paper scope guidance on ' + term)
+  }
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
   for (const anchor of ['agents', 'report-outputs', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)

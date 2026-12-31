@@ -46,10 +46,9 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
   games and counterexamples under `GameTheoryLib/Examples/` and re-export them
   in [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean). Leaf modules
   must import specific leaf modules rather than umbrella barrels.
-- **Papers.** Keep numbered results under the opt-in
-  [Papers umbrella](GameTheoryLib/Papers.lean). Follow the
-  [paper workflow](website/README.md#adding-a-formalized-paper) for edition
-  checks, wrapper names, the consumer suite and the website table.
+- **Papers.** Start each new formalization in a downstream Lean project.
+  Follow the [paper contribution workflow](#contribute-results-from-a-paper)
+  to propose reusable pieces separately.
 - **Lean 4 modules, linters & minimal assumptions:** Use Lean 4's `module` header
   (`module`, `public import`, `@[expose] public section`), keep declarations in
   the `GameTheoryLib` namespace, reuse Mathlib first, and prefer `Finite` over
@@ -88,23 +87,37 @@ files, and runs the full verification suite. Keep `lean-toolchain` and
 
 ### Contribute results from a paper
 
-Paper-specific formalizations live either in the community archive
-[GameTheoryLib/papers](https://github.com/GameTheoryLib/papers) (submitted via
-pull request or the
-[Submit or list a paper](https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml)
-form, and published under `gametheorylib.org/papers/<Key>/`) or in their authors'
-own repositories, and are listed on the
-[papers page](https://gametheorylib.org/papers.html). Open a pull request here
-for the parts that others can reuse: general lemmas, short worked examples, and
-classic papers that the library should follow result by result. Check that:
+Use your own repository or a project in the community archive
+[GameTheoryLib/papers](https://github.com/GameTheoryLib/papers) for every new
+paper, including classics. Pin GameTheoryLib to a commit and build the paper
+against its public API. The [formalization guide](https://gametheorylib.org/formalize.html)
+includes a sample Lake configuration.
 
-- [ ] it builds with `node check.mjs`, without `sorry` and with standard axioms only;
-- [ ] it uses the existing game structures and follows [AGENTS.md](AGENTS.md);
-- [ ] docstrings cite the paper and the number of the result;
-- [ ] general lemmas are separate from the notation of the paper.
+1. **Keep the paper downstream.** Record the edition and result numbers.
+   Keep the paper's notation, specialized models, local lemmas, numbered
+   theorems, tables and errata with its proofs. Reuse existing structures
+   and prove how the paper's conventions translate to them.
+2. **Propose reusable pieces separately.** Search Mathlib and GameTheoryLib
+   first. Use `MathlibExtras/` for general mathematics that imports no game
+   modules, the owning pillar for reusable game theory, and `Examples/` for
+   independently useful games or counterexamples. Cite the source, choose
+   a descriptive name and include a consumer test. Once the PR merges,
+   update the paper's pin and rebuild against the public API.
+3. **Account for missing material.** If the proof needs a result you have
+   not proved, make it an explicit Lean hypothesis and mark the conclusion
+   conditional in the paper notes and report. Never fill a gap with an axiom,
+   `sorry` or `admit`. List independent exclusions such as unused numerical
+   experiments and explain why they are outside scope.
+4. **Submit or list the paper.** Check the downstream build and axioms in
+   its own project. Submit a pinned folder by PR to the archive or use its
+   [submission form](https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml)
+   to request a listing. Maintainers follow the
+   [website checklist](website/README.md#adding-a-formalized-paper).
 
-To list a paper from the form, a maintainer adds one entry to
-[external.mjs](website/lib/papers/external.mjs).
+The [in-tree paper maps](GameTheoryLib/Papers.lean) are frozen to
+`Candogan2011` and `MondererShapley1996b`. Keep existing imports working.
+New maps and additional numbered claims belong downstream. See the
+[placement rules](ARCHITECTURE.md#paper-formalizations).
 
 ## Verify and submit
 

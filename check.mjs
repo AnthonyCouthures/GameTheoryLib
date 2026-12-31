@@ -151,6 +151,21 @@ function checkConventions() {
   const leanFiles = ['GameTheoryLib.lean', ...walkLean('GameTheoryLib').sort()]
   const subdirs = walkDirs('GameTheoryLib')
 
+  // Check the files themselves. An umbrella generated from its children would
+  // otherwise accept a new map and its matching public import together.
+  const legacyMaps = new Set([
+    'GameTheoryLib/Papers/Candogan2011.lean',
+    'GameTheoryLib/Papers/MondererShapley1996b.lean',
+  ])
+  for (const file of leanFiles) {
+    if (file.startsWith('GameTheoryLib/Papers/') && !legacyMaps.has(file)) {
+      errors.push(`${file}: GameTheoryLib/Papers/ is frozen. Put new papers in a downstream Lean project.`)
+    }
+  }
+  for (const file of legacyMaps) {
+    if (!leanFiles.includes(file)) errors.push(`${file}: missing frozen legacy paper map`)
+  }
+
   // Every subdirectory D under GameTheoryLib/ must have a sibling umbrella D.lean.
   const umbrellaFiles = new Set(['GameTheoryLib.lean'])
   const expectedUmbrellaImports = new Map()
@@ -173,7 +188,7 @@ function checkConventions() {
     expectedUmbrellaImports.set(umbrella, expected)
   }
 
-  // Root exports theory only. Papers can use example leaves, never the reverse.
+  // Root exports theory only. Legacy maps can use example leaves, never the reverse.
   const optIn = new Set(['Examples', 'Papers'])
   const expectedRoot = new Set()
   for (const entry of readdirSync(root + 'GameTheoryLib', { withFileTypes: true })) {
@@ -231,15 +246,17 @@ function checkConventions() {
       errors.push(`${file}: missing \`public section\` or \`@[expose] public section\``)
     }
 
+    const owner = file.split('/')[1]
     for (const { line, num } of codeLines) {
-      const m = line.match(/^(?:public\s+)?import\s+([A-Za-z0-9_.']+)$/)
+      const m = line.match(/^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.']+)$/)
       if (m && umbrellaModules.has(m[1])) {
         errors.push(`${file}:${num}: leaf module must not import umbrella barrel \`${m[1]}\``)
       }
       if (m?.[1].startsWith('GameTheoryLib.')) {
-        const owner = file.split('/')[1]
         const target = m[1].split('.')[1]
-        if (optIn.has(target) && owner !== target && owner !== 'Papers') {
+        if (owner === 'MathlibExtras' && target !== 'MathlibExtras') {
+          errors.push(`${file}:${num}: MathlibExtras cannot import ${m[1]}. Move the game-specific result to its owning pillar.`)
+        } else if (optIn.has(target) && owner !== target && owner !== 'Papers') {
           errors.push(`${file}:${num}: cannot import ${m[1]} from ${owner}`)
         }
       }

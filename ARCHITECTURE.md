@@ -367,8 +367,8 @@ GameTheoryLib/
 │   ├── Replicator.lean                   replicator dynamics, rest points & limits
 │   └── Stability.lean                    evolutionary stability & contractive games
 │
-├── Papers.lean                         (opt-in umbrella) results in publication order
-├── Papers/
+├── Papers.lean                         (opt-in umbrella) legacy paper maps
+├── Papers/                             frozen to two maps, maintained for compatibility
 │   ├── Candogan2011.lean                 journal statements, then a separate Pareto companion
 │   └── MondererShapley1996b.lean         fictitious play paper map (Lemma 1, Theorem A, Remarks 1–3)
 ├── Examples.lean                       (umbrella) exports all worked examples (NOT in GameTheoryLib.lean)
@@ -786,25 +786,19 @@ library grows.
   and the website module graph render meaningful summaries. Leaf modules under
   `GameTheoryLib/` never import umbrella barrels (publicly or privately) — they
   import only the specific leaf modules they need.
-* **`MathlibExtras/` boundary & namespace:** Must contain zero game-theoretic
-  definitions or terminology; every lemma there should be a self-contained
-  candidate for upstreaming to Mathlib. Declarations in `MathlibExtras/` live
+* **`MathlibExtras/` boundary & namespace.** Each result should make sense
+  without game-theoretic definitions or terminology and be a candidate for
+  Mathlib. Within this package, these files may import only other
+  `GameTheoryLib.MathlibExtras.*` leaves. A specialization to a game model
+  belongs in the pillar that owns the model. Declarations in `MathlibExtras/` live
   under `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean`
   under `namespace GameTheoryLib.MathlibExtras.Trajectory`), keeping the
   `GameTheoryLib` prefix required by `website/Inspect.lean` while keeping the
   top-level `GameTheoryLib` namespace dedicated to game-theoretic concepts.
-* **Worked games and papers.** The root exports reusable theory. Worked games
-  and counterexamples use the separate `GameTheoryLib.Examples` umbrella.
-  `GameTheoryLib.Papers` is a second opt-in import. A paper may import the
-  theory and example leaves it needs. Neither layer imports papers, and
-  theory never imports examples. The repository checks enforce this order.
-* **Paper maps.** Keep proofs in the owning theory or example module. Expose
-  one thin theorem per published number under `GameTheoryLib.Papers.<Paper>`,
-  retaining the parts of a single numbered statement together. Document
-  corrected hypotheses and isolate other editions in `Companion`. Include
-  the wrappers in the axiom audit, search, API and proof graphs. Count them
-  separately from library and example theorems. See the
-  [website workflow](website/README.md#adding-a-formalized-paper).
+* **Import direction.** The root exports reusable theory. Theory never imports
+  examples or paper maps. Worked games and counterexamples use the separate
+  `GameTheoryLib.Examples` umbrella. The legacy `GameTheoryLib.Papers` maps may
+  import theory and example leaves. Neither layer imports the maps.
 * **Module sizing:** Keep individual modules cohesive (typically ~50–500 lines).
   Split a module into a subfolder (`Foo/Defs.lean`, `Foo/...`) once it exceeds
   ~600 lines or introduces heavier mathematical dependencies (e.g., topology,
@@ -814,6 +808,40 @@ library grows.
   facts; ban `@`-plumbing in public signatures; reject `sorry`/`admit` via
   `-EhasSorry`; restrict all declarations to `{propext, Classical.choice,
   Quot.sound}` via [Audit.lean](Audit.lean).
+
+### Paper formalizations
+
+**Every new paper, including a foundational one, starts in a downstream Lean
+project.** Pin a GameTheoryLib commit, import its public API and build the
+paper independently. Use an author repository or a project in
+[GameTheoryLib/papers](https://github.com/GameTheoryLib/papers). A paper can
+motivate a library result and be its primary citation without determining the
+library's module names, notation or scope.
+
+| What the formalization needs | Where it belongs |
+|---|---|
+| An existing definition or theorem | Reuse Mathlib or GameTheoryLib. Prove any translation from the paper's conventions downstream. |
+| A reusable mathematical lemma independent of games | Propose it separately under `MathlibExtras/` if Mathlib lacks it. |
+| A reusable game model, property or theorem | Propose a separate library PR in the owning pillar with a descriptive name, source citation and consumer test. |
+| A worked game or counterexample useful beyond this paper | Put it under `Examples/` and test it through the examples API. |
+| A paper-specific model, notation, auxiliary proof, numbered result, table or correction | Keep it in the paper project with the edition, source location and scope notes. |
+| A premise needed by a proof but left unproved | Expose it as an explicit Lean hypothesis. Label the result conditional and identify the remaining obligation. Never add an axiom or a proof gap. |
+| Material outside the claim being proved | List it as excluded with a reason. If a conclusion depends on it, prove the dependency or state it as a hypothesis. |
+
+For example, a paper about learning in a duopoly might use convergence of a
+specific opinion process. Keep that process downstream. A general theorem on
+best responses may warrant a library PR. Until convergence is proved, state
+it as a hypothesis of the application. Simulations unused by the proof can
+be excluded. After a library PR merges, update the downstream pin and use the
+public result in the proof of the paper's independently stated claim.
+
+**Frozen legacy maps.** The opt-in [Papers umbrella](GameTheoryLib/Papers.lean)
+retains exactly [Candogan2011](GameTheoryLib/Papers/Candogan2011.lean) and
+[MondererShapley1996b](GameTheoryLib/Papers/MondererShapley1996b.lean).
+Maintain existing wrappers, citations and corrections for compatibility.
+Add no maps or numbered results. Both stay in the consumer tests, axiom audit,
+API and proof graphs, counted separately from theory. CMOP11 stays in place
+with no downstream rebuild. See the [listing workflow](website/README.md#adding-a-formalized-paper).
 
 ---
 
