@@ -144,7 +144,7 @@ Never commit PDFs or reproduce copyrighted prose.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
-| `[AE16]` | Source preprint | Rabah Amir & Igor V. Evstigneev, *"On Zermelo's Theorem"*, [arXiv:1610.07160](https://arxiv.org/abs/1610.07160) (2016) | Zermelo's theorem for a bounded number of moves, Theorem 1 (`ExtensiveForm/BoardGame`, Phase 6D). The proof here is different and also covers endless plays. |
+| `[AE16]` | Source preprint | Rabah Amir & Igor V. Evstigneev, *"On Zermelo's Theorem"*, [arXiv:1610.07160](https://arxiv.org/abs/1610.07160) (2016) | Theorem 1 states Zermelo's result for chess. Theorem 2 treats finite-stage games with alternating moves. The library's proof also covers endless plays (`ExtensiveForm/BoardGame`, Phase 6D). |
 | `[Zer13]` | Historical | Ernst Zermelo, *"Über eine Anwendung der Mengenlehre auf die Theorie des Schachspiels"*, *Proceedings of the Fifth International Congress of Mathematicians*, vol. 2, 501–504 (Cambridge University Press, 1913) | Original source on chess. The paper was not compared with the statements here. |
 
 ### `Repeated/` (Stochastic Games, Approachability & No-Regret)

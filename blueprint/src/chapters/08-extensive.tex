@@ -580,10 +580,12 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   \lean{GameTheoryLib.BoardGame.winningSet, GameTheoryLib.BoardGame.exists_positional_wins, GameTheoryLib.BoardGame.exists_positional_neverLoses, GameTheoryLib.BoardGame.not_canWin_iff, GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss, GameTheoryLib.BoardGame.canWin_or_canWin}
   \leanok
   \uses{def:board-game}
-  From every position, White can win, or Black can win, or both can force at least a draw
-  (see~\cite[Theorem~1.4]{MaschlerSolanZamir2020} and~\cite[Theorem~1]{AmirEvstigneev2016} for games
-  with a bounded number of moves, and~\cite[Exercise~1.3]{MaschlerSolanZamir2020} for infinite plays). Strategies that only
-  look at the current position are enough. If every play ends, and never with a draw, then one side can win.
+  From every position, White can force a win, Black can force a win, or both can force at least a draw.
+  Strategies that only look at the current position suffice. If every play ends and draws are impossible,
+  one side can force a win. For chess with a move bound see~\cite[Theorem~1.4]{MaschlerSolanZamir2020}
+  and~\cite[Theorem~1]{AmirEvstigneev2016}. For finite-stage games with alternating moves
+  see~\cite[Theorem~2]{AmirEvstigneev2016}. For infinite plays counted as draws
+  see~\cite[Exercise~1.3]{MaschlerSolanZamir2020}.
 \end{theorem}
 
 \begin{proof}
