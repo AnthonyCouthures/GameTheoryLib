@@ -313,6 +313,52 @@ theorem expectedPayoff_uniform_update_single
   rw [← mul_assoc, mul_comm ((Fintype.card (G.strategy i) : ℝ)⁻¹),
     mul_assoc _ ((Fintype.card (G.strategy i) : ℝ)⁻¹), inv_mul_cancel₀ hcard, mul_one]
 
+/-- The expected value of a function of the pure profile under independent mixed strategies. -/
+noncomputable def expectedValue (G : StrategicGame N ℝ) (Φ : G.Profile → ℝ)
+    (μ : G.mixedExtension.Profile) : ℝ :=
+  (independentProduct μ).iConvexComb Φ
+
+/-- Expected payoffs are expected values of the payoff function. -/
+theorem expectedPayoff_eq_expectedValue (G : StrategicGame N ℝ) (μ : G.mixedExtension.Profile)
+    (i : N) : G.expectedPayoff μ i = G.expectedValue (fun σ => G.payoff σ i) μ :=
+  (iConvexComb_independentProduct μ _).symm
+
+/-- The expected value is an average over any single player's mixed strategy. -/
+theorem expectedValue_update (G : StrategicGame N ℝ) (Φ : G.Profile → ℝ)
+    (μ : G.mixedExtension.Profile) (i : N) (p : MixedStrategy (G.strategy i)) :
+    G.expectedValue Φ (Function.update μ i p) =
+      p.iConvexComb fun a => G.expectedValue Φ (Function.update μ i (.single a)) := by
+  let H : StrategicGame N ℝ := ⟨G.strategy, fun σ _ => Φ σ⟩
+  have h := H.expectedPayoff_update μ i p
+  simp only [H.expectedPayoff_eq_expectedValue] at h
+  exact h
+
+/-- A bound on a function of pure profiles also bounds its expected value. -/
+theorem abs_expectedValue_le {G : StrategicGame N ℝ} {Φ : G.Profile → ℝ} {B : ℝ}
+    (hB : ∀ σ, |Φ σ| ≤ B) (μ : G.mixedExtension.Profile) : |G.expectedValue Φ μ| ≤ B := by
+  apply abs_le.mpr
+  constructor
+  · exact (iConvexComb_const (independentProduct μ) (-B)).symm.trans_le
+      (iConvexComb_mono fun σ _ => (abs_le.mp (hB σ)).1)
+  · exact (iConvexComb_mono (p := independentProduct μ) (g := fun _ => B)
+      fun σ _ => (abs_le.mp (hB σ)).2).trans_eq (iConvexComb_const _ _)
+
+/-- Independent mixing preserves each player's payoff error bound, even for
+infinite action sets. -/
+theorem abs_expectedPayoff_sub_le {N : Type*} [DecidableEq N] [Fintype N]
+    {H : StrategicGame N ℝ} {w : H.Profile → N → ℝ} {δ : N → ℝ}
+    (hd : ∀ p i, |w p i - H.payoff p i| ≤ δ i) (p : H.mixedExtension.Profile) (i : N) :
+    |(StrategicGame.mk H.strategy w).expectedPayoff p i - H.expectedPayoff p i| ≤ δ i := by
+  have havg (f g : H.Profile → ℝ) (hf : ∀ a, f a - g a ≤ δ i) :
+      (independentProduct p).iConvexComb f - (independentProduct p).iConvexComb g ≤ δ i :=
+    sub_le_iff_le_add'.mpr (iConvexComb_le_add _ fun a _ => sub_le_iff_le_add'.mp (hf a))
+  rw [abs_sub_le_iff]
+  constructor
+  · simpa only [iConvexComb_independentProduct, expectedPayoff] using
+      havg (fun a => w a i) (fun a => H.payoff a i) fun a => (abs_sub_le_iff.mp (hd a i)).1
+  · simpa only [iConvexComb_independentProduct, expectedPayoff] using
+      havg (fun a => H.payoff a i) (fun a => w a i) fun a => (abs_sub_le_iff.mp (hd a i)).2
+
 end StrategicGame
 
 universe u
@@ -342,6 +388,100 @@ theorem TwoPlayerGame.expectedPayoff_eq_iConvexComb {A B : Type u} (G : TwoPlaye
   congr 1
   funext j
   cases j <;> rfl
+
+namespace TwoPlayerGame
+
+open StrategicGame TwoPlayer Finset
+
+section
+
+variable {A B : Type u} [Fintype A] [Fintype B] (G : TwoPlayerGame A B ℝ)
+
+private theorem expectedPayoff_eq_double_sum (μ : G.toStrategicGame.mixedExtension.Profile)
+    (i : TwoPlayer) :
+    G.toStrategicGame.expectedPayoff μ i =
+      ∑ a : A, ∑ b : B, (μ .row).weights a * (μ .col).weights b *
+        G.toStrategicGame.payoff (G.profile a b) i := by
+  let r : MixedStrategy A := μ .row
+  let c : MixedStrategy B := μ .col
+  rw [G.expectedPayoff_eq_iConvexComb]
+  change (r.iConvexComb fun a => c.iConvexComb fun b =>
+    G.toStrategicGame.payoff (G.profile a b) i) = _
+  simp only [iConvexComb_eq_univ_sum, mul_sum, mul_assoc]
+  rfl
+
+/-- Expected payoff of the row player in a two-player game. -/
+theorem expectedPayoff_row (μ : G.toStrategicGame.mixedExtension.Profile) :
+    G.toStrategicGame.expectedPayoff μ .row =
+      ∑ a : A, ∑ b : B, (μ .row).weights a * (μ .col).weights b * G.payoff₁ a b :=
+  G.expectedPayoff_eq_double_sum μ .row
+
+/-- Expected payoff of the column player in a two-player game. -/
+theorem expectedPayoff_col (μ : G.toStrategicGame.mixedExtension.Profile) :
+    G.toStrategicGame.expectedPayoff μ .col =
+      ∑ a : A, ∑ b : B, (μ .row).weights a * (μ .col).weights b * G.payoff₂ a b :=
+  G.expectedPayoff_eq_double_sum μ .col
+
+end
+
+variable {A B : Type u} [Finite A] [Finite B] (G : TwoPlayerGame A B ℝ)
+
+/-- Row's expected payoff from playing pure action `a` against mixed beliefs `μ`. -/
+theorem expectedPayoff_deviate_row (μ : G.toStrategicGame.mixedExtension.Profile) (a : A) :
+    G.toStrategicGame.expectedPayoff (deviate μ .row (.single a)) .row =
+      (μ .col : StdSimplex ℝ B).iConvexComb (G.payoff₁ a) := by
+  let _ : Fintype A := Fintype.ofFinite A
+  let _ : Fintype B := Fintype.ofFinite B
+  classical
+  let μcol : StdSimplex ℝ B := μ .col
+  rw [G.expectedPayoff_row]
+  change _ = μcol.iConvexComb (G.payoff₁ a)
+  rw [iConvexComb_eq_univ_sum]
+  have hrow (a' : A) :
+      (deviate μ .row (.single a) .row).weights a' = if a' = a then 1 else 0 := by
+    change (StdSimplex.single (R := ℝ) a).weights a' = _
+    by_cases h : a' = a
+    · simp [h]
+    · simp [h, StdSimplex.weights_single]
+  have hcol (b : B) :
+      (deviate μ .row (.single a) .col).weights b = μcol.weights b := rfl
+  simp_rw [hrow, hcol]
+  rw [sum_eq_single a]
+  · simp
+  · intro a' _ hne
+    simp [hne]
+  · intro h
+    exact absurd (mem_univ a) h
+
+/-- Column's expected payoff from playing pure action `b` against mixed beliefs `μ`. -/
+theorem expectedPayoff_deviate_col (μ : G.toStrategicGame.mixedExtension.Profile) (b : B) :
+    G.toStrategicGame.expectedPayoff (deviate μ .col (.single b)) .col =
+      (μ .row : StdSimplex ℝ A).iConvexComb fun a => G.payoff₂ a b := by
+  let _ : Fintype A := Fintype.ofFinite A
+  let _ : Fintype B := Fintype.ofFinite B
+  classical
+  let μrow : StdSimplex ℝ A := μ .row
+  rw [G.expectedPayoff_col]
+  change _ = μrow.iConvexComb fun a => G.payoff₂ a b
+  rw [iConvexComb_eq_univ_sum]
+  have hrow (a : A) :
+      (deviate μ .col (.single b) .row).weights a = μrow.weights a := rfl
+  have hcol (b' : B) :
+      (deviate μ .col (.single b) .col).weights b' = if b' = b then 1 else 0 := by
+    change (StdSimplex.single (R := ℝ) b).weights b' = _
+    by_cases h : b' = b
+    · simp [h]
+    · simp [h, StdSimplex.weights_single]
+  simp_rw [hrow, hcol]
+  refine sum_congr rfl fun a _ => ?_
+  rw [sum_eq_single b]
+  · simp
+  · intro b' _ hne
+    simp [hne]
+  · intro h
+    exact absurd (mem_univ b) h
+
+end TwoPlayerGame
 
 end
 

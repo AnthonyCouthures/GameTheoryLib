@@ -1,7 +1,6 @@
 module
 
-public import GameTheoryLib.NormalForm.MixedStrategy
-public import GameTheoryLib.NormalForm.Potential.Approximate
+public import GameTheoryLib.NormalForm.ApproximateNash
 
 import Mathlib.Tactic.Linarith
 

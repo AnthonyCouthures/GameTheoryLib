@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.NormalForm.Potential.Approximate
+public import GameTheoryLib.NormalForm.ApproximateNash
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.Paths
 
 import GameTheoryLib.MathlibExtras.DiscountedTrajectory

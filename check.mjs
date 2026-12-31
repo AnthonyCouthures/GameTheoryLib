@@ -145,6 +145,8 @@ function checkExactSet(errors, file, actual, expected) {
   }
 }
 
+const maxModuleLines = 650
+
 /** Mechanical conventions from ARCHITECTURE.md, CONTRIBUTING.md, and AGENTS.md. */
 function checkConventions() {
   const errors = []
@@ -185,6 +187,10 @@ function checkConventions() {
         expected.add(moduleName(dir + '/' + entry.name))
       }
     }
+    // This path publicly imported general fictitious play before the module split.
+    if (dir === 'GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer') {
+      expected.add('GameTheoryLib.Repeated.Learning.FictitiousPlay')
+    }
     expectedUmbrellaImports.set(umbrella, expected)
   }
 
@@ -203,6 +209,11 @@ function checkConventions() {
 
   for (const file of leanFiles) {
     const text = readNormalized(file)
+    // Count physical source lines, including documentation and blank lines.
+    const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+    if (lines > maxModuleLines) {
+      errors.push(`${file}: ${lines} lines (limit ${maxModuleLines}). Split the module into focused files under a sibling umbrella.`)
+    }
     const stripped = stripLeanComments(text)
     const strippedLines = stripped.split('\n')
     const codeLines = strippedLines

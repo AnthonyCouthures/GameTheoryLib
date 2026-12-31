@@ -477,7 +477,7 @@ This covers strictly monotone games and
 [Cournot competition](GameTheoryLib/Examples/Repeated/CournotLearning.lean).
 [A bilinear game](GameTheoryLib/Examples/Repeated/BilinearDualAveraging.lean) shows that monotonicity
 alone is not enough. In finite games with a potential, the beliefs of
-[fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean) are eventually
+[fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay/Potential.lean) are eventually
 approximate mixed equilibria for every positive tolerance.
 The [5F notes](plans/5F.md) explain the step size argument shared by both proofs.
 

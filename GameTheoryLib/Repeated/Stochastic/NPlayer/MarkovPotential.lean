@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.NormalForm.Potential.Basic
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.BestResponse
 
 import GameTheoryLib.NormalForm.Potential.Mixed
