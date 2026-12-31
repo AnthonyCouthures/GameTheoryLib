@@ -18,5 +18,6 @@ export function about(data) {
     <p>For questions, corrections and ideas, ${contact ? `write to <a href="mailto:${contact}">${contact}</a> or ` : ''}${external(`${repo}/issues`, 'open an issue on GitHub')}. To add a result, start with the ${external(`${repo}/blob/main/CONTRIBUTING.md`, 'contributing guide')}.</p>
     <h2>Lean</h2>
     <p>GameTheoryLib is written in the ${external('https://lean-lang.org/', 'Lean programming language and proof assistant')}. It is an independent project, not affiliated with or endorsed by Lean FRO.</p>
+    <p>The GameTheoryLib logo was inspired by the ${external('https://lean-lang.org/logos/', 'Lean logo')}, which was ${external('https://leanprover.zulipchat.com/#narrow/channel/270676-lean4/topic/.E2.9C.94.20Font.20of.20Lean.20Logo/near/444895487', 'originally designed')} by ${external('https://soonhokong.github.io/', 'Soonho Kong')} in 2013.</p>
   </article></div>`, [], { path: 'about.html' })
 }

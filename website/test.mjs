@@ -836,7 +836,7 @@ test('the start page separates using the library from working on it, with checke
 test('the About page names the authors and a contact, and only the footer links to it', () => {
   const html = read('about.html')
   for (const name of projectMeta.authors.map(fullName)) assert.ok(html.includes(name), name)
-  assert.ok(html.includes(`${projectMeta.repo}/issues`) && html.includes('not affiliated with or endorsed by Lean FRO'))
+  assert.ok(html.includes(`${projectMeta.repo}/issues`) && html.includes('not affiliated with or endorsed by Lean FRO') && html.includes('Soonho Kong'))
   const home = read('index.html')
   assert.ok(home.slice(home.indexOf('<footer>')).includes('href="about.html"'))
   assert.ok(!home.slice(0, home.indexOf('<footer>')).includes('href="about.html"'))
