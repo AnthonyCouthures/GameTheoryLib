@@ -1189,6 +1189,10 @@ disc](GameTheoryLib/Examples/Repeated/DiscProjection.lean), `[MS96]` Theorem 2.4
   from every first state, among all strategies that depend on the past
   (`exists_deterministic_bestResponse`). A policy is a Nash policy if and only if no action
   improves on it in one step (`isNashPolicy_iff_actionValue_le`).
+- [x] **Prove that Nash policies exist.** Every game with finitely many players and states, and finite
+  nonempty action sets, has a [Nash policy](GameTheoryLib/Repeated/Stochastic/NPlayer/Existence.lean) in stationary
+  mixed actions (`exists_isNashPolicy`, Fink's theorem). The proof applies the lemma behind 7G and
+  9A to one simplex per player and state.
 - [x] **Find Nash policies without mixing in Markov potential games.** A
   [Markov potential](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean)
   changes exactly as the value of the player who changes their policy. Finite Markov
@@ -1226,7 +1230,7 @@ The proof here uses no derivatives. It corrects the constants in `[LOPP22]`, see
 and the state changes when their actions differ. If the state never changes, one
 player collects $2/(1-\beta)$ and the other nothing. One player who mixes equally
 in every state fixes all values. Every state game has a potential, but for $\beta>0$ no
-deterministic policy is a Nash policy, so there is no Markov potential.
+deterministic policy is a Nash policy, so there is no Markov potential and Fink's theorem needs mixing.
 A [policy with one mistake](GameTheoryLib/Examples/Repeated/OneMistake.lean) shows that both changes
 to Lemma 4.2 are needed. In [repeated coordination](GameTheoryLib/Examples/Repeated/CoordinationPlay.lean)
 every valid smoothness constant is at least $1/(1-\beta)$. Gradient play that starts at equal
@@ -1234,7 +1238,7 @@ mixing stays there, at half of the largest value.
 
 **Plan and reading.** [Implementation plan](plans/5G.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
-`[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
+`[MSZ20]` §15.3.6 (historical: `[Fin64]`), `[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
 
 ### 5H Repeated games with incomplete information
 

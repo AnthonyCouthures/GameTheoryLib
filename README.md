@@ -170,7 +170,8 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   self-generation and comparison of marginal experiments,
   discounted zero-sum stochastic games
   (Shapley contraction and stationary mixed saddles), values of stationary
-  policies with any number of players, deterministic Nash policies and a rate
+  policies with any number of players, existence of stationary mixed Nash
+  policies (Fink's theorem), deterministic Nash policies and a rate
   for independent gradient play in Markov potential games, pure self-generation
   and folk theorems for communicating stochastic games, finite-time Hedge
   and dual averaging regret bounds, coarse correlated and zero-sum empirical

@@ -414,7 +414,9 @@ When [two players prefer opposite states](GameTheoryLib/Examples/Repeated/Opposi
 either one can fix all values by mixing equally.
 
 A player has a [deterministic best response](GameTheoryLib/Repeated/Stochastic/NPlayer/BestResponse.lean)
-to stationary opponents, even among strategies that remember the past. Finite
+to stationary opponents, even among strategies that remember the past. By Fink's theorem, every
+finite game has a [Nash policy](GameTheoryLib/Repeated/Stochastic/NPlayer/Existence.lean) in
+stationary mixed actions. Finite
 [Markov potential games](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean)
 have a deterministic Nash policy. In every stochastic game, a policy with small
 [linearized gains](GameTheoryLib/Repeated/Stochastic/NPlayer/PolicyGradient.lean) is an
