@@ -2,6 +2,8 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
+import { checkBibliography, collectReferences } from './scripts/check-references.mjs'
+import { stripTexComments } from './website/lib/blueprint-uses.mjs'
 import { hasFreshCatalog, refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
 
 const { values } = parseArgs({
@@ -150,6 +152,7 @@ const maxModuleLines = 650
 /** Mechanical conventions from ARCHITECTURE.md, CONTRIBUTING.md, and AGENTS.md. */
 function checkConventions() {
   const errors = []
+  const citations = new Map()
   const leanFiles = ['GameTheoryLib.lean', ...walkLean('GameTheoryLib').sort()]
   const subdirs = walkDirs('GameTheoryLib')
 
@@ -224,6 +227,7 @@ function checkConventions() {
       errors.push(`${file}:1: expected Lean 4 \`module\` header`)
     }
 
+    collectReferences(text, file, citations)
     const modDoc = extractModuleDoc(text)
     if (!modDoc) {
       errors.push(`${file}: missing module docstring (\`/-! ... -/\`)`)
@@ -317,38 +321,7 @@ function checkConventions() {
     }
   }
 
-  // Keep reference tables and bibliography sorted alphabetically by citation key,
-  // and reject duplicate `#print axioms` lines in Audit.lean.
-  const cmpKey = (a, b) => {
-    const la = a.toLowerCase()
-    const lb = b.toLowerCase()
-    return la < lb ? -1 : la > lb ? 1 : a < b ? -1 : a > b ? 1 : 0
-  }
-
-  const bibKeys = [...readNormalized('blueprint/src/references.bib').matchAll(/^@\w+\{([^,\s]+)\s*,/gm)].map(m => m[1])
-  for (let i = 1; i < bibKeys.length; i++) {
-    const order = cmpKey(bibKeys[i - 1], bibKeys[i])
-    if (order === 0) errors.push(`blueprint/src/references.bib: duplicate citation key \`${bibKeys[i]}\``)
-    else if (order > 0) errors.push(`blueprint/src/references.bib: keep citation keys sorted alphabetically (\`${bibKeys[i - 1]}\` before \`${bibKeys[i]}\`)`)
-  }
-
-  const refLines = readNormalized('REFERENCES.md').split('\n')
-  for (let i = 0; i < refLines.length; i++) {
-    if (refLines[i].startsWith('| Key |') && refLines[i + 1]?.startsWith('|---')) {
-      let prev = null
-      for (i += 2; i < refLines.length && refLines[i].startsWith('|'); i++) {
-        const m = refLines[i].match(/^\|\s*`\[([^\]]+)\]`\s*\|/)
-        if (!m) continue
-        const key = m[1]
-        if (prev !== null) {
-          const order = cmpKey(prev, key)
-          if (order === 0) errors.push(`REFERENCES.md:${i + 1}: duplicate citation key \`[${key}]\``)
-          else if (order > 0) errors.push(`REFERENCES.md:${i + 1}: keep table sorted alphabetically by citation key (\`[${prev}]\` before \`[${key}]\`)`)
-        }
-        prev = key
-      }
-    }
-  }
+  checkReferences(errors, citations)
 
   const seenAxioms = new Set()
   for (const [idx, line] of readNormalized('Audit.lean').split('\n').entries()) {
@@ -365,6 +338,20 @@ function checkConventions() {
     console.error('\nConvention check failed:')
     for (const err of errors) console.error('  ' + err)
     process.exit(1)
+  }
+}
+
+function checkReferences(errors, citations) {
+  const bibKeys = checkBibliography(errors, citations, readNormalized('REFERENCES.md'),
+    readNormalized('blueprint/src/references.bib'))
+
+  for (const name of readdirSync(root + 'blueprint/src/chapters').filter(f => f.endsWith('.tex'))) {
+    const file = 'blueprint/src/chapters/' + name
+    for (const [, keys] of stripTexComments(readNormalized(file)).matchAll(/\\cite(?:\[[^\]]*\])?\{([^}]+)\}/g)) {
+      for (const key of keys.split(',').map(s => s.trim())) {
+        if (!bibKeys.includes(key)) errors.push(`${file}: unknown BibTeX key ${key}`)
+      }
+    }
   }
 }
 

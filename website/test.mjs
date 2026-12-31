@@ -32,6 +32,7 @@ import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 import { buildGraph, catalogInspection, generateReport } from '../scripts/paper-report/generate.mjs'
 import { getReferences } from '../scripts/paper-report/references.mjs'
+import { checkBibliography } from '../scripts/check-references.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -485,6 +486,41 @@ test('the blueprint graph gives each view an address, so that Back stays on the 
   assert.equal(page.match(/\bcloseModals\(\)/g).length, 4, 'Use dismissModal() to close a statement')
   const script = page.slice(page.indexOf('  let renderedKey = null'), page.indexOf('  function currentViewKey()'))
   assert.doesNotThrow(() => new Function(script))
+})
+
+test('publication years distinguish books with the same title, editions and draft dates', () => {
+  const refs = readFileSync(join(root, 'REFERENCES.md'), 'utf8')
+  const bib = readFileSync(join(root, 'blueprint/src/references.bib'), 'utf8')
+  function problems(text, register = refs) {
+    const errors = []
+    checkBibliography(errors, new Map(), register, text)
+    return errors
+  }
+  assert.deepEqual(problems(bib), [])
+  // Multi-part publications such as Harsanyi (1967–68) use their first year.
+  const series = ['| Key | Role | Source | Scope |', '|---|---|---|---|',
+    '| `[Har67]` | Historical | Harsanyi, *Games with Incomplete Information* (1967–68) | Parts I–III |'].join('\n')
+  const seriesBib = '@article{Harsanyi1967,\n  title = {Games with Incomplete Information},\n  year = {1967}\n}'
+  assert.deepEqual(problems(seriesBib, series), [])
+  assert.ok(problems(seriesBib, series.replace('1967–68', '1966–67')).length)
+
+  for (const [key, year, wrong] of [
+    ['MaschlerSolanZamir2020', '2020', '1991'],
+    ['CandoganMenacheOzdaglarParrilo2011', '2011', '2010'],
+    ['TomarRunggerZamani2021', '2021', '2019'],
+  ]) {
+    const start = bib.indexOf('{' + key + ',')
+    assert.ok(start >= 0)
+    const end = bib.indexOf('\n}', start)
+    const entry = bib.slice(start, end)
+    const changed = entry.replace(/(\byear\s*=\s*\{)\d{4}/, (_, field) => field + wrong)
+    assert.notEqual(changed, entry)
+    assert.ok(problems(bib.replace(entry, changed)).some(e => e.includes(key) && e.includes('expected ' + year)))
+  }
+  // The key and BibTeX year still agree. Only the draft date matches the published year.
+  const swapped = refs.replace(/^(.*Tomar,.*)\(2021\)(.*)\(2019\)/m, '$1(2019)$2(2021)')
+  assert.notEqual(swapped, refs)
+  assert.ok(problems(bib, swapped).some(e => e.includes('TomarRunggerZamani2021')))
 })
 
 test('blueprint graph statements list their sources', () => {
