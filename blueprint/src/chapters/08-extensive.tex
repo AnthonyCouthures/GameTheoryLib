@@ -19,7 +19,10 @@ and Osborne and Rubinstein~\cite[Chs.~6, 11]{OsborneRubinstein1994}:
   \item \textbf{Subgame perfection (Phase~6C).}
         Under perfect information, backward induction constructs a pure
         equilibrium in every subgame, with a saddle value for zero-sum games.
-        The final section also connects Chapter~4 to trees with simultaneous moves.
+        A later section also connects Chapter~4 to trees with simultaneous moves.
+  \item \textbf{Board games (Phase~6D).}
+        \leanmod{GameTheoryLib.ExtensiveForm.BoardGame.Zermelo} proves Zermelo's
+        theorem for games on positions that can repeat.
 \end{itemize}
 Players maximize expected terminal utility. In a zero-sum game, the second
 player's payoff is the cost minimized by the first player.
@@ -557,4 +560,56 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   to $0$ at the root. Existence gives the unique SPE in each game.
   Changing the last move alone leaves the root profile Nash since Player~2
   cannot affect immediate stopping and would stop after a pass by Player~1.
+\end{proof}
+
+\section{Board games}
+
+\begin{definition}[Board game]
+  \label{def:board-game}
+  \lean{GameTheoryLib.BoardGame, GameTheoryLib.BoardGame.IsPlay, GameTheoryLib.BoardGame.IsWonBy, GameTheoryLib.BoardGame.Strategy, GameTheoryLib.BoardGame.CanWin, GameTheoryLib.BoardGame.CanAvoidLoss}
+  \leanok
+  A \emph{board game} has a set of positions, a relation that gives the legal moves, a side to move at
+  each position, and a winner or a draw at each position without a move. Positions can repeat, and a play
+  that never ends is a draw. A strategy picks a legal move from the past positions. A side \emph{can win}
+  from $p$ if some strategy wins every play from $p$ that follows it. It \emph{can avoid loss} if some
+  strategy guarantees a win or a draw against every opponent.
+\end{definition}
+
+\begin{theorem}[Zermelo]
+  \label{thm:zermelo}
+  \lean{GameTheoryLib.BoardGame.winningSet, GameTheoryLib.BoardGame.exists_positional_wins, GameTheoryLib.BoardGame.exists_positional_neverLoses, GameTheoryLib.BoardGame.not_canWin_iff, GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss, GameTheoryLib.BoardGame.canWin_or_canWin}
+  \leanok
+  \uses{def:board-game}
+  From every position, White can force a win, Black can force a win, or both can force at least a draw.
+  Strategies that only look at the current position suffice. If every play ends and draws are impossible,
+  one side can force a win. For chess with a move bound see~\cite[Theorem~1.4]{MaschlerSolanZamir2020}
+  and~\cite[Theorem~1]{AmirEvstigneev2016}. For finite-stage games with alternating moves
+  see~\cite[Theorem~2]{AmirEvstigneev2016}. For infinite plays counted as draws
+  see~\cite[Exercise~1.3]{MaschlerSolanZamir2020}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The winning positions of a side are the least set that contains the positions from which it wins at once
+  or reaches the set with the next move. Give each of them the ordinal number of the stage at which it
+  enters the set. The side moves to a position of smaller rank, so it wins after finitely many moves.
+  Outside the set, the opponent can always stay outside, and never loses.
+\end{proof}
+
+\begin{proposition}[Taking stones and an endless game]
+  \label{prop:board-game-examples}
+  \lean{GameTheoryLib.Examples.TakeAway.canWin_iff, GameTheoryLib.Examples.EndlessPlay.winner_ne_none, GameTheoryLib.Examples.EndlessPlay.not_canWin}
+  \leanok
+  \uses{thm:zermelo}
+  \begin{enumerate}
+    \item Two sides take one, two or three stones in turn, and whoever takes the last stone wins. The side
+          to move can force a win if and only if the number of stones is not a multiple of four.
+    \item At its turn, a side either waits or resigns, and then the other side wins. No end of this game is
+          a draw, but while nobody has resigned, neither side can force a win.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  For~(1), leave a multiple of four after each move. For~(2), a side that always waits never loses.
 \end{proof}

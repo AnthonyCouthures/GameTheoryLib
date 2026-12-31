@@ -18,7 +18,7 @@ proved results.
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
-| [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
+| [6. Extensive-form games](#6-extensive-form-games) | 6A–6D | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
 | [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
@@ -1359,6 +1359,28 @@ root Nash but fails subgame perfection.
 
 **Read.** `[MSZ20]` §7.1, Definition 7.2, Theorem 7.9 and Example 7.16,
 and `[BO99]` §§5.2, 5.6 and 6.2.2.
+
+### 6D Board games
+
+- [x] **Prove Zermelo's theorem for games such as chess and Go.** Two sides move in turn between
+  [positions](GameTheoryLib/ExtensiveForm/BoardGame/Defs.lean). The game ends when there is no move.
+  Positions can repeat, there can be infinitely many of them, and an endless play counts as a draw.
+  Finite game trees do not cover this case. From [every position](GameTheoryLib/ExtensiveForm/BoardGame/Zermelo.lean),
+  one side can force a win, or both can force at least a draw (`canWin_or_canWin_or_canAvoidLoss`).
+  - Strategies may use the whole past, but one positional strategy for each side is enough from all
+    positions at once (`exists_positional_wins`, `exists_positional_neverLoses`).
+  - If every play ends, and never with a draw, then one side can force a win (`canWin_or_canWin`).
+
+The theorem says that one of the three cases holds for chess. It does not say which one.
+
+**Examples.** Two sides [take up to three stones](GameTheoryLib/Examples/ExtensiveForm/TakeAway.lean) in
+turn, and the last stone wins. The side to move can force a win exactly if the number of stones is not a
+multiple of four. In a [game that only a mistake can end](GameTheoryLib/Examples/ExtensiveForm/EndlessPlay.lean),
+every end has a winner, but no side can force a win.
+
+**Plan and reading.** [Implementation notes](plans/6D.md) · [Consumer tests](tests/ExtensiveFormConsumer.lean) ·
+[Blueprint chapter 8](blueprint/src/chapters/08-extensive.tex) · `[MSZ20]` ch. 1 and `[AE16]`
+(historical: `[Zer13]`).
 
 ---
 

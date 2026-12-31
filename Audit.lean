@@ -444,6 +444,13 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
+-- Phase 6 · Board games (6D)
+#print axioms GameTheoryLib.BoardGame.exists_positional_wins
+#print axioms GameTheoryLib.BoardGame.exists_positional_neverLoses
+#print axioms GameTheoryLib.BoardGame.not_canWin_iff
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin
+
 -- Phase 7 · Mean field games (7A–7G)
 #print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
@@ -809,6 +816,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall
 #print axioms GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome
+#print axioms GameTheoryLib.Examples.EndlessPlay.not_canWin
+#print axioms GameTheoryLib.Examples.TakeAway.canWin_iff
 
 -- Headline worked examples · Information
 #print axioms GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff

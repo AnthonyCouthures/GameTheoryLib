@@ -138,11 +138,12 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   and zero-sum / coupled non-zero-sum LQ Riccati feedback laws, with
   solvability conditions.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** (including
+  [BoardGame](GameTheoryLib/ExtensiveForm/BoardGame.lean) and
   [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
   finite game trees with chance moves and information sets, normal-form
   reduction, behavioral strategies, perfect recall and Kuhn's theorem, backward
-  induction, subgame-perfect equilibria, pure saddle values, and the history-tree
-  bridge to feedback Nash.
+  induction, subgame-perfect equilibria, pure saddle values, the history-tree
+  bridge to feedback Nash, and Zermelo's theorem for board games.
 - **[Information](GameTheoryLib/Information.lean)** (including
   [Teams](GameTheoryLib/Information/Teams.lean),
   [Experiments](GameTheoryLib/Information/Experiments.lean), and

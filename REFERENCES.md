@@ -140,6 +140,13 @@ Never commit PDFs or reproduce copyrighted prose.
 | `[Rad62]` | Historical | Roy Radner, *"Team Decision Problems"*, *Ann. Math. Statist.* 33(3), 857–881 (1962) | Original team optimality theorem (working treatment in `[YB13]`). |
 | `[YB13]` | Specialist textbook | Serdar Yüksel & Tamer Başar, *Stochastic Networked Control Systems: Stabilization and Optimization under Information Constraints* (Birkhäuser, 2013) | Information structures in control, decentralized teams & stochastic signaling (`Information/Teams/`, Phase 4D). Remark 4.3.1 states the converse of Blackwell's theorem. The library gives a separation proof for finite experiments (`Information/Experiments/`, Phase 5D). |
 
+### `ExtensiveForm/` (Game Trees & Board Games)
+
+| Key | Role | Source | Scope |
+|---|---|---|---|
+| `[AE16]` | Source preprint | Rabah Amir & Igor V. Evstigneev, *"On Zermelo's Theorem"*, [arXiv:1610.07160](https://arxiv.org/abs/1610.07160) (2016) | Theorem 1 states Zermelo's result for chess. Theorem 2 treats finite-stage games with alternating moves. The library's proof also covers endless plays (`ExtensiveForm/BoardGame`, Phase 6D). |
+| `[Zer13]` | Historical | Ernst Zermelo, *"Über eine Anwendung der Mengenlehre auf die Theorie des Schachspiels"*, *Proceedings of the Fifth International Congress of Mathematicians*, vol. 2, 501–504 (Cambridge University Press, 1913) | Original source on chess. The paper was not compared with the statements here. |
+
 ### `Repeated/` (Stochastic Games, Approachability & No-Regret)
 
 | Key | Role | Source | Scope |
