@@ -11,6 +11,8 @@ statistical channels and information design govern optimality and equilibrium.
   \item \textbf{Blackwell comparison of experiments (Phase~5D).}
         \leanmod{GameTheoryLib.Information.Experiments.Blackwell} shows
         how to simulate a garbled signal and compares optimal risks.
+        \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
+        recovers the garbling from the comparison of Bayes risks.
   \item \textbf{Strategic communication (Phase~5E).}
         \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
         persuasion and compares it with finite cheap talk.
@@ -241,6 +243,33 @@ cheap talk) uses payoff-maximizing form.
   The prior average and the supremum give~(2). For any fixed rule the
   average is at most the largest risk on the prior's support, hence at most
   the worst-case risk. Taking infima gives the last inequality.
+\end{proof}
+
+\begin{theorem}[Converse of Blackwell's theorem]
+  \label{thm:blackwell-converse}
+  \lean{GameTheoryLib.Experiment.isGarblingOf_of_forall_bayesRisk_le, GameTheoryLib.Experiment.isGarblingOf_iff_forall_bayesRisk_le}
+  \leanok
+  \uses{def:experiment-garbling, thm:blackwell-garbling}
+  Let $\Theta$, $Y$ and $Z$ be finite, and let $\pi$ be a prior with
+  $\pi(\theta)>0$ for all $\theta$. If $r^\star(\pi;P)\le r^\star(\pi;Q)$
+  for every loss $\ell:\Theta\times Z\to\R$, then $Q$ is a garbling of $P$.
+  Hence, for nonempty $\Theta$, $Q$ is a garbling of $P$ if and only if
+  $r^\star(\pi;P)\le r^\star(\pi;Q)$ for all priors and all these
+  losses~\cite[Theorem~4.3.2 and Remark~4.3.1]{YukselBasar2013}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blackwell-garbling}
+  The set $S$ of garblings $K\circ P$ is the image of a product of simplices
+  under a linear map, so it is compact and convex. Suppose $Q\notin S$.
+  Then there are $f\in\R^{\Theta\times Z}$ and $u$ with
+  $\langle f,Q\rangle<u<\langle f,M\rangle$ for all $M\in S$. Take the loss
+  $\ell(\theta,z)=f(\theta,z)/\pi(\theta)$. The average risk of a rule
+  $\delta$ for $P$ is $\langle f,\delta\circ P\rangle>u$, so
+  $r^\star(\pi;P)\ge u$. The identity rule for $Q$ has average risk
+  $\langle f,Q\rangle<u$, a contradiction. The equivalence uses the uniform
+  prior and Theorem~\ref{thm:blackwell-garbling}.
 \end{proof}
 
 \begin{corollary}[Deterministic observation refinement]

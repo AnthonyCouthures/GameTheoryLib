@@ -133,12 +133,12 @@ Never commit PDFs or reproduce copyrighted prose.
 | Key | Role | Source | Scope |
 |---|---|---|---|
 | `[ALB17]` | Source paper | Emrah Akyol, Cédric Langbort & Tamer Başar, *"Information-Theoretic Approach to Strategic Communication as a Hierarchical Game"*, *Proc. IEEE* 105(2), 205–218 (2017) | Stackelberg / hierarchical formulation of strategic communication (`Information/Communication/`, Phase 5E). It was not compared with the statements here. |
-| `[Bla53]` | Historical | David Blackwell, *"Equivalent Comparisons of Experiments"*, *Ann. Math. Statist.* 24(2), 265–272 (1953) | Original comparison of experiments theorem (working treatment in `[PW25]`). |
+| `[Bla53]` | Historical | David Blackwell, *"Equivalent Comparisons of Experiments"*, *Ann. Math. Statist.* 24(2), 265–272 (1953) | Original comparison of experiments theorem. See `[PW25]` for the forward direction and `[YB13]` for the finite converse. |
 | `[CS82]` | Source paper | Vincent P. Crawford & Joel Sobel, *"Strategic Information Transmission"*, *Econometrica* 50(6), 1431–1451 (1982) | Cheap talk & equilibrium partition structure (`Information/Communication/`, Phase 5E). It was not compared with the statements here. |
 | `[KG11]` | Source paper | Emir Kamenica & Matthew Gentzkow, *"Bayesian Persuasion"*, *American Economic Review* 101(6), 2590–2615 (2011) | Sender–receiver information design & concavification (`Information/Communication/`, Phase 5E). See the [errata and proof notes](plans/KG11-errata.md). |
 | `[PW25]` | Specialist textbook | Yury Polyanskiy & Yihong Wu, *Information Theory: From Coding to Learning* (Cambridge University Press, 2025) | Comparison of experiments, information-theoretic games & capacity saddle points (`Information/Experiments/`, Phase 5D). |
 | `[Rad62]` | Historical | Roy Radner, *"Team Decision Problems"*, *Ann. Math. Statist.* 33(3), 857–881 (1962) | Original team optimality theorem (working treatment in `[YB13]`). |
-| `[YB13]` | Specialist textbook | Serdar Yüksel & Tamer Başar, *Stochastic Networked Control Systems: Stabilization and Optimization under Information Constraints* (Birkhäuser, 2013) | Information structures in control, decentralized teams & stochastic signaling (`Information/Teams/`, Phase 4D). |
+| `[YB13]` | Specialist textbook | Serdar Yüksel & Tamer Başar, *Stochastic Networked Control Systems: Stabilization and Optimization under Information Constraints* (Birkhäuser, 2013) | Information structures in control, decentralized teams & stochastic signaling (`Information/Teams/`, Phase 4D). Remark 4.3.1 states the converse of Blackwell's theorem. The library gives a separation proof for finite experiments (`Information/Experiments/`, Phase 5D). |
 
 ### `Repeated/` (Stochastic Games, Approachability & No-Regret)
 
