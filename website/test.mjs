@@ -32,6 +32,7 @@ import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 import { buildGraph, catalogInspection, generateReport } from '../scripts/paper-report/generate.mjs'
 import { getReferences } from '../scripts/paper-report/references.mjs'
+import { checkBibliography } from '../scripts/check-references.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -125,6 +126,22 @@ test('invalid page numbers, duplicate rows and unlisted wrappers fail the build'
   assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Unlisted paper results/)
 })
 
+test('compiled imports keep MathlibExtras independent and the legacy paper maps opt-in', () => {
+  const legacy = [candogan2011.module, mondererShapley1996b.module]
+  assert.deepEqual(data.files.filter(f => f.role === 'paper').map(f => f.name).sort(), legacy)
+  assert.deepEqual([...data.files.find(f => f.name === 'GameTheoryLib.Papers').imports].sort(), legacy)
+  for (const f of data.files) {
+    for (const dep of f.imports) {
+      if (f.pillar === 'MathlibExtras' && (dep === 'GameTheoryLib' || dep.startsWith('GameTheoryLib.'))) {
+        assert.ok(dep.startsWith('GameTheoryLib.MathlibExtras.'), `${f.name} imports ${dep}`)
+      }
+      if (dep === 'GameTheoryLib.Papers' || dep.startsWith('GameTheoryLib.Papers.')) {
+        assert.equal(f.pillar, 'Papers', `${f.name} imports ${dep}`)
+      }
+    }
+  }
+})
+
 test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {
   const progress = read('progress.html')
   assert.ok(read('index.html').includes('href="papers.html"'))
@@ -152,6 +169,11 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
   assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
+  const scope = formalizeHtml.match(/<section class="guide-part" id="paper-scope">([\s\S]+?)<\/section>/)?.[1]
+  for (const term of ['downstream', 'MathlibExtras/', 'Examples/', 'hypothesis', 'conditional',
+    'exclusions', '<code>fixed</code>', 'paper.json', 'Candogan2011', 'MondererShapley1996b', 'ARCHITECTURE.md#paper-formalizations']) {
+    assert.ok(scope?.includes(term), 'Missing paper scope guidance on ' + term)
+  }
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
   for (const anchor of ['agents', 'report-outputs', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
@@ -464,6 +486,41 @@ test('the blueprint graph gives each view an address, so that Back stays on the 
   assert.equal(page.match(/\bcloseModals\(\)/g).length, 4, 'Use dismissModal() to close a statement')
   const script = page.slice(page.indexOf('  let renderedKey = null'), page.indexOf('  function currentViewKey()'))
   assert.doesNotThrow(() => new Function(script))
+})
+
+test('publication years distinguish books with the same title, editions and draft dates', () => {
+  const refs = readFileSync(join(root, 'REFERENCES.md'), 'utf8')
+  const bib = readFileSync(join(root, 'blueprint/src/references.bib'), 'utf8')
+  function problems(text, register = refs) {
+    const errors = []
+    checkBibliography(errors, new Map(), register, text)
+    return errors
+  }
+  assert.deepEqual(problems(bib), [])
+  // Multi-part publications such as Harsanyi (1967–68) use their first year.
+  const series = ['| Key | Role | Source | Scope |', '|---|---|---|---|',
+    '| `[Har67]` | Historical | Harsanyi, *Games with Incomplete Information* (1967–68) | Parts I–III |'].join('\n')
+  const seriesBib = '@article{Harsanyi1967,\n  title = {Games with Incomplete Information},\n  year = {1967}\n}'
+  assert.deepEqual(problems(seriesBib, series), [])
+  assert.ok(problems(seriesBib, series.replace('1967–68', '1966–67')).length)
+
+  for (const [key, year, wrong] of [
+    ['MaschlerSolanZamir2020', '2020', '1991'],
+    ['CandoganMenacheOzdaglarParrilo2011', '2011', '2010'],
+    ['TomarRunggerZamani2021', '2021', '2019'],
+  ]) {
+    const start = bib.indexOf('{' + key + ',')
+    assert.ok(start >= 0)
+    const end = bib.indexOf('\n}', start)
+    const entry = bib.slice(start, end)
+    const changed = entry.replace(/(\byear\s*=\s*\{)\d{4}/, (_, field) => field + wrong)
+    assert.notEqual(changed, entry)
+    assert.ok(problems(bib.replace(entry, changed)).some(e => e.includes(key) && e.includes('expected ' + year)))
+  }
+  // The key and BibTeX year still agree. Only the draft date matches the published year.
+  const swapped = refs.replace(/^(.*Tomar,.*)\(2021\)(.*)\(2019\)/m, '$1(2019)$2(2021)')
+  assert.notEqual(swapped, refs)
+  assert.ok(problems(bib, swapped).some(e => e.includes('TomarRunggerZamani2021')))
 })
 
 test('blueprint graph statements list their sources', () => {
@@ -1264,6 +1321,32 @@ test('the \\uses arrows of the blueprint agree with the compiled Lean dependenci
     ['def:cmop-ce -> def:coarse-correlated-eq (statement): no Lean declaration of def:cmop-ce depends on def:coarse-correlated-eq'])
 })
 
+test('the blueprint separates static equilibrium from learning and one-step values from path costs', () => {
+  const chapter = name => blueprintNodes([readFileSync(join(root, 'blueprint/src/chapters', name), 'utf8')])
+  const games = chapter('03-static.tex')
+  const repeated = chapter('06-stochastic.tex')
+  assert.ok(games.get('def:coarse-correlated-eq').lean.includes('GameTheoryLib.StrategicGame.IsApproxCCE'))
+  assert.ok(repeated.get('def:deviation-loss').lean.includes('GameTheoryLib.StrategicGame.deviationLoss'))
+  assert.ok(repeated.get('thm:noregret-cce').statement.includes('def:coarse-correlated-eq'))
+
+  // A prerequisite can pass through a definition in a different chapter.
+  const nodes = blueprintNodes(walkTex(join(root, 'blueprint', 'src', 'chapters'))
+    .map(file => readFileSync(file, 'utf8')))
+  function prerequisites(label) {
+    const seen = new Set([label])
+    for (const id of seen) {
+      for (const dep of nodes.get(id).statement) seen.add(dep)
+    }
+    return seen
+  }
+  const contraction = prerequisites('lem:shapley-contraction')
+  assert.ok(contraction.has('def:shapley-operator') && contraction.has('def:stochastic-game'))
+  assert.ok(!contraction.has('def:trajectory-measure'))
+  const cost = prerequisites('def:discounted-cost')
+  assert.ok(cost.has('def:stochastic-play') && cost.has('def:stochastic-game') && cost.has('def:trajectory-measure'))
+  assert.ok(!cost.has('def:shapley-operator'))
+})
+
 test('the arrow check finds wrong, missing and circular arrows and stale exceptions', () => {
   const env = (kind, label, lean, uses) => `\\begin{${kind}}\\label{${label}}\\lean{${lean}}\\uses{${uses}}\\end{${kind}}\n`
   const proof = uses => `\\begin{proof}\\uses{${uses}}\\end{proof}\n`
@@ -1486,6 +1569,19 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const localModules = new Set(data.files.map(f => f.name))
   const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
   const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
+
+  // Check compiled transitive imports so a new helper cannot silently undo these boundaries.
+  for (const name of ['NormalForm.ApproximateNash', 'NormalForm.Correlated', 'MeanField.FinitePopulation',
+    'Repeated.Stochastic.NPlayer.BestResponse', 'Repeated.Learning.FictitiousPlay.Basic']) {
+    for (const dep of trace('module-GameTheoryLib.' + name, leanMod)) {
+      assert.ok(!dep.startsWith('module-GameTheoryLib.NormalForm.Potential.'), name + ' depends on ' + dep)
+    }
+  }
+  for (const name of ['FictitiousPlay', 'FictitiousPlayTwoPlayer']) {
+    const deps = trace('module-GameTheoryLib.Repeated.Learning.' + name, leanMod)
+    assert.ok(!deps.has('module-GameTheoryLib.NormalForm.Decomposition.Bimatrix'), name + ' depends on Bimatrix')
+  }
+
   assert.ok(gData.arch && Array.isArray(gData.arch.pillars) && gData.arch.pillars.length >= 4, 'Missing architecture pillar layers')
   const theoryIds = new Set(gData.arch.pillars.flatMap(p => p.modules))
   for (const f of data.files) {

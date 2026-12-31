@@ -15,23 +15,15 @@ are written, and keeping `ROADMAP.md` reserved for proved milestones).
 
 ## Guiding Principles
 
-1. **Modern textbook foundations, audit-first paper showcases on top.** Build
-   reusable theory under `GameTheoryLib/Repeated/` using clean modern notation
-   from **Mailath & Samuelson (2006)** (`[MS06]`) and **Maschler, Solan & Zamir
-   (2020)** (`[MSZ20]`), matching the policy in [REFERENCES.md](../REFERENCES.md).
-   The opt-in paper-showcase layer (`GameTheoryLib/Papers/` and
-   `website/lib/papers.mjs`) enforces a 1-to-1 bijection with every numbered
-   result of a paper in print order. Never put a `Papers/` showcase on the
-   critical path of a subphase without first placing the PDF in `textbooks/` and
-   auditing every numbered result:
-   - **Excluded:** **Friedman (1971)** (Prop. 3 hits `[Fri73]`'s erratum and
-     Props. 3–5 concern balanced-temptation selection rather than Nash
-     reversion; keep Friedman's Nash-reversion theorem as a core library
-     theorem) and **Kandori (1992)** as a Phase 10C target (its strict
-     monotonicity and comparative-statics theorems rely on APS's continuum-signal
-     / Lyapunov setting).
-   - **Audit-first candidates (10B1/10B2):** **Abreu (1988)** and **Fudenberg &
-     Maskin (1986)**—only add a showcase after auditing the PDF theorem-by-theorem.
+1. **Build reusable theory from the textbooks.** Follow **Mailath & Samuelson
+   (2006)** (`[MS06]`) and **Maschler, Solan & Zamir (2020)** (`[MSZ20]`) in
+   `GameTheoryLib/Repeated/`. Follow the [paper policy](../ARCHITECTURE.md#paper-formalizations)
+   for any project that reconstructs a paper result by result.
+   - Keep Friedman's Nash-reversion theorem in the library. Proposition 3 of
+     `[Fri71]` is subject to the correction in `[Fri73]`, and Propositions 3–5
+     address balanced-temptation selection.
+   - Kandori (1992) falls outside Phase 10C. Its strict monotonicity and
+     comparative statics rely on the APS continuum-signal setting.
 2. **Representation-first, DRY & acyclic.** No new top-level pillar is
    needed—this work lives in new subdirectories inside `GameTheoryLib/Repeated/`.
    Do **not** wrap `Repeated/Stochastic/NPlayer/` (`StochasticGame N Unit A`):
@@ -107,7 +99,7 @@ absent, read from `textbooks/` in the main checkout).
 |---|---|---|
 | `[MS06]` | `textbooks/MS06_Mailath-Samuelson.pdf` | Primary working textbook: Ch. 2–3 (perfect monitoring), Ch. 7–9 (imperfect public monitoring), Ch. 12–14 (private monitoring). |
 | `[MSZ20]` | `textbooks/MSZ20_Maschler-Solan-Zamir.pdf` | Primary library spine cross-check: Ch. 13 (repeated games, discounted payoffs, SPE, Folk Theorems). |
-| `[Fri71]` | `textbooks/Fri71_Friedman.pdf` | Historical source for Nash-reversion strategies (§IV, pp. 5–6; §VI, p. 10) and oligopoly motivation (§VII). Not a `Papers/` showcase (Prop. 3 hits `[Fri73]`'s erratum). |
+| `[Fri71]` | `textbooks/Fri71_Friedman.pdf` | Historical source for Nash-reversion strategies (§IV, pp. 5–6; §VI, p. 10) and oligopoly motivation (§VII). See the correction to Proposition 3 in `[Fri73]`. |
 | `[Fri73]` | `textbooks/Fri73_Friedman-Correction.pdf` | Erratum note on `[Fri71]` Prop. 3 (*Rev. Econ. Stud.* 40(3), 435, 1973); documents why balanced-temptation existence fails without stronger assumptions. |
 
 *(Additional papers to consult/add as needed in Phases 10B–10E: Abreu 1988;
@@ -118,7 +110,7 @@ Dutta 1995; Renault & Tomala 1998.)*
 
 ---
 
-## Target Module & Showcase Layout
+## Target Module Layout
 
 ```text
 GameTheoryLib/
@@ -168,8 +160,6 @@ GameTheoryLib/
 │   ├── PrivateMonitoring/               [10E1] Belief-free equilibria, strong self-generation and marginal comparisons
 │   ├── StochasticFolk.lean             (umbrella — Phase 10E2)
 │   └── StochasticFolk/                  [10E2] Pure self-generation, minmax limits and stochastic-game folk theorems
-├── Papers/                             (opt-in showcase layer; audit PDF line-by-line before committing)
-│   └── [Abreu1988.lean / FudenbergMaskin1986.lean — optional, only after full PDF audit]
 └── Examples/Repeated/
     ├── PrisonersDilemma.lean             [10A]  Sharp grim-trigger threshold δ ≥ (T−R)/(T−P) (reusing PotentialPrisonersDilemma.game)
     ├── CournotCollusion.lean             [10A]  Collusion via Nash reversion on Examples/NormalForm/Cournot (n ≥ 2, c < a)
@@ -224,7 +214,6 @@ strategies with zero measure theory.
   3. `PureFolk.lean`: Pure-action minmax payoffs $`v_i^p`$ and pure minmax profiles $`\hat{a}^i`$ (with $`\hat{a}^i_i`$ a best reply to $`\hat{a}^i_{-i}`$ so $`u_i(\hat{a}^i) = v_i^p`$, required so player $i$ has no deviation during their own punishment). Because `Convexification.lean` tracks $`v \in F^\dagger`$ to order $`O(1-\delta)`$, the $d = j$ incentive constraint divides cleanly by $(1-\delta)$ and works with a **fixed punishment length $L$** via `PenalCodes.lean`'s simple strategy profiles—yielding the **2-player pure-minmax SPE Folk Theorem** (`[MS06]` Prop. 3.3.1), **$`N`$-player player-specific punishment Folk Theorem** (`[MS06]` Prop. 3.4.1), **full-dimensionality** (`[MS06]` Props. 3.4.2 & 3.7.1), and **Non-Equivalent Utilities (NEU)** (`[MS06]` Prop. 3.5.1, Cor. 3.5.1, including the lower boundary) all directly on $`F^{\dagger p}`$ **without public correlation**.
 - **Worked examples:**
   - `Examples/Repeated/MinimaxVsNashReversion.lean`: A 2-player game with feasible payoffs strictly above pure minmax that do not dominate any stage-game Nash equilibrium (separating 10B1 from 10A), plus the 3-player identical-payoff game (`[MS06]` Fig. 3.4.1) showing why simultaneous minmaxing fails and why full-dimensionality/NEU is required (every SPE gives $\ge 1/4$ despite minmax $= 0$).
-- **Optional paper showcase (audit-first):** Consider `Papers/Abreu1988.lean` (or `Papers/FudenbergMaskin1986.lean`) only after placing the PDF in `textbooks/` and auditing every numbered result.
 
 ---
 
@@ -333,13 +322,14 @@ The following direction is optional.
 
 ### Settled by review
 - **Phase numbering & `PHASES.md` timing:** Phase 10 (`10A–10E`), since Phase 8 is Coalitional games and Phase 9 is Population games. Add the Phase 10 summary row and `10A` checklist to `PHASES.md` when drafting `plans/10A.md`, keeping `ROADMAP.md` reserved for proved milestones.
-- **Paper showcases (`Papers/`):** Audit-first policy only. Exclude `Friedman1971.lean` (`[Fri73]`) and drop `Kandori1992.lean` as a presumed 10C target (strict monotonicity & continuum/Lyapunov setting); only build `Abreu1988.lean` or `FudenbergMaskin1986.lean` after a full line-by-line PDF audit.
 - **Discount factor, normalization & structure:** Lightweight `RepeatedGame N` (no bundled boundedness field, matching `StochasticGame`), normalized payoffs with common $`\delta \in [0,1)`$ plus per-player $`\delta_i`$ stream lemmas, and deterministic Bellman telescoping for One-Shot Deviation. Reuse `RepeatedGame N` in `PublicMonitoring`.
 - **Pure vs. behavioral split & examples:** Keep 10A and 10B1 purely deterministic; reuse `PotentialPrisonersDilemma.game` and `Cournot.lean` (with `2 ≤ Fintype.card N`, `c < a`) in 10A; prove compactness of $`E^p(\delta)`$ via self-generation of $`\overline{E^p(\delta)}`$ (no Tychonoff on `ℕ → G.Profile`).
 - **$`O(1-\delta)`$ simplex tracking & fixed-$`L`$ Folk Theorems:** Use greedy simplex tracking + Carathéodory in `MathlibExtras/SimplexTracking.lean` to subsume Sorin (1986) and Fudenberg–Maskin (1991), enabling fixed-$`L`$ pure Folk Theorems directly on $`F^{\dagger p}`$ (full-dim and NEU, no public correlation) in 10B1 and fixed-$`L`$ mixed-minmax Folk Theorem (no $`L_\ell(\delta)`$ or l'Hôpital's rule) in 10B2.
 - **Public correlation, private deviations & closed balls:** Model 10C public correlation on the finite alphabet $`\Omega = \mathrm{Fin}(|N| + 1)`$ (compatible with `Trajectory.law` + Carathéodory) and prove private-deviation immunity (`[MS06]` Lemma 7.1.1). In 10D, use closed Euclidean balls with $`\delta`$-independent boundary radius $\eta$, *any* enforceable profile from $`k^*(\lambda) > -\infty`$ at interior points, homothetic shrinks for Hausdorff convergence, and `∀ v ∈ interior F*` + `[Nontrivial N]` for FLM (1994).
 
 ### Still open
-**Optional `Papers/` showcase PDF audit.** Place `Abreu1988.pdf` or
-`FudenbergMaskin1986.pdf` in `textbooks/` and audit its numbered results
-before deciding whether to add a `Papers/` showcase.
+**Possible downstream projects.** Abreu (1988) and Fudenberg & Maskin
+(1986) are candidates for independent formalizations. Pin a GameTheoryLib
+commit, audit the numbered statements against the original editions, and
+maintain their proofs and errata in the downstream project. Submit any
+reusable results separately under the [contribution guidelines](../CONTRIBUTING.md#contribute-results-from-a-paper).

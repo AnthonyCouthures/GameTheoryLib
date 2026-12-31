@@ -23,6 +23,8 @@ namespace GameTheoryLib.TwoPlayerGame
 open TwoPlayer PayoffSpace Module MathlibExtras Convexity
 open scoped Matrix RealInnerProductSpace
 
+universe u
+
 variable {A B : Type u}
 
 /-- The two payoff matrices, read on ordinary pairs of pure actions. -/

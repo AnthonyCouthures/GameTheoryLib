@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer
+public import GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer.Switching
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

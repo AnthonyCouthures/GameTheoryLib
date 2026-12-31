@@ -26,6 +26,8 @@ public section
 
 open Convexity MathlibExtras
 
+universe u v
+
 variable {U : Type u} {W : Type v}
 
 /-- A separately continuous convex–concave cost has a saddle on nonempty

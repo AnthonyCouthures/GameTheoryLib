@@ -210,6 +210,8 @@ namespace TwoPlayerGame
 
 open PayoffSpace
 
+universe u
+
 variable (A B : Type u) [Fintype A] [Fintype B]
 
 private theorem prod_card_action :

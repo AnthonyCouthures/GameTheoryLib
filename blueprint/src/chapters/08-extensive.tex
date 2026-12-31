@@ -571,8 +571,8 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   A \emph{board game} has a set of positions, a relation that gives the legal moves, a side to move at
   each position, and a winner or a draw at each position without a move. Positions can repeat, and a play
   that never ends is a draw. A strategy picks a legal move from the past positions. A side \emph{can win}
-  from $p$ if some strategy wins every play from $p$ that follows it. It \emph{can draw} if some strategy
-  never loses such a play.
+  from $p$ if some strategy wins every play from $p$ that follows it. It \emph{can avoid loss} if some
+  strategy guarantees a win or a draw against every opponent.
 \end{definition}
 
 \begin{theorem}[Zermelo]

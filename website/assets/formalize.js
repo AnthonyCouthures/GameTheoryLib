@@ -64,11 +64,11 @@
     // The browser cannot scroll to a target inside a closed step, so scroll once it is open.
     openTarget(initial, { smooth: false })
   } else {
-    syncNav('agents')
+    syncNav('paper-scope')
   }
 
   if ('IntersectionObserver' in window) {
-    const partSections = ['agents', 'report-outputs', 'share']
+    const partSections = ['paper-scope', 'agents', 'report-outputs', 'share']
       .map(id => document.getElementById(id))
       .filter(Boolean)
     const obs = new IntersectionObserver(entries => {

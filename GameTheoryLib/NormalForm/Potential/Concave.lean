@@ -62,8 +62,9 @@ variable {N U : Type*} {E : N → Type*} [DecidableEq N] [Finite N] [LinearOrder
 /-- With a concave ordinal potential, a profile at which the potential is
 differentiable is a pure Nash equilibrium if and only if it maximizes the potential.
 
-Reference: Monderer & Shapley, *Potential Games* (1996), footnote 4, which reports a result of
-Neyman (1991) for exact potentials and mixed equilibria. -/
+Reference: Monderer & Shapley, *Potential Games* (1996), footnote 4, which cites
+Neyman, *Correlated Equilibrium and Potential Games* (1991), for exact potentials
+and mixed equilibria. -/
 theorem isNashEquilibrium_iff_isMaxOn_potential
     (hP : G.toStrategicGame.IsOrdinalPotential fun σ => P (G.profileEquiv σ))
     (hconc : ConcaveOn ℝ G.feasible P) (σ : G.toStrategicGame.Profile)

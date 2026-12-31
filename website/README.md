@@ -93,33 +93,40 @@ generates `website/catalog.json` in the `docs` job and passes it to `assemble`.
 
 ## Adding a formalized paper
 
-1. Check the printed edition, including figures, results inside proofs and
-   appendices. Record qualifications, edition differences and proof notes
-   under `plans/`. Keep the mathematics in the theory and example leaves.
-2. Add `GameTheoryLib/Papers/<Paper>.lean` and export it from
-   `GameTheoryLib/Papers.lean`. Give each number one thin wrapper under
-   `GameTheoryLib.Papers.<Paper>`. For example, `Lemma A.1` becomes
-   `lemmaA_1`. Its first docstring paragraph supplies the table summary.
-   End the `Reference:` paragraph with the exact label and a period. Use a
-   separate `Companion` namespace for other editions or unnumbered claims.
-3. Use [the Candogan inventory](lib/papers/candogan2011.mjs) as a template
-   for publication metadata and ordered sections. Rows contain the label,
-   printed page and optional Markdown heading anchor. Register the module
-   in the `library` array in [papers.mjs](lib/papers.mjs). The renderer
-   derives declaration names, statements and links from the Lean catalog.
-   Omit `companion` when the paper stands alone.
-4. Exercise each wrapper in [PapersConsumer.lean](../tests/PapersConsumer.lean)
-   and add landmarks to [Audit.lean](../Audit.lean). Test the edition's
-   counts and qualifications in [test.mjs](test.mjs). Run
-   `node check.mjs` from the root after rebuilding any local
-   API docs. Missing, duplicated and unlisted rows fail the build.
+Start every new paper, including foundational papers, in a downstream Lean
+project that pins a GameTheoryLib commit and uses its public API. The project
+can live in the author's repository or in the
+[community archive](https://github.com/GameTheoryLib/papers).
 
-The site counts paper wrappers separately. They remain searchable and
-open directly in the proof graph. Their proof dependencies lead back to
-the owning library or example module.
+1. **Check the scope.** Keep the model translation, paper-specific lemmas,
+   numbered results, edition notes and errata in the paper project. Identify
+   any extra premise in the Lean statement and label the result conditional.
+   Use `fixed` in `paper.json` for a claim proved with an extra hypothesis.
+   Describe the hypothesis and record excluded claims with reasons.
+   Prove each dependency or state it as a hypothesis. Never fill gaps with
+   axioms or unfinished proofs.
+2. **Separate reusable contributions.** Use a library PR for game-independent
+   mathematics in `MathlibExtras/`, general game theory in its owning pillar,
+   or reusable worked games in `Examples/`. Follow the
+   [placement rules](../ARCHITECTURE.md#paper-formalizations). After merge,
+   update the downstream pin and check the paper in its own build.
+3. **List the project.** After an archive PR or
+   [submission](https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml),
+   add an entry to [external.mjs](lib/papers/external.mjs). Pin the full
+   40-character commit of the **paper repository** that contains the proofs.
+   Include the paper link, the scope of the result, and links to notes and
+   checks. For an archive entry, include the project folder. Any `uses`
+   entries must resolve to library declarations.
+4. **Preview the listing.** Run `node check.mjs --site` from the library root
+   and inspect `website/dist/papers.html`. This checks the listing. The
+   downstream project remains responsible for its build and axiom audit.
 
-Papers formalized in other repositories go in [external.mjs](lib/papers/external.mjs)
-instead. They appear in their own section, because our build does not check them.
+The in-tree maps are frozen to [Candogan2011](lib/papers/candogan2011.mjs)
+and [MondererShapley1996b](lib/papers/mondererShapley1996b.mjs). Maintain
+their existing rows and links only. The [renderer](lib/papers.mjs) checks
+them against the Lean catalog. Their wrappers remain searchable, separately
+counted, tested by [PapersConsumer.lean](../tests/PapersConsumer.lean) and
+audited by [Audit.lean](../Audit.lean). CMOP11 stays in-tree.
 
 ### Paper Audit Report & Blueprint Graph Toolkit (`scripts/paper-report/`)
 

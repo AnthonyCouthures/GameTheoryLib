@@ -25,10 +25,7 @@ export const proseArrows = {
 }
 
 /** Definitions that a Lean statement names, left out of the `\uses` of its blueprint statement. */
-export const omittedArrows = {
-  'def:trajectory-measure -> def:stochastic-game':
-    'It lists the states, actions and transitions that it needs. The arrow would close a cycle, since the discounted cost is an expectation over trajectories.',
-}
+export const omittedArrows = {}
 
 const statements = 'definition|theorem|lemma|proposition|corollary|example|remark'
 const names = raw => raw.split(',').map(s => s.trim()).filter(Boolean)

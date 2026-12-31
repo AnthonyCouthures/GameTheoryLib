@@ -39,6 +39,8 @@ namespace GameTheoryLib.ZeroSumGame
 
 open MathlibExtras Matrix
 
+universe u v
+
 /-- A static zero-sum game with quadratic cost
 `u ⬝ᵥ R *ᵥ u - w ⬝ᵥ S *ᵥ w + 2 * (u ⬝ᵥ M *ᵥ w) + 2 * (r ⬝ᵥ u) + 2 * (s ⬝ᵥ w) + c`
 on unconstrained real coordinate spaces `(m → ℝ) × (p → ℝ)`. The row player

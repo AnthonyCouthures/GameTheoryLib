@@ -29,7 +29,7 @@
       "id": "GameTheoryLib.StrategicGame.IsFictitiousPlay",
       "label": "Fictitious Play",
       "kind": "definition",
-      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
+      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay.Basic",
       "blueprintLabel": "thm:fictitious-play",
       "summary": "Empirical beliefs $f(t)$ and myopic best-response path $y(t)$ in a finite strategic game."
     },
@@ -37,7 +37,7 @@
       "id": "GameTheoryLib.StrategicGame.HasIdenticalInterests",
       "label": "Identical-Interests Game",
       "kind": "definition",
-      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
+      "module": "GameTheoryLib.NormalForm.BestResponseEquivalence",
       "blueprintLabel": "thm:fictitious-play-identical-interests",
       "summary": "A game whose mixed best responses agree with those of a game with identical payoffs."
     },
@@ -45,7 +45,7 @@
       "id": "GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium",
       "label": "Exact Potential FPP",
       "kind": "theorem",
-      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay",
+      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlay.Potential",
       "blueprintLabel": "thm:fictitious-play",
       "summary": "In a finite exact potential game, the beliefs of every fictitious play eventually stay in the $\\varepsilon$-Nash set for each $\\varepsilon>0$."
     },
@@ -53,7 +53,7 @@
       "id": "GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum",
       "label": "2x2 Dichotomy",
       "kind": "theorem",
-      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer",
+      "module": "GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer.Classification",
       "blueprintLabel": "thm:miyasawa-2x2",
       "summary": "Every nondegenerate $2 \\times 2$ game is mixed-best-response equivalent to a zero-sum or identical-interests game."
     }
@@ -65,8 +65,8 @@
       "kind": "definition",
       "status": "proved",
       "leanDecl": "GameTheoryLib.StrategicGame.HasFictitiousPlayProperty",
-      "file": "GameTheoryLib/Repeated/Learning/FictitiousPlay.lean",
-      "line": 282,
+      "file": "GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.lean",
+      "line": 115,
       "summary": "Empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text.",
       "statement": "A finite game has the Fictitious Play Property (FPP) if every fictitious play path $(y(t))_{t \\ge 1}$ has empirical beliefs $f(t) = \\frac{1}{t}\\sum_{s=1}^t y(s)$ that converge in beliefs to the set of mixed Nash equilibria.",
       "usesLibrary": [
@@ -80,7 +80,7 @@
       "status": "proved",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.lemma1",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 38,
+      "line": 40,
       "summary": "Convergence in beliefs to equilibrium is equivalent to Cesàro convergence.",
       "statement": "For any fictitious play path in a finite strategic game, convergence in beliefs to $\\varepsilon$-Nash equilibria is equivalent to Cesàro-mean convergence: $\\lim_{T \\to \\infty} \\frac{1}{T} |\\{1 \\le t \\le T : f(t) \\text{ is } \\varepsilon\\text{-Nash}\\}| = 1$ for every $\\varepsilon > 0$.",
       "dependsOn": [
@@ -108,7 +108,7 @@
       "status": "proved",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.theoremA",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 51,
+      "line": 53,
       "summary": "Every finite game with identical interests has the Fictitious Play Property.",
       "statement": "Every finite strategic game with identical interests (mixed-best-response equivalent to an identical-payoff game) has the Fictitious Play Property.",
       "dependsOn": [
@@ -126,7 +126,7 @@
       "status": "proved",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.remark1",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 69,
+      "line": 71,
       "summary": "Every nondegenerate $2 \\times 2$ game has the Fictitious Play Property.",
       "statement": "Every nondegenerate $2 \\times 2$ bimatrix game is mixed-best-response equivalent to either a zero-sum game or an identical-interests game, and therefore has the Fictitious Play Property.",
       "dependsOn": [
@@ -143,7 +143,7 @@
       "status": "fixed",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.remark2",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 85,
+      "line": 87,
       "summary": "Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule.",
       "statement": "In the $2 \\times 2$ coordination game started from differing actions, Footnote 6's tie-breaking rule (stay on the previous action whenever it remains a best response) forces a period-4 cycle with beliefs converging to $(1/2, 1/2)$; without a tie rule, a valid fictitious play can instead coordinate at round 3 and converge to $(1,1)$.",
       "dependsOn": [
@@ -157,7 +157,7 @@
       "status": "counterexample",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.remark3",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 112,
+      "line": 114,
       "summary": "Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds.",
       "statement": "The claim that FPPS is invariant under strictly increasing utility transformations is false: the symmetric $2 \\times 2$ game with payoffs $(3,3), (0,1), (1,0), (2,2)$ lacks FPPS, whereas applying $T(x) = x + 7\\max(x - 2, 0)$ yields a game with FPPS.",
       "dependsOn": [
@@ -189,7 +189,7 @@
     "nonVacuityWitness": {
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.remark2",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 85,
+      "line": 87,
       "note": "Instantiates finite identical-interests coordination games and explicit fictitious play paths."
     },
     "errataStatus": "Documented in GameTheoryLib paper notes",
@@ -239,7 +239,7 @@
       "resultId": "remark2",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.remark2",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 85,
+      "line": 87,
       "printed": "Remark 2 states that fictitious play in the $2 \\times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.",
       "issue": "After round 2 beliefs are $(1/2, 1/2)$ and every action is a best response; arbitrary tie-breaking allows settling at $(1, 1)$ forever.",
       "counterexample": "Two valid fictitious plays share the same first two rounds: alternating converges to $(1/2, 1/2)$, whereas both choosing $1$ at round 3 stays at $(1, 1)$ forever.",
@@ -254,7 +254,7 @@
       "resultId": "remark3_fpps",
       "leanDecl": "GameTheoryLib.Papers.MondererShapley1996b.remark3",
       "file": "GameTheoryLib/Papers/MondererShapley1996b.lean",
-      "line": 112,
+      "line": 114,
       "printed": "Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.",
       "issue": "Fictitious play evaluates expected payoffs against mixed empirical beliefs; nonlinear monotone maps shift mixed indifference thresholds.",
       "counterexample": "The symmetric $2 \\times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6's rule (no FPPS), whereas $T(x) = x + 7\\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).",
