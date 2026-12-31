@@ -99,7 +99,11 @@ function parseInspectOutput(output, digest) {
     m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
     for (const d of m.items) {
       // Only draw local edges between declarations in the catalog.
-      d.uses = [...new Set(d.uses.filter(id => id !== d.id && ids.has(id)))].sort()
+      for (const key of ['uses', 'resolvedUses', 'statementUses']) {
+        d[key] = [...new Set(d[key].filter(id => id !== d.id && ids.has(id)))].sort()
+      }
+      // new Set(undefined) would silently turn missing evidence into a checked empty list.
+      if (!Array.isArray(d.axioms)) throw new Error('Missing axiom list for ' + d.id)
       d.axioms = [...new Set(d.axioms)].sort()
     }
   }
@@ -145,6 +149,8 @@ function serialize(data) {
         lines.push(`          "line": ${d.line},`)
         lines.push(`          "doc": ${j(d.doc)},`)
         lines.push(`          "uses": ${j(d.uses)},`)
+        lines.push(`          "resolvedUses": ${j(d.resolvedUses)},`)
+        lines.push(`          "statementUses": ${j(d.statementUses)},`)
         lines.push(`          "axioms": ${j(d.axioms)}`)
         lines.push(`        }${di + 1 < m.items.length ? ',' : ''}`)
       })
@@ -263,7 +269,11 @@ export function catalog(rebuild = false) {
   for (const d of items) for (const dep of d.dependencies) dep.usedBy.push(d)
   const chapters = files.filter(m => m.items.length)
   for (const f of files) f.items = f.items.map(d => byId.get(d.id))
-  chapters.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'en'))
+  chapters.sort((a, b) =>
+    (pillarOrder[a.pillar] ?? 900) - (pillarOrder[b.pillar] ?? 900)
+    || a.order - b.order
+    || a.name.localeCompare(b.name, 'en')
+  )
   // Paper maps stay searchable and auditable without owning a workbench pillar.
   const pillars = [...new Set(chapters.filter(m => m.role !== 'paper').map(m => m.pillar))]
   if (rebuild) writeFileSync(root + snapshot, serialize(data))

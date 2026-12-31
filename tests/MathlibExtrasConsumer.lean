@@ -103,6 +103,24 @@ example {K : Set ℝ} (hk : IsCompact K) (hc : Convex ℝ K) (hi : (interior K).
 
 end ConvexApproximation
 
+section ConvexDuality
+
+-- A price of two for the constraint `1 ≤ x` replaces it, and `x = 1` minimizes `x ^ 2`.
+example : IsMinOn (fun x : ℝ => x ^ 2) {x ∈ Set.univ | ∀ _ : Unit, 1 - x ≤ 0} 1 :=
+  isMinOn_of_isMinOn_add_sum_mul (g := fun _ x => 1 - x) (l := fun _ => 2) (fun _ => zero_le_two)
+    (by simp) (isMinOn_iff.mpr fun x _ => by simp; nlinarith [sq_nonneg (x - 1)])
+
+-- Every convex problem on an interval with a strictly feasible point has a price for its budget.
+example {f : ℝ → ℝ} (hf : ConvexOn ℝ (Set.Icc 0 1) f)
+    (h : ∀ x ∈ Set.Icc (0 : ℝ) 1, x ≤ 1 / 2 → 0 ≤ f x) :
+    ∃ p : ℝ, 0 ≤ p ∧ ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 ≤ f x + p * (x - 1 / 2) := by
+  obtain ⟨l, hl, hv⟩ := exists_multipliers_of_slater (g := fun (_ : Unit) x => x - 1 / 2) hf
+    (fun _ => (convexOn_id (convex_Icc 0 1)).sub (concaveOn_const _ (convex_Icc 0 1)))
+    ⟨0, by simp, by simp⟩ fun x hx hgx => h x hx (sub_nonpos.mp (hgx ()))
+  exact ⟨l (), hl (), by simpa using hv⟩
+
+end ConvexDuality
+
 section CoordinateSeparation
 
 variable {ι : Type*} {F : Set (ι → ℝ)} {v : ι → ℝ} (hc : Convex ℝ F) (hv : v ∈ F)
@@ -537,6 +555,43 @@ example (X : EdgeFlow G) :
   (GraphFlow.helmholtz G).existsUnique X
 
 end Graph
+
+section KKT
+
+-- The smallest nonnegative number has the multiplier one.
+example : ∃ l : Unit → ℝ, 0 ≤ l ∧ (∀ i, l i * (-(0 : ℝ)) = 0) ∧
+    ContinuousLinearMap.id ℝ ℝ + ∑ i, l i • (-ContinuousLinearMap.id ℝ ℝ) = 0 :=
+  exists_multipliers_of_isLocalMinOn (f := id) (g := fun _ y => -y)
+    (IsMinOn.isLocalMinOn (isMinOn_iff.mpr fun y hy => by simpa using hy ())) (by simp)
+    (hasFDerivAt_id 0) (fun _ => (hasFDerivAt_id 0).neg) ⟨1, by simp⟩
+
+-- The constraint `x ^ 2 ≤ 0` leaves only `0`. Its derivative there is zero, so no multiplier exists
+-- and the regularity condition cannot be dropped.
+example : IsMinOn id {x : ℝ | x ^ 2 ≤ 0} 0 ∧ HasDerivAt (fun x : ℝ => x ^ 2) 0 0 ∧
+    ¬ ∃ l : ℝ, 1 + l * 0 = (0 : ℝ) := by
+  refine ⟨isMinOn_iff.mpr fun x hx => ?_, by simpa using hasDerivAt_pow 2 (0 : ℝ), by simp⟩
+  have : x = 0 := by simpa using le_antisymm hx (sq_nonneg x)
+  simp [this]
+
+end KKT
+
+section LinearPrograms
+
+open Matrix
+
+-- The dual point `1 / 2` certifies over the rational numbers that the cheapest cover costs one.
+example {x : Fin 2 → ℚ} (hx : 0 ≤ x) (h : ![2] ≤ !![1, 2] *ᵥ x) : 1 ≤ ![1, 1] ⬝ᵥ x := by
+  have := dotProduct_le_dotProduct_of_feasible (y := ![1 / 2]) (c := ![1, 1]) hx h
+    (by simp [Pi.le_def]) (by simp [Pi.le_def, Fin.forall_fin_two]; norm_num)
+  simpa [dotProduct] using this
+
+-- If no nonnegative combination of the rows is `b`, then some point separates `b` from them.
+example {a : Fin 3 → (Fin 2 → ℚ) →ₗ[ℚ] ℚ} {b : (Fin 2 → ℚ) →ₗ[ℚ] ℚ}
+    (h : ¬ ∃ l : Fin 3 → ℚ, (∀ i, 0 ≤ l i) ∧ b = ∑ i, l i • a i) :
+    ∃ x, (∀ i, 0 ≤ a i x) ∧ b x < 0 := by
+  simpa using mt forall_nonneg_iff_exists_eq_sum_smul.mp h
+
+end LinearPrograms
 
 section MarkovLimits
 

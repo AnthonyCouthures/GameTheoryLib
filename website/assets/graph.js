@@ -242,6 +242,7 @@
   function dismissInspector() {
     hideInspector()
     clearHighlights()
+    if (focus) focus.value = 'modules'
     const current = decodeHash(location.hash.slice(1))
     if (state.mode === 'modules') {
       state.selectedId = null
@@ -253,6 +254,7 @@
       if (!state.proofConeId && state.proofPillar && graphData.nodes[current] && graphData.nodes[current][0] !== 'Module') {
         history.replaceState(null, '', '#pillar-' + encodeURIComponent(state.proofPillar))
       }
+      if (proofsSidebarBody) renderProofsSidebar()
     }
   }
 
@@ -1181,7 +1183,7 @@
         const sm = document.createElement('small')
         sm.textContent = m.subgroup ? `${m.pillar} · ${m.subgroup}` : m.pillar
         const title = document.createElement('span')
-        title.textContent = m.shortLabel || m.label
+        title.textContent = (m.subgroup && m.baseLabel) || m.shortLabel || m.label
         a.append(sm, title)
         return a
       },
@@ -1199,7 +1201,7 @@
           a.append(sub)
         }
         const title = document.createElement('strong')
-        title.textContent = m.shortLabel || m.label
+        title.textContent = (m.subgroup && m.baseLabel) || m.shortLabel || m.label
         const counts = document.createElement('span')
         counts.className = 'mod-counts'
         counts.textContent = `${countLabel(m.defs, 'def')} · ${countLabel(m.theorems, 'thm')}`
@@ -1276,7 +1278,8 @@
   function renderProofsSidebar() {
     ensureProofsShell()
     const totalThms = proofsData.pillars.reduce((n, p) => n + p.total, 0)
-    const activeThmMeta = state.selectedId ? proofsData.meta[state.selectedId] : null
+    const activeThmId = state.selectedId ?? state.proofConeId
+    const activeThmMeta = activeThmId ? proofsData.meta[activeThmId] : null
     const activePillar = state.proofPillar ?? activeThmMeta?.pillar ?? null
     const activeMod = state.proofModule !== 'ALL' ? state.proofModule : (state.proofConeId ? activeThmMeta?.moduleId : null)
 
@@ -1364,6 +1367,8 @@
         state.proofConeId = null
         state.proofPillar = p.id
         state.proofSearch = ''
+        state.selectedId = null
+        if (focus) focus.value = 'modules'
         if (decodeHash(location.hash.slice(1)) === p.viewId) {
           ev.preventDefault()
           renderPillarProofDag(p.id, null)
@@ -1390,6 +1395,8 @@
             state.proofModule = m.id
             state.proofConeId = null
             state.proofPillar = p.id
+            state.selectedId = null
+            if (focus) focus.value = 'modules'
             if (decodeHash(location.hash.slice(1)) === p.viewId) {
               renderPillarProofDag(p.id, null)
               if (proofsMainEl) proofsMainEl.scrollTop = 0
@@ -1689,6 +1696,9 @@
       allBtn.append(makeIcon('back', 14), document.createTextNode(' ' + p.title))
       allBtn.addEventListener('click', () => {
         state.proofModule = 'ALL'
+        state.selectedId = null
+        if (focus) focus.value = 'modules'
+        hideInspector()
         renderPillarProofDag(pillarId, null)
         renderProofsSidebar()
       })
@@ -2088,11 +2098,14 @@
         const tm = proofsData.meta[depId]
         let label = dm?.shortLabel || tm?.title || dep[1]
         if (dm && modMeta && dm.role === 'theory') {
+          const base = dm.baseLabel || dm.shortLabel
           if (dm.pillar !== modMeta.pillar) {
             const scope = dm.subgroup ? `${dm.pillar} · ${dm.subgroup}` : dm.pillar
-            label = `${label} (${scope})`
+            label = `${base} (${scope})`
           } else if (dm.subgroup && dm.subgroup !== modMeta.subgroup) {
-            label = `${dm.subgroup} · ${label}`
+            label = `${dm.subgroup} · ${base}`
+          } else if (dm.subgroup) {
+            label = base
           }
         } else if (tm && thmMeta && tm.pillar !== thmMeta.pillar) {
           label += ` (${tm.pillar})`

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { codebox, esc, formatDoc, icon, layout, link, page, refs, repo, source } from './html.mjs'
+import { codebox, esc, formatDoc, icon, layout, link, page, publishedRevision, refs, repo, source } from './html.mjs'
 import { shareBox } from './share.mjs'
 
 function readTutorial(file) {
@@ -38,7 +38,12 @@ const modelRows = [
   ['Static teams', 'GameTheoryLib.StaticTeam', 'StaticTeam', 'Cost (min)', 'Radner person-by-person optimality'],
   ['Statistical experiments', 'GameTheoryLib.Experiment', 'Experiment', 'Risk (min)', 'Blackwell garbling, Bayes and minimax risk'],
   ['Persuasion & cheap talk', 'GameTheoryLib.PersuasionGame', 'PersuasionGame', 'Payoff (max)', 'Value of Bayesian persuasion, cheap-talk equilibria'],
-  ['Stochastic games (N players)', 'GameTheoryLib.StochasticGame', 'StochasticGame', 'Payoff (max)', 'Markov potential games, gradient play'],
+  ['Discounted repeated games', 'GameTheoryLib.RepeatedGame', 'RepeatedGame', 'Payoff (max)', 'One-shot deviations, Nash reversion, penal codes, folk theorems'],
+  ['Public monitoring games', 'GameTheoryLib.PublicGame', 'PublicGame', 'Payoff (max)', 'PPE self-generation, Blackwell order, public monitoring folk theorem'],
+  ['Private monitoring games', 'GameTheoryLib.PrivateGame', 'PrivateGame', 'Payoff (max)', 'Belief-free equilibria, strong self-generation, marginal order'],
+  ['Vector-payoff repeated games', 'GameTheoryLib.VectorGame', 'VectorGame', 'Vector target', 'Blackwell approachability for convex targets and B-sets'],
+  ['One-sided incomplete info', 'GameTheoryLib.IncompleteInfoGame', 'IncompleteInfoGame', 'Cost (min / max)', 'Aumann–Maschler finite and uniform value theorem'],
+  ['Stochastic games (N players)', 'GameTheoryLib.StochasticGame', 'StochasticGame', 'Payoff (max)', 'Markov potential games, gradient play, stochastic folk theorems'],
   ['Zero-sum stochastic games', 'GameTheoryLib.ZeroSumStochasticGame', 'ZeroSumStochasticGame', 'Cost (min / max)', 'Discounted Shapley contraction, stationary saddles'],
   ['Mean field games', 'GameTheoryLib.MeanFieldGame', 'MeanFieldGame', 'Payoff (max)', 'Population flows, monotone existence, finite-N ε-Nash'],
   ['Coalitional (TU) games', 'GameTheoryLib.CoalitionalGame', 'CoalitionalGame', 'Worth (max)', 'Core, Bondareva–Shapley, Shapley value & axioms'],
@@ -160,13 +165,10 @@ const tutorials = [
   },
 ]
 
-// The deployed site shows the commit it was built from, so that the file works when pasted.
-// Other builds keep a placeholder, because their commits may not exist in the main repository.
-const built = process.env.GITHUB_REPOSITORY === new URL(repo).pathname.slice(1) && process.env.GITHUB_REF === 'refs/heads/main'
-const commit = built ? process.env.GITHUB_SHA : 'COMMIT'
+const commit = publishedRevision ?? 'COMMIT'
 
 const history = link(`${repo}/commits/main`, 'GameTheoryLib commit history')
-export const pinNote = built
+export const pinNote = publishedRevision
   ? `It pins the version shown on this site. Newer versions are in the ${history}.`
   : `Replace <code>COMMIT</code> with a SHA from the ${history}.`
 
@@ -175,7 +177,7 @@ defaultTargets = ["MyPaper"]
 
 [[require]]
 name = "GameTheoryLib"
-git = "https://github.com/hassanmunif/GameTheoryLib"
+git = "https://github.com/GameTheoryLib/GameTheoryLib"
 rev = "${commit}"  # a commit SHA of GameTheoryLib, not of your own repository
 
 [[lean_lib]]
@@ -203,7 +205,37 @@ Workflow:
 4. Prove with zero sorry, verify with \`lake env lean -EhasSorry\` and
    \`#print axioms\`, and keep the file self-contained for a blind LaTeX audit.
 5. Finish by applying the main theorem to the concrete example from step 2,
-   which shows that its hypotheses can hold together.`
+   which shows that its hypotheses can hold together.
+6. Write \`paper.json\` and \`BLIND_AUDIT.md\` in the paper's own mathematical
+   notation (short Lean names only in parentheses / witness footers so referees
+   can read the PDF without knowing Lean; paraphrase statements rather than
+   copy-pasting paywalled prose). Distinguish discrepancies (\`fixed\` /
+   \`counterexample\`) from strengthenings (\`strengthening\`, weaker hypotheses)
+   and routine omitted cases (\`omitted_case\`); for any counterexample, state
+   the exact failing inequality/claim; record explicit \`modelingAssumptions\`
+   beyond the paper, short \`leanSnippet\` excerpts, and a \`provenance\` block
+   (\`auditDate\`, \`paperVersion\`, \`formalizerModel\`, \`blindAuditModel\`,
+   \`humanReviewedBy\`, \`nonVacuityWitness\` from step 5, and \`license\`); in
+   \`BLIND_AUDIT.md\`, introduce every Lean identifier in plain math first (e.g.
+   "Firm 1 (\`row\`)") so referees can read it without opening the \`.lean\` file.
+   Then inspect compiled declarations and generate the reports with their axiom lists.
+   \`lake env lean --run .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean MyPaper MyPaper inspect.json\`
+   \`node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs --manifest paper.json --inspect inspect.json --audit BLIND_AUDIT.md --out .\``
+
+const reportSnippet = `# 1. Extract the Lean dependency graph + axiom audit from your compiled root module
+lake env lean --run \\
+  .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean \\
+  MyPaper MyPaper inspect.json
+
+# 2. Generate README.md, dep_graph.html, dep_graph.svg, dep_graph.dot, AUDIT_REPORT.html, AUDIT_REPORT.tex
+node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \\
+  --manifest paper.json \\
+  --inspect inspect.json \\
+  --audit BLIND_AUDIT.md \\
+  --out .
+
+# 3. Optional: compile a referee-ready PDF (or open AUDIT_REPORT.html -> Print / Save PDF)
+pdflatex AUDIT_REPORT.tex && pdflatex AUDIT_REPORT.tex`
 
 const axiomSnippet = `-- Verify your headline theorem uses only Lean's standard axioms
 -- (propext, Classical.choice, Quot.sound) and zero sorry.
@@ -305,15 +337,16 @@ export function formalize(data) {
   const manualSteps = [setupStep, ...tutorialSteps, nextSteps]
 
   return layout(data, 'papers', title, intro, `<div class="wrap page">
-    ${papersSwitch('formalize')}
+    <div class="papers-top-row">${papersSwitch('formalize')}<a class="button primary" href="#share">Submit a paper ↓</a></div>
     <div class="paper-layout">
       <aside class="paper-index guide-index" aria-label="Guide sections">
         <h2>Part I · With an agent</h2>
         <a href="#agents"><span>I</span>Coding agents &amp; provers</a>
+        <a href="#report-outputs"><span>II</span>Audit report &amp; blueprint</a>
+        <a href="#share"><span>III</span>Publish &amp; archive</a>
         <h2 class="paper-group">Part II · Write Lean yourself</h2>
         ${manualSteps.map(s => `<a href="#${s.id}"><span>${esc(s.num)}</span>${esc(s.navTitle)}</a>`).join('')}
-        <a class="paper-extra" href="#share">List your paper</a>
-        <a class="paper-extra" href="papers.html">Published papers</a>
+        <a class="paper-extra" href="papers.html">Formalized papers</a>
         <a class="paper-extra" href="start.html">Local setup</a>
       </aside>
       <div class="paper-results guide-parts">
@@ -350,10 +383,49 @@ export function formalize(data) {
             <p>The repository ships with ${link(`${repo}/blob/main/AGENTS.md`, 'AGENTS.md')} documenting our pillar layout, Mathlib conventions, sign rules, and verification commands. Pair a general agent (to structure files and reuse <code>GameTheoryLib</code>) with a fast single-file check (<code>lake env lean -EhasSorry MyPaper.lean</code>) or Lean LSP diagnostics, and start with a prompt like this:</p>
             ${codebox('Starter prompt', agentPromptSnippet, '', 'plain')}
             <div class="guide-note">
-              <strong>Blind LaTeX audit &amp; non-vacuity check (no Lean reading required):</strong> Do not rely on the same chat that read your PDF to summarize what it proved. Instead: (1) open a <em>fresh</em> agent session <strong>without</strong> your paper, pass it <em>only</em> the <code>.lean</code> file, and ask it to reconstruct the definitions and theorem statements in exact LaTeX — then diff that against your paper; (2) check that the file includes a concrete <code>example</code> that <em>applies the main theorem</em> to a specific game, since instantiating the definitions alone does not show that the theorem’s hypotheses can hold together; (3) verify <code>lake env lean -EhasSorry</code> passes and <code>#print axioms</code> reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.
+              <strong>4-point verification checklist (no Lean reading required):</strong>
+              <ol class="guide-list" style="margin-bottom:0">
+                <li><strong>Blind LaTeX audit:</strong> open a <em>fresh</em> agent session <strong>without</strong> your paper, pass it <em>only</em> the <code>.lean</code> file, and ask it to reconstruct the definitions and theorem statements in exact LaTeX — then diff that against your paper.</li>
+                <li><strong>Non-vacuity witness:</strong> confirm the file includes a concrete <code>example</code> that <em>applies the main theorem</em> to a specific game, proving its hypotheses can hold together (ruling out <code>False → …</code>).</li>
+                <li><strong>Zero <code>sorry</code> &amp; standard axioms:</strong> check that <code>lake env lean -EhasSorry</code> passes and <code>#print axioms</code> reports only <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>.</li>
+                <li><strong>Provenance &amp; license:</strong> record the paper edition audited, the AI models used for formalization vs. blind audit, human review status, and an open-source <code>LICENSE</code> (e.g. Apache-2.0 or MIT).</li>
+              </ol>
+            </div>
+            <div class="guide-note">
+              <strong>Real-world examples:</strong> See <a href="papers.html#SVMB26">Sântejudean et al. (2026)</a> (<code>dapd-lean</code>, caught 4 flaws with machine-checked counterexamples) and <a href="papers.html#VMLM18">Varma et al. (2018)</a> (<code>marketing-duopoly-lean</code>, full blind LaTeX audit) under <a href="papers.html#external">Standalone community papers</a>.
             </div>
             <div class="guide-footer">
               <span></span>
+              <a class="button" href="#report-outputs" data-step-target="report-outputs">Next: Audit report &amp; blueprint ${icon('arrow', 15)}</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-part" id="report-outputs">
+          <div class="guide-part-head">
+            <span class="guide-eyebrow">Human-readable deliverables · No Lean required to read</span>
+            <h2>Audit report, findings &amp; interactive blueprint graph</h2>
+          </div>
+          <div class="guide-card">
+            <p>A silent <code>lake build</code> exit code is opaque to coauthors and referees. Every repository that depends on <code>GameTheoryLib</code> already ships our zero-dependency report toolkit under <code>.lake/packages/GameTheoryLib/scripts/paper-report/</code> — run it once to turn your formalization into shareable, referee-ready outputs:</p>
+            <ul class="guide-list">
+              <li><strong>Interactive Blueprint Dependency Graph (<code>dep_graph.html</code>, <code>dep_graph.svg</code> &amp; <code>dep_graph.dot</code>):</strong> full-screen pan/zoom blueprint graph matching <code>GameTheoryLib</code>’s own blueprint (rectangles for definitions, ellipses for theorems, directional hover highlighting, search, <em>Human titles</em> toggle, and click-to-open KaTeX statement modals).</li>
+              <li><strong>Interactive single-file <code>AUDIT_REPORT.html</code></strong> includes a graph, findings, modeling assumptions, an optional blind audit, and the axiom lists supplied by the Lean inspector.</li>
+              <li><strong>LaTeX <code>AUDIT_REPORT.tex</code></strong> includes the axiom check, provenance, TikZ graph, results table and Lean declaration index.</li>
+              <li><strong>GitHub <code>README.md</code></strong> includes the axiom status, scorecard, provenance, clickable graph and links to the Lean declarations.</li>
+            </ul>
+            <p><strong>Verified</strong> means each in-scope result has a matching declaration with a recorded axiom list and the inspection found no unexpected axioms. Missing data gives <strong>Unverified</strong>. Unexpected axioms give <strong>Failed</strong>. Authors review the paper statements and assign their statuses separately.</p>
+            ${codebox('Generate report from any paper repo', reportSnippet, '', 'plain')}
+            <div class="guide-note">
+              <strong>Live examples &amp; copyright hygiene:</strong> Point your agent at ${link(`${repo}/tree/main/scripts/paper-report/sample`, 'scripts/paper-report/sample/')} or the live archive template ${link('https://github.com/GameTheoryLib/papers/tree/main/papers/MS96b', 'GameTheoryLib/papers/papers/MS96b')} to mirror the exact <code>paper.json</code> schema. Phrase statements in your own mathematical wording (or via the Blind LaTeX Audit) rather than copy-pasting verbatim paragraphs or figures from paywalled PDFs.
+            </div>
+            <div class="guide-footer">
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <a class="button primary" href="sample-report.html" target="_blank" rel="noopener">MS96b Audit Report ${icon('north', 14)}</a>
+                <a class="button" href="sample-dep-graph.html" target="_blank" rel="noopener">MS96b Blueprint ${icon('north', 14)}</a>
+                <a class="button" href="cmop11-report.html" target="_blank" rel="noopener">CMOP11 Audit Report ${icon('north', 14)}</a>
+                <a class="button" href="cmop11-dep-graph.html" target="_blank" rel="noopener">CMOP11 Blueprint ${icon('north', 14)}</a>
+              </div>
               <a class="button" href="#setup" data-step-target="setup">Prefer to write Lean yourself? Start Part II ${icon('arrow', 15)}</a>
             </div>
           </div>

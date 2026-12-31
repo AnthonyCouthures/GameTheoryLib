@@ -10,7 +10,7 @@ export const projectMeta = {
   releaseDate: '2026-12-20',
   year: '2026',
   license: 'Apache-2.0',
-  repo: 'https://github.com/hassanmunif/GameTheoryLib',
+  repo: 'https://github.com/GameTheoryLib/GameTheoryLib',
   pagesUrl: 'https://gametheorylib.org',
 
   // Authors: set `url` to an https:// homepage, ORCID, or GitHub profile to hyperlink the name.
@@ -25,6 +25,7 @@ export const projectMeta = {
   links: {
     affiliation: '',     // e.g. 'Université de Lorraine · CRAN'
     affiliationUrl: '',  // e.g. 'https://...'
+    contact: '',         // public email address for the About page
     paper: '',           // e.g. 'https://arxiv.org/abs/...'
     paperLabel: 'Paper',
     zulip: '',           // e.g. 'https://leanprover.zulipchat.com/...'
