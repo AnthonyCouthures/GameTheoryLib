@@ -1,3 +1,4 @@
+import { mark } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
 import { summarizeCounts } from './render-readme.mjs'
 
@@ -20,8 +21,6 @@ function repoBlobUrl(manifest, file, line) {
   const ref = manifest.commit || 'main'
   return `${base}/blob/${ref}/${file}${line ? '#L' + line : ''}`
 }
-
-const MARK_SVG = `<svg class="mark" aria-hidden="true" width="22" height="22" viewBox="0 0 42 42"><path d="M5 30 18 5l19 11-13 21L5 30l32-14M18 5l6 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2"/><circle cx="18" cy="5" r="4.3" fill="currentColor"/><circle cx="37" cy="16" r="4.3" fill="currentColor"/><circle cx="24" cy="37" r="4.3" fill="currentColor"/><circle cx="5" cy="30" r="4.3" fill="currentColor"/><circle cx="21.4" cy="22.8" r="4.3" class="mark-dot"/></svg>`
 
 /**
  * Render a full-viewport interactive classical Lean blueprint dependency graph (`dep_graph.html`),
@@ -149,8 +148,8 @@ export function renderDepGraphHtml(
     }
     body > header a, body > header a:visited { margin: 0; color: var(--ink); text-decoration: none }
     .brand-mark { display: inline-flex; align-items: center; color: var(--plum); flex-shrink: 0 }
-    .brand-mark .mark-dot { fill: #b01e6e }
-    [data-theme="dark"] .brand-mark .mark-dot { fill: #f285bd }
+    .brand-mark .mark-accent { color: #b01e6e }
+    [data-theme="dark"] .brand-mark .mark-accent { color: #f285bd }
     .site-nav { display: flex; flex-wrap: wrap; gap: 0 20px; font: 14.5px/1.4 var(--sans) }
     .site-nav a { padding: 8px 0 }
     .site-nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
@@ -299,7 +298,7 @@ export function renderDepGraphHtml(
 <body>
 <header>
   <h1 id="doc_title">
-    <a class="brand-mark" href="${esc(homeHref || 'https://gametheorylib.org/')}" title="GameTheoryLib">${MARK_SVG}</a>
+    <a class="brand-mark" href="${esc(homeHref || 'https://gametheorylib.org/')}" title="GameTheoryLib">${mark(22)}</a>
     ${homeHref ? `<a href="${esc(homeHref)}">${esc(title)}</a>` : `<span>${esc(title)}</span>`}
     <span class="ax-pill${cleanAxioms ? '' : ' warn'}">${cleanAxioms ? '0 sorry · standard axioms' : 'check axioms'}</span>
   </h1>

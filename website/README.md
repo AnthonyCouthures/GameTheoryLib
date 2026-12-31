@@ -159,6 +159,10 @@ live previews built into `website/dist/sample-dep-graph.html` and
 - **Shared links and unknown addresses:** `404.html` uses absolute links because
   GitHub Pages serves it at any depth. [social.png](assets/social.png)
   (1200 × 630) is the preview image of every page.
+- **Logo:** [logo.svg](assets/logo.svg) draws the first word of the name as G∀M∃, for the
+  header and footer. [mark.svg](assets/mark.svg) stacks the same letters in a square, for
+  the browser tab, and its lines fall on whole pixels at 16 × 16.
+  [brand.mjs](lib/brand.mjs) puts both into the pages and the paper reports.
 - **Fresh styles after a release:** the build adds a content hash to the address of
   each script, stylesheet and icon, so a cached copy never mixes with a new page.
 - **Markdown on GitHub:** [markdown.mjs](lib/markdown.mjs) checks the formulas,

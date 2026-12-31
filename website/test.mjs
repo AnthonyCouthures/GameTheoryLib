@@ -843,6 +843,16 @@ test('unknown addresses get a site page, and shared links have a preview image',
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
 })
 
+test('the logo spells the full library name for screen readers and follows the theme', () => {
+  for (const file of ['index.html', 'papers.html', 'sample-report.html']) {
+    const link = read(file).match(/<a class="brand"[^]*?<\/a>/)?.[0] ?? ''
+    assert.ok(link.includes('aria-label="GameTheoryLib"') && link.includes('<span>TheoryLib</span>'), file)
+    assert.ok(link.includes('currentColor') && !/<style|#[0-9a-f]{6}/.test(link), file)
+  }
+  assert.match(read('index.html'), /<link rel="icon" href="mark\.svg\?v=/)
+  assert.ok(read('mark.svg').includes('prefers-color-scheme: dark'))
+})
+
 test('each local page, script, image and fragment resolves', () => {
   const pages = new Map(
     [...built].filter(f => f.endsWith('.html') && !/^google[0-9a-f]+\.html$/i.test(f)).map(f => [f, read(f)])
