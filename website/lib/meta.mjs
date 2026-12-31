@@ -25,6 +25,7 @@ export const projectMeta = {
   links: {
     affiliation: '',     // e.g. 'Université de Lorraine · CRAN'
     affiliationUrl: '',  // e.g. 'https://...'
+    contact: '',         // public email address for the About page
     paper: '',           // e.g. 'https://arxiv.org/abs/...'
     paperLabel: 'Paper',
     zulip: '',           // e.g. 'https://leanprover.zulipchat.com/...'

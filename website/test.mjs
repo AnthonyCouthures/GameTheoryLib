@@ -23,6 +23,7 @@ import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
 import { graph, icon, modulePage, page, pagesUrl, source } from './lib/html.mjs'
 import { anchors, links, mathProblems } from './lib/markdown.mjs'
+import { fullName, projectMeta } from './lib/meta.mjs'
 import { modules as moduleNotes } from './lib/notes.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import { externalPapers } from './lib/share.mjs'
@@ -832,6 +833,15 @@ test('the start page separates using the library from working on it, with checke
   assert.ok(html.includes('pennies_no_pure_nash') && existsSync(root + 'tests/Formalize/Starter.lean'))
 })
 
+test('the About page names the authors and a contact, and only the footer links to it', () => {
+  const html = read('about.html')
+  for (const name of projectMeta.authors.map(fullName)) assert.ok(html.includes(name), name)
+  assert.ok(html.includes(`${projectMeta.repo}/issues`) && html.includes('not affiliated with or endorsed by Lean FRO') && html.includes('Soonho Kong'))
+  const home = read('index.html')
+  assert.ok(home.slice(home.indexOf('<footer>')).includes('href="about.html"'))
+  assert.ok(!home.slice(0, home.indexOf('<footer>')).includes('href="about.html"'))
+})
+
 test('unknown addresses get a site page, and shared links have a preview image', () => {
   const html = read('404.html')
   assert.ok(html.includes(`<base href="${pagesUrl}/">`) && html.includes('content="noindex"') && !html.includes('rel="canonical"'))
@@ -1369,7 +1379,7 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
-  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'about.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
   }
 })
