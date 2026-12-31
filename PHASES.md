@@ -14,7 +14,7 @@ proved results.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2J | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2K | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
@@ -170,7 +170,8 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
 `NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Only the bound for
 repeated play in 2H uses 5C. Topic 2I needs only constrained games and mixed strategies, and 2J
-builds on the fixed-point theorems of 2I.
+builds on the fixed-point theorems of 2I. Topic 2K needs only `NormalForm/Basic`, and its application to power
+allocation uses 2G.
 
 ### 2A Potential and congestion games
 
@@ -631,6 +632,37 @@ finitely many actions.
   (`upperHemicontinuousAt_setOf_isMaxOn`).
 
 **Plan & Read.** [Implementation plan](plans/2J.md). `[AB06]` ch. 17, `[FT91]` §1.3 (historical: `[Gli52]`).
+
+### 2K Monotone best responses
+
+- [x] **Prove uniqueness and convergence for standard best responses.** Let actions be nonnegative numbers and let the
+  best-response map be monotone and scalable, $`g(\alpha x)<\alpha g(x)`$ for $\alpha>1$. Then there is
+  [at most one equilibrium](GameTheoryLib/NormalForm/StandardBestResponse.lean)
+  (`StrategicGame.isNashEquilibrium_eq_of_isStandard`). It exists if and only if $g(y)\le y$ for some $y$, and
+  best-response play converges to it (`StrategicGame.tendsto_iterate_of_isStandard`). Bounded actions always give
+  exactly one equilibrium. The [fixed-point theorem](GameTheoryLib/MathlibExtras/StandardFunction.lean) does not
+  assume continuity.
+- [x] **Prove that supermodular games have a greatest and a least pure equilibrium.** Action sets are
+  [compact lattices](GameTheoryLib/NormalForm/Supermodular.lean), and payoffs are upper semicontinuous in the own
+  action (`IsSupermodular.exists_isGreatest_isNashEquilibrium`, `IsSupermodular.exists_isLeast_isNashEquilibrium`).
+  The greatest equilibrium rises if payoffs reward higher actions more
+  (`IsSupermodular.exists_isNashEquilibrium_ge`). Two-player submodular games also have a pure equilibrium, but
+  [three players](GameTheoryLib/Examples/NormalForm/CyclicSubmodular.lean) can have none.
+- [x] **Solve the [water-filling](GameTheoryLib/MathlibExtras/WaterFilling.lean) problem.** For a nonempty finite
+  set of channels with $\alpha_i>0$ and a positive budget, the unique maximizer of
+  $`\sum_i\log(\alpha_i+x_i)`$ is $`x_i=\max(\nu-\alpha_i,0)`$ (`isMaxOn_sum_log_iff_exists`).
+
+**Examples.** In [energy-efficient power control](GameTheoryLib/Examples/NormalForm/PowerControl.lean), assume positive
+gains, rates and noise power, with efficiency peaking at $\beta$ as in `IsPeak`. Without power limits, $K\ge 1$ users
+have an equilibrium if and only if $(K-1)\beta<1$. With positive limits there is exactly one equilibrium. In
+[power allocation over parallel channels](GameTheoryLib/Examples/NormalForm/PowerAllocation.lean) with positive gains
+and noise powers, the equilibria are exactly the maximizers of a concave potential. With positive budgets and at
+least one channel, each user's best response is given by water-filling.
+[Price competition](GameTheoryLib/Examples/NormalForm/PriceCompetition.lean)
+with substitutes is supermodular.
+
+**Plan & Read.** [Implementation plan](plans/2K.md). `[LT11]` §§2.2.4, 2.3.2, 7.3 and 8.2–8.3 with the
+[errata](plans/LT11-errata.md), `[BV04]` Example 5.2.
 
 ---
 

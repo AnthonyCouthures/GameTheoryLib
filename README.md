@@ -87,6 +87,8 @@ Corrections to other papers and books are in the notes on
 anarchy,
 [Geist et al. (2022)](plans/GPL22-errata.md), on mean field games,
 [Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
+[Lasaulce and Tembine (2011)](plans/LT11-errata.md), on power control and
+submodular games,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
 and incomplete information,

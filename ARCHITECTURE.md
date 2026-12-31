@@ -110,12 +110,14 @@ GameTheoryLib/
 │   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
+│   ├── StandardFunction.lean             monotone scalable maps, unique fixed points & convergence
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
 │   ├── StdSimplexPMF.lean                PMF conversion & Bochner integral for real simplices
 │   ├── StepSizes.lean                    limits along steps with infinite sum
 │   ├── StrongConvexity.lean              quadratic growth at minimizers
 │   ├── TrajectoryMeasure.lean            Ionescu–Tulcea laws and integration over finite prefixes
-│   └── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
+│   ├── VariationalInequality.lean        VIs, monotonicity, stable sets & contracting projected steps
+│   └── WaterFilling.lean                 optimal split of a budget over logarithmic returns
 │
 ├── NormalForm.lean                     (umbrella)
 ├── NormalForm/                         normal-form representation & general normal-form theory
@@ -134,6 +136,8 @@ GameTheoryLib/
 │   ├── Pareto.lean                       Pareto dominance, existence & payoff-sum maximizers
 │   ├── Smoothness.lean                   smooth games & price of anarchy bounds
 │   ├── Stackelberg.lean                  leader–follower commitment, tie-breaking & value bounds
+│   ├── StandardBestResponse.lean         unique equilibria & convergence for standard best responses
+│   ├── Supermodular.lean                 greatest & least pure equilibria, two-player submodular games
 │   ├── ConcaveVI.lean                    Hilbert-space concave games & variational inequalities
 │   ├── VariationalStability.lean         stable sets, Nash equilibria & concave potentials
 │   ├── Potential.lean                  (umbrella)
@@ -444,6 +448,8 @@ Active module flow:
   MathlibExtras/{KyFan, StdSimplex} ──► MathlibExtras/SimplexProduct
   MathlibExtras/SimplexProduct + MeanField/Basic ──► MeanField/Existence
   NormalForm/ConcaveVI ──► NormalForm/VariationalStability
+  MathlibExtras/StandardFunction + NormalForm/Basic ──► NormalForm/StandardBestResponse
+  NormalForm/TwoPlayer ──► NormalForm/Supermodular
   MathlibExtras/VariationalInequality + MeanField/Flow ──► MeanField/Variational
   MathlibExtras/MonotoneVI + MeanField/Variational ──► MeanField/Monotone
   MathlibExtras/Mixture + MeanField/Monotone ──► MeanField/Potential
