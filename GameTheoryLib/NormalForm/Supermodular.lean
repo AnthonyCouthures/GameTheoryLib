@@ -223,6 +223,8 @@ end StrategicGame
 
 namespace TwoPlayerGame
 
+universe u
+
 variable {A B : Type u} [CompleteLattice A] [CompleteLattice B] [TopologicalSpace A]
   [TopologicalSpace B] [CompactSpace A] [CompactSpace B] {G : TwoPlayerGame A B ℝ}
 
