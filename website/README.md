@@ -156,6 +156,9 @@ live previews built into `website/dist/sample-dep-graph.html` and
 - **Homepage results:** [home.mjs](lib/home.mjs) lists a few main theorems for
   each game pillar. The build fails if one of them is renamed, and a new
   pillar needs its own entries.
+- **About page:** [about.mjs](lib/about.mjs) says what the project is, who makes it and
+  how to reach us. It reads the authors, affiliations and contact address from meta.mjs, and
+  only the footer links to it.
 - **Shared links and unknown addresses:** `404.html` uses absolute links because
   GitHub Pages serves it at any depth. [social.png](assets/social.png)
   (1200 × 630) is the preview image of every page.

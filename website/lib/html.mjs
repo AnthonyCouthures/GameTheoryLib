@@ -139,6 +139,7 @@ ${themeButton()}
     <a href="formalize.html">Formalize</a>
     <a href="progress.html">Progress</a>
     <a href="start.html">Get Started</a>
+    <a href="about.html">About</a>
     <a href="index.html#cite">Cite</a>
     <a href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 12)}</a>
   </div>

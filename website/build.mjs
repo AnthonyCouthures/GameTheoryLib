@@ -7,6 +7,7 @@ import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
+import { about } from './lib/about.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
 import { formalize } from './lib/formalize.mjs'
 import { papers } from './lib/papers.mjs'
@@ -135,6 +136,7 @@ function sitemapXml(data) {
     'formalize.html',
     'progress.html',
     'start.html',
+    'about.html',
     'docs/',
     'blueprint/',
     'blueprint/dep_graph_document.html',
@@ -197,6 +199,7 @@ write('formalize.html', formalize(data))
 }
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('about.html', about(data))
 write('404.html', notFound())
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
 write('sitemap.xml', sitemapXml(data))
