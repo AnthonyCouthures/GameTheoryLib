@@ -32,6 +32,8 @@ public section
 
 open Convexity Filter Finset Function MathlibExtras NoRegret StrategicGame Topology TwoPlayer
 
+universe u
+
 section General
 
 variable {A B : Type u} [Fintype A] [Fintype B] (G : TwoPlayerGame A B ℝ)

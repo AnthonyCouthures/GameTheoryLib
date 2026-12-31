@@ -315,6 +315,8 @@ theorem expectedPayoff_uniform_update_single
 
 end StrategicGame
 
+universe u
+
 /-- In a two-player game, the expected payoffs average over the actions of the column player, and
 then over those of the row player. The action sets can be infinite. -/
 theorem TwoPlayerGame.expectedPayoff_eq_iConvexComb {A B : Type u} (G : TwoPlayerGame A B ℝ)

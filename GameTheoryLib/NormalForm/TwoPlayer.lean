@@ -18,6 +18,8 @@ namespace GameTheoryLib
 
 @[expose] public section
 
+universe u v w
+
 /-- The two player indices for a two-player game. -/
 inductive TwoPlayer where
   | row
