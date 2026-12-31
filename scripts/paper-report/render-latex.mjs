@@ -206,7 +206,7 @@ function renderTikzGraph(graph) {
   ]
   for (const n of graph.nodes) {
     const p = graph.positions.get(n.id)
-    const st = STATUS_STYLE[n.status] ?? STATUS_STYLE.proved
+    const st = STATUS_STYLE[n.status]
     const shapeStyle = n.kind === 'definition' ? 'bpdef' : 'bpthm'
     const dash = st.dashed ? ', dashed' : ''
     const x = (p.cx / scale).toFixed(2)
@@ -281,7 +281,7 @@ ${rows}
 export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
   const counts = summarizeCounts(manifest)
   const paper = manifest.paper ?? {}
-  const cleanAxioms = !graph.hasUnexpectedAxioms
+  const audit = graph.verification
   const venueParts = [
     paper.journal || paper.booktitle,
     paper.volume ? `${paper.volume}${paper.number ? `(${paper.number})` : ''}` : null,
@@ -344,7 +344,7 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
   }).join('\n\\addlinespace[5pt]\n')
 
   const protocolText = manifest.blindAuditProtocol
-    || 'Back-translated from the `.lean` files alone (without access to the paper PDF) in an independent session, then compared against the published paper to check semantic faithfulness of definitions and statements.'
+    || 'No audit protocol supplied.'
 
   const libNodes = graph.nodes.filter(n => n.isLibrary)
   const libListTex = libNodes.map(n => {
@@ -492,10 +492,10 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
 \\sloppy
 \\maketitle
 
-\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.8pt, arc=4pt, left=10pt, right=10pt, top=7pt, bottom=7pt, title={\\sffamily\\bfseries Verification Certificate}]
+\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.8pt, arc=4pt, left=10pt, right=10pt, top=7pt, bottom=7pt, title={\\sffamily\\bfseries Lean Axiom Check and Paper Status}]
 \\renewcommand{\\arraystretch}{1.25}
 \\begin{tabularx}{\\linewidth}{@{}l>{\\raggedright\\arraybackslash}X@{}}
-\\textbf{Axiom audit:} & ${cleanAxioms ? '\\bppill{bpProvedBg}{bpProvedStroke}{PASS} \\,Zero \\texttt{sorry}; only standard Lean axioms (\\texttt{propext}, \\texttt{Classical.choice}, \\texttt{Quot.sound})' : `\\bppill{bpCounterBg}{bpCounterStroke}{CHECK NEEDED} \\,${graph.unexpectedAxioms.length} non-standard axiom(s) detected`} \\\\
+\\textbf{Axiom audit:} & ${texEscPreservingMath(audit.summary)} (${texEscPreservingMath(audit.source)}) \\\\
 \\textbf{Scorecard:} & ${counts.proved} proved as stated $\\cdot$ ${counts.fixed} proved (fixed) $\\cdot$ ${counts.counterexample} counterexamples $\\cdot$ ${counts.out_of_scope} out of scope \\\\
 ${findingSummaryBits ? `\\textbf{Findings:} & ${findingSummaryBits} \\\\\n` : ''}\\textbf{Environment:} & Lean v${texEscPreservingMath(manifest.lean ?? '4.36.0')}${manifest.gtlRev ? ` $\\cdot$ GameTheoryLib (${texCode(manifest.gtlRev.slice(0, 8))})` : ''} \\\\
 ${provCertRows ? `${provCertRows}\n` : ''}${interactiveLinks ? `\\textbf{Interactive web:} & ${interactiveLinks} \\\\\n` : ''}${manifest.repo ? `\\textbf{Repository:} & \\url{${manifest.repo}}${citeRepo} \\\\\n` : ''}${paper.doi ? `\\textbf{Paper DOI:} & \\href{https://doi.org/${paper.doi}}{\\texttt{${texEscPreservingMath(paper.doi)}}}${prov.paperVersion ? '' : citePaper} \\\\\n` : ''}\\textbf{In this report:} & {\\small ${tocLinks}} \\\\
@@ -506,8 +506,8 @@ ${provCertRows ? `${provCertRows}\n` : ''}${interactiveLinks ? `\\textbf{Interac
 ${renderTikzGraph(graph)}
 
 \\Needspace{0.3\\textheight}
-\\section*{Summary of Verified Paper Results}\\label{sec:map}
-{\\small\\color{bpMuted} Each row summarizes what was established in standard mathematical notation; parenthesized names link directly to the corresponding Lean declaration.${errataBoxes ? ' Some results link to a finding that explains them.' : ''}}
+\\section*{Summary of Paper Results}\\label{sec:map}
+{\\small\\color{bpMuted} The authors classify the listed results. Parenthesized names link to the corresponding Lean declarations.${errataBoxes ? ' Some results link to a finding that explains them.' : ''}}
 
 \\medskip
 \\renewcommand{\\arraystretch}{1.35}
@@ -523,14 +523,14 @@ ${errataBoxes ? `\\Needspace{0.3\\textheight}\n\\section*{Audit Findings: Discre
 \\Needspace{0.4\\textheight}
 \\section*{Modeling Assumptions and What Lean Does Not Check}\\label{sec:scope}
 ${modelingRows ? `\\renewcommand{\\arraystretch}{1.35}\n${splittableTable({ widths: [3.0, null, 4.6], head: ['Scope', 'Paper vs.\\ Lean representation', 'Explicit boundary'], rows: modelingRows })}\n\n` : ''}\\begin{tcolorbox}[colback=bpScopeFill, colframe=bpPlum, boxrule=0.7pt, arc=3.5pt, left=10pt, right=10pt, top=7pt, bottom=7pt]
-\\textbf{\\sffamily\\color{bpProvedStroke} Machine-checked by Lean 4:} Every proved result follows logically from the formalized definitions with zero \\texttt{sorry} and only standard Lean axioms (\\texttt{propext}, \\texttt{Classical.choice}, \\texttt{Quot.sound}); every counterexample is a constructive, kernel-verified refutation.
+\\textbf{Lean axiom check} covers the declarations linked to in-scope results. The only permitted axioms are \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}.
 
 \\medskip
-\\textbf{\\sffamily\\color{bpPlum} What Lean does not automatically check:} Equivalence between Lean definitions and the paper's informal prose, external domain cutoffs or parameters left outside the formal statement, and results marked \\emph{Out of scope}.${blindAuditMd ? ' The Blind LaTeX Audit below addresses semantic alignment.' : ' Human review against the published paper addresses semantic alignment.'}
+\\textbf{\\sffamily\\color{bpPlum} What Lean does not automatically check:} Correspondence with the paper, the authors' summaries, status labels and curated graph edges, or results marked \\emph{Out of scope}.
 \\end{tcolorbox}
 
 ${blindAuditMd
-    ? `\\Needspace{0.4\\textheight}\n\\section*{Blind LaTeX Audit (Technical Appendix)}\\label{sec:audit}\n\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]\n{\\small\\textbf{Audit protocol:} ${texEscPreservingMath(protocolText)} Because the blind auditor inspects only the \\texttt{.lean} source without the paper, internal Lean declaration names may appear below.}\n\\end{tcolorbox}\n\n\\medskip\n${markdownToLatex(blindAuditMd)}\n`
+    ? `\\Needspace{0.4\\textheight}\n\\section*{Blind LaTeX Audit (Technical Appendix)}\\label{sec:audit}\n\\begin{tcolorbox}[colback=bpLibFill, colframe=bpPlum, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=6pt, bottom=6pt]\n{\\small\\textbf{Audit protocol:} ${texEscPreservingMath(protocolText)}}\n\\end{tcolorbox}\n\n\\medskip\n${markdownToLatex(blindAuditMd)}\n`
     : (statementItems ? `\\Needspace{0.3\\textheight}\n\\section*{Formalized Mathematical Statements}\\label{sec:statements}\n{\\small\\color{bpMuted} Mathematical statements corresponding to each formalized result, written in the paper's notation.}\n\n\\medskip\n${statementItems}\n` : '')}
 
 ${appendixRows ? `\\clearpage\n\\section*{Appendix: Lean Declaration Index and Reproducibility}\\label{sec:appendix}\n${libListTex ? `{\\small\\textbf{GameTheoryLib foundations reused:} ${libListTex}.}\\par\\medskip\n` : ''}{\\small\\color{bpMuted} Full Lean 4 identifiers and source locations for reproducibility. Verify locally with \\texttt{lake build} and \\texttt{lake env lean ${texEscPreservingMath(manifest.checkFile || 'Check.lean')}}.}\n\n\\medskip\n\\footnotesize\n\\renewcommand{\\arraystretch}{1.3}\n${splittableTable({ widths: [3.0, null, 5.2], head: ['Paper result', 'Full Lean identifier', 'Source location'], rows: appendixRows })}\n` : ''}

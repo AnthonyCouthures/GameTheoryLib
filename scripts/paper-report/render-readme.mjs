@@ -1,3 +1,5 @@
+import { formulas, markdownRisk } from '../../website/lib/markdown.mjs'
+
 const STATUS_BADGE = {
   proved: '✅ Proved',
   fixed: '🔧 Proved (fixed)',
@@ -11,7 +13,7 @@ export const FINDING_META = {
     label: 'Counterexample proved',
     short: 'Counterexample',
     col1: 'Printed in paper',
-    col2: 'Machine-checked counterexample',
+    col2: 'Counterexample',
     col3: 'Suggested LaTeX revision',
   },
   fixed: {
@@ -27,7 +29,7 @@ export const FINDING_META = {
     label: 'Strengthening (weaker hypothesis)',
     short: 'Strengthening',
     col1: 'Stated in paper',
-    col2: 'Stronger result proved in Lean',
+    col2: 'Stronger result',
     col3: 'Suggested note / revision',
   },
   omitted_case: {
@@ -56,8 +58,8 @@ export function summarizeCounts(manifest) {
     totalFindings: 0,
   }
   for (const r of manifest.results ?? []) {
-    const s = r.status in counts ? r.status : 'proved'
-    counts[s]++
+    if (!Object.hasOwn(STATUS_BADGE, r.status)) throw new Error('Invalid paper status: ' + r.status)
+    counts[r.status]++
   }
   for (const f of getFindings(manifest)) {
     counts.totalFindings++
@@ -81,17 +83,13 @@ function repoBlobUrl(manifest, file, line) {
  */
 export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
   const counts = summarizeCounts(manifest)
-  const cleanAxioms = !graph.hasUnexpectedAxioms
+  const audit = graph.verification
+  const badgeColor = { Verified: '146c43', Unverified: '64748b', Failed: 'be123c' }[audit.status]
   const leanVer = manifest.lean ?? '4.36.0'
   const paper = manifest.paper ?? {}
 
   const badges = [
-    cleanAxioms
-      ? '![0 sorry](https://img.shields.io/badge/sorry-0-146c43)'
-      : '![Audit Warning](https://img.shields.io/badge/axioms-check%20needed-be123c)',
-    cleanAxioms
-      ? '![Standard axioms](https://img.shields.io/badge/axioms-standard%20only-146c43)'
-      : '![Unexpected axioms](https://img.shields.io/badge/axioms-nonstandard-be123c)',
+    `![Axioms ${audit.status}](https://img.shields.io/badge/axioms-${audit.status}-${badgeColor})`,
     `![Lean v${leanVer}](https://img.shields.io/badge/Lean-v${encodeURIComponent(leanVer)}-4d227a)`,
     '[![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/)',
   ]
@@ -132,9 +130,13 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
     '',
     '## Formalization scorecard',
     '',
-    '| Proved as stated | Proved (fixed / qualified) | Refuted (counterexample) | Out of scope | Axioms |',
-    '|---:|---:|---:|---:|---|',
-    `| **${counts.proved}** | **${counts.fixed}** | **${counts.counterexample}** | **${counts.out_of_scope}** | ${cleanAxioms ? '`propext`, `Classical.choice`, `Quot.sound`' : `⚠️ ${graph.unexpectedAxioms.length} non-standard`} |`,
+    `**Lean axiom check** · ${audit.summary} (${audit.source})`,
+    '',
+    'The report authors classify the paper results below. The axiom check covers the in-scope Lean declarations.',
+    '',
+    '| Proved as stated | Proved (fixed / qualified) | Refuted (counterexample) | Out of scope |',
+    '|---:|---:|---:|---:|',
+    `| **${counts.proved}** | **${counts.fixed}** | **${counts.counterexample}** | **${counts.out_of_scope}** |`,
     '',
   ]
 
@@ -210,18 +212,30 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
     '',
     '```sh',
     'lake exe cache get          # download Mathlib binaries',
-    'lake build                  # verify 0 sorry (-EhasSorry)',
+    'lake build --wfail          # build with warnings as errors',
     manifest.checkFile ? `lake env lean ${manifest.checkFile}   # print axioms of headline theorems` : 'lake env lean Check.lean    # print axioms of headline theorems',
     '```',
     '',
-    'Regenerate this README, `dep_graph.svg`, `AUDIT_REPORT.html`, and `AUDIT_REPORT.tex` from the pinned `GameTheoryLib` checkout:',
+    'Regenerate the reports with fresh axiom evidence.',
     '',
     '```sh',
-    'node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \\',
-    `  --manifest paper.json${hasBlindAudit ? ' --audit BLIND_AUDIT.md' : ''} --out .`,
+    ...(audit.source === 'website/catalog.json' ? [
+      '# From the directory containing paper.json after running node check.mjs at the repository root',
+      `node ../generate.mjs --catalog --manifest paper.json${hasBlindAudit ? ' --audit BLIND_AUDIT.md' : ''} --out .`,
+    ] : [
+      'node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \\',
+      `  --manifest paper.json --inspect inspect.json${hasBlindAudit ? ' --audit BLIND_AUDIT.md' : ''} --out .`,
+    ]),
     '```',
     '',
   )
 
-  return lines.join('\n')
+  // Protect TeX from GitHub emphasis and backslash escapes. Work backwards to keep offsets stable.
+  let markdown = lines.join('\n')
+  for (const { kind, tex, start, end } of formulas(markdown).reverse()) {
+    if (kind === 'plain' && markdownRisk(tex)) {
+      markdown = markdown.slice(0, start) + '$`' + tex + '`$' + markdown.slice(end)
+    }
+  }
+  return markdown
 }

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { codebox, esc, formatDoc, icon, layout, link, page, refs, repo, source } from './html.mjs'
+import { codebox, esc, formatDoc, icon, layout, link, page, publishedRevision, refs, repo, source } from './html.mjs'
 import { shareBox } from './share.mjs'
 
 function readTutorial(file) {
@@ -165,13 +165,10 @@ const tutorials = [
   },
 ]
 
-// The deployed site shows the commit it was built from, so that the file works when pasted.
-// Other builds keep a placeholder, because their commits may not exist in the main repository.
-const built = process.env.GITHUB_REPOSITORY === new URL(repo).pathname.slice(1) && process.env.GITHUB_REF === 'refs/heads/main'
-const commit = built ? process.env.GITHUB_SHA : 'COMMIT'
+const commit = publishedRevision ?? 'COMMIT'
 
 const history = link(`${repo}/commits/main`, 'GameTheoryLib commit history')
-export const pinNote = built
+export const pinNote = publishedRevision
   ? `It pins the version shown on this site. Newer versions are in the ${history}.`
   : `Replace <code>COMMIT</code> with a SHA from the ${history}.`
 
@@ -221,7 +218,7 @@ Workflow:
    \`humanReviewedBy\`, \`nonVacuityWitness\` from step 5, and \`license\`); in
    \`BLIND_AUDIT.md\`, introduce every Lean identifier in plain math first (e.g.
    "Firm 1 (\`row\`)") so referees can read it without opening the \`.lean\` file.
-   Then generate all human deliverables (so \`#print axioms\` is machine-extracted):
+   Then inspect compiled declarations and generate the reports with their axiom lists.
    \`lake env lean --run .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean MyPaper MyPaper inspect.json\`
    \`node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs --manifest paper.json --inspect inspect.json --audit BLIND_AUDIT.md --out .\``
 
@@ -413,10 +410,11 @@ export function formalize(data) {
             <p>A silent <code>lake build</code> exit code is opaque to coauthors and referees. Every repository that depends on <code>GameTheoryLib</code> already ships our zero-dependency report toolkit under <code>.lake/packages/GameTheoryLib/scripts/paper-report/</code> — run it once to turn your formalization into shareable, referee-ready outputs:</p>
             <ul class="guide-list">
               <li><strong>Interactive Blueprint Dependency Graph (<code>dep_graph.html</code>, <code>dep_graph.svg</code> &amp; <code>dep_graph.dot</code>):</strong> full-screen pan/zoom blueprint graph matching <code>GameTheoryLib</code>’s own blueprint (rectangles for definitions, ellipses for theorems, directional hover highlighting, search, <em>Human titles</em> toggle, and click-to-open KaTeX statement modals).</li>
-              <li><strong>Interactive single-file <code>AUDIT_REPORT.html</code>:</strong> verification certificate, embedded blueprint graph, calm <strong>Audit Findings</strong> cards separating <em>discrepancies / counterexamples</em> from <em>strengthenings</em> and <em>routine omitted cases</em> (with copy-pasteable LaTeX fixes and collapsible Lean snippets), <strong>Modeling Assumptions &amp; What Lean Does Not Check</strong>, collapsible <strong>Blind LaTeX Audit</strong> appendix, verbatim <code>#print axioms</code>, and <strong>Audit Provenance &amp; AI Disclosure</strong>.</li>
-              <li><strong>Referee-ready <code>AUDIT_REPORT.tex</code> (→ PDF):</strong> typeset verification certificate with provenance, TikZ blueprint graph with visual legend, styled finding cards, modeling scope box, zebra-striped summary table, and Lean declaration appendix (written in the paper’s own notation).</li>
-              <li><strong>Scannable GitHub <code>README.md</code>:</strong> <code>0 sorry</code> / axiom / license badges, scorecard, provenance summary, clickable <code>dep_graph.svg</code>, and linked paper-to-Lean map (plus automatic <code>.nojekyll</code> for GitHub Pages).</li>
+              <li><strong>Interactive single-file <code>AUDIT_REPORT.html</code></strong> includes a graph, findings, modeling assumptions, an optional blind audit, and the axiom lists supplied by the Lean inspector.</li>
+              <li><strong>LaTeX <code>AUDIT_REPORT.tex</code></strong> includes the axiom check, provenance, TikZ graph, results table and Lean declaration index.</li>
+              <li><strong>GitHub <code>README.md</code></strong> includes the axiom status, scorecard, provenance, clickable graph and links to the Lean declarations.</li>
             </ul>
+            <p><strong>Verified</strong> means each in-scope result has a matching declaration with a recorded axiom list and the inspection found no unexpected axioms. Missing data gives <strong>Unverified</strong>. Unexpected axioms give <strong>Failed</strong>. Authors review the paper statements and assign their statuses separately.</p>
             ${codebox('Generate report from any paper repo', reportSnippet, '', 'plain')}
             <div class="guide-note">
               <strong>Live examples &amp; copyright hygiene:</strong> Point your agent at ${link(`${repo}/tree/main/scripts/paper-report/sample`, 'scripts/paper-report/sample/')} or the live archive template ${link('https://github.com/GameTheoryLib/papers/tree/main/papers/MS96b', 'GameTheoryLib/papers/papers/MS96b')} to mirror the exact <code>paper.json</code> schema. Phrase statements in your own mathematical wording (or via the Blind LaTeX Audit) rather than copy-pasting verbatim paragraphs or figures from paywalled PDFs.
