@@ -21,7 +21,7 @@ proved results.
 | [6. Extensive-form games](#6-extensive-form-games) | 6A–6D | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
-| [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
+| [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
 | [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
 
 ## Working one subphase at a time
@@ -1784,6 +1784,27 @@ uses the same action in the long run.
 **Plan & Read.** [Implementation plan](plans/9.md#9b-replicator-dynamics). `[San15]` Theorems 13.3 and
 13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1. The source proves many of these results for
 all imitative dynamics.
+
+### 9C Equilibria with an entropy reward
+
+- [x] **Prove existence and uniqueness of logit equilibria.** Let the population maximize the average payoff
+  plus $\eta$ times the entropy of its actions, with $\eta>0$.
+  - The only best reply gives the action $a$ a weight proportional to $e^{F_a(x)/\eta}$. This is the
+    [Gibbs variational principle](GameTheoryLib/MathlibExtras/Gibbs.lean) (`eq_gibbs_of_le`).
+  - For continuous payoffs, a [logit equilibrium](GameTheoryLib/Population/Logit.lean) exists
+    (`exists_isLogitEquilibrium`). A contractive game has exactly one
+    (`IsContractive.existsUnique_isLogitEquilibrium`).
+  - With $n$ actions, nobody gains more than $\eta\log n$ in payoff by a change
+    (`IsLogitEquilibrium.groupPayoff_le`). If $\eta\to0$ and the equilibria converge, then the limit is a Nash
+    equilibrium (`isNashEquilibrium_of_tendsto_isLogitEquilibrium`).
+
+The set of actions is finite. Densities on a continuous set of actions are not covered.
+
+**Example.** In [rock, paper, scissors](GameTheoryLib/Examples/Population/NoisyThrows.lean), the uniform state is a
+logit equilibrium for every $\eta\ge0$. If a win is worth at least as much as a loss costs, it is the only one
+for $\eta>0$.
+
+**Plan & Read.** [Implementation notes](plans/9.md#9c-equilibria-with-an-entropy-reward) · `[MP95]`.
 
 ---
 

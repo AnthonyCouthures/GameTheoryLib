@@ -202,4 +202,5 @@ Never commit PDFs or reproduce copyrighted prose.
 
 | Key | Role | Source | Scope |
 |---|---|---|---|
+| `[MP95]` | Historical | Richard D. McKelvey & Thomas R. Palfrey, *"Quantal Response Equilibria for Normal Form Games"*, *Games and Economic Behavior* 10(1), 6–38 (1995) | Logit equilibria with finitely many players (`Population/Logit`, Phase 9C, treats large populations). The paper was not compared with the statements here. |
 | `[San15]` | Survey chapter | William H. Sandholm, *"Population Games and Deterministic Evolutionary Dynamics"*, *Handbook of Game Theory with Economic Applications* 4, ch. 13, 703–778 (2015) | Population games, evolutionary stability & contractive games, §§13.2.1 and 13.7.1–13.7.4, and existence of equilibria, Theorem 13.1 (`Population/Defs`, `Population/Equilibrium`, `Population/Stability`, `Population/Contractive`, Phase 9A); replicator dynamics, Theorems 13.3 and 13.10, Lemma 13.1 and §§13.5.1.3, 13.7.5.1 and 13.8.1 (`Population/Replicator`, `Population/Existence`, `Population/Dominance`, `Population/Convergence`, Phase 9B). See the [errata and proof notes](plans/San15-errata.md). |
