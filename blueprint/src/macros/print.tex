@@ -16,10 +16,13 @@
 
 % Keep the URL colon outside expl3 syntax so hyperref emits a web link.
 \newcommand{\leanapilink}[2]{\href{https://gametheorylib.org/docs/find/\#doc/#1}{#2}}
-% pdfLaTeX's \nolinkurl prints the UTF-8 bytes of the scalar Laplacian's
-% subscript separately. Encode it in the target and typeset it in the label.
-\def\leanzerolink#1₀#2\relax{%
-  \leanapilink{#1\%E2\%82\%80#2}{\nolinkurl{#1}\textsubscript{0}\nolinkurl{#2}}}
+% pdfLaTeX's \nolinkurl prints the UTF-8 bytes of a subscript separately.
+% Encode the digit in the URL and typeset it as a subscript in the label.
+\newcommand{\leansubscriptlink}[3]{%
+  \leanapilink{#1\%E2\%82\%8#2#3}{\nolinkurl{#1}\textsubscript{#2}\nolinkurl{#3}}}
+\def\leanzerolink#1₀#2\relax{\leansubscriptlink{#1}{0}{#2}}
+\def\leanonelink#1₁#2\relax{\leansubscriptlink{#1}{1}{#2}}
+\def\leantwolink#1₂#2\relax{\leansubscriptlink{#1}{2}{#2}}
 
 \ExplSyntaxOn
 \NewDocumentCommand{\leanmod}{m}
@@ -32,7 +35,8 @@
  }
 \NewDocumentCommand{\lean}{m}
  {
-  \par\nopagebreak\vspace{0.15em}
+  % Start the theorem paragraph so hyperref can place its anchor before the Lean links.
+  \leavevmode\par\nopagebreak\vspace{0.15em}
   {\normalfont\footnotesize\color{accentmuted}\raggedright\noindent
    \textsc{Lean:}\nobreakspace
    \seq_set_from_clist:Nn \l_tmpa_seq { #1 }
@@ -41,7 +45,15 @@
     {
      \tl_if_in:nnTF { ##1 } { ₀ }
       { \seq_put_right:Nn \l_tmpb_seq { \leanzerolink ##1\relax } }
-      { \seq_put_right:Nn \l_tmpb_seq { \leanapilink{##1}{\nolinkurl{##1}} } }
+      {
+       \tl_if_in:nnTF { ##1 } { ₁ }
+        { \seq_put_right:Nn \l_tmpb_seq { \leanonelink ##1\relax } }
+        {
+         \tl_if_in:nnTF { ##1 } { ₂ }
+          { \seq_put_right:Nn \l_tmpb_seq { \leantwolink ##1\relax } }
+          { \seq_put_right:Nn \l_tmpb_seq { \leanapilink{##1}{\nolinkurl{##1}} } }
+        }
+      }
     }
    \seq_use:Nn \l_tmpb_seq { ,\space }
    \par}

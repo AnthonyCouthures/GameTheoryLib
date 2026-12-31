@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { delimiter, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -28,6 +28,12 @@ run('bibtex', ['print'], printDir, bibEnv)
 
 run('pdflatex', pdflatexArgs, srcDir)
 run('pdflatex', pdflatexArgs, srcDir)
+
+// Unresolved theorem targets silently link to the title page. Only inspect the final pass.
+const finalLog = readFileSync(join(printDir, 'print.log'), 'utf8')
+if (finalLog.includes('pdfTeX warning (dest): name{theorem.')) {
+  throw new Error('Missing theorem destinations in the blueprint PDF. See blueprint/print/print.log.')
+}
 
 const builtPdf = join(printDir, 'print.pdf')
 if (!existsSync(builtPdf)) {
