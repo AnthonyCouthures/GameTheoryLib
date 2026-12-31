@@ -20,6 +20,8 @@ namespace GameTheoryLib.ZeroSumGame
 
 @[expose] public section
 
+universe u v w u'
+
 variable {U : Type u} {W : Type v} {C : Type w} {G : ZeroSumGame U W C} {u u' : U} {w w' : W}
 
 /-- A pure saddle is a Mathlib saddle on the full action sets. -/

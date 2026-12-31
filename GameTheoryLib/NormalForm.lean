@@ -1,6 +1,8 @@
 module
 
+public import GameTheoryLib.NormalForm.ApproximateNash
 public import GameTheoryLib.NormalForm.Basic
+public import GameTheoryLib.NormalForm.BestResponseEquivalence
 public import GameTheoryLib.NormalForm.ConcaveVI
 public import GameTheoryLib.NormalForm.Constrained
 public import GameTheoryLib.NormalForm.ConstrainedPiLp

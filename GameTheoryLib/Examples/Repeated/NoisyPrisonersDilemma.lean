@@ -2,7 +2,6 @@ module
 
 public import GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma
 public import GameTheoryLib.Repeated.PublicMonitoring.BlackwellOrder
-public import GameTheoryLib.Repeated.PublicMonitoring.Compact
 public import GameTheoryLib.Repeated.PublicMonitoring.FolkTheorem
 
 import Mathlib.Analysis.Convex.Combination

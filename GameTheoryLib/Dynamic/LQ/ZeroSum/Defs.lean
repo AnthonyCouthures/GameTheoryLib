@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Dynamic.Minimax
+public import GameTheoryLib.Dynamic.Defs
 public import GameTheoryLib.NormalForm.ZeroSum.StateQuadratic
 
 /-!

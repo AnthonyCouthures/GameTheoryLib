@@ -1,6 +1,6 @@
 module
 
-public import GameTheoryLib.Repeated.Learning.FictitiousPlay
+public import GameTheoryLib.Repeated.Learning.FictitiousPlay.Basic
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith

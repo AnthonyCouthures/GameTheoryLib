@@ -24,26 +24,6 @@ open Convexity MathlibExtras
 variable {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ} {w : N → ℝ}
   {Φ : G.Profile → ℝ}
 
-/-- The expected value of a function of the pure profile under independent mixed strategies. -/
-@[expose] noncomputable def expectedValue (G : StrategicGame N ℝ) (Φ : G.Profile → ℝ)
-    (μ : G.mixedExtension.Profile) : ℝ :=
-  (independentProduct μ).iConvexComb Φ
-
-/-- Expected payoffs are expected values of the payoff function. -/
-theorem expectedPayoff_eq_expectedValue (G : StrategicGame N ℝ) (μ : G.mixedExtension.Profile)
-    (i : N) : G.expectedPayoff μ i = G.expectedValue (fun σ => G.payoff σ i) μ :=
-  (iConvexComb_independentProduct μ _).symm
-
-/-- The expected value is an average over any single player's mixed strategy. -/
-theorem expectedValue_update (G : StrategicGame N ℝ) (Φ : G.Profile → ℝ)
-    (μ : G.mixedExtension.Profile) (i : N) (p : MixedStrategy (G.strategy i)) :
-    G.expectedValue Φ (Function.update μ i p) =
-      p.iConvexComb fun a => G.expectedValue Φ (Function.update μ i (.single a)) := by
-  let H : StrategicGame N ℝ := ⟨G.strategy, fun σ _ => Φ σ⟩
-  have h := H.expectedPayoff_update μ i p
-  simp only [H.expectedPayoff_eq_expectedValue] at h
-  exact h
-
 /-- The expected value of a weighted potential is a potential of the mixed extension with
 the same weights. The converse is `isWeightedPotential_of_mixedExtension`.
 

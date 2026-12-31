@@ -63,6 +63,15 @@ function highlightLinks(data, pillar) {
   return items.length ? `<ul class="pillar-highlights" aria-label="Main results">${items.join('')}</ul>` : ''
 }
 
+/** List items for the authors, with their links and affiliations when meta.mjs has them. */
+export const authorItems = () => projectMeta.authors.map(a => {
+  const label = esc(fullName(a))
+  const aff = a.affiliation ? ` <small>(${esc(a.affiliation)})</small>` : ''
+  return a.url
+    ? `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${label}${aff} ${icon('north', 12)}</a></li>`
+    : `<li>${label}${aff}</li>`
+}).join('')
+
 function formatAuthorList(authors) {
   const names = authors.map(fullName)
   if (names.length <= 1) return names[0] ?? ''
@@ -146,14 +155,6 @@ export function home(data) {
     `${data.theorems.filter(d => d.file.role !== 'paper').length.toLocaleString('en-US')} theorems`,
   ]
 
-  const authorItems = projectMeta.authors.map(a => {
-    const label = esc(fullName(a))
-    const aff = a.affiliation ? ` <small>(${esc(a.affiliation)})</small>` : ''
-    return a.url
-      ? `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${label}${aff} ${icon('north', 12)}</a></li>`
-      : `<li>${label}${aff}</li>`
-  }).join('')
-
   const extraMetaNotes = [
     projectMeta.links.paper
       ? `<a href="${esc(projectMeta.links.paper)}">${esc(projectMeta.links.paperLabel || 'Paper')}</a>`
@@ -195,7 +196,7 @@ export function home(data) {
       <div class="section-head"><h2>Contributors &amp; citation</h2></div>
       <div class="cite-grid" id="cite">
         <div class="cite-info">
-          <ul class="author-list">${authorItems}</ul>
+          <ul class="author-list">${authorItems()}</ul>
           <p class="cite-links"><a href="${repo}/blob/main/LICENSE" target="_blank" rel="noopener">${esc(projectMeta.license)} License ${icon('north', 11)}</a> · <a href="${repo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing ${icon('north', 11)}</a> · <a href="${repo}/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff ${icon('north', 11)}</a></p>
           ${extraMetaNotes.length ? `<p class="cite-note">${extraMetaNotes.join(' · ')}</p>` : ''}
         </div>

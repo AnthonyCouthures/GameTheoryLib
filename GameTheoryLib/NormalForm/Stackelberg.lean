@@ -31,6 +31,8 @@ inductive TieBreaking where
 
 namespace TwoPlayerGame
 
+universe u v w
+
 section Defs
 
 variable {A : Type u} {B : Type v} {U : Type w} [LE U] (G : TwoPlayerGame A B U)

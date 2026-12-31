@@ -16,7 +16,7 @@ globs = ["GameTheoryLib.*"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
-relaxedAutoImplicit = false
+autoImplicit = false
 weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
 maxSynthPendingDepth = 3
