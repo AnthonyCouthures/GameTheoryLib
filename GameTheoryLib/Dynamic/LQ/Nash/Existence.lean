@@ -16,7 +16,8 @@ state weights and the weights on the effort of the other player are positive sem
 weights on the own effort are positive definite, then only the joint invertibility remains. For
 matrices `Sᵢ = Bᵢ Rᵢᵢ⁻¹ Bᵢᵀ`, this is the invertibility of `1 + S₁ P₁ + S₂ P₂`.
 
-The joint condition holds, and a feedback Nash equilibrium exists, in three cases:
+Başar & Olsder give the invertibility test in Corollary 6.1 and Remark 6.5. Here we prove that
+the test holds, and hence a feedback Nash equilibrium exists, in three cases:
 
 * the state is a scalar;
 * the two players have the same cost;
@@ -91,8 +92,8 @@ theorem HasConvexCosts.posSemidef_riccati (h : G.HasConvexCosts) (s : Fin (T + 1
     · simpa using (h.colWeight t i).conjTranspose_mul_mul_same _
     · simpa using ih.conjTranspose_mul_mul_same _
 
-/-- For positive semidefinite costs, the game is well posed if and only if the joint response
-matrices are invertible. The curvature conditions hold automatically.
+/-- Under `HasConvexCosts`, the game is well posed if and only if the joint response matrices
+are invertible. Positive definite own-effort weights ensure the curvature conditions.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 6.1 and
 Remark 6.5. -/
@@ -137,8 +138,8 @@ theorem isUnit_responseMatrix_iff [DecidableEq n] (t : Fin T) (P : TwoPlayer →
     fromCols_mul_fromRows]
   simp only [Matrix.mul_zero, add_zero, zero_add, Matrix.mul_assoc, add_assoc]
 
-/-- **Scalar states.** With one state coordinate and any number of controls, positive semidefinite
-costs make the game well posed. -/
+/-- **Scalar states.** Under `HasConvexCosts`, at most one state coordinate suffices for
+well-posedness, regardless of the number of controls. -/
 theorem HasConvexCosts.wellPosed_of_subsingleton [Subsingleton n] (h : G.HasConvexCosts) :
     G.WellPosed := by
   classical
@@ -157,8 +158,7 @@ theorem HasConvexCosts.wellPosed_of_subsingleton [Subsingleton n] (h : G.HasConv
   · simpa using (h.rowOwn t).inv.posSemidef.mul_mul_conjTranspose_same (G.B₁ t)
   · simpa using (h.colOwn t).inv.posSemidef.mul_mul_conjTranspose_same (G.B₂ t)
 
-/-- **Common interest.** If both players have the same positive semidefinite costs, then the game is
-well posed. -/
+/-- **Common interest.** Under `HasConvexCosts`, identical costs make the game well posed. -/
 theorem HasConvexCosts.wellPosed_of_common (h : G.HasConvexCosts)
     (hQ : ∀ s, G.Q s row = G.Q s col) (h₁ : ∀ t, G.R₁ t row = G.R₁ t col)
     (h₂ : ∀ t, G.R₂ t row = G.R₂ t col) : G.WellPosed := by
@@ -268,8 +268,8 @@ private theorem scaleEffort_step (h : G.HasConvexCosts) (t : Fin T)
   simp only [F, scaleEffort, transpose_smul, Matrix.smul_mul, Matrix.mul_smul,
     smul_inv_smul₀ hρ.ne']
 
-/-- **Expensive effort.** With positive semidefinite costs, the game is well posed if the effort
-weights are multiplied by a large number.
+/-- **Expensive effort.** Under `HasConvexCosts`, multiplying all effort weights by a
+sufficiently large factor makes the game well posed.
 
 Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 6.1 and
 Remark 6.5, which leave the invertibility as a condition. -/
@@ -285,20 +285,22 @@ theorem HasConvexCosts.eventually_wellPosed (h : G.HasConvexCosts) :
   exact (h.scaleEffort hρ).wellPosed_iff.mpr hj
 
 omit [DecidableEq m] [DecidableEq p] in
-/-- A linear-quadratic game with a scalar state and positive semidefinite costs has a feedback Nash
-equilibrium.
+/-- Under `HasConvexCosts`, a game with at most one state coordinate has a feedback Nash
+equilibrium. We verify the invertibility condition using `wellPosed_of_subsingleton`.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 6.1. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 6.1 and
+Remark 6.5 for the invertibility test. -/
 theorem HasConvexCosts.exists_isFeedbackNash_of_subsingleton [Subsingleton n]
     (h : G.HasConvexCosts) : ∃ u, G.toDynamicGame.IsFeedbackNash u := by
   classical
   exact ⟨_, h.wellPosed_of_subsingleton.isFeedbackNash⟩
 
 omit [DecidableEq m] [DecidableEq p] in
-/-- A linear-quadratic game with positive semidefinite costs has a feedback Nash equilibrium if the
-effort weights are multiplied by a large number.
+/-- Under `HasConvexCosts`, multiplying all effort weights by a sufficiently large factor
+gives a feedback Nash equilibrium. We verify invertibility using `eventually_wellPosed`.
 
-Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 6.1. -/
+Reference: Başar & Olsder, *Dynamic Noncooperative Game Theory* (2nd ed.), Corollary 6.1 and
+Remark 6.5 for the invertibility test. -/
 theorem HasConvexCosts.eventually_exists_isFeedbackNash (h : G.HasConvexCosts) :
     ∀ᶠ ρ in atTop, ∃ u, (G.scaleEffort ρ).toDynamicGame.IsFeedbackNash u := by
   classical

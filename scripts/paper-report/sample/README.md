@@ -1,6 +1,6 @@
 # Fictitious Play Property for Games with Identical Interests (Lean 4)
 
-![0 sorry](https://img.shields.io/badge/sorry-0-146c43) ![Standard axioms](https://img.shields.io/badge/axioms-standard%20only-146c43) ![Lean v4.36.0](https://img.shields.io/badge/Lean-v4.36.0-4d227a) [![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/) ![Blind LaTeX Audit](https://img.shields.io/badge/blind%20audit-included-9c1963) ![License Apache-2.0](https://img.shields.io/badge/license-Apache-2.0-475569)
+![Axioms Verified](https://img.shields.io/badge/axioms-Verified-146c43) ![Lean v4.36.0](https://img.shields.io/badge/Lean-v4.36.0-4d227a) [![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/) ![Blind LaTeX Audit](https://img.shields.io/badge/blind%20audit-included-9c1963) ![License Apache-2.0](https://img.shields.io/badge/license-Apache-2.0-475569)
 
 Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Property for Games with Identical Interests*, Journal of Economic Theory, 68(1), 258–265, (1996), built on [GameTheoryLib](https://github.com/GameTheoryLib/GameTheoryLib).
 
@@ -8,9 +8,13 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 
 ## Formalization scorecard
 
-| Proved as stated | Proved (fixed / qualified) | Refuted (counterexample) | Out of scope | Axioms |
-|---:|---:|---:|---:|---|
-| **4** | **1** | **2** | **1** | `propext`, `Classical.choice`, `Quot.sound` |
+**Lean axiom check** · Verified · 7/7 results checked · only standard axioms (website/catalog.json)
+
+The report authors classify the paper results below. The axiom check covers the in-scope Lean declarations.
+
+| Proved as stated | Proved (fixed / qualified) | Refuted (counterexample) | Out of scope |
+|---:|---:|---:|---:|
+| **4** | **1** | **2** | **1** |
 
 ## Audit provenance & disclosure
 
@@ -18,7 +22,7 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 - **Formalization model / tooling:** Human + AI-assisted (GameTheoryLib maintainers)
 - **Blind audit model:** Independent session (no PDF access)
 - **Human semantic review:** GameTheoryLib maintainers
-- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85) — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
+- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
 - **Errata / author status:** Documented in GameTheoryLib paper notes
 - **License:** Apache-2.0
 
@@ -48,26 +52,26 @@ Lean 4 formalization of **Dov Monderer, Lloyd S. Shapley**, *Fictitious Play Pro
 
 | Paper result | Status | Lean declaration | Notes |
 |---|---|---|---|
-| **Beliefs & FPP** | ✅ Proved | [`GameTheoryLib.StrategicGame.HasFictitiousPlayProperty`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay.lean#L282) | Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. |
-| **Lemma 1** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.lemma1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L38) | Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. |
+| **Beliefs & FPP** | ✅ Proved | [`GameTheoryLib.StrategicGame.HasFictitiousPlayProperty`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.lean#L115) | Empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ and the Fictitious Play Property (FPP); fixes the index typo $y(t)$ in the printed text. |
+| **Lemma 1** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.lemma1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L40) | Convergence in beliefs to equilibrium is equivalent to Cesàro convergence. |
 | **Eq. (1.6) Bound** | ❌ Counterexample | [`GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102) | 3-player counterexample showing the printed constant $1/(t+1)^2$ in eq. (1.6) is too small ($3/32 < 1/8$); Theorem A still holds with $4Bn^2/(t+1)^2$. |
-| **Theorem A** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.theoremA`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L51) | Every finite game with identical interests has the Fictitious Play Property. |
-| **Remark 1 (Miyasawa)** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.remark1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L69) | Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. |
-| **Remark 2 (Ties)** | 🔧 Proved (fixed) | [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L85) | Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. |
-| **Remark 3 (FPPS)** | ❌ Counterexample | [`GameTheoryLib.Papers.MondererShapley1996b.remark3`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L112) | Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. |
+| **Theorem A** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.theoremA`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L53) | Every finite game with identical interests has the Fictitious Play Property. |
+| **Remark 1 (Miyasawa)** | ✅ Proved | [`GameTheoryLib.Papers.MondererShapley1996b.remark1`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L71) | Every nondegenerate $2 \times 2$ game has the Fictitious Play Property. |
+| **Remark 2 (Ties)** | 🔧 Proved (fixed) | [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) | Coordination game converges to $(1/2, 1/2)$ under Footnote 6's tie-breaking rule, but can settle at $(1,1)$ without a tie rule. |
+| **Remark 3 (FPPS)** | ❌ Counterexample | [`GameTheoryLib.Papers.MondererShapley1996b.remark3`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L114) | Counterexample refuting invariance of FPPS under strictly increasing utility transformations; the two-player improvement principle holds. |
 | **Remark 3 Conjectures** | ⏭️ Out of scope | — | Two open conjectures at the end of Remark 3 (generic FPPS for identical-interests games); unproved in the paper. |
 
 ## Verify locally
 
 ```sh
 lake exe cache get          # download Mathlib binaries
-lake build                  # verify 0 sorry (-EhasSorry)
+lake build --wfail          # build with warnings as errors
 lake env lean Audit.lean   # print axioms of headline theorems
 ```
 
-Regenerate this README, `dep_graph.svg`, `AUDIT_REPORT.html`, and `AUDIT_REPORT.tex` from the pinned `GameTheoryLib` checkout:
+Regenerate the reports with fresh axiom evidence.
 
 ```sh
-node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \
-  --manifest paper.json --audit BLIND_AUDIT.md --out .
+# From the directory containing paper.json after running node check.mjs at the repository root
+node ../generate.mjs --catalog --manifest paper.json --audit BLIND_AUDIT.md --out .
 ```

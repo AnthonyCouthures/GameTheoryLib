@@ -10,8 +10,8 @@ import {
 } from './build.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, posix } from 'node:path'
 import vm from 'node:vm'
@@ -21,16 +21,18 @@ import {
 } from './lib/blueprint-uses.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { graphData } from './lib/dependencies.mjs'
-import { graph, modulePage, page, pagesUrl, source } from './lib/html.mjs'
+import { graph, icon, modulePage, page, pagesUrl, publishedRevision, source } from './lib/html.mjs'
 import { anchors, links, mathProblems } from './lib/markdown.mjs'
+import { fullName, projectMeta } from './lib/meta.mjs'
 import { modules as moduleNotes } from './lib/notes.mjs'
 import { paperMaps } from './lib/papers.mjs'
 import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
-import { generateReport } from '../scripts/paper-report/generate.mjs'
+import { buildGraph, catalogInspection, generateReport } from '../scripts/paper-report/generate.mjs'
 import { getReferences } from '../scripts/paper-report/references.mjs'
+import { checkBibliography } from '../scripts/check-references.mjs'
 
 const data = catalog()
 const dist = root + 'website/dist/'
@@ -124,6 +126,22 @@ test('invalid page numbers, duplicate rows and unlisted wrappers fail the build'
   assert.throws(() => paperMaps(data, [copy, mondererShapley1996b]), /Unlisted paper results/)
 })
 
+test('compiled imports keep MathlibExtras independent and the legacy paper maps opt-in', () => {
+  const legacy = [candogan2011.module, mondererShapley1996b.module]
+  assert.deepEqual(data.files.filter(f => f.role === 'paper').map(f => f.name).sort(), legacy)
+  assert.deepEqual([...data.files.find(f => f.name === 'GameTheoryLib.Papers').imports].sort(), legacy)
+  for (const f of data.files) {
+    for (const dep of f.imports) {
+      if (f.pillar === 'MathlibExtras' && (dep === 'GameTheoryLib' || dep.startsWith('GameTheoryLib.'))) {
+        assert.ok(dep.startsWith('GameTheoryLib.MathlibExtras.'), `${f.name} imports ${dep}`)
+      }
+      if (dep === 'GameTheoryLib.Papers' || dep.startsWith('GameTheoryLib.Papers.')) {
+        assert.equal(f.pillar, 'Papers', `${f.name} imports ${dep}`)
+      }
+    }
+  }
+})
+
 test('paper wrappers are audited and individually browsable outside core counts and pillars', () => {
   const progress = read('progress.html')
   assert.ok(read('index.html').includes('href="papers.html"'))
@@ -151,6 +169,11 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
   assert.ok(formalizeHtml.includes('aria-current="page" href="papers.html"'))
   assert.ok(formalizeHtml.includes('<a href="formalize.html" aria-current="page">Formalize your paper</a>'))
   assert.ok(formalizeHtml.includes('<script defer src="formalize.js?v='))
+  const scope = formalizeHtml.match(/<section class="guide-part" id="paper-scope">([\s\S]+?)<\/section>/)?.[1]
+  for (const term of ['downstream', 'MathlibExtras/', 'Examples/', 'hypothesis', 'conditional',
+    'exclusions', '<code>fixed</code>', 'paper.json', 'Candogan2011', 'MondererShapley1996b', 'ARCHITECTURE.md#paper-formalizations']) {
+    assert.ok(scope?.includes(term), 'Missing paper scope guidance on ' + term)
+  }
   assert.equal((formalizeHtml.match(/<details class="guide-step"[^>]* open>/g) ?? []).length, 0, 'Part II steps should start collapsed below Part I')
   for (const anchor of ['agents', 'report-outputs', 'manual', 'setup', 'model-picker', 'tutorial-nash', 'tutorial-stackelberg', 'tutorial-poa', 'tutorial-noregret', 'tutorial-dynamic', 'next-steps']) {
     assert.ok(formalizeHtml.includes(`id="${anchor}"`), `Missing section anchor #${anchor}`)
@@ -175,11 +198,16 @@ test('the Papers tab links Formalized papers and Formalize your paper with verif
 test('one Library item groups the API docs, blueprint and examples, and the dependency graph keeps the menu', () => {
   for (const file of ['index.html', 'examples.html', 'papers.html', 'dependencies.html']) {
     const nav = read(file).match(/<nav id="nav"[\s\S]*?<\/nav>/)[0]
-    const top = [...nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
+    const topNav = nav.replace(/<div class="nav-menu">[\s\S]*?<\/div>/g, '')
+    const top = [...topNav.replace(/<svg[\s\S]*?<\/svg>/g, '').matchAll(/>([^<>]+)<\/a>/g)].map(m => m[1])
     assert.deepEqual(top, ['Overview', 'Library', 'Dependencies', 'Papers', 'Progress', 'Get Started'], file)
+    const caretLabels = [...topNav.matchAll(/>([^<>]+)<svg class="nav-caret"[^>]*aria-hidden="true"[\s\S]*?<\/svg><\/a>/g)].map(m => m[1])
+    assert.deepEqual(caretLabels, ['Library', 'Papers'], file)
+    assert.equal(nav.split('class="nav-caret"').length - 1, 2, file)
     assert.equal(nav.split('aria-current').length, 2, file)
     for (const url of ['docs/index.html', 'blueprint/index.html', 'examples.html']) assert.ok(nav.includes(`href="${url}"`), file + ' → ' + url)
   }
+  assert.ok(!icon('chevron').includes('nav-caret'))
   assert.match(read('examples.html'), /<nav class="switch section-switch"[\s\S]*?<a href="examples\.html" aria-current="page">Examples<\/a>/)
   const graph = read('dependencies.html')
   for (const id of ['nav', 'search', 'theme', 'menu', 'focus']) assert.equal(graph.split(`id="${id}"`).length, 2, id)
@@ -460,6 +488,41 @@ test('the blueprint graph gives each view an address, so that Back stays on the 
   assert.doesNotThrow(() => new Function(script))
 })
 
+test('publication years distinguish books with the same title, editions and draft dates', () => {
+  const refs = readFileSync(join(root, 'REFERENCES.md'), 'utf8')
+  const bib = readFileSync(join(root, 'blueprint/src/references.bib'), 'utf8')
+  function problems(text, register = refs) {
+    const errors = []
+    checkBibliography(errors, new Map(), register, text)
+    return errors
+  }
+  assert.deepEqual(problems(bib), [])
+  // Multi-part publications such as Harsanyi (1967–68) use their first year.
+  const series = ['| Key | Role | Source | Scope |', '|---|---|---|---|',
+    '| `[Har67]` | Historical | Harsanyi, *Games with Incomplete Information* (1967–68) | Parts I–III |'].join('\n')
+  const seriesBib = '@article{Harsanyi1967,\n  title = {Games with Incomplete Information},\n  year = {1967}\n}'
+  assert.deepEqual(problems(seriesBib, series), [])
+  assert.ok(problems(seriesBib, series.replace('1967–68', '1966–67')).length)
+
+  for (const [key, year, wrong] of [
+    ['MaschlerSolanZamir2020', '2020', '1991'],
+    ['CandoganMenacheOzdaglarParrilo2011', '2011', '2010'],
+    ['TomarRunggerZamani2021', '2021', '2019'],
+  ]) {
+    const start = bib.indexOf('{' + key + ',')
+    assert.ok(start >= 0)
+    const end = bib.indexOf('\n}', start)
+    const entry = bib.slice(start, end)
+    const changed = entry.replace(/(\byear\s*=\s*\{)\d{4}/, (_, field) => field + wrong)
+    assert.notEqual(changed, entry)
+    assert.ok(problems(bib.replace(entry, changed)).some(e => e.includes(key) && e.includes('expected ' + year)))
+  }
+  // The key and BibTeX year still agree. Only the draft date matches the published year.
+  const swapped = refs.replace(/^(.*Tomar,.*)\(2021\)(.*)\(2019\)/m, '$1(2019)$2(2021)')
+  assert.notEqual(swapped, refs)
+  assert.ok(problems(bib, swapped).some(e => e.includes('TomarRunggerZamani2021')))
+})
+
 test('blueprint graph statements list their sources', () => {
   const sources = bibliography(`<dl class="bibliography">
   <dt><a name="B2020">2</a></dt>
@@ -696,21 +759,171 @@ test('authors can list a paper from both pages, and outside papers stay apart fr
   assert.throws(() => externalPapers([badApi], data), /Unknown GameTheoryLib declaration/)
 })
 
+test('paper status and axiom evidence are independent in every report format', () => {
+  const result = { id: 'item', leanDecl: 'P.item', label: 'Item', status: 'fixed', axioms: ['propext'] }
+  const excluded = { id: 'open', label: 'Conjecture', status: 'out_of_scope' }
+  const manifest = { results: [result, excluded] }
+  const good = { id: result.leanDecl, axioms: [] }
+  const run = (inspect, expected) => {
+    const { graph, counts, outputs } = generateReport({ manifest, inspect })
+    assert.equal(graph.verification.status, expected)
+    assert.equal(graph.byId.get('item').status, 'fixed')
+    assert.equal(counts.fixed, 1)
+    assert.equal(counts.out_of_scope, 1)
+    assert.equal(graph.verification.total, 1)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html', 'README.md', 'AUDIT_REPORT.tex']) {
+      assert.ok(outputs[file].includes(expected), file)
+      assert.doesNotMatch(outputs[file], /verbatim|depends on axioms:|kernel-verified|0 sorry|\{PASS\}/i)
+      if (expected !== 'Verified') assert.doesNotMatch(outputs[file], /only standard axioms|standard axioms only/i)
+    }
+    return { graph, outputs }
+  }
+  const preview = run(null, 'Unverified')
+  assert.equal(preview.graph.inspectedCount, 0)
+  assert.equal(preview.graph.byId.get('item').axioms, null)
+  for (const declarations of [[], [{ id: 'Unrelated', axioms: [] }], [{ id: good.id }],
+    [{ id: good.id, axioms: null }]]) {
+    assert.deepEqual(run({ declarations }, 'Unverified').graph.verification.missing, [good.id])
+  }
+  const clean = run({ declarations: [good] }, 'Verified')
+  assert.deepEqual(clean.graph.byId.get('item').axioms, [])
+  assert.ok(clean.outputs['AUDIT_REPORT.html'].includes('P.item — []'))
+  assert.equal(clean.graph.byId.get('open').verification, 'Unverified')
+  const bad = { ...good, axioms: ['sorryAx', 'Private.assumption'], unexpectedAxioms: [] }
+  const failed = run({ declarations: [bad] }, 'Failed')
+  assert.deepEqual(failed.graph.byId.get('item').unexpectedAxioms, bad.axioms)
+  run({ declarations: [good], unexpectedAxioms: ['P.helper: bad'] }, 'Failed')
+  run({ declarations: [good, { ...bad, id: 'P.helper' }] }, 'Failed')
+  run({ declarations: [{ ...good, unexpectedAxioms: ['bad'] }] }, 'Failed')
+
+  const inspect = { declarations: [good] }
+  const audit = results => buildGraph({ results }, inspect).verification
+  for (const rows of [[], [excluded], [{ ...result, leanDecl: null }]]) {
+    assert.equal(audit(rows).status, 'Unverified')
+  }
+  const partial = audit([result, { id: 'missing', label: 'Missing', leanDecl: 'P.missing', status: 'counterexample' }])
+  assert.equal(partial.status, 'Unverified')
+  assert.equal(partial.checked, 1)
+  assert.deepEqual(partial.missing, ['P.missing'])
+  assert.throws(() => audit([{ ...result, status: 'verified' }]), /Invalid paper status/)
+  assert.throws(() => buildGraph(manifest, { declarations: [good, bad] }), /duplicate inspected/)
+  assert.throws(() => buildGraph(manifest, { ...inspect, declarationCount: 2 }), /count/)
+  for (const axioms of ['propext', [''], ['sorryAx', null]]) {
+    assert.throws(() => buildGraph(manifest, { declarations: [{ ...good, axioms }] }), /Invalid axiom list/)
+  }
+})
+
+test('paper graph popups distinguish omitted library evidence from a failed inspection', () => {
+  const lib = 'GameTheoryLib.A'
+  const manifest = { results: [{ label: 'Item', status: 'proved', leanDecl: 'P.item', usesLibrary: [lib] }] }
+  const good = { id: 'P.item', axioms: [] }
+  for (const [evidence, status, label] of [
+    [null, 'Verified', 'No separate evidence'],
+    [{ id: lib, axioms: ['Quot.sound'] }, 'Verified', 'Verified [Quot.sound]'],
+    [{ id: lib, unexpectedAxioms: ['sorryAx'] }, 'Failed', 'Failed · unexpected axioms [sorryAx]'],
+  ]) {
+    const inspect = { declarations: evidence ? [good, evidence] : [good] }
+    const { graph, outputs } = generateReport({ manifest, inspect })
+    assert.equal(graph.verification.status, status)
+    assert.deepEqual(graph.byId.get('lib:' + lib).axioms, evidence?.axioms ?? null)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
+      const { nodes } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
+      assert.equal(nodes['lib:' + lib].axiomLabel, label, file)
+    }
+  }
+})
+
+test('paper graph findings fall back to the Lean declaration when no result ID is given', () => {
+  const manifest = {
+    results: [{ id: 'item', label: 'Item', status: 'fixed', leanDecl: 'P.item' }],
+    findings: [{ id: 'correction', kind: 'fixed', title: 'Correction', leanDecl: 'P.item' }],
+  }
+  const { outputs } = generateReport({ manifest })
+  for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
+    const { nodes, errata } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
+    assert.deepEqual(nodes.item.errataIds, ['correction'])
+    assert.equal(errata.correction.title, 'Correction')
+  }
+})
+
+test('paper CLI distinguishes previews from explicit inspections and rejects ambiguous evidence', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gtl-cli-'))
+  try {
+    writeFileSync(join(dir, 'paper.json'), JSON.stringify({
+      results: [{ label: 'One', status: 'proved', leanDecl: 'P.one' }],
+    }))
+    const run = (...args) => spawnSync(process.execPath, [
+      join(root, 'scripts/paper-report/generate.mjs'), '--manifest', 'paper.json', '--out', 'out', ...args,
+    ], { cwd: dir, encoding: 'utf8' })
+    const preview = run()
+    assert.equal(preview.status, 0, preview.stderr)
+    assert.match(preview.stdout, /Unverified/)
+    assert.doesNotMatch(preview.stdout, /PASS/)
+    assert.notEqual(run('--inspect', 'missing.json').status, 0)
+    const inspect = text => {
+      writeFileSync(join(dir, 'inspect.json'), text)
+      return run('--inspect', 'inspect.json')
+    }
+    const good = { id: 'P.one', axioms: [] }
+    const record = (...declarations) => 'PAPER_INSPECT ' + JSON.stringify({ declarations }) + '\n'
+    const bad = record({ ...good, axioms: ['sorryAx'] })
+    for (const text of [record(good) + bad, bad + record(good),
+      record(good, { id: 'P.helper', axioms: ['sorryAx', null] })]) {
+      const rejected = inspect(text)
+      assert.notEqual(rejected.status, 0)
+      assert.doesNotMatch(rejected.stdout, /Verified/)
+      assert.match(readFileSync(join(dir, 'out/README.md'), 'utf8'), /Axioms Unverified/)
+    }
+    for (const [id, axioms, status, code] of [
+      ['P.other', [], 'Unverified', 1], ['P.one', ['sorryAx'], 'Failed', 1], ['P.one', ['Quot.sound'], 'Verified', 0],
+    ]) {
+      const actual = inspect(record({ id, axioms }))
+      assert.equal(actual.status, code, actual.stderr)
+      assert.ok(actual.stdout.includes(status))
+    }
+    const spoof = inspect(JSON.stringify({ source: 'website/catalog.json', declarations: [good] }))
+    assert.equal(spoof.status, 0, spoof.stderr)
+    assert.match(spoof.stdout, /Verified .*InspectPaper\.lean/)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html', 'README.md', 'AUDIT_REPORT.tex']) {
+      const report = readFileSync(join(dir, 'out', file), 'utf8')
+      assert.match(report, /InspectPaper\.lean/, file)
+      assert.doesNotMatch(report, /website\/catalog\.json|--catalog/, file)
+      if (file === 'README.md') assert.match(report, /--inspect inspect\.json/)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('paper reports preserve TeX stars and the emphasis around formulas', () => {
+  const summary = '**Remark for $2 \\times 2$ games** with *adjoints $D^*$ and $E^*$*'
+  const manifest = { results: [{ label: 'Lemma', status: 'proved', summary }] }
+  const { outputs } = generateReport({ manifest })
+  assert.ok(outputs['AUDIT_REPORT.html'].includes('<strong>Remark for $2 \\times 2$ games</strong> with <em>adjoints $D^*$ and $E^*$</em>'))
+  assert.ok(outputs['README.md'].includes('$`D^*`$'))
+  assert.deepEqual(mathProblems(outputs['README.md']), [])
+})
+
 test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, HTML and LaTeX reports', () => {
   const sampleDir = join(root, 'scripts', 'paper-report', 'sample')
   const manifest = JSON.parse(readFileSync(join(sampleDir, 'paper.json'), 'utf8'))
   const blindAuditMd = readFileSync(join(sampleDir, 'BLIND_AUDIT.md'), 'utf8')
   const tmp = mkdtempSync(join(tmpdir(), 'gtl-report-'))
   try {
-    const { graph: g, outputs } = generateReport({ manifest, blindAuditMd, outDir: tmp })
+    const { graph: g, outputs } = generateReport({ manifest, inspect: catalogInspection(data), blindAuditMd, outDir: tmp })
     assert.equal(g.hasUnexpectedAxioms, false)
+    assert.equal(g.verification.status, 'Verified')
+    assert.deepEqual(mathProblems(outputs['README.md']), [])
+    for (const [name, content] of Object.entries(outputs)) {
+      assert.ok(readFileSync(join(sampleDir, name), 'utf8') === content, 'Regenerate sample/' + name + ' with --catalog')
+    }
     assert.ok(outputs['dep_graph.svg'].includes('<rect') && outputs['dep_graph.svg'].includes('<ellipse'))
     assert.ok(outputs['dep_graph.dot'].includes('shape=box') && outputs['dep_graph.dot'].includes('shape=ellipse'))
     assert.ok(outputs['dep_graph.html'].includes('id="dep-toolbar"') && outputs['dep_graph.html'].includes('id="node-actions"'))
     assert.ok(outputs['README.md'].includes('[![Blueprint dependency graph](dep_graph.svg)]('))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Blueprint Legend') && outputs['AUDIT_REPORT.html'].includes('dep_graph.html'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Modeling Assumptions') && outputs['AUDIT_REPORT.html'].includes('What Lean does not automatically check'))
-    assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('#print axioms'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('View axiom evidence'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
     // Layout: wide graphs, code or hidden KaTeX MathML must not widen the page, on screen or in print
@@ -763,24 +976,57 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
   const sampleGraphHtml = read('sample-dep-graph.html')
   assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
   assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
+})
 
-  // Validate every bundled paper.json manifest against the compiled Lean catalog so doc-gen4
-  // links, modules, file paths, and line numbers never drift out of sync.
-  for (const rel of ['scripts/paper-report/sample/paper.json', 'scripts/paper-report/cmop11/paper.json']) {
+test('both published reports and graphs use the matching compiled declarations', () => {
+  const blueprint = blueprintNodes(walkTex(join(root, 'blueprint/src/chapters')).map(file => readFileSync(file, 'utf8')))
+  for (const name of ['sample', 'cmop11']) {
+    const rel = 'scripts/paper-report/' + name + '/paper.json'
     const m = JSON.parse(readFileSync(join(root, rel), 'utf8'))
+    const html = read(name + '-report.html')
+    const graph = read(name + '-dep-graph.html')
+    const total = m.results.filter(r => r.status !== 'out_of_scope').length
+    assert.ok(html.includes(`Axiom check · Verified · ${total}/${total}`))
+    assert.ok(graph.includes('Axioms · Verified'))
+    const ids = new Set(m.results.map(r => r.id))
+    const anchors = m.results.map((r, i) => r.anchor ?? 'result-' + (i + 1))
+    assert.equal(new Set(anchors).size, m.results.length)
+    for (const anchor of anchors) assert.ok(html.includes(`id="${anchor}"`), anchor)
+    for (const page of [html, graph]) {
+      for (const script of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(script[1])
+      assert.ok(page.includes('website/catalog.json'))
+      assert.doesNotMatch(page, /View verbatim|depends on axioms:|Machine-extracted via InspectPaper/)
+      const { nodes } = JSON.parse(page.match(/const DATA = (.+);/)[1])
+      for (const e of m.errata.filter(e => e.resultId)) {
+        const targets = Object.values(nodes).filter(n => n.errataIds.includes(e.id))
+        assert.deepEqual(targets.map(n => n.id), [e.resultId], e.id)
+      }
+      for (const n of Object.values(nodes)) {
+        if (n.status === 'out_of_scope') continue
+        assert.equal(n.verification, 'Verified', n.id)
+        assert.deepEqual(n.axioms, data.byId.get(n.leanDecl).axioms, n.id)
+      }
+    }
     for (const n of m.libraryNodes ?? []) {
       const d = data.byId.get(n.id)
       assert.ok(d, `${rel}: unknown libraryNode ${n.id}`)
       if (n.module) assert.equal(d.file.name, n.module, `${rel}: wrong module for ${n.id}`)
+      if (n.blueprintLabel) assert.ok(blueprint.get(n.blueprintLabel)?.lean.includes(n.id), n.id)
     }
     for (const r of m.results ?? []) {
-      if (!r.leanDecl) continue
+      for (const id of r.dependsOn ?? []) assert.ok(ids.has(id), id)
+      for (const id of r.usesLibrary ?? []) assert.ok(m.libraryNodes.some(n => n.id === id), id)
+      if (r.status === 'out_of_scope') continue
       const d = data.byId.get(r.leanDecl)
       assert.ok(d, `${rel}: unknown result ${r.leanDecl}`)
+      assert.equal(r.kind, d.kind.toLowerCase(), r.leanDecl)
+      assert.ok(html.includes(`/blob/${publishedRevision ?? m.commit}/${d.file.path}#L${d.line}`))
+      assert.ok(html.includes(`${d.id} — [${d.axioms.join(', ')}]`), d.id)
       if (r.file) assert.equal(d.file.path, r.file, `${rel}: wrong file for ${r.leanDecl}`)
       if (r.line) assert.equal(d.line, r.line, `${rel}: wrong line for ${r.leanDecl}`)
     }
     for (const e of m.errata ?? []) {
+      if (e.resultId) assert.ok(ids.has(e.resultId), e.resultId)
       if (!e.leanDecl) continue
       const d = data.byId.get(e.leanDecl)
       assert.ok(d, `${rel}: unknown erratum ${e.leanDecl}`)
@@ -795,6 +1041,39 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
       if (w.line) assert.equal(d.line, w.line, `${rel}: wrong line for ${w.leanDecl}`)
     }
   }
+})
+
+test('CMOP11 summaries keep the source hypotheses and link each result to its own proof', () => {
+  const m = JSON.parse(readFileSync(join(root, 'scripts/paper-report/cmop11/paper.json'), 'utf8'))
+  const { outputs } = generateReport({ manifest: m, inspect: catalogInspection(data) })
+  assert.deepEqual(mathProblems(outputs['README.md']), [])
+  assert.ok(!m.errata.some(e => e.id === 'zero-sum-n-players'))
+  const zeroSum = m.errata.find(e => e.id === 'zero-sum-overstatement')
+  assert.equal(zeroSum.kind, 'counterexample')
+  assert.match(zeroSum.issue, /Footnote 8 .*any number of players/)
+  const results = new Map(m.results.map(r => [r.id, r]))
+  const paper = paperMaps(data).find(p => p.key === 'CMOP11')
+  const rows = [...paper.sections.flatMap(s => s.rows), ...paper.companion.rows]
+  for (const r of m.results) {
+    const row = rows.find(row => row.d.id === r.leanDecl)
+    assert.ok(row && r.label.includes(row.label), r.label)
+  }
+  const b3 = results.get('thmB_3')
+  assert.doesNotMatch(read('cmop11-report.html'), /\^<\/?em>/)
+  assert.equal(b3.anchor, 'result-12')
+  assert.equal(b3.leanDecl, paper.module + '.theoremB_3')
+  for (const text of [b3.summary, b3.statement]) {
+    assert.ok(text.includes(String.raw`\prod_i h_i > 1 + \sum_i (h_i^2 - 1)`))
+    assert.doesNotMatch(text, /at least three|two players with|h_1 \\ne h_2/i)
+  }
+  assert.ok(b3.statement.includes('h^M > 1 + M(h^2 - 1)'))
+  assert.match(results.get('prop4_1').statement, /nonempty finite player set/)
+  assert.match(results.get('thm5_2').statement, /finite nonempty profile space/)
+  assert.match(results.get('thm5_7').statement, /h \\ge 1/)
+  assert.match(results.get('thm6_3').statement, /nearest potential game/)
+  assert.ok(results.get('thm6_3').statement.includes(String.raw`2\alpha/\sqrt{h_m}`))
+  for (const id of ['thmB_2', 'corB_1']) assert.match(results.get(id).statement, /Haar-null/)
+  assert.match(results.get('companion_5_9').statement, /if and only if .*pure Nash equilibrium/)
 })
 
 test('the homepage lists games before support code, with counts and main results', () => {
@@ -827,6 +1106,15 @@ test('the start page separates using the library from working on it, with checke
   assert.ok(html.includes('pennies_no_pure_nash') && existsSync(root + 'tests/Formalize/Starter.lean'))
 })
 
+test('the About page names the authors and a contact, and only the footer links to it', () => {
+  const html = read('about.html')
+  for (const name of projectMeta.authors.map(fullName)) assert.ok(html.includes(name), name)
+  assert.ok(html.includes(`${projectMeta.repo}/issues`) && html.includes('not affiliated with or endorsed by Lean FRO') && html.includes('Soonho Kong'))
+  const home = read('index.html')
+  assert.ok(home.slice(home.indexOf('<footer>')).includes('href="about.html"'))
+  assert.ok(!home.slice(0, home.indexOf('<footer>')).includes('href="about.html"'))
+})
+
 test('unknown addresses get a site page, and shared links have a preview image', () => {
   const html = read('404.html')
   assert.ok(html.includes(`<base href="${pagesUrl}/">`) && html.includes('content="noindex"') && !html.includes('rel="canonical"'))
@@ -836,6 +1124,16 @@ test('unknown addresses get a site page, and shared links have a preview image',
   }
   const png = readFileSync(dist + 'social.png')
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
+})
+
+test('the logo spells the full library name for screen readers and follows the theme', () => {
+  for (const file of ['index.html', 'papers.html', 'sample-report.html']) {
+    const link = read(file).match(/<a class="brand"[^]*?<\/a>/)?.[0] ?? ''
+    assert.ok(link.includes('aria-label="GameTheoryLib"') && link.includes('<span>TheoryLib</span>'), file)
+    assert.ok(link.includes('currentColor') && !/<style|#[0-9a-f]{6}/.test(link), file)
+  }
+  assert.match(read('index.html'), /<link rel="icon" href="mark\.svg\?v=/)
+  assert.ok(read('mark.svg').includes('prefers-color-scheme: dark'))
 })
 
 test('each local page, script, image and fragment resolves', () => {
@@ -1020,6 +1318,32 @@ test('the \\uses arrows of the blueprint agree with the compiled Lean dependenci
   nodes.set(ce.label, { ...ce, statement: [...ce.statement, 'def:coarse-correlated-eq'] })
   assert.deepEqual(unsupportedArrows(nodes, data.byId, proseArrows),
     ['def:cmop-ce -> def:coarse-correlated-eq (statement): no Lean declaration of def:cmop-ce depends on def:coarse-correlated-eq'])
+})
+
+test('the blueprint separates static equilibrium from learning and one-step values from path costs', () => {
+  const chapter = name => blueprintNodes([readFileSync(join(root, 'blueprint/src/chapters', name), 'utf8')])
+  const games = chapter('03-static.tex')
+  const repeated = chapter('06-stochastic.tex')
+  assert.ok(games.get('def:coarse-correlated-eq').lean.includes('GameTheoryLib.StrategicGame.IsApproxCCE'))
+  assert.ok(repeated.get('def:deviation-loss').lean.includes('GameTheoryLib.StrategicGame.deviationLoss'))
+  assert.ok(repeated.get('thm:noregret-cce').statement.includes('def:coarse-correlated-eq'))
+
+  // A prerequisite can pass through a definition in a different chapter.
+  const nodes = blueprintNodes(walkTex(join(root, 'blueprint', 'src', 'chapters'))
+    .map(file => readFileSync(file, 'utf8')))
+  function prerequisites(label) {
+    const seen = new Set([label])
+    for (const id of seen) {
+      for (const dep of nodes.get(id).statement) seen.add(dep)
+    }
+    return seen
+  }
+  const contraction = prerequisites('lem:shapley-contraction')
+  assert.ok(contraction.has('def:shapley-operator') && contraction.has('def:stochastic-game'))
+  assert.ok(!contraction.has('def:trajectory-measure'))
+  const cost = prerequisites('def:discounted-cost')
+  assert.ok(cost.has('def:stochastic-play') && cost.has('def:stochastic-game') && cost.has('def:trajectory-measure'))
+  assert.ok(!cost.has('def:shapley-operator'))
 })
 
 test('the arrow check finds wrong, missing and circular arrows and stale exceptions', () => {
@@ -1244,6 +1568,19 @@ test('dependency graph preserves proof paths, stays compact, and provides pillar
   const localModules = new Set(data.files.map(f => f.name))
   const byModId = new Map(data.files.map(f => ['module-' + f.name, f]))
   const leanMod = id => byModId.get(id).imports.filter(name => localModules.has(name)).map(name => 'module-' + name)
+
+  // Check compiled transitive imports so a new helper cannot silently undo these boundaries.
+  for (const name of ['NormalForm.ApproximateNash', 'NormalForm.Correlated', 'MeanField.FinitePopulation',
+    'Repeated.Stochastic.NPlayer.BestResponse', 'Repeated.Learning.FictitiousPlay.Basic']) {
+    for (const dep of trace('module-GameTheoryLib.' + name, leanMod)) {
+      assert.ok(!dep.startsWith('module-GameTheoryLib.NormalForm.Potential.'), name + ' depends on ' + dep)
+    }
+  }
+  for (const name of ['FictitiousPlay', 'FictitiousPlayTwoPlayer']) {
+    const deps = trace('module-GameTheoryLib.Repeated.Learning.' + name, leanMod)
+    assert.ok(!deps.has('module-GameTheoryLib.NormalForm.Decomposition.Bimatrix'), name + ' depends on Bimatrix')
+  }
+
   assert.ok(gData.arch && Array.isArray(gData.arch.pillars) && gData.arch.pillars.length >= 4, 'Missing architecture pillar layers')
   const theoryIds = new Set(gData.arch.pillars.flatMap(p => p.modules))
   for (const f of data.files) {
@@ -1354,7 +1691,7 @@ test('robots.txt, sitemap.xml, and canonical links publish the custom domain', (
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap.xml')
-  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
+  for (const rel of ['', 'dependencies.html', 'examples.html', 'papers.html', 'formalize.html', 'progress.html', 'start.html', 'about.html', 'docs/', 'blueprint/', 'blueprint/dep_graph_document.html', 'blueprint.pdf', ...data.files.map(modulePage)]) {
     assert.ok(locs.includes(`${pagesUrl}/${rel}`), `Missing ${pagesUrl}/${rel} in sitemap.xml`)
   }
 })

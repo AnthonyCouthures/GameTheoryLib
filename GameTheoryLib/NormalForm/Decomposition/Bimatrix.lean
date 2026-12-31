@@ -32,6 +32,8 @@ theorem TwoPlayer.sum_eq {M : Type*} [AddCommMonoid M] (f : TwoPlayer → M) :
 
 namespace TwoPlayerGame
 
+universe u
+
 variable {A B : Type u} {U : Type*}
 
 /-- View a bimatrix as a fixed-action payoff vector. -/

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { brand } from './brand.mjs'
 import { projectMeta } from './meta.mjs'
 
 export const esc = text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -9,6 +9,9 @@ export const count = (n, kind) => `${n} ${kind}${n === 1 ? '' : 's'}`
 export const supportPillars = ['MathlibExtras', 'Examples']
 export const orderedPillars = data => [...data.pillars.filter(p => !supportPillars.includes(p)), ...supportPillars]
 export const repo = projectMeta.repo
+// Only deployed main builds can link to a known revision in the canonical repository.
+export const publishedRevision = process.env.GITHUB_REPOSITORY === new URL(repo).pathname.slice(1) &&
+  process.env.GITHUB_REF === 'refs/heads/main' ? process.env.GITHUB_SHA : null
 export const pagesUrl = projectMeta.pagesUrl
 export const docsIndex = 'docs/index.html'
 export const blueprintIndex = 'blueprint/index.html'
@@ -27,6 +30,7 @@ const paths = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   back: 'M20 12H4m7-7-7 7 7 7',
   north: 'M5 19 19 5M6 5h13v13',
+  chevron: 'm6 9 6 6 6-6',
   search: 'M16.5 16.5 21 21M18.5 10.5a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
   graph: 'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM7.5 18.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm15 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM12 8v3.5M4.5 15.5v-4h15v4',
   code: 'm7 6-6 6 6 6M17 6l6 6-6 6M14 4l-4 16',
@@ -44,8 +48,8 @@ const paths = {
   moon: 'M20.5 14.2A8.8 8.8 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z',
   github: 'M12 .8a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.56v-2.2c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.71 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.42.36.78 1.06.78 2.14v3.23c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .8Z',
 }
-export function icon(name, size = 18) {
-  const cls = name === 'north' ? ' class="ext"' : ''
+export function icon(name, size = 18, className = name === 'north' ? 'ext' : '') {
+  const cls = className ? ` class="${className}"` : ''
   return `<svg${cls} aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" ${name === 'github'
     ? 'fill="currentColor"' : 'stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'}><path d="${paths[name]}"/></svg>`
 }
@@ -72,12 +76,6 @@ const nav = [
   ['progress', 'progress.html', 'Progress'],
   ['start', 'start.html', 'Get Started'],
 ]
-
-// Inline copy of mark.svg, so that the logo can follow the theme.
-const markSvg = readFileSync(new URL('../assets/mark.svg', import.meta.url), 'utf8').trim()
-  .replaceAll('#4a237a', 'currentColor').replace('fill="#b01e6e"', 'class="mark-dot"')
-export const brand = (size = 26) => `<a class="brand" href="index.html">${
-  markSvg.replace('<svg ', `<svg class="mark" aria-hidden="true" width="${size}" height="${size}" `)}GameTheoryLib</a>`
 
 /** Switches between light and dark; theme.js handles the click and keeps the label current. */
 export const themeButton = (size = 18) => `<button type="button" id="theme" aria-label="Switch theme" title="Switch theme">${
@@ -110,10 +108,10 @@ export function layout(data, active, title, description, body, scripts = [], opt
 
   const header = `${opts.missing ? '' : '<a class="skip" href="#main">Skip to content</a>'}
 <header class="topbar"><div class="wrap bar">
-${brand()}
+${brand('index.html')}
 <nav id="nav" aria-label="Main">${nav.map(([id, href, name, children]) => {
   const current = id === active || children?.some(([child]) => child === active)
-  const linkHtml = `<a ${current ? 'aria-current="page"' : ''} href="${href}">${name}</a>`
+  const linkHtml = `<a ${current ? 'aria-current="page"' : ''} href="${href}">${name}${children ? icon('chevron', 12, 'nav-caret') : ''}</a>`
   if (!children) return linkHtml
   return `<div class="nav-drop">${linkHtml}<div class="nav-menu">${children.map(([child, url, label]) =>
     `<a href="${url}"${newTab(child)}>${label}${tabArrow(child)}</a>`).join('')}</div></div>`
@@ -127,19 +125,14 @@ ${themeButton()}
   const chrome = isCanvas ? `${header}\n${body}` : `${header}
 <main id="main">${banner}${body}</main>
 <footer><div class="wrap foot">
-  <div class="foot-brand">${brand(20)}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
+  <div class="foot-brand">${brand('index.html')}<span>Lean ${esc(data.lean)} · Mathlib · ${esc(projectMeta.license)}</span></div>
   <div class="foot-links">
+    <a href="index.html#cite">Cite</a>
     <a href="${docsIndex}"${newTab('docs')}>API Docs${tabArrow('docs')}</a>
     <a href="${blueprintIndex}"${newTab('blueprint')}>Blueprint${tabArrow('blueprint')}</a>
     <a href="${blueprintPdf}">PDF</a>
-    <a href="dependencies.html">Dependencies</a>
-    <a href="examples.html">Examples</a>
-    <a href="papers.html">Papers</a>
-    <a href="formalize.html">Formalize</a>
-    <a href="progress.html">Progress</a>
-    <a href="start.html">Get Started</a>
-    <a href="index.html#cite">Cite</a>
     <a href="${repo}" target="_blank" rel="noopener">GitHub ${icon('north', 12)}</a>
+    <a href="about.html">About</a>
   </div>
 </div></footer>`
 

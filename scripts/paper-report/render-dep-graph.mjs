@@ -1,5 +1,7 @@
+import { mark } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
-import { summarizeCounts } from './render-readme.mjs'
+import { getFindings, summarizeCounts } from './render-readme.mjs'
+import { modalAudit } from './verification.mjs'
 
 const esc = s => String(s ?? '')
   .replaceAll('&', '&amp;')
@@ -20,8 +22,6 @@ function repoBlobUrl(manifest, file, line) {
   const ref = manifest.commit || 'main'
   return `${base}/blob/${ref}/${file}${line ? '#L' + line : ''}`
 }
-
-const MARK_SVG = `<svg class="mark" aria-hidden="true" width="22" height="22" viewBox="0 0 42 42"><path d="M5 30 18 5l19 11-13 21L5 30l32-14M18 5l6 32" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2"/><circle cx="18" cy="5" r="4.3" fill="currentColor"/><circle cx="37" cy="16" r="4.3" fill="currentColor"/><circle cx="24" cy="37" r="4.3" fill="currentColor"/><circle cx="5" cy="30" r="4.3" fill="currentColor"/><circle cx="21.4" cy="22.8" r="4.3" class="mark-dot"/></svg>`
 
 /**
  * Render a full-viewport interactive classical Lean blueprint dependency graph (`dep_graph.html`),
@@ -50,10 +50,10 @@ export function renderDepGraphHtml(
 ) {
   const paper = manifest.paper ?? {}
   const counts = summarizeCounts(manifest)
-  const cleanAxioms = !graph.hasUnexpectedAxioms
+  const audit = graph.verification
   const svg = renderBlueprintSvg(graph, { interactive: true })
 
-  const errataById = Object.fromEntries((manifest.errata ?? []).map(e => [e.id, e]))
+  const errataById = Object.fromEntries(getFindings(manifest).map(e => [e.id, e]))
   const nodeData = Object.fromEntries(graph.nodes.map(n => [n.id, {
     id: n.id,
     label: n.label,
@@ -67,8 +67,7 @@ export function renderDepGraphHtml(
     blueprintUrl: n.isLibrary ? n.blueprintUrl : null,
     summary: n.summary,
     statement: n.statement,
-    axioms: n.axioms,
-    unexpectedAxioms: n.unexpectedAxioms,
+    ...modalAudit(n),
     errataIds: n.errataIds,
     preds: graph.preds.get(n.id) ?? [],
     succs: graph.succs.get(n.id) ?? [],
@@ -149,8 +148,8 @@ export function renderDepGraphHtml(
     }
     body > header a, body > header a:visited { margin: 0; color: var(--ink); text-decoration: none }
     .brand-mark { display: inline-flex; align-items: center; color: var(--plum); flex-shrink: 0 }
-    .brand-mark .mark-dot { fill: #b01e6e }
-    [data-theme="dark"] .brand-mark .mark-dot { fill: #f285bd }
+    .brand-mark .mark-accent { color: #b01e6e }
+    [data-theme="dark"] .brand-mark .mark-accent { color: #f285bd }
     .site-nav { display: flex; flex-wrap: wrap; gap: 0 20px; font: 14.5px/1.4 var(--sans) }
     .site-nav a { padding: 8px 0 }
     .site-nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
@@ -299,9 +298,9 @@ export function renderDepGraphHtml(
 <body>
 <header>
   <h1 id="doc_title">
-    <a class="brand-mark" href="${esc(homeHref || 'https://gametheorylib.org/')}" title="GameTheoryLib">${MARK_SVG}</a>
+    <a class="brand-mark" href="${esc(homeHref || 'https://gametheorylib.org/')}" title="GameTheoryLib">${mark(22)}</a>
     ${homeHref ? `<a href="${esc(homeHref)}">${esc(title)}</a>` : `<span>${esc(title)}</span>`}
-    <span class="ax-pill${cleanAxioms ? '' : ' warn'}">${cleanAxioms ? '0 sorry · standard axioms' : 'check axioms'}</span>
+    <span class="ax-pill${audit.status === 'Verified' ? '' : ' warn'}" title="${esc(audit.summary)} · ${esc(audit.source)}">Axioms · ${audit.status}</span>
   </h1>
   ${siteNavHtml || defaultNav}
   ${themeBtnHtml || builtInThemeBtn}
@@ -649,9 +648,9 @@ export function renderDepGraphHtml(
     const n = DATA.nodes[id];
     if (!n) return;
     actionsEl.style.display = 'none';
-    const axBadge = n.unexpectedAxioms.length
-      ? '<span class="pill pill-counterexample">Unexpected axioms: ' + escHtml(n.unexpectedAxioms.join(', ')) + '</span>'
-      : (n.leanDecl ? '<span class="pill pill-proved">Standard axioms only</span>' : '');
+    const axClass = n.verification === 'Failed' ? 'pill-counterexample' : 'pill-out_of_scope';
+    const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill ' + axClass + '">Axiom check · ' +
+      escHtml(n.axiomLabel) + '</span>';
     const errHtml = n.errataIds.map(eid => {
       const e = DATA.errata[eid];
       if (!e) return '';

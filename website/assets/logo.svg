@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.85 6.75 272.2 82.5" fill="none" stroke="#4a237a" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5">
+  <style>@media (prefers-color-scheme: dark) { svg { stroke: #c3a6f0 } .mark-accent { fill: #f285bd } }</style>
+  <path d="M70.9 29 38 10 5.1 29v38L38 86l32.9-19V48H54M85.5 12l30 72 30-72M100.5 48h30M145.5 84V12l30 38 30-38v72M224.8 12h46v72h-46M232.8 48h38"/>
+  <circle class="mark-accent" cx="38" cy="48" r="7" fill="#b01e6e" stroke="none"/>
+</svg>

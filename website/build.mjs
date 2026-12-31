@@ -7,11 +7,12 @@ import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
+import { about } from './lib/about.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
 import { formalize } from './lib/formalize.mjs'
 import { papers } from './lib/papers.mjs'
-import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo, themeButton } from './lib/html.mjs'
-import { buildGraph, renderDepGraphHtml, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
+import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, publishedRevision, repo, themeButton } from './lib/html.mjs'
+import { buildGraph, catalogInspection, renderDepGraphHtml, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -135,6 +136,7 @@ function sitemapXml(data) {
     'formalize.html',
     'progress.html',
     'start.html',
+    'about.html',
     'docs/',
     'blueprint/',
     'blueprint/dep_graph_document.html',
@@ -154,49 +156,37 @@ write('examples.html', examples(data))
 write('papers.html', papers(data))
 write('formalize.html', formalize(data))
 {
-  const sampleDir = root + 'scripts/paper-report/sample/'
-  const sampleManifest = JSON.parse(readFileSync(sampleDir + 'paper.json', 'utf8'))
-  const sampleAudit = existsSync(sampleDir + 'BLIND_AUDIT.md') ? readFileSync(sampleDir + 'BLIND_AUDIT.md', 'utf8') : ''
-  const sampleGraph = buildGraph(sampleManifest)
+  const inspect = catalogInspection(data)
   const tag = analyticsTag()
   const inject = html => tag ? html.replace(/<\/body>/i, `${tag}\n</body>`) : html
-  write('sample-report.html', inject(renderHtmlReport(sampleManifest, sampleGraph, {
-    blindAuditMd: sampleAudit,
-    graphHref: 'sample-dep-graph.html',
-    themeScript: '<script src="theme.js"></script>',
-    themeBtnHtml: themeButton(),
-    homeHref: 'index.html',
-    papersHref: 'papers.html',
-  })))
-  write('sample-dep-graph.html', inject(renderDepGraphHtml(sampleManifest, sampleGraph, {
-    reportHref: 'sample-report.html',
-    themeScript: '<script src="theme.js"></script>',
-    themeBtnHtml: themeButton(),
-    homeHref: 'index.html',
-    papersHref: 'papers.html',
-  })))
-  const cmopDir = root + 'scripts/paper-report/cmop11/'
-  if (existsSync(cmopDir + 'paper.json')) {
-    const cmopManifest = JSON.parse(readFileSync(cmopDir + 'paper.json', 'utf8'))
-    const cmopGraph = buildGraph(cmopManifest)
-    write('cmop11-report.html', inject(renderHtmlReport(cmopManifest, cmopGraph, {
-      graphHref: 'cmop11-dep-graph.html',
+  for (const name of ['sample', 'cmop11']) {
+    const dir = root + 'scripts/paper-report/' + name + '/'
+    const manifest = JSON.parse(readFileSync(dir + 'paper.json', 'utf8'))
+    if (publishedRevision) {
+      manifest.commit = publishedRevision
+      manifest.gtlRev = publishedRevision
+    }
+    const graph = buildGraph(manifest, inspect)
+    const audit = graph.verification
+    if (audit.status !== 'Verified') {
+      throw new Error(`${name}: ${audit.summary} — ${[...audit.missing, ...graph.unexpectedAxioms].join(', ')}`)
+    }
+    const options = {
       themeScript: '<script src="theme.js"></script>',
       themeBtnHtml: themeButton(),
       homeHref: 'index.html',
       papersHref: 'papers.html',
-    })))
-    write('cmop11-dep-graph.html', inject(renderDepGraphHtml(cmopManifest, cmopGraph, {
-      reportHref: 'cmop11-report.html',
-      themeScript: '<script src="theme.js"></script>',
-      themeBtnHtml: themeButton(),
-      homeHref: 'index.html',
-      papersHref: 'papers.html',
-    })))
+      reportHref: name + '-report.html',
+      graphHref: name + '-dep-graph.html',
+    }
+    const blindAuditMd = existsSync(dir + 'BLIND_AUDIT.md') ? readFileSync(dir + 'BLIND_AUDIT.md', 'utf8') : ''
+    write(options.reportHref, inject(renderHtmlReport(manifest, graph, { ...options, blindAuditMd })))
+    write(options.graphHref, inject(renderDepGraphHtml(manifest, graph, options)))
   }
 }
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('about.html', about(data))
 write('404.html', notFound())
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
 write('sitemap.xml', sitemapXml(data))

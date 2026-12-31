@@ -2,6 +2,8 @@ import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { parseArgs } from 'node:util'
+import { checkBibliography, collectReferences } from './scripts/check-references.mjs'
+import { stripTexComments } from './website/lib/blueprint-uses.mjs'
 import { hasFreshCatalog, refreshCatalogAsync, resolveLeanEnv, root } from './website/lib/catalog.mjs'
 
 const { values } = parseArgs({
@@ -145,11 +147,29 @@ function checkExactSet(errors, file, actual, expected) {
   }
 }
 
+const maxModuleLines = 650
+
 /** Mechanical conventions from ARCHITECTURE.md, CONTRIBUTING.md, and AGENTS.md. */
 function checkConventions() {
   const errors = []
+  const citations = new Map()
   const leanFiles = ['GameTheoryLib.lean', ...walkLean('GameTheoryLib').sort()]
   const subdirs = walkDirs('GameTheoryLib')
+
+  // Check the files themselves. An umbrella generated from its children would
+  // otherwise accept a new map and its matching public import together.
+  const legacyMaps = new Set([
+    'GameTheoryLib/Papers/Candogan2011.lean',
+    'GameTheoryLib/Papers/MondererShapley1996b.lean',
+  ])
+  for (const file of leanFiles) {
+    if (file.startsWith('GameTheoryLib/Papers/') && !legacyMaps.has(file)) {
+      errors.push(`${file}: GameTheoryLib/Papers/ is frozen. Put new papers in a downstream Lean project.`)
+    }
+  }
+  for (const file of legacyMaps) {
+    if (!leanFiles.includes(file)) errors.push(`${file}: missing frozen legacy paper map`)
+  }
 
   // Every subdirectory D under GameTheoryLib/ must have a sibling umbrella D.lean.
   const umbrellaFiles = new Set(['GameTheoryLib.lean'])
@@ -170,10 +190,14 @@ function checkConventions() {
         expected.add(moduleName(dir + '/' + entry.name))
       }
     }
+    // This path publicly imported general fictitious play before the module split.
+    if (dir === 'GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer') {
+      expected.add('GameTheoryLib.Repeated.Learning.FictitiousPlay')
+    }
     expectedUmbrellaImports.set(umbrella, expected)
   }
 
-  // Root exports theory only. Papers can use example leaves, never the reverse.
+  // Root exports theory only. Legacy maps can use example leaves, never the reverse.
   const optIn = new Set(['Examples', 'Papers'])
   const expectedRoot = new Set()
   for (const entry of readdirSync(root + 'GameTheoryLib', { withFileTypes: true })) {
@@ -188,6 +212,11 @@ function checkConventions() {
 
   for (const file of leanFiles) {
     const text = readNormalized(file)
+    // Count physical source lines, including documentation and blank lines.
+    const lines = text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+    if (lines > maxModuleLines) {
+      errors.push(`${file}: ${lines} lines (limit ${maxModuleLines}). Split the module into focused files under a sibling umbrella.`)
+    }
     const stripped = stripLeanComments(text)
     const strippedLines = stripped.split('\n')
     const codeLines = strippedLines
@@ -198,6 +227,7 @@ function checkConventions() {
       errors.push(`${file}:1: expected Lean 4 \`module\` header`)
     }
 
+    collectReferences(text, file, citations)
     const modDoc = extractModuleDoc(text)
     if (!modDoc) {
       errors.push(`${file}: missing module docstring (\`/-! ... -/\`)`)
@@ -231,15 +261,17 @@ function checkConventions() {
       errors.push(`${file}: missing \`public section\` or \`@[expose] public section\``)
     }
 
+    const owner = file.split('/')[1]
     for (const { line, num } of codeLines) {
-      const m = line.match(/^(?:public\s+)?import\s+([A-Za-z0-9_.']+)$/)
+      const m = line.match(/^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.']+)$/)
       if (m && umbrellaModules.has(m[1])) {
         errors.push(`${file}:${num}: leaf module must not import umbrella barrel \`${m[1]}\``)
       }
       if (m?.[1].startsWith('GameTheoryLib.')) {
-        const owner = file.split('/')[1]
         const target = m[1].split('.')[1]
-        if (optIn.has(target) && owner !== target && owner !== 'Papers') {
+        if (owner === 'MathlibExtras' && target !== 'MathlibExtras') {
+          errors.push(`${file}:${num}: MathlibExtras cannot import ${m[1]}. Move the game-specific result to its owning pillar.`)
+        } else if (optIn.has(target) && owner !== target && owner !== 'Papers') {
           errors.push(`${file}:${num}: cannot import ${m[1]} from ${owner}`)
         }
       }
@@ -289,38 +321,7 @@ function checkConventions() {
     }
   }
 
-  // Keep reference tables and bibliography sorted alphabetically by citation key,
-  // and reject duplicate `#print axioms` lines in Audit.lean.
-  const cmpKey = (a, b) => {
-    const la = a.toLowerCase()
-    const lb = b.toLowerCase()
-    return la < lb ? -1 : la > lb ? 1 : a < b ? -1 : a > b ? 1 : 0
-  }
-
-  const bibKeys = [...readNormalized('blueprint/src/references.bib').matchAll(/^@\w+\{([^,\s]+)\s*,/gm)].map(m => m[1])
-  for (let i = 1; i < bibKeys.length; i++) {
-    const order = cmpKey(bibKeys[i - 1], bibKeys[i])
-    if (order === 0) errors.push(`blueprint/src/references.bib: duplicate citation key \`${bibKeys[i]}\``)
-    else if (order > 0) errors.push(`blueprint/src/references.bib: keep citation keys sorted alphabetically (\`${bibKeys[i - 1]}\` before \`${bibKeys[i]}\`)`)
-  }
-
-  const refLines = readNormalized('REFERENCES.md').split('\n')
-  for (let i = 0; i < refLines.length; i++) {
-    if (refLines[i].startsWith('| Key |') && refLines[i + 1]?.startsWith('|---')) {
-      let prev = null
-      for (i += 2; i < refLines.length && refLines[i].startsWith('|'); i++) {
-        const m = refLines[i].match(/^\|\s*`\[([^\]]+)\]`\s*\|/)
-        if (!m) continue
-        const key = m[1]
-        if (prev !== null) {
-          const order = cmpKey(prev, key)
-          if (order === 0) errors.push(`REFERENCES.md:${i + 1}: duplicate citation key \`[${key}]\``)
-          else if (order > 0) errors.push(`REFERENCES.md:${i + 1}: keep table sorted alphabetically by citation key (\`[${prev}]\` before \`[${key}]\`)`)
-        }
-        prev = key
-      }
-    }
-  }
+  checkReferences(errors, citations)
 
   const seenAxioms = new Set()
   for (const [idx, line] of readNormalized('Audit.lean').split('\n').entries()) {
@@ -337,6 +338,20 @@ function checkConventions() {
     console.error('\nConvention check failed:')
     for (const err of errors) console.error('  ' + err)
     process.exit(1)
+  }
+}
+
+function checkReferences(errors, citations) {
+  const bibKeys = checkBibliography(errors, citations, readNormalized('REFERENCES.md'),
+    readNormalized('blueprint/src/references.bib'))
+
+  for (const name of readdirSync(root + 'blueprint/src/chapters').filter(f => f.endsWith('.tex'))) {
+    const file = 'blueprint/src/chapters/' + name
+    for (const [, keys] of stripTexComments(readNormalized(file)).matchAll(/\\cite(?:\[[^\]]*\])?\{([^}]+)\}/g)) {
+      for (const key of keys.split(',').map(s => s.trim())) {
+        if (!bibKeys.includes(key)) errors.push(`${file}: unknown BibTeX key ${key}`)
+      }
+    }
   }
 }
 

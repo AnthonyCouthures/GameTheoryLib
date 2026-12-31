@@ -1,7 +1,7 @@
 module
 
 public import GameTheoryLib.Examples.NormalForm.Coordination
-public import GameTheoryLib.Repeated.Learning.FictitiousPlay
+public import GameTheoryLib.Repeated.Learning.FictitiousPlay.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 
 import Mathlib.Analysis.SpecificLimits.Basic

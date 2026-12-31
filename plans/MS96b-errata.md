@@ -20,8 +20,10 @@ The two conjectures of Remark 3 are not proved in the paper. We did not check la
 ## Belief index
 
 The definition of the beliefs sums $y(t)$ over $s=1,\dots,t$. It must sum $y(s)$, as (1.2)
-shows. In [FictitiousPlay.lean](../GameTheoryLib/Repeated/Learning/FictitiousPlay.lean),
-`beliefs` is the average of the past actions, and `convergesInBeliefs_iff_cesaro` proves
+shows. In [Basic.lean](../GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.lean),
+`beliefs` is the average of the past actions. In
+[Cesaro.lean](../GameTheoryLib/Repeated/Learning/FictitiousPlay/Cesaro.lean),
+`convergesInBeliefs_iff_cesaro` proves
 Lemma 1 directly in the $\varepsilon$-equilibrium / eq. (1.1) formulation.
 
 ## Second-order error
@@ -88,7 +90,7 @@ parenthesis on transformed games uses the claim.
 The two-player improvement principle cited in Remark 3 and its consequence (no simultaneous
 switches in a finite identical-payoff two-player game implies eventual constancy at a pure Nash
 equilibrium) do hold and are proved in
-[FictitiousPlayTwoPlayer.lean](../GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.lean)
+[Switching.lean](../GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer/Switching.lean)
 (`payoff₁_lt_of_switch`, `payoff₂_lt_of_switch`, `eventually_const_of_no_simultaneous_switch`).
 The two conjectures at the end of Remark 3 are not formalized. Neither are the statement of Deschamps that
 the FPP is not invariant, and footnote 7, that the principle holds for more players with joint beliefs.

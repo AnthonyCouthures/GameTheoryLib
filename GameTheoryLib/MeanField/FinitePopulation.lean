@@ -2,7 +2,7 @@ module
 
 public import GameTheoryLib.MathlibExtras.EmpiricalLaw
 public import GameTheoryLib.MeanField.Flow
-public import GameTheoryLib.NormalForm.Potential.Approximate
+public import GameTheoryLib.NormalForm.ApproximateNash
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.SpecificLimits.Basic
