@@ -1271,19 +1271,22 @@ test('the blueprint separates static equilibrium from learning and one-step valu
   assert.ok(repeated.get('def:deviation-loss').lean.includes('GameTheoryLib.StrategicGame.deviationLoss'))
   assert.ok(repeated.get('thm:noregret-cce').statement.includes('def:coarse-correlated-eq'))
 
-  // Follow statement dependencies within Chapter 6, including indirect ones.
+  // A prerequisite can pass through a definition in a different chapter.
+  const nodes = blueprintNodes(walkTex(join(root, 'blueprint', 'src', 'chapters'))
+    .map(file => readFileSync(file, 'utf8')))
   function prerequisites(label) {
     const seen = new Set([label])
     for (const id of seen) {
-      for (const dep of repeated.get(id)?.statement ?? []) seen.add(dep)
+      for (const dep of nodes.get(id).statement) seen.add(dep)
     }
     return seen
   }
   const contraction = prerequisites('lem:shapley-contraction')
-  assert.ok(contraction.has('def:stochastic-game'))
+  assert.ok(contraction.has('def:shapley-operator') && contraction.has('def:stochastic-game'))
   assert.ok(!contraction.has('def:trajectory-measure'))
   const cost = prerequisites('def:discounted-cost')
-  assert.ok(cost.has('def:stochastic-game') && cost.has('def:trajectory-measure'))
+  assert.ok(cost.has('def:stochastic-play') && cost.has('def:stochastic-game') && cost.has('def:trajectory-measure'))
+  assert.ok(!cost.has('def:shapley-operator'))
 })
 
 test('the arrow check finds wrong, missing and circular arrows and stale exceptions', () => {
