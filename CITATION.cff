@@ -11,17 +11,24 @@ abstract: >
   GameTheoryLib is a Lean 4 / Mathlib library providing machine-checked
   formalizations of the mathematical foundations of game theory, oriented
   toward dynamic games, control systems, optimization, and information theory.
-  It covers strategic, two-player, zero-sum, mixed, constrained, Stackelberg,
-  and quadratic games; Sion and von Neumann minimax theorems; dominance
-  elimination, unilateral improvement dynamics, potential and congestion games,
-  variational inequalities on Hilbert spaces, and harmonic/Hodge game
-  decomposition; causal observations and policy refinements, finite-horizon
-  minimax dynamic programming, feedback Nash equilibria, controlled
-  safety/reachability, and noiseless invariance covers; discounted zero-sum
-  stochastic games (Shapley's theorem) and finite-time no-regret learning
-  (Hedge, coarse correlated equilibria, and empirical zero-sum saddles); and
-  finite extensive-form game trees, strategic reduction, behavioral strategies,
-  perfect recall, and Kuhn's theorem.
+  It covers strategic, two-player, zero-sum, mixed, correlated, constrained,
+  Stackelberg, quadratic, and continuous games; Nash, Glicksberg, Sion, and
+  von Neumann theorems; dominance elimination, improvement dynamics, potential
+  and congestion games, price of anarchy, variational inequalities, and
+  harmonic/Hodge game decomposition; finite-horizon dynamic games, causal
+  observations, minimax dynamic programming, feedback Nash equilibria,
+  controlled invariance, and zero-sum / coupled non-zero-sum LQ Riccati
+  control; extensive-form game trees, perfect recall, Kuhn's theorem, and
+  subgame perfection; static decentralized teams (Radner optimality),
+  statistical experiments (Blackwell comparison), Bayesian persuasion, and
+  cheap talk; discounted repeated games with perfect, public, and private
+  monitoring (folk theorems and self-generation), stochastic games (Shapley's
+  theorem, Markov potential games, and stochastic folk theorems), Blackwell
+  approachability, repeated games with incomplete information
+  (Aumann-Maschler), and no-regret / regularized learning; discrete-time mean
+  field games; coalitional (TU) games (core, Shapley value, convex games, and
+  Bondareva-Shapley); and population games (evolutionary stability and
+  replicator dynamics).
 authors:
   - family-names: Munif
     given-names: Hassan
@@ -39,7 +46,13 @@ keywords:
   - dynamic games
   - extensive-form games
   - stochastic games
+  - repeated games
+  - mean field games
+  - coalitional games
+  - population games
+  - potential games
   - no-regret learning
+  - bayesian persuasion
   - minimax
   - control theory
   - optimization

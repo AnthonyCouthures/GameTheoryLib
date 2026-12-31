@@ -28,6 +28,7 @@ variable {X E : Type*}
 
 variable [MeasurableSpace X]
 
+/-- Taking the first `n` coordinates of a sequence is measurable. -/
 @[fun_prop]
 theorem measurable_past (n : ℕ) : Measurable (past (X := X) n) :=
   Measurable.of_eval fun i => measurable_pi_apply i.val

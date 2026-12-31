@@ -390,7 +390,7 @@ nonzero.
   The [zero-sum and identical-interest split](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
   gives all nine dimensions in Table 4 for $h\geq 1$.
   The [nearest potential and harmonic games](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
-  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/Potential/Approximate.lean)
+  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/ApproximateNash.lean)
   transfers pure and mixed equilibrium bounds in either direction.
   [Pareto existence](GameTheoryLib/NormalForm/Pareto.lean) and
   [negative regret](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
@@ -1141,7 +1141,7 @@ but a partial message is an equilibrium and helps both players. A sender can hav
   [potential of the mixed extension](GameTheoryLib/NormalForm/Potential/Mixed.lean) with the
   same weights.
 - [x] **Learn in finite potential games.** The beliefs of every
-  [fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean)
+  [fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay/Potential.lean)
   are eventually an $\varepsilon$-equilibrium for each $\varepsilon>0$.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
@@ -1168,7 +1168,7 @@ bound (1.6) of `[MS96b]` is too small, and a
 disproves Remark 3's claim that FPPS is invariant under strictly increasing transformations.
 All five numbered/named results and remarks of `[MS96b]` (including Lemma 1 and Miyasawa's
 theorem for nondegenerate 2×2 games in
-[FictitiousPlayTwoPlayer.lean](GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.lean))
+[Miyasawa.lean](GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer/Miyasawa.lean))
 are mapped in [MondererShapley1996b.lean](GameTheoryLib/Papers/MondererShapley1996b.lean); see the
 [errata and proof notes](plans/MS96b-errata.md).
 

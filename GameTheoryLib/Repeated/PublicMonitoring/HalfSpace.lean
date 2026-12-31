@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Repeated.Discounted.MixedMinmax
 public import GameTheoryLib.Repeated.PublicMonitoring.Compact
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.LinearAlgebra.Matrix.DotProduct

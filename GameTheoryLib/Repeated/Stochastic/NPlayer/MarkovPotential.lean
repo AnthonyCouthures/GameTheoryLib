@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.NormalForm.Potential.Basic
 public import GameTheoryLib.Repeated.Stochastic.NPlayer.BestResponse
 
 import GameTheoryLib.NormalForm.Potential.Mixed
@@ -37,7 +38,8 @@ Multi-Agent Policy Gradient in Markov Potential Games* (arXiv:2106.01969v4), Def
 
 Reference: Ding, Wei, Zhang & Jovanovic, *Independent Policy Gradient for Large-Scale Markov
 Potential Games* (arXiv:2202.04129v3), Lemma 18, for payoffs between zero and one. -/
-theorem IsMarkovPotential.iConvexComb_sub_le (hΦ : G.IsMarkovPotential Φ)
+theorem IsMarkovPotential.iConvexComb_sub_le {Φ : S → Policy S A → ℝ} {R : ℝ}
+    (hΦ : G.IsMarkovPotential Φ)
     (hR : ∀ s a i, |G.payoff s a i| ≤ R) (μ : StdSimplex ℝ S) (π π' : Policy S A) :
     (μ.iConvexComb fun s => Φ s π') - (μ.iConvexComb fun s => Φ s π) ≤
       2 * Fintype.card N * R / (1 - G.discount) := by

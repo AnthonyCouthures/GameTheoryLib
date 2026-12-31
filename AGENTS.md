@@ -44,6 +44,27 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 - If pausing before completion, record the first unfinished proof in the subphase
   notes; never commit `sorry` or `admit`.
 
+## Formalizing a paper
+
+- Start every new paper, including foundational papers, in a downstream Lean
+  project in the author's repository or [GameTheoryLib/papers](https://github.com/GameTheoryLib/papers).
+  Pin a GameTheoryLib commit, import its public API and check the paper in
+  its own project. Keep edition notes, specialized models, notation, local
+  proofs, numbered statements and errata there.
+- Search Mathlib and GameTheoryLib first. Propose independently useful code
+  in a separate library PR with a citation and consumer test. Put general
+  mathematics in `MathlibExtras/`, reusable game theory in its owning pillar,
+  and reusable games or counterexamples in `Examples/`. After merge, update
+  the downstream pin and use the public declarations.
+- Prove each needed premise or expose it as an explicit Lean hypothesis and
+  report the claim as conditional. Never introduce an axiom, `sorry` or
+  `admit` for missing material. Record excluded items and reasons separately.
+- `GameTheoryLib/Papers/` is frozen to `Candogan2011` and
+  `MondererShapley1996b`. Maintain the existing wrappers only. Do not add
+  maps or numbered results, or rebuild CMOP11 downstream. See the
+  [architecture policy](ARCHITECTURE.md#paper-formalizations) and
+  [listing workflow](website/README.md#adding-a-formalized-paper).
+
 ## Before writing a declaration
 
 - **Reuse Mathlib first.** Search Mathlib and `GameTheoryLib/` before defining anything
@@ -58,6 +79,9 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   measure-theory lemmas in `GameTheoryLib/MathlibExtras/` under
   `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean` in
   `GameTheoryLib.MathlibExtras.Trajectory`) rather than inside game files.
+  Within GameTheoryLib these modules may import only other
+  `GameTheoryLib.MathlibExtras.*` leaves. Put game-specific applications in
+  the owning pillar.
   For multi-file subfolders, follow Mathlib's `Defs.lean` (minimal definitions +
   trivial `rfl` lemmas) vs. `Basic.lean` (definitions + initial API) convention.
 - **Keep theory, umbrellas, and examples separate.** Every subdirectory `D/`

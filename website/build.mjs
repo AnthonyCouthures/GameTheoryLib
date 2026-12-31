@@ -2,16 +2,17 @@ import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { basename, extname, normalize, resolve } from 'node:path'
+import { basename, extname, normalize, resolve, sep } from 'node:path'
 import { addReferences, bibliography, finishPage } from './lib/blueprint.mjs'
 import { catalog, root, searchIndex } from './lib/catalog.mjs'
 import { home } from './lib/home.mjs'
 import { dependencies, graphData } from './lib/dependencies.mjs'
+import { about } from './lib/about.mjs'
 import { examples, progress, start } from './lib/guides.mjs'
 import { formalize } from './lib/formalize.mjs'
 import { papers } from './lib/papers.mjs'
-import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, repo, themeButton } from './lib/html.mjs'
-import { buildGraph, renderDepGraphHtml, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
+import { analyticsTag, codebox, esc, layout, link, modulePage, pagesUrl, publishedRevision, repo, themeButton } from './lib/html.mjs'
+import { buildGraph, catalogInspection, renderDepGraphHtml, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
 
 const data = catalog(process.argv.includes('--refresh'))
 const assets = root + 'website/assets/'
@@ -34,7 +35,7 @@ const versions = new Map()
  * browsers keep files for ten minutes, so without it a new page can load with old styles.
  */
 export function versioned(html) {
-  return html.replace(/\b(href|src)="((?:\.\.\/)?)([\w-]+\.(?:css|js|svg))"/g, (full, attr, up, name) =>
+  return html.replace(/\b(href|src|data-src)="((?:\.\.\/)?)([\w-]+\.(?:css|js|svg))"/g, (full, attr, up, name) =>
     versions.has(name) ? `${attr}="${up}${name}?v=${versions.get(name)}"` : full)
 }
 function write(name, content) {
@@ -48,7 +49,7 @@ function write(name, content) {
 }
 
 function localizeSubpage(html, selfHref) {
-  return html.replace(/\b(href|src)="([^"]+)"/g, (full, attr, url) => {
+  return html.replace(/\b(href|src|data-src)="([^"]+)"/g, (full, attr, url) => {
     if (url.startsWith('https://') || url.startsWith('http://') || url.startsWith('#') || url.startsWith('../')) {
       return full
     }
@@ -135,6 +136,7 @@ function sitemapXml(data) {
     'formalize.html',
     'progress.html',
     'start.html',
+    'about.html',
     'docs/',
     'blueprint/',
     'blueprint/dep_graph_document.html',
@@ -146,7 +148,7 @@ function sitemapXml(data) {
 }
 
 for (const name of readdirSync(assets)) write(name, readFileSync(assets + name))
-write('search-index.js', 'const searchIndex = ' + JSON.stringify(searchIndex(data)) + '\n')
+write('search-index.js', 'globalThis.searchIndex = ' + JSON.stringify(searchIndex(data)) + '\n')
 write('graph-data.js', 'const graphData = ' + JSON.stringify(graphData(data)) + '\n')
 write('index.html', home(data))
 write('dependencies.html', dependencies(data))
@@ -154,49 +156,37 @@ write('examples.html', examples(data))
 write('papers.html', papers(data))
 write('formalize.html', formalize(data))
 {
-  const sampleDir = root + 'scripts/paper-report/sample/'
-  const sampleManifest = JSON.parse(readFileSync(sampleDir + 'paper.json', 'utf8'))
-  const sampleAudit = existsSync(sampleDir + 'BLIND_AUDIT.md') ? readFileSync(sampleDir + 'BLIND_AUDIT.md', 'utf8') : ''
-  const sampleGraph = buildGraph(sampleManifest)
+  const inspect = catalogInspection(data)
   const tag = analyticsTag()
   const inject = html => tag ? html.replace(/<\/body>/i, `${tag}\n</body>`) : html
-  write('sample-report.html', inject(renderHtmlReport(sampleManifest, sampleGraph, {
-    blindAuditMd: sampleAudit,
-    graphHref: 'sample-dep-graph.html',
-    themeScript: '<script src="theme.js"></script>',
-    themeBtnHtml: themeButton(),
-    homeHref: 'index.html',
-    papersHref: 'papers.html',
-  })))
-  write('sample-dep-graph.html', inject(renderDepGraphHtml(sampleManifest, sampleGraph, {
-    reportHref: 'sample-report.html',
-    themeScript: '<script src="theme.js"></script>',
-    themeBtnHtml: themeButton(),
-    homeHref: 'index.html',
-    papersHref: 'papers.html',
-  })))
-  const cmopDir = root + 'scripts/paper-report/cmop11/'
-  if (existsSync(cmopDir + 'paper.json')) {
-    const cmopManifest = JSON.parse(readFileSync(cmopDir + 'paper.json', 'utf8'))
-    const cmopGraph = buildGraph(cmopManifest)
-    write('cmop11-report.html', inject(renderHtmlReport(cmopManifest, cmopGraph, {
-      graphHref: 'cmop11-dep-graph.html',
+  for (const name of ['sample', 'cmop11']) {
+    const dir = root + 'scripts/paper-report/' + name + '/'
+    const manifest = JSON.parse(readFileSync(dir + 'paper.json', 'utf8'))
+    if (publishedRevision) {
+      manifest.commit = publishedRevision
+      manifest.gtlRev = publishedRevision
+    }
+    const graph = buildGraph(manifest, inspect)
+    const audit = graph.verification
+    if (audit.status !== 'Verified') {
+      throw new Error(`${name}: ${audit.summary} — ${[...audit.missing, ...graph.unexpectedAxioms].join(', ')}`)
+    }
+    const options = {
       themeScript: '<script src="theme.js"></script>',
       themeBtnHtml: themeButton(),
       homeHref: 'index.html',
       papersHref: 'papers.html',
-    })))
-    write('cmop11-dep-graph.html', inject(renderDepGraphHtml(cmopManifest, cmopGraph, {
-      reportHref: 'cmop11-report.html',
-      themeScript: '<script src="theme.js"></script>',
-      themeBtnHtml: themeButton(),
-      homeHref: 'index.html',
-      papersHref: 'papers.html',
-    })))
+      reportHref: name + '-report.html',
+      graphHref: name + '-dep-graph.html',
+    }
+    const blindAuditMd = existsSync(dir + 'BLIND_AUDIT.md') ? readFileSync(dir + 'BLIND_AUDIT.md', 'utf8') : ''
+    write(options.reportHref, inject(renderHtmlReport(manifest, graph, { ...options, blindAuditMd })))
+    write(options.graphHref, inject(renderDepGraphHtml(manifest, graph, options)))
   }
 }
 write('progress.html', progress(data))
 write('start.html', start(data))
+write('about.html', about(data))
 write('404.html', notFound())
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${pagesUrl}/sitemap.xml\n`)
 write('sitemap.xml', sitemapXml(data))
@@ -309,21 +299,26 @@ if (serving) {
 
   function resolveUnder(baseDir, subPath) {
     let candidate = resolve(baseDir, subPath)
-    if (!candidate.startsWith(baseDir) || !existsSync(candidate)) return null
+    if ((candidate !== baseDir && !candidate.startsWith(baseDir + sep)) || !existsSync(candidate)) return null
     if (statSync(candidate).isDirectory()) candidate = resolve(candidate, 'index.html')
     return existsSync(candidate) && statSync(candidate).isFile() ? candidate : null
   }
 
   const server = createServer((req, res) => {
-    let raw = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '')
+    let raw
+    try {
+      raw = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '')
+    } catch {
+      return res.writeHead(400).end('Bad request')
+    }
     if (!raw || raw.endsWith('/')) raw += 'index.html'
     const safe = normalize(raw).replaceAll('\\', '/')
     if (safe.startsWith('..')) return res.writeHead(403).end('Forbidden')
-    // The relative links on blueprint pages only resolve below `/blueprint/`.
-    if (safe === 'blueprint') return res.writeHead(302, { Location: '/blueprint/' }).end()
+    // Relative links on doc-gen4 and blueprint pages only resolve below `/docs/` and `/blueprint/`.
+    if (safe === 'blueprint' || safe === 'docs') return res.writeHead(302, { Location: `/${safe}/` }).end()
     let filePath = null
-    if (hasBuiltDocs && (safe === 'docs' || safe.startsWith('docs/'))) {
-      filePath = resolveUnder(docsRoot, safe === 'docs' ? 'index.html' : safe.slice(5))
+    if (hasBuiltDocs && safe.startsWith('docs/')) {
+      filePath = resolveUnder(docsRoot, safe.slice(5))
     } else if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/')) {
       filePath = resolveUnder(bpWebRoot, safe.slice(10))
     } else if (hasBuiltBlueprintPdf && safe === 'blueprint.pdf') {
@@ -337,7 +332,7 @@ if (serving) {
     res.writeHead(200, { 'Content-Type': types[extname(filePath)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
     const isBlueprintPage = hasBuiltBlueprintWeb && safe.startsWith('blueprint/') && extname(filePath) === '.html'
     if (hasBuiltBlueprintWeb && safe.startsWith('blueprint/' + statementsDir)) return res.end(finishStatements(readFileSync(filePath, 'utf8')))
-    res.end(isBlueprintPage ? finishPage(basename(filePath), readFileSync(filePath, 'utf8')) : readFileSync(filePath))
+    res.end(isBlueprintPage ? versioned(finishPage(basename(filePath), readFileSync(filePath, 'utf8'))) : readFileSync(filePath))
   })
   // A second double-click should never open an unrelated service on the default port.
   server.once('error', error => {

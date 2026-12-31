@@ -19,6 +19,8 @@ namespace GameTheoryLib.ZeroSumGame
 
 open Convexity MathlibExtras
 
+universe u v
+
 variable {U : Type u} {W : Type v} (G : ZeroSumGame U W ℝ)
 
 /-- Expected cost of independent draws. First average each row against `q`,

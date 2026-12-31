@@ -10,7 +10,7 @@ export function shareBox() {
     <p>All community paper formalizations go through ${link(papersArchiveRepo, 'GameTheoryLib/papers')} (reviewed by maintainers — never auto-merged). Submit a version-pinned folder (<code>papers/&lt;Key&gt;/</code>) via pull request so CI verifies zero <code>sorry</code> and standard axioms and publishes your Audit Report and Blueprint Graph at <code>gametheorylib.org/papers/&lt;Key&gt;/</code> — or open an issue there if you prefer help packaging your files or linking your own repository.</p>
     <div class="paper-invite-actions"><a class="button primary" href="${papersArchiveRepo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Submit a paper (PR) ${icon('north', 14)}</a>
     <a class="button" href="${papersArchiveRepo}/issues/new?template=submit-paper.yml" target="_blank" rel="noopener">Submit via issue ${icon('north', 14)}</a></div>
-    <p>Did you prove a general lemma, a short example or a classic result on the way? ${link(`${repo}/blob/main/CONTRIBUTING.md#contribute-results-from-a-paper`, 'Contribute it to the library')}</p>
+    <p>Have a theorem or worked game that other projects can reuse? ${link(`${repo}/blob/main/CONTRIBUTING.md#contribute-results-from-a-paper`, 'Propose a separate library contribution')}.</p>
     <details class="guide-sub"><summary>Add the “Built with GameTheoryLib” badge to your README</summary>
       <p>Tag your repository with the <code>gametheorylib</code> GitHub topic, include an open-source <code>LICENSE</code> (e.g. Apache-2.0 or MIT), and optionally drop this badge in your <code>README.md</code>:</p>
       ${codebox('README badge (Markdown)', badgeSnippet, '', 'plain')}

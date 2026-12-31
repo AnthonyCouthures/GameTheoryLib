@@ -2,8 +2,10 @@ module
 
 public import GameTheoryLib.Examples.Repeated.FictitiousPlay
 public import GameTheoryLib.Examples.Repeated.FictitiousPlayTransform
-public import GameTheoryLib.Repeated.Learning.FictitiousPlay
-public import GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer
+public import GameTheoryLib.Repeated.Learning.FictitiousPlay.Cesaro
+public import GameTheoryLib.Repeated.Learning.FictitiousPlayTwoPlayer.Miyasawa
+
+import GameTheoryLib.Repeated.Learning.FictitiousPlay.Potential
 
 /-!
 # Fictitious Play Property for Games with Identical Interests
