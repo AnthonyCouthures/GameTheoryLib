@@ -64,6 +64,7 @@ GameTheoryLib/
 │   ├── Brouwer.lean                      Brouwer's fixed-point theorem
 │   ├── ConcaveEnvelope.lean              concave envelopes & optimal splittings on the simplex
 │   ├── ConvexApproximation.lean          Euclidean balls and Hausdorff approximation from within
+│   ├── ConvexDuality.lean                Slater's condition, strong duality & convex KKT conditions
 │   ├── CoordinateSeparation.lean         opposite rankings and strict coordinate minima
 │   ├── DiscountedChain.lean              discounted sums as expectations over paths
 │   ├── DiscountedComparison.lean         bounded gaps and Markov averages on arbitrary memory spaces
@@ -77,10 +78,13 @@ GameTheoryLib/
 │   ├── FirstOrder.lean                   first-order optimality on convex sets and coordinate minima
 │   ├── FrankWolfe.lean                   curvature bounds & Frank–Wolfe rates for value and gap
 │   ├── GenericMatrix.lean                Haar-null singular sets in linear matrix families
+│   ├── GlobalSolution.lean               global solutions of bounded Lipschitz differential equations
 │   ├── Helmholtz.lean                    three-term complexes and finite simple graph flows
 │   ├── Hoeffding.lean                    exponential moment bounds for real simplex averages
+│   ├── KKT.lean                          Karush–Kuhn–Tucker theorem without convexity
 │   ├── KakutaniFan.lean                  Kakutani–Fan–Glicksberg & Schauder–Tychonoff fixed points
 │   ├── KyFan.lean                        Ky Fan's inequality & VIs without monotonicity
+│   ├── LinearProgramming.lean            Farkas' lemma & linear programming duality
 │   ├── MarkovLimit.lean                  harmonic decomposition and limits of finite Markov rewards
 │   ├── MetricProjection.lean             Hilbert metric projection & nonexpansiveness
 │   ├── MirrorMap.lean                    mirror maps, Fenchel coupling & products of regularizers
@@ -95,11 +99,13 @@ GameTheoryLib/
 │   ├── Projection.lean                   nearest point characterization of a subspace projection
 │   ├── Pseudoinverse.lean                Moore–Penrose equations and orthogonal projections
 │   ├── QuadraticOptimization.lean        completing the square & quadratic minimization
+│   ├── RelativeEntropy.lean              relative entropy of finite distributions
 │   ├── SchurComplement.lean              block-matrix Schur complements & invertibility
 │   ├── SignalInterpolation.lean          interpolation under independent probability rows
 │   ├── SimplexProjection.lean            nearest law to a vector on a finite set
 │   ├── SimplexProduct.lean               simultaneous maximizers on products of simplices
 │   ├── SimplexSlice.lean                 mass-preserving perturbations & affine dimension
+│   ├── SimplexTopology.lean              neighborhoods in the simplex
 │   ├── SimplexTracking.lean              exact discounted frequencies and uniform tail bounds
 │   ├── SmallSupport.lean                 nonnegative combinations with few terms
 │   ├── StdSimplex.lean                   weighted averages, simplex convexity & extrema
@@ -458,7 +464,8 @@ Active module flow:
   Repeated/PublicMonitoring/{Limit, Rank} ──► Repeated/PublicMonitoring/FolkTheorem
   Information/Experiments/Defs + Repeated/Discounted/BehavioralGeneration
       ──► Repeated/PrivateMonitoring/Strategies ──► Automaton ──► BeliefFree
-      ──► Decomposition ──► SelfGeneration ──► Factorization
+  Repeated/PrivateMonitoring/Strategies ──► Repeated/PrivateMonitoring/Decomposition
+  Repeated/PrivateMonitoring/{BeliefFree, Decomposition} ──► SelfGeneration ──► Factorization
   Information/Experiments/{Blackwell, Posterior} + Repeated/PrivateMonitoring/Factorization
       ──► Repeated/PrivateMonitoring/BlackwellOrder
   NormalForm/ZeroSum/MixedStrategy ──► Repeated/Stochastic/Defs ──► Repeated/Stochastic/{Shapley, Discounted}
@@ -517,8 +524,9 @@ Active module flow:
   Dynamic/Defs ──► Dynamic/Observation ──► Dynamic/{Guarantees, FeedbackNash}
   Dynamic/Guarantees ──► Dynamic/{Minimax, Reachability}
   NormalForm/ZeroSum/Quadratic ──► NormalForm/ZeroSum/StateQuadratic
-  NormalForm/ZeroSum/StateQuadratic + Dynamic/Minimax ──► Dynamic/LQ/ZeroSum/Defs
-  MathlibExtras/SchurComplement + Dynamic/LQ/ZeroSum/Defs ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
+  NormalForm/ZeroSum/StateQuadratic + Dynamic/Defs ──► Dynamic/LQ/ZeroSum/Defs
+  MathlibExtras/SchurComplement + Dynamic/Minimax + Dynamic/LQ/ZeroSum/Defs
+      ──► Dynamic/LQ/ZeroSum/Riccati ──► Dynamic/LQ/ZeroSum/Verification
   NormalForm/TwoPlayer + Dynamic/Defs ──► Dynamic/LQ/Nash/Defs
   MathlibExtras/QuadraticOptimization + Dynamic/FeedbackNash + Dynamic/LQ/Nash/Defs
       ──► Dynamic/LQ/Nash/CoupledRiccati ──► Dynamic/LQ/Nash/Verification

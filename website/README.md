@@ -64,6 +64,16 @@ automatically in [pages.yml](../.github/workflows/pages.yml) in parallel with
 `doc-gen4`, while `node check.mjs` verifies every `\lean{...}` declaration name
 and `\uses{...}` label locally without requiring Python or TeX Live.
 
+The check also compares the `\uses{...}` arrows with the compiled Lean dependencies
+([blueprint-uses.mjs](lib/blueprint-uses.mjs)). It fails in these cases:
+
+- **Unsupported arrow:** no Lean declaration of the statement depends on the target. Correct the
+  arrow. If only the prose needs it, add it to `proseArrows` with a reason.
+- **Missing arrow:** the Lean statement names a definition that the blueprint statement does not
+  reach. Add the arrow, or add it to `omittedArrows` with a reason. What only a Lean proof needs
+  is not reported.
+- **Cycle or stale exception:** the arrows form a cycle, or an exception is no longer needed.
+
 ## Updating the catalog
 
 `website/catalog.json` is a gitignored local build artifact generated from the
@@ -111,6 +121,24 @@ the owning library or example module.
 Papers formalized in other repositories go in [external.mjs](lib/papers/external.mjs)
 instead. They appear in their own section, because our build does not check them.
 
+### Paper Audit Report & Blueprint Graph Toolkit (`scripts/paper-report/`)
+
+External authors (and coding agents) can generate a scannable `README.md`, a
+full-screen interactive classical Lean blueprint `dep_graph.html` (plus
+`dep_graph.svg` and `dep_graph.dot`), a single-file `AUDIT_REPORT.html`, and a
+referee-ready `AUDIT_REPORT.tex` directly from
+`.lake/packages/GameTheoryLib/scripts/paper-report/`. See
+[scripts/paper-report/README.md](../scripts/paper-report/README.md) and the
+live reports at [sample-report.html](https://gametheorylib.org/sample-report.html) and
+[cmop11-report.html](https://gametheorylib.org/cmop11-report.html).
+
+Both reports and their graphs use the fingerprint-checked Lean catalog. The site
+build requires a Verified axiom check for each report. Authors assign paper statuses
+separately. When revising a summary, check the exact source edition and all hypotheses
+against the linked declaration. Give separate claims their own rows and preserve
+published HTML fragments with `anchor`. Regenerate the committed sample with the
+toolkit's `--catalog` command whenever its outputs change.
+
 ## Architecture & scaling
 
 - **Standard `doc-gen4` API reference (`/docs/`):** Full module pages,
@@ -135,9 +163,16 @@ instead. They appear in their own section, because our build does not check them
 - **Homepage results:** [home.mjs](lib/home.mjs) lists a few main theorems for
   each game pillar. The build fails if one of them is renamed, and a new
   pillar needs its own entries.
+- **About page:** [about.mjs](lib/about.mjs) says what the project is, who makes it and
+  how to reach us. It reads the authors, affiliations and contact address from meta.mjs, and
+  only the footer links to it.
 - **Shared links and unknown addresses:** `404.html` uses absolute links because
   GitHub Pages serves it at any depth. [social.png](assets/social.png)
   (1200 × 630) is the preview image of every page.
+- **Logo:** [logo.svg](assets/logo.svg) draws the first word of the name as G∀M∃, for the
+  header and footer. [mark.svg](assets/mark.svg) stacks the same letters in a square, for
+  the browser tab, and its lines fall on whole pixels at 16 × 16.
+  [brand.mjs](lib/brand.mjs) puts both into the pages and the paper reports.
 - **Fresh styles after a release:** the build adds a content hash to the address of
   each script, stylesheet and icon, so a cached copy never mixes with a new page.
 - **Markdown on GitHub:** [markdown.mjs](lib/markdown.mjs) checks the formulas,

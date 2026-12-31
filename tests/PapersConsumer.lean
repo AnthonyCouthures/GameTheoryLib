@@ -156,6 +156,33 @@ example : ∃ b : Basis (Fin 1 × Fin 2) ℝ (normalizedHarmonicSubspace RectAct
     ∀ i j, (b (i, j)).val = (adjacentGame i j).toPayoffSpace :=
   theoremB_1 1 2
 
+-- Unequal action counts alone do not imply the conclusion of Theorem B.3.
+-- This 3 × 2 harmonic checkerboard has a nonzero 1 × 1 minor, hence full centered
+-- rank for two columns. Every correlated equilibrium is a product Nash law.
+example :
+    let u := (adjacentGame (0 : Fin 2) (0 : Fin 1)).toPayoffSpace
+    u ∈ harmonicSubspace (action (Fin 3) (Fin 2)) ∧
+    ∀ μ, (StrategicGame.ofPayoff _ u).IsCorrelatedEquilibrium μ →
+      ∃ p : ∀ i, MixedStrategy (action (Fin 3) (Fin 2) i), μ = independentProduct p ∧
+        (StrategicGame.ofPayoff _ u).mixedExtension.IsNashEquilibrium p := by
+  intro u
+  have hu := adjacentGame_mem (0 : Fin 2) (0 : Fin 1)
+  have he := (nonStrategicComponent_eq_zero_iff _ u).mpr hu.1
+  rw [nonStrategicComponent_eq_nonStrategicProj] at he
+  have hr : (rowMatrix (centered u)).rank = Fintype.card (Fin 2) - 1 := by
+    rw [centered, he, sub_zero]
+    refine le_antisymm (rank_rowMatrix_le hu) ?_
+    have h : ((rowMatrix u).submatrix (fun _ : Fin 1 => 0) (fun _ : Fin 1 => 0)).det ≠ 0 := by
+      rw [Matrix.det_fin_one]
+      change ((1 : ℝ) + 1) * (adjacent (0 : Fin 2) 0 * adjacent (0 : Fin 1) 0) ≠ 0
+      norm_num [adjacent]
+    have hb := (rowMatrix u).rank_submatrix_le (fun _ : Fin 1 => 0) (fun _ : Fin 1 => 0)
+    rw [Matrix.rank_of_det_ne_zero h] at hb
+    simpa using hb
+  refine ⟨hu.2, fun μ hμ => ?_⟩
+  obtain ⟨p, hp, hn⟩ := correlatedEquilibrium_of_rank hu.2 hr hμ
+  exact ⟨mixedPair p .barycenter, hp, hn⟩
+
 variable (B : Type*) [Fintype B] [Nonempty B]
 
 example [MeasurableSpace (normalizedHarmonicSubspace (action B B))]

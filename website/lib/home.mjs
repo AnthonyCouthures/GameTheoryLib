@@ -4,11 +4,13 @@ import {
 } from './html.mjs'
 import { bibtex, fullName, projectMeta } from './meta.mjs'
 import { paperMaps } from './papers.mjs'
+import external from './papers/external.mjs'
 
 // A few well-known results per pillar. The build fails if one is renamed or removed.
 const highlights = {
   NormalForm: [
     ['StrategicGame.exists_isNashEquilibrium_mixedExtension', 'Nash’s theorem'],
+    ['StrategicGame.exists_isNashEquilibrium_measureExtension', 'Glicksberg’s theorem'],
     ['ZeroSumGame.exists_isSaddlePointOn', 'Sion’s minimax theorem'],
     ['PayoffSpace.existsUnique_hodgeDecomposition', 'Hodge decomposition of games'],
     ['CongestionGame.isExactPotential_rosenthalPotential', 'Rosenthal’s potential'],
@@ -30,6 +32,8 @@ const highlights = {
     ['StaticTeam.isPersonByPersonOptimal_iff_isTeamOptimal', 'Radner’s theorem for teams'],
   ],
   Repeated: [
+    ['RepeatedGame.mixedFolk', 'Mixed-minmax folk theorem'],
+    ['PublicGame.publicFolk', 'Public monitoring folk theorem'],
     ['VectorGame.IsBSet.isApproachable', 'Blackwell approachability'],
     ['IncompleteInfoGame.isUniformValue_concaveEnvelope', 'Aumann–Maschler theorem'],
     ['ZeroSumStochasticGame.exists_stationary_saddle', 'Shapley’s stochastic games'],
@@ -58,6 +62,15 @@ function highlightLinks(data, pillar) {
   })
   return items.length ? `<ul class="pillar-highlights" aria-label="Main results">${items.join('')}</ul>` : ''
 }
+
+/** List items for the authors, with their links and affiliations when meta.mjs has them. */
+export const authorItems = () => projectMeta.authors.map(a => {
+  const label = esc(fullName(a))
+  const aff = a.affiliation ? ` <small>(${esc(a.affiliation)})</small>` : ''
+  return a.url
+    ? `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${label}${aff} ${icon('north', 12)}</a></li>`
+    : `<li>${label}${aff}</li>`
+}).join('')
 
 function formatAuthorList(authors) {
   const names = authors.map(fullName)
@@ -142,14 +155,6 @@ export function home(data) {
     `${data.theorems.filter(d => d.file.role !== 'paper').length.toLocaleString('en-US')} theorems`,
   ]
 
-  const authorItems = projectMeta.authors.map(a => {
-    const label = esc(fullName(a))
-    const aff = a.affiliation ? ` <small>(${esc(a.affiliation)})</small>` : ''
-    return a.url
-      ? `<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${label}${aff} ${icon('north', 12)}</a></li>`
-      : `<li>${label}${aff}</li>`
-  }).join('')
-
   const extraMetaNotes = [
     projectMeta.links.paper
       ? `<a href="${esc(projectMeta.links.paper)}">${esc(projectMeta.links.paperLabel || 'Paper')}</a>`
@@ -167,7 +172,8 @@ export function home(data) {
     <div class="wrap meta-strip-inner">
       <div class="meta-facts">
         ${facts.map(f => `<span><strong>${f.split(' ')[0]}</strong> ${f.split(' ')[1]}</span>`).join('')}
-        <a href="papers.html"><strong>${paperMaps(data).length}</strong> formalized papers</a>
+        <a href="papers.html#core"><strong>${paperMaps(data).length}</strong> library ${paperMaps(data).length === 1 ? 'paper' : 'papers'}</a>
+        ${external.length ? `<a href="papers.html#external"><strong>${external.length}</strong> community ${external.length === 1 ? 'paper' : 'papers'}</a>` : ''}
         <a class="verified-link" href="progress.html#audit">${icon('check', 13)} 0 sorry</a>
       </div>
       <div class="meta-links">
@@ -190,7 +196,7 @@ export function home(data) {
       <div class="section-head"><h2>Contributors &amp; citation</h2></div>
       <div class="cite-grid" id="cite">
         <div class="cite-info">
-          <ul class="author-list">${authorItems}</ul>
+          <ul class="author-list">${authorItems()}</ul>
           <p class="cite-links"><a href="${repo}/blob/main/LICENSE" target="_blank" rel="noopener">${esc(projectMeta.license)} License ${icon('north', 11)}</a> · <a href="${repo}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing ${icon('north', 11)}</a> · <a href="${repo}/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff ${icon('north', 11)}</a></p>
           ${extraMetaNotes.length ? `<p class="cite-note">${extraMetaNotes.join(' · ')}</p>` : ''}
         </div>

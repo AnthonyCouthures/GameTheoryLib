@@ -1,5 +1,6 @@
 module
 
+public import GameTheoryLib.Repeated.PrivateMonitoring.BeliefFree
 public import GameTheoryLib.Repeated.PrivateMonitoring.Decomposition
 
 /-!

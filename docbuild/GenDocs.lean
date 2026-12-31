@@ -23,7 +23,7 @@ def main (args : List String) : IO UInt32 := do
   let repoBlobBase : String :=
     match args with
     | _ :: url :: _ => url
-    | _ => "https://github.com/hassanmunif/GameTheoryLib/blob/main"
+    | _ => "https://github.com/GameTheoryLib/GameTheoryLib/blob/main"
 
   initSearchPath (← findSysroot)
   let env ← DocGen4.envOfImports #[`GameTheoryLib, `GameTheoryLib.Examples, `GameTheoryLib.Papers]

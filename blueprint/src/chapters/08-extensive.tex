@@ -33,7 +33,6 @@ player's payoff is the cost minimized by the first player.
   \label{def:extensive-game}
   \lean{GameTheoryLib.InformationSets, GameTheoryLib.InformationSets.Strategy, GameTheoryLib.GameTree, GameTheoryLib.GameTree.Leaf, GameTheoryLib.GameTree.Occurs, GameTheoryLib.GameTree.payoff, GameTheoryLib.ExtensiveGame, GameTheoryLib.ExtensiveGame.outcome}
   \leanok
-  \uses{def:mixed-extension}
   A \emph{finite extensive-form game} $\Gamma$ with finite player set $N$
   consists of~\cite[Ch.~3]{MaschlerSolanZamir2020},~\cite[Ch.~11]{OsborneRubinstein1994}:
   \begin{enumerate}
@@ -97,9 +96,9 @@ player's payoff is the cost minimized by the first player.
 
 \begin{definition}[Independent mixing of complete plans]
   \label{def:extensive-mixed-outcome}
-  \lean{GameTheoryLib.MathlibExtras.independentProduct, GameTheoryLib.ExtensiveGame.MixedProfile, GameTheoryLib.ExtensiveGame.mixedOutcome, GameTheoryLib.ExtensiveGame.IsNashEquilibrium, GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium}
+  \lean{GameTheoryLib.ExtensiveGame.MixedProfile, GameTheoryLib.ExtensiveGame.mixedOutcome, GameTheoryLib.ExtensiveGame.IsNashEquilibrium, GameTheoryLib.ExtensiveGame.IsMixedNashEquilibrium}
   \leanok
-  \uses{def:mixed-extension, def:extensive-game}
+  \uses{def:mixed-strategy, def:extensive-game}
   Let $S=\prod_{i\in N} S_i$. Given $\mu\in\prod_i\DeltaSimp(S_i)$, draw
   $s\in S$ with independent coordinates of laws $\mu_i$ before play begins.
   The terminal law $\rho(\mu)$ is the mixture of the laws $\rho(s)$.
@@ -113,7 +112,7 @@ player's payoff is the cost minimized by the first player.
   \label{prop:extensive-outcome-correspondence}
   \lean{GameTheoryLib.ExtensiveGame.isNashEquilibrium_iff, GameTheoryLib.ExtensiveGame.mixedOutcome_weights, GameTheoryLib.ExtensiveGame.mixedOutcome_expectation, GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_sum, GameTheoryLib.ExtensiveGame.mixedExtension_payoff_eq_of_mixedOutcome_eq, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_iff_support, GameTheoryLib.ExtensiveGame.mixedOutcome_single, GameTheoryLib.ExtensiveGame.isMixedNashEquilibrium_single_iff}
   \leanok
-  \uses{def:nash-eq, def:extensive-mixed-outcome, def:extensive-to-normal, lem:extensive-evaluation}
+  \uses{def:nash-eq, def:strategic-mixed-extension, def:extensive-mixed-outcome, def:extensive-to-normal, lem:extensive-evaluation}
   Let $\Gamma$ be a finite extensive-form game with normal-form reduction
   $G(\Gamma)$~\cite[\S\S4.2, 5.1]{MaschlerSolanZamir2020}.
   \begin{enumerate}
@@ -153,7 +152,7 @@ player's payoff is the cost minimized by the first player.
   \label{prop:entry-deterrence}
   \lean{GameTheoryLib.Examples.EntryDeterrence.game, GameTheoryLib.Examples.EntryDeterrence.normalForm_payoff, GameTheoryLib.Examples.EntryDeterrence.outcome_out, GameTheoryLib.Examples.EntryDeterrence.isNashEquilibrium_iff, GameTheoryLib.Examples.EntryDeterrence.accommodate_strictly_better}
   \leanok
-  \uses{prop:extensive-outcome-correspondence}
+  \uses{def:nash-eq, def:extensive-to-normal}
   The entrant moves first. The incumbent acts only after entry. The reduced
   payoff table, in entrant--incumbent order, is
   \[
@@ -182,7 +181,7 @@ player's payoff is the cost minimized by the first player.
   \label{def:behavioral-perfect-recall}
   \lean{GameTheoryLib.InformationSets.BehavioralStrategy, GameTheoryLib.InformationSets.BehavioralProfile, GameTheoryLib.InformationSets.toBehavioral, GameTheoryLib.GameTree.behavioralOutcome, GameTheoryLib.ExtensiveGame.behavioralOutcome, GameTheoryLib.InformationSets.Move, GameTheoryLib.InformationSets.record, GameTheoryLib.InformationSets.agreeing, GameTheoryLib.GameTree.Experience, GameTheoryLib.GameTree.PerfectRecall, GameTheoryLib.GameTree.NoAbsentMindedness, GameTheoryLib.GameTree.reaching, GameTheoryLib.ExtensiveGame.PerfectRecall, GameTheoryLib.ExtensiveGame.NoAbsentMindedness}
   \leanok
-  \uses{def:mixed-extension, def:extensive-game}
+  \uses{def:mixed-strategy, def:extensive-game}
   Let $\Gamma$ be a finite extensive-form game~\cite[Definitions~6.2, 6.13]{MaschlerSolanZamir2020}.
   \begin{enumerate}
     \item A \emph{behavioral strategy} for player $i \in N$ is a family
@@ -252,7 +251,6 @@ player's payoff is the cost minimized by the first player.
 
 \begin{proof}
   \leanok
-  \uses{lem:extensive-evaluation}
   Induct on the tree. A chance edge multiplies $c$ and a decision of
   player~$j$ multiplies $r_j$ alone. For independent lotteries on complete
   plans, average the pure laws and exchange the sum over profiles with the
@@ -296,7 +294,7 @@ player's payoff is the cost minimized by the first player.
   \label{lem:behavioral-to-mixed}
   \lean{GameTheoryLib.InformationSets.mixedOfBehavioral, GameTheoryLib.InformationSets.mixedOfBehavioral_weights, GameTheoryLib.MathlibExtras.iConvexComb_independentProduct_mul, GameTheoryLib.GameTree.realizationEquivalent_mixedOfBehavioral, GameTheoryLib.ExtensiveGame.mixedOutcome_mixedOfBehavioral}
   \leanok
-  \uses{def:extensive-to-normal, def:realization-equivalent, prop:realization-outcome}
+  \uses{def:realization-equivalent, prop:realization-outcome}
   Let player~$i$ be not absent-minded. For every behavioral strategy $b_i$,
   the product mixed strategy
   $\mu_i(s_i) = \prod_{I \in \mathcal{I}_i} b_i(s_i(I) \mid I)$ is equivalent
@@ -321,7 +319,7 @@ player's payoff is the cost minimized by the first player.
   \label{thm:kuhn-theorem}
   \lean{GameTheoryLib.MathlibExtras.eventWeight, GameTheoryLib.MathlibExtras.condOn, GameTheoryLib.MathlibExtras.eventWeight_mul_iConvexComb_condOn, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent, GameTheoryLib.GameTree.conditionalBehavioral, GameTheoryLib.GameTree.eventWeight_mul_conditionalBehavioral, GameTheoryLib.GameTree.conditionalBehavioral_weights, GameTheoryLib.GameTree.PerfectRecall.realizationEquivalent_conditionalBehavioral, GameTheoryLib.ExtensiveGame.kuhn, GameTheoryLib.ExtensiveGame.exists_behavioralOutcome_eq_mixedOutcome, GameTheoryLib.ExtensiveGame.exists_behavioral_payoff_eq}
   \leanok
-  \uses{def:behavioral-perfect-recall, lem:perfect-recall-consequences, def:realization-equivalent, prop:realization-outcome, lem:behavioral-to-mixed}
+  \uses{def:strategic-mixed-extension, def:extensive-to-normal, def:behavioral-perfect-recall, lem:perfect-recall-consequences, def:realization-equivalent, prop:realization-outcome, lem:behavioral-to-mixed}
   Let player~$i$ have perfect recall and let
   $\mu_i \in \DeltaSimp(S_i)$~\cite[Theorem~6.15]{MaschlerSolanZamir2020}. Every
   behavioral strategy $b_i$ satisfying
@@ -366,7 +364,7 @@ player's payoff is the cost minimized by the first player.
   \label{prop:imperfect-recall-counterexample}
   \lean{GameTheoryLib.Examples.ImperfectRecall.game, GameTheoryLib.Examples.ImperfectRecall.matching, GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall, GameTheoryLib.Examples.ImperfectRecall.noAbsentMindedness, GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_weights, GameTheoryLib.Examples.ImperfectRecall.mixedOutcome_weights, GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome, GameTheoryLib.Examples.ImperfectRecall.not_exists_realizationEquivalent}
   \leanok
-  \uses{thm:kuhn-theorem}
+  \uses{def:behavioral-perfect-recall, def:realization-equivalent}
   Consider the one-player tree where Player~1 first chooses
   $a_0 \in \{L, R\}$ at the root information set $I_0 = \{r\}$, then enters a
   single pooled information set $I_1 = \{v_L, v_R\}$ (forgetting $a_0$) and
@@ -473,7 +471,7 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   \label{cor:extensive-zerosum-saddle}
   \lean{GameTheoryLib.GameTree.IsZeroSum, GameTheoryLib.GameTree.toZeroSum, GameTheoryLib.GameTree.IsZeroSum.expectedPayoff_col, GameTheoryLib.GameTree.IsZeroSum.isSaddlePoint_iff, GameTheoryLib.GameTree.IsZeroSum.backwardInduction_saddle, GameTheoryLib.GameTree.IsZeroSum.backwardInduction_values, GameTheoryLib.GameTree.IsZeroSum.backwardValue_col}
   \leanok
-  \uses{prop:saddle-iff-nash, thm:pure-saddle-iff, thm:backward-induction-spe}
+  \uses{def:saddle-point, def:security-values, thm:backward-induction-spe}
   In a finite two-player zero-sum extensive-form game $\Gamma$ with perfect
   information ($u_1(z) + u_2(z) = 0$ for all $z \in Z$), the backward-induction profile
   $s^\star$ of Theorem~\ref{thm:backward-induction-spe} is a pure saddle point
@@ -497,7 +495,7 @@ feedback criterion in \leanmod{GameTheoryLib.ExtensiveForm.FeedbackNash}.
   \label{prop:dynamic-feedback-nash-as-spe}
   \lean{GameTheoryLib.GameTree.simultaneous, GameTheoryLib.GameTree.simultaneous_isSubgamePerfect_iff, GameTheoryLib.DynamicGame.historyInfo, GameTheoryLib.DynamicGame.historyPlan, GameTheoryLib.DynamicGame.feedbackPlan, GameTheoryLib.DynamicGame.historyTree, GameTheoryLib.DynamicGame.Reaches, GameTheoryLib.DynamicGame.historyTree_expectedPayoff, GameTheoryLib.DynamicGame.historyTree_isNashEquilibrium_iff, GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff, GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect}
   \leanok
-  \uses{def:dynamic-game, def:feedback-nash, thm:feedback-nash-verification, def:subgame-spe}
+  \uses{def:dynamic-game, def:feedback-nash, def:subgame-spe}
   Let $G$ be deterministic with finite horizon, players, states and nonempty
   finite action sets, and additive real costs~\cite[\S\S5.2, 5.6]{BasarOlsder1999}.
   Unfold the tree from a public history $h$ at time $s$ with prefix costs $c$.
