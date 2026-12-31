@@ -653,8 +653,10 @@ finitely many actions.
 
 **Examples.** In [energy-efficient power control](GameTheoryLib/Examples/NormalForm/PowerControl.lean), $K$ users have an
 equilibrium if and only if $(K-1)\beta<1$, where $\beta$ is the most efficient ratio of signal to interference. In
-[power allocation over parallel channels](GameTheoryLib/Examples/NormalForm/PowerAllocation.lean), the equilibria are the
-maximizers of the sum rate, and every user fills water. [Price competition](GameTheoryLib/Examples/NormalForm/PriceCompetition.lean)
+[power allocation over parallel channels](GameTheoryLib/Examples/NormalForm/PowerAllocation.lean) with positive gains
+and noise powers, the equilibria are exactly the maximizers of a concave potential. With positive budgets and at
+least one channel, each user's best response is given by water-filling.
+[Price competition](GameTheoryLib/Examples/NormalForm/PriceCompetition.lean)
 with substitutes is supermodular.
 
 **Plan & Read.** [Implementation plan](plans/2K.md). `[LT11]` §§2.2.4, 2.3.2, 7.3 and 8.2–8.3 with the

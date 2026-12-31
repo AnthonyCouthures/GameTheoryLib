@@ -451,7 +451,7 @@ section PowerAllocation
 
 open Examples.PowerAllocation
 
--- Two equilibria give the same sum rate.
+-- All Nash equilibria have the same potential value.
 example {h : Fin 2 → Fin 3 → ℝ} {s : Fin 3 → ℝ} {P : Fin 2 → ℝ} (hh : ∀ i q, 0 < h i q)
     (hs : ∀ q, 0 < s q) {σ τ : (game h s P).toStrategicGame.Profile}
     (hσ : (game h s P).toStrategicGame.IsNashEquilibrium σ)

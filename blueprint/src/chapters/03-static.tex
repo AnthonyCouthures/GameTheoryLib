@@ -2570,15 +2570,18 @@ statements here.
   \lean{GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_isMaxOn, GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_waterFill}
   \leanok
   \uses{thm:water-filling, def:nash-eq}
-  Let the users split power budgets over parallel channels and maximize their total rates. A profile is an equilibrium
-  if and only if it maximizes $\sum_q \log(s_q + \sum_j h_{jq} p_{jq})$, and if and only if every user fills water over
-  the interference of the others.
+  Each user splits a power budget over parallel channels to maximize their own rate, treating interference as noise.
+  For positive gains and noise powers, a feasible profile is a Nash equilibrium if and only if it maximizes the
+  potential $\sum_q \log(s_q + \sum_j h_{jq} p_{jq})$~\cite[Eq.~(8.23)]{LasaulceTembine2011}.
+  With positive budgets and at least one channel, this is equivalent to each user applying water-filling
+  against the others' interference.
 \end{theorem}
 
 \begin{proof}
   \leanok
   \uses{thm:water-filling}
-  The payoff of user $i$ is this sum minus a term that depends on the others alone. So the sum is an exact potential. It is
-  concave and differentiable, so equilibria are its maximizers. For fixed powers of the others, apply
+  The payoff of user $i$ equals the potential minus $\sum_q \log(s_q + \sum_{j\ne i} h_{jq}p_{jq})$.
+  This second term is independent of user $i$'s allocation, so the potential is exact.
+  It is concave and differentiable, so equilibria are its maximizers. For fixed powers of the others, apply
   Theorem~\ref{thm:water-filling}.
 \end{proof}
