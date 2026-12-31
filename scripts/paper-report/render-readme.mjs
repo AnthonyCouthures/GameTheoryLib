@@ -1,3 +1,5 @@
+import { formulas, markdownRisk } from '../../website/lib/markdown.mjs'
+
 const STATUS_BADGE = {
   proved: '✅ Proved',
   fixed: '🔧 Proved (fixed)',
@@ -228,5 +230,12 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
     '',
   )
 
-  return lines.join('\n')
+  // Protect TeX from GitHub emphasis and backslash escapes. Work backwards to keep offsets stable.
+  let markdown = lines.join('\n')
+  for (const { kind, tex, start, end } of formulas(markdown).reverse()) {
+    if (kind === 'plain' && markdownRisk(tex)) {
+      markdown = markdown.slice(0, start) + '$`' + tex + '`$' + markdown.slice(end)
+    }
+  }
+  return markdown
 }

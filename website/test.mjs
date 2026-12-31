@@ -724,13 +724,8 @@ test('paper status and axiom evidence are independent in every report format', (
   const preview = run(null, 'Unverified')
   assert.equal(preview.graph.inspectedCount, 0)
   assert.equal(preview.graph.byId.get('item').axioms, null)
-  const withLibrary = { results: [{ ...result, usesLibrary: ['GameTheoryLib.A'] }] }
-  const foundation = 'lib:GameTheoryLib.A'
-  assert.equal(buildGraph(withLibrary).byId.get(foundation).axioms, null)
-  const libraryEvidence = { declarations: [good, { id: 'GameTheoryLib.A', axioms: ['Quot.sound'] }] }
-  assert.deepEqual(buildGraph(withLibrary, libraryEvidence).byId.get(foundation).axioms, ['Quot.sound'])
   for (const declarations of [[], [{ id: 'Unrelated', axioms: [] }], [{ id: good.id }],
-    [{ id: good.id, axioms: null }], [{ id: good.id, axioms: 'propext' }]]) {
+    [{ id: good.id, axioms: null }]]) {
     assert.deepEqual(run({ declarations }, 'Unverified').graph.verification.missing, [good.id])
   }
   const clean = run({ declarations: [good] }, 'Verified')
@@ -756,9 +751,45 @@ test('paper status and axiom evidence are independent in every report format', (
   assert.throws(() => audit([{ ...result, status: 'verified' }]), /Invalid paper status/)
   assert.throws(() => buildGraph(manifest, { declarations: [good, bad] }), /duplicate inspected/)
   assert.throws(() => buildGraph(manifest, { ...inspect, declarationCount: 2 }), /count/)
+  for (const axioms of ['propext', [''], ['sorryAx', null]]) {
+    assert.throws(() => buildGraph(manifest, { declarations: [{ ...good, axioms }] }), /Invalid axiom list/)
+  }
 })
 
-test('paper CLI distinguishes previews from explicit inspections and rejects missing files', () => {
+test('paper graph popups distinguish omitted library evidence from a failed inspection', () => {
+  const lib = 'GameTheoryLib.A'
+  const manifest = { results: [{ label: 'Item', status: 'proved', leanDecl: 'P.item', usesLibrary: [lib] }] }
+  const good = { id: 'P.item', axioms: [] }
+  for (const [evidence, status, label] of [
+    [null, 'Verified', 'No separate evidence'],
+    [{ id: lib, axioms: ['Quot.sound'] }, 'Verified', 'Verified [Quot.sound]'],
+    [{ id: lib, unexpectedAxioms: ['sorryAx'] }, 'Failed', 'Failed · unexpected axioms [sorryAx]'],
+  ]) {
+    const inspect = { declarations: evidence ? [good, evidence] : [good] }
+    const { graph, outputs } = generateReport({ manifest, inspect })
+    assert.equal(graph.verification.status, status)
+    assert.deepEqual(graph.byId.get('lib:' + lib).axioms, evidence?.axioms ?? null)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
+      const { nodes } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
+      assert.equal(nodes['lib:' + lib].axiomLabel, label, file)
+    }
+  }
+})
+
+test('paper graph findings fall back to the Lean declaration when no result ID is given', () => {
+  const manifest = {
+    results: [{ id: 'item', label: 'Item', status: 'fixed', leanDecl: 'P.item' }],
+    findings: [{ id: 'correction', kind: 'fixed', title: 'Correction', leanDecl: 'P.item' }],
+  }
+  const { outputs } = generateReport({ manifest })
+  for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
+    const { nodes, errata } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
+    assert.deepEqual(nodes.item.errataIds, ['correction'])
+    assert.equal(errata.correction.title, 'Correction')
+  }
+})
+
+test('paper CLI distinguishes previews from explicit inspections and rejects ambiguous evidence', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gtl-cli-'))
   try {
     writeFileSync(join(dir, 'paper.json'), JSON.stringify({
@@ -772,18 +803,48 @@ test('paper CLI distinguishes previews from explicit inspections and rejects mis
     assert.match(preview.stdout, /Unverified/)
     assert.doesNotMatch(preview.stdout, /PASS/)
     assert.notEqual(run('--inspect', 'missing.json').status, 0)
+    const inspect = text => {
+      writeFileSync(join(dir, 'inspect.json'), text)
+      return run('--inspect', 'inspect.json')
+    }
+    const good = { id: 'P.one', axioms: [] }
+    const record = (...declarations) => 'PAPER_INSPECT ' + JSON.stringify({ declarations }) + '\n'
+    const bad = record({ ...good, axioms: ['sorryAx'] })
+    for (const text of [record(good) + bad, bad + record(good),
+      record(good, { id: 'P.helper', axioms: ['sorryAx', null] })]) {
+      const rejected = inspect(text)
+      assert.notEqual(rejected.status, 0)
+      assert.doesNotMatch(rejected.stdout, /Verified/)
+      assert.match(readFileSync(join(dir, 'out/README.md'), 'utf8'), /Axioms Unverified/)
+    }
     for (const [id, axioms, status, code] of [
       ['P.other', [], 'Unverified', 1], ['P.one', ['sorryAx'], 'Failed', 1], ['P.one', ['Quot.sound'], 'Verified', 0],
     ]) {
-      const evidence = JSON.stringify({ declarations: [{ id, axioms }] })
-      writeFileSync(join(dir, 'inspect.json'), 'PAPER_INSPECT ' + evidence + '\n')
-      const actual = run('--inspect', 'inspect.json')
+      const actual = inspect(record({ id, axioms }))
       assert.equal(actual.status, code, actual.stderr)
       assert.ok(actual.stdout.includes(status))
+    }
+    const spoof = inspect(JSON.stringify({ source: 'website/catalog.json', declarations: [good] }))
+    assert.equal(spoof.status, 0, spoof.stderr)
+    assert.match(spoof.stdout, /Verified .*InspectPaper\.lean/)
+    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html', 'README.md', 'AUDIT_REPORT.tex']) {
+      const report = readFileSync(join(dir, 'out', file), 'utf8')
+      assert.match(report, /InspectPaper\.lean/, file)
+      assert.doesNotMatch(report, /website\/catalog\.json|--catalog/, file)
+      if (file === 'README.md') assert.match(report, /--inspect inspect\.json/)
     }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('paper reports preserve TeX stars and the emphasis around formulas', () => {
+  const summary = '**Remark for $2 \\times 2$ games** with *adjoints $D^*$ and $E^*$*'
+  const manifest = { results: [{ label: 'Lemma', status: 'proved', summary }] }
+  const { outputs } = generateReport({ manifest })
+  assert.ok(outputs['AUDIT_REPORT.html'].includes('<strong>Remark for $2 \\times 2$ games</strong> with <em>adjoints $D^*$ and $E^*$</em>'))
+  assert.ok(outputs['README.md'].includes('$`D^*`$'))
+  assert.deepEqual(mathProblems(outputs['README.md']), [])
 })
 
 test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, HTML and LaTeX reports', () => {
@@ -795,6 +856,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     const { graph: g, outputs } = generateReport({ manifest, inspect: catalogInspection(data), blindAuditMd, outDir: tmp })
     assert.equal(g.hasUnexpectedAxioms, false)
     assert.equal(g.verification.status, 'Verified')
+    assert.deepEqual(mathProblems(outputs['README.md']), [])
     for (const [name, content] of Object.entries(outputs)) {
       assert.ok(readFileSync(join(sampleDir, name), 'utf8') === content, 'Regenerate sample/' + name + ' with --catalog')
     }
@@ -878,6 +940,10 @@ test('both published reports and graphs use the matching compiled declarations',
       assert.ok(page.includes('website/catalog.json'))
       assert.doesNotMatch(page, /View verbatim|depends on axioms:|Machine-extracted via InspectPaper/)
       const { nodes } = JSON.parse(page.match(/const DATA = (.+);/)[1])
+      for (const e of m.errata.filter(e => e.resultId)) {
+        const targets = Object.values(nodes).filter(n => n.errataIds.includes(e.id))
+        assert.deepEqual(targets.map(n => n.id), [e.resultId], e.id)
+      }
       for (const n of Object.values(nodes)) {
         if (n.status === 'out_of_scope') continue
         assert.equal(n.verification, 'Verified', n.id)
@@ -922,6 +988,12 @@ test('both published reports and graphs use the matching compiled declarations',
 
 test('CMOP11 summaries keep the source hypotheses and link each result to its own proof', () => {
   const m = JSON.parse(readFileSync(join(root, 'scripts/paper-report/cmop11/paper.json'), 'utf8'))
+  const { outputs } = generateReport({ manifest: m, inspect: catalogInspection(data) })
+  assert.deepEqual(mathProblems(outputs['README.md']), [])
+  assert.ok(!m.errata.some(e => e.id === 'zero-sum-n-players'))
+  const zeroSum = m.errata.find(e => e.id === 'zero-sum-overstatement')
+  assert.equal(zeroSum.kind, 'counterexample')
+  assert.match(zeroSum.issue, /Footnote 8 .*any number of players/)
   const results = new Map(m.results.map(r => [r.id, r]))
   const paper = paperMaps(data).find(p => p.key === 'CMOP11')
   const rows = [...paper.sections.flatMap(s => s.rows), ...paper.companion.rows]

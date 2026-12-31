@@ -14,9 +14,8 @@ export { buildGraph, catalogInspection, renderBlueprintSvg, renderDepGraphHtml, 
 
 /** Parse either raw JSON or `PAPER_INSPECT <json>` stdout from InspectPaper.lean. */
 export function parseInspectFile(text) {
-  const clean = text.replace(/^\uFEFF/, '')
-  const line = clean.split(/\r?\n/).find(l => l.startsWith('PAPER_INSPECT '))
-  return JSON.parse(line ? line.slice('PAPER_INSPECT '.length) : clean)
+  // Parse the entire file so a second inspection can never be silently discarded.
+  return JSON.parse(text.trim().replace(/^PAPER_INSPECT[ \t]+/, ''))
 }
 
 /** Generate all human-friendly audit report artifacts into `outDir`. */

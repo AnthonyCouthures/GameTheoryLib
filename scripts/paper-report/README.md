@@ -42,6 +42,12 @@ pdflatex AUDIT_REPORT.tex
 Pass `--dot` to `generate.mjs` to render `dep_graph.svg` with native Graphviz (`dot -Tsvg`)
 when installed; without Graphviz, a deterministic built-in blueprint SVG layout is used automatically.
 
+The first `MyPaper` imports the root module. The second selects a shared prefix for
+declaration names and imported module paths. The root module itself may have a different
+path. Choose a prefix that covers every in-scope result. For example, inspecting only
+`GameTheoryLib.Papers.MondererShapley1996b` misses the sample's results in other
+namespaces. The bundled reports use `--catalog` to cover those results.
+
 ## What the axiom check covers
 
 The report's authors assign each result a status (`proved`, `fixed`, `counterexample` or
@@ -63,10 +69,14 @@ empty list means the declaration needs no axioms. Library nodes show their own e
 when available. The coverage count includes only in-scope result rows.
 
 Omit both flags to preview an unverified report. With either flag, the CLI exits
-unsuccessfully unless the check is Verified. A missing file, duplicate inspected name
-or invalid status is an error. For external projects, regenerate the inspector file
-from the compiled revision on each build. The generator relies on that input for the
-association between the revision and the inspected declarations.
+unsuccessfully unless the check is Verified. A missing file, duplicate inspected name,
+invalid status or malformed axiom list (even for a helper) is an error.
+
+Supply exactly one JSON document to `--inspect`, either as raw JSON or in the inspector's
+`PAPER_INSPECT <json>` format. Only `--catalog` labels the CLI report as coming from
+`website/catalog.json`. For external projects, regenerate the inspector file from the
+compiled revision on each build. The generator relies on that input for the association
+between the revision and the inspected declarations.
 
 ## Reference example
 

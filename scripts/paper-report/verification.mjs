@@ -1,12 +1,15 @@
 /** These are the only axioms allowed by GameTheoryLib's Audit.lean. */
 export const STANDARD_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound'])
 
+// Only the catalog adapter sets this marker. An inspection JSON file cannot supply it.
+const fromCatalog = Symbol('fromCatalog')
+
 /** Project the already fingerprint-checked website catalog onto the inspector format.
  * The paper graph retains its curated edges. Catalog 'uses' has different semantics. */
 export function catalogInspection({ items }) {
   const declarations = items.map(({ id, kind, file, line, axioms }) =>
     ({ id, kind, module: file.name, line, axioms }))
-  return { source: 'website/catalog.json', declarations }
+  return { [fromCatalog]: true, declarations }
 }
 
 function strings(xs) {
@@ -33,7 +36,8 @@ export function indexInspection(inspect) {
       throw new Error('Missing or duplicate inspected declaration: ' + d?.id)
     }
     // Recompute even if the inspector supplied an empty unexpectedAxioms list.
-    const axioms = strings(d.axioms) ? d.axioms : null
+    if (d.axioms != null && !strings(d.axioms)) throw new Error('Invalid axiom list for ' + d.id)
+    const axioms = d.axioms ?? null
     const extra = axioms?.filter(a => !STANDARD_AXIOMS.has(a)) ?? []
     record(extra, d.id + ': ')
     record(d.unexpectedAxioms, d.id + ': ')
@@ -52,6 +56,14 @@ export function declarationAudit(d) {
   return { axioms, unexpectedAxioms, verification }
 }
 
+/** A paper inspection may omit library nodes. Only paper results count towards coverage. */
+export function modalAudit({ isLibrary, verification, axioms, unexpectedAxioms }) {
+  let axiomLabel = isLibrary && verification === 'Unverified' ? 'No separate evidence' : verification
+  if (axioms !== null) axiomLabel += ' [' + axioms.join(', ') + ']'
+  if (unexpectedAxioms.length) axiomLabel += ' · unexpected axioms [' + unexpectedAxioms.join(', ') + ']'
+  return { verification, axioms, unexpectedAxioms, axiomLabel }
+}
+
 /** Count in-scope results, including those without a Lean name. Zero is never a pass. */
 export function reportAudit(nodes, inspect, unexpectedAxioms) {
   const results = nodes.filter(n => !n.isLibrary && n.status !== 'out_of_scope')
@@ -59,7 +71,7 @@ export function reportAudit(nodes, inspect, unexpectedAxioms) {
   const total = results.length
   const checked = total - missing.length
   const source = !inspect ? 'No inspection supplied'
-    : inspect.source === 'website/catalog.json' ? inspect.source : 'InspectPaper.lean'
+    : inspect[fromCatalog] ? 'website/catalog.json' : 'InspectPaper.lean'
   let status, detail
   if (unexpectedAxioms.length) {
     status = 'Failed'

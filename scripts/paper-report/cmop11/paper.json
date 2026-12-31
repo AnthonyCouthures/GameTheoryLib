@@ -410,32 +410,18 @@
       "latexFix": "Replace $\\sum_m h_m \\Pi_k u^k = 0$ in eq. (43) with $\\sum_m h_m \\Pi_m u^m = 0$ (as in arXiv eq. (47))."
     },
     {
-      "id": "zero-sum-n-players",
-      "kind": "strengthening",
-      "title": "The equal-count zero-sum inclusion extends to any finite player set",
-      "paperRef": "Footnote 8, p. 493",
-      "resultId": "thm5_6",
-      "leanDecl": "GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum",
-      "file": "GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean",
-      "line": 57,
-      "printed": "The paper states that normalized two-player harmonic games with equal action counts are zero-sum.",
-      "issue": "The same proof establishes $\\sum_{i=1}^N u_i = 0$ for any number of players $N$ whenever all players have the same number of actions.",
-      "counterexample": "The Lean inclusion holds for any finite player set when all action counts agree.",
-      "latexFix": "Optionally note in §5.3 that the zero-sum property extends verbatim to $N$-player normalized harmonic games with equal action counts."
-    },
-    {
       "id": "zero-sum-overstatement",
       "kind": "counterexample",
-      "title": "Normalization and equal action counts suffice for zero-sum payoffs",
+      "title": "Two-player harmonic games need not be zero-sum",
       "paperRef": "Footnote 8 (p. 493) & §7 (p. 496)",
       "resultId": "thm5_7",
       "leanDecl": "GameTheoryLib.Examples.CMOP11.tableB_mem",
       "file": "GameTheoryLib/Examples/NormalForm/CMOP11.lean",
       "line": 216,
       "printed": "The parenthetical remark on p. 496 describes two-player harmonic games as zero-sum without stating normalization or equal action counts.",
-      "issue": "Normalized harmonic games satisfy $h_1 u_1 + h_2 u_2 = 0$. Equal counts give zero-sum payoffs. Without normalization even a nonzero constant common payoff is harmonic.",
-      "counterexample": "In the normalized $2 \\times 3$ harmonic game `tableB 1 0`, the first profile pays $(3,-2)$. The weighted sum is zero but the ordinary sum is $1$.",
-      "latexFix": "Restrict the zero-sum guarantee in §7 to normalized harmonic games with equal action counts, as in footnote 8."
+      "issue": "Footnote 8 covers any number of players. Normalized harmonic games are zero-sum when all action counts agree. With unequal counts, the normalized harmonic game `tableB 1 0` has payoffs $(3,-2)$ at its first profile. Without normalization even a nonzero constant common payoff is harmonic.",
+      "counterexample": "The lemma `tableB_mem` proves that the $2 \\times 3$ game `tableB 1 0` is normalized harmonic. At its first profile the payoffs $(3,-2)$ satisfy $2\\cdot 3 + 3\\cdot(-2) = 0$ but $3 + (-2) = 1$.",
+      "latexFix": "In §7, restore the hypotheses of footnote 8. Normalized harmonic games with equal action counts are zero-sum for any number of players."
     },
     {
       "id": "table-reference",

@@ -2,6 +2,7 @@ import { brand } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
 import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
+import { modalAudit } from './verification.mjs'
 
 const esc = s => String(s ?? '')
   .replaceAll('&', '&amp;')
@@ -11,12 +12,17 @@ const esc = s => String(s ?? '')
   .replaceAll("'", '&#39;')
 
 function formatInline(text) {
-  // Two adjoints such as D^* in separate formulas must not form Markdown emphasis.
-  return esc(text).split(/(\$[^$]+\$)/g).map((part, i) => i % 2 ? part : part
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+  // Emphasis may enclose math or code, but stars inside a span (e.g. D^*) are literal.
+  // After escaping, the input cannot contain our <span-N> placeholders.
+  const spans = []
+  return esc(text)
+    .replace(/`([^`]+)`|\$[^$]+\$/g, (span, code) => {
+      spans.push(code === undefined ? span : '<code>' + code + '</code>')
+      return '<span-' + (spans.length - 1) + '>'
+    })
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-  ).join('')
+    .replace(/<span-(\d+)>/g, (_, i) => spans[i])
 }
 
 /** Lightweight Markdown-to-HTML renderer for BLIND_AUDIT.md that preserves LaTeX math ($...$, $$...$$), ordered lists, and nested sub-bullets. */
@@ -139,9 +145,7 @@ export function renderHtmlReport(
     blueprintUrl: n.isLibrary ? n.blueprintUrl : null,
     summary: n.summary,
     statement: n.statement,
-    verification: n.verification,
-    axioms: n.axioms,
-    unexpectedAxioms: n.unexpectedAxioms,
+    ...modalAudit(n),
     errataIds: n.errataIds,
     preds: graph.preds.get(n.id) ?? [],
     succs: graph.succs.get(n.id) ?? [],
@@ -856,8 +860,9 @@ export function renderHtmlReport(
       const n = DATA.nodes[id];
       if (!n) return;
       modalTitle.textContent = n.label;
-      const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill pill-out_of_scope">Axiom check · ' +
-        n.verification + (n.axioms === null ? '' : ' [' + escHtml(n.axioms.join(', ')) + ']') + '</span>';
+      const axClass = n.verification === 'Failed' ? 'pill-counterexample' : 'pill-out_of_scope';
+      const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill ' + axClass + '">Axiom check · ' +
+        escHtml(n.axiomLabel) + '</span>';
       const errHtml = n.errataIds.map(eid => {
         const e = DATA.errata[eid];
         return e ? '<div class="modal-stmt"><strong>' + escHtml(e.title) + ':</strong> ' + fmtStmt(e.issue) + (e.latexFix ? '<br><em>Fix:</em> ' + fmtStmt(e.latexFix) : '') + '</div>' : '';

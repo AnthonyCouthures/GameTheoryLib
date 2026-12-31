@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process'
+import { linkFindings } from './references.mjs'
+import { getFindings } from './render-readme.mjs'
 import { declarationAudit, indexInspection, reportAudit } from './verification.mjs'
 
 export { STANDARD_AXIOMS } from './verification.mjs'
@@ -197,14 +199,8 @@ function wrapLabel(text, maxChars = 20) {
  */
 export function buildGraph(manifest, inspect = null) {
   const { byId: declMap, unexpectedAxioms } = indexInspection(inspect)
-  const errataList = manifest.errata ?? manifest.findings ?? []
-  const errataByDecl = new Map()
-  for (const e of errataList) {
-    for (const ref of [e.leanDecl, e.resultId].filter(Boolean)) {
-      if (!errataByDecl.has(ref)) errataByDecl.set(ref, [])
-      errataByDecl.get(ref).push(e.id)
-    }
-  }
+  const findings = getFindings(manifest)
+  const { findingsOf } = linkFindings(manifest)
 
   const nodes = []
   const byId = new Map()
@@ -218,7 +214,7 @@ export function buildGraph(manifest, inspect = null) {
       .map(n => [n.id, n])
   )
 
-  for (const r of manifest.results ?? []) {
+  for (const [i, r] of (manifest.results ?? []).entries()) {
     const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
     if (byId.has(id)) throw new Error('Duplicate paper result: ' + id)
     if (!Object.hasOwn(STATUS_STYLE, r.status) || r.status === 'library') {
@@ -237,10 +233,7 @@ export function buildGraph(manifest, inspect = null) {
       summary: r.summary ?? inspected?.doc?.split(/\n\s*\n/)[0] ?? '',
       statement: r.statement ?? r.summary ?? '',
       ...declarationAudit(r.status === 'out_of_scope' ? null : inspected),
-      errataIds: [
-        ...(errataByDecl.get(id) ?? []),
-        ...(r.leanDecl ? (errataByDecl.get(r.leanDecl) ?? []) : []),
-      ].filter((v, i, a) => a.indexOf(v) === i),
+      errataIds: findingsOf[i].map(f => findings[f].id),
       isLibrary: false,
       docsUrl: null,
     }

@@ -1,6 +1,7 @@
 import { mark } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
-import { summarizeCounts } from './render-readme.mjs'
+import { getFindings, summarizeCounts } from './render-readme.mjs'
+import { modalAudit } from './verification.mjs'
 
 const esc = s => String(s ?? '')
   .replaceAll('&', '&amp;')
@@ -52,7 +53,7 @@ export function renderDepGraphHtml(
   const audit = graph.verification
   const svg = renderBlueprintSvg(graph, { interactive: true })
 
-  const errataById = Object.fromEntries((manifest.errata ?? []).map(e => [e.id, e]))
+  const errataById = Object.fromEntries(getFindings(manifest).map(e => [e.id, e]))
   const nodeData = Object.fromEntries(graph.nodes.map(n => [n.id, {
     id: n.id,
     label: n.label,
@@ -66,9 +67,7 @@ export function renderDepGraphHtml(
     blueprintUrl: n.isLibrary ? n.blueprintUrl : null,
     summary: n.summary,
     statement: n.statement,
-    verification: n.verification,
-    axioms: n.axioms,
-    unexpectedAxioms: n.unexpectedAxioms,
+    ...modalAudit(n),
     errataIds: n.errataIds,
     preds: graph.preds.get(n.id) ?? [],
     succs: graph.succs.get(n.id) ?? [],
@@ -649,8 +648,9 @@ export function renderDepGraphHtml(
     const n = DATA.nodes[id];
     if (!n) return;
     actionsEl.style.display = 'none';
-    const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill pill-out_of_scope">Axiom check · ' +
-      n.verification + (n.axioms === null ? '' : ' [' + escHtml(n.axioms.join(', ')) + ']') + '</span>';
+    const axClass = n.verification === 'Failed' ? 'pill-counterexample' : 'pill-out_of_scope';
+    const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill ' + axClass + '">Axiom check · ' +
+      escHtml(n.axiomLabel) + '</span>';
     const errHtml = n.errataIds.map(eid => {
       const e = DATA.errata[eid];
       if (!e) return '';
