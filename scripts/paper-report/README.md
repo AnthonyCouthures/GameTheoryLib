@@ -51,7 +51,8 @@ namespaces. The bundled reports use `--catalog` to cover those results.
 
 The report's map and cards are in `cards.mjs`, which takes plain card data and does not read
 `paper.json`. Choosing a result on the map opens its last step: the result and what it directly rests
-on. "Show the whole proof" adds the earlier steps. Link to a proof with `AUDIT_REPORT.html#proof-<id>`.
+on. "Show the whole proof" adds the earlier steps. `lanes.mjs` gives every arrow that passes a row a
+free lane there, so no arrow runs behind a node. Link to a proof with `AUDIT_REPORT.html#proof-<id>`.
 The design follows the [proof figures](https://vineethsvarma.github.io/simulators/proof-figures/) of
 Vineeth S. Varma.
 
