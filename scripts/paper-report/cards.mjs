@@ -14,6 +14,8 @@
  * A foundation is { id, label, url, blueprintUrl, summaryHtml }. `restsOn` may name either.
  */
 
+import { lanePath, orderRows } from './lanes.mjs'
+
 const esc = s => String(s ?? '')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
@@ -21,8 +23,8 @@ const esc = s => String(s ?? '')
   .replaceAll('"', '&quot;')
   .replaceAll("'", '&#39;')
 
-/** Most cards side by side. A level with more sends the others one level up. */
-const ROW_MAX = 3
+/** Cards side by side in a figure of this width or more, and in a narrower one. */
+const ROWS = { width: 860, wide: 3, narrow: 2 }
 
 /** Label size in the map, and the smallest size on screen that is still easy to read, in pixels. */
 const MAP_LABEL = 13
@@ -86,9 +88,8 @@ export function renderProofFigure(cards, foundations, { mapSvg, legendHtml = '',
         <div class="pc-figure" id="pc-figure"></div>
       </div>
       <template id="pc-foundations">${foundations.map(f => `<div class="pc-card pc-foundation" data-card="${esc(f.id)}" data-rests="[]">
-        <strong>${esc(f.label)}</strong>
+        <header><strong>${esc(f.label)}</strong><span><a href="${esc(f.url)}" target="_blank" rel="noopener">Docs ↗</a>${f.blueprintUrl ? ` <a href="${esc(f.blueprintUrl)}" target="_blank" rel="noopener">Blueprint ↗</a>` : ''}</span></header>
         <div class="pc-statement">${f.summaryHtml}</div>
-        <p class="pc-links"><a href="${esc(f.url)}" target="_blank" rel="noopener">Docs ↗</a>${f.blueprintUrl ? ` <a href="${esc(f.blueprintUrl)}" target="_blank" rel="noopener">Blueprint ↗</a>` : ''}</p>
       </div>`).join('')}</template>
     </section>`
 }
@@ -158,20 +159,23 @@ export const CARDS_CSS = `
     .pc-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 14px 0 }
     .pc-tools .top-btn[hidden] { display: none }
 
-    .pc-figure { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 14px }
-    .pc-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 16px 14px }
+    .pc-figure { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; padding: 14px }
+    .pc-row { display: flex; justify-content: center; align-items: center; gap: 16px }
+    .pc-lane { flex: 0 0 8px; align-self: stretch }
     .pc-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; color: var(--edge) }
-    .pc-arrows path { fill: none; stroke: currentColor; stroke-width: 1.5 }
-    .pc-arrows path.on { color: var(--accent); stroke-width: 2.6 }
+    .pc-arrows path { fill: none; stroke: currentColor; stroke-width: 2 }
+    .pc-arrows path.on { color: var(--accent); stroke-width: 3 }
+    .pc-arrows path.off { opacity: .25 }
     .pc-card { position: relative; min-width: 0; padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere }
-    .pc-row .pc-card { flex: 0 1 330px; padding: 9px 13px; font-size: .9rem; line-height: 1.5 }
-    .pc-row .pc-card:only-child:not(.pc-foundation) { flex-basis: 600px }
+    .pc-row .pc-card { flex: 0 1 310px; padding: 8px 12px; font-size: .875rem; line-height: 1.45 }
+    .pc-row .pc-card.pc-alone { flex-basis: 440px }
     .pc-row .pc-card.pc-goal { border-color: var(--plum); box-shadow: 0 0 0 1px var(--plum) }
     .pc-row .pc-card p { margin-top: 6px }
     .pc-row .pc-card:has(.pc-lean[open]) { flex-basis: 100% }
-    .pc-row .pc-card.pc-foundation { flex-basis: 235px; background: var(--wash-plum); font-size: .875rem; line-height: 1.45 }
+    .pc-row .pc-card.pc-foundation { flex-basis: 235px; background: var(--wash-plum) }
     .pc-foundation strong { color: var(--plum) }
     .pc-card.pc-near { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+    .pc-row .pc-card header { margin-bottom: 3px }
     .pc-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px }
     .pc-card h3 { margin: 0; font-size: 1rem; line-height: 1.35 }
     .pc-card .pill, .pc-pick .pill { font-size: .875rem; font-weight: 600 }
@@ -195,9 +199,9 @@ export const CARDS_CSS = `
     @media (min-width: 721px) { .pc-figure .pc-drawn { display: none } }
     @media (max-width: 720px) {
       .pc-figure { gap: 10px; padding: 10px }
-      .pc-row { gap: 10px }
-      .pc-row .pc-card.pc-card { flex: 1 1 100% }
-      .pc-arrows { display: none }
+      .pc-row { flex-direction: column; align-items: stretch; gap: 10px }
+      .pc-row .pc-card.pc-card { flex: none }
+      .pc-arrows, .pc-lane { display: none }
     }
     @media print {
       .pc-proof.pc-proof, .pc-views, .pc-pick .top-btn { display: none }
@@ -209,6 +213,8 @@ export const CARDS_CSS = `
 
 /** Browser code. Call \`proofFigure()\` after the maths is typeset, so that copies include it. */
 export const CARDS_JS = `
+    ${orderRows}
+    ${lanePath}
     function proofFigure() {
       const section = document.getElementById('whole-paper');
       const panel = document.getElementById('pc-proof');
@@ -229,14 +235,14 @@ export const CARDS_JS = `
       for (const el of document.querySelectorAll('.pc-list .pc-card')) collect(el, false);
       for (const el of document.getElementById('pc-foundations').content.children) collect(el, true);
       let current = null, whole = false, lean = false, near = null;
-      let level = new Map(), cards = new Map();
+      let cards = new Map(), lanes = new Map(), routes = [], perRow = 0;
 
-      // Level 0 is the chosen result. Every other card is above all the cards that use it, so arrows
+      // Level 0 is the chosen result. Every other card is just above the cards that use it, so arrows
       // point down, and a full level sends the next cards further up.
       function levels(goal) {
         const order = [], seen = new Set();
         (function visit(id) {
-          if (seen.has(id) || foundations.has(id) || !rests.has(id)) return;
+          if (seen.has(id) || !rests.has(id)) return;
           seen.add(id);
           rests.get(id).forEach(visit);
           order.push(id);
@@ -247,9 +253,9 @@ export const CARDS_JS = `
         }
         const out = new Map(), count = [];
         const users = id => order.filter(v => rests.get(v).includes(id));
-        for (const id of order.sort((a, b) => depth.get(a) - depth.get(b))) {
+        for (const id of order.sort((a, b) => depth.get(a) - depth.get(b) || foundations.has(a) - foundations.has(b))) {
           let d = Math.max(-1, ...users(id).map(v => out.get(v))) + 1;
-          while (count[d] >= ${ROW_MAX}) d++;
+          while (count[d] >= perRow) d++;
           count[d] = (count[d] ?? 0) + 1;
           out.set(id, d);
         }
@@ -284,50 +290,51 @@ export const CARDS_JS = `
       }
 
       // The last step only: the result and what it directly rests on. The whole proof on request.
+      const room = () => figure.clientWidth < ${ROWS.width} ? ${ROWS.narrow} : ${ROWS.wide};
       function build() {
-        const all = levels(current);
-        level = new Map([...all].filter(([, d]) => whole || d <= 1));
-        const top = Math.max(...level.values());
-        const base = new Set([...all.keys()].flatMap(id => rests.get(id).filter(u => foundations.has(u))));
-        if (whole) for (const id of base) level.set(id, top + 1);
+        perRow = room();
+        const all = levels(current), direct = rests.get(current);
+        const rows = [];
+        for (const [id, d] of all) if (whole || id === current || direct.includes(id)) (rows[d] ??= []).push(id);
+        const shown = new Set(rows.flat());
+        const edges = [...shown].flatMap(id => rests.get(id).filter(u => shown.has(u)).map(u => [u, id]));
+        const layout = orderRows(rows.filter(Boolean).reverse(), edges);
+        routes = edges.map(([u, v]) => layout.route(u, v));
         cards = new Map();
+        lanes = new Map();
         figure.replaceChildren();
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('class', 'pc-arrows');
         svg.setAttribute('aria-hidden', 'true');
         figure.append(svg);
-        const place = new Map();
-        for (let d = top + 1; d >= 0; d--) {
-          const ids = [...source.keys()].filter(id => level.get(id) === d);
-          if (!ids.length) continue;
-          // Put each card under the cards it rests on, to avoid crossing arrows.
-          const centre = id => {
-            const at = rests.get(id).filter(u => place.has(u)).map(u => place.get(u));
-            return at.length ? at.reduce((a, b) => a + b) / at.length : 0.5;
-          };
-          const key = new Map(ids.map(id => [id, centre(id)]));
-          ids.sort((a, b) => key.get(a) - key.get(b));
-          ids.forEach((id, i) => place.set(id, (i + 1) / (ids.length + 1)));
+        for (const ids of layout.rows) {
           const row = document.createElement('div');
           row.className = 'pc-row';
           for (const id of ids) {
+            if (layout.lanes.has(id)) {
+              const lane = document.createElement('span');
+              lane.className = 'pc-lane';
+              lanes.set(id, lane);
+              row.append(lane);
+              continue;
+            }
             const card = source.get(id).cloneNode(true);
             card.removeAttribute('id');
             card.classList.toggle('pc-goal', id === current);
+            card.classList.toggle('pc-alone', ids.filter(x => !layout.lanes.has(x)).length === 1);
             const details = card.querySelector('details');
             if (details) details.open = lean;
+            // An arrow shows each link to a card in the figure, and a button the others.
+            const links = [...card.querySelectorAll('.pc-rests a')];
+            for (const a of links) a.classList.toggle('pc-drawn', shown.has(a.dataset.to));
+            card.querySelector('.pc-rests')?.classList.toggle('pc-drawn', links.every(a => shown.has(a.dataset.to)));
             cards.set(id, card);
             row.append(card);
           }
           figure.append(row);
         }
         title.textContent = 'Steps to ' + source.get(current).querySelector('h3').textContent;
-        for (const [id, card] of cards) {
-          const links = [...card.querySelectorAll('.pc-rests a')];
-          for (const a of links) a.classList.toggle('pc-drawn', level.get(a.dataset.to) - level.get(id) === 1);
-          card.querySelector('.pc-rests')?.classList.toggle('pc-drawn', links.every(a => a.classList.contains('pc-drawn')));
-        }
-        const hidden = all.size + base.size - cards.size;
+        const hidden = all.size - cards.size;
         more.hidden = !whole && !hidden;
         more.textContent = whole ? 'Show only the last step' : 'Show the whole proof (' + hidden + ' more)';
         light(all);
@@ -336,29 +343,32 @@ export const CARDS_JS = `
         centre();
       }
 
-      // Arrows lie behind the cards. One that passes a row would look like a link to the cards on its
-      // way, so it shows only while one of its two cards is in use. Its button is always there.
+      // An arrow goes straight down through the rows, in a lane where it passes one, and moves sideways
+      // only between them. So it never touches another card. It ends straight, so its head points down.
       function draw() {
         const svg = figure.querySelector('.pc-arrows');
-        if (!svg) return;
+        if (!svg || getComputedStyle(svg).display === 'none') return;
         const f = figure.getBoundingClientRect();
-        const box = id => cards.get(id).getBoundingClientRect();
-        const marker = (id, color) => '<marker id="' + id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:' + color + ';stroke:none"/></marker>';
-        let paths = '';
-        for (const id of cards.keys()) {
-          const lit = u => near === id || near === u;
-          const from = rests.get(id).filter(u => cards.has(u)).sort((a, b) => box(a).left - box(b).left);
-          from.forEach((u, i) => {
-            const on = lit(u);
-            if (!on && level.get(u) - level.get(id) > 1) return;
-            const a = box(u), b = box(id);
-            const x1 = a.left + a.width / 2 - f.left, y1 = a.bottom - f.top;
-            const x2 = b.left + b.width * (i + 1) / (from.length + 1) - f.left, y2 = b.top - f.top - 2;
-            const y = (y1 + y2) / 2;
-            paths += '<path class="' + (on ? 'on' : '') + '" d="M' + [x1, y1].map(Math.round) + 'C' + [x1, y, x2, y, x2, y2].map(Math.round).join(' ') + '" marker-end="url(#' + (on ? 'pc-tip-on' : 'pc-tip') + ')"/>';
-          });
-        }
-        svg.innerHTML = '<defs>' + marker('pc-tip', 'var(--edge)') + marker('pc-tip-on', 'var(--accent)') + '</defs>' + paths;
+        const box = id => (cards.get(id) ?? lanes.get(id)).getBoundingClientRect();
+        const middle = id => box(id).left + box(id).width / 2;
+        const band = id => (cards.get(id) ?? lanes.get(id)).parentElement.getBoundingClientRect();
+        // Spread the ends over the side of a card, in the order of where the arrows come from or go to.
+        const port = (id, other, others) => {
+          const ends = [...new Set(others)].sort((a, b) => middle(a) - middle(b));
+          return box(id).left + box(id).width * (ends.indexOf(other) + 1) / (ends.length + 1) - f.left;
+        };
+        const marker = (id, color) => '<marker id="' + id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:' + color + ';stroke:none"/></marker>';
+        const drawn = routes.map(route => {
+          const u = route[0], v = route.at(-1), on = near === u || near === v;
+          const d = lanePath([
+            { x: port(u, route[1], routes.filter(r => r[0] === u).map(r => r[1])), top: box(u).bottom - f.top, bottom: band(u).bottom - f.top },
+            ...route.slice(1, -1).map(id => ({ x: middle(id) - f.left, top: band(id).top - f.top, bottom: band(id).bottom - f.top })),
+            { x: port(v, route.at(-2), routes.filter(r => r.at(-1) === v).map(r => r.at(-2))), top: band(v).top - f.top - 14, bottom: box(v).top - f.top - 1 },
+          ]);
+          return { on, path: '<path class="' + (on ? 'on' : near ? 'off' : '') + '" d="' + d + '" marker-end="url(#' + (on ? 'pc-tip-on' : 'pc-tip') + ')"/>' };
+        });
+        svg.innerHTML = '<defs>' + marker('pc-tip', 'var(--edge)') + marker('pc-tip-on', 'var(--accent)') + '</defs>' +
+          drawn.sort((a, b) => a.on - b.on).map(x => x.path).join('');
       }
 
       function point(id) {
@@ -454,6 +464,6 @@ export const CARDS_JS = `
 
       const linked = fromHash();
       if (linked) show(linked);
-      new ResizeObserver(draw).observe(figure);
+      new ResizeObserver(() => current && room() !== perRow ? build() : draw()).observe(figure);
       document.fonts?.ready.then(draw);
     }`

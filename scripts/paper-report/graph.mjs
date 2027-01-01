@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { lanePath, orderRows } from './lanes.mjs'
 import { linkFindings } from './references.mjs'
 import { getFindings } from './render-readme.mjs'
 import { declarationAudit, indexInspection, readableStatement, reportAudit } from './verification.mjs'
@@ -464,24 +465,49 @@ export function renderDot(graph) {
  * Uses native Graphviz `dot -Tsvg` if `useDot` is true and `dot` is on PATH;
  * otherwise uses the built-in zero-dependency blueprint SVG renderer.
  */
-/** The same graph with less space between its rows and nodes, for use inside a page. */
-export function compactGraph(graph, { xGap = 12, yGap = 32, pad = 18 } = {}) {
-  const rows = []
-  for (const [id, p] of graph.positions) (rows[p.rank] ??= []).push([id, p])
-  const widthOf = row => row.reduce((sum, [, p]) => sum + p.w, 0) + (row.length - 1) * xGap
-  const width = Math.max(...rows.filter(Boolean).map(widthOf)) + 2 * pad
-  const positions = new Map()
+/** The same graph with less space between its rows and nodes, and a free lane for each long arrow. */
+export function compactGraph(graph, { xGap = 12, yGap = 34, pad = 18, lane = 8 } = {}) {
+  const byRank = []
+  for (const [id, p] of graph.positions) (byRank[p.rank] ??= []).push(id)
+  const cx = id => graph.positions.get(id).cx
+  const { rows, lanes, route } = orderRows(byRank.filter(Boolean).map(row => row.sort((a, b) => cx(a) - cx(b))), graph.edges)
+  const size = id => lanes.has(id) ? { w: lane, h: 0 } : graph.positions.get(id)
+  const widthOf = row => row.reduce((sum, id) => sum + size(id).w, 0) + (row.length - 1) * xGap
+  const width = Math.max(...rows.map(widthOf)) + 2 * pad
+  const positions = new Map(), stops = new Map()
   let y = pad
-  for (const row of rows.filter(Boolean)) {
-    const height = Math.max(...row.map(([, p]) => p.h))
+  for (const row of rows) {
+    const height = Math.max(...row.map(id => size(id).h))
     let x = (width - widthOf(row)) / 2
-    for (const [id, p] of row.sort(([, a], [, b]) => a.cx - b.cx)) {
-      positions.set(id, { ...p, cx: x + p.w / 2, cy: y + height / 2 })
-      x += p.w + xGap
+    for (const id of row) {
+      const { w } = size(id)
+      stops.set(id, { x: x + w / 2, top: y, bottom: y + height })
+      if (!lanes.has(id)) positions.set(id, { ...graph.positions.get(id), cx: x + w / 2, cy: y + height / 2 })
+      x += w + xGap
     }
     y += height + yGap
   }
-  return { ...graph, positions, width: Math.ceil(width), height: Math.ceil(y - yGap + pad) }
+  // Spread the arrows over the lower side of their source and the upper side of their target.
+  const routes = graph.edges.map(([u, v]) => route(u, v))
+  const spread = (id, next) => {
+    const ends = [...new Set(next)].sort((a, b) => stops.get(a).x - stops.get(b).x)
+    const span = Math.min(positions.get(id).w * 0.42, (ends.length - 1) * 18)
+    return new Map(ends.map((end, i) => [end, ends.length > 1 ? -span / 2 + i / (ends.length - 1) * span : 0]))
+  }
+  const paths = new Map()
+  for (const r of routes) {
+    const u = r[0], v = r.at(-1), from = positions.get(u), to = positions.get(v)
+    const dx = spread(u, routes.filter(q => q[0] === u).map(q => q[1])).get(r[1])
+    const dy = spread(v, routes.filter(q => q.at(-1) === v).map(q => q.at(-2))).get(r.at(-2))
+    const drop = (id, p, d) => graph.byId.get(id).kind === 'theorem' ? p.h / 2 * (1 - Math.sqrt(1 - (d / (p.w / 2)) ** 2)) : 0
+    paths.set(u + '\n' + v, lanePath([
+      { x: from.cx + dx, top: from.cy + from.h / 2 - drop(u, from, dx) + 1, bottom: stops.get(u).bottom },
+      ...r.slice(1, -1).map(id => stops.get(id)),
+      // The last stretch is straight, so that the arrowhead points down.
+      { x: to.cx + dy, top: stops.get(v).top - 9, bottom: to.cy - to.h / 2 + drop(v, to, dy) - 3.5 },
+    ]))
+  }
+  return { ...graph, positions, paths, width: Math.ceil(width), height: Math.ceil(y - yGap + pad) }
 }
 
 export function renderBlueprintSvg(graph, { interactive = false, useDot = false } = {}) {
@@ -608,7 +634,7 @@ export function renderBlueprintSvg(graph, { interactive = false, useDot = false 
     const pu = graph.positions.get(u)
     const pv = graph.positions.get(v)
     if (!pu || !pv) continue
-    const d = routeEdge(u, v)
+    const d = graph.paths?.get(u + '\n' + v) ?? routeEdge(u, v)
     const attrs = interactive ? ` data-from="${xmlEsc(u)}" data-to="${xmlEsc(v)}"` : ''
     parts.push(`  <path class="bp-edge"${attrs} d="${d}" marker-end="url(#bp-arrow)"/>`)
   }

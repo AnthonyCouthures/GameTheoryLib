@@ -33,6 +33,7 @@ import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 import { buildGraph, catalogInspection, generateReport, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
 import { compactGraph } from '../scripts/paper-report/graph.mjs'
 import { GRAPH_VIEW_JS } from '../scripts/paper-report/graph-view.mjs'
+import { lanePath, orderRows } from '../scripts/paper-report/lanes.mjs'
 import { getReferences } from '../scripts/paper-report/references.mjs'
 import { readableStatement } from '../scripts/paper-report/verification.mjs'
 import { checkBibliography } from '../scripts/check-references.mjs'
@@ -1022,11 +1023,37 @@ test('printed Lean statements drop only the noise of their first line', () => {
   assert.equal(tidy(undefined), null)
 })
 
+test('an arrow that passes a row gets a free lane there', () => {
+  // b rests on a, c on b and a, and d on c and a: the arrows from a to c and d share their lane.
+  const { rows, lanes, route } = orderRows([['a'], ['b', 'x'], ['c'], ['d']], [['a', 'b'], ['b', 'c'], ['a', 'c'], ['c', 'd'], ['a', 'd']])
+  assert.equal(lanes.size, 2)
+  assert.deepEqual(rows.map(row => row.filter(id => !lanes.has(id)).sort()), [['a'], ['b', 'x'], ['c'], ['d']])
+  assert.deepEqual(route('a', 'b'), ['a', 'b'])
+  assert.equal(route('a', 'd').length, 4)
+  assert.equal(route('a', 'd')[1], route('a', 'c')[1])
+  route('a', 'd').slice(1, -1).forEach((id, i) => assert.ok(rows[i + 1].includes(id)))
+  // Two crossing arrows are untangled.
+  const untangled = orderRows([['a', 'b'], ['c', 'd']], [['a', 'd'], ['b', 'c']]).rows.map(row => row.join('')).join(' ')
+  assert.ok(['ab dc', 'ba cd'].includes(untangled), untangled)
+  assert.equal(lanePath([{ x: 1, top: 0, bottom: 2 }, { x: 5, top: 10, bottom: 12 }]), 'M1 0V2C1 6 5 6 5 10V12')
+})
+
 test('the map inside a report keeps every row and overlaps nothing', () => {
   for (const name of ['sample', 'cmop11']) {
     const graph = buildGraph(JSON.parse(readFileSync(join(root, 'scripts/paper-report', name, 'paper.json'), 'utf8')))
     const small = compactGraph(graph)
     assert.ok(small.width < graph.width && small.height < graph.height)
+    // Every arrow ends pointing down and runs beside the nodes it passes.
+    assert.equal(small.paths.size, graph.edges.length)
+    for (const [edge, d] of small.paths) {
+      const ends = edge.split('\n')
+      const [x, from, to] = d.match(/ ([\d.]+) ([\d.]+)V([\d.]+)$/).slice(1).map(Number)
+      assert.ok(to - from >= 5 && Math.abs(x - small.positions.get(ends[1]).cx) < small.positions.get(ends[1]).w / 2, edge)
+      for (const [, lane, top, bottom] of d.matchAll(/ ([\d.]+) ([\d.]+)V([\d.]+)C/g)) for (const [id, p] of small.positions) {
+        const beside = Math.abs(+lane - p.cx) > p.w / 2, apart = p.cy + p.h / 2 < +top || p.cy - p.h / 2 > +bottom
+        assert.ok(beside || apart || ends.includes(id), edge + ' runs behind ' + id)
+      }
+    }
     const boxes = [...small.positions].map(([id, p]) => ({ id, ...p }))
     assert.equal(boxes.length, graph.nodes.length)
     for (const a of boxes) {
