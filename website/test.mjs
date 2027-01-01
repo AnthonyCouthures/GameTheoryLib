@@ -30,9 +30,11 @@ import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
-import { buildGraph, catalogInspection, generateReport } from '../scripts/paper-report/generate.mjs'
+import { buildGraph, catalogInspection, generateReport, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
+import { compactGraph } from '../scripts/paper-report/graph.mjs'
 import { GRAPH_VIEW_JS } from '../scripts/paper-report/graph-view.mjs'
 import { getReferences } from '../scripts/paper-report/references.mjs'
+import { readableStatement } from '../scripts/paper-report/verification.mjs'
 import { checkBibliography } from '../scripts/check-references.mjs'
 
 const data = catalog()
@@ -828,11 +830,13 @@ test('paper graph popups distinguish omitted library evidence from a failed insp
     const { graph, outputs } = generateReport({ manifest, inspect })
     assert.equal(graph.verification.status, status)
     assert.deepEqual(graph.byId.get('lib:' + lib).axioms, evidence?.axioms ?? null)
-    for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
-      const { nodes } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
-      assert.equal(nodes['lib:' + lib].axiomLabel, label, file)
-    }
+    const { nodes } = JSON.parse(outputs['dep_graph.html'].match(/const DATA = (.+);/)[1])
+    assert.equal(nodes['lib:' + lib].axiomLabel, label)
+    assert.ok(!outputs['AUDIT_REPORT.html'].includes('class="pc-alert"'))
   }
+  // A result that fails the check says so on its own card.
+  const failed = generateReport({ manifest, inspect: { declarations: [{ id: 'P.item', axioms: ['sorryAx'] }] } })
+  assert.match(failed.outputs['AUDIT_REPORT.html'], /class="pc-alert"><strong>Axiom check failed: sorryAx</)
 })
 
 test('paper graph findings fall back to the Lean declaration when no result ID is given', () => {
@@ -841,11 +845,10 @@ test('paper graph findings fall back to the Lean declaration when no result ID i
     findings: [{ id: 'correction', kind: 'fixed', title: 'Correction', leanDecl: 'P.item' }],
   }
   const { outputs } = generateReport({ manifest })
-  for (const file of ['AUDIT_REPORT.html', 'dep_graph.html']) {
-    const { nodes, errata } = JSON.parse(outputs[file].match(/const DATA = (.+);/)[1])
-    assert.deepEqual(nodes.item.errataIds, ['correction'])
-    assert.equal(errata.correction.title, 'Correction')
-  }
+  const { nodes, errata } = JSON.parse(outputs['dep_graph.html'].match(/const DATA = (.+);/)[1])
+  assert.deepEqual(nodes.item.errataIds, ['correction'])
+  assert.equal(errata.correction.title, 'Correction')
+  assert.match(outputs['AUDIT_REPORT.html'], /data-card="item"[\s\S]*?<a href="#erratum-correction">Correction<\/a>[\s\S]*?<\/article>/)
 })
 
 test('paper CLI distinguishes previews from explicit inspections and rejects ambiguous evidence', () => {
@@ -923,7 +926,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['dep_graph.dot'].includes('shape=box') && outputs['dep_graph.dot'].includes('shape=ellipse'))
     assert.ok(outputs['dep_graph.html'].includes('id="dep-toolbar"') && outputs['dep_graph.html'].includes('id="node-actions"'))
     assert.ok(outputs['README.md'].includes('[![Blueprint dependency graph](dep_graph.svg)]('))
-    assert.ok(outputs['AUDIT_REPORT.html'].includes('Blueprint Legend') && outputs['AUDIT_REPORT.html'].includes('dep_graph.html'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('class="pc-map"') && outputs['AUDIT_REPORT.html'].includes('dep_graph.html'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Modeling Assumptions') && outputs['AUDIT_REPORT.html'].includes('What Lean does not automatically check'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('View axiom evidence'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
@@ -933,10 +936,8 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.match(css, /\bmain \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
     assert.match(css, /\.katex \{[^}]*position: relative/)
     assert.match(css.slice(css.indexOf('@media print')), /\.bp-svg \{[^}]*max-width: 100%/)
-    assert.doesNotMatch(css.replaceAll('minmax(0, 1fr)', ''), /\b1fr\b/)
-    // Both pages size the graph with the same code, and print it unscaled whatever the stage height.
-    for (const name of ['AUDIT_REPORT.html', 'dep_graph.html']) assert.ok(outputs[name].includes(GRAPH_VIEW_JS), name)
-    assert.match(css.slice(css.indexOf('@media print')), /\.bp-stage \{[^}]*height: auto !important/)
+    assert.doesNotMatch(css.replaceAll('minmax(0, 1fr)', '').replaceAll('minmax(min(100%, 290px), 1fr)', ''), /\b1fr\b/)
+    assert.ok(outputs['dep_graph.html'].includes(GRAPH_VIEW_JS))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
@@ -951,10 +952,11 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
       assert.equal((table.match(/Long result \d+/g) ?? []).length, 40)
     }
     assert.equal(longTex.split('\\begin{tabularx}').length - 1, 1, 'Only the short certificate may use tabularx')
-    // The results table comes before the findings, and the two link to each other.
+    // In LaTeX the results table comes before the findings, and in HTML the map and its proofs. Results
+    // and findings link to each other.
     for (const [file, order, links] of [
       ['AUDIT_REPORT.tex', ['\\label{sec:map}', '\\label{sec:errata}', '\\label{sec:scope}', '\\begin{thebibliography}'], ['\\hyperref[finding:1]', 'phantomlabel={finding:1}', '\\hyperref[result:3]', '\\label{result:3}']],
-      ['AUDIT_REPORT.html', ['id="paper-map"', 'id="errata"', 'id="modeling-scope"', 'id="references"'], ['href="#erratum-second-order-error"', 'id="erratum-second-order-error"', 'href="#result-3"', 'id="result-3"']],
+      ['AUDIT_REPORT.html', ['id="whole-paper"', 'id="errata"', 'id="paper-map"', 'id="modeling-scope"', 'id="references"'], ['href="#erratum-second-order-error"', 'id="erratum-second-order-error"', 'href="#result-3"', 'id="result-3"']],
     ]) {
       const text = outputs[file]
       const at = order.map(s => text.indexOf(s))
@@ -983,42 +985,89 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
   assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
 })
 
-test('report graphs start readable on a phone and whole on a desktop', () => {
+test('report cards state every result, its links and its Lean statement', () => {
+  const dir = join(root, 'scripts/paper-report/cmop11')
+  const manifest = JSON.parse(readFileSync(join(dir, 'paper.json'), 'utf8'))
+  const graph = buildGraph(manifest, catalogInspection(data))
+  const html = read('cmop11-report.html')
+  const unesc = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&')
+  const cards = new Map(html.match(/<article class="pc-card[\s\S]*?<\/article>/g).map(c => [unesc(c.match(/data-card="([^"]*)"/)[1]), c]))
+  assert.deepEqual([...cards.keys()], manifest.results.map(r => r.id))
+  const links = (card, group) => [...(card.match(new RegExp(`<p class="pc-links ${group}">.*?</p>`))?.[0] ?? '').matchAll(/data-to="([^"]*)"/g)].map(m => unesc(m[1]))
+  for (const r of manifest.results) {
+    const card = cards.get(r.id)
+    assert.deepEqual(JSON.parse(unesc(card.match(/data-rests="([^"]*)"/)[1])), graph.preds.get(r.id))
+    assert.deepEqual(links(card, 'pc-rests'), graph.preds.get(r.id), r.id)
+    assert.deepEqual(links(card, 'pc-used'), graph.succs.get(r.id), r.id)
+    for (const e of manifest.errata.filter(e => e.resultId === r.id)) assert.ok(card.includes(`href="#erratum-${e.id}"`), e.id)
+    assert.ok(card.includes('<pre tabindex="0"><code>theorem ' + r.leanDecl.split('.').at(-1)), 'No Lean statement for ' + r.id)
+    assert.ok(html.includes(`data-node-id="${r.id}"`), 'Not on the map: ' + r.id)
+  }
+  // Lean prints hypotheses that the source declares earlier in the section.
+  assert.ok(cards.get('thm5_7').includes('(B : Type*) [Fintype B]') && cards.get('thm5_7').includes('[Nonempty B]'))
+  // A definition shows its body.
+  const sample = read('sample-report.html')
+  assert.match(sample, /<code>def \w+[^<]* :=\n/)
+  // Without inspection data the cards still name the declaration.
+  const plain = renderHtmlReport(manifest, buildGraph(manifest))
+  assert.ok(!plain.includes('<details class="pc-lean">') && plain.includes('<code title="GameTheoryLib.Papers.Candogan2011.theorem5_7">theorem5_7</code>'))
+})
+
+test('printed Lean statements drop only the noise of their first line', () => {
+  const tidy = (statement, kind = 'Theorem') => readableStatement({ id: 'A.B.foo', kind, statement })
+  assert.equal(tidy('A.B.foo.{u_1, u_2} {N : Type u_1} (A : N → Type u_2) : A.B.foo = 1'), 'theorem foo {N : Type*} (A : N → Type*) : A.B.foo = 1')
+  // Two variables in one universe, or a universe used again, are not `Type*`.
+  assert.equal(tidy('A.B.foo.{u_1} {N M : Type u_1} : True'), 'theorem foo {N M : Type u_1} : True')
+  assert.equal(tidy('A.B.foo.{u_1} (N : Type u_1) : Type u_1 :=\n  N', 'Definition'), 'def foo (N : Type u_1) : Type u_1 :=\n  N')
+  assert.equal(tidy(undefined), null)
+})
+
+test('the map inside a report keeps every row and overlaps nothing', () => {
+  for (const name of ['sample', 'cmop11']) {
+    const graph = buildGraph(JSON.parse(readFileSync(join(root, 'scripts/paper-report', name, 'paper.json'), 'utf8')))
+    const small = compactGraph(graph)
+    assert.ok(small.width < graph.width && small.height < graph.height)
+    const boxes = [...small.positions].map(([id, p]) => ({ id, ...p }))
+    assert.equal(boxes.length, graph.nodes.length)
+    for (const a of boxes) {
+      assert.ok(a.cx - a.w / 2 >= 0 && a.cx + a.w / 2 <= small.width && a.cy - a.h / 2 >= 0 && a.cy + a.h / 2 <= small.height, a.id)
+      for (const b of boxes) {
+        if (a.rank < b.rank) assert.ok(a.cy + a.h / 2 < b.cy - b.h / 2, a.id + ' above ' + b.id)
+        if (a.rank === b.rank && a.cx < b.cx) assert.ok(a.cx + a.w / 2 < b.cx - b.w / 2, a.id + ' beside ' + b.id)
+      }
+    }
+  }
+})
+
+test('the full-screen graph starts readable on a phone and whole on a desktop', () => {
   // Just enough of a stage to measure: the real gestures need a browser.
-  const open = (width, [w, h], opts, coarse = width < 700) => {
+  const open = (width, [w, h], opts) => {
     const stage = {
       style: {}, clientWidth: width, classList: { add() {}, remove() {} }, addEventListener() {},
-      get clientHeight() { return parseFloat(this.style.height ?? 450) },
+      clientHeight: 700,
     }
     const svg = { getAttribute: name => ({ width: w, height: h })[name] }
     const canvas = { style: {}, querySelector: () => svg }
-    const context = { window: { addEventListener() {}, innerHeight: 800, matchMedia: () => ({ matches: coarse }) }, ResizeObserver: class { observe() {} } }
+    const context = { window: { addEventListener() {}, innerHeight: 800 }, ResizeObserver: class { observe() {} } }
     const view = vm.runInNewContext('(() => {' + GRAPH_VIEW_JS + '; return graphView })()', context)(stage, canvas, opts)
     const at = () => canvas.style.transform.match(/-?[\d.]+/g).map(Number)
     return { stage, view, at }
   }
-  const report = { pad: 12, maxStart: 1.15, autoHeight: { target: 640, max: 760 } }
+  const page = { pad: 20, maxStart: 1.25 }
   const cmop11 = [1190, 692]
 
-  const phone = open(353, cmop11, report)
+  const phone = open(353, cmop11, page)
   const [x, , scale] = phone.at()
   assert.ok(11.5 * scale >= 8, 'Labels must stay readable')
   assert.equal(Math.round(x + 1190 * scale / 2), Math.round(353 / 2), 'A wide graph starts centred')
-  assert.equal(phone.stage.clientHeight, 692 * scale + 24, 'No blank area below the graph')
-  assert.equal(phone.stage.style.touchAction, 'pan-y', 'Vertical swipes scroll the page')
   phone.view.zoom(2)
-  assert.equal(phone.stage.style.touchAction, 'none', 'A zoomed graph moves in every direction')
-  phone.view.fit()
-  assert.ok(1190 * phone.at()[2] <= 353, 'Fit shows the whole graph')
+  assert.ok(phone.at()[2] > scale)
   phone.view.reset()
   assert.equal(phone.at()[2], scale)
 
-  assert.equal(open(353, [536, 4072], report).stage.clientHeight, 600, 'A tall graph leaves room to scroll the page')
-
-  const [dx, dy, desk] = open(1078, cmop11, report).at()
-  assert.ok(dx >= 12 && dy >= 12 && 1190 * desk <= 1078 - 24, 'The whole graph shows on a desktop')
-  assert.equal(open(1078, [300, 200], report).at()[2], 1.15, 'A small graph is not blown up')
-  assert.ok(open(390, cmop11, { pad: 20, maxStart: 1.25 }).at()[2] * 11.5 >= 8)
+  const [dx, dy, desk] = open(1078, cmop11, page).at()
+  assert.ok(dx >= 20 && dy >= 20 && 1190 * desk <= 1078 - 40, 'The whole graph shows on a desktop')
+  assert.equal(open(1078, [300, 200], page).at()[2], 1.25, 'A small graph is not blown up')
 })
 
 test('both published reports and graphs use the matching compiled declarations', () => {
@@ -1039,6 +1088,7 @@ test('both published reports and graphs use the matching compiled declarations',
       for (const script of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(script[1])
       assert.ok(page.includes('website/catalog.json'))
       assert.doesNotMatch(page, /View verbatim|depends on axioms:|Machine-extracted via InspectPaper/)
+      if (page === html) continue
       const { nodes } = JSON.parse(page.match(/const DATA = (.+);/)[1])
       for (const e of m.errata.filter(e => e.resultId)) {
         const targets = Object.values(nodes).filter(n => n.errataIds.includes(e.id))

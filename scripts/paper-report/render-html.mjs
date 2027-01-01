@@ -1,9 +1,8 @@
 import { brand } from '../../website/lib/brand.mjs'
-import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
-import { GRAPH_VIEW_JS } from './graph-view.mjs'
+import { CARDS_CSS, CARDS_JS, renderCardList, renderProofFigure } from './cards.mjs'
+import { STATUS_STYLE, compactGraph, renderBlueprintSvg } from './graph.mjs'
 import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
-import { modalAudit } from './verification.mjs'
 
 const esc = s => String(s ?? '')
   .replaceAll('&', '&amp;')
@@ -95,6 +94,62 @@ function shortLeanName(decl) {
   return parts.length <= 2 ? decl : parts.slice(-1)[0]
 }
 
+const CARD_STATUS = {
+  proved: 'Proved as stated',
+  fixed: 'Proved, corrected',
+  counterexample: 'Counterexample',
+  out_of_scope: 'Out of scope',
+}
+const DEFINITION_STATUS = { proved: 'As stated', fixed: 'Corrected' }
+
+/** What the colors and shapes of the map mean, for those that occur in it. */
+function mapLegend(graph) {
+  const item = (shape, text) => `<span><svg width="24" height="14" aria-hidden="true">${shape}</svg>${text}</span>`
+  const oval = '<ellipse class="bp-shape" cx="12" cy="7" rx="11" ry="6"'
+  const has = test => graph.nodes.some(test)
+  return [
+    ...Object.entries({ ...CARD_STATUS, library: 'GameTheoryLib' }).filter(([s]) => has(n => n.status === s)).map(([s, text]) =>
+      item(`<g class="bp-status-${s}">${oval} fill="${STATUS_STYLE[s].fill}" stroke="${STATUS_STYLE[s].stroke}"/></g>`, text)),
+    has(n => n.kind === 'definition') && item('<rect x="1" y="1" width="22" height="12" rx="3" fill="none" stroke="currentColor"/>', 'Definition'),
+  ].filter(Boolean).join('')
+}
+
+/** Card data (see cards.mjs) for the results of a paper and the foundations they use. */
+function paperCards(manifest, graph, findings, findingsOf) {
+  const results = graph.nodes.filter(n => !n.isLibrary)
+  const cards = results.map((n, i) => ({
+    id: n.id,
+    anchor: manifest.results[i].anchor ?? 'result-' + (i + 1),
+    label: n.label,
+    status: n.status,
+    statusLabel: (n.kind === 'definition' && DEFINITION_STATUS[n.status]) || CARD_STATUS[n.status],
+    statementHtml: formatInline(n.statement),
+    alert: n.verification === 'Failed' ? `Axiom check failed: ${n.unexpectedAxioms.join(', ')}` : '',
+    findings: findingsOf[i].map(f => ({
+      href: '#erratum-' + (findings[f].id || f + 1),
+      label: (FINDING_META[findings[f].kind] ?? FINDING_META.fixed).short,
+      title: findings[f].title,
+    })),
+    lean: n.leanDecl && {
+      name: shortLeanName(n.leanDecl),
+      title: n.leanDecl,
+      statement: n.leanStatement,
+      url: repoBlobUrl(manifest, n.file, n.line),
+      place: n.file && n.file.split('/').at(-1) + (n.line ? ':' + n.line : ''),
+    },
+    restsOn: graph.preds.get(n.id),
+    usedBy: graph.succs.get(n.id),
+  }))
+  const foundations = graph.nodes.filter(n => n.isLibrary).map(n => ({
+    id: n.id,
+    label: n.label,
+    url: n.docsUrl,
+    blueprintUrl: n.blueprintUrl,
+    summaryHtml: formatInline(n.summary),
+  }))
+  return { cards, foundations }
+}
+
 function repoBlobUrl(manifest, file, line) {
   if (!manifest.repo || !file) return null
   const base = manifest.repo.replace(/\/$/, '')
@@ -130,29 +185,8 @@ export function renderHtmlReport(
   const paper = manifest.paper ?? {}
   const audit = graph.verification
   const verified = audit.status === 'Verified'
-  const svg = renderBlueprintSvg(graph, { interactive: true })
 
   const findings = getFindings(manifest)
-  const errataById = Object.fromEntries(findings.map(e => [e.id, e]))
-  const nodeData = Object.fromEntries(graph.nodes.map(n => [n.id, {
-    id: n.id,
-    label: n.label,
-    kind: n.kind,
-    status: n.status,
-    statusLabel: STATUS_STYLE[n.status]?.label ?? n.status,
-    leanDecl: n.leanDecl,
-    sourceUrl: n.isLibrary ? n.docsUrl : repoBlobUrl(manifest, n.file, n.line),
-    sourceLabel: n.isLibrary ? 'API Docs' : (n.file ? `${n.file}${n.line ? ':' + n.line : ''}` : null),
-    blueprintUrl: n.isLibrary ? n.blueprintUrl : null,
-    summary: n.summary,
-    statement: n.statement,
-    ...modalAudit(n),
-    errataIds: n.errataIds,
-    preds: graph.preds.get(n.id) ?? [],
-    succs: graph.succs.get(n.id) ?? [],
-    isLibrary: n.isLibrary,
-  }]))
-
   const venueParts = [
     paper.journal || paper.booktitle,
     paper.volume ? `${paper.volume}${paper.number ? `(${paper.number})` : ''}` : null,
@@ -189,7 +223,7 @@ export function renderHtmlReport(
       <header class="erratum-head">
         <span class="pill ${tagClass}">${esc(meta.label)}</span>
         <span class="erratum-ref">${esc(e.paperRef ?? '')}</span>
-        ${result ? `<a class="erratum-back" href="#${resultAnchor(resultOf[idx])}">Table entry: ${esc(result.label)}</a>` : ''}
+        ${result ? `<a class="erratum-back" href="#${resultAnchor(resultOf[idx])}">Result: ${esc(result.label)}</a>` : ''}
         <h3>Finding ${idx + 1}: ${esc(e.title)}</h3>
       </header>
       <div class="erratum-grid">
@@ -266,19 +300,7 @@ export function renderHtmlReport(
         <dl class="prov-grid">${provRows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
       </div>` : ''
 
-  const resultRows = (manifest.results ?? []).map((r, i) => {
-    const links = findingsOf[i].map(f => `<a href="#erratum-${esc(findings[f].id || f + 1)}">Finding ${f + 1}</a>`).join(', ')
-    const st = STATUS_STYLE[r.status]
-    const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
-    const node = graph.byId.get(id)
-    const url = repoBlobUrl(manifest, r.file, r.line)
-    return `<tr id="${resultAnchor(i)}">
-      <td><button type="button" class="row-node-btn" data-open-node="${esc(id)}">${esc(r.label)}</button></td>
-      <td><span class="pill pill-${esc(r.status)}">${esc(st.short)}</span></td>
-      <td>${r.leanDecl ? (url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><code>${esc(r.leanDecl)}</code></a>` : `<code>${esc(r.leanDecl)}</code>`) : '—'}${r.status === 'out_of_scope' ? '' : `<br><small>Axiom check · ${node.verification}</small>`}</td>
-      <td>${formatInline(r.summary ?? '')}${links ? ` <span class="finding-links">See ${links}.</span>` : ''}</td>
-    </tr>`
-  }).join('\n')
+  const { cards, foundations } = paperCards(manifest, graph, findings, findingsOf)
 
   const referenceItems = getReferences(manifest).map(r => {
     const parts = [
@@ -299,8 +321,6 @@ export function renderHtmlReport(
     paper.doi && `<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">Paper DOI ↗</a>`,
     manifest.repo && `<a href="${esc(manifest.repo)}" target="_blank" rel="noopener">GitHub ↗</a>`,
   ].filter(Boolean).join('\n        ')
-
-  const payload = JSON.stringify({ nodes: nodeData, errata: errataById }).replaceAll('<', '\\u003c')
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -340,18 +360,6 @@ export function renderHtmlReport(
         --scope: #cbd5e1; --scope-bg: #24212e; --scope-line: #4b465c;
         --edge: #a79cb5;
       }
-      :root[data-theme="dark"] .bp-status-proved .bp-shape { fill: #1b4332; stroke: #52b788 }
-      :root[data-theme="dark"] .bp-status-proved .bp-label { fill: #d8f3dc }
-      :root[data-theme="dark"] .bp-status-fixed .bp-shape { fill: #4a3210; stroke: #f59e0b }
-      :root[data-theme="dark"] .bp-status-fixed .bp-label { fill: #fef3c7 }
-      :root[data-theme="dark"] .bp-status-counterexample .bp-shape { fill: #4c1625; stroke: #fb7185 }
-      :root[data-theme="dark"] .bp-status-counterexample .bp-label { fill: #ffe4e6 }
-      :root[data-theme="dark"] .bp-status-out_of_scope .bp-shape { fill: #231e2b; stroke: #8d8299 }
-      :root[data-theme="dark"] .bp-status-out_of_scope .bp-label { fill: #c4bacc }
-      :root[data-theme="dark"] .bp-status-library .bp-shape { fill: #2e2340; stroke: #c3a6f0 }
-      :root[data-theme="dark"] .bp-status-library .bp-label { fill: #ece6ef }
-      :root[data-theme="dark"] .bp-lib-cluster rect { fill: #1d1727; stroke: #5a4d63 }
-      :root[data-theme="dark"] .bp-lib-cluster text { fill: #c3a6f0 }
     }
     * { box-sizing: border-box }
     body { margin: 0; font: 15.5px/1.62 var(--sans); background: var(--bg); color: var(--ink) }
@@ -406,31 +414,7 @@ export function renderHtmlReport(
     .cov-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 12px; background: var(--paper-alt); border: 1px solid var(--line) }
     .cov-seg { height: 100% }
 
-    /* Classical Blueprint Graph Panel */
-    .bp-shell { border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); overflow: hidden }
-    .bp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: .84rem }
-    .bp-toolbar input, .bp-toolbar select, .bp-toolbar button { border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 10px; background: var(--surface); color: var(--ink); font: 600 .82rem var(--sans) }
-    .bp-toolbar input[type="search"] { min-width: 220px }
-    .bp-toolbar button { cursor: pointer }
-    .bp-toolbar button:hover { border-color: var(--accent); color: var(--accent) }
-    .bp-open-full { border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 10px; background: var(--wash-plum); color: var(--plum); font: 600 .82rem var(--sans); text-decoration: none }
-    .bp-open-full:hover { border-color: var(--accent); color: var(--accent); text-decoration: none }
-    .bp-stage { position: relative; height: 480px; overflow: hidden; background: var(--bg); cursor: grab; user-select: none }
-    .bp-stage.panning { cursor: grabbing }
-    .bp-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0 }
-    .bp-svg { display: block }
-    .bp-edge { fill: none; stroke: var(--edge); stroke-width: 1.45; color: var(--edge); transition: opacity .15s, stroke .15s }
-    .bp-node { cursor: pointer; transition: opacity .15s }
-    .bp-node:hover .bp-shape, .bp-node:focus-visible .bp-shape { stroke-width: 3px }
-    .bp-node.is-dimmed, .bp-edge.is-dimmed { opacity: .16 }
-    .bp-node.is-selected .bp-shape { stroke-width: 3.4px; filter: drop-shadow(0 2px 6px rgba(77, 34, 122, .35)) }
-    .bp-edge.is-focused { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#bp-arrow-accent) }
-    .bp-label { font: 600 11.5px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none }
-
-    .bp-legend { padding: 7px 14px; border-bottom: 1px solid var(--line); font-size: .78rem }
-    .bp-legend summary { cursor: pointer; font-weight: 700; color: var(--plum); list-style: none }
-    .bp-legend-rows { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 7px }
-    .bp-legend-row { display: flex; align-items: center; gap: 8px }
+    /* Result cards and proof figure */${CARDS_CSS}
 
     /* Errata / Findings Cards */
     .findings-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px }
@@ -443,7 +427,6 @@ export function renderHtmlReport(
     .erratum-head h3 { margin: 2px 0 0; font-size: 1.04rem; flex: 1 0 100% }
     .erratum-ref { font: 600 .8rem var(--mono); color: var(--muted) }
     .erratum-back { font-size: .8rem; margin-left: auto }
-    .finding-links { white-space: nowrap; font-size: .84rem; color: var(--muted) }
     .references { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: .92rem; overflow-wrap: anywhere }
     .references li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) }
     .erratum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
@@ -463,6 +446,7 @@ export function renderHtmlReport(
     .finding-details-body { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
     .snippet-wrap { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--paper) }
     .snippet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--paper-alt); border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--muted) }
+    .snippet-head span { min-width: 0; overflow-wrap: anywhere }
     .snippet-wrap pre { margin: 0; padding: 11px 13px; overflow-x: auto; font: .83rem/1.5 var(--mono); color: var(--ink) }
     .snippet-wrap pre code { background: none; padding: 0; font-size: inherit }
     .blind-note { background: var(--paper); border-left: 3px solid var(--plum); border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: .88rem }
@@ -489,7 +473,7 @@ export function renderHtmlReport(
     .delta-line:last-child { margin-bottom: 0 }
     .protocol-note { background: var(--wash-plum); border-left: 3px solid var(--plum); border-radius: 0 7px 7px 0; padding: 10px 14px; margin: 0 0 14px; font-size: .88rem; color: var(--ink) }
     .gtl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
-    .gtl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--wash-plum); font-size: .82rem }
+    .gtl-chip { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--wash-plum); font-size: .82rem }
     .gtl-chip code { background: none; padding: 0; color: var(--plum); font-weight: 600 }
     .gtl-chip-bp { font-size: .76rem; color: var(--muted); border-left: 1px solid var(--line-strong); padding-left: 6px }
     .axiom-details { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); margin-bottom: 14px; overflow: hidden }
@@ -508,21 +492,6 @@ export function renderHtmlReport(
     .map-table { width: 100%; border-collapse: collapse; font-size: .91rem }
     .map-table th, .map-table td { text-align: left; vertical-align: top; padding: 10px 10px; border-bottom: 1px solid var(--line) }
     .map-table thead th { background: var(--paper-alt); font-size: .8rem }
-    .row-node-btn { background: none; border: 0; padding: 0; font: 700 .91rem var(--sans); color: var(--plum); cursor: pointer; text-align: left }
-    .row-node-btn:hover { color: var(--accent); text-decoration: underline }
-
-    /* Blueprint Statement Modal */
-    dialog.bp-modal { width: min(680px, 94vw); border: 1px solid var(--line-strong); border-radius: 10px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: 0 22px 60px rgba(0,0,0,.28) }
-    dialog.bp-modal::backdrop { background: rgba(20, 12, 32, .5); backdrop-filter: blur(2px) }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background: var(--paper); border-bottom: 1px solid var(--line) }
-    .modal-head h3 { margin: 0; font-size: 1.12rem }
-    .modal-close { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 3px 10px; cursor: pointer; font-weight: 700 }
-    .modal-body { padding: 16px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: .94rem; overflow-wrap: anywhere }
-    .modal-stmt { padding: 12px 14px; background: var(--paper); border-left: 3px solid var(--plum); border-radius: 0 6px 6px 0; overflow-x: auto }
-    .modal-chips { display: flex; flex-wrap: wrap; gap: 6px }
-    .modal-chip { border: 1px solid var(--line-strong); background: var(--paper-alt); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: .8rem; cursor: pointer }
-    .modal-chip:hover { border-color: var(--accent); color: var(--accent) }
-    .modal-foot { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line) }
 
     .audit-details { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); overflow: hidden }
     .audit-details > summary { cursor: pointer; padding: 12px 16px; background: var(--paper); font: 600 .92rem var(--sans); color: var(--plum); list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
@@ -541,12 +510,9 @@ export function renderHtmlReport(
       .erratum-grid, .scope-grid, .prov-grid { grid-template-columns: minmax(0, 1fr) }
     }
     @media print {
-      header.topbar, .bp-toolbar, .bp-legend, .copy-btn, dialog.bp-modal { display: none !important }
-      .bp-stage { height: auto !important; overflow: visible }
-      .bp-canvas { position: static; transform: none !important }
-      .bp-svg { max-width: 100%; height: auto }
+      header.topbar, .copy-btn { display: none !important }
       body { font-size: 11pt }
-      .erratum-card, .bp-shell { break-inside: avoid }
+      .erratum-card { break-inside: avoid }
     }
   </style>
 </head>
@@ -602,59 +568,19 @@ export function renderHtmlReport(
       </div>
     </section>
 
-    <section id="blueprint-graph">
-      <h2>Dependency Graph (Classical Lean Blueprint)</h2>
-      <div class="bp-shell">
-        <div class="bp-toolbar">
-          <input type="search" id="bp-search" placeholder="Find theorem or definition…">
-          <select id="bp-filter" aria-label="Filter by status">
-            <option value="all">All statuses</option>
-            <option value="proved">Proved as stated</option>
-            <option value="fixed">Proved (fixed)</option>
-            <option value="counterexample">Counterexample</option>
-            <option value="out_of_scope">Out of scope</option>
-            <option value="library">GameTheoryLib</option>
-          </select>
-          <button type="button" id="bp-zoom-in" title="Zoom in">+</button>
-          <button type="button" id="bp-zoom-out" title="Zoom out">−</button>
-          <button type="button" id="bp-fit" title="Show the whole graph">Fit</button>
-          <button type="button" id="bp-reset">Reset focus</button>
-          ${graphHref ? `<a class="bp-open-full" href="${esc(graphHref)}">Full-screen graph ↗</a>` : ''}
-          <span style="margin-left:auto;color:var(--muted)">Drag to move · click a node for its statement</span>
-        </div>
-        <details class="bp-legend">
-          <summary>Blueprint Legend ▾</summary>
-          <div class="bp-legend-rows">
-            <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Definition / assumption</div>
-            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Theorem / lemma / remark</div>
-            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.5"/></svg> Proved as stated</div>
-            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/></svg> Proved (fixed / qualified)</div>
-            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/></svg> Refuted (counterexample)</div>
-            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/></svg> Out of scope / conjecture</div>
-            <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.5"/></svg> GameTheoryLib foundation</div>
-          </div>
-        </details>
-        <div class="bp-stage" id="bp-stage">
-          <div class="bp-canvas" id="bp-canvas">${svg}</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="paper-map">
-      <h2>Paper-to-Lean Result Map</h2>
-      <div style="overflow-x:auto">
-        <table class="map-table">
-          <thead><tr><th>Paper result</th><th>Paper status</th><th>Lean declaration</th><th>Summary</th></tr></thead>
-          <tbody>${resultRows}</tbody>
-        </table>
-      </div>
-    </section>
+    ${renderProofFigure(cards, foundations, {
+      mapSvg: renderBlueprintSvg(compactGraph(graph), { interactive: true }),
+      legendHtml: mapLegend(graph),
+      mapHref: graphHref,
+    })}
 
     ${errataCards ? `<section id="errata">
       <h2>Audit Findings: Discrepancies, Counterexamples &amp; Strengthenings</h2>
       ${findingStripParts ? `<div class="findings-strip">${findingStripParts}</div>` : ''}
       <div class="errata-list">${errataCards}</div>
     </section>` : ''}
+
+    ${renderCardList(cards, foundations)}
 
     <section id="modeling-scope">
       <h2>Modeling Assumptions &amp; What Lean Does Not Check</h2>
@@ -722,29 +648,8 @@ export function renderHtmlReport(
     </section>
   </main>
 
-  <dialog class="bp-modal" id="bp-modal">
-    <div class="modal-head">
-      <h3 id="modal-title"></h3>
-      <button type="button" class="modal-close" id="modal-close">✕</button>
-    </div>
-    <div class="modal-body" id="modal-body"></div>
-  </dialog>
-
   <script>
   (() => {
-    const DATA = ${payload};
-    const stage = document.getElementById('bp-stage');
-    const canvas = document.getElementById('bp-canvas');
-    const modal = document.getElementById('bp-modal');
-    const modalTitle = document.getElementById('modal-title');
-    const modalBody = document.getElementById('modal-body');
-    const nodes = [...document.querySelectorAll('.bp-node')];
-    const edges = [...document.querySelectorAll('.bp-edge')];
-    ${GRAPH_VIEW_JS}
-    const view = graphView(stage, canvas, { pad: 12, maxStart: 1.15, autoHeight: { target: 640, max: 760 } });
-    document.getElementById('bp-zoom-in').onclick = () => view.zoom(1.25);
-    document.getElementById('bp-zoom-out').onclick = () => view.zoom(1 / 1.25);
-    document.getElementById('bp-fit').onclick = view.fit;
     document.getElementById('btn-print').onclick = () => window.print();
     ${themeScript ? '' : `const themeEl = document.getElementById('theme');
     if (themeEl) themeEl.onclick = () => {
@@ -752,66 +657,6 @@ export function renderHtmlReport(
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem('theme', next); } catch {}
     };`}
-
-    function collectCone(startId) {
-      const keep = new Set([startId]);
-      const walk = (id, key) => {
-        for (const nxt of (DATA.nodes[id]?.[key] || [])) {
-          if (!keep.has(nxt)) { keep.add(nxt); walk(nxt, key); }
-        }
-      };
-      walk(startId, 'preds'); walk(startId, 'succs');
-      return keep;
-    }
-
-    function focusNode(id) {
-      const keep = collectCone(id);
-      for (const el of nodes) {
-        const nid = el.dataset.nodeId;
-        el.classList.toggle('is-dimmed', !keep.has(nid));
-        el.classList.toggle('is-selected', nid === id);
-      }
-      for (const el of edges) {
-        const on = keep.has(el.dataset.from) && keep.has(el.dataset.to);
-        el.classList.toggle('is-dimmed', !on);
-        el.classList.toggle('is-focused', on);
-        el.setAttribute('marker-end', on ? 'url(#bp-arrow-accent)' : 'url(#bp-arrow)');
-      }
-      const shown = nodes.filter(el => keep.has(el.dataset.nodeId));
-      view.reveal(shown.sort((a, b) => (b.dataset.nodeId === id) - (a.dataset.nodeId === id)));
-    }
-
-    function clearFocus() {
-      for (const el of nodes) el.classList.remove('is-dimmed', 'is-selected');
-      for (const el of edges) {
-        el.classList.remove('is-dimmed', 'is-focused');
-        el.setAttribute('marker-end', 'url(#bp-arrow)');
-      }
-    }
-    document.getElementById('bp-reset').onclick = () => {
-      document.getElementById('bp-search').value = '';
-      document.getElementById('bp-filter').value = 'all';
-      clearFocus();
-      view.reset();
-    };
-
-    function applyFilter() {
-      const q = document.getElementById('bp-search').value.trim().toLowerCase();
-      const st = document.getElementById('bp-filter').value;
-      if (!q && st === 'all') { clearFocus(); return; }
-      const match = new Set();
-      for (const el of nodes) {
-        const n = DATA.nodes[el.dataset.nodeId];
-        const okSt = st === 'all' || n.status === st;
-        const okQ = !q || (n.label + ' ' + (n.leanDecl || '') + ' ' + n.summary).toLowerCase().includes(q);
-        if (okSt && okQ) match.add(n.id);
-      }
-      for (const el of nodes) el.classList.toggle('is-dimmed', !match.has(el.dataset.nodeId));
-      for (const el of edges) el.classList.toggle('is-dimmed', !(match.has(el.dataset.from) && match.has(el.dataset.to)));
-      view.reveal(nodes.filter(el => match.has(el.dataset.nodeId)));
-    }
-    document.getElementById('bp-search').oninput = applyFilter;
-    document.getElementById('bp-filter').onchange = applyFilter;
 
     function typeset(el) {
       if (window.renderMathInElement) {
@@ -827,71 +672,8 @@ export function renderHtmlReport(
       }
     }
 
-    function escHtml(s) {
-      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
+${CARDS_JS}
 
-    function fmtStmt(s) {
-      return escHtml(s).replace(/\`([^\`]+)\`/g, '<code>$1</code>');
-    }
-
-    function openModal(id) {
-      const n = DATA.nodes[id];
-      if (!n) return;
-      modalTitle.textContent = n.label;
-      const axClass = n.verification === 'Failed' ? 'pill-counterexample' : 'pill-out_of_scope';
-      const axBadge = n.status === 'out_of_scope' ? '' : '<span class="pill ' + axClass + '">Axiom check · ' +
-        escHtml(n.axiomLabel) + '</span>';
-      const errHtml = n.errataIds.map(eid => {
-        const e = DATA.errata[eid];
-        return e ? '<div class="modal-stmt"><strong>' + escHtml(e.title) + ':</strong> ' + fmtStmt(e.issue) + (e.latexFix ? '<br><em>Fix:</em> ' + fmtStmt(e.latexFix) : '') + '</div>' : '';
-      }).join('');
-      const chips = (ids, label) => ids.length ? '<div><strong>' + label + ':</strong><div class="modal-chips">' +
-        ids.map(cid => '<button type="button" class="modal-chip" data-jump="' + escHtml(cid) + '">' + escHtml(DATA.nodes[cid]?.label || cid) + '</button>').join('') +
-        '</div></div>' : '';
-      modalBody.innerHTML =
-        '<div><span class="pill pill-' + escHtml(n.status) + '">' + escHtml(n.statusLabel) + '</span> ' +
-        '<span class="pill pill-out_of_scope">' + escHtml(n.kind) + '</span> ' + axBadge + '</div>' +
-        '<div class="modal-stmt">' + fmtStmt(n.statement || n.summary) + '</div>' +
-        errHtml +
-        (n.leanDecl ? '<div id="modal-decl"><strong>Lean declaration:</strong> <code>' + escHtml(n.leanDecl) + '</code></div>' : '') +
-        chips(n.preds, 'Uses (prerequisites)') +
-        chips(n.succs, 'Used by') +
-        '<div class="modal-foot"><button type="button" class="modal-chip" id="modal-focus">Focus ancestors &amp; dependents</button></div>';
-      if (n.leanDecl) {
-        const row = document.getElementById('modal-decl');
-        if (n.blueprintUrl) {
-          const bpEl = document.createElement('a');
-          bpEl.href = n.blueprintUrl;
-          bpEl.target = '_blank';
-          bpEl.rel = 'noopener';
-          bpEl.textContent = 'GameTheoryLib Blueprint ↗';
-          row.append(' · ', bpEl);
-        }
-        if (n.sourceUrl) {
-          const linkEl = document.createElement('a');
-          linkEl.href = n.sourceUrl;
-          linkEl.target = '_blank';
-          linkEl.rel = 'noopener';
-          linkEl.textContent = (n.sourceLabel || 'Source') + ' ↗';
-          row.append(' · ', linkEl);
-        }
-      }
-      for (const b of modalBody.querySelectorAll('[data-jump]')) b.onclick = () => openModal(b.dataset.jump);
-      document.getElementById('modal-focus').onclick = () => { focusNode(id); modal.close(); };
-      typeset(modalBody);
-      if (!modal.open) modal.showModal();
-    }
-
-    document.getElementById('modal-close').onclick = () => modal.close();
-    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-    for (const el of nodes) {
-      el.addEventListener('click', () => openModal(el.dataset.nodeId));
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(el.dataset.nodeId); } });
-    }
-    for (const btn of document.querySelectorAll('[data-open-node]')) {
-      btn.addEventListener('click', () => openModal(btn.dataset.openNode));
-    }
     for (const btn of document.querySelectorAll('[data-copy]')) {
       btn.addEventListener('click', async () => {
         const orig = btn.textContent;
@@ -899,7 +681,11 @@ export function renderHtmlReport(
         catch { btn.textContent = 'Copy failed'; }
       });
     }
-    window.addEventListener('load', () => typeset(document.body));
+    window.addEventListener('DOMContentLoaded', () => {
+      typeset(document.body);
+      typeset(document.getElementById('pc-foundations').content);
+      proofFigure();
+    });
   })();
   </script>
 </body>

@@ -1,14 +1,11 @@
 /**
- * Browser code for sizing, panning and zooming a blueprint graph, inlined by both
- * `AUDIT_REPORT.html` and `dep_graph.html` (each page must stay a single file).
+ * Browser code for sizing, panning and zooming the graph of `dep_graph.html`.
  *
  * The graph starts whole when its labels stay readable, and otherwise at `READABLE` scale,
  * centred, for the reader to drag. Shrinking a wide graph to a phone gives 3px labels.
  *
  * Options: `pad` (px around the graph), `padTop()` (px kept free above it), `maxStart`
- * (largest starting scale), `autoHeight` (`{ target, max }`: the stage takes the height of
- * the drawn graph, and vertical swipes scroll the page while all of it shows), `wheel`
- * (zoom with the wheel) and `ignore` (selector of controls lying on the stage).
+ * (largest starting scale), `wheel` (zoom with the wheel) and `ignore` (selector of controls lying on the stage).
  */
 export const GRAPH_VIEW_JS = String.raw`function graphView(stage, canvas, opts) {
     const READABLE = 0.75, MAX = 3.5, KEEP = 60, SLOP = 6;
@@ -25,17 +22,9 @@ export const GRAPH_VIEW_JS = String.raw`function graphView(stage, canvas, opts) 
       tx = clamp(tx, KEEP - w * scale, stage.clientWidth - KEEP);
       ty = clamp(ty, KEEP - h * scale, stage.clientHeight - KEEP);
       canvas.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
-      if (opts.autoHeight) stage.style.touchAction = h * scale + 2 * pad > stage.clientHeight + 1 ? 'none' : 'pan-y';
     }
     function measure() {
       const sw = stage.clientWidth - 2 * pad;
-      if (opts.autoHeight) {
-        const { target, max } = opts.autoHeight;
-        const s = Math.min(opts.maxStart, Math.max(READABLE, Math.min(sw / w, (target - 2 * pad) / h)));
-        // On a touch screen, leave room beside the graph for the finger that scrolls the page.
-        const room = window.matchMedia('(pointer: coarse)').matches ? 0.75 * window.innerHeight : max;
-        stage.style.height = Math.floor(Math.min(max, room, Math.ceil(h * s + 2 * pad))) + 'px';
-      }
       fitScale = Math.min(opts.maxStart, sw / w, (stage.clientHeight - padTop() - pad) / h);
       lastW = stage.clientWidth;
       lastH = stage.clientHeight;
@@ -54,7 +43,6 @@ export const GRAPH_VIEW_JS = String.raw`function graphView(stage, canvas, opts) 
       measure();
       place(Math.min(opts.maxStart, Math.max(READABLE, fitScale)));
     }
-    function fit() { moved = true; place(fitScale); }
     function zoomAt(factor, cx, cy) {
       const next = clamp(scale * factor, Math.min(READABLE, fitScale), MAX);
       tx = cx - next / scale * (cx - tx);
@@ -106,8 +94,7 @@ export const GRAPH_VIEW_JS = String.raw`function graphView(stage, canvas, opts) 
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const to = gesture();
       tx += to.x - from.x;
-      // A vertical swipe that scrolls the page must not also nudge the graph.
-      if (pts.size > 1 || e.pointerType !== 'touch' || stage.style.touchAction !== 'pan-y') ty += to.y - from.y;
+      ty += to.y - from.y;
       if (pts.size > 1 && from.d && to.d) {
         const r = stage.getBoundingClientRect();
         zoomAt(to.d / from.d, to.x - r.left, to.y - r.top);
@@ -133,13 +120,12 @@ export const GRAPH_VIEW_JS = String.raw`function graphView(stage, canvas, opts) 
     // Rotating the phone or resizing the window refits an untouched graph and keeps a moved one centred.
     new ResizeObserver(() => {
       const dw = stage.clientWidth - lastW, dh = stage.clientHeight - lastH;
-      if (!stage.clientWidth || (!dw && (!dh || opts.autoHeight))) return;
+      if (!stage.clientWidth || (!dw && !dh)) return;
       if (!moved) return reset();
-      const oldH = lastH;
       measure();
       tx += dw / 2;
-      ty += (stage.clientHeight - oldH) / 2;
+      ty += dh / 2;
       apply();
     }).observe(stage);
-    return { reset, fit, zoom, centre, reveal };
+    return { reset, zoom, centre, reveal };
   }`

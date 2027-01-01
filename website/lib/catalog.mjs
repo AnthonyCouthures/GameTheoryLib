@@ -25,7 +25,9 @@ function sources(dir) {
 function fingerprint() {
   const hash = createHash('sha256')
   for (const file of ['lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'GameTheoryLib.lean',
-    ...sources('GameTheoryLib').sort(), 'website/Inspect.lean']) {
+    ...sources('GameTheoryLib').sort(), 'website/Inspect.lean',
+    // The inspector prints the statements of the results listed here.
+    'scripts/paper-report/sample/paper.json', 'scripts/paper-report/cmop11/paper.json']) {
     hash.update(file + '\0' + read(file) + '\0')
   }
   return hash.digest('hex')
@@ -148,6 +150,7 @@ function serialize(data) {
         lines.push(`          "kind": ${j(d.kind)},`)
         lines.push(`          "line": ${d.line},`)
         lines.push(`          "doc": ${j(d.doc)},`)
+        if (d.statement) lines.push(`          "statement": ${j(d.statement)},`)
         lines.push(`          "uses": ${j(d.uses)},`)
         lines.push(`          "resolvedUses": ${j(d.resolvedUses)},`)
         lines.push(`          "statementUses": ${j(d.statementUses)},`)

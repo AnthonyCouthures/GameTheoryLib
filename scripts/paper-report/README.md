@@ -8,8 +8,9 @@ into human-readable, referee-ready deliverables:
   legend, and click-to-open KaTeX statement + errata modals), plus static SVG/DOT exports.
 - **`README.md`** — GitHub front page with an axiom check, visual scorecard,
   "What Lean found" highlights, embedded `dep_graph.svg`, and paper-to-Lean status table.
-- **`AUDIT_REPORT.html`** — Zero-install single-file interactive report with pan/zoom blueprint graph,
-  collapsible legend, click-to-open LaTeX statement modals, side-by-side errata cards with
+- **`AUDIT_REPORT.html`** — Zero-install single-file interactive report: a map of the whole paper that opens
+  the steps of a chosen proof as readable cards, a card for every result with its maths and its Lean
+  statement, side-by-side errata cards with
   copy-pasteable LaTeX fixes, KaTeX math, dark mode, and Print-to-PDF support.
 - **`AUDIT_REPORT.tex`** — Referee-ready LaTeX source (standard packages: `amsmath`, `booktabs`,
   `longtable`, `needspace`, `tcolorbox`, `tikz`) with an axiom check, TikZ blueprint graph,
@@ -48,9 +49,17 @@ path. Choose a prefix that covers every in-scope result. For example, inspecting
 `GameTheoryLib.Papers.MondererShapley1996b` misses the sample's results in other
 namespaces. The bundled reports use `--catalog` to cover those results.
 
-Both HTML pages share the sizing, pan and zoom code in `graph-view.mjs`. A graph too wide for the
-screen starts at a readable size for the reader to drag or pinch, and "Fit" in the report shows all of
-it. Reports generated before this code was added need regenerating to work well on a phone.
+The report's map and cards are in `cards.mjs`, which takes plain card data and does not read
+`paper.json`. Choosing a result on the map opens its last step: the result and what it directly rests
+on. "Show the whole proof" adds the earlier steps. Link to a proof with `AUDIT_REPORT.html#proof-<id>`.
+The design follows the [proof figures](https://vineethsvarma.github.io/simulators/proof-figures/) of
+Vineeth S. Varma.
+
+With `--catalog`, a card also shows the complete Lean statement that `website/Inspect.lean` printed.
+`InspectPaper.lean` does not export statements yet, so other reports name and link the declaration.
+
+`graph-view.mjs` sizes, pans and zooms the full-screen graph. A graph too wide for the screen starts at
+a readable size for the reader to drag or pinch.
 
 ## What the axiom check covers
 

@@ -7,13 +7,26 @@ const fromCatalog = Symbol('fromCatalog')
 /** Project the already fingerprint-checked website catalog onto the inspector format.
  * The paper graph retains its curated edges. Catalog 'uses' has different semantics. */
 export function catalogInspection({ items }) {
-  const declarations = items.map(({ id, kind, file, line, axioms }) =>
-    ({ id, kind, module: file.name, line, axioms }))
+  const declarations = items.map(({ id, kind, file, line, axioms, statement }) =>
+    ({ id, kind, module: file.name, line, axioms, statement }))
   return { [fromCatalog]: true, declarations }
 }
 
 function strings(xs) {
   return Array.isArray(xs) && xs.every(x => typeof x === 'string' && x.trim())
+}
+
+/**
+ * The statement that Lean printed, without the noise of its first line: the short name, no list of
+ * universes, and `Type*` for a universe that Lean named itself and only one variable uses.
+ */
+export function readableStatement({ id, kind, statement }) {
+  if (!statement) return null
+  const text = statement.replace(id, () => id.split('.').at(-1)).replace(/^(\S+?)\.\{[^}]*\}/, '$1')
+  const uses = universe => text.split(new RegExp('\\b' + universe + '\\b')).length - 1
+  const keyword = { Definition: 'def', Type: 'structure' }[kind] ?? String(kind ?? '').toLowerCase()
+  return (keyword + ' ' + text).replace(/([({][^(){}: ]+ : [^(){}]*)\b(Type|Sort) (u_\d+)(?=[)}])/g,
+    (all, before, sort, universe) => uses(universe) === 1 ? before + sort + '*' : all)
 }
 
 /** Index only machine evidence. An absent axiom list and an inspected [] differ. */

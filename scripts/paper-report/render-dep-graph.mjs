@@ -75,7 +75,7 @@ export function renderDepGraphHtml(
     isLibrary: n.isLibrary,
   }]))
 
-  const payload = JSON.stringify({ nodes: nodeData, errata: errataById }).replaceAll('<', '\\u003c')
+  const payload = JSON.stringify({ nodes: nodeData, errata: errataById, reportHref }).replaceAll('<', '\\u003c')
   const title = paper.title ?? manifest.title ?? 'Paper Formalization'
 
   const navItems = [
@@ -657,6 +657,12 @@ export function renderDepGraphHtml(
       '<button type="button" data-dir="up">Prerequisites</button>' +
       '<button type="button" data-dir="down">Dependents</button>' +
       '<button type="button" data-dir="both">Both</button></div>';
+    if (DATA.reportHref && !n.isLibrary) {
+      const proof = document.createElement('a');
+      proof.href = DATA.reportHref + '#proof-' + encodeURIComponent(id);
+      proof.textContent = 'Steps of this proof in the report';
+      modalContent.append(proof);
+    }
 
     if (n.leanDecl) {
       const row = document.getElementById('modal-decl');

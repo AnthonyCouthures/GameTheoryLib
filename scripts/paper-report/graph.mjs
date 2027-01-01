@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { linkFindings } from './references.mjs'
 import { getFindings } from './render-readme.mjs'
-import { declarationAudit, indexInspection, reportAudit } from './verification.mjs'
+import { declarationAudit, indexInspection, readableStatement, reportAudit } from './verification.mjs'
 
 export { STANDARD_AXIOMS } from './verification.mjs'
 
@@ -232,6 +232,7 @@ export function buildGraph(manifest, inspect = null) {
       line: r.line ?? inspected?.line ?? null,
       summary: r.summary ?? inspected?.doc?.split(/\n\s*\n/)[0] ?? '',
       statement: r.statement ?? r.summary ?? '',
+      leanStatement: inspected ? readableStatement(inspected) : null,
       ...declarationAudit(r.status === 'out_of_scope' ? null : inspected),
       errataIds: findingsOf[i].map(f => findings[f].id),
       isLibrary: false,
@@ -463,6 +464,26 @@ export function renderDot(graph) {
  * Uses native Graphviz `dot -Tsvg` if `useDot` is true and `dot` is on PATH;
  * otherwise uses the built-in zero-dependency blueprint SVG renderer.
  */
+/** The same graph with less space between its rows and nodes, for use inside a page. */
+export function compactGraph(graph, { xGap = 12, yGap = 32, pad = 18 } = {}) {
+  const rows = []
+  for (const [id, p] of graph.positions) (rows[p.rank] ??= []).push([id, p])
+  const widthOf = row => row.reduce((sum, [, p]) => sum + p.w, 0) + (row.length - 1) * xGap
+  const width = Math.max(...rows.filter(Boolean).map(widthOf)) + 2 * pad
+  const positions = new Map()
+  let y = pad
+  for (const row of rows.filter(Boolean)) {
+    const height = Math.max(...row.map(([, p]) => p.h))
+    let x = (width - widthOf(row)) / 2
+    for (const [id, p] of row.sort(([, a], [, b]) => a.cx - b.cx)) {
+      positions.set(id, { ...p, cx: x + p.w / 2, cy: y + height / 2 })
+      x += p.w + xGap
+    }
+    y += height + yGap
+  }
+  return { ...graph, positions, width: Math.ceil(width), height: Math.ceil(y - yGap + pad) }
+}
+
 export function renderBlueprintSvg(graph, { interactive = false, useDot = false } = {}) {
   if (useDot && !interactive) {
     try {

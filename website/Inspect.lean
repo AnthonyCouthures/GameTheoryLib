@@ -5,6 +5,7 @@ import Lean.DocString
 import Lean.Elab.Command
 import Lean.Meta.Basic
 import Lean.Meta.Instances
+import Lean.PrettyPrinter
 import Lean.Util.CollectAxioms
 import GameTheoryLib
 import GameTheoryLib.Examples
@@ -57,8 +58,46 @@ private partial def resolveSkipped (env : Environment) (kinds : NameMap String)
         go (info.getUsedConstantsAsSet.toList ++ todo) seen found
   go start.toList {} {}
 
+/-- The Lean names of the results listed in the `paper.json` of both bundled paper reports. -/
+private def reportedResults : IO NameSet := do
+  let mut names : NameSet := {}
+  for paper in ["sample", "cmop11"] do
+    let text ← IO.FS.readFile s!"scripts/paper-report/{paper}/paper.json"
+    let results ← IO.ofExcept do (← (← Json.parse text).getObjVal? "results").getArr?
+    for result in results do
+      if let .ok name := result.getObjValAs? String "leanDecl" then names := names.insert name.toName
+  return names
+
+/-- The complete statement of a declaration as Lean prints it, with every hypothesis that the source
+declares earlier in a section. A definition also shows its body, and a structure its fields. Names
+are shortened as if the usual namespaces were open. -/
+private def printStatement (name : Name) (info : ConstantInfo) : MetaM String := do
+  let rec parents : Name → List Name
+    | .str p _ => if p.isAnonymous then [] else p :: parents p
+    | _ => []
+  let opened := parents name ++ [`GameTheoryLib.PayoffSpace, `GameTheoryLib.TwoPlayerGame,
+    `GameTheoryLib.MathlibExtras, `Convexity, `MeasureTheory, `Module]
+  withTheReader Core.Context
+      (fun c => { c with openDecls := opened.eraseDups.map (OpenDecl.simple · []) }) do
+    let signature := (← PrettyPrinter.ppSignature name).fmt.pretty 90
+    let env ← getEnv
+    if isStructure env name then
+      let ctor := getStructureCtor env name
+      Meta.forallTelescope ctor.type fun xs _ => do
+        let mut text := signature ++ " where"
+        for x in xs[ctor.numParams:] do
+          let field ← x.fvarId!.getDecl
+          let type := ((← Meta.ppExpr field.type).nest 6).pretty 84
+          text := text ++ s!"\n  {field.userName.eraseMacroScopes} : {type}"
+        return text
+    else if let .defnInfo val := info then
+      Meta.lambdaTelescope val.value fun _ body => do
+        return signature ++ " :=\n  " ++ ((← Meta.ppExpr body).nest 2).pretty 88
+    else return signature
+
 private def inspectPackage : MetaM Unit := do
   let env ← getEnv
+  let reported ← reportedResults
   let mut kinds : NameMap String := {}
   let mut package : NameSet := {}
   for mod in env.header.moduleNames, data in env.header.moduleData do
@@ -81,7 +120,10 @@ private def inspectPackage : MetaM Unit := do
       let resolve (statement : Bool) (constants : NameSet) : Array String :=
         (resolveSkipped env kinds package statement constants).toArray.map Name.toString
       let doc ← findDocString? env name
-      items := items.push <| Json.mkObj [
+      let mut statement : List (String × Json) := []
+      if reported.contains name then
+        statement := [("statement", toJson (← printStatement name info))]
+      items := items.push <| Json.mkObj <| statement ++ [
         ("id", toJson name.toString), ("kind", toJson kind),
         ("line", toJson loc.selectionRange.pos.line),
         ("doc", toJson (doc.getD "")),
