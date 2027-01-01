@@ -1,5 +1,6 @@
 import { mark } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
+import { GRAPH_VIEW_JS } from './graph-view.mjs'
 import { getFindings, summarizeCounts } from './render-readme.mjs'
 import { modalAudit } from './verification.mjs'
 
@@ -321,7 +322,7 @@ export function renderDepGraphHtml(
   <input type="search" id="search-input" placeholder="Find node (press Enter)…" />
   <button id="zoom-in-btn" type="button" title="Zoom in">+</button>
   <button id="zoom-out-btn" type="button" title="Zoom out">&minus;</button>
-  <button id="reset-zoom-btn" type="button" title="Fit graph to view">Reset view</button>
+  <button id="reset-zoom-btn" type="button" title="Back to the starting view">Reset view</button>
   <button id="exit-focus-btn" type="button" title="Back to the full graph" style="display: none">&larr; Exit focus</button>
   <span id="dep-stats"></span>
 </div>
@@ -400,48 +401,21 @@ export function renderDepGraphHtml(
   };
 
   // Pan & Zoom
-  let scale = 1, fitScale = 1, tx = 0, ty = 0;
-  function applyTransform() { canvas.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')'; }
-  function fitGraph() {
-    const w = parseFloat(svgEl.getAttribute('width')) || 800;
-    const h = parseFloat(svgEl.getAttribute('height')) || 500;
-    const pad = 40;
-    scale = fitScale = Math.min(1.25, (graphEl.clientWidth - pad) / w, (graphEl.clientHeight - pad) / h);
-    tx = (graphEl.clientWidth - w * scale) / 2;
-    ty = Math.max(18, (graphEl.clientHeight - h * scale) / 2);
-    applyTransform();
-  }
-  fitGraph();
-  window.addEventListener('resize', fitGraph);
-
-  function zoomAt(factor, cx, cy) {
-    const next = Math.max(Math.min(0.25, fitScale), Math.min(3.5, scale * factor));
-    const ratio = next / scale;
-    tx = cx - ratio * (cx - tx);
-    ty = cy - ratio * (cy - ty);
-    scale = next;
-    applyTransform();
-  }
-  graphEl.addEventListener('wheel', e => {
-    e.preventDefault();
-    const r = graphEl.getBoundingClientRect();
-    zoomAt(e.deltaY < 0 ? 1.14 : 1 / 1.14, e.clientX - r.left, e.clientY - r.top);
-  }, { passive: false });
-  document.getElementById('zoom-in-btn').onclick = () => zoomAt(1.22, graphEl.clientWidth / 2, graphEl.clientHeight / 2);
-  document.getElementById('zoom-out-btn').onclick = () => zoomAt(1 / 1.22, graphEl.clientWidth / 2, graphEl.clientHeight / 2);
-  document.getElementById('reset-zoom-btn').onclick = fitGraph;
-
-  let drag = null;
-  graphEl.addEventListener('pointerdown', e => {
-    if (e.target.closest('.bp-node')) return;
-    drag = { x: e.clientX - tx, y: e.clientY - ty };
-    graphEl.classList.add('panning');
+  ${GRAPH_VIEW_JS}
+  const view = graphView(graphEl, canvas, {
+    pad: 20,
+    // On a phone the closed legend would cover the first nodes.
+    padTop: () => graphEl.clientWidth < 700 ? 54 : 20,
+    maxStart: 1.25,
+    wheel: true,
   });
-  window.addEventListener('pointermove', e => {
-    if (!drag) return;
-    tx = e.clientX - drag.x; ty = e.clientY - drag.y; applyTransform();
-  });
-  window.addEventListener('pointerup', () => { drag = null; graphEl.classList.remove('panning'); });
+  document.getElementById('zoom-in-btn').onclick = () => view.zoom(1.25);
+  document.getElementById('zoom-out-btn').onclick = () => view.zoom(1 / 1.25);
+  document.getElementById('reset-zoom-btn').onclick = () => {
+    pinnedId = null;
+    applyHighlight(focusView ? focusView.id : null);
+    view.reset();
+  };
 
   // Reachability helpers (prerequisites vs. dependents)
   function reach(startId, key) {
@@ -542,12 +516,19 @@ export function renderDepGraphHtml(
       visNodes + ' nodes' + (visExt ? ' (+' + visExt + ' GameTheoryLib)' : '') + ' · ' + visEdges + ' edges';
   }
 
+  /** Show the nodes left by a filter or a focus, the focused one first. */
+  function revealVisible(id) {
+    const shown = nodeEls.filter(el => !el.classList.contains('is-hidden'));
+    view.reveal(shown.sort((a, b) => (b.dataset.nodeId === id) - (a.dataset.nodeId === id)));
+  }
+
   function enterFocus(id, dir) {
     focusView = { id, dir };
     pinnedId = null;
     actionsEl.style.display = 'none';
     applyHighlight(id);
     applyVisibility();
+    revealVisible(id);
   }
 
   exitFocusBtn.onclick = () => {
@@ -555,7 +536,7 @@ export function renderDepGraphHtml(
     pinnedId = null;
     applyHighlight(null);
     applyVisibility();
-    fitGraph();
+    view.reset();
   };
 
   for (const btn of actionsEl.querySelectorAll('button[data-act]')) {
@@ -591,13 +572,17 @@ export function renderDepGraphHtml(
     }
   };
 
-  statusSel.onchange = applyVisibility;
+  statusSel.onchange = () => {
+    applyVisibility();
+    if (statusSel.value !== 'ALL') revealVisible();
+  };
   extToggle.onchange = applyVisibility;
 
   // Search with amber highlight + Enter-to-zoom
   function runSearch(zoomToFirst) {
     const q = searchInput.value.trim().toLowerCase();
     let firstEl = null;
+    if (!q && !pinnedId) applyHighlight(focusView ? focusView.id : null);
     for (const el of nodeEls) {
       const n = DATA.nodes[el.dataset.nodeId];
       const hit = Boolean(q) && (n.label + ' ' + (n.leanDecl || '') + ' ' + n.summary).toLowerCase().includes(q);
@@ -605,11 +590,7 @@ export function renderDepGraphHtml(
       if (hit && !firstEl) firstEl = el;
     }
     if (zoomToFirst && firstEl) {
-      const box = firstEl.getBBox();
-      scale = 1.35;
-      tx = graphEl.clientWidth / 2 - (box.x + box.width / 2) * scale;
-      ty = graphEl.clientHeight / 2 - (box.y + box.height / 2) * scale;
-      applyTransform();
+      view.centre(firstEl.getBBox(), 1.35);
       applyHighlight(firstEl.dataset.nodeId);
     }
   }
@@ -708,13 +689,16 @@ export function renderDepGraphHtml(
 
   for (const el of nodeEls) {
     const id = el.dataset.nodeId;
-    el.addEventListener('pointerenter', () => {
+    // Touch has no hover: the menu would open under the finger. A tap opens the statement, which has the same actions.
+    el.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
       clearTimeout(hideActionsTimer);
       hoveredId = id;
       if (!pinnedId) applyHighlight(id);
       positionActions(el, id);
     });
-    el.addEventListener('pointerleave', () => {
+    el.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'touch') return;
       hoveredId = null;
       hideActionsSoon();
       if (!pinnedId) applyHighlight(focusView ? focusView.id : null);

@@ -112,9 +112,9 @@
     .bp-toolbar button:hover { border-color: var(--accent); color: var(--accent) }
     .bp-open-full { border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 10px; background: var(--wash-plum); color: var(--plum); font: 600 .82rem var(--sans); text-decoration: none }
     .bp-open-full:hover { border-color: var(--accent); color: var(--accent); text-decoration: none }
-    .bp-stage { position: relative; min-height: 360px; max-height: 640px; overflow: hidden; background: var(--bg); cursor: grab; user-select: none }
+    .bp-stage { position: relative; height: 480px; overflow: hidden; background: var(--bg); cursor: grab; user-select: none }
     .bp-stage.panning { cursor: grabbing }
-    .bp-canvas { transform-origin: 0 0; display: inline-block; padding: 12px }
+    .bp-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0 }
     .bp-svg { display: block }
     .bp-edge { fill: none; stroke: var(--edge); stroke-width: 1.45; color: var(--edge); transition: opacity .15s, stroke .15s }
     .bp-node { cursor: pointer; transition: opacity .15s }
@@ -124,9 +124,9 @@
     .bp-edge.is-focused { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#bp-arrow-accent) }
     .bp-label { font: 600 11.5px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none }
 
-    .bp-legend { position: absolute; top: 10px; left: 10px; z-index: 10; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 11px; font-size: .78rem; box-shadow: 0 4px 14px rgba(0,0,0,.08); max-width: 280px }
+    .bp-legend { padding: 7px 14px; border-bottom: 1px solid var(--line); font-size: .78rem }
     .bp-legend summary { cursor: pointer; font-weight: 700; color: var(--plum); list-style: none }
-    .bp-legend-rows { display: grid; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line) }
+    .bp-legend-rows { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 7px }
     .bp-legend-row { display: flex; align-items: center; gap: 8px }
 
     /* Errata / Findings Cards */
@@ -239,8 +239,8 @@
     }
     @media print {
       header.topbar, .bp-toolbar, .bp-legend, .copy-btn, dialog.bp-modal { display: none !important }
-      .bp-stage { min-height: 0; max-height: none; overflow: visible }
-      .bp-canvas { display: block; transform: none !important }
+      .bp-stage { height: auto !important; overflow: visible }
+      .bp-canvas { position: static; transform: none !important }
       .bp-svg { max-width: 100%; height: auto }
       body { font-size: 11pt }
       .erratum-card, .bp-shell { break-inside: avoid }
@@ -321,24 +321,24 @@
           </select>
           <button type="button" id="bp-zoom-in" title="Zoom in">+</button>
           <button type="button" id="bp-zoom-out" title="Zoom out">−</button>
-          <button type="button" id="bp-fit">Fit</button>
+          <button type="button" id="bp-fit" title="Show the whole graph">Fit</button>
           <button type="button" id="bp-reset">Reset focus</button>
           <a class="bp-open-full" href="dep_graph.html">Full-screen graph ↗</a>
-          <span style="margin-left:auto;color:var(--muted)">Click any box or ellipse to inspect its statement</span>
+          <span style="margin-left:auto;color:var(--muted)">Drag to move · click a node for its statement</span>
         </div>
+        <details class="bp-legend">
+          <summary>Blueprint Legend ▾</summary>
+          <div class="bp-legend-rows">
+            <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Definition / assumption</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Theorem / lemma / remark</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.5"/></svg> Proved as stated</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/></svg> Proved (fixed / qualified)</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/></svg> Refuted (counterexample)</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/></svg> Out of scope / conjecture</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.5"/></svg> GameTheoryLib foundation</div>
+          </div>
+        </details>
         <div class="bp-stage" id="bp-stage">
-          <details class="bp-legend">
-            <summary>Blueprint Legend ▾</summary>
-            <div class="bp-legend-rows">
-              <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Definition / assumption</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Theorem / lemma / remark</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.5"/></svg> Proved as stated</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/></svg> Proved (fixed / qualified)</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/></svg> Refuted (counterexample)</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/></svg> Out of scope / conjecture</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.5"/></svg> GameTheoryLib foundation</div>
-            </div>
-          </details>
           <div class="bp-canvas" id="bp-canvas"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 789 508" width="789" height="508" role="img" aria-label="Paper formalization dependency graph" class="bp-svg">
 <defs>
   <marker id="bp-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="6.5" refY="4" viewBox="0 0 10 8" orient="auto">
@@ -771,25 +771,141 @@ lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
     const modalBody = document.getElementById('modal-body');
     const nodes = [...document.querySelectorAll('.bp-node')];
     const edges = [...document.querySelectorAll('.bp-edge')];
-    let scale = 1, fitScale = 1, tx = 0, ty = 0;
+    function graphView(stage, canvas, opts) {
+    const READABLE = 0.75, MAX = 3.5, KEEP = 60, SLOP = 6;
+    const svg = canvas.querySelector('svg');
+    const w = parseFloat(svg.getAttribute('width')) || 800;
+    const h = parseFloat(svg.getAttribute('height')) || 400;
+    const pad = opts.pad;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const padTop = () => opts.padTop ? opts.padTop() : pad;
+    let scale = 1, fitScale = 1, tx = 0, ty = 0, moved = false, lastW = 0, lastH = 0;
 
-    function applyTransform() { canvas.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')'; }
-    function fitGraph() {
-      const svg = canvas.querySelector('svg');
-      if (!svg) return;
-      const w = parseFloat(svg.getAttribute('width')) || 800;
-      const h = parseFloat(svg.getAttribute('height')) || 400;
-      const sw = stage.clientWidth - 24, sh = Math.max(340, stage.clientHeight - 24);
-      scale = fitScale = Math.min(1.15, sw / w, sh / h);
-      tx = Math.max(12, (stage.clientWidth - w * scale) / 2);
-      ty = 12;
-      applyTransform();
+    function apply() {
+      // Part of the graph always stays on the stage.
+      tx = clamp(tx, KEEP - w * scale, stage.clientWidth - KEEP);
+      ty = clamp(ty, KEEP - h * scale, stage.clientHeight - KEEP);
+      canvas.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+      if (opts.autoHeight) stage.style.touchAction = h * scale + 2 * pad > stage.clientHeight + 1 ? 'none' : 'pan-y';
     }
-    fitGraph();
+    function measure() {
+      const sw = stage.clientWidth - 2 * pad;
+      if (opts.autoHeight) {
+        const { target, max } = opts.autoHeight;
+        const s = Math.min(opts.maxStart, Math.max(READABLE, Math.min(sw / w, (target - 2 * pad) / h)));
+        stage.style.height = Math.min(max, Math.ceil(h * s + 2 * pad)) + 'px';
+      }
+      fitScale = Math.min(opts.maxStart, sw / w, (stage.clientHeight - padTop() - pad) / h);
+      lastW = stage.clientWidth;
+      lastH = stage.clientHeight;
+    }
+    function place(s) {
+      scale = s;
+      stage.scrollLeft = stage.scrollTop = 0;
+      const top = padTop();
+      tx = (stage.clientWidth - w * s) / 2;
+      ty = Math.max(top, (stage.clientHeight - h * s) / 2);
+      apply();
+    }
+    function reset() {
+      if (!stage.clientWidth) return;
+      moved = false;
+      measure();
+      place(Math.min(opts.maxStart, Math.max(READABLE, fitScale)));
+    }
+    function fit() { moved = true; place(fitScale); }
+    function zoomAt(factor, cx, cy) {
+      const next = clamp(scale * factor, Math.min(READABLE, fitScale), MAX);
+      tx = cx - next / scale * (cx - tx);
+      ty = cy - next / scale * (cy - ty);
+      scale = next;
+      moved = true;
+      apply();
+    }
+    const zoom = factor => zoomAt(factor, stage.clientWidth / 2, stage.clientHeight / 2);
+    function centre(box, s) {
+      scale = s;
+      tx = stage.clientWidth / 2 - (box.x + box.width / 2) * s;
+      ty = stage.clientHeight / 2 - (box.y + box.height / 2) * s;
+      moved = true;
+      apply();
+    }
+    /** Bring the elements into view if any is outside it: all of them if readable, else the first. */
+    function reveal(els) {
+      if (!els.length) return;
+      const boxes = els.map(el => el.getBBox());
+      const x = Math.min(...boxes.map(b => b.x)), y = Math.min(...boxes.map(b => b.y));
+      const box = { x, y, width: Math.max(...boxes.map(b => b.x + b.width)) - x, height: Math.max(...boxes.map(b => b.y + b.height)) - y };
+      if (tx + x * scale >= 0 && ty + y * scale >= 0 && tx + (x + box.width) * scale <= stage.clientWidth &&
+        ty + (y + box.height) * scale <= stage.clientHeight) return;
+      const all = Math.min((stage.clientWidth - 2 * pad) / box.width, (stage.clientHeight - 2 * pad) / box.height);
+      if (all >= READABLE) centre(box, Math.min(all, Math.max(scale, READABLE)));
+      else centre(boxes[0], Math.max(scale, READABLE));
+    }
 
-    document.getElementById('bp-zoom-in').onclick = () => { scale = Math.min(2.4, scale * 1.18); applyTransform(); };
-    document.getElementById('bp-zoom-out').onclick = () => { scale = Math.max(Math.min(0.35, fitScale), scale / 1.18); applyTransform(); };
-    document.getElementById('bp-fit').onclick = fitGraph;
+    // One pointer drags, two pinch. A drag may start on a node, and then does not open it.
+    const pts = new Map();
+    let start = null, dragged = false;
+    const gesture = () => {
+      const [a, b = a] = [...pts.values()];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+    };
+    stage.addEventListener('pointerdown', e => {
+      if (!pts.size) dragged = false;
+      if (e.button || pts.size > 1 || (opts.ignore && e.target.closest(opts.ignore))) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      start = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      if (!dragged && pts.size === 1 && Math.hypot(e.clientX - start.x, e.clientY - start.y) < SLOP) return;
+      dragged = moved = true;
+      stage.classList.add('panning');
+      const from = gesture();
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const to = gesture();
+      tx += to.x - from.x;
+      // A vertical swipe that scrolls the page must not also nudge the graph.
+      if (pts.size > 1 || e.pointerType !== 'touch' || stage.style.touchAction !== 'pan-y') ty += to.y - from.y;
+      if (pts.size > 1 && from.d && to.d) {
+        const r = stage.getBoundingClientRect();
+        zoomAt(to.d / from.d, to.x - r.left, to.y - r.top);
+      } else apply();
+    });
+    for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => {
+      pts.delete(e.pointerId);
+      if (!pts.size) stage.classList.remove('panning');
+    });
+    stage.addEventListener('click', e => {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); }
+      dragged = false;
+    }, true);
+    // The page must neither scroll nor zoom during a pinch on the graph.
+    stage.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+    if (opts.wheel) stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      const r = stage.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.14 : 1 / 1.14, e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    reset();
+    // Rotating the phone or resizing the window refits an untouched graph and keeps a moved one centred.
+    new ResizeObserver(() => {
+      const dw = stage.clientWidth - lastW, dh = stage.clientHeight - lastH;
+      if (!stage.clientWidth || (!dw && (!dh || opts.autoHeight))) return;
+      if (!moved) return reset();
+      const oldH = lastH;
+      measure();
+      tx += dw / 2;
+      ty += (stage.clientHeight - oldH) / 2;
+      apply();
+    }).observe(stage);
+    return { reset, fit, zoom, centre, reveal };
+  }
+    const view = graphView(stage, canvas, { pad: 12, maxStart: 1.15, autoHeight: { target: 640, max: 760 } });
+    document.getElementById('bp-zoom-in').onclick = () => view.zoom(1.25);
+    document.getElementById('bp-zoom-out').onclick = () => view.zoom(1 / 1.25);
+    document.getElementById('bp-fit').onclick = view.fit;
     document.getElementById('btn-print').onclick = () => window.print();
     const themeEl = document.getElementById('theme');
     if (themeEl) themeEl.onclick = () => {
@@ -797,18 +913,6 @@ lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem('theme', next); } catch {}
     };
-
-    let drag = null;
-    stage.addEventListener('pointerdown', e => {
-      if (e.target.closest('.bp-node, .bp-legend')) return;
-      drag = { x: e.clientX - tx, y: e.clientY - ty };
-      stage.classList.add('panning');
-    });
-    window.addEventListener('pointermove', e => {
-      if (!drag) return;
-      tx = e.clientX - drag.x; ty = e.clientY - drag.y; applyTransform();
-    });
-    window.addEventListener('pointerup', () => { drag = null; stage.classList.remove('panning'); });
 
     function collectCone(startId) {
       const keep = new Set([startId]);
@@ -834,6 +938,8 @@ lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
         el.classList.toggle('is-focused', on);
         el.setAttribute('marker-end', on ? 'url(#bp-arrow-accent)' : 'url(#bp-arrow)');
       }
+      const shown = nodes.filter(el => keep.has(el.dataset.nodeId));
+      view.reveal(shown.sort((a, b) => (b.dataset.nodeId === id) - (a.dataset.nodeId === id)));
     }
 
     function clearFocus() {
@@ -847,6 +953,7 @@ lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
       document.getElementById('bp-search').value = '';
       document.getElementById('bp-filter').value = 'all';
       clearFocus();
+      view.reset();
     };
 
     function applyFilter() {
@@ -862,6 +969,7 @@ lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
       }
       for (const el of nodes) el.classList.toggle('is-dimmed', !match.has(el.dataset.nodeId));
       for (const el of edges) el.classList.toggle('is-dimmed', !(match.has(el.dataset.from) && match.has(el.dataset.to)));
+      view.reveal(nodes.filter(el => match.has(el.dataset.nodeId)));
     }
     document.getElementById('bp-search').oninput = applyFilter;
     document.getElementById('bp-filter').onchange = applyFilter;

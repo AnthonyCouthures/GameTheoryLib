@@ -48,6 +48,10 @@ path. Choose a prefix that covers every in-scope result. For example, inspecting
 `GameTheoryLib.Papers.MondererShapley1996b` misses the sample's results in other
 namespaces. The bundled reports use `--catalog` to cover those results.
 
+Both HTML pages share the sizing, pan and zoom code in `graph-view.mjs`. A graph too wide for the
+screen starts at a readable size for the reader to drag or pinch, and "Fit" in the report shows all of
+it. Reports generated before this code was added need regenerating to work well on a phone.
+
 ## What the axiom check covers
 
 The report's authors assign each result a status (`proved`, `fixed`, `counterexample` or

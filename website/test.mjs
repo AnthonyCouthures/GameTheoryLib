@@ -31,6 +31,7 @@ import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
 import { buildGraph, catalogInspection, generateReport } from '../scripts/paper-report/generate.mjs'
+import { GRAPH_VIEW_JS } from '../scripts/paper-report/graph-view.mjs'
 import { getReferences } from '../scripts/paper-report/references.mjs'
 import { checkBibliography } from '../scripts/check-references.mjs'
 
@@ -933,6 +934,9 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.match(css, /\.katex \{[^}]*position: relative/)
     assert.match(css.slice(css.indexOf('@media print')), /\.bp-svg \{[^}]*max-width: 100%/)
     assert.doesNotMatch(css.replaceAll('minmax(0, 1fr)', ''), /\b1fr\b/)
+    // Both pages size the graph with the same code, and print it unscaled whatever the stage height.
+    for (const name of ['AUDIT_REPORT.html', 'dep_graph.html']) assert.ok(outputs[name].includes(GRAPH_VIEW_JS), name)
+    assert.match(css.slice(css.indexOf('@media print')), /\.bp-stage \{[^}]*height: auto !important/)
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\section*{Modeling Assumptions and What Lean Does Not Check}'))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\textbf{Non-vacuity:}'))
@@ -977,6 +981,42 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
   const sampleGraphHtml = read('sample-dep-graph.html')
   assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
   assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
+})
+
+test('report graphs start readable on a phone and whole on a desktop', () => {
+  // Just enough of a stage to measure: the real gestures need a browser.
+  const open = (width, [w, h], opts) => {
+    const stage = {
+      style: {}, clientWidth: width, classList: { add() {}, remove() {} }, addEventListener() {},
+      get clientHeight() { return parseFloat(this.style.height ?? 450) },
+    }
+    const svg = { getAttribute: name => ({ width: w, height: h })[name] }
+    const canvas = { style: {}, querySelector: () => svg }
+    const context = { window: { addEventListener() {} }, ResizeObserver: class { observe() {} } }
+    const view = vm.runInNewContext('(() => {' + GRAPH_VIEW_JS + '; return graphView })()', context)(stage, canvas, opts)
+    const at = () => canvas.style.transform.match(/-?[\d.]+/g).map(Number)
+    return { stage, view, at }
+  }
+  const report = { pad: 12, maxStart: 1.15, autoHeight: { target: 640, max: 760 } }
+  const cmop11 = [1190, 692]
+
+  const phone = open(353, cmop11, report)
+  const [x, , scale] = phone.at()
+  assert.ok(11.5 * scale >= 8, 'Labels must stay readable')
+  assert.equal(Math.round(x + 1190 * scale / 2), Math.round(353 / 2), 'A wide graph starts centred')
+  assert.equal(phone.stage.clientHeight, 692 * scale + 24, 'No blank area below the graph')
+  assert.equal(phone.stage.style.touchAction, 'pan-y', 'Vertical swipes scroll the page')
+  phone.view.zoom(2)
+  assert.equal(phone.stage.style.touchAction, 'none', 'A zoomed graph moves in every direction')
+  phone.view.fit()
+  assert.ok(1190 * phone.at()[2] <= 353, 'Fit shows the whole graph')
+  phone.view.reset()
+  assert.equal(phone.at()[2], scale)
+
+  const [dx, dy, desk] = open(1078, cmop11, report).at()
+  assert.ok(dx >= 12 && dy >= 12 && 1190 * desk <= 1078 - 24, 'The whole graph shows on a desktop')
+  assert.equal(open(1078, [300, 200], report).at()[2], 1.15, 'A small graph is not blown up')
+  assert.ok(open(390, cmop11, { pad: 20, maxStart: 1.25 }).at()[2] * 11.5 >= 8)
 })
 
 test('both published reports and graphs use the matching compiled declarations', () => {
