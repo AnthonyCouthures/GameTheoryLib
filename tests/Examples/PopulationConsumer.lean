@@ -1,4 +1,5 @@
-import GameTheoryLib
+import GameTheoryLib.MeanField
+import GameTheoryLib.Population
 import GameTheoryLib.Examples.Population
 import Mathlib.Tactic.NormNum
 
@@ -41,6 +42,16 @@ example (u : Fin 3 → Fin 3 → ℝ) : NoCommonBarrier.game ≠ matching u := b
   exact isEvolutionarilyStable_matching_iff.mpr h₁
 
 end NoCommonBarrier
+
+section NoisyThrows
+
+-- In the standard game, the uniform state is the only equilibrium with an entropy reward.
+example {x : StdSimplex ℝ (Fin 3)}
+    (h : (matching (RockPaperScissors.payoffs 1 1)).IsLogitEquilibrium 1 x) :
+    x = RockPaperScissors.center :=
+  (NoisyThrows.isLogitEquilibrium_iff_eq_center le_rfl one_pos).mp h
+
+end NoisyThrows
 
 section RockPaperScissors
 

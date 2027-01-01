@@ -546,6 +546,29 @@ example : ∃ σ, (⟨fun _ => Icc 0 1, fun x i => -|x i - x (!i)|⟩ :
     ((convexOn_dist (x (!i)) (convex_Icc 0 1)).neg).congr fun a _ => by simp [Real.dist_eq]
   exact h.congr fun a _ => by simp [ConstrainedGame.ownPayoff]
 
+-- One player wants to be close to the other player on an interval, who wants to be far away.
+example : ∃ μ, (⟨fun _ => Icc (0 : ℝ) 1, fun x i => if i then dist (x i) (x (!i))
+    else -dist (x i) (x (!i))⟩ : StrategicGame Bool ℝ).measureExtension.IsNashEquilibrium μ := by
+  refine StrategicGame.exists_isNashEquilibrium_measureExtension fun i => ?_
+  cases i <;> simp <;> fun_prop
+
+-- In an equilibrium in probability measures, no player gains from a pure action.
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, MeasurableSpace (G.strategy i)] {μ : G.measureExtension.Profile}
+    (hm : ∀ i, Measurable fun a => G.payoff a i) (hb : ∀ i, ∃ C, ∀ a, |G.payoff a i| ≤ C)
+    (h : G.measureExtension.IsNashEquilibrium μ) (i : N) (a : G.strategy i) :
+    ∫ b, G.payoff (StrategicGame.deviate b i a) i
+      ∂(MeasureTheory.ProbabilityMeasure.pi μ : MeasureTheory.Measure (∀ i, G.strategy i)) ≤
+        G.measureExtension.payoff μ i :=
+  (StrategicGame.isNashEquilibrium_measureExtension_iff hm hb).mp h i a
+
+-- The payoff of a deviation is an average over pure actions.
+example {N : Type*} [Fintype N] [DecidableEq N] {G : StrategicGame N ℝ}
+    [∀ i, MeasurableSpace (G.strategy i)] {μ : G.measureExtension.Profile} {i : N}
+    {ν : MeasureTheory.ProbabilityMeasure (G.strategy i)} {c : ℝ} (hc : ∀ a, G.payoff a i = c) :
+    G.measureExtension.payoff (StrategicGame.deviate μ i ν) i = c := by
+  rw [StrategicGame.measureExtension_payoff_deviate] <;> simp [hc]
+
 end Existence
 
 section MonotoneVI
@@ -585,3 +608,39 @@ example {r : N → ℝ} {S : Set (PiLp 2 V)} (hr : ∀ i, 0 < r i) (hv : ∀ i, 
     (ConstrainedGame.isNashEquilibrium_iff_mem_of_isVariationallyStable hr hv hd hS _).mpr hp⟩
 
 end VariationalStability
+
+section StandardBestResponse
+
+open Filter MathlibExtras Topology
+open scoped NNReal
+
+variable {N U : Type*} [Finite N] [DecidableEq N] [LE U] {g : (N → ℝ≥0) → N → ℝ≥0}
+  {u : (N → ℝ≥0) → N → U}
+
+-- Best-response play from two starts ends at the same profile.
+example (hg : IsStandard g)
+    (hbr : ∀ σ i a, StrategicGame.IsBestResponse
+      (⟨fun _ => ℝ≥0, u⟩ : StrategicGame N U) σ i a ↔ a = g σ i)
+    {τ : N → ℝ≥0} (hτ : g τ ≤ τ) :
+    ∃ σ, ∀ υ : N → ℝ≥0, Tendsto (fun n => g^[n] υ) atTop (𝓝 σ) := by
+  obtain ⟨σ, hσ⟩ := (StrategicGame.exists_isNashEquilibrium_iff_of_isStandard hg hbr).mpr ⟨τ, hτ⟩
+  exact ⟨σ, StrategicGame.tendsto_iterate_of_isStandard hg hbr hσ⟩
+
+end StandardBestResponse
+
+section Supermodular
+
+variable {N : Type*} [DecidableEq N] {G : StrategicGame N ℝ} [∀ i, CompleteLattice (G.strategy i)]
+  [∀ i, TopologicalSpace (G.strategy i)] [∀ i, CompactSpace (G.strategy i)]
+
+-- If the least and the greatest equilibrium agree, then the equilibrium is unique.
+example [∀ i, OrderClosedTopology (G.strategy i)] (hG : G.IsSupermodular)
+    (hc : ∀ (σ : G.Profile) (i : N),
+      UpperSemicontinuous fun a : G.strategy i => G.payoff (StrategicGame.deviate σ i a) i)
+    (h : ∀ σ τ, G.IsNashEquilibrium σ → G.IsNashEquilibrium τ → σ ≤ τ → σ = τ) :
+    ∃! σ, G.IsNashEquilibrium σ := by
+  obtain ⟨σ, τ, hσ, hτ, hb⟩ := hG.exists_isNashEquilibrium_bounds hc
+  obtain rfl := h σ τ hσ hτ (hb σ hσ).2
+  exact ⟨σ, hσ, fun υ hυ => le_antisymm (hb υ hυ).2 (hb υ hυ).1⟩
+
+end Supermodular

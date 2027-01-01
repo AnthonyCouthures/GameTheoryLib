@@ -14,14 +14,15 @@ proved results.
 |---|---|---|---|
 | [0. Architecture Refactor & Rename](#0-architecture-refactor) | Refactor | Rename `Lean4Games` → `GameTheoryLib`, align Phases 0–3 with representation-first pillars & pillar umbrellas | All active pillars |
 | [1. Zero-sum normal-form games](#1-zero-sum-games) | 1A–1C | When can both players guarantee the same value? | `NormalForm/ZeroSum/` |
-| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2I | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
+| [2. Non-zero-sum normal-form games](#2-static-non-zero-sum-games) | 2A–2K | How do incentives, commitment, convexity & Hodge decomposition shape equilibrium, how costly is it, and does it exist? | `NormalForm/` |
 | [3. Dynamic games & information](#3-dynamic-games) | 3A–3D | When do local decisions and observations certify optimal or safe behavior over a horizon? | `Dynamic/` |
 | [4. Quadratic and decentralized games](#4-quadratic-and-decentralized-games) | 4A–4D | How do we construct LQ feedback laws or certify a team's joint decision? | `Dynamic/LQ/`, `Information/Teams/` |
 | [5. Repeated, stochastic & communication games](#5-stochastic-and-repeated-games) | 5A–5H | What can players guarantee under uncertainty, repeated play, or strategic information design? | `Repeated/`, `Information/` |
-| [6. Extensive-form games](#6-extensive-form-games) | 6A–6C | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
+| [6. Extensive-form games](#6-extensive-form-games) | 6A–6D | How do game trees, information sets & perfect recall relate to normal-form equilibria? | `ExtensiveForm/` |
 | [7. Mean field games](#7-mean-field-games) | 7A–7G | When is a common policy optimal against the population flow that it generates? | `MeanField/` |
 | [8. Coalitional games](#8-coalitional-games) | 8A–8E | How can a group share its joint worth, and which shares can no coalition improve on? | `Coalitional/` |
-| [9. Population games](#9-population-games) | 9A–9B | Which population states are stable, and does the population reach them? | `Population/` |
+| [9. Population games](#9-population-games) | 9A–9C | Which population states are stable, and does the population reach them? | `Population/` |
+| [10. Discounted repeated games](#10-discounted-repeated-games) | 10A–10E | Which paths can credible punishments sustain, and how does monitoring matter? | `Repeated/` |
 
 ## Working one subphase at a time
 
@@ -168,7 +169,9 @@ the origin is a saddle exactly when $\gamma\ge1$ (`zero_saddle_iff`).
 
 Topics 2A–2D can proceed independently on top of `NormalForm/Basic` and
 `NormalForm/TwoPlayer`. Topics 2E–2H build on 2A. Only the bound for
-repeated play in 2H uses 5C. Topic 2I needs only constrained games and mixed strategies.
+repeated play in 2H uses 5C. Topic 2I needs only constrained games and mixed strategies, and 2J
+builds on the fixed-point theorems of 2I. Topic 2K needs only `NormalForm/Basic`, and its application to power
+allocation uses 2G.
 
 ### 2A Potential and congestion games
 
@@ -387,7 +390,7 @@ nonzero.
   The [zero-sum and identical-interest split](GameTheoryLib/NormalForm/Decomposition/ZeroSum.lean)
   gives all nine dimensions in Table 4 for $h\geq 1$.
   The [nearest potential and harmonic games](GameTheoryLib/NormalForm/Decomposition/NearPotential.lean)
-  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/Potential/Approximate.lean)
+  retain the nonstrategic component. [Payoff perturbation](GameTheoryLib/NormalForm/ApproximateNash.lean)
   transfers pure and mixed equilibrium bounds in either direction.
   [Pareto existence](GameTheoryLib/NormalForm/Pareto.lean) and
   [negative regret](GameTheoryLib/NormalForm/Decomposition/Efficiency.lean)
@@ -585,15 +588,14 @@ $6$ is optimal, so $5/2$ is attained (`socialCost_neighbours_eq`).
   [Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/Existence.lean)
   (`StrategicGame.exists_isNashEquilibrium_mixedExtension`).
 
-The same file proves a more general result. Let there be finitely many players, and let the action sets be nonempty, compact and convex in finite
-dimension. If payoffs are continuous and each payoff is concave in the own action, then a Nash
+The same file proves a more general result. Let there be finitely many players, and let the action sets be nonempty,
+compact and convex. If payoffs are continuous and each payoff is concave in the own action, then a Nash
 equilibrium exists (`ConstrainedGame.exists_isNashEquilibrium_of_concaveOn`). Payoffs do not have to be
 differentiable, and the gradient field of 2C does not have to be monotone.
 
 The proof needs [Brouwer's fixed-point theorem](GameTheoryLib/MathlibExtras/Brouwer.lean), which compares
 the volume of a ball with the volume of its image. A corollary is
-[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean) on a nonempty compact convex set in finite
-dimension: if $\psi(x,y)$ is continuous in $x$ and quasiconcave in $y$, and $\psi(x,x)\le0$, then some
+[Ky Fan's inequality](GameTheoryLib/MathlibExtras/KyFan.lean) on a nonempty compact convex set: if $\psi(x,y)$ is continuous in $x$ and quasiconcave in $y$, and $\psi(x,x)\le0$, then some
 $x$ in the set satisfies $\psi(x,y)\le0$ for all $y$ in the set. For equilibria, $\psi(x,y)$ is the sum of
 the gains of all players from their own deviations, a function used by `[Ros65]`. It also gives
 solutions of variational inequalities for all continuous fields on compact convex sets
@@ -605,6 +607,62 @@ finitely many actions.
 
 **Plan & Read.** [Implementation plan](plans/2I.md). `[MSZ20]` §§5.1 and 5.3, `[FP03]` §2.2,
 `[Ros65]` Theorem 1, for independent action sets.
+
+### 2J Continuous games and fixed points in infinite dimension
+
+- [x] **Prove Glicksberg's theorem.** Let finitely many players have nonempty compact metrizable spaces of
+  actions and continuous payoffs. Then there is a
+  [Nash equilibrium in mixed strategies](GameTheoryLib/NormalForm/ContinuousGames.lean)
+  (`StrategicGame.exists_isNashEquilibrium_measureExtension`). A mixed strategy is a Borel probability
+  measure. For bounded measurable payoffs, it is enough to check deviations to pure actions
+  (`StrategicGame.isNashEquilibrium_measureExtension_iff`).
+- [x] **Prove the fixed-point theorems for compact convex sets in infinite dimension.** In a locally convex
+  Hausdorff space, there are the theorems of
+  [Kakutani–Fan–Glicksberg](GameTheoryLib/MathlibExtras/KakutaniFan.lean) for set-valued maps
+  (`exists_mem_of_isClosed_graph`) and of Schauder–Tychonoff for continuous maps
+  (`exists_fixedPoint_of_isCompact_of_locallyConvexSpace`).
+- [x] **Apply them to probability measures.** On a nonempty compact metrizable space, every continuous map from the
+  [probability measures](GameTheoryLib/MathlibExtras/ProbabilityMeasureFixedPoint.lean) to themselves has a
+  fixed point (`exists_fixedPoint_probabilityMeasure`). For payoff functions that depend continuously on the
+  measures, there are measures that are best replies to each other (`exists_forall_integral_le`). With one
+  measure, this is an equilibrium of a large population with a continuous set of actions.
+- [x] **Prove [Berge's maximum theorem](GameTheoryLib/MathlibExtras/Berge.lean).** Maximize a continuous
+  function over compact feasible sets that are upper and lower hemicontinuous. The maximum is continuous
+  (`continuousAt_sSup_image`), and the set of maximizers is upper hemicontinuous
+  (`upperHemicontinuousAt_setOf_isMaxOn`).
+
+**Plan & Read.** [Implementation plan](plans/2J.md). `[AB06]` ch. 17, `[FT91]` §1.3 (historical: `[Gli52]`).
+
+### 2K Monotone best responses
+
+- [x] **Prove uniqueness and convergence for standard best responses.** Let actions be nonnegative numbers and let the
+  best-response map be monotone and scalable, $`g(\alpha x)<\alpha g(x)`$ for $\alpha>1$. Then there is
+  [at most one equilibrium](GameTheoryLib/NormalForm/StandardBestResponse.lean)
+  (`StrategicGame.isNashEquilibrium_eq_of_isStandard`). It exists if and only if $g(y)\le y$ for some $y$, and
+  best-response play converges to it (`StrategicGame.tendsto_iterate_of_isStandard`). Bounded actions always give
+  exactly one equilibrium. The [fixed-point theorem](GameTheoryLib/MathlibExtras/StandardFunction.lean) does not
+  assume continuity.
+- [x] **Prove that supermodular games have a greatest and a least pure equilibrium.** Action sets are
+  [compact lattices](GameTheoryLib/NormalForm/Supermodular.lean), and payoffs are upper semicontinuous in the own
+  action (`IsSupermodular.exists_isGreatest_isNashEquilibrium`, `IsSupermodular.exists_isLeast_isNashEquilibrium`).
+  The greatest equilibrium rises if payoffs reward higher actions more
+  (`IsSupermodular.exists_isNashEquilibrium_ge`). Two-player submodular games also have a pure equilibrium, but
+  [three players](GameTheoryLib/Examples/NormalForm/CyclicSubmodular.lean) can have none.
+- [x] **Solve the [water-filling](GameTheoryLib/MathlibExtras/WaterFilling.lean) problem.** For a nonempty finite
+  set of channels with $\alpha_i>0$ and a positive budget, the unique maximizer of
+  $`\sum_i\log(\alpha_i+x_i)`$ is $`x_i=\max(\nu-\alpha_i,0)`$ (`isMaxOn_sum_log_iff_exists`).
+
+**Examples.** In [energy-efficient power control](GameTheoryLib/Examples/NormalForm/PowerControl.lean), assume positive
+gains, rates and noise power, with efficiency peaking at $\beta$ as in `IsPeak`. Without power limits, $K\ge 1$ users
+have an equilibrium if and only if $(K-1)\beta<1$. With positive limits there is exactly one equilibrium. In
+[power allocation over parallel channels](GameTheoryLib/Examples/NormalForm/PowerAllocation.lean) with positive gains
+and noise powers, the equilibria are exactly the maximizers of a concave potential. With positive budgets and at
+least one channel, each user's best response is given by water-filling.
+[Price competition](GameTheoryLib/Examples/NormalForm/PriceCompetition.lean)
+with substitutes is supermodular.
+
+**Plan & Read.** [Implementation plan](plans/2K.md). `[LT11]` §§2.2.4, 2.3.2, 7.3 and 8.2–8.3 with the
+[errata](plans/LT11-errata.md), `[BV04]` Example 5.2.
 
 ---
 
@@ -705,13 +763,20 @@ only that player's action at each history. The deviator pays at least $V_{i,t}(x
 (`le_costToGo_of_stageNash`) even when using the entire past, establishing
 feedback Nash optimality including after off-path histories.
 
+- [x] **Prove that feedback equilibria exist.** If the stage games have Nash equilibria for all costs to
+  go, then [backward induction](GameTheoryLib/Dynamic/Existence.lean) gives a feedback Nash equilibrium
+  (`exists_isFeedbackNash`). It is enough to consider costs to go with a property that each step keeps
+  (`exists_isFeedbackNash_of_mem`). The same is true for feedback saddles (`exists_isFeedbackSaddle_of_mem`).
+  If only one player moves at a time and all players have finitely many actions, then no assumption on the
+  stage games is needed (`exists_isFeedbackNash_of_mover`).
+
 **Example.** In [backup power](GameTheoryLib/Examples/Dynamic/BackupPower.lean),
 either user can prevent an outage for 1. In the initial open-loop equilibrium (`plan_nash`),
 Row maintains and neither schedules a repair; after an off-path outage, Row can
 cut cost from 4 to 2 (`plan_not_nash_at_outage`). The feedback rule adds the
 repair and is Nash after every history (`feedback_nash`).
 
-**Plan & Read.** [Implementation plan](plans/3C.md). `[BO99]` §§6.2.1–6.2.2, Theorem 6.6, and §6.3.
+**Plan & Read.** [Implementation plan](plans/3C.md). `[BO99]` §§6.2.1–6.2.2, Theorem 6.6, and §6.3, and `[MSZ20]` Theorem 7.9.
 
 ### 3D Reachability and invariance
 
@@ -844,6 +909,11 @@ $`\sum_{t<T}\|z_t\|^2+x_T^\top Q_T x_T\le\gamma^2\sum_{t<T}\|w_t\|^2+x_0^\top P_
 (`energy_add_terminal_le`). Dropping the terminal cost gives `outputEnergy_le`
 and starting from rest gives the finite-horizon $H_\infty$ bound (`hinf_bound`).
 
+- [x] **Prove that the game is solvable for large $\gamma$.** If $Q_s\succeq0$ and $R_t\succ0$, then
+  `WellPosed` [holds](GameTheoryLib/Dynamic/LQ/ZeroSum/Existence.lean) for all large $\gamma$
+  (`eventually_wellPosed`). So a feedback saddle and an attenuating controller exist without a condition on
+  the recursion (`eventually_exists_isFeedbackSaddle`, `eventually_exists_attenuation`).
+
 **Example.** For [two scalar stages](GameTheoryLib/Examples/Dynamic/ScalarLQ.lean)
 with $x^+=x+u+w$, $Q_0=0$ and all remaining weights one, the strict test
 holds iff $\gamma^2>c=1+\sqrt{2}/2$ for $\gamma>0$ (`wellPosed_iff`).
@@ -884,6 +954,13 @@ preserves symmetry (`isSymm_riccati`).
 each remaining cost with $x^\top P_{i,t}x$ (`costToGo_eq`). Phase 3C then
 rules out improvements by arbitrary unilateral history-dependent policies
 after every history (`le_costToGo`, `isFeedbackNash`).
+
+- [x] **Prove that the recursion is solvable in common cases.** Let the state weights and the
+  cross weights be positive semidefinite and the own effort weights positive definite. Then
+  [only the joint invertibility remains](GameTheoryLib/Dynamic/LQ/Nash/Existence.lean). It holds
+  for a scalar state, for two equal costs, and when the effort weights are multiplied by a large
+  number. In [a game with a planar state](GameTheoryLib/Examples/Dynamic/PlanarLQNash.lean) it
+  fails, and there is no feedback Nash equilibrium.
 
 **Example.** In [the scalar game](GameTheoryLib/Examples/Dynamic/ScalarLQNash.lean)
 with $x^+=x+u_1+u_2$ and costs $r_i u_i^2+(x^+)^2$ for $r_i>0$, the gains
@@ -1017,6 +1094,9 @@ Two tuned Hedge learners have empirical gap at most $\sqrt{2\log 2/T}$.
   attainable risk set is a subset of the original one, and neither optimal
   Bayes nor minimax risk decreases. Point-mass channels recover
   [3A's decoder lift](GameTheoryLib/Dynamic/Observation.lean) at a fixed time.
+- [x] **Prove the converse for finitely many states and signals.** If one experiment has at most
+  the [Bayes risk of another](GameTheoryLib/Information/Experiments/BlackwellConverse.lean) for
+  every loss, under one prior with full support, then the second is a garbling of the first.
 
 **Example.** For a fair bit with zero-one loss, copying a
 [binary symmetric sensor](GameTheoryLib/Examples/Information/BinarySensor.lean)
@@ -1087,7 +1167,7 @@ but a partial message is an equilibrium and helps both players. A sender can hav
   [potential of the mixed extension](GameTheoryLib/NormalForm/Potential/Mixed.lean) with the
   same weights.
 - [x] **Learn in finite potential games.** The beliefs of every
-  [fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay.lean)
+  [fictitious play](GameTheoryLib/Repeated/Learning/FictitiousPlay/Potential.lean)
   are eventually an $\varepsilon$-equilibrium for each $\varepsilon>0$.
 
 **Examples.** With [alternating payoffs](GameTheoryLib/Examples/Repeated/OnlineLinear.lean)
@@ -1114,7 +1194,7 @@ bound (1.6) of `[MS96b]` is too small, and a
 disproves Remark 3's claim that FPPS is invariant under strictly increasing transformations.
 All five numbered/named results and remarks of `[MS96b]` (including Lemma 1 and Miyasawa's
 theorem for nondegenerate 2×2 games in
-[FictitiousPlayTwoPlayer.lean](GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer.lean))
+[Miyasawa.lean](GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer/Miyasawa.lean))
 are mapped in [MondererShapley1996b.lean](GameTheoryLib/Papers/MondererShapley1996b.lean); see the
 [errata and proof notes](plans/MS96b-errata.md).
 
@@ -1141,6 +1221,10 @@ disc](GameTheoryLib/Examples/Repeated/DiscProjection.lean), `[MS96]` Theorem 2.4
   from every first state, among all strategies that depend on the past
   (`exists_deterministic_bestResponse`). A policy is a Nash policy if and only if no action
   improves on it in one step (`isNashPolicy_iff_actionValue_le`).
+- [x] **Prove that Nash policies exist.** Every game with finitely many players and states, and finite
+  nonempty action sets, has a [Nash policy](GameTheoryLib/Repeated/Stochastic/NPlayer/Existence.lean) in stationary
+  mixed actions (`exists_isNashPolicy`, Fink's theorem). The proof applies the lemma behind 7G and
+  9A to one simplex per player and state.
 - [x] **Find Nash policies without mixing in Markov potential games.** A
   [Markov potential](GameTheoryLib/Repeated/Stochastic/NPlayer/MarkovPotential.lean)
   changes exactly as the value of the player who changes their policy. Finite Markov
@@ -1178,7 +1262,7 @@ The proof here uses no derivatives. It corrects the constants in `[LOPP22]`, see
 and the state changes when their actions differ. If the state never changes, one
 player collects $2/(1-\beta)$ and the other nothing. One player who mixes equally
 in every state fixes all values. Every state game has a potential, but for $\beta>0$ no
-deterministic policy is a Nash policy, so there is no Markov potential.
+deterministic policy is a Nash policy, so there is no Markov potential and Fink's theorem needs mixing.
 A [policy with one mistake](GameTheoryLib/Examples/Repeated/OneMistake.lean) shows that both changes
 to Lemma 4.2 are needed. In [repeated coordination](GameTheoryLib/Examples/Repeated/CoordinationPlay.lean)
 every valid smoothness constant is at least $1/(1-\beta)$. Gradient play that starts at equal
@@ -1186,7 +1270,7 @@ mixing stays there, at half of the largest value.
 
 **Plan and reading.** [Implementation plan](plans/5G.md) ·
 [Consumer tests](tests/RepeatedConsumer.lean) · [Blueprint §6.3](blueprint/src/chapters/06-stochastic.tex) ·
-`[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
+`[MSZ20]` §15.3.6 (historical: `[Fin64]`), `[LOPP22]` §§2–4, `[ZRL24]` §§2–3, Theorem 3 and Lemma 18, and `[AKLM21]` Lemmas 4.1 and D.3.
 
 ### 5H Repeated games with incomplete information
 
@@ -1307,6 +1391,28 @@ root Nash but fails subgame perfection.
 
 **Read.** `[MSZ20]` §7.1, Definition 7.2, Theorem 7.9 and Example 7.16,
 and `[BO99]` §§5.2, 5.6 and 6.2.2.
+
+### 6D Board games
+
+- [x] **Prove Zermelo's theorem for games such as chess and Go.** Two sides move in turn between
+  [positions](GameTheoryLib/ExtensiveForm/BoardGame/Defs.lean). The game ends when there is no move.
+  Positions can repeat, there can be infinitely many of them, and an endless play counts as a draw.
+  Finite game trees do not cover this case. From [every position](GameTheoryLib/ExtensiveForm/BoardGame/Zermelo.lean),
+  one side can force a win, or both can force at least a draw (`canWin_or_canWin_or_canAvoidLoss`).
+  - Strategies may use the whole past, but one positional strategy for each side is enough from all
+    positions at once (`exists_positional_wins`, `exists_positional_neverLoses`).
+  - If every play ends, and never with a draw, then one side can force a win (`canWin_or_canWin`).
+
+The theorem says that one of the three cases holds for chess. It does not say which one.
+
+**Examples.** Two sides [take up to three stones](GameTheoryLib/Examples/ExtensiveForm/TakeAway.lean) in
+turn, and the last stone wins. The side to move can force a win exactly if the number of stones is not a
+multiple of four. In a [game that only a mistake can end](GameTheoryLib/Examples/ExtensiveForm/EndlessPlay.lean),
+every end has a winner, but no side can force a win.
+
+**Plan and reading.** [Implementation notes](plans/6D.md) · [Consumer tests](tests/ExtensiveFormConsumer.lean) ·
+[Blueprint chapter 8](blueprint/src/chapters/08-extensive.tex) · `[MSZ20]` ch. 1 and `[AE16]`
+(historical: `[Zer13]`).
 
 ---
 
@@ -1711,6 +1817,163 @@ uses the same action in the long run.
 13.10, Lemma 13.1, §§13.5.1.3, 13.7.5.1, 13.8.1 and 13.9.1. The source proves many of these results for
 all imitative dynamics.
 
+### 9C Equilibria with an entropy reward
+
+- [x] **Prove existence and uniqueness of logit equilibria.** Let the population maximize the average payoff
+  plus $\eta$ times the entropy of its actions, with $\eta>0$.
+  - The only best reply gives the action $a$ a weight proportional to $e^{F_a(x)/\eta}$. This is the
+    [Gibbs variational principle](GameTheoryLib/MathlibExtras/Gibbs.lean) (`eq_gibbs_of_le`).
+  - For continuous payoffs, a [logit equilibrium](GameTheoryLib/Population/Logit.lean) exists
+    (`exists_isLogitEquilibrium`). A contractive game has exactly one
+    (`IsContractive.existsUnique_isLogitEquilibrium`).
+  - With $n$ actions, nobody gains more than $\eta\log n$ in payoff by a change
+    (`IsLogitEquilibrium.groupPayoff_le`). If $\eta\to0$ and the equilibria converge, then the limit is a Nash
+    equilibrium (`isNashEquilibrium_of_tendsto_isLogitEquilibrium`).
+
+The set of actions is finite. Densities on a continuous set of actions are not covered.
+
+**Example.** In [rock, paper, scissors](GameTheoryLib/Examples/Population/NoisyThrows.lean), the uniform state is a
+logit equilibrium for every $\eta\ge0$. If a win is worth at least as much as a loss costs, it is the only one
+for $\eta>0$.
+
+**Plan & Read.** [Implementation notes](plans/9.md#9c-equilibria-with-an-entropy-reward) · `[MP95]`.
+
+---
+
+## 10 Discounted repeated games
+
+The [Phase 10 outline](plans/REPEATED_FOLK.md) moves from perfect to imperfect
+public monitoring, then to belief-free equilibria under private monitoring.
+
+### 10A Pure strategies and Nash reversion
+
+- [x] Define [pure play, normalized discounted payoffs and subgame perfection](GameTheoryLib/Repeated/Discounted/Defs.lean).
+- [x] Prove [continuity at infinity and the one-shot deviation principle](GameTheoryLib/Repeated/Discounted/OneShot.lean)
+  by [telescoping along a path](GameTheoryLib/MathlibExtras/DiscountedStream.lean).
+- [x] Characterize [Nash reversion](GameTheoryLib/Repeated/Discounted/NashReversion.lean)
+  and prove Friedman's patient-player theorem.
+- [x] Compute sharp thresholds for the [prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrisonersDilemma.lean)
+  and [Cournot collusion](GameTheoryLib/Examples/Repeated/CournotCollusion.lean).
+
+**Plan & Read.** [Implementation plan](plans/10A.md). `[MS06]` §§2.1–2.2, 2.6.1
+and 3.3, `[MSZ20]` ch. 13 and `[Fri71]` §§III–IV, VI–VII.
+
+### 10B1 Pure folk theorems and optimal penal codes
+
+- [x] Prove [automaton verification](GameTheoryLib/Repeated/Discounted/Automaton.lean),
+  [self-generation and compactness](GameTheoryLib/Repeated/Discounted/SelfGeneration.lean)
+  and [Abreu's optimal penal codes](GameTheoryLib/Repeated/Discounted/PenalCodes.lean).
+  Compactness allows an empty payoff set. Existence of an optimal code assumes a pure SPE.
+- [x] [Track simplex weights](GameTheoryLib/MathlibExtras/SimplexTracking.lean) with explicit
+  $O(1-δ)$ error. Realize [every convex-hull target](GameTheoryLib/Repeated/Discounted/Convexification.lean)
+  exactly for patient players and extend Friedman's theorem.
+- [x] Prove the [pure minmax bound and attainment](GameTheoryLib/Repeated/Discounted/PureMinmax.lean)
+  and the [two-player and player-specific punishment theorems](GameTheoryLib/Repeated/Discounted/PureFolk.lean).
+  A fixed punishment length suffices without public randomization.
+- [x] Prove the [folk theorems under NEU and full dimension](GameTheoryLib/Repeated/Discounted/NonEquivalentUtilities.lean)
+  using [coordinate separation](GameTheoryLib/MathlibExtras/CoordinateSeparation.lean).
+  The result covers the lower boundary subject to strict individual rationality.
+- [x] [Separate minmax punishment from Nash reversion and show failure for three players](GameTheoryLib/Examples/Repeated/MinimaxVsNashReversion.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10B1.md).
+`[MS06]` §§2.3–2.6, 3.3–3.5 and 3.7, `[MSZ20]` §§13.6–13.7,
+`[Abr88]`, `[ADS94]`, `[FM86]`, `[FM91]` and `[Sor86]`.
+
+### 10B2 Behavioral strategies and the mixed-minmax folk theorem
+
+- [x] Define [behavioral play and prove the one-shot deviation principle](GameTheoryLib/Repeated/Discounted/Behavioral.lean).
+  Identify [bounded recursive values](GameTheoryLib/MathlibExtras/DiscountedExpectation.lean)
+  with [expected discounted sums](GameTheoryLib/MathlibExtras/DiscountedTrajectory.lean).
+  Embedding pure strategies preserves payoffs and subgame perfection.
+- [x] Prove [self-generation and indifference on support](GameTheoryLib/Repeated/Discounted/BehavioralGeneration.lean),
+  [independent mixed minmax attainment and two-player minimax](GameTheoryLib/Repeated/Discounted/MixedMinmax.lean)
+  and the [lower bound for every behavioral SPE](GameTheoryLib/Repeated/Discounted/MixedIncentives.lean).
+- [x] Use [realized-action compensation](GameTheoryLib/Repeated/Discounted/MixedBlock.lean)
+  and fixed-length punishments to prove the [mixed-minmax folk theorem](GameTheoryLib/Repeated/Discounted/MixedFolk.lean).
+  Full dimension and strict individual rationality suffice even on the lower boundary.
+- [x] [Separate pure and behavioral payoffs, and independent and privately correlated punishments](GameTheoryLib/Examples/Repeated/MixedMinimaxPunishment.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10B2.md).
+`[MS06]` §§2.1.3–2.1.4, 2.7.1, 3.2.4 and 3.8, `[FM86]` and `[FM91]`.
+
+### 10C Imperfect public monitoring
+
+- [x] Define [public plans](GameTheoryLib/Repeated/PublicMonitoring/Strategies.lean).
+  Prove [public best replies](GameTheoryLib/Repeated/PublicMonitoring/BestReply.lean),
+  the [one-shot test against private deviations](GameTheoryLib/Repeated/PublicMonitoring/Deviation.lean)
+  and [equivalence with behavioral SPE under perfect monitoring](GameTheoryLib/Repeated/PublicMonitoring/Perfect.lean).
+- [x] Prove [self-generation and factorization](GameTheoryLib/Repeated/PublicMonitoring/SelfGeneration.lean)
+  with and without finite public lotteries, [compactness](GameTheoryLib/Repeated/PublicMonitoring/Compact.lean),
+  [iteration from the feasible hull](GameTheoryLib/Repeated/PublicMonitoring/Iteration.lean)
+  and [discount comparison and local self-generation](GameTheoryLib/Repeated/PublicMonitoring/Discount.lean).
+- [x] Prove [Blackwell monotonicity with public correlation](GameTheoryLib/Repeated/PublicMonitoring/BlackwellOrder.lean).
+  Solve the grim and forgiving incentives and exhibit strict payoff-set inclusion
+  in the [noisy prisoners' dilemma](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean).
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10C.md).
+`[MS06]` §§7.1–7.4, `[APS90]` and `[Kan92]`.
+
+### 10D Public monitoring folk theorem
+
+- [x] Prove [half-space bounds](GameTheoryLib/Repeated/PublicMonitoring/HalfSpace.lean)
+  for every discount, including with finite public lotteries. The bounding
+  set is compact, convex, feasible and weakly individually rational.
+- [x] Prove [local self-generation and Hausdorff convergence](GameTheoryLib/Repeated/PublicMonitoring/Limit.lean)
+  by [approximation from within](GameTheoryLib/MathlibExtras/ConvexApproximation.lean).
+  Every compact subset of the interior is eventually sustainable without a lottery.
+- [x] Derive [orthogonal transfers from rank](GameTheoryLib/Repeated/PublicMonitoring/Rank.lean)
+  by [interpolating expectations](GameTheoryLib/MathlibExtras/SignalInterpolation.lean).
+  Prove the [stage Nash and mixed minmax versions of the folk theorem](GameTheoryLib/Repeated/PublicMonitoring/FolkTheorem.lean).
+- [x] [Compare pooled and named failures](GameTheoryLib/Examples/Repeated/NoisyPrisonersDilemma.lean)
+  in the noisy prisoners' dilemma. Prove a binary welfare bound for arbitrary
+  mixtures and full pairwise rank for the three-signal refinement.
+
+**Plan & Read.** [Implementation plan and proof notes](plans/10D.md).
+`[MS06]` §§8.1, 8.4, 9.1–9.2 and 9.4, `[FL94]` and `[FLM94]`.
+
+### 10E1 Private monitoring
+
+- [x] Define [joint private experiments and behavioral strategies](GameTheoryLib/Repeated/PrivateMonitoring/Strategies.lean)
+  and [local automata](GameTheoryLib/Repeated/PrivateMonitoring/Automaton.lean)
+  with each player's own action and signal history.
+- [x] Prove [belief-free verification by one-shot deviations](GameTheoryLib/Repeated/PrivateMonitoring/BeliefFree.lean)
+  against arbitrary private strategies. Each player's value is independent
+  of their own state.
+- [x] For two players, prove [strong self-generation](GameTheoryLib/Repeated/PrivateMonitoring/SelfGeneration.lean)
+  and an [exact characterization by bounded sequences of menus](GameTheoryLib/Repeated/PrivateMonitoring/Factorization.lean)
+  without public lotteries.
+- [x] Exhibit a [three-player belief-free plan with a nonproduct payoff range](GameTheoryLib/Examples/Repeated/PrivatePayoffRange.lean)
+  even though every tuple of states is reached with positive probability.
+- [x] Prove [convexification within a regime and comparison of marginal experiments](GameTheoryLib/Repeated/PrivateMonitoring/BlackwellOrder.lean).
+  Holding the marginal laws fixed preserves the two-player payoff set.
+- [x] Solve the full-action regime in a [privately monitored prisoners' dilemma](GameTheoryLib/Examples/Repeated/PrivatePrisonersDilemma.lean).
+  Derive the sharp cutoff, a finite implementation and a partial folk
+  theorem for accurate, possibly correlated reports.
+
+**Plan & Read.** [Implementation and handoff notes](plans/10E1.md).
+`[MS06]` §12.2 and §§14.1–14.2, `[EV02]` §3 and `[EHO05]` §§2–3, 6.
+
+### 10E2 Stochastic-game folk theorems
+
+- [x] Connect [normalized public plans](GameTheoryLib/Repeated/StochasticFolk/Plan.lean)
+  to the stationary values of 5G. Prove [one-shot verification](GameTheoryLib/Repeated/StochasticFolk/Verification.lean)
+  against behavioral deviations and [pure self-generation](GameTheoryLib/Repeated/StochasticFolk/SelfGeneration.lean)
+  indexed by the next physical state.
+- [x] Attain the [pure dynamic minmax](GameTheoryLib/Repeated/StochasticFolk/Minmax.lean)
+  with stationary policies and prove [convergence as patience increases](GameTheoryLib/Repeated/StochasticFolk/SecurityLimit.lean)
+  by [finite Markov chain decomposition](GameTheoryLib/MathlibExtras/MarkovLimit.lean).
+- [x] Use [public stopping rules](GameTheoryLib/Repeated/StochasticFolk/Renewal.lean)
+  and [player-specific punishments](GameTheoryLib/Repeated/StochasticFolk/Punishment.lean)
+  to sustain [stationary targets and targets feasible from every state](GameTheoryLib/Repeated/StochasticFolk/FolkTheorem.lean).
+  Prove the [communicating and irreducible cases](GameTheoryLib/Repeated/StochasticFolk/Communication.lean),
+  including the one-state test for interior targets under irreducibility.
+- [x] In a [stochastic prisoners' dilemma](GameTheoryLib/Examples/Repeated/StochasticPrisonersDilemma.lean),
+  verify a profitable deviation against unconditional cooperation and sustain
+  its payoff in equilibrium for sufficiently high discounts.
+
+**Plan & Read.** [Implementation and handoff notes](plans/10E2.md).
+`[MS06]` §§5.5 and 5.7, especially Propositions 5.7.3–5.7.5 and p. 199.
+
 ---
 
 ## Completion checks
@@ -1726,9 +1989,13 @@ For each implementation subphase, follow [ARCHITECTURE.md](ARCHITECTURE.md),
    [GameTheoryLib.lean](GameTheoryLib.lean), and examples through
    [GameTheoryLib/Examples.lean](GameTheoryLib/Examples.lean). Exercise the public
    result in the matching pillar suite under `tests/` (keeping
-   [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart) and list
-   the headline theorem in [Audit.lean](Audit.lean).
-3. After Lean changes, run `node check.mjs` and `git diff --check`.
-4. Once the checks pass, tick the subphase, link the proved result and example,
-   and update [ROADMAP.md](ROADMAP.md). Record any new dependency or assumption
-   that affects the next subphase.
+   [tests/Consumer.lean](tests/Consumer.lean) as a concise quickstart), list
+   the headline theorem in [Audit.lean](Audit.lean), and add curated landmark
+   definitions/theorems to `blueprint/src/`.
+3. Tick the subphase (linking the proved result and example), update
+   [ROADMAP.md](ROADMAP.md) (plus the pillar topic summary in
+   [README.md](README.md) and module tree in [ARCHITECTURE.md](ARCHITECTURE.md)
+   when adding modules), and record any new dependency or assumption that
+   affects the next subphase.
+4. Run `node check.mjs` and `git diff --check` (if you make doc-only edits
+   afterward, re-run `node check.mjs --site` and `git diff --check`).

@@ -48,7 +48,8 @@ private theorem abs_nextMean_le {f : S → ℝ} {C : ℝ} (h : ∀ s, |f s| ≤ 
   simp only [nextMean, iConvexComb_const] at h₁ h₂
   exact abs_le.mpr ⟨h₂, h₁⟩
 
-private theorem abs_iterate_le {f : S → ℝ} {C : ℝ} (h : ∀ s, |f s| ≤ C) (n : ℕ) (s : S) :
+/-- A bound on a reward holds for its expectation at every date. -/
+theorem abs_iterate_nextMean_le {f : S → ℝ} {C : ℝ} (h : ∀ s, |f s| ≤ C) (n : ℕ) (s : S) :
     |(nextMean P)^[n] f s| ≤ C := by
   induction n generalizing s with
   | zero => exact h s
@@ -61,7 +62,7 @@ variable {P β}
 private theorem norm_term_le {f : S → ℝ} {C : ℝ} (h : ∀ s, |f s| ≤ C) (s : S) (n : ℕ) :
     ‖β ^ n * (nextMean P)^[n] f s‖ ≤ C * |β| ^ n := by
   rw [Real.norm_eq_abs, abs_mul, abs_pow, mul_comm]
-  exact mul_le_mul_of_nonneg_right (abs_iterate_le P h n s) (by positivity)
+  exact mul_le_mul_of_nonneg_right (abs_iterate_nextMean_le P h n s) (by positivity)
 
 /-- A function bounded by `C` has discounted sums bounded by `C / (1 - |β|)`. -/
 theorem abs_discountedSum_le (hβ : |β| < 1) {f : S → ℝ} {C : ℝ} (h : ∀ s, |f s| ≤ C) (s : S) :

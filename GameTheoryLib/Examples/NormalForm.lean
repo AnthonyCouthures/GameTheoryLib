@@ -8,6 +8,7 @@ public import GameTheoryLib.Examples.NormalForm.CoupledQuadratic
 public import GameTheoryLib.Examples.NormalForm.Cournot
 public import GameTheoryLib.Examples.NormalForm.CyclicCongestion
 public import GameTheoryLib.Examples.NormalForm.CyclicCrowding
+public import GameTheoryLib.Examples.NormalForm.CyclicSubmodular
 public import GameTheoryLib.Examples.NormalForm.FrankWolfeZigzag
 public import GameTheoryLib.Examples.NormalForm.HodgeDecomposition
 public import GameTheoryLib.Examples.NormalForm.InfiniteLine
@@ -19,6 +20,9 @@ public import GameTheoryLib.Examples.NormalForm.MixedMatchingPennies
 public import GameTheoryLib.Examples.NormalForm.NoBestReply
 public import GameTheoryLib.Examples.NormalForm.PotentialClasses
 public import GameTheoryLib.Examples.NormalForm.PotentialPrisonersDilemma
+public import GameTheoryLib.Examples.NormalForm.PowerAllocation
+public import GameTheoryLib.Examples.NormalForm.PowerControl
+public import GameTheoryLib.Examples.NormalForm.PriceCompetition
 public import GameTheoryLib.Examples.NormalForm.PseudoPotentialCycle
 public import GameTheoryLib.Examples.NormalForm.QuadraticMinimax
 public import GameTheoryLib.Examples.NormalForm.QuadraticSaddle
@@ -32,6 +36,6 @@ public import GameTheoryLib.Examples.NormalForm.WeightedPrisonersDilemma
 # Normal-form game examples
 
 Worked normal-form games and counterexamples covering zero-sum minimax, dominance
-and improvement cycles, potential and congestion classes, Stackelberg commitment,
-variational inequalities, and Hodge decompositions.
+and improvement cycles, potential and congestion classes, supermodular games,
+Stackelberg commitment, variational inequalities, and Hodge decompositions.
 -/

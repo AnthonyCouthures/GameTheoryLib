@@ -38,6 +38,19 @@ run_cmd do
 #print axioms GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_dominanceSolvable
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_iff_no_improvement
 
+-- Optimization foundations (MathlibExtras)
+#print axioms GameTheoryLib.MathlibExtras.forall_nonneg_iff_exists_eq_sum_smul
+#print axioms GameTheoryLib.MathlibExtras.not_exists_forall_le_iff
+#print axioms GameTheoryLib.MathlibExtras.forall_le_iff_exists_sum_smul_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_dotProduct_eq_dotProduct
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_slater
+#print axioms GameTheoryLib.MathlibExtras.isGreatest_sInf_of_slater
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_iff_exists_isSaddlePointOn
+#print axioms GameTheoryLib.MathlibExtras.isMinOn_iff_exists_fderiv_nonneg
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_affine
+#print axioms GameTheoryLib.MathlibExtras.exists_multipliers_of_isLocalMinOn_eq
+
 -- Phase 1 · Zero-sum games (1A–1C)
 #print axioms GameTheoryLib.ZeroSumGame.IsSaddlePoint.interchange
 #print axioms GameTheoryLib.ZeroSumGame.lowerValue_eq_upperValue_iff
@@ -47,7 +60,7 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumGame.exists_mixed_saddlePoint
 #print axioms GameTheoryLib.ZeroSumGame.mixed_minimax
 
--- Phase 2 · Static non-zero-sum games (2A–2I)
+-- Phase 2 · Static non-zero-sum games (2A–2K)
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges
 #print axioms GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium
 #print axioms GameTheoryLib.StrategicGame.IsExactPotential.exists_eq_add_const
@@ -112,6 +125,27 @@ run_cmd do
 #print axioms GameTheoryLib.MathlibExtras.exists_forall_iConvexComb_le
 #print axioms GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn
 #print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension
+#print axioms GameTheoryLib.MathlibExtras.exists_mem_of_isClosed_graph
+#print axioms GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_of_locallyConvexSpace
+#print axioms GameTheoryLib.MathlibExtras.exists_fixedPoint_probabilityMeasure
+#print axioms GameTheoryLib.MathlibExtras.exists_forall_integral_le
+#print axioms GameTheoryLib.MathlibExtras.continuousAt_sSup_image
+#print axioms GameTheoryLib.MathlibExtras.upperHemicontinuousAt_setOf_isMaxOn
+#print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension
+#print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_measureExtension_iff
+#print axioms GameTheoryLib.MathlibExtras.IsStandard.eq_of_isFixedPt
+#print axioms GameTheoryLib.MathlibExtras.IsStandard.exists_isFixedPt_iff
+#print axioms GameTheoryLib.MathlibExtras.IsStandard.tendsto_iterate
+#print axioms GameTheoryLib.MathlibExtras.existsUnique_sum_waterFill_eq
+#print axioms GameTheoryLib.MathlibExtras.isMaxOn_sum_log_iff_exists
+#print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_eq_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.exists_isNashEquilibrium_iff_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.tendsto_iterate_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_isStandard
+#print axioms GameTheoryLib.StrategicGame.IsSupermodular.exists_isGreatest_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsSupermodular.exists_isLeast_isNashEquilibrium
+#print axioms GameTheoryLib.StrategicGame.IsSupermodular.exists_isNashEquilibrium_ge
+#print axioms GameTheoryLib.TwoPlayerGame.exists_isNashEquilibrium_of_submodular
 #print axioms GameTheoryLib.StrategicGame.isBestResponse_mixedExtension_iff
 #print axioms GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff
 #print axioms GameTheoryLib.MathlibExtras.isPenrose_pinv
@@ -215,6 +249,9 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.isSaddlePoint_of_stageSaddle
 #print axioms GameTheoryLib.DynamicGame.canGuarantee_iff_minimaxValue_le
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_of_stageNash
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mem
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mover
+#print axioms GameTheoryLib.DynamicGame.exists_isFeedbackSaddle_of_mem
 #print axioms GameTheoryLib.Invariance.isGreatest_safetySet
 #print axioms GameTheoryLib.DynamicGame.mem_safetySet_iff
 #print axioms GameTheoryLib.DynamicGame.mem_reachSet_iff
@@ -246,6 +283,9 @@ run_cmd do
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.isSaddlePoint
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.costToGo_eq
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.energy_add_terminal_le
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_wellPosed
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_exists_isFeedbackSaddle
+#print axioms GameTheoryLib.ZeroSumLQGame.eventually_exists_attenuation
 #print axioms GameTheoryLib.ZeroSumLQGame.WellPosed.hinf_bound
 
 -- Phase 4C · Coupled Riccati equations and feedback Nash verification
@@ -257,6 +297,12 @@ run_cmd do
 #print axioms GameTheoryLib.NashLQGame.costToGo_eq
 #print axioms GameTheoryLib.NashLQGame.WellPosed.le_costToGo
 #print axioms GameTheoryLib.NashLQGame.WellPosed.isFeedbackNash
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_iff
+#print axioms GameTheoryLib.NashLQGame.isUnit_responseMatrix_iff
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_subsingleton
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_common
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.eventually_wellPosed
+#print axioms GameTheoryLib.NashLQGame.HasConvexCosts.eventually_exists_isFeedbackNash
 
 -- Phase 4D · Decentralized teams and Radner optimality
 #print axioms GameTheoryLib.MathlibExtras.isMinOn_of_coordinatewise
@@ -299,6 +345,7 @@ run_cmd do
 #print axioms GameTheoryLib.StochasticGame.exists_deterministic_bestResponse
 #print axioms GameTheoryLib.StochasticGame.isNashPolicy_iff_actionValue_le
 #print axioms GameTheoryLib.StochasticGame.isApproxNashPolicy_iff_forall_strategy
+#print axioms GameTheoryLib.StochasticGame.exists_isNashPolicy
 #print axioms GameTheoryLib.StochasticGame.IsMarkovPotential.exists_deterministic_nash
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_transition_eq
 #print axioms GameTheoryLib.StochasticGame.isMarkovPotential_of_isExactPotential_stateGame
@@ -330,6 +377,8 @@ run_cmd do
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.riskSet_subset
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.bayesRisk_le
 #print axioms GameTheoryLib.Experiment.IsGarblingOf.minimaxRisk_le
+#print axioms GameTheoryLib.Experiment.isGarblingOf_of_forall_bayesRisk_le
+#print axioms GameTheoryLib.Experiment.isGarblingOf_iff_forall_bayesRisk_le
 
 -- Phase 5E · Strategic communication
 #print axioms GameTheoryLib.MathlibExtras.exists_ncard_support_le
@@ -408,6 +457,13 @@ run_cmd do
 #print axioms GameTheoryLib.DynamicGame.historyTree_isSubgamePerfect_iff
 #print axioms GameTheoryLib.DynamicGame.isFeedbackNash_iff_isSubgamePerfect
 
+-- Phase 6 · Board games (6D)
+#print axioms GameTheoryLib.BoardGame.exists_positional_wins
+#print axioms GameTheoryLib.BoardGame.exists_positional_neverLoses
+#print axioms GameTheoryLib.BoardGame.not_canWin_iff
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin_or_canAvoidLoss
+#print axioms GameTheoryLib.BoardGame.canWin_or_canWin
+
 -- Phase 7 · Mean field games (7A–7G)
 #print axioms GameTheoryLib.MeanFieldGame.mem_feasibleFlows_iff
 #print axioms GameTheoryLib.MeanFieldGame.IsDecoupled.mem_flowSet_iff
@@ -475,7 +531,7 @@ run_cmd do
 #print axioms GameTheoryLib.CoalitionalGame.finite_setOf_isReducedWeights
 #print axioms GameTheoryLib.CoalitionalGame.core_nonempty_iff_forall_isReducedWeights
 
--- Phase 9 · Population games (9A–9B)
+-- Phase 9 · Population games (9A–9C)
 #print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff
 #print axioms GameTheoryLib.PopulationGame.exists_isNashEquilibrium
 #print axioms GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier
@@ -501,6 +557,190 @@ run_cmd do
 #print axioms GameTheoryLib.PopulationGame.IsEvolutionarilyStable.eventually_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsStrictlyContractive.exists_forall_tendsto
 #print axioms GameTheoryLib.PopulationGame.IsLipschitz.isNashEquilibrium_of_forall_mem
+#print axioms GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le
+#print axioms GameTheoryLib.MathlibExtras.eq_gibbs_of_le
+#print axioms GameTheoryLib.PopulationGame.exists_isLogitEquilibrium
+#print axioms GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium
+#print axioms GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto_isLogitEquilibrium
+
+-- Phase 10A · Pure discounted games and Nash reversion
+#print axioms GameTheoryLib.MathlibExtras.discounted_tsum_le
+#print axioms GameTheoryLib.RepeatedGame.continuousAtInfinity
+#print axioms GameTheoryLib.RepeatedGame.isOptimalAt_iff_noOneShotGain
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_iff_noOneShotGain
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff
+#print axioms GameTheoryLib.RepeatedGame.nashReversion_iff_thresholds
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_nashReversion_iff_threshold
+#print axioms GameTheoryLib.RepeatedGame.friedman
+
+-- Phase 10B1 · Penal codes, deterministic convexification and the pure folk theorem
+#print axioms GameTheoryLib.RepeatedGame.Automaton.isSubgamePerfect_iff
+#print axioms GameTheoryLib.RepeatedGame.selfGeneration
+#print axioms GameTheoryLib.RepeatedGame.isCompact_spePayoffs
+#print axioms GameTheoryLib.RepeatedGame.isSubgamePerfect_simpleProfile_iff
+#print axioms GameTheoryLib.RepeatedGame.exists_isOptimalPenalCode
+#print axioms GameTheoryLib.RepeatedGame.IsOptimalPenalCode.supports_iff
+#print axioms GameTheoryLib.MathlibExtras.exists_simplexTracking
+#print axioms GameTheoryLib.MathlibExtras.SimplexTracking.l1Dist_le
+#print axioms GameTheoryLib.RepeatedGame.exists_tracking_path
+#print axioms GameTheoryLib.RepeatedGame.friedman_feasible
+#print axioms GameTheoryLib.StrategicGame.exists_isPureMinmax
+#print axioms GameTheoryLib.RepeatedGame.pureMinmax_le_of_mem_spePayoffs
+#print axioms GameTheoryLib.RepeatedGame.exists_fixed_punishment_length
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_two
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_of_playerSpecific
+#print axioms GameTheoryLib.MathlibExtras.exists_strict_coordinate_minima
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_of_neu
+#print axioms GameTheoryLib.RepeatedGame.pureFolk_of_interior
+
+-- Phase 10B2 · Behavioral strategies and the mixed-minmax folk theorem
+#print axioms GameTheoryLib.MathlibExtras.exists_discounted_value
+#print axioms GameTheoryLib.MathlibExtras.Trajectory.integral_tsum_eq
+#print axioms GameTheoryLib.RepeatedGame.behavioralPayoff_eq
+#print axioms GameTheoryLib.RepeatedGame.isBehavioralSPE_iff
+#print axioms GameTheoryLib.RepeatedGame.isBehavioralSPE_toBehavioral_iff
+#print axioms GameTheoryLib.RepeatedGame.isBehavioralSPE_iff_enforces
+#print axioms GameTheoryLib.RepeatedGame.behavioralGeneration
+#print axioms GameTheoryLib.StrategicGame.mixedMinmax_eq
+#print axioms GameTheoryLib.StrategicGame.exists_isMixedMinmax
+#print axioms GameTheoryLib.StrategicGame.mixedMinmax_eq_maxmin
+#print axioms GameTheoryLib.RepeatedGame.mixedMinmax_le_of_mem_behavioralSPEPayoffs
+#print axioms GameTheoryLib.RepeatedGame.enforces_restart
+#print axioms GameTheoryLib.StrategicGame.eventually_blockReady
+#print axioms GameTheoryLib.RepeatedGame.behavioralGeneration_of_blocks
+#print axioms GameTheoryLib.RepeatedGame.exists_fixed_mixed_punishment_length
+#print axioms GameTheoryLib.RepeatedGame.mixedFolk_of_interior
+#print axioms GameTheoryLib.RepeatedGame.mixedFolk
+
+-- Phase 10C · Imperfect public monitoring
+#print axioms GameTheoryLib.MathlibExtras.exists_discounted_maximum
+#print axioms GameTheoryLib.MathlibExtras.exists_fin_simplex_of_mem_convexHull
+#print axioms GameTheoryLib.PublicGame.Plan.payoff_eq
+#print axioms GameTheoryLib.PublicGame.Plan.exists_public_bestReply
+#print axioms GameTheoryLib.PublicGame.Plan.isPPE_iff
+#print axioms GameTheoryLib.PublicGame.Plan.isPPE_iff_enforces
+#print axioms GameTheoryLib.PublicGame.isPPE_perfect_iff
+#print axioms GameTheoryLib.PublicGame.ppePayoffs_perfect
+#print axioms GameTheoryLib.PublicGame.generated_labels
+#print axioms GameTheoryLib.PublicGame.selfGeneration_B
+#print axioms GameTheoryLib.PublicGame.selfGeneration_convexHull
+#print axioms GameTheoryLib.PublicGame.ppePayoffs_eq
+#print axioms GameTheoryLib.PublicGame.correlatedPayoffs_eq
+#print axioms GameTheoryLib.PublicGame.payoffs_subset_correlatedPayoffs
+#print axioms GameTheoryLib.PublicGame.convex_correlatedPayoffs
+#print axioms GameTheoryLib.PublicGame.isCompact_ppePayoffs
+#print axioms GameTheoryLib.PublicGame.isCompact_correlatedPayoffs
+#print axioms GameTheoryLib.PublicGame.B_iInter
+#print axioms GameTheoryLib.PublicGame.correlatedPayoffs_subset_feasiblePayoffs
+#print axioms GameTheoryLib.PublicGame.iInter_iterate_B
+#print axioms GameTheoryLib.PublicGame.ppePayoffs_higher_discount
+#print axioms GameTheoryLib.PublicGame.correlatedPayoffs_higher_discount
+#print axioms GameTheoryLib.PublicGame.eventually_selfGeneration
+#print axioms GameTheoryLib.PublicGame.enforce_of_garbling
+#print axioms GameTheoryLib.PublicGame.B_subset_of_garbling
+#print axioms GameTheoryLib.PublicGame.ppePayoffs_subset_of_garbling
+#print axioms GameTheoryLib.PublicGame.correlatedPayoffs_subset_of_garbling
+#print axioms GameTheoryLib.PublicGame.correlatedPayoff_le_of_constant
+
+-- Phase 10D · Public monitoring folk theorem
+#print axioms GameTheoryLib.MathlibExtras.exists_common_iConvexComb
+#print axioms GameTheoryLib.MathlibExtras.eventually_mem_euclideanClosedBall
+#print axioms GameTheoryLib.MathlibExtras.tendsto_hausdorffDist_of_interior
+#print axioms GameTheoryLib.PublicGame.mem_B_halfSpace_iff
+#print axioms GameTheoryLib.PublicGame.correlatedPayoffs_subset_boundingSet
+#print axioms GameTheoryLib.PublicGame.boundingSet_subset_weakMixedIR
+#print axioms GameTheoryLib.PublicGame.locallySelfGenerating_ball
+#print axioms GameTheoryLib.PublicGame.eventually_subset_ppePayoffs
+#print axioms GameTheoryLib.PublicGame.eventually_mem_ppePayoffs
+#print axioms GameTheoryLib.PublicGame.tendsto_hausdorffDist_boundingSet
+#print axioms GameTheoryLib.PublicGame.pairwiseFullRank_iff_interpolate
+#print axioms GameTheoryLib.PublicGame.exists_enforcesTransfer_of_individualFullRank
+#print axioms GameTheoryLib.PublicGame.PairwiseFullRank.orthogonallyEnforceable
+#print axioms GameTheoryLib.StrategicGame.isPureMinmax_mixedExtension_iff
+#print axioms GameTheoryLib.PublicGame.orthogonallyEnforceable_single_of_individualFullRank
+#print axioms GameTheoryLib.PublicGame.mem_boundingSet_of_threats
+#print axioms GameTheoryLib.PublicGame.publicFolk_of_nash
+#print axioms GameTheoryLib.PublicGame.boundingSet_eq_weakMixedIR
+#print axioms GameTheoryLib.PublicGame.publicFolk
+#print axioms GameTheoryLib.PublicGame.tendsto_hausdorffDist_weakMixedIR
+
+-- Phase 10E1 · Private monitoring and belief-free equilibria
+#print axioms GameTheoryLib.PrivateGame.marginal_eq
+#print axioms GameTheoryLib.PrivateGame.payoff_eq
+#print axioms GameTheoryLib.PrivateGame.profile_ofHistory
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.profile
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.payoff_eq
+#print axioms GameTheoryLib.PrivateGame.oneShot_payoff
+#print axioms GameTheoryLib.PrivateGame.Plan.deviation_le
+#print axioms GameTheoryLib.PrivateGame.Plan.isBeliefFree_iff
+#print axioms GameTheoryLib.PrivateGame.Plan.isBeliefFree_iff_enforces
+#print axioms GameTheoryLib.PrivateGame.Plan.Enforces.isBeliefFree
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_nash
+#print axioms GameTheoryLib.PrivateGame.pureReturn_eq_response
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_generates
+#print axioms GameTheoryLib.PrivateGame.StronglySelfGenerating.stationary
+#print axioms GameTheoryLib.PrivateGame.StronglySelfGenerating.mem_beliefFreePayoffs
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.range_payoff_eq
+#print axioms GameTheoryLib.PrivateGame.Plan.IsBeliefFree.stronglyGenerates
+#print axioms GameTheoryLib.PrivateGame.stronglySelfGenerating_of_stationary
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_iff
+#print axioms GameTheoryLib.PrivateGame.convex_strongB
+#print axioms GameTheoryLib.PrivateGame.mem_beliefFreePayoffs_of_convex_generates
+#print axioms GameTheoryLib.PrivateGame.strongB_subset_of_garbling
+#print axioms GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_observation
+#print axioms GameTheoryLib.PrivateGame.beliefFreePayoffs_subset_of_garbling
+#print axioms GameTheoryLib.PrivateGame.beliefFreePayoffs_eq_of_marginal
+
+-- Phase 10E2 · Stochastic-game folk theorems
+#print axioms GameTheoryLib.MathlibExtras.abs_iterate_nextMean_le
+#print axioms GameTheoryLib.MathlibExtras.le_of_discounted_gap
+#print axioms GameTheoryLib.MathlibExtras.abs_markovAverage_le
+#print axioms GameTheoryLib.MathlibExtras.markovAverage_eq
+#print axioms GameTheoryLib.MathlibExtras.exists_harmonic_decomposition
+#print axioms GameTheoryLib.MathlibExtras.exists_tendsto_markovAverage
+#print axioms GameTheoryLib.StochasticGame.Plan.value_eq
+#print axioms GameTheoryLib.StochasticGame.Plan.value_ofPolicy
+#print axioms GameTheoryLib.StochasticGame.Plan.replyValue_eq
+#print axioms GameTheoryLib.StochasticGame.Plan.isSPE_iff
+#print axioms GameTheoryLib.StochasticGame.pureValue_eq
+#print axioms GameTheoryLib.StochasticGame.pureValue_eq_of_backup
+#print axioms GameTheoryLib.StochasticGame.pureValue_policy
+#print axioms GameTheoryLib.StochasticGame.Plan.decomposes
+#print axioms GameTheoryLib.StochasticGame.selfGeneration
+#print axioms GameTheoryLib.StochasticGame.Plan.mem_pureSPEPayoffs
+#print axioms GameTheoryLib.StochasticGame.isGreatest_pureSPEPayoffs
+#print axioms GameTheoryLib.StochasticGame.IsSecurityPolicy.pureMinmax_eq
+#print axioms GameTheoryLib.StochasticGame.exists_securityPolicy
+#print axioms GameTheoryLib.StochasticGame.exists_tendsto_purePolicy
+#print axioms GameTheoryLib.StochasticGame.stationary_minmax_bounds
+#print axioms GameTheoryLib.StochasticGame.tendsto_pureMinmax
+#print axioms GameTheoryLib.StochasticGame.Clock.rescale
+#print axioms GameTheoryLib.StochasticGame.Plan.scaled
+#print axioms GameTheoryLib.StochasticGame.Plan.BlockValue.restart_eq
+#print axioms GameTheoryLib.StochasticGame.Scheme.value_main
+#print axioms GameTheoryLib.StochasticGame.Scheme.value_punish
+#print axioms GameTheoryLib.StochasticGame.Scheme.target_best
+#print axioms GameTheoryLib.StochasticGame.Scheme.isSPE
+#print axioms GameTheoryLib.StochasticGame.Scheme.isSPE_of_bounds
+#print axioms GameTheoryLib.StochasticGame.eventually_clocks
+#print axioms GameTheoryLib.StochasticGame.Separated.equalize
+#print axioms GameTheoryLib.StochasticGame.Punishments.eventually_implement
+#print axioms GameTheoryLib.StochasticGame.Punishments.eventually_policy
+#print axioms GameTheoryLib.StochasticGame.convex_feasible
+#print axioms GameTheoryLib.StochasticGame.PlayerSpecific.eventually_punishments
+#print axioms GameTheoryLib.StochasticGame.PlayerSpecific.eventually_stationary
+#print axioms GameTheoryLib.StochasticGame.PlayerSpecific.stationary_folk
+#print axioms GameTheoryLib.StochasticGame.PlayerSpecific.folk_of_common
+#print axioms GameTheoryLib.StochasticGame.folk_of_interior
+#print axioms GameTheoryLib.StochasticGame.Communicating.exists_drift
+#print axioms GameTheoryLib.StochasticGame.abs_pureValue_seek_le
+#print axioms GameTheoryLib.StochasticGame.Communicating.mem_commonFeasible
+#print axioms GameTheoryLib.StochasticGame.Communicating.folk
+#print axioms GameTheoryLib.StochasticGame.Communicating.pureFolk
+#print axioms GameTheoryLib.StochasticGame.CommunicatesWithout.limitingMinmax_eq
+#print axioms GameTheoryLib.StochasticGame.folk_of_communication
+#print axioms GameTheoryLib.StochasticGame.Irreducible.folk
+#print axioms GameTheoryLib.StochasticGame.Irreducible.folk_of_convexHull
 
 -- Headline worked examples · NormalForm
 #print axioms GameTheoryLib.Examples.MatchingPennies.no_pure_saddle
@@ -517,6 +757,14 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.CyclicCongestion.isNashEquilibrium_neighbours
 #print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_own_le
 #print axioms GameTheoryLib.Examples.CyclicCongestion.socialCost_neighbours_eq
+#print axioms GameTheoryLib.Examples.CyclicSubmodular.not_exists_isNashEquilibrium
+#print axioms GameTheoryLib.Examples.PowerControl.exists_isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PowerControl.isNashEquilibrium_iff
+#print axioms GameTheoryLib.Examples.PowerControl.existsUnique_isNashEquilibrium_boundedGame
+#print axioms GameTheoryLib.Examples.PowerControl.isNashEquilibrium_limited_iff
+#print axioms GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_isMaxOn
+#print axioms GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_waterFill
+#print axioms GameTheoryLib.Examples.PriceCompetition.exists_isNashEquilibrium_bounds
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.isWeightedPotential
 #print axioms GameTheoryLib.Examples.WeightedPrisonersDilemma.not_isExactPotentialGame
 #print axioms GameTheoryLib.Examples.PotentialClasses.dilemma_not_isExactPotentialGame
@@ -574,6 +822,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BackupPower.feedback_nash
 #print axioms GameTheoryLib.Examples.SignInvariance.one_message_fails
 #print axioms GameTheoryLib.Examples.SignInvariance.two_messages_suffice
+#print axioms GameTheoryLib.Examples.PlanarLQNash.not_exists_isFeedbackNash
 #print axioms GameTheoryLib.Examples.ScalarLQ.wellPosed_iff
 #print axioms GameTheoryLib.Examples.ScalarLQ.boundary_saddle
 #print axioms GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt
@@ -593,6 +842,8 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.Centipede.stop_stop_pass_not_isSubgamePerfect
 #print axioms GameTheoryLib.Examples.ImperfectRecall.not_perfectRecall
 #print axioms GameTheoryLib.Examples.ImperfectRecall.behavioralOutcome_ne_mixedOutcome
+#print axioms GameTheoryLib.Examples.EndlessPlay.not_canWin
+#print axioms GameTheoryLib.Examples.TakeAway.canWin_iff
 
 -- Headline worked examples · Information
 #print axioms GameTheoryLib.Examples.TeamEstimation.isTeamOptimal_iff
@@ -612,6 +863,54 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.BiasedAdvice.not_isCheapTalkEquilibrium_of_reveals
 
 -- Headline worked examples · Repeated
+#print axioms GameTheoryLib.Examples.CournotCollusion.collusion_iff
+#print axioms GameTheoryLib.Examples.CournotCollusion.duopoly_iff
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.two_target_patient
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.two_no_reversion
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.three_spe_lower_bound
+#print axioms GameTheoryLib.Examples.MinimaxVsNashReversion.three_counterexample
+#print axioms GameTheoryLib.Examples.MixedMinimaxPunishment.row_mixedMinmax
+#print axioms GameTheoryLib.Examples.MixedMinimaxPunishment.target_patient
+#print axioms GameTheoryLib.Examples.MixedMinimaxPunishment.target_not_pure
+#print axioms GameTheoryLib.Examples.MixedMinimaxPunishment.guessing_mixedMinmax
+#print axioms GameTheoryLib.Examples.MixedMinimaxPunishment.shared_guess
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.grim_iff
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.forgiving_iff
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.thin_garbling
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.grim_cutoffs
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.strict_garbling
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_maxScore_le
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.binary_inefficiency
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_garbling
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_pairwise
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_boundingSet
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.inspection_patient
+#print axioms GameTheoryLib.Examples.NoisyPrisonersDilemma.pooled_exclusion
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.reachable
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.isBeliefFree
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.payoff
+#print axioms GameTheoryLib.Examples.PrivatePayoffRange.range_ne_product
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.marginal
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.stronglySelfGenerating
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.finite_menu
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.card_menu_le
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.menu_stronglySelfGenerating
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_beliefFreePayoffs
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.subset_interval
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.exists_menu_iff
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.garbling_of_accurate
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.mem_of_accurate
+#print axioms GameTheoryLib.Examples.PrivatePrisonersDilemma.almostPerfect
+#print axioms GameTheoryLib.Examples.RepeatedPrisonersDilemma.grimTrigger_iff
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.irreducible
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.cooperation_value
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.deviation_gain
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.security
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.reward_value
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.limiting_minmax
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.player_specific
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.eventually_cooperation
+#print axioms GameTheoryLib.Examples.StochasticPrisonersDilemma.folk
 #print axioms GameTheoryLib.Examples.PlanarTargets.isApproachable_target_iff
 #print axioms GameTheoryLib.Examples.TruncatedTarget.isBSet_target
 #print axioms GameTheoryLib.Examples.TruncatedTarget.not_isBSet_inter_closedBall
@@ -685,6 +984,7 @@ run_cmd do
 #print axioms GameTheoryLib.Examples.HawkDove.not_isEvolutionarilyStable_hawks
 #print axioms GameTheoryLib.Examples.NoCommonBarrier.resistsMutants_state
 #print axioms GameTheoryLib.Examples.NoCommonBarrier.not_isEvolutionarilyStable_state
+#print axioms GameTheoryLib.Examples.NoisyThrows.isLogitEquilibrium_iff_eq_center
 #print axioms GameTheoryLib.Examples.RockPaperScissors.tendsto_center
 #print axioms GameTheoryLib.Examples.RockPaperScissors.not_tendsto_center
 #print axioms GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state

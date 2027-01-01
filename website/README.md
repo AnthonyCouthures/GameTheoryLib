@@ -64,6 +64,16 @@ automatically in [pages.yml](../.github/workflows/pages.yml) in parallel with
 `doc-gen4`, while `node check.mjs` verifies every `\lean{...}` declaration name
 and `\uses{...}` label locally without requiring Python or TeX Live.
 
+The check also compares the `\uses{...}` arrows with the compiled Lean dependencies
+([blueprint-uses.mjs](lib/blueprint-uses.mjs)). It fails in these cases:
+
+- **Unsupported arrow:** no Lean declaration of the statement depends on the target. Correct the
+  arrow. If only the prose needs it, add it to `proseArrows` with a reason.
+- **Missing arrow:** the Lean statement names a definition that the blueprint statement does not
+  reach. Add the arrow, or add it to `omittedArrows` with a reason. What only a Lean proof needs
+  is not reported.
+- **Cycle or stale exception:** the arrows form a cycle, or an exception is no longer needed.
+
 ## Updating the catalog
 
 `website/catalog.json` is a gitignored local build artifact generated from the
@@ -83,51 +93,70 @@ generates `website/catalog.json` in the `docs` job and passes it to `assemble`.
 
 ## Adding a formalized paper
 
-1. Check the printed edition, including figures, results inside proofs and
-   appendices. Record qualifications, edition differences and proof notes
-   under `plans/`. Keep the mathematics in the theory and example leaves.
-2. Add `GameTheoryLib/Papers/<Paper>.lean` and export it from
-   `GameTheoryLib/Papers.lean`. Give each number one thin wrapper under
-   `GameTheoryLib.Papers.<Paper>`. For example, `Lemma A.1` becomes
-   `lemmaA_1`. Its first docstring paragraph supplies the table summary.
-   End the `Reference:` paragraph with the exact label and a period. Use a
-   separate `Companion` namespace for other editions or unnumbered claims.
-3. Use [the Candogan inventory](lib/papers/candogan2011.mjs) as a template
-   for publication metadata and ordered sections. Rows contain the label,
-   printed page and optional Markdown heading anchor. Register the module
-   in the `library` array in [papers.mjs](lib/papers.mjs). The renderer
-   derives declaration names, statements and links from the Lean catalog.
-   Omit `companion` when the paper stands alone.
-4. Exercise each wrapper in [PapersConsumer.lean](../tests/PapersConsumer.lean)
-   and add landmarks to [Audit.lean](../Audit.lean). Test the edition's
-   counts and qualifications in [test.mjs](test.mjs). Run
-   `node check.mjs` from the root after rebuilding any local
-   API docs. Missing, duplicated and unlisted rows fail the build.
+Start every new paper, including foundational papers, in a downstream Lean
+project that pins a GameTheoryLib commit and uses its public API. The project
+can live in the author's repository or in the
+[community archive](https://github.com/GameTheoryLib/papers).
 
-The site counts paper wrappers separately. They remain searchable and
-open directly in the proof graph. Their proof dependencies lead back to
-the owning library or example module.
+1. **Check the scope.** Keep the model translation, paper-specific lemmas,
+   numbered results, edition notes and errata in the paper project. Identify
+   any extra premise in the Lean statement and label the result conditional.
+   Use `fixed` in `paper.json` for a claim proved with an extra hypothesis.
+   Describe the hypothesis and record excluded claims with reasons.
+   Prove each dependency or state it as a hypothesis. Never fill gaps with
+   axioms or unfinished proofs.
+2. **Separate reusable contributions.** Use a library PR for game-independent
+   mathematics in `MathlibExtras/`, general game theory in its owning pillar,
+   or reusable worked games in `Examples/`. Follow the
+   [placement rules](../ARCHITECTURE.md#paper-formalizations). After merge,
+   update the downstream pin and check the paper in its own build.
+3. **List the project.** After an archive PR or
+   [submission](https://github.com/GameTheoryLib/papers/issues/new?template=submit-paper.yml),
+   add an entry to [external.mjs](lib/papers/external.mjs). Pin the full
+   40-character commit of the **paper repository** that contains the proofs.
+   Include the paper link, the scope of the result, and links to notes and
+   checks. For an archive entry, include the project folder. Any `uses`
+   entries must resolve to library declarations.
+4. **Preview the listing.** Run `node check.mjs --site` from the library root
+   and inspect `website/dist/papers.html`. This checks the listing. The
+   downstream project remains responsible for its build and axiom audit.
 
-Papers formalized in other repositories go in [external.mjs](lib/papers/external.mjs)
-instead. They appear in their own section, because our build does not check them.
+The in-tree maps are frozen to [Candogan2011](lib/papers/candogan2011.mjs)
+and [MondererShapley1996b](lib/papers/mondererShapley1996b.mjs). Maintain
+their existing rows and links only. The [renderer](lib/papers.mjs) checks
+them against the Lean catalog. Their wrappers remain searchable, separately
+counted, tested by [PapersConsumer.lean](../tests/PapersConsumer.lean) and
+audited by [Audit.lean](../Audit.lean). CMOP11 stays in-tree.
+
+### Paper Audit Report & Blueprint Graph Toolkit (`scripts/paper-report/`)
+
+External authors (and coding agents) can generate a scannable `README.md`, a
+full-screen interactive classical Lean blueprint `dep_graph.html` (plus
+`dep_graph.svg` and `dep_graph.dot`), a single-file `AUDIT_REPORT.html`, and a
+referee-ready `AUDIT_REPORT.tex` directly from
+`.lake/packages/GameTheoryLib/scripts/paper-report/`. See
+[scripts/paper-report/README.md](../scripts/paper-report/README.md) and the
+live reports at [sample-report.html](https://gametheorylib.org/sample-report.html) and
+[cmop11-report.html](https://gametheorylib.org/cmop11-report.html).
+
+Both reports and their graphs use the fingerprint-checked Lean catalog. The site
+build requires a Verified axiom check for each report. Authors assign paper statuses
+separately. When revising a summary, check the exact source edition and all hypotheses
+against the linked declaration. Give separate claims their own rows and preserve
+published HTML fragments with `anchor`. Regenerate the committed sample with the
+toolkit's `--catalog` command whenever its outputs change.
 
 ## Architecture & scaling
 
 - **Standard `doc-gen4` API reference (`/docs/`):** Full module pages,
   semantically hyperlinked signatures, Mathlib cross-references, structure
   fields, instances, and equations come directly from `doc-gen4`.
-- **Dependency explorer (`dependencies.html`):** [dependencies.mjs](lib/dependencies.mjs)
-  renders a module-import graph for each library pillar, and the proof graphs: a map of the
-  blueprint chapters, a map of the sections of each chapter, and the theorems of each section. Inspector details are rendered on demand from compact
-  `graph-data.js` and link directly into `/docs/` and GitHub.
-- **Chapters of the proof graphs:** [outline.mjs](lib/outline.mjs) reads them from
-  `blueprint/src/`. A theorem goes to the section whose statement cites it with `\lean`.
-  Any other theorem goes to the main chapter of its module, next to the closest cited
-  declaration. The modules that the blueprint never cites come last. The maps of
-  chapters and sections only show the main links: at least a tenth of what a chapter uses
-  from the others, without cycles. The two graphs use the
-  same addresses (`#chapter=ch_4&section=ch_4_s_1`) and link to each other.
-- **Moving in the graphs:** on wide screens, scroll to zoom and drag to move; phones show a page that scrolls.
+- **Fast pillar-grouped dependency explorer (`dependencies.html`):**
+  [dependencies.mjs](lib/dependencies.mjs) renders an overview of all results,
+  a module-import graph, and one focused subgraph per library pillar (with
+  direct cross-pillar prerequisites). Inspector details are rendered on demand
+  from compact `graph-data.js` and link directly into `/docs/` and GitHub.
+  On wide screens, scroll to zoom and drag to move; phones show a page that scrolls.
 - **Addresses in the blueprint graph:** each view and open statement has its own address,
   so Back works and links can be shared. `dep_graph_document.html#statement=thm:nash-existence` opens
   one result; use its LaTeX label.
@@ -141,9 +170,16 @@ instead. They appear in their own section, because our build does not check them
 - **Homepage results:** [home.mjs](lib/home.mjs) lists a few main theorems for
   each game pillar. The build fails if one of them is renamed, and a new
   pillar needs its own entries.
+- **About page:** [about.mjs](lib/about.mjs) says what the project is, who makes it and
+  how to reach us. It reads the authors, affiliations and contact address from meta.mjs, and
+  only the footer links to it.
 - **Shared links and unknown addresses:** `404.html` uses absolute links because
   GitHub Pages serves it at any depth. [social.png](assets/social.png)
   (1200 × 630) is the preview image of every page.
+- **Logo:** [logo.svg](assets/logo.svg) draws the first word of the name as G∀M∃, for the
+  header and footer. [mark.svg](assets/mark.svg) stacks the same letters in a square, for
+  the browser tab, and its lines fall on whole pixels at 16 × 16.
+  [brand.mjs](lib/brand.mjs) puts both into the pages and the paper reports.
 - **Fresh styles after a release:** the build adds a content hash to the address of
   each script, stylesheet and icon, so a cached copy never mixes with a new page.
 - **Markdown on GitHub:** [markdown.mjs](lib/markdown.mjs) checks the formulas,

@@ -4,6 +4,9 @@
 This chapter develops Phase~2 of GameTheoryLib:
 \begin{itemize}
   \raggedright
+  \item \textbf{Approximate equilibria and mixed best responses:}
+        \leanmod{GameTheoryLib.NormalForm.ApproximateNash},
+        \leanmod{GameTheoryLib.NormalForm.BestResponseEquivalence}.
   \item \textbf{Potential and congestion games:}
         \leanmod{GameTheoryLib.NormalForm.Potential.Basic},
         \leanmod{GameTheoryLib.NormalForm.Potential.Exact},
@@ -23,6 +26,11 @@ This chapter develops Phase~2 of GameTheoryLib:
         \leanmod{GameTheoryLib.NormalForm.Potential.Concave},
         \leanmod{GameTheoryLib.NormalForm.Potential.CrossDerivative},
         \leanmod{GameTheoryLib.NormalForm.Potential.Approximate}.
+  \item \textbf{Optimization background.} For duality and optimality conditions
+        see~\cite[Chapter~5]{BoydVandenberghe2004} and the modules
+        \leanmod{GameTheoryLib.MathlibExtras.LinearProgramming},
+        \leanmod{GameTheoryLib.MathlibExtras.ConvexDuality} and
+        \leanmod{GameTheoryLib.MathlibExtras.KKT}.
   \item \textbf{Harmonic games and Hodge decomposition:}
         \leanmod{GameTheoryLib.MathlibExtras.GenericMatrix},
         \leanmod{GameTheoryLib.MathlibExtras.SimplexSlice},
@@ -67,7 +75,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{def:potential-games}
   \lean{GameTheoryLib.StrategicGame.IsExactPotential, GameTheoryLib.StrategicGame.IsOrdinalPotential, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential, GameTheoryLib.StrategicGame.IsMaximalImprovementPath}
   \leanok
-  \uses{def:strategic-game, prop:matching-pennies-exit}
+  \uses{def:strategic-game, def:improvement}
   Let $G$ be a strategic game with player type $N$, payoff scale $U$, and profile
   space $\mathrm{Profile}(G) = \prod_{i \in N} A_i$.
   \begin{enumerate}
@@ -132,7 +140,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{thm:potential-convergence}
   \lean{GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.length_lt_card, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.no_infinite_improvement_path, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.converges, GameTheoryLib.StrategicGame.IsGeneralizedOrdinalPotential.exists_isNashEquilibrium}
   \leanok
-  \uses{def:nash-eq, def:potential-games, prop:matching-pennies-exit}
+  \uses{def:nash-eq, def:potential-games}
   Let $G$ be a strategic game with finite profile space $\mathrm{Profile}(G)$ and
   a generalized ordinal potential $\Phi : \mathrm{Profile}(G) \to V$ taking values
   in a preorder $V$.
@@ -150,7 +158,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{proof}
   \leanok
-  \uses{def:potential-games, prop:matching-pennies-exit}
+  \uses{def:potential-games, lem:nash-iff-no-improvement}
   Along any finite strict improvement path $p_0 \to p_1 \to \dots \to p_n$,
   the composite $\Phi \circ p$ is strictly increasing in the preorder $V$.
   Hence $p$ is injective, so $n + 1 \le |\mathrm{Profile}(G)|$, i.e.,
@@ -158,7 +166,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   infinite strict improvement paths and forces any maximal improvement path to
   fail to improve at some step $n < |\mathrm{Profile}(G)|$. By definition of a
   maximal path, $p(n)$ admits no strict improvement, so it is a pure Nash
-  equilibrium by Proposition~\ref{prop:matching-pennies-exit}, and induction shows
+  equilibrium by Lemma~\ref{lem:nash-iff-no-improvement}, and induction shows
   $p(m) = p(n)$ for all $m \ge n$. Starting a maximal path from an arbitrary
   profile (constructed recursively by classical choice) yields a pure Nash
   equilibrium.
@@ -250,7 +258,7 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{definition}[Unweighted congestion game and Rosenthal's potential]
   \label{def:congestion-game}
-  \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.rosenthalPotential}
+  \lean{GameTheoryLib.CongestionGame, GameTheoryLib.CongestionGame.load, GameTheoryLib.CongestionGame.playerCost, GameTheoryLib.CongestionGame.toStrategicGame, GameTheoryLib.CongestionGame.rosenthalPotential}
   \leanok
   \uses{def:strategic-game}
   An \emph{unweighted congestion game}~\cite[\S1]{Rosenthal1973} with finite
@@ -316,9 +324,9 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{proposition}[Two-route congestion and a non-potential cycle]
   \label{prop:potential-examples}
-  \lean{GameTheoryLib.Examples.TwoRoute.potential_eq, GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff, GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential}
+  \lean{GameTheoryLib.Examples.TwoRoute.game, GameTheoryLib.Examples.TwoRoute.potential_eq, GameTheoryLib.Examples.TwoRoute.isNashEquilibrium_iff, GameTheoryLib.Examples.MatchingPenniesExit.no_generalizedOrdinalPotential}
   \leanok
-  \uses{prop:matching-pennies-exit, thm:potential-convergence, thm:rosenthal-potential}
+  \uses{prop:matching-pennies-exit, thm:rosenthal-potential}
   \begin{enumerate}
     \item Consider two drivers choosing independently between two parallel roads
           whose latency equals load, $c_r(n) = n \in \Z$. Rosenthal's potential
@@ -676,7 +684,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{prop:stackelberg-examples}
   \lean{GameTheoryLib.Examples.Stackelberg.investment_equilibrium, GameTheoryLib.Examples.Stackelberg.strict_advantage, GameTheoryLib.Examples.Stackelberg.tied_values, GameTheoryLib.Examples.Stackelberg.pessimistic_lt_optimistic}
   \leanok
-  \uses{thm:stackelberg-commitment}
+  \uses{def:nash-eq, def:stackelberg}
   Consider the two-player investment--adoption game on $\mathrm{Bool} \times \mathrm{Bool}$
   where the leader chooses whether to invest (cost $1$) and earns $3$ if the
   follower adopts and $1$ otherwise:
@@ -708,7 +716,6 @@ This chapter develops Phase~2 of GameTheoryLib:
 
 \begin{proof}
   \leanok
-  \uses{thm:stackelberg-commitment}
   Both claims follow by direct verification over the four action pairs: in the
   first game $R(a) = \{a\}$, so committing to invest forces adoption and payoff
   $2 > 1$; in the tied variant $R(\mathrm{false}) = \{\mathrm{false}, \mathrm{true}\}$,
@@ -895,7 +902,7 @@ This chapter develops Phase~2 of GameTheoryLib:
   \label{prop:cyclic-crowding}
   \lean{GameTheoryLib.Examples.CyclicCrowding.monotone, GameTheoryLib.Examples.CyclicCrowding.not_strictlyMonotone, GameTheoryLib.Examples.CyclicCrowding.solvesVI_iff, GameTheoryLib.Examples.CyclicCrowding.not_exists_potential}
   \leanok
-  \uses{def:vi-monotone, thm:monotone-vi}
+  \uses{def:vi-monotone}
   On the simplex of $\R^3$ let $F(x)_i = x_{i+1} - x_{i+2}$ with indices modulo $3$. Then
   $\langle F(x) - F(y), x - y \rangle = 0$ for all $x, y$, so $F$ is monotone but not strictly
   monotone. The uniform distribution is the only solution, and $F$ is not the derivative of
@@ -949,7 +956,9 @@ This chapter develops Phase~2 of GameTheoryLib:
     \item Let finitely many players choose from sets $K_i$ in real normed spaces, and
           let $P$ be an ordinal potential that is concave on $K = \prod_i K_i$. If $P$ is
           differentiable at $x \in K$, then $x$ is a pure Nash equilibrium if and only if
-          $x$ maximizes $P$ on $K$.
+          $x$ maximizes $P$ on $K$. For the related question about exact potentials
+          and mixed equilibria, see the account of Neyman~\cite{Neyman1991}
+          in~\cite[footnote~4]{MondererShapley1996}.
     \item If $P$ is strictly concave and differentiable on $K$, there is at most one pure
           Nash equilibrium. If the sets $K_i$ are also nonempty and compact, there is
           exactly one.
@@ -1062,7 +1071,8 @@ This chapter develops Phase~2 of GameTheoryLib:
   \leanok
   \uses{def:potential-games}
   A profile is an \emph{$\varepsilon$-equilibrium} if no player gains more than
-  $\varepsilon$ by a unilateral move. Let $\Phi$ be an exact potential with values in an
+  $\varepsilon$ by a unilateral move~\cite[Definition~2.9]{LaChewSoong2016}.
+  Let $\Phi$ be an exact potential with values in an
   Archimedean ordered group, and let $\varepsilon > 0$.
   \begin{enumerate}
     \item If $\Phi$ is bounded above, there is no infinite sequence of unilateral moves
@@ -1441,7 +1451,7 @@ simple graph.
   \label{thm:hodge-decomposition}
   \lean{GameTheoryLib.PayoffSpace.isOrtho_normalizedPotential_normalizedHarmonic, GameTheoryLib.PayoffSpace.sup_hodge_subspaces, GameTheoryLib.PayoffSpace.potentialComponent, GameTheoryLib.PayoffSpace.harmonicComponent, GameTheoryLib.PayoffSpace.nonStrategicComponent, GameTheoryLib.PayoffSpace.hodge_add, GameTheoryLib.PayoffSpace.existsUnique_hodgeDecomposition, GameTheoryLib.PayoffSpace.isInternal_hodgeSubspace, GameTheoryLib.PayoffSpace.isNashEquilibrium_iff_strategic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_iff_strategic}
   \leanok
-  \uses{def:hodge-subspaces, lem:difference-isometry}
+  \uses{def:hodge-subspaces, lem:difference-isometry, def:nash-eq, def:strategic-mixed-extension}
   For any finite player set $N$ and fixed finite action sets
   $(A_i)_{i \in N}$, the payoff space $\mathcal{G}(A)$ admits the orthogonal
   direct-sum decomposition~\cite[Theorems~4.1 and~6.1]{CandoganMenacheOzdaglarParrilo2011}
@@ -1541,7 +1551,7 @@ simple graph.
 
 \begin{proof}
   \leanok
-  \uses{lem:cmop-normalization, lem:cmop-player-operators, thm:hodge-decomposition, thm:exact-potential-test}
+  \uses{lem:cmop-player-operators, thm:hodge-decomposition, thm:exact-potential-test}
   The kernels of $D_i$, $\Pi_i$ and $\Delta_{0,i}$ coincide. Each has
   a basis of indicators of the opponents' action profiles, so their
   product over players gives $\dim\mathcal N=s$. Two potentials of the
@@ -1554,9 +1564,9 @@ simple graph.
 
 \begin{theorem}[Uniform mixed Nash equilibrium in harmonic games]
   \label{thm:harmonic-uniform-nash}
-  \lean{GameTheoryLib.StrategicGame.expectedPayoff, GameTheoryLib.StrategicGame.mixedExtension, GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_mixedExtension_iff, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_zero_of_mem_normalizedHarmonic, GameTheoryLib.PayoffSpace.expectedPayoff_uniform_update_single_eq_of_mem_harmonic, GameTheoryLib.PayoffSpace.isNashEquilibrium_mixedExtension_uniform_of_mem_harmonic}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension, def:hodge-subspaces, lem:difference-isometry}
+  \uses{def:nash-eq, def:strategic-mixed-extension, def:hodge-subspaces, lem:difference-isometry}
   Let $u \in \mathcal{H}_{\mathrm{norm}} \oplus \mathcal{N}$ be a finite harmonic
   game on fixed nonempty action sets $(A_i)_{i \in N}$. Then the uniform mixed
   strategy profile $\bar{\mu} = (\bar{\mu}_i)_{i \in N}$ with
@@ -1590,7 +1600,7 @@ simple graph.
   \label{prop:hodge-examples}
   \lean{GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_potentialComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_nonStrategicComponent, GameTheoryLib.Examples.HodgeDecomposition.matchingPennies_uniform_nash, GameTheoryLib.Examples.HodgeDecomposition.twoRoute_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_potentialComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_harmonicComponent, GameTheoryLib.Examples.HodgeDecomposition.composite_nonStrategicComponent}
   \leanok
-  \uses{prop:matching-pennies-no-pure, prop:potential-examples, thm:hodge-decomposition, thm:harmonic-uniform-nash}
+  \uses{prop:potential-examples, thm:hodge-decomposition, thm:harmonic-uniform-nash}
   For $N = \{1, 2\}$ and $A_1 = A_2 = \{0, 1\}$:
   \begin{enumerate}
     \item Payoff-form matching pennies ($u_1(a, b) = \mathbf{1}_{a = b}$,
@@ -1663,7 +1673,7 @@ weights are equal and cancel from the harmonicity test.
   \label{prop:cmop-roads}
   \lean{GameTheoryLib.Examples.CMOP11.roadSharing, GameTheoryLib.Examples.CMOP11.roadPotential, GameTheoryLib.Examples.CMOP11.roadSharing_flows, GameTheoryLib.Examples.CMOP11.roadSharing_mixed_flow, GameTheoryLib.Papers.Candogan2011.example1_1}
   \leanok
-  \uses{cor:game-helmholtz, thm:hodge-decomposition}
+  \uses{thm:hodge-decomposition}
   Three players $s,d_1,d_2$ each choose one of two roads.
   Player $s$ loses two per companion. If the drivers meet, $d_1$
   loses one and $d_2$ gains one. Otherwise both drivers receive zero.
@@ -1737,34 +1747,53 @@ weights are equal and cancel from the harmonicity test.
   entries gives the original game as the sum of these three pairs.
 \end{proof}
 
-\subsection{Equilibria in harmonic games}
+\subsection{Correlated and coarse correlated equilibria}
+
+\begin{definition}[Approximate coarse correlated equilibrium]
+  \label{def:coarse-correlated-eq}
+  \lean{GameTheoryLib.StrategicGame.IsApproxCCE}
+  \leanok
+  \uses{def:strategic-game}
+  Let $G$ be a strategic game with real payoffs and let $\mu$ be a
+  finitely supported joint distribution on pure profiles. For $\varepsilon\ge 0$,
+  $\mu$ is an \emph{$\varepsilon$-coarse correlated equilibrium}
+  ($\varepsilon$-CCE) if every player $i$ and every action $a\in A_i$ satisfy
+  \[
+    \E_{\sigma \sim \mu}\!\bigl[u_i\dev{\sigma}{i}{a}\bigr]
+    \;\le\;
+    \E_{\sigma \sim \mu}\!\bigl[u_i(\sigma)\bigr] + \varepsilon.
+  \]
+  The player commits to $a$ before seeing any recommendation.
+  At $\varepsilon=0$ these are the Hannan set inequalities
+  of~\cite[\S7.4]{CesaBianchiLugosi2006}.
+\end{definition}
 
 \begin{definition}[Correlated equilibrium]
   \label{def:cmop-ce}
   \lean{GameTheoryLib.StrategicGame.IsApproxCE, GameTheoryLib.StrategicGame.IsCorrelatedEquilibrium}
   \leanok
-  \uses{def:coarse-correlated-eq}
+  \uses{def:strategic-game}
   Given a joint law $\mu$, let player $i$ replace a recommended action
   $a$ by $f(a)$. An $\varepsilon$-correlated equilibrium requires
   \[
     \sum_s \mu(s)\bigl(u_i(f(s_i),s_{-i})-u_i(s)\bigr)\leq\varepsilon
   \]
   for every player and every such function $f$. At $\varepsilon=0$
-  this is a correlated equilibrium (CE). Only the support of $\mu$
-  needs to be finite.
+  this is a correlated equilibrium (CE)~\cite[Definitions~8.4 and~8.6]{MaschlerSolanZamir2020}.
+  Only the support of $\mu$ needs to be finite.
 \end{definition}
 
 \begin{proposition}[Departure functions and product laws]
   \label{prop:cmop-departure}
   \lean{GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_iff, GameTheoryLib.StrategicGame.IsApproxCE.isApproxCCE, GameTheoryLib.StrategicGame.isApproxCE_independentProduct_iff, GameTheoryLib.StrategicGame.isCorrelatedEquilibrium_independentProduct_iff, GameTheoryLib.StrategicGame.IsApproxCE.perturb, GameTheoryLib.StrategicGame.IsApproxCCE.perturb, GameTheoryLib.PayoffSpace.isCorrelatedEquilibrium_iff_of_payoffDiff_eq}
   \leanok
-  \uses{def:cmop-ce, def:mixed-extension}
+  \uses{def:nash-eq, def:cmop-ce, def:coarse-correlated-eq, def:strategic-mixed-extension, def:payoff-space}
   An approximate CE is an approximate coarse CE. For a product law
   with finitely many players, both are equivalent to approximate mixed
   Nash equilibrium at the same
   tolerance. A uniform payoff error $\delta$ increases either tolerance
   by at most $2\delta$. Identical unilateral differences preserve CE.
-  Exact CE is equivalent to the nonnegativity of each loss
+  Exact CE is equivalent to the nonnegativity of each loss~\cite[Theorem~8.5]{MaschlerSolanZamir2020}
   \[
     L_{iab}(\mu)=\sum_{s:s_i=a}\mu(s)\bigl(u_i(s)-u_i(b,s_{-i})\bigr).
   \]
@@ -1778,6 +1807,8 @@ weights are equal and cancel from the harmonicity test.
   $2\delta$. Finally, test one switch at a time and sum the resulting
   inequalities over the recommendations in the support.
 \end{proof}
+
+\subsection{Equilibria in harmonic games}
 
 \begin{theorem}[Indifference and pure equilibria]
   \label{thm:cmop-indifference}
@@ -1916,7 +1947,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:cmop-intersections}
   \lean{GameTheoryLib.PayoffSpace.zeroSumSubspace, GameTheoryLib.PayoffSpace.identicalInterestSubspace, GameTheoryLib.PayoffSpace.isCompl_zeroSum_identicalInterest, GameTheoryLib.PayoffSpace.zeroSum_add_identicalInterest, GameTheoryLib.PayoffSpace.identicalInterestSubspace_le_potential, GameTheoryLib.PayoffSpace.normalizedHarmonicSubspace_le_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_potential_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_harmonic_inf_zeroSum, GameTheoryLib.PayoffSpace.finrank_harmonic_inf_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_bimatrix, GameTheoryLib.TwoPlayerGame.finrank_zeroSum, GameTheoryLib.TwoPlayerGame.finrank_identicalInterest, GameTheoryLib.TwoPlayerGame.finrank_potential, GameTheoryLib.TwoPlayerGame.finrank_harmonic}
   \leanok
-  \uses{prop:cmop-bimatrix, prop:cmop-dimensions}
+  \uses{def:hodge-subspaces, prop:cmop-dimensions}
   Every bimatrix $(A,B)$ splits uniquely into a zero-sum game $(D,-D)$
   and an identical-interest game $(S,S)$, with $D=(A-B)/2$ and $S=(A+B)/2$.
   Write $\mathcal Z$ and $\mathcal I$ for these two subspaces.
@@ -1997,7 +2028,7 @@ weights are equal and cancel from the harmonicity test.
   \label{lem:cmop-perturb}
   \lean{GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb, GameTheoryLib.StrategicGame.abs_expectedPayoff_sub_le, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed_player, GameTheoryLib.StrategicGame.IsApproxNashEquilibrium.perturb_mixed}
   \leanok
-  \uses{thm:approximate-improvement, def:mixed-extension}
+  \uses{thm:approximate-improvement, def:strategic-mixed-extension}
   If $|u_i(p)-v_i(p)|\leq\delta_i$ at every profile, then at any
   $\varepsilon_1$-equilibrium of either game player $i$ gains at most
   $2\delta_i+\varepsilon_1$ by deviating in the other game. A common
@@ -2006,7 +2037,7 @@ weights are equal and cancel from the harmonicity test.
 \end{lemma}
 \begin{proof}
   \leanok
-  \uses{def:mixed-extension}
+  \uses{def:strategic-mixed-extension}
   The original payoff and the deviating payoff each change by at most
   $\delta_i$. Averaging over the product law preserves each bound,
   including after a mixed deviation.
@@ -2093,7 +2124,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:smooth-poa}
   \lean{GameTheoryLib.StrategicGame.IsNashEquilibrium.socialCost_le, GameTheoryLib.StrategicGame.IsSmoothAt.mul_le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.le_of_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension, def:smooth-game}
+  \uses{def:nash-eq, def:smooth-game}
   Let the game be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that is at most the
   social cost.
   \begin{enumerate}
@@ -2183,7 +2214,7 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:robust-poa}
   \lean{GameTheoryLib.StrategicGame.iConvexComb_independentProduct_deviate, GameTheoryLib.StrategicGame.isApproxCCE_independentProduct_iff, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isApproxCCE, GameTheoryLib.StrategicGame.IsSmoothAt.mul_iConvexComb_le_of_isNashEquilibrium, GameTheoryLib.CongestionGame.HasAffineCosts.iConvexComb_socialCost_le}
   \leanok
-  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:approximate-improvement, thm:smooth-poa, thm:affine-congestion-smooth}
+  \uses{def:strategic-mixed-extension, def:coarse-correlated-eq, thm:approximate-improvement, thm:smooth-poa, thm:affine-congestion-smooth}
   Let a game with real payoffs be $(\lambda, \mu)$-smooth at $\tau$ for an objective $C$ that
   is at most the social cost. Coarse correlated equilibria are those of
   Definition~\ref{def:coarse-correlated-eq}.
@@ -2201,7 +2232,7 @@ weights are equal and cancel from the harmonicity test.
 
 \begin{proof}
   \leanok
-  \uses{def:mixed-extension, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
+  \uses{def:strategic-mixed-extension, def:coarse-correlated-eq, thm:smooth-poa, thm:affine-congestion-smooth}
   Part~(1) is Theorem~\ref{thm:smooth-poa}(2) with equal errors. For part~(2), the average
   payoff of always playing $a$ under a product law is the expected payoff when player $i$ plays
   $a$ in the mixed profile, and the payoff of a mixed deviation averages those of the pure ones.
@@ -2265,10 +2296,10 @@ weights are equal and cancel from the harmonicity test.
   \lean{GameTheoryLib.MathlibExtras.exists_forall_nonpos_of_quasiconcaveOn, GameTheoryLib.MathlibExtras.exists_solvesVI_of_isCompact}
   \leanok
   \uses{def:vi-monotone, thm:brouwer}
-  Let $C$ be a nonempty compact convex set in finite dimension. Let $\psi(x, y)$ be continuous in $x$ and
+  Let $C$ be a nonempty compact convex set in a real topological vector space. Let $\psi(x, y)$ be continuous in $x$ and
   quasiconcave in $y$, with $\psi(x, x) \le 0$. Then some $x \in C$ satisfies $\psi(x, y) \le 0$ for all
   $y \in C$. The original source is~\cite{Fan1972}, which was not compared with this statement. In
-  particular, $\operatorname{VI}(C, F)$ has a solution for every continuous
+  finite dimension, $\operatorname{VI}(C, F)$ has a solution for every continuous
   $F$~\cite[Corollary~2.2.5]{FacchineiPang2003}. The source also states that the set of solutions is
   compact.
 \end{theorem}
@@ -2276,9 +2307,11 @@ weights are equal and cancel from the harmonicity test.
 \begin{proof}
   \leanok
   \uses{thm:brouwer}
-  Otherwise, by compactness, there are $y_1, \dots, y_k \in C$ such that every $x$ has some $j$ with
+  Start with finite dimension. Otherwise, by compactness, there are $y_1, \dots, y_k \in C$ such that every $x$ has some $j$ with
   $\psi(x, y_j) > 0$. Map $x$ to the average of the $y_j$ with weights proportional to
-  $\max(\psi(x, y_j), 0)$. At a fixed point $x$, quasiconcavity gives $\psi(x, x) > 0$, a contradiction. For
+  $\max(\psi(x, y_j), 0)$. At a fixed point $x$, quasiconcavity gives $\psi(x, x) > 0$, a contradiction.
+  In general, the set of $x$ with $\psi(x, y) \le 0$ is closed in $C$ for every $y$. By compactness, it is enough to find
+  a common point for finitely many $y$. Their averages are the image of a simplex, which has finite dimension. For
   the variational inequality, take $\psi(x, y) = \langle F(x), x - y \rangle$.
 \end{proof}
 
@@ -2286,12 +2319,12 @@ weights are equal and cancel from the harmonicity test.
   \label{thm:nash-existence}
   \lean{GameTheoryLib.ConstrainedGame.exists_isNashEquilibrium_of_concaveOn, GameTheoryLib.StrategicGame.exists_isNashEquilibrium_mixedExtension}
   \leanok
-  \uses{def:strategic-game, def:nash-eq, def:mixed-extension, thm:ky-fan}
+  \uses{def:strategic-game, def:nash-eq, def:strategic-mixed-extension, thm:ky-fan}
   Let $N$ be finite.
   \begin{enumerate}
-    \item Suppose that all action sets are nonempty, compact and convex in finite dimension, that payoffs are
+    \item Suppose that all action sets are nonempty, compact and convex, that payoffs are
           continuous, and that each $u_i$ is concave in the action of player $i$. Then a Nash equilibrium
-          exists~\cite[Theorem~1]{Rosen1965}. Rosen also allows constraints that couple the players.
+          exists. In finite dimension, this is~\cite[Theorem~1]{Rosen1965}. Rosen also allows constraints that couple the players.
     \item If all players have finitely many actions, and at least one, then a Nash equilibrium in mixed strategies
           exists~\cite[Theorem~5.10]{MaschlerSolanZamir2020}.
   \end{enumerate}
@@ -2329,7 +2362,7 @@ weights are equal and cancel from the harmonicity test.
   \label{prop:largest-number}
   \lean{GameTheoryLib.Examples.LargestNumber.game, GameTheoryLib.Examples.LargestNumber.exists_expectedPayoff_eq_one, GameTheoryLib.Examples.LargestNumber.expectedPayoff_add_expectedPayoff, GameTheoryLib.Examples.LargestNumber.not_isNashEquilibrium_mixedExtension}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension}
+  \uses{def:nash-eq, def:strategic-mixed-extension}
   Two players choose natural numbers. The player with the larger number wins one unit from the other. There is
   no Nash equilibrium in mixed strategies with finite support. This adapts
   \cite[Example~5.12]{MaschlerSolanZamir2020}, where mixed strategies can have infinite support and the
@@ -2340,4 +2373,220 @@ weights are equal and cancel from the harmonicity test.
   \leanok
   Against every mixed strategy with finite support, a player can choose a larger number and win for sure. So
   both players would win one unit in an equilibrium, but their payoffs sum to zero.
+\end{proof}
+
+\section{Continuous games}
+
+This section follows \leanmod{GameTheoryLib.NormalForm.ContinuousGames}. The fixed-point theorems are in
+\leanmod{GameTheoryLib.MathlibExtras.KakutaniFan} and
+\leanmod{GameTheoryLib.MathlibExtras.ProbabilityMeasureFixedPoint}. The sources were not compared with the
+statements here.
+
+\begin{theorem}[Fixed points in infinite dimension]
+  \label{thm:kakutani-fan}
+  \lean{GameTheoryLib.MathlibExtras.exists_mem_of_isClosed_graph, GameTheoryLib.MathlibExtras.exists_fixedPoint_of_isCompact_of_locallyConvexSpace, GameTheoryLib.MathlibExtras.exists_fixedPoint_probabilityMeasure}
+  \leanok
+  \uses{thm:ky-fan}
+  Let $C$ be a nonempty compact convex set in a locally convex Hausdorff space.
+  \begin{enumerate}
+    \item Let $\Phi(x) \subseteq C$ be nonempty and convex for every $x \in C$, and let the graph of $\Phi$ be closed.
+          Then $x \in \Phi(x)$ for some $x \in C$ (Kakutani--Fan--Glicksberg).
+    \item Every continuous map from $C$ to $C$ has a fixed point (Schauder--Tychonoff).
+    \item Every continuous map from the probability measures on a nonempty compact metrizable space to themselves
+          has a fixed point.
+  \end{enumerate}
+  See~\cite[Chapter~17]{AliprantisBorder2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Suppose that $x \notin \Phi(x)$ for all $x$. By the Hahn--Banach theorem, a continuous linear function $g$ and a
+  number $c$ satisfy $g(x) < c$ and $g > c$ on $\Phi(x)$. The graph is closed, so this also holds near $x$. Take
+  finitely many such functions $g_i$ and a partition of unity $\rho_i$ for their neighborhoods. For
+  $\psi(x, y) = \sum_i \rho_i(x) g_i(y - x)$, every $y \in \Phi(x)$ gives $\psi(x, y) > 0$. This contradicts
+  Theorem~\ref{thm:ky-fan}. The second part is the case $\Phi(x) = \{f(x)\}$. For the third part, describe a
+  measure by its integrals of all continuous functions.
+\end{proof}
+
+\begin{definition}[Mixed strategies as probability measures]
+  \label{def:measure-extension}
+  \lean{GameTheoryLib.StrategicGame.measureExtension}
+  \leanok
+  \uses{def:strategic-game}
+  Let every action set be a measurable space, with finitely many players. In the mixed game, every player $i$
+  chooses a probability measure $\mu_i$ on the actions. The payoff of player $i$ is
+  $\int u_i \, d(\textstyle\prod_j \mu_j)$.
+\end{definition}
+
+\begin{theorem}[Glicksberg's theorem]
+  \label{thm:glicksberg}
+  \lean{GameTheoryLib.StrategicGame.exists_isNashEquilibrium_measureExtension, GameTheoryLib.StrategicGame.isNashEquilibrium_measureExtension_iff, GameTheoryLib.MathlibExtras.exists_forall_integral_le}
+  \leanok
+  \uses{def:measure-extension, def:nash-eq, thm:ky-fan}
+  Let there be finitely many players. If the action spaces are nonempty, compact and metrizable, and payoffs are
+  continuous, then the mixed game has a Nash equilibrium~\cite{Glicksberg1952},
+  \cite[Theorem~1.3]{FudenbergTirole1991}. For bounded measurable payoffs, a mixed profile is a Nash
+  equilibrium if and only if no player gains from a deviation to a pure action.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:ky-fan}
+  Let $F_i(\mu)(a)$ be the expected payoff of player $i$ for the action $a$ if the others play $\mu$. It depends
+  continuously on $\mu$ in the uniform norm. Apply Theorem~\ref{thm:ky-fan} to
+  $\psi(\mu, \nu) = \sum_i \int F_i(\mu) \, d(\nu_i - \mu_i)$. The probability measures form a compact
+  convex set. The last part holds because the payoff of $\nu_i$ is the average of the payoffs of pure actions.
+\end{proof}
+
+\begin{theorem}[Berge's maximum theorem]
+  \label{thm:berge}
+  \lean{GameTheoryLib.MathlibExtras.continuousAt_sSup_image, GameTheoryLib.MathlibExtras.upperHemicontinuousAt_setOf_isMaxOn}
+  \leanok
+  Let $f(x, y)$ be continuous, and let the sets $\Gamma(x)$ be nonempty, compact, and upper and lower
+  hemicontinuous in $x$. Then $\max_{y \in \Gamma(x)} f(x, y)$ is continuous in $x$, and the set of maximizers is
+  upper hemicontinuous in $x$~\cite[Theorem~17.31]{AliprantisBorder2006}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $c$ be below the maximum at $x$. Some feasible point has a value above $c$, and by lower hemicontinuity
+  this also holds near $x$. If $c$ is above the maximum, then upper hemicontinuity and compactness give the other
+  half. Feasible points outside an open set that contains all maximizers have values below some $c$ that is
+  below the maximum, also near $x$. So they are not maximizers there.
+\end{proof}
+
+\section{Monotone best responses}
+
+\begin{definition}[Standard map]
+  \label{def:standard-map}
+  \lean{GameTheoryLib.MathlibExtras.IsStandard}
+  \leanok
+  A map $g$ from nonnegative vectors to nonnegative vectors is standard if $x \le y$ implies $g(x) \le g(y)$, and
+  $g(\alpha x) < \alpha g(x)$ in every coordinate for $\alpha > 1$~\cite[Definition~73]{LasaulceTembine2011}.
+\end{definition}
+
+\begin{theorem}[Fixed points of standard maps]
+  \label{thm:standard-map}
+  \lean{GameTheoryLib.MathlibExtras.IsStandard.eq_of_isFixedPt, GameTheoryLib.MathlibExtras.IsStandard.exists_isFixedPt_iff, GameTheoryLib.MathlibExtras.IsStandard.tendsto_iterate}
+  \leanok
+  \uses{def:standard-map}
+  Let $g$ be standard in finitely many coordinates. It has at most one fixed point. It has one if and only if
+  $g(y) \le y$ for some $y$. Then the iterates of $g$ converge to it from every start.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $x$ be a fixed point and $g(y) \le y$. If the largest ratio $\alpha = x_i / y_i$ were above one, then
+  $x \le \alpha y$ would give $x_i \le g_i(\alpha y) < \alpha g_i(y) \le x_i$. So $x \le y$, which gives uniqueness. If
+  $g(y) \le y$, then the iterates from $y$ decrease to some $z$ with $g(z) \le z$. For $\alpha > 1$ they are below $\alpha z$
+  at some time, so $z \le g(\alpha z) \le \alpha g(z)$. Hence $z$ is a fixed point. In the same way the iterates from
+  zero increase to it. Every start lies between zero and a multiple of the fixed point.
+\end{proof}
+
+\begin{theorem}[Standard best responses]
+  \label{thm:standard-best-response}
+  \lean{GameTheoryLib.StrategicGame.isNashEquilibrium_eq_of_isStandard, GameTheoryLib.StrategicGame.exists_isNashEquilibrium_iff_of_isStandard, GameTheoryLib.StrategicGame.tendsto_iterate_of_isStandard, GameTheoryLib.StrategicGame.existsUnique_isNashEquilibrium_of_isStandard}
+  \leanok
+  \uses{thm:standard-map, def:nash-eq}
+  Let finitely many players choose nonnegative numbers, and let the unique best responses form a standard map $g$.
+  There is at most one pure Nash equilibrium, and one exists if and only if $g(y) \le y$ for some $y$. Best-response
+  play converges to it. If the actions have positive upper bounds, then there is exactly one equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:standard-map}
+  The equilibria are the fixed points of $g$. With upper bounds $P$, the best responses are $\min(g, P)$. This map is
+  standard and does not raise $P$.
+\end{proof}
+
+\begin{definition}[Supermodular game]
+  \label{def:supermodular}
+  \lean{GameTheoryLib.StrategicGame.IsSupermodular}
+  \leanok
+  \uses{def:strategic-game}
+  Let every action set be a lattice. The game is supermodular if
+  $u_i(a) + u_i(b) \le u_i(a \vee b) + u_i(a \wedge b)$ in the own action, and the gain from a higher own action
+  increases with the profile of the others~\cite[Definition~57]{LasaulceTembine2011}.
+\end{definition}
+
+\begin{theorem}[Equilibria of supermodular games]
+  \label{thm:supermodular}
+  \lean{GameTheoryLib.StrategicGame.IsSupermodular.exists_isGreatest_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSupermodular.exists_isLeast_isNashEquilibrium, GameTheoryLib.StrategicGame.IsSupermodular.exists_isNashEquilibrium_ge, GameTheoryLib.TwoPlayerGame.exists_isNashEquilibrium_of_submodular}
+  \leanok
+  \uses{def:supermodular, def:nash-eq}
+  Let the action sets be complete lattices with compact topologies in which order intervals are closed, and let payoffs
+  be upper semicontinuous in the own action. A supermodular game has a greatest and a least pure Nash equilibrium. The
+  greatest one rises if the payoffs reward higher actions more. A two-player game with the opposite sign of the
+  increasing differences also has a pure Nash equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $a$ be a best response at $\sigma$ and $b$ one at $\tau \ge \sigma$. Adding the inequalities shows that $a \vee b$ is a
+  best response at $\tau$ and $a \wedge b$ one at $\sigma$. So the best responses at a profile are closed under joins, and
+  by compactness they have a greatest element. This element is monotone in the profile, and Tarski's theorem gives the
+  greatest equilibrium. The other statements follow in the same way, and by reversing the order of one of two
+  players.
+\end{proof}
+
+\begin{theorem}[Water-filling]
+  \label{thm:water-filling}
+  \lean{GameTheoryLib.MathlibExtras.existsUnique_sum_waterFill_eq, GameTheoryLib.MathlibExtras.isMaxOn_sum_log_iff_exists}
+  \leanok
+  Let $i$ range over a nonempty finite set, with $\alpha_i > 0$ and $P > 0$.
+  The unique maximizer of $\sum_i \log(\alpha_i + x_i)$ over $x \ge 0$ with
+  $\sum_i x_i \le P$ is $x_i = \max(\nu - \alpha_i, 0)$, where the level $\nu$ is the unique number for which the budget is
+  used up~\cite[Example~5.2]{BoydVandenberghe2004}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The total $\sum_i \max(\nu - \alpha_i, 0)$ is continuous in $\nu$ and strictly increasing where it is positive. For the
+  optimality, use $\log(y / z) \le y / z - 1$ with $z = \alpha_i + x_i$. Here $z = \nu$ if $x_i > 0$ and $z \ge \nu$
+  otherwise. The sum of the bounds is at most zero, and equality needs $y = z$ in every coordinate.
+\end{proof}
+
+\begin{theorem}[Power control]
+  \label{thm:power-control}
+  \lean{GameTheoryLib.Examples.PowerControl.exists_isNashEquilibrium_iff, GameTheoryLib.Examples.PowerControl.isNashEquilibrium_iff, GameTheoryLib.Examples.PowerControl.existsUnique_isNashEquilibrium_boundedGame}
+  \leanok
+  \uses{thm:standard-best-response}
+  Let $K \ge 1$ users have positive gains $h_i$, rates $R_i$ and noise power $s$. Each chooses $p_i \ge 0$
+  to maximize $R_i f(\gamma_i) / p_i$, where $\gamma_i = h_i p_i / (s + \sum_{j \ne i} h_j p_j)$.
+  Take the payoff at $p_i=0$ and the efficiency at $x=0$ to be zero. Suppose $f(x)/x$ increases strictly on
+  $[0,\beta]$ for some $\beta>0$ and is strictly below $f(\beta)/\beta$ for $x>\beta$.
+  Without power limits, an equilibrium exists if and only if $(K - 1) \beta < 1$, and then
+  $h_i p_i = \beta s / (1 - (K - 1) \beta)$. With positive power limits there is exactly one equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:standard-best-response}
+  The unconstrained best response sets $\gamma_i = \beta$, so it is $\beta (s + \sum_{j \ne i} h_j p_j) / h_i$.
+  Summing the equations $h_i p_i (1 + \beta) = \beta (s + \sum_j h_j p_j)$ gives the condition and the closed form.
+  With a power limit, each user takes the smaller of this best response and their limit.
+  This map is standard and bounded, so Theorem~\ref{thm:standard-best-response} gives uniqueness.
+\end{proof}
+
+\begin{theorem}[Power allocation]
+  \label{thm:power-allocation}
+  \lean{GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_isMaxOn, GameTheoryLib.Examples.PowerAllocation.isNashEquilibrium_iff_waterFill}
+  \leanok
+  \uses{thm:water-filling, def:nash-eq}
+  Each user splits a power budget over parallel channels to maximize their own rate, treating interference as noise.
+  For positive gains and noise powers, a feasible profile is a Nash equilibrium if and only if it maximizes the
+  potential $\sum_q \log(s_q + \sum_j h_{jq} p_{jq})$~\cite[Eq.~(8.23)]{LasaulceTembine2011}.
+  With positive budgets and at least one channel, this is equivalent to each user applying water-filling
+  against the others' interference.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:water-filling}
+  The payoff of user $i$ equals the potential minus $\sum_q \log(s_q + \sum_{j\ne i} h_{jq}p_{jq})$.
+  This second term is independent of user $i$'s allocation, so the potential is exact.
+  It is concave and differentiable, so equilibria are its maximizers. For fixed powers of the others, apply
+  Theorem~\ref{thm:water-filling}.
 \end{proof}

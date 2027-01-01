@@ -32,16 +32,17 @@ open Convexity Function MathlibExtras Set
 
 namespace ConstrainedGame
 
-/-- A concave game with continuous payoffs and nonempty compact action sets in finite dimension has
-a Nash equilibrium. Payoffs only have to be concave and continuous for feasible actions.
+/-- A concave game with continuous payoffs and nonempty compact action sets has a Nash equilibrium.
+The actions can be in spaces of infinite dimension. Payoffs only have to be concave and continuous
+for feasible actions.
 
 Reference: Rosen, *Existence and Uniqueness of Equilibrium Points for Concave N-Person Games*
-(1965), Theorem 1, for action sets that are independent of each other. Rosen also allows constraints
-that couple the actions of the players. -/
+(1965), Theorem 1, in finite dimension and for action sets that are independent of each other. Rosen
+also allows constraints that couple the actions of the players. -/
 theorem exists_isNashEquilibrium_of_concaveOn {N : Type*} [Finite N] [DecidableEq N]
     {E : N → Type*} [∀ i, AddCommGroup (E i)] [∀ i, Module ℝ (E i)]
     [∀ i, TopologicalSpace (E i)] [∀ i, IsTopologicalAddGroup (E i)]
-    [∀ i, ContinuousSMul ℝ (E i)] [∀ i, T2Space (E i)] [∀ i, FiniteDimensional ℝ (E i)]
+    [∀ i, ContinuousSMul ℝ (E i)]
     {G : ConstrainedGame N E ℝ} (hne : ∀ i, (G.actions i).Nonempty)
     (hc : ∀ i, IsCompact (G.actions i))
     (hcont : ∀ i, ContinuousOn (fun x => G.payoff x i) (univ.pi G.actions))

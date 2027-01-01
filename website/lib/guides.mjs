@@ -13,7 +13,7 @@ function surfaceFigure(data) {
     </button>
   </div>
   <dialog id="plot" aria-labelledby="plot-title">
-    <button class="corner" data-close aria-label="Close figure">${icon('close', 22)}</button>
+    <button type="button" class="corner" data-close aria-label="Close figure">${icon('close', 22)}</button>
     <h2 id="plot-title">Row payoff surface</h2>
     <p>Leave out Exit in the six-outcome game above. Row and Column independently choose Top and Left with probabilities <i>p</i> and <i>q</i>. Row earns one at (Top, Left) and (Bottom, Right), and zero otherwise.</p>
     <div class="preview"></div>
@@ -59,12 +59,12 @@ export function examples(data) {
   }).join('')
   return layout(data, 'examples', title, intro, `<div class="wrap page">
     ${librarySwitch('examples')}
-    <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#proofs', 'Proof graphs', 'graph')}</div>
+    <div class="section-top"><h2>All example modules</h2>${link('dependencies.html#pillar-Examples', 'Examples graph', 'graph')}</div>
     <div class="examples-grid">${modCards}</div>
     <section class="walkthrough" id="walkthrough">
     <h2>Matching pennies with an exit</h2>
     <p class="walk-intro">One profile survives strict dominance elimination, yet players can keep making strictly profitable moves forever. Compare the two processes on the same board.</p>
-    <div class="switch" id="modes"><button aria-pressed="true">Elimination</button><button aria-pressed="false">Improvement cycle</button></div>
+    <div class="switch" id="modes"><button type="button" aria-pressed="true">Elimination</button><button type="button" aria-pressed="false">Improvement cycle</button></div>
     <div class="demo">
       <div class="board"><table aria-label="Payoffs by action pair">
         <thead><tr><td></td><th scope="col">Left</th><th scope="col">Right</th></tr></thead>
@@ -77,8 +77,8 @@ export function examples(data) {
         <span class="eyebrow">${k ? 'Move' : 'Round'} ${i} of ${mode.length - 1}</span><h2>${label}</h2><p>${text}</p>
         ${link(page(result(id ?? 'improvement_cycle')), id ? 'Read in API docs' : 'Read the cycle proof in docs', 'code')}</section>`
       ).join('')).join('')}</div>
-      <div class="actions"><button class="button" id="previous" disabled>${icon('back')} Back</button>
-      <button class="button primary" id="next"><span>Next round</span>${icon('arrow')}</button></div></div>
+      <div class="actions"><button type="button" class="button" id="previous" disabled>${icon('back')} Back</button>
+      <button type="button" class="button primary" id="next"><span>Next round</span>${icon('arrow')}</button></div></div>
     </div>
     <div class="columns"><article><h2>Why the cycle matters</h2>
       <p>Elimination reasons about which actions can survive. An improvement path records moves that players actually choose in the original game. Players can keep choosing an action that pays more than their current one even when a better alternative exists.</p>

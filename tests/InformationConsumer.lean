@@ -125,6 +125,17 @@ example (h : Q.IsGarblingOf P) : P.minimaxRisk loss ≤ Q.minimaxRisk loss :=
 
 example : P.bayesRisk loss π ≤ P.minimaxRisk loss := P.bayesRisk_le_minimaxRisk loss π
 
+-- A comparison with the signals of `Q` as actions extends to every action set and to minimax risk.
+example [Finite Θ] [Finite Y] [Finite Z] (hπ : ∀ θ, 0 < π.weights θ)
+    (h : ∀ ℓ : Θ → Z → ℝ, P.bayesRisk ℓ π ≤ Q.bayesRisk ℓ π) :
+    P.minimaxRisk loss ≤ Q.minimaxRisk loss :=
+  (isGarblingOf_of_forall_bayesRisk_le hπ h).minimaxRisk_le loss
+
+example [Finite Θ] [Nonempty Θ] [Finite Y] [Finite Z]
+    (h : ∀ (ℓ : Θ → Z → ℝ) (μ : StdSimplex ℝ Θ), P.bayesRisk ℓ μ ≤ Q.bayesRisk ℓ μ) :
+    ∃ L, P.postprocess L = Q :=
+  isGarblingOf_iff_forall_bayesRisk_le.mpr h
+
 end Experiments
 
 section Refinement

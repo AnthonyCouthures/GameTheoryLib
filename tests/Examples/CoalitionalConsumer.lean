@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.Coalitional
 import GameTheoryLib.Examples.Coalitional
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FinCases

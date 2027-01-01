@@ -28,6 +28,44 @@ example [Finite A] [Nonempty A] (u : A → A → ℝ) : ∃ x : MixedStrategy A,
 
 end Equilibrium
 
+section Logit
+
+-- A game that ignores the state has exactly one logit equilibrium, also if all actions are tied.
+example [Finite A] [Nonempty A] (c : A → ℝ) :
+    ∃! x, IsLogitEquilibrium ⟨fun _ => c⟩ 1 x :=
+  IsContractive.existsUnique_isLogitEquilibrium (fun _ _ => le_rfl) one_pos fun _ =>
+    continuous_const
+
+-- Random matching always has a logit equilibrium, and it uses all actions.
+example [Finite A] [Nonempty A] (u : A → A → ℝ) :
+    ∃ x, (matching u).IsLogitEquilibrium 2 x ∧ ∀ a, 0 < x.weights a :=
+  (exists_isLogitEquilibrium two_pos (continuous_payoff_matching u)).imp fun _ h =>
+    ⟨h, h.weights_pos two_pos⟩
+
+-- Two actions with the same payoff are used equally often.
+example [Fintype A] [Nonempty A] {G : PopulationGame A} (h : G.IsLogitEquilibrium 1 x) {a b : A}
+    (hab : G.payoff x a = G.payoff x b) : x.weights a = x.weights b := by
+  rw [(isLogitEquilibrium_iff one_pos).mp h]
+  simp [hab]
+
+-- With two actions and a small weight of the entropy, a change gains little.
+example {G : PopulationGame Bool} {x : StdSimplex ℝ Bool} (h : G.IsLogitEquilibrium (1 / 10) x)
+    (a : Bool) : G.groupPayoff (.single a) x ≤ G.groupPayoff x x + 1 / 10 * Real.log 2 := by
+  simpa using h.groupPayoff_le (by norm_num) (.single a)
+
+-- A state that is a logit equilibrium for the weights `1 / (n + 1)` is a Nash equilibrium.
+example [Finite A] {G : PopulationGame A} (hG : ∀ a, Continuous fun x => G.payoff x a)
+    (h : ∀ n : ℕ, G.IsLogitEquilibrium (1 / (n + 1)) x) : G.IsNashEquilibrium x :=
+  isNashEquilibrium_of_tendsto_isLogitEquilibrium hG (fun _ => by positivity) h
+    tendsto_one_div_add_atTop_nhds_zero_nat tendsto_const_nhds
+
+-- The case without an entropy reward needs no finiteness.
+example {A : Type*} {G : PopulationGame A} {x : StdSimplex ℝ A} (h : G.IsNashEquilibrium x) :
+    G.IsLogitEquilibrium 0 x :=
+  isLogitEquilibrium_zero.mpr h
+
+end Logit
+
 section Stability
 
 variable {u : A → A → ℝ}

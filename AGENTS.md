@@ -31,6 +31,9 @@ readings, fill gaps when a source is unavailable, or cross-check details.
 
 ## Working on a subphase
 
+- Before starting a new subphase or branch, run `git fetch origin`, branch
+  from `origin/main`, and check the latest phase/subphase numbering in
+  [PHASES.md](PHASES.md).
 - Work on **one subphase** from [PHASES.md](PHASES.md) at a time unless asked otherwise.
 - Before writing Lean code, inspect existing definitions, the subphase's readings,
   and pinned Mathlib `v4.36.0` under `.lake/packages/mathlib`.
@@ -40,6 +43,27 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   bugfixes, or website/docs changes.
 - If pausing before completion, record the first unfinished proof in the subphase
   notes; never commit `sorry` or `admit`.
+
+## Formalizing a paper
+
+- Start every new paper, including foundational papers, in a downstream Lean
+  project in the author's repository or [GameTheoryLib/papers](https://github.com/GameTheoryLib/papers).
+  Pin a GameTheoryLib commit, import its public API and check the paper in
+  its own project. Keep edition notes, specialized models, notation, local
+  proofs, numbered statements and errata there.
+- Search Mathlib and GameTheoryLib first. Propose independently useful code
+  in a separate library PR with a citation and consumer test. Put general
+  mathematics in `MathlibExtras/`, reusable game theory in its owning pillar,
+  and reusable games or counterexamples in `Examples/`. After merge, update
+  the downstream pin and use the public declarations.
+- Prove each needed premise or expose it as an explicit Lean hypothesis and
+  report the claim as conditional. Never introduce an axiom, `sorry` or
+  `admit` for missing material. Record excluded items and reasons separately.
+- `GameTheoryLib/Papers/` is frozen to `Candogan2011` and
+  `MondererShapley1996b`. Maintain the existing wrappers only. Do not add
+  maps or numbered results, or rebuild CMOP11 downstream. See the
+  [architecture policy](ARCHITECTURE.md#paper-formalizations) and
+  [listing workflow](website/README.md#adding-a-formalized-paper).
 
 ## Before writing a declaration
 
@@ -55,6 +79,9 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   measure-theory lemmas in `GameTheoryLib/MathlibExtras/` under
   `namespace GameTheoryLib.MathlibExtras` (with `TrajectoryMeasure.lean` in
   `GameTheoryLib.MathlibExtras.Trajectory`) rather than inside game files.
+  Within GameTheoryLib these modules may import only other
+  `GameTheoryLib.MathlibExtras.*` leaves. Put game-specific applications in
+  the owning pillar.
   For multi-file subfolders, follow Mathlib's `Defs.lean` (minimal definitions +
   trivial `rfl` lemmas) vs. `Basic.lean` (definitions + initial API) convention.
 - **Keep theory, umbrellas, and examples separate.** Every subdirectory `D/`
@@ -129,8 +156,20 @@ readings, fill gaps when a source is unavailable, or cross-check details.
   [PHASES.md](PHASES.md) and [ROADMAP.md](ROADMAP.md) instead of repeating
   phase-range lists in [README.md](README.md) or [ARCHITECTURE.md](ARCHITECTURE.md).
 - Scope verification to what changed from the repository root:
-  - **Website-only (`website/` except `Inspect.lean`), `blueprint/src/`, or
-    Markdown-only changes** (~3s; skips Lean while still checking the Lean
+  - **While proving inside a leaf module**, use `lean-lsp` MCP tools
+    (`lean_goal`, `lean_diagnostic_messages`, `lean_multi_attempt`,
+    `lean_hover_info`, and search tools) when available for fast feedback;
+    defer umbrella updates, [Audit.lean](Audit.lean), and docs until leaf
+    proofs stabilize.
+  - **While iterating on a module and its tests**, build only the edited leaf
+    module and its matching pillar consumer in one command
+    (`lake build --wfail GameTheoryLib.<Module> tests.<Pillar>Consumer` or
+    `tests.Examples.<Pillar>Consumer`, or `lake test --wfail` for the cached
+    test suite).
+  - **Docs-, `plans/`-, `blueprint/src/`-, or website-only changes
+    (`website/` except `Inspect.lean`)** — and rebases where `origin/main`
+    touched no Lean, `tests/`, `Audit.lean`, `lakefile.toml`, or `check.mjs`
+    files (~3s; skips Lean while checking module/bibliography conventions, the
     catalog fingerprint, links, `doc-gen4` anchors, blueprint macros, and graph
     invariants):
 
@@ -139,17 +178,22 @@ node check.mjs --site
 git diff --check
 ```
 
-  - **While iterating on a single Lean module**, build only that module and run
-    its matching pillar consumer test (`lake build --wfail GameTheoryLib.<Module>`
-    and `lake env lean -EhasSorry tests/<Pillar>Consumer.lean`).
-  - **Before finishing any Lean, `lakefile`, `Audit.lean`, `tests/`, or
-    `website/Inspect.lean` change** (single-pass build, audit, consumer tests,
-    local catalog generation, and site tests):
+  - **Before finishing any Lean, `lakefile`, `check.mjs`, `Audit.lean`,
+    `tests/`, or `website/Inspect.lean` change** — or any rebase where
+    `origin/main` or conflict resolution touched those files (single-pass build
+    of `GameTheoryLib` and cached `tests`, audit, catalog refresh when sources
+    changed, and site tests):
 
 ```sh
 node check.mjs
 git diff --check
 ```
 
-- When a subphase passes all checks, tick it in [PHASES.md](PHASES.md), link the
-  proved result and example, and update [ROADMAP.md](ROADMAP.md).
+- For a completed subphase, add curated landmark definitions/theorems to
+  `blueprint/src/`, tick the subphase in [PHASES.md](PHASES.md) (linking the
+  proved result and example), update [ROADMAP.md](ROADMAP.md), and keep the
+  pillar topic summary in [README.md](README.md) and module tree in
+  [ARCHITECTURE.md](ARCHITECTURE.md) in sync before the final `node check.mjs`
+  (so `\lean{...}`, `\uses{...}`, `references.bib`/`REFERENCES.md` sorting, and
+  Markdown links/math are verified in one pass; if you make doc-only edits
+  after `node check.mjs`, re-run `node check.mjs --site`).

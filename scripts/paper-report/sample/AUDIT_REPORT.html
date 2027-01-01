@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}}</script>
+  <title>Formalization Audit Report · Fictitious Play Property for Games with Identical Interests</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #ffffff; --paper: #fcf9fb; --paper-alt: #f5f0f5;
+      --ink: #000000; --muted: #404046; --line: #e4dae2; --line-strong: #cbbbc8;
+      --plum: #4d227a; --plum-fill: #4d227a; --heading: #8f185d; --accent: #9c1963; --wash-plum: #f0eaf7;
+      --mark: #4a237a; --mark-dot: #b01e6e;
+      --good: #146c43; --good-bg: #eaf7f0; --good-line: #a7dfc0;
+      --strength: #0f766e; --strength-bg: #e6f7f5; --strength-line: #99e2d8;
+      --fixed: #9a4708; --fixed-bg: #fef7e0; --fixed-line: #f3d27a;
+      --counter: #a61439; --counter-bg: #fff0f3; --counter-line: #f6b2c2;
+      --scope: #475569; --scope-bg: #f1f5f9; --scope-line: #cbd5e1;
+      --edge: #6b6375;
+      --sans: 'Open Sans', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, monospace;
+    }
+    @media screen {
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #131017; --surface: #1e1925; --paper: #18141d; --paper-alt: #251f2c;
+        --ink: #ece6ef; --muted: #b3a8ba; --line: #3a3142; --line-strong: #5a4d63;
+        --plum: #c3a6f0; --plum-fill: #6b3aa3; --heading: #f08cc0; --accent: #f285bd; --wash-plum: #2e2340;
+        --mark: #c3a6f0; --mark-dot: #f285bd;
+        --good: #7ae0a9; --good-bg: #153526; --good-line: #2f6d4c;
+        --strength: #5eead4; --strength-bg: #123331; --strength-line: #276862;
+        --fixed: #fcd34d; --fixed-bg: #3b2a0e; --fixed-line: #7a5418;
+        --counter: #fda4af; --counter-bg: #401522; --counter-line: #8c2841;
+        --scope: #cbd5e1; --scope-bg: #24212e; --scope-line: #4b465c;
+        --edge: #a79cb5;
+      }
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; font: 15.5px/1.62 var(--sans); background: var(--bg); color: var(--ink) }
+    a { color: var(--accent); text-decoration: none }
+    a:hover { text-decoration: underline }
+    code { font-family: var(--mono); font-size: .88em; background: var(--paper-alt); padding: .12em .35em; border-radius: 4px }
+    .wrap { width: min(1080px, 91vw); margin: 0 auto }
+
+    /* Native GameTheoryLib topbar */
+    header.topbar { border-bottom: 1px solid var(--line); background: var(--surface); position: relative; z-index: 40 }
+    .bar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 6px 0 }
+    .brand { display: inline-flex; align-items: baseline; gap: .13em; font: 400 1.26rem/1 var(--sans); letter-spacing: -.02em; color: var(--ink); white-space: nowrap }
+    .brand:hover { color: var(--accent); text-decoration: none }
+    .brand .mark { width: auto; height: .76em; color: var(--mark); flex-shrink: 0 }
+    .brand .mark-accent { color: var(--mark-dot) }
+    .top-nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: .89rem }
+    .top-nav a { color: var(--ink); font-weight: 500; padding: 14px 0; position: relative }
+    .top-nav a:hover { color: var(--accent); text-decoration: none }
+    .top-nav a[aria-current="page"] { color: var(--heading); font-weight: 600 }
+    .top-nav a[aria-current="page"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--mark-dot) }
+    .top-nav a.nav-back { color: var(--plum); font-weight: 600 }
+    .top-nav a.nav-back:hover { color: var(--accent) }
+    .top-tools { display: flex; align-items: center; gap: 10px }
+    .top-btn { border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 5px 11px; font: 600 .82rem var(--sans); cursor: pointer }
+    .top-btn:hover { border-color: var(--accent); color: var(--accent) }
+    #theme { display: inline-flex; align-items: center; padding: 5px; border: 0; background: none; color: var(--ink); cursor: pointer }
+    #theme:hover { color: var(--accent) }
+    [data-theme="dark"] #theme .theme-light, :root:not([data-theme="dark"]) #theme .theme-dark { display: none }
+
+    /* Subpage banner matching GameTheoryLib .page-header.subpage-header */
+    .hero { background: linear-gradient(125deg, #321963 0%, #6e1b6e 52%, #b01e6e 100%); color: #fff; padding: 26px 0 28px }
+    .eyebrow { font: 700 .74rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; opacity: .88; margin-bottom: 8px; display: block }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.4rem, 2.5vw, 1.95rem); font-weight: 600; letter-spacing: -.018em; line-height: 1.24 }
+    .hero-meta { margin: 0; opacity: .92; font-size: .95rem }
+    .hero code { background: rgba(255, 255, 255, .2); color: #fff }
+    .cert-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 15px; padding: 10px 14px; border-radius: 8px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); font-size: .85rem }
+    .cert-ok { background: #146c43; color: #fff; padding: 3px 10px; border-radius: 999px; font-weight: 700 }
+    .cert-warn { background: #be123c; color: #fff; padding: 3px 10px; border-radius: 999px; font-weight: 700 }
+    .cert-bar a { color: #fff; text-decoration: underline; text-underline-offset: 2px }
+
+    main { padding: 26px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px }
+    section h2 { margin: 0 0 12px; font-size: clamp(1.24rem, 1.8vw, 1.42rem); color: var(--heading); border-bottom: 1px solid var(--line); padding-bottom: 6px }
+
+    .score-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+    .score-card { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; background: var(--surface) }
+    .score-card strong { display: block; font-size: 1.9rem; line-height: 1.15 }
+    .score-card span { font-size: .84rem; color: var(--muted); font-weight: 600 }
+    .sc-proved strong { color: var(--good) }
+    .sc-fixed strong { color: var(--fixed) }
+    .sc-counter strong { color: var(--counter) }
+    .sc-scope strong { color: var(--scope) }
+    .cov-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 12px; background: var(--paper-alt); border: 1px solid var(--line) }
+    .cov-seg { height: 100% }
+
+    /* Result cards and proof figure */
+    .pc-note { margin: 0 0 12px; color: var(--muted) }
+    .pc-pick { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface) }
+    .pc-pick-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 15px 8px }
+    .pc-pick-bar .top-btn { margin-left: auto }
+    .pc-views { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 7px; overflow: hidden }
+    .pc-views[hidden] { display: none }
+    .pc-views button { border: 0; padding: 0 16px; min-height: 40px; background: var(--surface); color: var(--ink); font: 600 .9rem var(--sans); cursor: pointer }
+    .pc-views button[aria-pressed="true"] { background: var(--plum-fill); color: #fff }
+    .pc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .875rem; color: var(--muted) }
+    .pc-legend span { display: inline-flex; align-items: center; gap: 6px }
+    .pc-legend svg { flex-shrink: 0 }
+    .pc-pick[data-view="list"] .pc-legend { visibility: hidden }
+    .pc-map { overflow-x: auto; padding: 0 12px 12px }
+    .pc-map[hidden], .pc-pick ul[hidden] { display: none }
+    .bp-svg { display: block; margin: 0 auto; width: 100%; height: auto }
+    .bp-edge { fill: none; stroke: var(--edge); stroke-width: 1.45 }
+    .bp-node { cursor: pointer; outline: none }
+    .bp-node:hover .bp-shape { stroke-width: 3px }
+    .bp-node:focus-visible .bp-shape { stroke-width: 4px; stroke: var(--accent) }
+    .bp-label { font: 600 13px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none }
+    .bp-node.is-chosen .bp-shape { stroke-width: 4.5px }
+    .bp-edge.is-focused { stroke: var(--accent); stroke-width: 2.4; marker-end: url(#bp-arrow-accent) }
+    @media screen {
+      /* Hollow rather than transparent, so that no arrow shows through a label. */
+      .pc-map .bp-node.is-dimmed .bp-shape { fill: var(--surface); stroke-opacity: .55 }
+      .pc-map .bp-node.is-dimmed .bp-label { fill: var(--muted) }
+      .bp-edge.is-dimmed { opacity: .25 }
+      [data-theme="dark"] .bp-status-proved .bp-shape { fill: #1b4332; stroke: #52b788 }
+      [data-theme="dark"] .bp-status-proved .bp-label { fill: #d8f3dc }
+      [data-theme="dark"] .bp-status-fixed .bp-shape { fill: #4a3210; stroke: #f59e0b }
+      [data-theme="dark"] .bp-status-fixed .bp-label { fill: #fef3c7 }
+      [data-theme="dark"] .bp-status-counterexample .bp-shape { fill: #4c1625; stroke: #fb7185 }
+      [data-theme="dark"] .bp-status-counterexample .bp-label { fill: #ffe4e6 }
+      [data-theme="dark"] .bp-status-out_of_scope .bp-shape { fill: #231e2b; stroke: #8d8299 }
+      [data-theme="dark"] .bp-status-out_of_scope .bp-label { fill: #c4bacc }
+      [data-theme="dark"] .bp-status-library .bp-shape { fill: #2e2340; stroke: #c3a6f0 }
+      [data-theme="dark"] .bp-status-library .bp-label { fill: #ece6ef }
+      [data-theme="dark"] .bp-lib-cluster rect { fill: #1d1727; stroke: #5a4d63 }
+      [data-theme="dark"] .bp-lib-cluster text { fill: #c3a6f0 }
+    }
+    .pc-pick ul { list-style: none; margin: 0; padding: 4px 10px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 2px 10px }
+    .pc-pick li a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 4px 8px; border-radius: 6px; color: var(--ink); font-size: .92rem; line-height: 1.3 }
+    .pc-pick li a:hover { background: var(--paper-alt); text-decoration: none }
+    .pc-pick li a[aria-current] { background: var(--wash-plum); color: var(--plum); font-weight: 600 }
+    .pc-proof { margin-top: 16px; border: 2px solid var(--plum); border-radius: 12px; background: var(--paper); scroll-margin: 10px }
+    .pc-proof[hidden] { display: none }
+    .pc-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 14px; border-radius: 10px 10px 0 0; border-bottom: 1px solid var(--line-strong); background: var(--wash-plum) }
+    .pc-bar h3 { margin: 0; flex: 1; font-size: 1.05rem; line-height: 1.3; color: var(--plum); outline: none }
+    .pc-proof .top-btn, .pc-pick .top-btn { flex-shrink: 0; min-height: 36px; display: inline-flex; align-items: center; font-size: .9rem }
+    .pc-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 14px 0 }
+    .pc-tools .top-btn[hidden] { display: none }
+
+    .pc-figure { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; padding: 14px }
+    .pc-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 16px 14px }
+    .pc-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; color: var(--edge) }
+    .pc-arrows path { fill: none; stroke: currentColor; stroke-width: 1.5 }
+    .pc-arrows path.on { color: var(--accent); stroke-width: 2.6 }
+    .pc-card { position: relative; min-width: 0; padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere }
+    .pc-row .pc-card { flex: 0 1 330px; padding: 9px 13px; font-size: .9rem; line-height: 1.5 }
+    .pc-row .pc-card:only-child:not(.pc-foundation) { flex-basis: 600px }
+    .pc-row .pc-card.pc-goal { border-color: var(--plum); box-shadow: 0 0 0 1px var(--plum) }
+    .pc-row .pc-card p { margin-top: 6px }
+    .pc-row .pc-card:has(.pc-lean[open]) { flex-basis: 100% }
+    .pc-row .pc-card.pc-foundation { flex-basis: 235px; background: var(--wash-plum); font-size: .875rem; line-height: 1.45 }
+    .pc-foundation strong { color: var(--plum) }
+    .pc-card.pc-near { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }
+    .pc-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px }
+    .pc-card h3 { margin: 0; font-size: 1rem; line-height: 1.35 }
+    .pc-card .pill, .pc-pick .pill { font-size: .875rem; font-weight: 600 }
+    .pc-statement { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px }
+    .pc-card p { margin: 8px 0 0 }
+    .pc-finding { font-size: .9rem; padding-left: 10px; border-left: 3px solid var(--fixed-line) }
+    .pc-alert { padding: 6px 10px; border: 1px solid var(--counter-line); border-radius: 6px; background: var(--counter-bg); color: var(--counter) }
+    .pc-links { font-size: .875rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+    .pc-links > span { color: var(--muted) }
+    .pc-link { border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; color: var(--ink); background: var(--paper) }
+    .pc-link:hover { border-color: var(--accent); color: var(--accent); text-decoration: none }
+    .pc-link-lib { background: var(--wash-plum); color: var(--plum) }
+    .pc-figure .pc-card:not(.pc-goal) .pc-used { display: none }
+    .pc-lean { margin: 8px 0 0; font-size: .875rem }
+    .pc-lean summary { cursor: pointer; min-height: 30px; padding-top: 4px; color: var(--plum) }
+    .pc-lean pre { margin: 4px 0 6px; padding: 10px 12px; overflow-x: auto; background: var(--paper-alt); border-radius: 7px; font: .8125rem/1.55 var(--mono) }
+    .pc-lean pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal }
+    .pc-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+    @media (pointer: coarse) { .pc-proof .top-btn, .pc-pick .top-btn { min-height: 40px } .pc-link { min-height: 40px; display: inline-flex; align-items: center } .pc-lean summary { padding: 9px 0 } }
+    /* An arrow already shows this link. */
+    @media (min-width: 721px) { .pc-figure .pc-drawn { display: none } }
+    @media (max-width: 720px) {
+      .pc-figure { gap: 10px; padding: 10px }
+      .pc-row { gap: 10px }
+      .pc-row .pc-card.pc-card { flex: 1 1 100% }
+      .pc-arrows { display: none }
+    }
+    @media print {
+      .pc-proof.pc-proof, .pc-views, .pc-pick .top-btn { display: none }
+      .pc-map { display: block !important; overflow: visible }
+      .bp-svg { min-width: 0 !important; max-width: 100% !important }
+      .pc-pick ul { display: none !important }
+      .pc-card { break-inside: avoid }
+    }
+
+    /* Errata / Findings Cards */
+    .findings-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px }
+    .errata-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+    .erratum-card { border: 1px solid var(--line-strong); border-left: 4px solid var(--fixed); border-radius: 9px; background: var(--surface); padding: 15px 18px }
+    .erratum-card.tag-counter { border-left-color: var(--counter) }
+    .erratum-card.tag-strength { border-left-color: var(--strength) }
+    .erratum-card.tag-omitted { border-left-color: var(--scope) }
+    .erratum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 12px }
+    .erratum-head h3 { margin: 2px 0 0; font-size: 1.04rem; flex: 1 0 100% }
+    .erratum-ref { font: 600 .8rem var(--mono); color: var(--muted) }
+    .erratum-back { font-size: .8rem; margin-left: auto }
+    .references { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: .92rem; overflow-wrap: anywhere }
+    .references li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) }
+    .erratum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+    .erratum-col { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 11px 13px; font-size: .9rem; overflow-wrap: anywhere }
+    .erratum-col code, .map-table code { overflow-wrap: anywhere; word-break: break-word }
+    .erratum-col h4 { margin: 0 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+    .erratum-col p { margin: 0 0 6px }
+    .erratum-col p:last-child { margin-bottom: 0 }
+    .fix-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px }
+    .fix-head h4 { margin: 0 }
+    .copy-btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--plum); border-radius: 5px; padding: 2px 8px; font: 600 .75rem var(--sans); cursor: pointer }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent) }
+    .witness { font-size: .82rem; color: var(--muted) }
+    .finding-details { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px }
+    .finding-details summary { cursor: pointer; font: 600 .84rem var(--sans); color: var(--plum); list-style: none }
+    .finding-details summary:hover { color: var(--accent) }
+    .finding-details-body { margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
+    .snippet-wrap { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--paper) }
+    .snippet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--paper-alt); border-bottom: 1px solid var(--line); font-size: .8rem; color: var(--muted) }
+    .snippet-head span { min-width: 0; overflow-wrap: anywhere }
+    .snippet-wrap pre { margin: 0; padding: 11px 13px; overflow-x: auto; font: .83rem/1.5 var(--mono); color: var(--ink) }
+    .snippet-wrap pre code { background: none; padding: 0; font-size: inherit }
+    .blind-note { background: var(--paper); border-left: 3px solid var(--plum); border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: .88rem }
+
+    /* Pills & Table */
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 700 .75rem/1.4 var(--sans); border: 1px solid transparent; white-space: nowrap }
+    .pill-proved { background: var(--good-bg); color: var(--good); border-color: var(--good-line) }
+    .pill-fixed, .tag-fixed.pill { background: var(--fixed-bg); color: var(--fixed); border-color: var(--fixed-line) }
+    .pill-counterexample, .tag-counter.pill { background: var(--counter-bg); color: var(--counter); border-color: var(--counter-line) }
+    .tag-strength.pill { background: var(--strength-bg); color: var(--strength); border-color: var(--strength-line) }
+    .pill-out_of_scope, .tag-omitted.pill { background: var(--scope-bg); color: var(--scope); border-color: var(--scope-line) }
+    .pill-library { background: var(--wash-plum); color: var(--plum); border-color: var(--line-strong) }
+
+    /* Modeling Scope & Verification */
+    .scope-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px }
+    .scope-box { border: 1px solid var(--line-strong); border-radius: 9px; padding: 14px 16px; background: var(--surface); font-size: .91rem }
+    .scope-box h3 { margin: 0 0 8px; font-size: .95rem }
+    .scope-box.scope-yes { border-top: 3px solid var(--good) }
+    .scope-box.scope-yes h3 { color: var(--good) }
+    .scope-box.scope-no { border-top: 3px solid var(--plum) }
+    .scope-box.scope-no h3 { color: var(--plum) }
+    .scope-box ul { margin: 0; padding-left: 1.2em; display: grid; gap: 5px }
+    .delta-line { margin: 0 0 5px }
+    .delta-line:last-child { margin-bottom: 0 }
+    .protocol-note { background: var(--wash-plum); border-left: 3px solid var(--plum); border-radius: 0 7px 7px 0; padding: 10px 14px; margin: 0 0 14px; font-size: .88rem; color: var(--ink) }
+    .gtl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+    .gtl-chip { max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--wash-plum); font-size: .82rem }
+    .gtl-chip code { background: none; padding: 0; color: var(--plum); font-weight: 600 }
+    .gtl-chip-bp { font-size: .76rem; color: var(--muted); border-left: 1px solid var(--line-strong); padding-left: 6px }
+    .axiom-details { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); margin-bottom: 14px; overflow: hidden }
+    .axiom-details summary { cursor: pointer; padding: 11px 15px; font: 600 .9rem var(--sans); color: var(--plum); background: var(--paper); list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+    .axiom-details summary:hover { color: var(--accent) }
+    .axiom-details pre { margin: 0; padding: 12px 15px; overflow-x: auto; font: .8rem/1.55 var(--mono); border-top: 1px solid var(--line); background: var(--bg) }
+    .repro-box { border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; background: var(--surface) }
+    .repro-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; background: var(--paper); border-bottom: 1px solid var(--line); font: 600 .84rem var(--sans); color: var(--muted) }
+    .repro-box pre { margin: 0; padding: 12px 15px; overflow-x: auto; font: .84rem/1.55 var(--mono) }
+    .prov-card { border: 1px solid var(--line-strong); border-radius: 9px; padding: 14px 16px; background: var(--surface); margin-bottom: 14px }
+    .prov-card h3 { margin: 0 0 10px; font-size: .92rem; color: var(--plum) }
+    .prov-grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; font-size: .88rem }
+    .prov-grid dt { font: 700 .74rem var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px }
+    .prov-grid dd { margin: 0; overflow-wrap: anywhere }
+
+    .map-table { width: 100%; border-collapse: collapse; font-size: .91rem }
+    .map-table th, .map-table td { text-align: left; vertical-align: top; padding: 10px 10px; border-bottom: 1px solid var(--line) }
+    .map-table thead th { background: var(--paper-alt); font-size: .8rem }
+
+    .audit-details { border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); overflow: hidden }
+    .audit-details > summary { cursor: pointer; padding: 12px 16px; background: var(--paper); font: 600 .92rem var(--sans); color: var(--plum); list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+    .audit-details > summary:hover { color: var(--accent) }
+    .audit-prose { padding: 18px 22px; border-top: 1px solid var(--line); background: var(--surface) }
+    .audit-prose h2, .audit-prose h3, .audit-prose h4 { color: var(--plum); border: 0; padding: 0; margin-top: 18px }
+    .audit-prose ol, .audit-prose ul { padding-left: 1.45em }
+    .audit-prose li { margin-bottom: 6px }
+    .audit-prose li > ul { margin-top: 5px }
+    .math-block { overflow-x: auto; margin: 10px 0 }
+    /* Keeps KaTeX's hidden MathML inside scrolling containers */
+    .katex { position: relative }
+
+    @media (max-width: 860px) {
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      .erratum-grid, .scope-grid, .prov-grid { grid-template-columns: minmax(0, 1fr) }
+    }
+    @media print {
+      header.topbar, .copy-btn { display: none !important }
+      body { font-size: 11pt }
+      .erratum-card { break-inside: avoid }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="https://gametheorylib.org/" aria-label="GameTheoryLib"><svg class="mark" aria-hidden="true" width="53" height="16" xmlns="http://www.w3.org/2000/svg" viewBox="1.85 6.75 272.2 82.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5"><path d="M70.9 29 38 10 5.1 29v38L38 86l32.9-19V48H54M85.5 12l30 72 30-72M100.5 48h30M145.5 84V12l30 38 30-38v72M224.8 12h46v72h-46M232.8 48h38"/><circle class="mark-accent" cx="38" cy="48" r="7" fill="currentColor" stroke="none"/></svg><span>TheoryLib</span></a>
+      <nav class="top-nav" aria-label="Paper navigation">
+        <a class="nav-back" href="https://gametheorylib.org/papers.html">← All papers</a>
+        <a href="#" aria-current="page">Audit Report</a>
+        <a href="dep_graph.html">Dependency graph</a>
+        <a href="https://doi.org/10.1006/jeth.1996.0014" target="_blank" rel="noopener">Paper DOI ↗</a>
+        <a href="https://github.com/GameTheoryLib/GameTheoryLib" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+      <div class="top-tools">
+        <button type="button" class="top-btn" id="btn-print">Print / PDF</button>
+        <button type="button" id="theme" aria-label="Switch theme" title="Switch theme">
+  <svg class="theme-light" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+  <svg class="theme-dark" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.8 8.8 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7Z"/></svg>
+</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">GameTheoryLib · Formalization Audit Report</span>
+      <h1>Fictitious Play Property for Games with Identical Interests</h1>
+      <p class="hero-meta">Dov Monderer · Lloyd S. Shapley — <em>Journal of Economic Theory, 68(1), 258–265, (1996)</em></p>
+      <div class="cert-bar">
+        <span class="cert-ok">Axiom check · Verified · 7/7 results checked · only standard axioms</span>
+        <span>Lean v4.36.0</span>
+        <span>GameTheoryLib <code>main</code></span>
+        <span>Audited 2026-12-29</span>
+        <a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener">✓ Non-vacuity witness ↗</a>
+        <span>License <code>Apache-2.0</code></span>
+        <span>Formalized by: <strong>GameTheoryLib contributors</strong></span>
+        <span>Built on: <a href="https://gametheorylib.org/">GameTheoryLib</a> <a href="#ref-gametheorylib">[1]</a></span>
+        <a href="https://doi.org/10.1006/jeth.1996.0014" target="_blank" rel="noopener">DOI ↗</a>
+        <a href="https://github.com/GameTheoryLib/GameTheoryLib" target="_blank" rel="noopener">Repository ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section id="scorecard">
+      <h2>Verification Scorecard</h2>
+      <p>The report classifies the listed results by their correspondence with the paper. A correction can concern a proof or surrounding prose even when the theorem holds as stated. The axiom check covers the linked Lean declarations separately.</p>
+      <div class="score-grid">
+        <div class="score-card sc-proved"><strong>4</strong><span>Proved as stated</span></div>
+        <div class="score-card sc-fixed"><strong>1</strong><span>Proved (fixed / qualified)</span></div>
+        <div class="score-card sc-counter"><strong>2</strong><span>Refuted (counterexample)</span></div>
+        <div class="score-card sc-scope"><strong>1</strong><span>Out of scope</span></div>
+      </div>
+      <div class="cov-bar" aria-label="Coverage breakdown">
+        <div class="cov-seg" style="width:50.0%;background:#1a7f37" title="Proved: 4"></div>
+        <div class="cov-seg" style="width:12.5%;background:#d97706" title="Fixed: 1"></div>
+        <div class="cov-seg" style="width:25.0%;background:#be123c" title="Counterexamples: 2"></div>
+        <div class="cov-seg" style="width:12.5%;background:#94a3b8" title="Out of scope: 1"></div>
+      </div>
+    </section>
+
+    <section id="whole-paper">
+      <h2>The paper and its proofs</h2>
+      <p class="pc-note">Choose a result to see what its proof rests on. The maths is written by people, and Lean prints the Lean statements.</p>
+      <div class="pc-pick">
+        <div class="pc-pick-bar">
+          <span class="pc-views" role="group" aria-label="Show the paper as" hidden><button type="button" data-view="map">Map</button><button type="button" data-view="list">List</button></span>
+          <span class="pc-legend"><span><svg width="24" height="14" aria-hidden="true"><g class="bp-status-proved"><ellipse class="bp-shape" cx="12" cy="7" rx="11" ry="6" fill="#9cec8b" stroke="#1a7f37"/></g></svg>Proved as stated</span><span><svg width="24" height="14" aria-hidden="true"><g class="bp-status-fixed"><ellipse class="bp-shape" cx="12" cy="7" rx="11" ry="6" fill="#fde68a" stroke="#b45309"/></g></svg>Proved, corrected</span><span><svg width="24" height="14" aria-hidden="true"><g class="bp-status-counterexample"><ellipse class="bp-shape" cx="12" cy="7" rx="11" ry="6" fill="#fecdd3" stroke="#be123c"/></g></svg>Counterexample</span><span><svg width="24" height="14" aria-hidden="true"><g class="bp-status-out_of_scope"><ellipse class="bp-shape" cx="12" cy="7" rx="11" ry="6" fill="#f8fafc" stroke="#64748b"/></g></svg>Out of scope</span><span><svg width="24" height="14" aria-hidden="true"><g class="bp-status-library"><ellipse class="bp-shape" cx="12" cy="7" rx="11" ry="6" fill="#f0eaf7" stroke="#4d227a"/></g></svg>GameTheoryLib</span><span><svg width="24" height="14" aria-hidden="true"><rect x="1" y="1" width="22" height="12" rx="3" fill="none" stroke="currentColor"/></svg>Definition</span></span>
+          <a class="top-btn" id="pc-map" href="dep_graph.html">Full-screen map</a>
+        </div>
+        <div class="pc-map"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 721 400" width="721" height="400" role="img" aria-label="Paper formalization dependency graph" class="bp-svg">
+<defs>
+  <marker id="bp-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="6.5" refY="4" viewBox="0 0 10 8" orient="auto">
+    <path d="M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z" fill="var(--edge, #57606a)"/>
+  </marker>
+  <marker id="bp-arrow-prereq" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="6.5" refY="4" viewBox="0 0 10 8" orient="auto">
+    <path d="M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z" fill="var(--dep-prereq, #8250df)"/>
+  </marker>
+  <marker id="bp-arrow-dep" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="6.5" refY="4" viewBox="0 0 10 8" orient="auto">
+    <path d="M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z" fill="var(--dep-dependent, #0969da)"/>
+  </marker>
+  <marker id="bp-arrow-accent" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="6.5" refY="4" viewBox="0 0 10 8" orient="auto">
+    <path d="M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z" fill="var(--accent, #9c1963)"/>
+  </marker>
+</defs>
+<g class="bp-lib-cluster">
+  <rect x="4.0" y="0.0" width="713.0" height="82.0" rx="8" fill="#faf7fc" stroke="#cbbbc8" stroke-dasharray="4,3" stroke-width="1.2"/>
+  <text x="14.0" y="12.0" font-size="9.5" font-weight="700" fill="#4d227a" letter-spacing="0.04em">GAMETHEORYLIB FOUNDATIONS</text>
+</g>
+<g class="bp-edges">
+  <path class="bp-edge" data-from="beliefs_def" data-to="eq1_6_counter" d="M 378.5 149.0 C 378.5 171.0, 514.5 154.5, 514.5 176.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="beliefs_def" data-to="lemma1" d="M 342.5 149.0 C 342.5 171.0, 190.5 154.5, 190.5 176.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="beliefs_def" data-to="remark2" d="M 360.5 149.0 C 360.5 171.0, 344.5 154.5, 344.5 176.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="lemma1" data-to="theoremA" d="M 190.5 227.0 C 190.5 249.0, 445.5 232.5, 445.5 254.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" data-to="theoremA" d="M 105.0 71.0 C 24.9 143.0, 347.4 183.5, 427.5 255.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" data-to="theoremA" d="M 298.0 68.0 C 383.6 140.0, 549.1 183.5, 463.5 255.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" data-to="beliefs_def" d="M 476.0 68.0 C 476.0 90.0, 360.5 76.5, 360.5 98.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" data-to="remark1" d="M 631.5 68.0 C 688.1 140.0, 530.1 260.6, 473.5 332.6" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="remark2" data-to="remark3_fpps" d="M 344.5 227.0 C 344.5 249.0, 291.5 232.5, 291.5 254.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="remark3_fpps" data-to="remark3_conjectures" d="M 291.5 305.0 C 291.5 327.0, 260.5 310.5, 260.5 332.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" data-from="theoremA" data-to="remark1" d="M 445.5 305.0 C 445.5 327.0, 455.5 310.6, 455.5 332.6" marker-end="url(#bp-arrow)"/>
+</g>
+<g class="bp-nodes">
+  <g class="bp-node bp-status-proved" data-node-id="beliefs_def" data-status="proved" data-kind="definition" tabindex="0" role="button" aria-label="Beliefs &amp; FPP (Proved)">
+    <title>Beliefs &amp; FPP — Proved as stated (GameTheoryLib.StrategicGame.HasFictitiousPlayProperty)</title>
+    <rect class="bp-shape" x="296.0" y="102.0" width="129.0" height="46.0" rx="4" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="360.5" y="125.0" fill="#0b3d1a">Beliefs &amp; FPP</text>
+  </g>
+  <g class="bp-node bp-status-proved" data-node-id="lemma1" data-status="proved" data-kind="theorem" tabindex="0" role="button" aria-label="Lemma 1 (Proved)">
+    <title>Lemma 1 — Proved as stated (GameTheoryLib.Papers.MondererShapley1996b.lemma1)</title>
+    <ellipse class="bp-shape" cx="190.5" cy="203.0" rx="63.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="190.5" y="203.0" fill="#0b3d1a">Lemma 1</text>
+  </g>
+  <g class="bp-node bp-status-counterexample" data-node-id="eq1_6_counter" data-status="counterexample" data-kind="theorem" tabindex="0" role="button" aria-label="Eq. (1.6) Bound (Counterexample)">
+    <title>Eq. (1.6) Bound — Refuted (counterexample proved) (GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt)</title>
+    <ellipse class="bp-shape" cx="514.5" cy="203.0" rx="79.0" ry="23.0" fill="#fecdd3" stroke="#be123c" stroke-width="1.8"/>
+    <text class="bp-label" x="514.5" y="203.0" fill="#6b0b22">Eq. (1.6) Bound</text>
+  </g>
+  <g class="bp-node bp-status-proved" data-node-id="theoremA" data-status="proved" data-kind="theorem" tabindex="0" role="button" aria-label="Theorem A (Proved)">
+    <title>Theorem A — Proved as stated (GameTheoryLib.Papers.MondererShapley1996b.theoremA)</title>
+    <ellipse class="bp-shape" cx="445.5" cy="281.0" rx="63.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="445.5" y="281.0" fill="#0b3d1a">Theorem A</text>
+  </g>
+  <g class="bp-node bp-status-proved" data-node-id="remark1" data-status="proved" data-kind="theorem" tabindex="0" role="button" aria-label="Remark 1 (Miyasawa) (Proved)">
+    <title>Remark 1 (Miyasawa) — Proved as stated (GameTheoryLib.Papers.MondererShapley1996b.remark1)</title>
+    <ellipse class="bp-shape" cx="464.5" cy="359.0" rx="94.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="464.5" y="359.0" fill="#0b3d1a">Remark 1 (Miyasawa)</text>
+  </g>
+  <g class="bp-node bp-status-fixed" data-node-id="remark2" data-status="fixed" data-kind="theorem" tabindex="0" role="button" aria-label="Remark 2 (Ties) (Fixed)">
+    <title>Remark 2 (Ties) — Proved (corrected / extra hypothesis) (GameTheoryLib.Papers.MondererShapley1996b.remark2)</title>
+    <ellipse class="bp-shape" cx="344.5" cy="203.0" rx="79.0" ry="23.0" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+    <text class="bp-label" x="344.5" y="203.0" fill="#5c2b06">Remark 2 (Ties)</text>
+  </g>
+  <g class="bp-node bp-status-counterexample" data-node-id="remark3_fpps" data-status="counterexample" data-kind="theorem" tabindex="0" role="button" aria-label="Remark 3 (FPPS) (Counterexample)">
+    <title>Remark 3 (FPPS) — Refuted (counterexample proved) (GameTheoryLib.Papers.MondererShapley1996b.remark3)</title>
+    <ellipse class="bp-shape" cx="291.5" cy="281.0" rx="79.0" ry="23.0" fill="#fecdd3" stroke="#be123c" stroke-width="1.8"/>
+    <text class="bp-label" x="291.5" y="281.0" fill="#6b0b22">Remark 3 (FPPS)</text>
+  </g>
+  <g class="bp-node bp-status-out_of_scope" data-node-id="remark3_conjectures" data-status="out_of_scope" data-kind="theorem" tabindex="0" role="button" aria-label="Remark 3 Conjectures (Out of scope)">
+    <title>Remark 3 Conjectures — Not formalized / out of scope</title>
+    <ellipse class="bp-shape" cx="260.5" cy="359.0" rx="98.0" ry="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
+    <text class="bp-label" x="260.5" y="359.0" fill="#475569">Remark 3 Conjectures</text>
+  </g>
+  <g class="bp-node bp-status-library" data-node-id="lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" data-status="library" data-kind="definition" tabindex="0" role="button" aria-label="Identical-Interests Game (GameTheoryLib)">
+    <title>Identical-Interests Game — GameTheoryLib foundation (GameTheoryLib.StrategicGame.HasIdenticalInterests)</title>
+    <rect class="bp-shape" x="18.0" y="18.0" width="174.0" height="52.0" rx="4" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="105.0" y="37.0" fill="#321963">Identical-Interests</text>
+    <text class="bp-label" x="105.0" y="51.0" fill="#321963">Game</text>
+  </g>
+  <g class="bp-node bp-status-library" data-node-id="lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" data-status="library" data-kind="theorem" tabindex="0" role="button" aria-label="Exact Potential FPP (GameTheoryLib)">
+    <title>Exact Potential FPP — GameTheoryLib foundation (GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium)</title>
+    <ellipse class="bp-shape" cx="298.0" cy="44.0" rx="94.0" ry="23.0" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="298.0" y="44.0" fill="#321963">Exact Potential FPP</text>
+  </g>
+  <g class="bp-node bp-status-library" data-node-id="lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" data-status="library" data-kind="definition" tabindex="0" role="button" aria-label="Fictitious Play (GameTheoryLib)">
+    <title>Fictitious Play — GameTheoryLib foundation (GameTheoryLib.StrategicGame.IsFictitiousPlay)</title>
+    <rect class="bp-shape" x="404.0" y="21.0" width="144.0" height="46.0" rx="4" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="476.0" y="44.0" fill="#321963">Fictitious Play</text>
+  </g>
+  <g class="bp-node bp-status-library" data-node-id="lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" data-status="library" data-kind="theorem" tabindex="0" role="button" aria-label="2x2 Dichotomy (GameTheoryLib)">
+    <title>2x2 Dichotomy — GameTheoryLib foundation (GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum)</title>
+    <ellipse class="bp-shape" cx="631.5" cy="44.0" rx="71.5" ry="23.0" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="631.5" y="44.0" fill="#321963">2x2 Dichotomy</text>
+  </g>
+</g>
+</svg>
+</div>
+        <ul hidden><li><a href="#result-1" data-proof="beliefs_def"><span>Beliefs &amp; FPP</span></a></li><li><a href="#result-2" data-proof="lemma1"><span>Lemma 1</span></a></li><li><a href="#result-3" data-proof="eq1_6_counter"><span>Eq. (1.6) Bound</span><span class="pill pill-counterexample">Counterexample</span></a></li><li><a href="#result-4" data-proof="theoremA"><span>Theorem A</span></a></li><li><a href="#result-5" data-proof="remark1"><span>Remark 1 (Miyasawa)</span></a></li><li><a href="#result-6" data-proof="remark2"><span>Remark 2 (Ties)</span><span class="pill pill-fixed">Proved, corrected</span></a></li><li><a href="#result-7" data-proof="remark3_fpps"><span>Remark 3 (FPPS)</span><span class="pill pill-counterexample">Counterexample</span></a></li><li><a href="#result-8" data-proof="remark3_conjectures"><span>Remark 3 Conjectures</span><span class="pill pill-out_of_scope">Out of scope</span></a></li></ul>
+      </div>
+      <div class="pc-proof" id="pc-proof" role="region" aria-labelledby="pc-title" hidden>
+        <div class="pc-bar">
+          <h3 id="pc-title" tabindex="-1"></h3>
+          <button type="button" class="top-btn" id="pc-close">Close ✕</button>
+        </div>
+        <div class="pc-tools">
+          <button type="button" class="top-btn" id="pc-more" hidden></button>
+          <button type="button" class="top-btn" id="pc-unfold" aria-pressed="false">Show Lean</button>
+        </div>
+        <div class="pc-figure" id="pc-figure"></div>
+      </div>
+      <template id="pc-foundations"><div class="pc-card pc-foundation" data-card="lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" data-rests="[]">
+        <strong>Identical-Interests Game</strong>
+        <div class="pc-statement">A game whose mixed best responses agree with those of a game with identical payoffs.</div>
+        <p class="pc-links"><a href="https://gametheorylib.org/docs/GameTheoryLib/NormalForm/BestResponseEquivalence.html#GameTheoryLib.StrategicGame.HasIdenticalInterests" target="_blank" rel="noopener">Docs ↗</a> <a href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play-identical-interests" target="_blank" rel="noopener">Blueprint ↗</a></p>
+      </div><div class="pc-card pc-foundation" data-card="lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" data-rests="[]">
+        <strong>Exact Potential FPP</strong>
+        <div class="pc-statement">In a finite exact potential game, the beliefs of every fictitious play eventually stay in the $\varepsilon$-Nash set for each $\varepsilon&gt;0$.</div>
+        <p class="pc-links"><a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay/Potential.html#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" target="_blank" rel="noopener">Docs ↗</a> <a href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play" target="_blank" rel="noopener">Blueprint ↗</a></p>
+      </div><div class="pc-card pc-foundation" data-card="lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" data-rests="[]">
+        <strong>Fictitious Play</strong>
+        <div class="pc-statement">Empirical beliefs $f(t)$ and myopic best-response path $y(t)$ in a finite strategic game.</div>
+        <p class="pc-links"><a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.html#GameTheoryLib.StrategicGame.IsFictitiousPlay" target="_blank" rel="noopener">Docs ↗</a> <a href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play" target="_blank" rel="noopener">Blueprint ↗</a></p>
+      </div><div class="pc-card pc-foundation" data-card="lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" data-rests="[]">
+        <strong>2x2 Dichotomy</strong>
+        <div class="pc-statement">Every nondegenerate $2 \times 2$ game is mixed-best-response equivalent to a zero-sum or identical-interests game.</div>
+        <p class="pc-links"><a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer/Classification.html#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" target="_blank" rel="noopener">Docs ↗</a> <a href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Amiyasawa-2x2" target="_blank" rel="noopener">Blueprint ↗</a></p>
+      </div></template>
+    </section>
+
+    <section id="errata">
+      <h2>Audit Findings: Discrepancies, Counterexamples &amp; Strengthenings</h2>
+      <div class="findings-strip"><span class="pill tag-fixed">3 discrepancies / counterexamples</span></div>
+      <div class="errata-list"><article class="erratum-card tag-counter" id="erratum-second-order-error">
+      <header class="erratum-head">
+        <span class="pill tag-counter">Counterexample proved</span>
+        <span class="erratum-ref">Eq. (1.6), p. 262</span>
+        <a class="erratum-back" href="#result-3">Result: Eq. (1.6) Bound</a>
+        <h3>Finding 1: Second-order error constant in eq. (1.6) is too small for n ≥ 3</h3>
+      </header>
+      <div class="erratum-grid">
+        <div class="erratum-col">
+          <h4>Printed in paper</h4>
+          <p>With payoffs bounded by $2^{-n}$, eq. (1.6) claims $U(f(t+1)) - U(f(t)) \ge \frac{1}{t+1}\sum_i (v^i(f(t)) - U(f(t))) - \frac{1}{(t+1)^2}$.</p>
+        </div>
+        <div class="erratum-col">
+          <h4>Counterexample</h4>
+          <p>3 players with actions $\{0, 1\}$ and common payoff $1/8$ if exactly one player chooses $1$, else $-1/8$. Starting from $(0,0,0)$, every player switches to $1$ at round 2; LHS is $3/32$ while RHS is $1/8$.</p>
+          <p class="witness"><strong>Lean witness:</strong> <a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener" title="GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt"><code>exists_isFictitiousPlay_rise_lt</code></a></p>
+        </div>
+        <div class="erratum-col erratum-fix">
+          <div class="fix-head">
+            <h4>Suggested LaTeX revision</h4>
+            <button type="button" class="copy-btn" data-copy="Replace $-\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).">Copy LaTeX</button>
+          </div>
+          <p>Replace $-\frac{1}{(t+1)^2}$ in eq. (1.6) with $-\frac{C}{(t+1)^2}$ (for example $C = 4 B n^2$ when payoffs lie in $[-B, B]$).</p>
+        </div>
+      </div>
+      <details class="finding-details">
+      <summary>View Lean statement ▾</summary>
+      <div class="finding-details-body">
+        <div class="snippet-wrap"><div class="snippet-head"><span>Lean 4 declaration · <code>GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean:102</code></span><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener">Open in repository ↗</a></div><pre><code>theorem exists_isFictitiousPlay_rise_lt : ∃ s, game.IsFictitiousPlay s ∧ ∀ i,
+    game.expectedPayoff (game.beliefs s 1) i - game.expectedPayoff (game.beliefs s 0) i &lt;
+      1 / 2 * ∑ j, (game.expectedPayoff (deviate (game.beliefs s 0) j (.single (s 1 j))) j -
+        game.expectedPayoff (game.beliefs s 0) j) - (1 / 2) ^ 2</code></pre></div>
+      </div>
+    </details>
+    </article>
+<article class="erratum-card tag-fixed" id="erratum-ties-coordination">
+      <header class="erratum-head">
+        <span class="pill tag-fixed">Discrepancy / extra hypothesis</span>
+        <span class="erratum-ref">Remark 2, p. 264</span>
+        <a class="erratum-back" href="#result-6">Result: Remark 2 (Ties)</a>
+        <h3>Finding 2: Remark 2 requires Footnote 6&#39;s tie-breaking rule</h3>
+      </header>
+      <div class="erratum-grid">
+        <div class="erratum-col">
+          <h4>Printed in paper</h4>
+          <p>Remark 2 states that fictitious play in the $2 \times 2$ coordination game started from differing actions converges in beliefs to $(1/2, 1/2)$, without specifying a tie-breaking rule.</p>
+        </div>
+        <div class="erratum-col">
+          <h4>Exact gap &amp; diagnosis</h4>
+          <p>Two valid fictitious plays share the same first two rounds: alternating converges to $(1/2, 1/2)$, whereas both choosing $1$ at round 3 stays at $(1, 1)$ forever.</p>
+          <p class="witness"><strong>Lean witness:</strong> <a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener" title="GameTheoryLib.Papers.MondererShapley1996b.remark2"><code>remark2</code></a></p>
+        </div>
+        <div class="erratum-col erratum-fix">
+          <div class="fix-head">
+            <h4>Suggested LaTeX revision</h4>
+            <button type="button" class="copy-btn" data-copy="State explicitly in Remark 2 that players follow Footnote 6&#39;s tie-breaking rule (stay on the previous action whenever it remains a best response).">Copy LaTeX</button>
+          </div>
+          <p>State explicitly in Remark 2 that players follow Footnote 6&#39;s tie-breaking rule (stay on the previous action whenever it remains a best response).</p>
+        </div>
+      </div>
+      <details class="finding-details">
+      <summary>View Lean statement ▾</summary>
+      <div class="finding-details-body">
+        <div class="snippet-wrap"><div class="snippet-head"><span>Lean 4 declaration · <code>GameTheoryLib/Papers/MondererShapley1996b.lean:87</code></span><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener">Open in repository ↗</a></div><pre><code>theorem remark2 :
+    (∀ s, Coordination.game.IsFictitiousPlay s → Coordination.game.StaysOnBestResponse s →
+      s 0 true ≠ s 0 false → ∀ i b, Tendsto (fun t =&gt; (Coordination.game.beliefs s t i).weights b) atTop (𝓝 (1 / 2))) ∧
+    (settle 0 = stayPlay true 0 ∧ settle 1 = stayPlay true 1 ∧
+      Coordination.game.IsFictitiousPlay settle ∧
+      ∀ i, Tendsto (fun t =&gt; (Coordination.game.beliefs settle t i).weights true) atTop (𝓝 1))</code></pre></div>
+      </div>
+    </details>
+    </article>
+<article class="erratum-card tag-counter" id="erratum-utility-transformations">
+      <header class="erratum-head">
+        <span class="pill tag-counter">Counterexample proved</span>
+        <span class="erratum-ref">Remark 3, p. 264</span>
+        <a class="erratum-back" href="#result-7">Result: Remark 3 (FPPS)</a>
+        <h3>Finding 3: FPPS is NOT invariant under strictly increasing utility transformations</h3>
+      </header>
+      <div class="erratum-grid">
+        <div class="erratum-col">
+          <h4>Printed in paper</h4>
+          <p>Remark 3 claims that FPPS is invariant under all strictly increasing transformations of the utility functions.</p>
+        </div>
+        <div class="erratum-col">
+          <h4>Counterexample</h4>
+          <p>The symmetric $2 \times 2$ game $(3,3), (0,1), (1,0), (2,2)$ cycles with period 4 from $(T, F)$ under Footnote 6&#39;s rule (no FPPS), whereas $T(x) = x + 7\max(x - 2, 0)$ yields $(10,10), (0,1), (1,0), (2,2)$, which settles at a pure Nash equilibrium by round 2 (has FPPS).</p>
+          <p class="witness"><strong>Lean witness:</strong> <a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L114" target="_blank" rel="noopener" title="GameTheoryLib.Papers.MondererShapley1996b.remark3"><code>remark3</code></a></p>
+        </div>
+        <div class="erratum-col erratum-fix">
+          <div class="fix-head">
+            <h4>Suggested LaTeX revision</h4>
+            <button type="button" class="copy-btn" data-copy="Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \alpha_i u^i(y) + \beta_i(y^{-i})$ with $\alpha_i &gt; 0$ (which preserve expected-payoff best responses).">Copy LaTeX</button>
+          </div>
+          <p>Restrict the invariance claim in Remark 3 to positive affine transformations $v^i(y) = \alpha_i u^i(y) + \beta_i(y^{-i})$ with $\alpha_i &gt; 0$ (which preserve expected-payoff best responses).</p>
+        </div>
+      </div>
+      <details class="finding-details">
+      <summary>View Lean statement ▾</summary>
+      <div class="finding-details-body">
+        <div class="snippet-wrap"><div class="snippet-head"><span>Lean 4 declaration · <code>GameTheoryLib/Papers/MondererShapley1996b.lean:114</code></span><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L114" target="_blank" rel="noopener">Open in repository ↗</a></div><pre><code>StrictMono transform ∧
+  (∀ a b, transformed.payoff₁ a b = transform (game.payoff₁ a b) ∧
+          transformed.payoff₂ a b = transform (game.payoff₂ a b)) ∧
+  transformed.toStrategicGame.HasFPPS ∧ ¬ game.toStrategicGame.HasFPPS</code></pre></div>
+      </div>
+    </details>
+    </article></div>
+    </section>
+
+    <section id="paper-map">
+      <h2>All results</h2>
+      <div class="pc-list">
+      <article class="pc-card pc-proved" id="result-1" data-card="beliefs_def" data-rests="[&quot;lib:GameTheoryLib.StrategicGame.IsFictitiousPlay&quot;]">
+        <header><h3>Beliefs &amp; FPP</h3><span class="pill pill-proved">As stated</span></header>
+        <div class="pc-statement">A finite game has the Fictitious Play Property (FPP) if every fictitious play path $(y(t))_{t \ge 1}$ has empirical beliefs $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ that converge in beliefs to the set of mixed Nash equilibria.</div>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link pc-link-lib" data-to="lib:GameTheoryLib.StrategicGame.IsFictitiousPlay" href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.html#GameTheoryLib.StrategicGame.IsFictitiousPlay" target="_blank" rel="noopener">Fictitious Play</a></p>
+        <p class="pc-links pc-used"><span>Used by</span> <a class="pc-link" href="#result-3" data-proof="eq1_6_counter" data-to="eq1_6_counter">Eq. (1.6) Bound</a> <a class="pc-link" href="#result-2" data-proof="lemma1" data-to="lemma1">Lemma 1</a> <a class="pc-link" href="#result-6" data-proof="remark2" data-to="remark2">Remark 2 (Ties)</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.StrategicGame.HasFictitiousPlayProperty">HasFictitiousPlayProperty</code></summary><pre tabindex="0"><code>def HasFictitiousPlayProperty {N : Type*}
+  [Fintype N] [DecidableEq N] (G : StrategicGame N ℝ) : Prop :=
+  ∀ (s : ℕ → G.Profile), G.IsFictitiousPlay s → G.ConvergesInBeliefs s</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.lean#L115" target="_blank" rel="noopener">Basic.lean:115 ↗</a></details>
+      </article>
+      <article class="pc-card pc-proved" id="result-2" data-card="lemma1" data-rests="[&quot;beliefs_def&quot;]">
+        <header><h3>Lemma 1</h3><span class="pill pill-proved">Proved as stated</span></header>
+        <div class="pc-statement">For any fictitious play path in a finite strategic game, convergence in beliefs to $\varepsilon$-Nash equilibria is equivalent to Cesàro-mean convergence: $\lim_{T \to \infty} \frac{1}{T} |\{1 \le t \le T : f(t) \text{ is } \varepsilon\text{-Nash}\}| = 1$ for every $\varepsilon &gt; 0$.</div>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link" href="#result-1" data-proof="beliefs_def" data-to="beliefs_def">Beliefs &amp; FPP</a></p>
+        <p class="pc-links pc-used"><span>Used by</span> <a class="pc-link" href="#result-4" data-proof="theoremA" data-to="theoremA">Theorem A</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.Papers.MondererShapley1996b.lemma1">lemma1</code></summary><pre tabindex="0"><code>theorem lemma1 {N : Type*} [Fintype N]
+  [DecidableEq N] (G : StrategicGame N ℝ) [∀ (i : N), Finite (G.strategy i)]
+  (s : ℕ → G.Profile) : G.ConvergesInBeliefs s ↔ G.ConvergesInBeliefsCesaro s</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L40" target="_blank" rel="noopener">MondererShapley1996b.lean:40 ↗</a></details>
+      </article>
+      <article class="pc-card pc-counterexample" id="result-3" data-card="eq1_6_counter" data-rests="[&quot;beliefs_def&quot;]">
+        <header><h3>Eq. (1.6) Bound</h3><span class="pill pill-counterexample">Counterexample</span></header>
+        <div class="pc-statement">There exists a 3-player identical-payoff game bounded by $2^{-3} = 1/8$ and a fictitious play path where the one-step potential rise at $t=1$ is $3/32 &lt; 1/8$, refuting the printed constant $1$ in eq. (1.6).</div>
+        <p class="pc-finding"><strong>Counterexample:</strong> <a href="#erratum-second-order-error">Second-order error constant in eq. (1.6) is too small for n ≥ 3</a></p>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link" href="#result-1" data-proof="beliefs_def" data-to="beliefs_def">Beliefs &amp; FPP</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt">exists_isFictitiousPlay_rise_lt</code></summary><pre tabindex="0"><code>theorem exists_isFictitiousPlay_rise_lt :
+  ∃ s,
+    game.IsFictitiousPlay s ∧
+      ∀ (i : Fin 3),
+        game.expectedPayoff (game.beliefs s 1) i -
+            game.expectedPayoff (game.beliefs s 0) i &lt;
+          1 / 2 *
+              ∑ j,
+                (game.expectedPayoff
+                    (StrategicGame.deviate (game.beliefs s 0) j
+                      (StdSimplex.single (s 1 j)))
+                    j -
+                  game.expectedPayoff (game.beliefs s 0) j) -
+            (1 / 2) ^ 2</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Examples/Repeated/FictitiousPlayStep.lean#L102" target="_blank" rel="noopener">FictitiousPlayStep.lean:102 ↗</a></details>
+      </article>
+      <article class="pc-card pc-proved" id="result-4" data-card="theoremA" data-rests="[&quot;lemma1&quot;,&quot;lib:GameTheoryLib.StrategicGame.HasIdenticalInterests&quot;,&quot;lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium&quot;]">
+        <header><h3>Theorem A</h3><span class="pill pill-proved">Proved as stated</span></header>
+        <div class="pc-statement">Every finite strategic game with identical interests (mixed-best-response equivalent to an identical-payoff game) has the Fictitious Play Property.</div>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link" href="#result-2" data-proof="lemma1" data-to="lemma1">Lemma 1</a> <a class="pc-link pc-link-lib" data-to="lib:GameTheoryLib.StrategicGame.HasIdenticalInterests" href="https://gametheorylib.org/docs/GameTheoryLib/NormalForm/BestResponseEquivalence.html#GameTheoryLib.StrategicGame.HasIdenticalInterests" target="_blank" rel="noopener">Identical-Interests Game</a> <a class="pc-link pc-link-lib" data-to="lib:GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay/Potential.html#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" target="_blank" rel="noopener">Exact Potential FPP</a></p>
+        <p class="pc-links pc-used"><span>Used by</span> <a class="pc-link" href="#result-5" data-proof="remark1" data-to="remark1">Remark 1 (Miyasawa)</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.Papers.MondererShapley1996b.theoremA">theoremA</code></summary><pre tabindex="0"><code>theorem theoremA {N : Type*} [Fintype N]
+  [DecidableEq N] (G : StrategicGame N ℝ) [∀ (i : N), Finite (G.strategy i)] :
+  ((∃ u, ∀ (σ : (i : N) → G.strategy i) (i : N), G.payoff σ i = u σ) →
+      G.HasFictitiousPlayProperty) ∧
+    (G.HasIdenticalInterests → G.HasFictitiousPlayProperty)</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L53" target="_blank" rel="noopener">MondererShapley1996b.lean:53 ↗</a></details>
+      </article>
+      <article class="pc-card pc-proved" id="result-5" data-card="remark1" data-rests="[&quot;lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum&quot;,&quot;theoremA&quot;]">
+        <header><h3>Remark 1 (Miyasawa)</h3><span class="pill pill-proved">Proved as stated</span></header>
+        <div class="pc-statement">Every nondegenerate $2 \times 2$ bimatrix game is mixed-best-response equivalent to either a zero-sum game or an identical-interests game, and therefore has the Fictitious Play Property.</div>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link pc-link-lib" data-to="lib:GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer/Classification.html#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" target="_blank" rel="noopener">2x2 Dichotomy</a> <a class="pc-link" href="#result-4" data-proof="theoremA" data-to="theoremA">Theorem A</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.Papers.MondererShapley1996b.remark1">remark1</code></summary><pre tabindex="0"><code>theorem remark1 (G : TwoPlayerGame (Fin 2) (Fin 2) ℝ)
+  (h : G.IsNondegenerate) :
+  (G.toStrategicGame.HasIdenticalInterests ∨
+      ∃ Z,
+        Z.toTwoPlayerGame.IsNondegenerate ∧
+          G.toStrategicGame.IsMixedBestResponseEquiv Z.toStrategicGame.payoff) ∧
+    G.toStrategicGame.HasFictitiousPlayProperty</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L71" target="_blank" rel="noopener">MondererShapley1996b.lean:71 ↗</a></details>
+      </article>
+      <article class="pc-card pc-fixed" id="result-6" data-card="remark2" data-rests="[&quot;beliefs_def&quot;]">
+        <header><h3>Remark 2 (Ties)</h3><span class="pill pill-fixed">Proved, corrected</span></header>
+        <div class="pc-statement">In the $2 \times 2$ coordination game started from differing actions, Footnote 6&#39;s tie-breaking rule (stay on the previous action whenever it remains a best response) forces a period-4 cycle with beliefs converging to $(1/2, 1/2)$; without a tie rule, a valid fictitious play can instead coordinate at round 3 and converge to $(1,1)$.</div>
+        <p class="pc-finding"><strong>Discrepancy:</strong> <a href="#erratum-ties-coordination">Remark 2 requires Footnote 6&#39;s tie-breaking rule</a></p>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link" href="#result-1" data-proof="beliefs_def" data-to="beliefs_def">Beliefs &amp; FPP</a></p>
+        <p class="pc-links pc-used"><span>Used by</span> <a class="pc-link" href="#result-7" data-proof="remark3_fpps" data-to="remark3_fpps">Remark 3 (FPPS)</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.Papers.MondererShapley1996b.remark2">remark2</code></summary><pre tabindex="0"><code>theorem remark2 :
+  (∀ (s : ℕ → Examples.Coordination.game.Profile),
+      Examples.Coordination.game.IsFictitiousPlay s →
+        Examples.Coordination.game.StaysOnBestResponse s →
+          s 0 true ≠ s 0 false →
+            ∀ (i : Bool) (b : Examples.Coordination.game.strategy i),
+              Filter.Tendsto
+                (fun t =&gt; (Examples.Coordination.game.beliefs s t i).weights b)
+                Filter.atTop (nhds (1 / 2))) ∧
+    Examples.FictitiousPlay.settle 0 = Examples.FictitiousPlay.stayPlay true 0 ∧
+      Examples.FictitiousPlay.settle 1 = Examples.FictitiousPlay.stayPlay true 1 ∧
+        Examples.FictitiousPlay.settle 0 true ≠ Examples.FictitiousPlay.settle 0 false ∧
+          Examples.Coordination.game.IsFictitiousPlay Examples.FictitiousPlay.settle ∧
+            ∀ (i : Bool),
+              Filter.Tendsto
+                (fun t =&gt;
+                  (Examples.Coordination.game.beliefs Examples.FictitiousPlay.settle t
+                        i).weights
+                    true)
+                Filter.atTop (nhds 1)</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener">MondererShapley1996b.lean:87 ↗</a></details>
+      </article>
+      <article class="pc-card pc-counterexample" id="result-7" data-card="remark3_fpps" data-rests="[&quot;remark2&quot;]">
+        <header><h3>Remark 3 (FPPS)</h3><span class="pill pill-counterexample">Counterexample</span></header>
+        <div class="pc-statement">The claim that FPPS is invariant under strictly increasing utility transformations is false: the symmetric $2 \times 2$ game with payoffs $(3,3), (0,1), (1,0), (2,2)$ lacks FPPS, whereas applying $T(x) = x + 7\max(x - 2, 0)$ yields a game with FPPS.</div>
+        <p class="pc-finding"><strong>Counterexample:</strong> <a href="#erratum-utility-transformations">FPPS is NOT invariant under strictly increasing utility transformations</a></p>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link" href="#result-6" data-proof="remark2" data-to="remark2">Remark 2 (Ties)</a></p>
+        <p class="pc-links pc-used"><span>Used by</span> <a class="pc-link" href="#result-8" data-proof="remark3_conjectures" data-to="remark3_conjectures">Remark 3 Conjectures</a></p>
+        <details class="pc-lean"><summary>Lean: <code title="GameTheoryLib.Papers.MondererShapley1996b.remark3">remark3</code></summary><pre tabindex="0"><code>theorem remark3 :
+  ¬Examples.Coordination.game.HasFPPS ∧
+    (∀ {A B : Type} [Finite A] [Finite B] (G : TwoPlayerGame A B ℝ)
+        {s : ℕ → G.toStrategicGame.Profile},
+        G.payoff₁ = G.payoff₂ →
+          G.toStrategicGame.IsFictitiousPlay s →
+            G.toStrategicGame.StaysOnBestResponse s →
+              (∀ (t : ℕ),
+                  s (t + 1) TwoPlayer.row = s t TwoPlayer.row ∨
+                    s (t + 1) TwoPlayer.col = s t TwoPlayer.col) →
+                ∃ σ,
+                  G.toStrategicGame.IsNashEquilibrium σ ∧
+                    ∀ᶠ (t : ℕ) in Filter.atTop, s t = σ) ∧
+      StrictMono Examples.FictitiousPlayTransform.transform ∧
+        (∀ (a b : Bool),
+            Examples.FictitiousPlayTransform.transformed.payoff₁ a b =
+                Examples.FictitiousPlayTransform.transform
+                  (Examples.FictitiousPlayTransform.game.payoff₁ a b) ∧
+              Examples.FictitiousPlayTransform.transformed.payoff₂ a b =
+                Examples.FictitiousPlayTransform.transform
+                  (Examples.FictitiousPlayTransform.game.payoff₂ a b)) ∧
+          Examples.FictitiousPlayTransform.transformed.toStrategicGame.HasFPPS ∧
+            ¬Examples.FictitiousPlayTransform.game.toStrategicGame.HasFPPS</code></pre><a class="pc-source" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L114" target="_blank" rel="noopener">MondererShapley1996b.lean:114 ↗</a></details>
+      </article>
+      <article class="pc-card pc-out_of_scope" id="result-8" data-card="remark3_conjectures" data-rests="[&quot;remark3_fpps&quot;]">
+        <header><h3>Remark 3 Conjectures</h3><span class="pill pill-out_of_scope">Out of scope</span></header>
+        <div class="pc-statement">Open conjectures in Remark 3 regarding generic FPPS for identical-interests games and opponent-dependent transformations.</div>
+        <p class="pc-links pc-rests"><span>Rests on</span> <a class="pc-link" href="#result-7" data-proof="remark3_fpps" data-to="remark3_fpps">Remark 3 (FPPS)</a></p>
+      </article>
+      </div>
+    </section>
+
+    <section id="modeling-scope">
+      <h2>Modeling Assumptions &amp; What Lean Does Not Check</h2>
+      <div style="overflow-x:auto">
+        <table class="map-table">
+          <thead><tr><th>Scope</th><th>Paper vs. Lean representation</th><th>Explicit boundary</th></tr></thead>
+          <tbody><tr>
+      <td><strong>Discrete-time indexing</strong></td>
+      <td><p class="delta-line"><strong>Paper:</strong> Rounds are 1-indexed ($t = 1, 2, \dots$) with $f(t) = \frac{1}{t}\sum_{s=1}^t y(s)$ (correcting the printed $y(t)$ typo).</p><p class="delta-line"><strong>Lean:</strong> Rounds are 0-indexed (<code>t : ℕ</code>) inside <code>IsFictitiousPlay</code> and <code>beliefs s t</code> so <code>t = 0</code> corresponds to round 1.</p></td>
+      <td>Pure reindexing shift (<code>t ↦ t + 1</code>); asymptotic limits and Cesàro averages are invariant.</td>
+    </tr>
+<tr>
+      <td><strong>Tie-breaking rule (Footnote 6)</strong></td>
+      <td><p class="delta-line"><strong>Paper:</strong> Main definitions allow arbitrary best-response tie-breaking; Footnote 6 specifies staying on the previous action when tied.</p><p class="delta-line"><strong>Lean:</strong> Separated into two explicit predicates: <code>IsFictitiousPlay</code> (arbitrary ties) and <code>StaysOnBestResponse</code> (Footnote 6 persistence).</p></td>
+      <td>Makes Remark 2&#39;s dependence on Footnote 6 machine-explicit rather than implicit in prose.</td>
+    </tr>
+<tr>
+      <td><strong>Remark 3 open conjectures</strong></td>
+      <td><p class="delta-line"><strong>Paper:</strong> Two unproved conjectures at the end of Remark 3 on generic FPPS and opponent-dependent transformations.</p><p class="delta-line"><strong>Lean:</strong> Marked Out of scope; not formalized.</p></td>
+      <td>Excluded intentionally because no proofs are given in the paper.</td>
+    </tr></tbody>
+        </table>
+      </div>
+      <div class="scope-grid">
+        <div class="scope-box scope-yes">
+          <h3>Lean axiom check · Verified</h3>
+          <p>website/catalog.json · 7/7 in-scope results have axiom lists.
+            The check allows only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.
+            It rejects <code>sorryAx</code>.</p>
+        </div>
+        <div class="scope-box scope-no">
+          <h3>What Lean does not automatically check</h3>
+          <ul>
+            <li>Whether the authors’ summaries, classifications, suggested corrections and curated graph edges accurately represent the paper and the proofs.</li>
+            <li>Any implicit domain assumptions, external cutoffs, or modeling deltas left outside the formalized statement.</li>
+            <li>Results marked <strong>Out of scope</strong> (such as numerical plots or open conjectures).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="blind-audit">
+      <h2>Blind LaTeX Audit (Technical Appendix)</h2>
+      <p class="protocol-note"><strong>Audit protocol:</strong> Back-translated from the compiled Lean 4 declarations alone (without referencing the published PDF), then compared line-by-line against Monderer &amp; Shapley (1996) by GameTheoryLib maintainers.</p>
+      <details class="audit-details">
+        <summary>
+          <span>Expand full Blind LaTeX Audit ▾</span>
+          <span class="pill pill-library">Independent code-to-math check</span>
+        </summary>
+        <div class="audit-prose"><h2>Blind LaTeX Audit (MS96b sample)</h2>
+<p>Reconstructed purely from the formalized code without consulting the source paper, written in standard game-theoretic notation (with short Lean names in parentheses for cross-referencing).</p>
+<h3>1. Definitions</h3>
+<ul>
+<li><strong>Empirical beliefs:</strong> Given a finite strategic game $G = (N, (A_i), (u_i))$ and a play sequence $y : \mathbb{N} \to \prod_i A_i$, the empirical belief $f_i(t) \in \Delta(A_i)$ of player $i$ at stage $t \ge 1$ is the uniform average of $y_i(0), \dots, y_i(t-1)$.
+</li>
+<li><strong>Fictitious play</strong> (<code>IsFictitiousPlay</code>): At every stage $t \ge 1$, each player chooses an action $y_i(t)$ maximizing expected payoff against the opponents&#39; empirical beliefs $f_{-i}(t)$.
+</li>
+<li><strong>Footnote 6 tie-breaking rule</strong> (<code>StaysOnBestResponse</code>): Whenever a player&#39;s previous action $y_i(t-1)$ remains a best response to $f_{-i}(t)$, the player keeps $y_i(t) = y_i(t-1)$.
+</li>
+<li><strong>FPP and FPPS:</strong> A game has the <em>Fictitious Play Property</em> (<code>HasFictitiousPlayProperty</code>) if every fictitious play path has empirical beliefs entering the $\varepsilon$-Nash set eventually for every $\varepsilon &gt; 0$. It has the <em>Fictitious Play Property in Strategies</em> (<code>HasFPPS</code>) if every tie-breaking fictitious play becomes eventually constant at a pure Nash equilibrium.
+</li>
+</ul>
+<h3>2. Main Formalized Statements</h3>
+<ul>
+<li><strong>Lemma 1</strong> (<code>lemma1</code>): For any fictitious play path in a finite game, convergence in beliefs to equilibrium is equivalent to Cesàro convergence:
+</li>
+</ul>
+<div class="math-block">$$
+\forall \varepsilon &gt; 0,\quad \lim_{T \to \infty} \frac{1}{T}\bigl|\{t &lt; T : f(t) \text{ is } \varepsilon\text{-Nash}\}\bigr| = 1.
+$$</div>
+<ul>
+<li><strong>Theorem A</strong> (<code>theoremA</code>): Every finite game that is mixed-best-response equivalent to an identical-payoff game has the Fictitious Play Property.
+</li>
+<li><strong>Remark 1 — Miyasawa&#39;s theorem</strong> (<code>remark1</code>): Every nondegenerate finite $2 \times 2$ game has the Fictitious Play Property.
+</li>
+<li><strong>Remark 2 — Ties in the coordination game</strong> (<code>remark2</code>): Starting from differing actions in the $2 \times 2$ coordination game, every path obeying Footnote 6&#39;s tie rule follows a period-4 cycle with beliefs converging to $(1/2, 1/2)$, while an unrestricted fictitious play path exists that settles at $(1, 1)$.
+</li>
+<li><strong>Remark 3 — Utility transformations</strong> (<code>remark3</code>): Exhibits a symmetric $2 \times 2$ game lacking FPPS together with a strictly increasing transformation $T : \mathbb{R} \to \mathbb{R}$ whose transformed game has FPPS.
+</li>
+</ul>
+<h3>3. Non-vacuity</h3>
+<ul>
+<li>Concrete finite game instances (coordination game, $2 \times 2$ transformation witness, and 3-player step-bound witness) are explicitly constructed and verified, confirming that hypotheses are non-vacuous.
+</li>
+</ul></div>
+      </details>
+    </section>
+
+    <section id="verification">
+      <h2>Verification, Provenance &amp; Reproducibility</h2>
+      <div class="prov-card">
+        <h3>Audit Provenance &amp; AI Disclosure</h3>
+        <dl class="prov-grid"><div><dt>Paper version audited</dt><dd>Published PDF (Journal of Economic Theory 68(1), 258–265, 1996)</dd></div><div><dt>Audit date</dt><dd>2026-12-29</dd></div><div><dt>Formalization tool / model</dt><dd>Human + AI-assisted (GameTheoryLib maintainers)</dd></div><div><dt>Blind audit model</dt><dd>Independent session (no PDF access)</dd></div><div><dt>Human semantic review</dt><dd>GameTheoryLib maintainers</dd></div><div><dt>Non-vacuity witness</dt><dd><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener" title="GameTheoryLib.Papers.MondererShapley1996b.remark2"><code>remark2</code> ↗</a> — Instantiates finite identical-interests coordination games and explicit fictitious play paths.</dd></div><div><dt>Errata / author status</dt><dd>Documented in GameTheoryLib paper notes</dd></div><div><dt>License</dt><dd><code>Apache-2.0</code></dd></div></dl>
+      </div>
+      <p style="margin:0 0 8px;font-size:.9rem;color:var(--muted)"><strong>GameTheoryLib structures &amp; theorems reused:</strong></p><div class="gtl-chips"><span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/NormalForm/BestResponseEquivalence.html#GameTheoryLib.StrategicGame.HasIdenticalInterests" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.HasIdenticalInterests"><code>HasIdenticalInterests</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play-identical-interests" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span>
+<span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay/Potential.html#GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium"><code>eventually_isApproxNashEquilibrium</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span>
+<span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlay/Basic.html#GameTheoryLib.StrategicGame.IsFictitiousPlay" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.IsFictitiousPlay"><code>IsFictitiousPlay</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Afictitious-play" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span>
+<span class="gtl-chip">
+      <a href="https://gametheorylib.org/docs/GameTheoryLib/Repeated/Learning/FictitiousPlayTwoPlayer/Classification.html#GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum" target="_blank" rel="noopener" title="GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum"><code>identicalInterests_or_zeroSum</code> ↗</a>
+      <a class="gtl-chip-bp" href="https://gametheorylib.org/blueprint/dep_graph_document.html#statement=thm%3Amiyasawa-2x2" target="_blank" rel="noopener">Blueprint ↗</a>
+    </span></div>
+      <details class="axiom-details">
+        <summary>
+          <span>View axiom evidence · website/catalog.json ▾</span>
+          <span class="pill pill-proved">Verified</span>
+        </summary>
+        <pre><code>GameTheoryLib.StrategicGame.HasFictitiousPlayProperty — [Classical.choice, Quot.sound, propext]
+GameTheoryLib.Papers.MondererShapley1996b.lemma1 — [Classical.choice, Quot.sound, propext]
+GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt — [Classical.choice, Quot.sound, propext]
+GameTheoryLib.Papers.MondererShapley1996b.theoremA — [Classical.choice, Quot.sound, propext]
+GameTheoryLib.Papers.MondererShapley1996b.remark1 — [Classical.choice, Quot.sound, propext]
+GameTheoryLib.Papers.MondererShapley1996b.remark2 — [Classical.choice, Quot.sound, propext]
+GameTheoryLib.Papers.MondererShapley1996b.remark3 — [Classical.choice, Quot.sound, propext]</code></pre>
+      </details>
+      <div class="repro-box">
+        <div class="repro-head">
+          <span>Reproduce locally (Lean v4.36.0 · GameTheoryLib main)</span>
+          <button type="button" class="copy-btn" data-copy="lake exe cache get          # download Mathlib binaries
+lake build --wfail          # build with warnings as errors
+lake env lean Audit.lean    # print axioms of headline theorems">Copy commands</button>
+        </div>
+        <pre><code>lake exe cache get          # download Mathlib binaries
+lake build --wfail          # build with warnings as errors
+lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
+      </div>
+    </section>
+
+    <section id="references">
+      <h2>References</h2>
+      <ol class="references">
+        <li id="ref-gametheorylib"><span>[1]</span><span>Hassan Munif, Anthony Couthures, Vineeth Varma, Samson Lasaulce. <em>GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4</em>. Version 0.1.0, 2026. <a href="https://doi.org/10.5281/zenodo.25460552" target="_blank" rel="noopener">doi:10.5281/zenodo.25460552</a>. <a href="https://github.com/GameTheoryLib/GameTheoryLib" target="_blank" rel="noopener">https://github.com/GameTheoryLib/GameTheoryLib</a>.</span></li>
+        <li id="ref-paper"><span>[2]</span><span>Dov Monderer, Lloyd S. Shapley. Fictitious Play Property for Games with Identical Interests. <em>Journal of Economic Theory</em> 68(1), 258–265, 1996. <a href="https://doi.org/10.1006/jeth.1996.0014" target="_blank" rel="noopener">doi:10.1006/jeth.1996.0014</a>.</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    document.getElementById('btn-print').onclick = () => window.print();
+    const themeEl = document.getElementById('theme');
+    if (themeEl) themeEl.onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('theme', next); } catch {}
+    };
+
+    function typeset(el) {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true },
+          ],
+          throwOnError: false,
+        });
+      }
+    }
+
+
+    function proofFigure() {
+      const section = document.getElementById('whole-paper');
+      const panel = document.getElementById('pc-proof');
+      const figure = document.getElementById('pc-figure');
+      const title = document.getElementById('pc-title');
+      const more = document.getElementById('pc-more');
+      const unfold = document.getElementById('pc-unfold');
+      const full = document.getElementById('pc-map');
+      const fullHref = full && full.getAttribute('href');
+      const pick = section.querySelector('.pc-pick'), map = pick.querySelector('.pc-map');
+      const nodes = [...map.querySelectorAll('[data-node-id]')], edges = [...map.querySelectorAll('[data-from]')];
+      const source = new Map(), rests = new Map(), foundations = new Set();
+      const collect = (el, isFoundation) => {
+        source.set(el.dataset.card, el);
+        rests.set(el.dataset.card, JSON.parse(el.dataset.rests));
+        if (isFoundation) foundations.add(el.dataset.card);
+      };
+      for (const el of document.querySelectorAll('.pc-list .pc-card')) collect(el, false);
+      for (const el of document.getElementById('pc-foundations').content.children) collect(el, true);
+      let current = null, whole = false, lean = false, near = null;
+      let level = new Map(), cards = new Map();
+
+      // Level 0 is the chosen result. Every other card is above all the cards that use it, so arrows
+      // point down, and a full level sends the next cards further up.
+      function levels(goal) {
+        const order = [], seen = new Set();
+        (function visit(id) {
+          if (seen.has(id) || foundations.has(id) || !rests.has(id)) return;
+          seen.add(id);
+          rests.get(id).forEach(visit);
+          order.push(id);
+        })(goal);
+        const depth = new Map(order.map(id => [id, 0]));
+        for (const id of order.slice().reverse()) {
+          for (const u of rests.get(id)) if (depth.has(u)) depth.set(u, Math.max(depth.get(u), depth.get(id) + 1));
+        }
+        const out = new Map(), count = [];
+        const users = id => order.filter(v => rests.get(v).includes(id));
+        for (const id of order.sort((a, b) => depth.get(a) - depth.get(b))) {
+          let d = Math.max(-1, ...users(id).map(v => out.get(v))) + 1;
+          while (count[d] >= 3) d++;
+          count[d] = (count[d] ?? 0) + 1;
+          out.set(id, d);
+        }
+        return out;
+      }
+
+      // Scroll the map sideways to the chosen result, if it is not in view.
+      function centre() {
+        if (!current) return;
+        const n = nodes.find(n => n.dataset.nodeId === current).getBoundingClientRect(), m = map.getBoundingClientRect();
+        if (n.left < m.left || n.right > m.right) map.scrollLeft += n.left + n.width / 2 - m.left - m.width / 2;
+      }
+
+      // Light up a result and everything it rests on in the map. Without a result, show the map plain.
+      function light(all) {
+        const lit = new Set([...all.keys()].flatMap(id => [id, ...rests.get(id)]));
+        for (const n of nodes) {
+          const id = n.dataset.nodeId;
+          n.classList.toggle('is-dimmed', all.size > 0 && !lit.has(id));
+          n.classList.toggle('is-chosen', id === current);
+          if (!foundations.has(id)) n.setAttribute('aria-pressed', id === current);
+        }
+        for (const e of edges) {
+          e.classList.toggle('is-focused', all.has(e.dataset.to));
+          e.classList.toggle('is-dimmed', all.size > 0 && !all.has(e.dataset.to));
+        }
+        for (const a of pick.querySelectorAll('[data-proof]')) {
+          if (a.dataset.proof === current) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        }
+        if (full) full.href = fullHref + (current ? '#' + encodeURIComponent(current) : '');
+      }
+
+      // The last step only: the result and what it directly rests on. The whole proof on request.
+      function build() {
+        const all = levels(current);
+        level = new Map([...all].filter(([, d]) => whole || d <= 1));
+        const top = Math.max(...level.values());
+        const base = new Set([...all.keys()].flatMap(id => rests.get(id).filter(u => foundations.has(u))));
+        if (whole) for (const id of base) level.set(id, top + 1);
+        cards = new Map();
+        figure.replaceChildren();
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'pc-arrows');
+        svg.setAttribute('aria-hidden', 'true');
+        figure.append(svg);
+        const place = new Map();
+        for (let d = top + 1; d >= 0; d--) {
+          const ids = [...source.keys()].filter(id => level.get(id) === d);
+          if (!ids.length) continue;
+          // Put each card under the cards it rests on, to avoid crossing arrows.
+          const centre = id => {
+            const at = rests.get(id).filter(u => place.has(u)).map(u => place.get(u));
+            return at.length ? at.reduce((a, b) => a + b) / at.length : 0.5;
+          };
+          const key = new Map(ids.map(id => [id, centre(id)]));
+          ids.sort((a, b) => key.get(a) - key.get(b));
+          ids.forEach((id, i) => place.set(id, (i + 1) / (ids.length + 1)));
+          const row = document.createElement('div');
+          row.className = 'pc-row';
+          for (const id of ids) {
+            const card = source.get(id).cloneNode(true);
+            card.removeAttribute('id');
+            card.classList.toggle('pc-goal', id === current);
+            const details = card.querySelector('details');
+            if (details) details.open = lean;
+            cards.set(id, card);
+            row.append(card);
+          }
+          figure.append(row);
+        }
+        title.textContent = 'Steps to ' + source.get(current).querySelector('h3').textContent;
+        for (const [id, card] of cards) {
+          const links = [...card.querySelectorAll('.pc-rests a')];
+          for (const a of links) a.classList.toggle('pc-drawn', level.get(a.dataset.to) - level.get(id) === 1);
+          card.querySelector('.pc-rests')?.classList.toggle('pc-drawn', links.every(a => a.classList.contains('pc-drawn')));
+        }
+        const hidden = all.size + base.size - cards.size;
+        more.hidden = !whole && !hidden;
+        more.textContent = whole ? 'Show only the last step' : 'Show the whole proof (' + hidden + ' more)';
+        light(all);
+        near = null;
+        draw();
+        centre();
+      }
+
+      // Arrows lie behind the cards. One that passes a row would look like a link to the cards on its
+      // way, so it shows only while one of its two cards is in use. Its button is always there.
+      function draw() {
+        const svg = figure.querySelector('.pc-arrows');
+        if (!svg) return;
+        const f = figure.getBoundingClientRect();
+        const box = id => cards.get(id).getBoundingClientRect();
+        const marker = (id, color) => '<marker id="' + id + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:' + color + ';stroke:none"/></marker>';
+        let paths = '';
+        for (const id of cards.keys()) {
+          const lit = u => near === id || near === u;
+          const from = rests.get(id).filter(u => cards.has(u)).sort((a, b) => box(a).left - box(b).left);
+          from.forEach((u, i) => {
+            const on = lit(u);
+            if (!on && level.get(u) - level.get(id) > 1) return;
+            const a = box(u), b = box(id);
+            const x1 = a.left + a.width / 2 - f.left, y1 = a.bottom - f.top;
+            const x2 = b.left + b.width * (i + 1) / (from.length + 1) - f.left, y2 = b.top - f.top - 2;
+            const y = (y1 + y2) / 2;
+            paths += '<path class="' + (on ? 'on' : '') + '" d="M' + [x1, y1].map(Math.round) + 'C' + [x1, y, x2, y, x2, y2].map(Math.round).join(' ') + '" marker-end="url(#' + (on ? 'pc-tip-on' : 'pc-tip') + ')"/>';
+          });
+        }
+        svg.innerHTML = '<defs>' + marker('pc-tip', 'var(--edge)') + marker('pc-tip-on', 'var(--accent)') + '</defs>' + paths;
+      }
+
+      function point(id) {
+        if (id === near) return;
+        near = id;
+        for (const [other, card] of cards) {
+          card.classList.toggle('pc-near', !!id && (rests.get(id).includes(other) || rests.get(other).includes(id)));
+        }
+        draw();
+      }
+      const cardOf = e => e.target.closest?.('.pc-card')?.dataset.card ?? null;
+      figure.addEventListener('mouseover', e => point(cardOf(e)));
+      figure.addEventListener('mouseleave', () => point(null));
+      figure.addEventListener('focusin', e => point(cardOf(e)));
+      figure.addEventListener('focusout', e => { if (!figure.contains(e.relatedTarget)) point(null); });
+
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const reveal = el => el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+      function show(id) {
+        if (!source.has(id) || foundations.has(id)) return false;
+        current = id;
+        whole = false;
+        panel.hidden = false;
+        build();
+        title.focus({ preventScroll: true });
+        reveal(panel);
+        return true;
+      }
+      function close() {
+        const node = nodes.find(n => n.dataset.nodeId === current);
+        current = null;
+        panel.hidden = true;
+        light(new Map());
+        if (node && !map.hidden) node.focus({ preventScroll: true });
+        reveal(pick);
+      }
+      const clear = () => { close(); history.pushState(null, '', location.pathname + location.search); };
+      const fromHash = () => {
+        let hash = location.hash;
+        try { hash = decodeURIComponent(hash); } catch {}
+        return hash.startsWith('#proof-') ? hash.slice(7) : null;
+      };
+      document.addEventListener('click', e => {
+        const a = e.target.closest?.('a[data-proof]');
+        if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !show(a.dataset.proof)) return;
+        e.preventDefault();
+        history.pushState(null, '', '#proof-' + encodeURIComponent(a.dataset.proof));
+      });
+      window.addEventListener('popstate', () => {
+        const id = fromHash();
+        if (id) show(id);
+        else if (!location.hash && current) close();
+      });
+      const choose = id => {
+        if (foundations.has(id)) source.get(id).querySelector('a').click();
+        else if (id === current) clear();
+        else if (show(id)) history.pushState(null, '', '#proof-' + encodeURIComponent(id));
+      };
+      for (const n of nodes) {
+        n.addEventListener('click', () => choose(n.dataset.nodeId));
+        n.addEventListener('keydown', e => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          choose(n.dataset.nodeId);
+        });
+      }
+
+      // The map keeps its labels readable, so it scrolls sideways where the page is too narrow.
+      const svg = map.querySelector('svg'), width = +svg.getAttribute('width'), readable = width * 0.6538461538461539;
+      svg.style.minWidth = readable + 'px';
+      svg.style.maxWidth = width + 'px';
+      const views = [...pick.querySelectorAll('[data-view]')];
+      function view(name) {
+        pick.dataset.view = name;
+        map.hidden = name !== 'map';
+        pick.querySelector('ul').hidden = name === 'map';
+        for (const b of views) b.setAttribute('aria-pressed', b.dataset.view === name);
+        centre();
+      }
+      for (const b of views) b.onclick = () => view(b.dataset.view);
+      views[0].parentElement.hidden = false;
+      view('map');
+      map.scrollLeft = (map.scrollWidth - map.clientWidth) / 2;
+      document.getElementById('pc-close').onclick = clear;
+      panel.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
+      more.onclick = () => { whole = !whole; build(); };
+      unfold.onclick = () => {
+        lean = !lean;
+        unfold.textContent = lean ? 'Hide Lean' : 'Show Lean';
+        unfold.setAttribute('aria-pressed', lean);
+        for (const d of figure.querySelectorAll('details')) d.open = lean;
+      };
+
+      const linked = fromHash();
+      if (linked) show(linked);
+      new ResizeObserver(draw).observe(figure);
+      document.fonts?.ready.then(draw);
+    }
+
+    for (const btn of document.querySelectorAll('[data-copy]')) {
+      btn.addEventListener('click', async () => {
+        const orig = btn.textContent;
+        try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = orig, 1500); }
+        catch { btn.textContent = 'Copy failed'; }
+      });
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      typeset(document.body);
+      typeset(document.getElementById('pc-foundations').content);
+      proofFigure();
+    });
+  })();
+  </script>
+</body>
+</html>

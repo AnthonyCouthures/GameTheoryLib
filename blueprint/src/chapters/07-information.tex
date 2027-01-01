@@ -11,6 +11,8 @@ statistical channels and information design govern optimality and equilibrium.
   \item \textbf{Blackwell comparison of experiments (Phase~5D).}
         \leanmod{GameTheoryLib.Information.Experiments.Blackwell} shows
         how to simulate a garbled signal and compares optimal risks.
+        \leanmod{GameTheoryLib.Information.Experiments.BlackwellConverse}
+        recovers the garbling from the comparison of Bayes risks.
   \item \textbf{Strategic communication (Phase~5E).}
         \leanmod{GameTheoryLib.Information.Communication} finds the value of Bayesian
         persuasion and compares it with finite cheap talk.
@@ -25,7 +27,7 @@ cheap talk) uses payoff-maximizing form.
   \label{def:static-team}
   \lean{GameTheoryLib.StaticTeam, GameTheoryLib.StaticTeam.feasible, GameTheoryLib.StaticTeam.actionsAt, GameTheoryLib.StaticTeam.expectedCost, GameTheoryLib.StaticTeam.IsPersonByPersonOptimal, GameTheoryLib.StaticTeam.IsTeamOptimal, GameTheoryLib.StaticTeam.policyGame, GameTheoryLib.StaticTeam.isNashEquilibrium_iff_isPersonByPersonOptimal}
   \leanok
-  \uses{def:nash-eq, def:mixed-extension}
+  \uses{def:nash-eq}
   A \emph{finite-signal static team problem}~\cite[\S2.2]{YukselBasar2013},~\cite{Radner1962}
   has three components.
   \begin{enumerate}
@@ -156,7 +158,6 @@ cheap talk) uses payoff-maximizing form.
   \label{def:experiment-garbling}
   \lean{GameTheoryLib.Experiment, GameTheoryLib.Experiment.postprocess, GameTheoryLib.Experiment.weights_postprocess, GameTheoryLib.Experiment.IsGarblingOf, GameTheoryLib.Experiment.IsGarblingOf.refl, GameTheoryLib.Experiment.IsGarblingOf.trans, GameTheoryLib.Experiment.risk, GameTheoryLib.Experiment.risk_eq, GameTheoryLib.Experiment.riskSet, GameTheoryLib.Experiment.avgRisk, GameTheoryLib.Experiment.bayesRisk, GameTheoryLib.Experiment.minimaxRisk}
   \leanok
-  \uses{def:mixed-extension}
   Write $\DeltaSimp(X)$ for finitely supported probability laws on $X$.
   The state, signal and action spaces can be arbitrary. All sums below
   run over the supports of the corresponding laws. We use the decision
@@ -244,11 +245,38 @@ cheap talk) uses payoff-maximizing form.
   the worst-case risk. Taking infima gives the last inequality.
 \end{proof}
 
+\begin{theorem}[Converse of Blackwell's theorem]
+  \label{thm:blackwell-converse}
+  \lean{GameTheoryLib.Experiment.isGarblingOf_of_forall_bayesRisk_le, GameTheoryLib.Experiment.isGarblingOf_iff_forall_bayesRisk_le}
+  \leanok
+  \uses{def:experiment-garbling, thm:blackwell-garbling}
+  Let $\Theta$, $Y$ and $Z$ be finite, and let $\pi$ be a prior with
+  $\pi(\theta)>0$ for all $\theta$. If $r^\star(\pi;P)\le r^\star(\pi;Q)$
+  for every loss $\ell:\Theta\times Z\to\R$, then $Q$ is a garbling of $P$.
+  Hence, for nonempty $\Theta$, $Q$ is a garbling of $P$ if and only if
+  $r^\star(\pi;P)\le r^\star(\pi;Q)$ for all priors and all these
+  losses~\cite[Theorem~4.3.2 and Remark~4.3.1]{YukselBasar2013}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:blackwell-garbling}
+  The set $S$ of garblings $K\circ P$ is the image of a product of simplices
+  under a linear map, so it is compact and convex. Suppose $Q\notin S$.
+  Then there are $f\in\R^{\Theta\times Z}$ and $u$ with
+  $\langle f,Q\rangle<u<\langle f,M\rangle$ for all $M\in S$. Take the loss
+  $\ell(\theta,z)=f(\theta,z)/\pi(\theta)$. The average risk of a rule
+  $\delta$ for $P$ is $\langle f,\delta\circ P\rangle>u$, so
+  $r^\star(\pi;P)\ge u$. The identity rule for $Q$ has average risk
+  $\langle f,Q\rangle<u$, a contradiction. The equivalence uses the uniform
+  prior and Theorem~\ref{thm:blackwell-garbling}.
+\end{proof}
+
 \begin{corollary}[Deterministic observation refinement]
   \label{cor:deterministic-garbling}
   \lean{GameTheoryLib.Experiment.deterministic, GameTheoryLib.Experiment.deterministic_postprocess, GameTheoryLib.Experiment.isGarblingOf_of_decode}
   \leanok
-  \uses{def:observation-refinement, thm:blackwell-garbling}
+  \uses{def:experiment-garbling}
   If $g=d\circ f$, the point-mass experiment for $g$ is a garbling of the
   one for $f$. The lifted rule is $y\mapsto\delta_Q(d(y))$, the same
   precomposition as in Theorem~\ref{thm:refinement-guarantees} at a fixed time. For teams,
@@ -391,7 +419,7 @@ cheap talk) uses payoff-maximizing form.
   \label{def:cheap-talk}
   \lean{GameTheoryLib.PersuasionGame.IsCheapTalkEquilibrium}
   \leanok
-  \uses{def:nash-eq, def:bayesian-persuasion}
+  \uses{def:bayesian-persuasion}
   In the setting of Definition~\ref{def:bayesian-persuasion}, let $M$ be a message space and remove
   sender commitment~\cite{CrawfordSobel1982,AkyolLangbortBasar2017}. The sender uses a rule
   $\sigma : \Omega \to \DeltaSimp(M)$ and the receiver uses a rule $\rho : M \to \DeltaSimp(A)$. The pair

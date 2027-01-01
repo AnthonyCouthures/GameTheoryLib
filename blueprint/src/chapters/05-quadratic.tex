@@ -273,6 +273,24 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
   $x_0^\top P_0 x_0 = 0$.
 \end{proof}
 
+\begin{theorem}[Solvability for large attenuation levels]
+  \label{thm:lq-large-level}
+  \lean{GameTheoryLib.ZeroSumLQGame.posSemidef_riccati_castSucc, GameTheoryLib.ZeroSumLQGame.eventually_wellPosed, GameTheoryLib.ZeroSumLQGame.eventually_exists_isFeedbackSaddle, GameTheoryLib.ZeroSumLQGame.eventually_exists_attenuation}
+  \leanok
+  \uses{thm:lq-riccati-saddle, thm:hinf-gain-bound}
+  If $Q_s \succeq 0$ and $R_t \succ 0$ for all $s$ and $t$, then the well-posedness conditions hold for all
+  large $\gamma$~\cite[\S3.3.1, (3.29a)]{BasarBernhard1995}. So for all large $\gamma$ there is a feedback
+  saddle, and some state feedback attains the bound of Theorem~\ref{thm:hinf-gain-bound}.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  By backward induction, the Riccati matrices are positive semidefinite for large $\gamma$ and converge as
+  $\gamma \to \infty$. In the limit, $\Lambda_t = I + B_t R_t^{-1} B_t^\top P_{t+1}$ is the matrix of the
+  game without a disturbance, which is invertible. So one step of the recursion is continuous there. The
+  matrices $D_t^\top P_{t+1} D_t$ are therefore bounded, and $\gamma^2 I$ exceeds them for large $\gamma$.
+\end{proof}
+
 \begin{proposition}[Critical attenuation threshold in a two-stage scalar LQ system]
   \label{prop:scalar-hinf-example}
   \lean{GameTheoryLib.Examples.ScalarLQ.system, GameTheoryLib.Examples.ScalarLQ.last_curvature_iff, GameTheoryLib.Examples.ScalarLQ.riccati_one, GameTheoryLib.Examples.ScalarLQ.wellPosed_iff, GameTheoryLib.Examples.ScalarLQ.hinf_bound, GameTheoryLib.Examples.ScalarLQ.critical, GameTheoryLib.Examples.ScalarLQ.curvature_boundary, GameTheoryLib.Examples.ScalarLQ.boundary_affine, GameTheoryLib.Examples.ScalarLQ.riccati_zero_boundary, GameTheoryLib.Examples.ScalarLQ.boundary_saddle, GameTheoryLib.Examples.ScalarLQ.not_bddAbove_of_lt, GameTheoryLib.Examples.ScalarLQ.canGuarantee_iff}
@@ -324,7 +342,7 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
   \label{def:lq-coupled-riccati}
   \lean{GameTheoryLib.NashLQGame, GameTheoryLib.NashLQGame.Actions, GameTheoryLib.NashLQGame.toDynamicGame, GameTheoryLib.NashLQGame.rowCurvature, GameTheoryLib.NashLQGame.colCurvature, GameTheoryLib.NashLQGame.responseMatrix, GameTheoryLib.NashLQGame.stateLin, GameTheoryLib.NashLQGame.gain, GameTheoryLib.NashLQGame.closedLoop, GameTheoryLib.NashLQGame.riccatiStep, GameTheoryLib.NashLQGame.riccati, GameTheoryLib.NashLQGame.riccati_last, GameTheoryLib.NashLQGame.riccati_castSucc, GameTheoryLib.NashLQGame.WellPosed}
   \leanok
-  \uses{def:dynamic-game, def:feedback-nash}
+  \uses{def:dynamic-game}
   Consider a $T$-stage two-player linear system on $\R^n$,
   \[
     x_{t+1} \;=\; A_t x_t + B_{1,t} u_{1,t} + B_{2,t} u_{2,t},
@@ -411,6 +429,60 @@ All three sections of Chapter~5 are formalized with zero \texttt{sorry}.
   plus continuation $x^\top P_{i,t}x=V_{i,t}(x)$ for each player.
   Since $P_{i,T}=Q_{i,T}$, Theorem~\ref{thm:feedback-nash-verification}
   applies after every history.
+\end{proof}
+
+\begin{theorem}[Solvability of the coupled recursion]
+  \label{thm:lq-nash-solvability}
+  \lean{GameTheoryLib.NashLQGame.HasConvexCosts, GameTheoryLib.NashLQGame.HasConvexCosts.posSemidef_riccati, GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_iff, GameTheoryLib.NashLQGame.isUnit_responseMatrix_iff, GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_subsingleton, GameTheoryLib.NashLQGame.HasConvexCosts.wellPosed_of_common, GameTheoryLib.NashLQGame.scaleEffort, GameTheoryLib.NashLQGame.HasConvexCosts.eventually_wellPosed, GameTheoryLib.NashLQGame.HasConvexCosts.exists_isFeedbackNash_of_subsingleton, GameTheoryLib.NashLQGame.HasConvexCosts.eventually_exists_isFeedbackNash}
+  \leanok
+  \uses{def:lq-coupled-riccati, thm:lq-feedback-nash}
+  Let $Q_{i,s}\succeq0$, $R_{i,-i,t}\succeq0$ and $R_{ii,t}\succ0$. Then
+  $P_{i,s}\succeq0$, and the recursion of Definition~\ref{def:lq-coupled-riccati}
+  is solvable if and only if every $\Phi_t$ is invertible. This is equivalent to
+  the invertibility of
+  \[
+    I+\sum_{i=1}^2 B_{i,t}R_{ii,t}^{-1}B_{i,t}^\top P_{i,t+1}.
+  \]
+  The recursion is solvable, so a feedback Nash equilibrium exists, if
+  \begin{enumerate}
+    \item the state is a scalar, or
+    \item the two players have the same cost, or
+    \item all effort weights are multiplied by a sufficiently large $\rho$.
+  \end{enumerate}
+  The sign conditions and the invertibility test are
+  from~\cite[Corollary~6.1 and Remark~6.5]{BasarOlsder1999}.
+  We derive the three sufficient conditions above from that test.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:lq-coupled-riccati, thm:lq-feedback-nash}
+  Each Riccati step is a sum of congruences of positive semidefinite matrices,
+  so $P_{i,s}\succeq0$ and $H_{i,t}\succ0$. Write
+  $\Phi_t=D+UV$ with $D=\operatorname{diag}(R_{11},R_{22})$, $V=(B_1\;B_2)$ and
+  $U$ the stack of $B_i^\top P_i$. Then $\det\Phi_t=\det D\,\det(I+VD^{-1}U)$.
+  For a scalar state, $I+VD^{-1}U\ge1$. For equal costs, $P_1=P_2=P$ and
+  $\Phi_t=D+V^\top PV\succ0$. For large $\rho$, go backward in time: if
+  $P_{i,t+1}$ converges as $\rho\to\infty$, then $\rho^{-1}\Phi_t\to D$, so
+  $\Phi_t$ is invertible for large $\rho$ and $\rho K_t$ converges. Hence $P_{i,t}$
+  converges.
+\end{proof}
+
+\begin{proposition}[A planar game without an equilibrium]
+  \label{prop:planar-lq-nash}
+  \lean{GameTheoryLib.Examples.PlanarLQNash.game, GameTheoryLib.Examples.PlanarLQNash.hasConvexCosts, GameTheoryLib.Examples.PlanarLQNash.not_isNashEquilibrium_stageGame, GameTheoryLib.Examples.PlanarLQNash.not_exists_isFeedbackNash, GameTheoryLib.Examples.PlanarLQNash.not_wellPosed}
+  \leanok
+  \uses{thm:lq-feedback-nash, thm:lq-nash-solvability}
+  Let $x_1=x_0+(u,v)$ in $\R^2$. Player~$1$ pays $u^2+(x_{1,1}+2x_{1,2})^2$ and
+  player~$2$ pays $v^2+(2x_{1,1}+x_{1,2})^2$. The sign conditions of
+  Theorem~\ref{thm:lq-nash-solvability} hold, but there is no feedback Nash
+  equilibrium.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:lq-feedback-nash}
+  At $x_0=(1,0)$ the best-response equations are $2u+2v=-1$ and $2u+2v=-2$.
 \end{proof}
 
 \begin{proposition}[Two asymmetric controllers on a scalar state]

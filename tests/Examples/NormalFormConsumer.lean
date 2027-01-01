@@ -1,4 +1,4 @@
-import GameTheoryLib
+import GameTheoryLib.NormalForm
 import GameTheoryLib.Examples.NormalForm
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -204,6 +204,14 @@ example : (∃! x : probabilitySimplex (Fin 3), SolvesVI (probabilitySimplex (Fi
   rw [(solvesVI_iff y).mp hy, (solvesVI_iff x).mp hx]
 
 end CyclicCrowding
+
+section CyclicSubmodular
+
+-- Three players in a submodular game can lack a pure equilibrium.
+example : ¬ ∃ σ, Examples.CyclicSubmodular.game.IsNashEquilibrium σ :=
+  Examples.CyclicSubmodular.not_exists_isNashEquilibrium
+
+end CyclicSubmodular
 
 section FrankWolfeZigzag
 
@@ -438,6 +446,46 @@ example : ¬ (MatchingPennies.game ℝ).toStrategicGame.IsExactPotentialGame :=
   not_isExactPotentialGame_matchingPennies
 
 end PotentialPrisonersDilemma
+
+section PowerAllocation
+
+open Examples.PowerAllocation
+
+-- All Nash equilibria have the same potential value.
+example {h : Fin 2 → Fin 3 → ℝ} {s : Fin 3 → ℝ} {P : Fin 2 → ℝ} (hh : ∀ i q, 0 < h i q)
+    (hs : ∀ q, 0 < s q) {σ τ : (game h s P).toStrategicGame.Profile}
+    (hσ : (game h s P).toStrategicGame.IsNashEquilibrium σ)
+    (hτ : (game h s P).toStrategicGame.IsNashEquilibrium τ) :
+    potential h s ((game h s P).profileEquiv σ) = potential h s ((game h s P).profileEquiv τ) :=
+  le_antisymm (((isNashEquilibrium_iff_isMaxOn hh hs τ).mp hτ) (Subtype.property _))
+    (((isNashEquilibrium_iff_isMaxOn hh hs σ).mp hσ) (Subtype.property _))
+
+end PowerAllocation
+
+section PowerControl
+
+open Examples.PowerControl
+open scoped NNReal
+
+-- Two users with success rate `exp (-c / x)` have an equilibrium if and only if `c < 1`.
+example {h : Fin 2 → ℝ≥0} (hh : ∀ i, 0 < h i) {c : ℝ≥0} (hc : 0 < c) :
+    (∃ p, (game h 1 (fun _ => 1) fun x => Real.exp (-(c / x))).IsNashEquilibrium p) ↔ c < 1 := by
+  rw [exists_isNashEquilibrium_iff hh one_pos (fun _ => one_pos) (isPeak_exp (by exact_mod_cast hc))]
+  norm_num
+
+end PowerControl
+
+section PriceCompetition
+
+open Examples.PriceCompetition
+
+-- Strong cross effects do not matter for existence.
+example : ∃ p, (game (fun _ : Fin 2 => 1) (fun _ _ => 5) 1).IsNashEquilibrium p :=
+  let ⟨p, _, hp, _⟩ := exists_isNashEquilibrium_bounds (a := fun _ => 1)
+    (fun _ _ => by norm_num) zero_le_one
+  ⟨p, hp⟩
+
+end PriceCompetition
 
 section PseudoPotentialCycle
 

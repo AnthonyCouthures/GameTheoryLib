@@ -14,13 +14,14 @@ Explore the hosted site at **[gametheorylib.org](https://gametheorylib.org/)**
 [dependency graph](https://gametheorylib.org/dependencies.html)).
 
 The [research plan](PHASES.md) covers normal-form games (zero-sum, potential,
-Stackelberg, variational inequalities, and harmonic decomposition), dynamic
-games, quadratic and decentralized control, stochastic/repeated and strategic
-communication games, and extensive-form games. Each subphase pairs a theorem
-with an example and readings from [REFERENCES.md](REFERENCES.md). See
-[ARCHITECTURE.md](ARCHITECTURE.md) for the representation-first pillar
-architecture, [ROADMAP.md](ROADMAP.md) for milestones, and
-[CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
+Stackelberg, variational inequalities, harmonic decomposition, and continuous
+games), dynamic games and LQ control, decentralized teams and strategic
+communication, extensive-form game trees, repeated/stochastic/monitoring and
+learning games, mean field games, coalitional games, and population games. Each
+subphase pairs a theorem with an example and readings from
+[REFERENCES.md](REFERENCES.md). See [ARCHITECTURE.md](ARCHITECTURE.md) for the
+representation-first pillar architecture, [ROADMAP.md](ROADMAP.md) for
+milestones, and [CONTRIBUTING.md](CONTRIBUTING.md) to get involved.
 
 ## Quick start
 
@@ -86,6 +87,8 @@ Corrections to other papers and books are in the notes on
 anarchy,
 [Geist et al. (2022)](plans/GPL22-errata.md), on mean field games,
 [Kamenica and Gentzkow (2011)](plans/KG11-errata.md), on Bayesian persuasion,
+[Lasaulce and Tembine (2011)](plans/LT11-errata.md), on power control and
+submodular games,
 [Leonardos et al. (2022)](plans/LOPP22-errata.md), on Markov potential games,
 [Maschler, Solan and Zamir (2020)](plans/MSZ20-errata.md), on approachability
 and incomplete information,
@@ -124,7 +127,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   [ZeroSum](GameTheoryLib/NormalForm/ZeroSum.lean), and
   [Decomposition](GameTheoryLib/NormalForm/Decomposition.lean)):
   strategic, two-player, zero-sum, mixed, correlated, coarse correlated,
-  constrained, and Stackelberg games; Nash's existence theorem, dominance elimination, improvement
+  constrained, and Stackelberg games; existence theorems of Nash and Glicksberg, dominance elimination, improvement
   dynamics, exact / weighted / ordinal / best-response / pseudo-potential and
   congestion games, smoothness and price of anarchy, concave and monotone
   variational inequalities, harmonic games and Hodge decomposition, quadratic
@@ -134,29 +137,51 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   finite-horizon state-space games, causal observations and policy-lifting
   refinements, worst-case guarantees, minimax dynamic programming, feedback
   Nash verification, controlled invariance, reachability, invariance covers,
-  and zero-sum / coupled non-zero-sum LQ Riccati feedback laws.
+  and zero-sum / coupled non-zero-sum LQ Riccati feedback laws, with
+  solvability conditions.
 - **[ExtensiveForm](GameTheoryLib/ExtensiveForm.lean)** (including
+  [BoardGame](GameTheoryLib/ExtensiveForm/BoardGame.lean) and
   [ZeroSum](GameTheoryLib/ExtensiveForm/ZeroSum.lean)):
   finite game trees with chance moves and information sets, normal-form
   reduction, behavioral strategies, perfect recall and Kuhn's theorem, backward
-  induction, subgame-perfect equilibria, pure saddle values, and the history-tree
-  bridge to feedback Nash.
-- **[Information](GameTheoryLib/Information.lean)**:
-  static decentralized teams with Radner optimality and statistical experiments
-  with Blackwell garbling comparison for Bayes and minimax risk.
+  induction, subgame-perfect equilibria, pure saddle values, the history-tree
+  bridge to feedback Nash, and Zermelo's theorem for board games.
+- **[Information](GameTheoryLib/Information.lean)** (including
+  [Teams](GameTheoryLib/Information/Teams.lean),
+  [Experiments](GameTheoryLib/Information/Experiments.lean), and
+  [Communication](GameTheoryLib/Information/Communication.lean)):
+  static decentralized teams with Radner optimality, statistical experiments
+  with Blackwell comparison for Bayes and minimax risk, the converse
+  for Bayes risk with finite states and signals, Bayesian
+  persuasion, and cheap talk.
 - **[Repeated](GameTheoryLib/Repeated.lean)** (including
+  [Discounted](GameTheoryLib/Repeated/Discounted.lean),
+  [PublicMonitoring](GameTheoryLib/Repeated/PublicMonitoring.lean),
+  [PrivateMonitoring](GameTheoryLib/Repeated/PrivateMonitoring.lean),
   [Stochastic](GameTheoryLib/Repeated/Stochastic.lean),
+  [StochasticFolk](GameTheoryLib/Repeated/StochasticFolk.lean),
   [Approachability](GameTheoryLib/Repeated/Approachability.lean),
+  [IncompleteInformation](GameTheoryLib/Repeated/IncompleteInformation.lean),
   [NoRegret](GameTheoryLib/Repeated/NoRegret.lean), and
   [Learning](GameTheoryLib/Repeated/Learning.lean)):
-  discounted zero-sum stochastic games (Shapley contraction and stationary mixed
-  saddles), values of stationary policies with any number of players,
-  deterministic Nash policies and a rate for independent gradient play in Markov
-  potential games, finite-time Hedge and dual averaging regret bounds, coarse
-  correlated and zero-sum empirical play, price of anarchy under no-regret play,
-  convergence of dual averaging and fictitious play in games, Blackwell's
-  approachability theorem for convex targets and for B-sets, and the theorem of
-  Aumann and Maschler on repeated games with one informed player.
+  discounted repeated games (one-shot deviations, Nash reversion, optimal
+  penal codes and folk theorems for pure and mixed minmax without public
+  randomization), perfect public equilibria under noisy monitoring,
+  self-generation, Blackwell comparison with public correlation, half-space
+  bounds, Hausdorff limits and the public monitoring folk theorem,
+  belief-free equilibria under private monitoring, two-player strong
+  self-generation and comparison of marginal experiments,
+  discounted zero-sum stochastic games
+  (Shapley contraction and stationary mixed saddles), values of stationary
+  policies with any number of players, existence of stationary mixed Nash
+  policies (Fink's theorem), deterministic Nash policies and a rate
+  for independent gradient play in Markov potential games, pure self-generation
+  and folk theorems for communicating stochastic games, finite-time Hedge
+  and dual averaging regret bounds, coarse correlated and zero-sum empirical
+  play, price of anarchy under no-regret play, convergence of dual averaging
+  and fictitious play in games, Blackwell's approachability theorem for convex
+  targets and for B-sets, and the theorem of Aumann and Maschler on repeated
+  games with one informed player.
 - **[MeanField](GameTheoryLib/MeanField.lean)**:
   discrete-time mean field games, population flows, exact and approximate
   equilibria, existence for continuous payoffs and transitions,
@@ -171,7 +196,7 @@ umbrella import (`GameTheoryLib.MathlibExtras`, `GameTheoryLib.NormalForm`,
   values, convex games, and the Bondareva–Shapley theorem.
 - **[Population](GameTheoryLib/Population.lean)**:
   games in large populations, existence of Nash equilibria, evolutionarily stable states and their
-  characterizations, equilibria of contractive games, and the replicator dynamics
+  characterizations, equilibria of contractive games, logit equilibria, and the replicator dynamics
   with global solutions, iterated elimination of dominated actions and
   convergence to stable states.
 - **[MathlibExtras](GameTheoryLib/MathlibExtras.lean)**:
@@ -219,7 +244,7 @@ Copy [lean-toolchain](lean-toolchain) into your downstream project and add
 ```toml
 [[require]]
 name = "GameTheoryLib"
-git = "https://github.com/hassanmunif/GameTheoryLib"
+git = "https://github.com/GameTheoryLib/GameTheoryLib"
 rev = "COMMIT"
 ```
 

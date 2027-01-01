@@ -64,23 +64,5 @@ export function addReferences(statements, sources, docReferences) {
   }))
 }
 
-/**
- * Links each statement that the dependency graph opens to the proof graph of its main Lean result:
- * the first headline theorem, or else the first theorem, or else the first declaration.
- */
-export function addProofLinks(statements, byId, headlines) {
-  return Object.fromEntries(Object.entries(statements).map(([label, html]) => {
-    if (html.includes('class="latex_link lean-graph"')) return [label, html]
-    const found = [...html.matchAll(/#doc\/([^"&]+)"/g)].map(m => byId.get(decodeURIComponent(m[1]))).filter(Boolean)
-    const theorems = found.filter(d => d.kind === 'Theorem')
-    const main = theorems.find(d => headlines.has(d.id)) ?? theorems[0] ?? found[0]
-    if (!main) return [label, html]
-    const linked = html.replace(/<a class="latex_link"[^>]*>LaTeX<\/a>/, latex =>
-      `${latex}\n    <a class="latex_link lean-graph" href="../dependencies.html#${encodeURIComponent(main.id)}">Lean proof graph</a>`)
-    if (linked === html) throw new Error('Unexpected blueprint statement ' + label + '. Update website/lib/blueprint.mjs.')
-    return [label, linked]
-  }))
-}
-
 /** Prepares the page `name` for the website. */
 export const finishPage = (name, html) => addTheme(isReadingPage(name) ? styleReadingPage(html) : html)

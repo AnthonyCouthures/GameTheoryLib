@@ -11,6 +11,7 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
 \leanmod{GameTheoryLib.Population.Contractive}. The replicator dynamics are in
 \leanmod{GameTheoryLib.Population.Replicator}, \leanmod{GameTheoryLib.Population.Existence},
 \leanmod{GameTheoryLib.Population.Dominance} and \leanmod{GameTheoryLib.Population.Convergence}.
+Equilibria with an entropy reward are in \leanmod{GameTheoryLib.Population.Logit}.
 
 \section{States and equilibria}
 
@@ -28,7 +29,7 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   \label{thm:population-matching}
   \lean{GameTheoryLib.PopulationGame.matching, GameTheoryLib.TwoPlayerGame.expectedPayoff_eq_iConvexComb, GameTheoryLib.PopulationGame.isNashEquilibrium_matching_iff}
   \leanok
-  \uses{def:population-game, def:mixed-extension}
+  \uses{def:population-game, def:strategic-mixed-extension, def:nash-eq}
   Let agents be matched at random to play a symmetric game with the payoff $u(a, b)$ of $a$ against
   $b$. Then $F_a(x) = \sum_b x_b\, u(a, b)$. The state $x$ is a Nash equilibrium if and only if
   $(x, x)$ is a Nash equilibrium in mixed strategies of the two-player game.
@@ -82,7 +83,7 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
 
 \begin{theorem}[Characterizations of stability]
   \label{thm:evolutionary-stability}
-  \lean{GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier, GameTheoryLib.PopulationGame.IsEvolutionarilyStable.isNashEquilibrium, GameTheoryLib.PopulationGame.IsLipschitz.isEvolutionarilyStable, GameTheoryLib.PopulationGame.isEvolutionarilyStable_single, GameTheoryLib.Examples.RootPayoffs.continuous_payoff, GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state, GameTheoryLib.Examples.RootPayoffs.groupPayoff_lt_of_eq, GameTheoryLib.Examples.RootPayoffs.not_isEvolutionarilyStable_state}
+  \lean{GameTheoryLib.PopulationGame.isEvolutionarilyStable_iff_hasInvasionBarrier, GameTheoryLib.PopulationGame.IsEvolutionarilyStable.isNashEquilibrium, GameTheoryLib.PopulationGame.IsLipschitz.isEvolutionarilyStable, GameTheoryLib.PopulationGame.isEvolutionarilyStable_single}
   \leanok
   \uses{def:evolutionary-stability}
   Let there be finitely many actions.
@@ -95,9 +96,8 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
     \item For continuous payoffs, if $a$ is the only best reply when everybody uses $a$, then this
       state is evolutionarily stable.
   \end{enumerate}
-  Theorem~13.8 of~\cite{Sandholm2015} states the third part for continuous payoffs. This is false. For
-  $F(x) = (0,\, 3\sqrt{x_3} - x_2,\, -1)$ the state $(1, 0, 0)$ satisfies the assumptions, but it is not
-  evolutionarily stable.
+  Theorem~13.8 of~\cite{Sandholm2015} states the third part for continuous payoffs. This is
+  false by Proposition~\ref{prop:root-payoffs}.
 \end{theorem}
 
 \begin{proof}
@@ -108,9 +108,24 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   Replace them by $x$, and call the result $b$. The assumption applies to $b$ and gives
   $(b - x) \cdot F(b) \le 0$. Since $\|b - y\| \le 2 \lambda$, the gain $(b - x) \cdot F(y)$ is at most a
   constant times $\|y - x\|\, \lambda$, and the actions that were replaced lose at least a constant times
-  $\lambda$. In the last part, $a$ is still the only best reply close to the state. For the
-  counterexample, take the states
-  $(1 - s - s^2, s, s^2)$, which earn $s^2$ on average.
+  $\lambda$. In the last part, $a$ is still the only best reply close to the state.
+\end{proof}
+
+\begin{proposition}[Continuous payoffs are not enough]
+  \label{prop:root-payoffs}
+  \lean{GameTheoryLib.Examples.RootPayoffs.continuous_payoff, GameTheoryLib.Examples.RootPayoffs.isNashEquilibrium_state, GameTheoryLib.Examples.RootPayoffs.groupPayoff_lt_of_eq, GameTheoryLib.Examples.RootPayoffs.not_isEvolutionarilyStable_state}
+  \leanok
+  \uses{def:population-game, def:evolutionary-stability}
+  The payoffs $F(z) = (0,\, 3\sqrt{z_3} - z_2,\, -1)$ are continuous. The state $x = (1, 0, 0)$ is a Nash
+  equilibrium, and $y \cdot F(y) < x \cdot F(y)$ for every $y \ne x$ with
+  $y \cdot F(x) = x \cdot F(x)$. But $x$ is not evolutionarily stable. So
+  Theorem~\ref{thm:evolutionary-stability}(3) needs more than continuity.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  The other best replies to $x$ do not use the third action, so $y \cdot F(y) = -y_2^2 < 0$. Close to $x$,
+  take the states $(1 - s - s^2, s, s^2)$, which earn $s^2$ on average, while $x$ earns zero.
 \end{proof}
 
 \begin{theorem}[Stability in random matching]
@@ -255,13 +270,47 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   If it stayed nearby, the share of $a$ would grow exponentially.
 \end{proof}
 
+\section{Equilibria with an entropy reward}
+
+\begin{definition}[Logit equilibrium]
+  \label{def:logit-equilibrium}
+  \lean{GameTheoryLib.MathlibExtras.entropy, GameTheoryLib.MathlibExtras.gibbs, GameTheoryLib.PopulationGame.IsLogitEquilibrium}
+  \leanok
+  \uses{def:population-game}
+  Let $H(x) = -\sum_a x_a \log x_a$ and $\eta > 0$. A state $x$ is a \emph{logit equilibrium} if
+  $y \cdot F(x) + \eta H(y) \le x \cdot F(x) + \eta H(x)$ for every $y$~\cite{McKelveyPalfrey1995}.
+\end{definition}
+
+\begin{theorem}[Existence, uniqueness and limits]
+  \label{thm:logit-equilibrium}
+  \lean{GameTheoryLib.MathlibExtras.iConvexComb_add_entropy_le, GameTheoryLib.MathlibExtras.eq_gibbs_of_le, GameTheoryLib.PopulationGame.isLogitEquilibrium_iff, GameTheoryLib.PopulationGame.exists_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsContractive.existsUnique_isLogitEquilibrium, GameTheoryLib.PopulationGame.IsLogitEquilibrium.groupPayoff_le, GameTheoryLib.PopulationGame.isNashEquilibrium_of_tendsto_isLogitEquilibrium}
+  \leanok
+  \uses{def:logit-equilibrium, thm:contractive-games}
+  Let there be $n \ge 1$ actions.
+  \begin{enumerate}
+    \item A state is a logit equilibrium if and only if $x_a$ is proportional to $e^{F_a(x)/\eta}$.
+    \item If payoffs are continuous, then a logit equilibrium exists. If the game is also contractive, then
+          there is exactly one.
+    \item At a logit equilibrium, $y \cdot F(x) \le x \cdot F(x) + \eta \log n$ for every $y$. For continuous
+          payoffs, limits of logit equilibria for $\eta \to 0$ are Nash equilibria.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  The objective of $y$ is a constant minus $\eta$ times the relative entropy of $y$ with respect to the
+  distribution in the first part. Brouwer's theorem gives a fixed point. If there are two equilibria of a
+  contractive game, then the sum of their inequalities shows that each is a best reply to the other, and
+  best replies are unique. The last part holds because $0 \le H \le \log n$.
+\end{proof}
+
 \section{Examples}
 
 \begin{theorem}[No common barrier]
   \label{thm:no-common-barrier}
   \lean{GameTheoryLib.Examples.NoCommonBarrier.resistsMutants_state, GameTheoryLib.Examples.NoCommonBarrier.not_isEvolutionarilyStable_state}
   \leanok
-  \uses{thm:evolutionary-stability, thm:ess-matching}
+  \uses{def:evolutionary-stability}
   For $F(x) = (0,\, -4 x_2^3,\, 5 x_2^2 - x_3)$, the state $(1, 0, 0)$ resists all mutants, but it is not
   evolutionarily stable. So the two notions differ outside random matching.
 \end{theorem}
@@ -309,4 +358,20 @@ and \leanmod{GameTheoryLib.Population.Stability} contains the notions of stabili
   In the state $y$, the equilibrium earns $\frac{w - l}{2} \sum_a (y_a - 1/3)^2$ more than the average.
   If $w \le l$ and all actions are in use, the relative entropy does not decrease, so it cannot tend to
   zero. If an action is not in use at time zero, it never appears.
+\end{proof}
+
+\begin{theorem}[Rock, paper, scissors with an entropy reward]
+  \label{thm:rps-logit}
+  \lean{GameTheoryLib.Examples.NoisyThrows.isLogitEquilibrium_center, GameTheoryLib.Examples.NoisyThrows.isContractive, GameTheoryLib.Examples.NoisyThrows.isLogitEquilibrium_iff_eq_center}
+  \leanok
+  \uses{thm:logit-equilibrium, thm:contractive-games}
+  A win yields $w$ and a loss costs $l$. For all $\eta \ge 0$, no group does better than the state
+  $(1/3, 1/3, 1/3)$ if $\eta$ times the entropy is added to the payoffs. If $w \ge l$ and $\eta > 0$, it is
+  the only logit equilibrium.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:logit-equilibrium}
+  The state is a Nash equilibrium, and it has the largest entropy. For $w \ge l$ the game is contractive.
 \end{proof}

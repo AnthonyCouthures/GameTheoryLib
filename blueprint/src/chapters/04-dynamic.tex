@@ -151,7 +151,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{prop:sign-cancellation}
   \lean{GameTheoryLib.Examples.SignCancellation.openLoop_upperValue, GameTheoryLib.Examples.SignCancellation.feedback_upperValue, GameTheoryLib.Examples.SignCancellation.feedback_lt_openLoop}
   \leanok
-  \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
+  \uses{def:adversary-guarantees, def:security-values}
   Consider the two-stage sign cancellation game on $X = \mathrm{Option\ Bool}$
   with $U = W = \mathrm{Bool}$, zero stage costs, and terminal cost $1$ for a
   nonzero residual ($\mathrm{some}\ b$) and $0$ for zero ($\mathrm{none}$):
@@ -169,7 +169,7 @@ This chapter develops Phase~3 of GameTheoryLib:
 
 \begin{proof}
   \leanok
-  \uses{thm:refinement-guarantees, prop:matching-pennies-no-pure}
+  \uses{def:adversary-guarantees}
   Under open-loop play the total cost equals the matching-pennies cost of
   $(u_1, w_0)$; for any fixed plan $p$, setting $w_0 = p_1(())$ forces terminal
   cost $1$, giving upper value $1$. Under state feedback, the single law
@@ -423,6 +423,30 @@ This chapter develops Phase~3 of GameTheoryLib:
   subgame.
 \end{proof}
 
+\begin{theorem}[Existence of feedback equilibria]
+  \label{thm:feedback-existence}
+  \lean{GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mem, GameTheoryLib.DynamicGame.exists_isFeedbackNash, GameTheoryLib.DynamicGame.exists_isFeedbackNash_of_mover, GameTheoryLib.DynamicGame.exists_isFeedbackSaddle_of_mem, GameTheoryLib.DynamicGame.exists_isFeedbackSaddle}
+  \leanok
+  \uses{thm:feedback-nash-verification, thm:feedback-saddle-verification}
+  \begin{enumerate}
+    \item If for all $t$, $x$ and continuation values the stage game has a pure Nash equilibrium, then the
+          dynamic game has a feedback Nash equilibrium. It is enough to consider sets $K_s$ of
+          continuation values with $g \in K_T$, if the values of the chosen equilibria for $v \in K_{t+1}$
+          are in $K_t$.
+    \item The same is true for saddle points and feedback saddles.
+    \item Suppose that at each $t$ and $x$ only the action of one player affects the next state and the
+          costs, and that all players have finitely many actions. Then the game has a feedback Nash
+          equilibrium.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Choose the equilibria and define $V$ by backward induction, starting from $V_T = g$. Then apply
+  Theorems~\ref{thm:feedback-nash-verification} and~\ref{thm:feedback-saddle-verification}. In the last
+  case, the mover chooses an action with the lowest cost, and no other player can change any cost.
+\end{proof}
+
 \begin{proposition}[Open-loop versus feedback Nash equilibria in backup power]
   \label{prop:backup-power}
   \lean{GameTheoryLib.Examples.BackupPower.plan_nash, GameTheoryLib.Examples.BackupPower.outage_off_path, GameTheoryLib.Examples.BackupPower.plan_not_nash_at_outage, GameTheoryLib.Examples.BackupPower.feedback_nash}
@@ -465,7 +489,6 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{def:controlled-invariance}
   \lean{GameTheoryLib.Invariance.controlledPre, GameTheoryLib.Invariance.IsControlledInvariant, GameTheoryLib.Invariance.safetySet, GameTheoryLib.Invariance.reachSet}
   \leanok
-  \uses{def:dynamic-game}
   Let $f : X \times U \times W \to X$ be a stationary transition and
   $S, D \subseteq X$ be constraint and target sets~\cite[\S5.1]{BlanchiniMiani2015}.
   \begin{enumerate}
@@ -558,7 +581,7 @@ This chapter develops Phase~3 of GameTheoryLib:
   \label{thm:invariant-cover}
   \lean{GameTheoryLib.Invariance.safeRegion, GameTheoryLib.Invariance.CanMaintainWith, GameTheoryLib.Invariance.CanMaintainWith.isControlledInvariant, GameTheoryLib.Invariance.canMaintainWith_iff_cover, GameTheoryLib.DynamicGame.trajectory_mem_of_invariant_code}
   \leanok
-  \uses{def:observation-refinement, def:controlled-invariance}
+  \uses{def:observation-refinement, def:controlled-invariance, def:adversary-guarantees}
   For a stationary transition $f : X \times U \times W \to X$ and set
   $S \subseteq X$, define the \emph{safe region} of control $u \in U$ by
   $C_u = \{x \in S : \forall w \in W,\, f(x, u, w) \in S\}$. Say that $S$

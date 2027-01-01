@@ -1,12 +1,6 @@
 name = "GameTheoryLib"
 defaultTargets = ["GameTheoryLib"]
-
-[leanOptions]
-pp.unicode.fun = true
-relaxedAutoImplicit = false
-weak.linter.mathlibStandardSet = true
-weak.linter.style.header = false
-maxSynthPendingDepth = 3
+testDriver = "tests"
 
 [[require]]
 name = "mathlib"
@@ -17,5 +11,19 @@ rev = "v4.36.0"
 name = "GameTheoryLib"
 # Reject unfinished proofs in this library, including anonymous examples.
 moreLeanArgs = ["-EhasSorry"]
-# Check the examples on every build without pulling them into `import GameTheoryLib`.
+# Check the examples and papers on every build without pulling them into `import GameTheoryLib`.
 globs = ["GameTheoryLib.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "tests"
+# Keep consumer suites and tutorials on default downstream Lean options (matching MathlibTest).
+moreLeanArgs = ["-EhasSorry"]
+globs = ["tests.+"]
+allowNonModules = true

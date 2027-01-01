@@ -25,7 +25,9 @@ function sources(dir) {
 function fingerprint() {
   const hash = createHash('sha256')
   for (const file of ['lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'GameTheoryLib.lean',
-    ...sources('GameTheoryLib').sort(), 'website/Inspect.lean']) {
+    ...sources('GameTheoryLib').sort(), 'website/Inspect.lean',
+    // The inspector prints the statements of the results listed here.
+    'scripts/paper-report/sample/paper.json', 'scripts/paper-report/cmop11/paper.json']) {
     hash.update(file + '\0' + read(file) + '\0')
   }
   return hash.digest('hex')
@@ -99,7 +101,11 @@ function parseInspectOutput(output, digest) {
     m.items.sort((a, b) => a.line - b.line || a.id.localeCompare(b.id, 'en'))
     for (const d of m.items) {
       // Only draw local edges between declarations in the catalog.
-      d.uses = [...new Set(d.uses.filter(id => id !== d.id && ids.has(id)))].sort()
+      for (const key of ['uses', 'resolvedUses', 'statementUses']) {
+        d[key] = [...new Set(d[key].filter(id => id !== d.id && ids.has(id)))].sort()
+      }
+      // new Set(undefined) would silently turn missing evidence into a checked empty list.
+      if (!Array.isArray(d.axioms)) throw new Error('Missing axiom list for ' + d.id)
       d.axioms = [...new Set(d.axioms)].sort()
     }
   }
@@ -144,7 +150,10 @@ function serialize(data) {
         lines.push(`          "kind": ${j(d.kind)},`)
         lines.push(`          "line": ${d.line},`)
         lines.push(`          "doc": ${j(d.doc)},`)
+        if (d.statement) lines.push(`          "statement": ${j(d.statement)},`)
         lines.push(`          "uses": ${j(d.uses)},`)
+        lines.push(`          "resolvedUses": ${j(d.resolvedUses)},`)
+        lines.push(`          "statementUses": ${j(d.statementUses)},`)
         lines.push(`          "axioms": ${j(d.axioms)}`)
         lines.push(`        }${di + 1 < m.items.length ? ',' : ''}`)
       })
@@ -158,14 +167,26 @@ function serialize(data) {
   return lines.join('\n') + '\n'
 }
 
-// After lake build, refresh the gitignored snapshot if it is missing or changed.
-export async function refreshCatalogAsync(leanEnv) {
+/** Check whether `website/catalog.json` already matches the current Lean source digest. */
+export function hasFreshCatalog() {
+  if (!existsSync(root + snapshot)) return false
+  try {
+    return JSON.parse(read(snapshot)).digest === fingerprint()
+  } catch {
+    return false
+  }
+}
+
+// After lake build, refresh the gitignored snapshot if missing, stale, or forced.
+export async function refreshCatalogAsync(leanEnv, force = false) {
+  if (!force && hasFreshCatalog()) return false
   const actual = await inspectAsync(fingerprint(), leanEnv)
   const next = serialize(actual)
   const prev = existsSync(root + snapshot) ? read(snapshot) : null
   if (next !== prev) {
     writeFileSync(root + snapshot, next)
   }
+  return true
 }
 
 export function searchIndex({ chapters, items }) {
@@ -251,7 +272,11 @@ export function catalog(rebuild = false) {
   for (const d of items) for (const dep of d.dependencies) dep.usedBy.push(d)
   const chapters = files.filter(m => m.items.length)
   for (const f of files) f.items = f.items.map(d => byId.get(d.id))
-  chapters.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'en'))
+  chapters.sort((a, b) =>
+    (pillarOrder[a.pillar] ?? 900) - (pillarOrder[b.pillar] ?? 900)
+    || a.order - b.order
+    || a.name.localeCompare(b.name, 'en')
+  )
   // Paper maps stay searchable and auditable without owning a workbench pillar.
   const pillars = [...new Set(chapters.filter(m => m.role !== 'paper').map(m => m.pillar))]
   if (rebuild) writeFileSync(root + snapshot, serialize(data))

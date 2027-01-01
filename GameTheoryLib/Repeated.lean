@@ -1,16 +1,18 @@
 module
 
 public import GameTheoryLib.Repeated.Approachability
+public import GameTheoryLib.Repeated.Discounted
 public import GameTheoryLib.Repeated.IncompleteInformation
 public import GameTheoryLib.Repeated.Learning
 public import GameTheoryLib.Repeated.NoRegret
+public import GameTheoryLib.Repeated.PrivateMonitoring
+public import GameTheoryLib.Repeated.PublicMonitoring
 public import GameTheoryLib.Repeated.Stochastic
+public import GameTheoryLib.Repeated.StochasticFolk
 
 /-!
 # Repeated and stochastic games
 
-Stationary optimal strategies for discounted zero-sum stochastic games, values
-of stationary policies with any number of players, finite-time guarantees for
-learning from repeated play, strategies that approach a target set, and zero-sum
-play against an opponent with private information.
+Repeated and stochastic folk theorems, public and private monitoring, learning,
+approachability and zero-sum play with private information.
 -/
