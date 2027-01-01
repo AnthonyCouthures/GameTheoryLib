@@ -1,5 +1,6 @@
 import { brand } from '../../website/lib/brand.mjs'
 import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
+import { GRAPH_VIEW_JS } from './graph-view.mjs'
 import { getReferences, linkFindings } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
 import { modalAudit } from './verification.mjs'
@@ -414,9 +415,9 @@ export function renderHtmlReport(
     .bp-toolbar button:hover { border-color: var(--accent); color: var(--accent) }
     .bp-open-full { border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 10px; background: var(--wash-plum); color: var(--plum); font: 600 .82rem var(--sans); text-decoration: none }
     .bp-open-full:hover { border-color: var(--accent); color: var(--accent); text-decoration: none }
-    .bp-stage { position: relative; min-height: 360px; max-height: 640px; overflow: hidden; background: var(--bg); cursor: grab; user-select: none }
+    .bp-stage { position: relative; height: 480px; overflow: hidden; background: var(--bg); cursor: grab; user-select: none }
     .bp-stage.panning { cursor: grabbing }
-    .bp-canvas { transform-origin: 0 0; display: inline-block; padding: 12px }
+    .bp-canvas { position: absolute; top: 0; left: 0; transform-origin: 0 0 }
     .bp-svg { display: block }
     .bp-edge { fill: none; stroke: var(--edge); stroke-width: 1.45; color: var(--edge); transition: opacity .15s, stroke .15s }
     .bp-node { cursor: pointer; transition: opacity .15s }
@@ -426,9 +427,9 @@ export function renderHtmlReport(
     .bp-edge.is-focused { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#bp-arrow-accent) }
     .bp-label { font: 600 11.5px var(--sans); text-anchor: middle; dominant-baseline: central; pointer-events: none }
 
-    .bp-legend { position: absolute; top: 10px; left: 10px; z-index: 10; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 11px; font-size: .78rem; box-shadow: 0 4px 14px rgba(0,0,0,.08); max-width: 280px }
+    .bp-legend { padding: 7px 14px; border-bottom: 1px solid var(--line); font-size: .78rem }
     .bp-legend summary { cursor: pointer; font-weight: 700; color: var(--plum); list-style: none }
-    .bp-legend-rows { display: grid; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line) }
+    .bp-legend-rows { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-top: 7px }
     .bp-legend-row { display: flex; align-items: center; gap: 8px }
 
     /* Errata / Findings Cards */
@@ -541,8 +542,8 @@ export function renderHtmlReport(
     }
     @media print {
       header.topbar, .bp-toolbar, .bp-legend, .copy-btn, dialog.bp-modal { display: none !important }
-      .bp-stage { min-height: 0; max-height: none; overflow: visible }
-      .bp-canvas { display: block; transform: none !important }
+      .bp-stage { height: auto !important; overflow: visible }
+      .bp-canvas { position: static; transform: none !important }
       .bp-svg { max-width: 100%; height: auto }
       body { font-size: 11pt }
       .erratum-card, .bp-shell { break-inside: avoid }
@@ -616,24 +617,24 @@ export function renderHtmlReport(
           </select>
           <button type="button" id="bp-zoom-in" title="Zoom in">+</button>
           <button type="button" id="bp-zoom-out" title="Zoom out">−</button>
-          <button type="button" id="bp-fit">Fit</button>
+          <button type="button" id="bp-fit" title="Show the whole graph">Fit</button>
           <button type="button" id="bp-reset">Reset focus</button>
           ${graphHref ? `<a class="bp-open-full" href="${esc(graphHref)}">Full-screen graph ↗</a>` : ''}
-          <span style="margin-left:auto;color:var(--muted)">Click any box or ellipse to inspect its statement</span>
+          <span style="margin-left:auto;color:var(--muted)">Drag to move · click a node for its statement</span>
         </div>
+        <details class="bp-legend">
+          <summary>Blueprint Legend ▾</summary>
+          <div class="bp-legend-rows">
+            <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Definition / assumption</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Theorem / lemma / remark</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.5"/></svg> Proved as stated</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/></svg> Proved (fixed / qualified)</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/></svg> Refuted (counterexample)</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/></svg> Out of scope / conjecture</div>
+            <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.5"/></svg> GameTheoryLib foundation</div>
+          </div>
+        </details>
         <div class="bp-stage" id="bp-stage">
-          <details class="bp-legend">
-            <summary>Blueprint Legend ▾</summary>
-            <div class="bp-legend-rows">
-              <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Definition / assumption</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/></svg> Theorem / lemma / remark</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.5"/></svg> Proved as stated</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/></svg> Proved (fixed / qualified)</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#fecdd3" stroke="#be123c" stroke-width="1.5"/></svg> Refuted (counterexample)</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><ellipse cx="17" cy="8" rx="15" ry="6.5" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3"/></svg> Out of scope / conjecture</div>
-              <div class="bp-legend-row"><svg width="34" height="16"><rect x="2" y="2" width="30" height="12" rx="2" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.5"/></svg> GameTheoryLib foundation</div>
-            </div>
-          </details>
           <div class="bp-canvas" id="bp-canvas">${svg}</div>
         </div>
       </div>
@@ -739,25 +740,11 @@ export function renderHtmlReport(
     const modalBody = document.getElementById('modal-body');
     const nodes = [...document.querySelectorAll('.bp-node')];
     const edges = [...document.querySelectorAll('.bp-edge')];
-    let scale = 1, fitScale = 1, tx = 0, ty = 0;
-
-    function applyTransform() { canvas.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')'; }
-    function fitGraph() {
-      const svg = canvas.querySelector('svg');
-      if (!svg) return;
-      const w = parseFloat(svg.getAttribute('width')) || 800;
-      const h = parseFloat(svg.getAttribute('height')) || 400;
-      const sw = stage.clientWidth - 24, sh = Math.max(340, stage.clientHeight - 24);
-      scale = fitScale = Math.min(1.15, sw / w, sh / h);
-      tx = Math.max(12, (stage.clientWidth - w * scale) / 2);
-      ty = 12;
-      applyTransform();
-    }
-    fitGraph();
-
-    document.getElementById('bp-zoom-in').onclick = () => { scale = Math.min(2.4, scale * 1.18); applyTransform(); };
-    document.getElementById('bp-zoom-out').onclick = () => { scale = Math.max(Math.min(0.35, fitScale), scale / 1.18); applyTransform(); };
-    document.getElementById('bp-fit').onclick = fitGraph;
+    ${GRAPH_VIEW_JS}
+    const view = graphView(stage, canvas, { pad: 12, maxStart: 1.15, autoHeight: { target: 640, max: 760 } });
+    document.getElementById('bp-zoom-in').onclick = () => view.zoom(1.25);
+    document.getElementById('bp-zoom-out').onclick = () => view.zoom(1 / 1.25);
+    document.getElementById('bp-fit').onclick = view.fit;
     document.getElementById('btn-print').onclick = () => window.print();
     ${themeScript ? '' : `const themeEl = document.getElementById('theme');
     if (themeEl) themeEl.onclick = () => {
@@ -765,18 +752,6 @@ export function renderHtmlReport(
       document.documentElement.dataset.theme = next;
       try { localStorage.setItem('theme', next); } catch {}
     };`}
-
-    let drag = null;
-    stage.addEventListener('pointerdown', e => {
-      if (e.target.closest('.bp-node, .bp-legend')) return;
-      drag = { x: e.clientX - tx, y: e.clientY - ty };
-      stage.classList.add('panning');
-    });
-    window.addEventListener('pointermove', e => {
-      if (!drag) return;
-      tx = e.clientX - drag.x; ty = e.clientY - drag.y; applyTransform();
-    });
-    window.addEventListener('pointerup', () => { drag = null; stage.classList.remove('panning'); });
 
     function collectCone(startId) {
       const keep = new Set([startId]);
@@ -802,6 +777,8 @@ export function renderHtmlReport(
         el.classList.toggle('is-focused', on);
         el.setAttribute('marker-end', on ? 'url(#bp-arrow-accent)' : 'url(#bp-arrow)');
       }
+      const shown = nodes.filter(el => keep.has(el.dataset.nodeId));
+      view.reveal(shown.sort((a, b) => (b.dataset.nodeId === id) - (a.dataset.nodeId === id)));
     }
 
     function clearFocus() {
@@ -815,6 +792,7 @@ export function renderHtmlReport(
       document.getElementById('bp-search').value = '';
       document.getElementById('bp-filter').value = 'all';
       clearFocus();
+      view.reset();
     };
 
     function applyFilter() {
@@ -830,6 +808,7 @@ export function renderHtmlReport(
       }
       for (const el of nodes) el.classList.toggle('is-dimmed', !match.has(el.dataset.nodeId));
       for (const el of edges) el.classList.toggle('is-dimmed', !(match.has(el.dataset.from) && match.has(el.dataset.to)));
+      view.reveal(nodes.filter(el => match.has(el.dataset.nodeId)));
     }
     document.getElementById('bp-search').oninput = applyFilter;
     document.getElementById('bp-filter').onchange = applyFilter;
