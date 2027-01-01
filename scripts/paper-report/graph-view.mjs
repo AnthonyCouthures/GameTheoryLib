@@ -32,7 +32,9 @@ export const GRAPH_VIEW_JS = String.raw`function graphView(stage, canvas, opts) 
       if (opts.autoHeight) {
         const { target, max } = opts.autoHeight;
         const s = Math.min(opts.maxStart, Math.max(READABLE, Math.min(sw / w, (target - 2 * pad) / h)));
-        stage.style.height = Math.min(max, Math.ceil(h * s + 2 * pad)) + 'px';
+        // On a touch screen, leave room beside the graph for the finger that scrolls the page.
+        const room = window.matchMedia('(pointer: coarse)').matches ? 0.75 * window.innerHeight : max;
+        stage.style.height = Math.floor(Math.min(max, room, Math.ceil(h * s + 2 * pad))) + 'px';
       }
       fitScale = Math.min(opts.maxStart, sw / w, (stage.clientHeight - padTop() - pad) / h);
       lastW = stage.clientWidth;

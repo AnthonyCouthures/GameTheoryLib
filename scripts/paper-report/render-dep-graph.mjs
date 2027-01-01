@@ -708,6 +708,8 @@ export function renderDepGraphHtml(
   }
 
   applyVisibility();
+  // The node count just written can wrap the toolbar, which shrinks the stage.
+  view.reset();
   if (location.hash.length > 1) {
     const target = decodeURIComponent(location.hash.slice(1));
     if (DATA.nodes[target]) enterFocus(target, 'both');

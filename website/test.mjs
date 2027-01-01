@@ -985,14 +985,14 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
 
 test('report graphs start readable on a phone and whole on a desktop', () => {
   // Just enough of a stage to measure: the real gestures need a browser.
-  const open = (width, [w, h], opts) => {
+  const open = (width, [w, h], opts, coarse = width < 700) => {
     const stage = {
       style: {}, clientWidth: width, classList: { add() {}, remove() {} }, addEventListener() {},
       get clientHeight() { return parseFloat(this.style.height ?? 450) },
     }
     const svg = { getAttribute: name => ({ width: w, height: h })[name] }
     const canvas = { style: {}, querySelector: () => svg }
-    const context = { window: { addEventListener() {} }, ResizeObserver: class { observe() {} } }
+    const context = { window: { addEventListener() {}, innerHeight: 800, matchMedia: () => ({ matches: coarse }) }, ResizeObserver: class { observe() {} } }
     const view = vm.runInNewContext('(() => {' + GRAPH_VIEW_JS + '; return graphView })()', context)(stage, canvas, opts)
     const at = () => canvas.style.transform.match(/-?[\d.]+/g).map(Number)
     return { stage, view, at }
@@ -1012,6 +1012,8 @@ test('report graphs start readable on a phone and whole on a desktop', () => {
   assert.ok(1190 * phone.at()[2] <= 353, 'Fit shows the whole graph')
   phone.view.reset()
   assert.equal(phone.at()[2], scale)
+
+  assert.equal(open(353, [536, 4072], report).stage.clientHeight, 600, 'A tall graph leaves room to scroll the page')
 
   const [dx, dy, desk] = open(1078, cmop11, report).at()
   assert.ok(dx >= 12 && dy >= 12 && 1190 * desk <= 1078 - 24, 'The whole graph shows on a desktop')
