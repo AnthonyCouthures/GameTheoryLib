@@ -61,17 +61,28 @@ export function linkFindings(manifest) {
   return { resultOf, findingsOf }
 }
 
-/** Escape plain text for safe inclusion inside BibTeX `{...}` field values. */
+const BIB_ESC = {
+  '\\': '\\textbackslash{}',
+  '{': '\\{',
+  '}': '\\}',
+  '%': '\\%',
+  '&': '\\&',
+  '#': '\\#',
+  '_': '\\_',
+  '$': '\\$',
+}
+
+/** Escape plain text for safe inclusion inside BibTeX `{...}` field values (single pass). */
 function bibEsc(s) {
+  return String(s ?? '').replace(/[\\{}%&#_$]/g, ch => BIB_ESC[ch])
+}
+
+/** Keep verbatim `url`/`doi` fields intact while preventing newlines or unbalanced braces. */
+function bibVerbatim(s) {
   return String(s ?? '')
-    .replaceAll('\\', '\\textbackslash{}')
-    .replaceAll('{', '\\{')
-    .replaceAll('}', '\\}')
-    .replaceAll('%', '\\%')
-    .replaceAll('&', '\\&')
-    .replaceAll('#', '\\#')
-    .replaceAll('_', '\\_')
-    .replaceAll('$', '\\$')
+    .replace(/[\r\n]+/g, '')
+    .replaceAll('{', '%7B')
+    .replaceAll('}', '%7D')
 }
 
 function bibPages(s) {
@@ -112,8 +123,8 @@ export function renderBibtex(manifest) {
       paper.number && `  number  = {${bibEsc(paper.number)}},`,
       (paper.pages || paper.articleNumber) && `  pages   = {${bibPages(paper.pages || paper.articleNumber)}},`,
       paperYear && `  year    = {${paperYear}},`,
-      paper.doi && `  doi     = {${bibEsc(paper.doi)}},`,
-      paper.url && `  url     = {${bibEsc(paper.url)}},`,
+      paper.doi && `  doi     = {${bibVerbatim(paper.doi)}},`,
+      paper.url && `  url     = {${bibVerbatim(paper.url)}},`,
       '}',
     ].filter(Boolean)
     entries.push(lines.join('\n'))
@@ -128,7 +139,7 @@ export function renderBibtex(manifest) {
       manifest.formalizer && `  author  = {${bibEsc(manifest.formalizer)}},`,
       `  title   = {{Lean 4 formalization of \`\`${bibEsc(paper.title ?? manifest.title ?? 'the paper')}''}},`,
       `  year    = {${formalYear}},`,
-      `  url     = {${bibEsc(manifest.repo)}},`,
+      `  url     = {${bibVerbatim(manifest.repo)}},`,
       manifest.provenance?.license && `  license = {${bibEsc(manifest.provenance.license)}},`,
       '}',
     ].filter(Boolean)
@@ -141,8 +152,8 @@ export function renderBibtex(manifest) {
     `  title   = {{${bibEsc(projectMeta.title)}}},`,
     projectMeta.version && `  version = {${bibEsc(projectMeta.version)}},`,
     projectMeta.year && `  year    = {${bibEsc(projectMeta.year)}},`,
-    `  url     = {${bibEsc(projectMeta.pagesUrl || projectMeta.repo)}},`,
-    projectMeta.links?.doi && `  doi     = {${bibEsc(projectMeta.links.doi)}},`,
+    `  url     = {${bibVerbatim(projectMeta.pagesUrl || projectMeta.repo)}},`,
+    projectMeta.links?.doi && `  doi     = {${bibVerbatim(projectMeta.links.doi)}},`,
     '}',
   ].filter(Boolean)
   entries.push(gtlLines.join('\n'))

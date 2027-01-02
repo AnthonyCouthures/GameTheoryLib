@@ -933,7 +933,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness (verified)') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Copy BibTeX') && renderBibtex(manifest).includes('@article{'))
-    assert.ok(outputs['dep_graph.html'].includes('id="btn-export-svg"'))
+    assert.ok(outputs['dep_graph.html'].includes('id="btn-export-svg"') && outputs['dep_graph.html'].includes('XMLSerializer'))
     assert.equal(g.witnessAudit?.status, 'Verified')
     assert.deepEqual(validateManifest(manifest), [])
     const priv = generateReport({ manifest: { ...manifest, private: true }, inspect: catalogInspection(data) })
@@ -1065,19 +1065,25 @@ test('manifest validation, witness verification, BibTeX escaping, and inspect me
 
   // renderBibtex escaping, entry types (@inproceedings, @misc), comma/accented author keys, non-ISO auditDate.
   const confBib = renderBibtex({
-    repo: 'https://github.com/example/paper-lean',
+    repo: 'https://github.com/example/my_paper_lean',
     formalizer: 'Jane Doe',
     provenance: { auditDate: 'December 2026', license: 'Apache-2.0' },
     paper: {
-      title: '100% Optimal & #1_test $x$ {a}',
+      title: '100% Optimal & #1_test $x$ {a} \\phi',
       authors: ['Erdős, Paul ', 'Müller, Hans'],
       booktitle: 'Proc. FOCS',
       pages: '10–20',
+      doi: '10.1007/978-3-030-12345-6_1',
+      url: 'https://example.org/a_b?x=1&y=2',
       year: 2025,
     },
   })
   assert.match(confBib, /@inproceedings\{erdos2025,/)
-  assert.ok(confBib.includes('100\\% Optimal \\& \\#1\\_test \\$x\\$ \\{a\\}'))
+  assert.ok(confBib.includes('100\\% Optimal \\& \\#1\\_test \\$x\\$ \\{a\\} \\textbackslash{}phi'))
+  assert.ok(!confBib.includes('\\textbackslash\\{\\}'))
+  assert.ok(confBib.includes('doi     = {10.1007/978-3-030-12345-6_1}'))
+  assert.ok(confBib.includes('url     = {https://example.org/a_b?x=1&y=2}'))
+  assert.ok(confBib.includes('url     = {https://github.com/example/my_paper_lean}'))
   assert.ok(confBib.includes('pages   = {10--20}'))
   assert.match(confBib, /@software\{erdos2025lean,[\s\S]*year\s*=\s*\{2026\}/)
   const preprintBib = renderBibtex({ paper: { title: 'Draft', authors: ['A. Smith '], year: 2027 } })
