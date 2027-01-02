@@ -423,7 +423,10 @@ export const CARDS_JS = `
         else if (!location.hash && current) close();
       });
       const choose = id => {
-        if (foundations.has(id)) source.get(id).querySelector('a').click();
+        if (foundations.has(id)) {
+          const href = source.get(id).querySelector('a')?.getAttribute('href');
+          if (href) window.open(href, '_blank', 'noopener');
+        }
         else if (id === current) clear();
         else if (show(id)) history.pushState(null, '', '#proof-' + encodeURIComponent(id));
       };
