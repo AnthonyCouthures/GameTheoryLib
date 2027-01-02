@@ -149,7 +149,9 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
     prov.nonVacuityWitness?.leanDecl && (() => {
       const w = prov.nonVacuityWitness
       const u = repoBlobUrl(manifest, w.file, w.line)
-      return `- **Non-vacuity witness:** ${u ? `[\`${w.leanDecl}\`](${u})` : `\`${w.leanDecl}\``}${w.note ? ` — ${w.note}` : ''}`
+      const wa = graph.witnessAudit
+      const tag = wa ? ` *(${wa.status}: ${wa.detail})*` : ''
+      return `- **Non-vacuity witness:** ${u ? `[\`${w.leanDecl}\`](${u})` : `\`${w.leanDecl}\``}${tag}${w.note ? ` — ${w.note}` : ''}`
     })(),
     prov.errataStatus && `- **Errata / author status:** ${prov.errataStatus}`,
     prov.license && `- **License:** ${prov.license}`,

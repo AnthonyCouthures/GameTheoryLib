@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 789 508" width="789" height="508" role="img" aria-label="Paper formalization dependency graph" class="bp-svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 721 408" width="721" height="408" role="img" aria-label="Paper formalization dependency graph" class="bp-svg">
 <defs>
   <marker id="bp-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="6.5" refY="4" viewBox="0 0 10 8" orient="auto">
     <path d="M0.5 0.8 L9 4 L0.5 7.2 L2.2 4 Z" fill="#57606a"/>
@@ -9,85 +9,85 @@
   .bp-edge { fill: none; stroke: #57606a; stroke-width: 1.45; }
   .bp-label { font-size: 11.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 </style>
-<rect x="0" y="0" width="789" height="508" rx="8" fill="#ffffff"/>
+<rect x="0" y="0" width="721" height="408" rx="8" fill="#ffffff"/>
 <g class="bp-lib-cluster">
-  <rect x="14.0" y="6.0" width="761.0" height="82.0" rx="8" fill="#faf7fc" stroke="#cbbbc8" stroke-dasharray="4,3" stroke-width="1.2"/>
-  <text x="24.0" y="18.0" font-size="9.5" font-weight="700" fill="#4d227a" letter-spacing="0.04em">GAMETHEORYLIB FOUNDATIONS</text>
+  <rect x="4.0" y="0.0" width="713.0" height="82.0" rx="8" fill="#faf7fc" stroke="#cbbbc8" stroke-dasharray="4,3" stroke-width="1.2"/>
+  <text x="14.0" y="12.0" font-size="9.5" font-weight="700" fill="#4d227a" letter-spacing="0.04em">GAMETHEORYLIB FOUNDATIONS</text>
 </g>
 <g class="bp-edges">
-  <path class="bp-edge" d="M 412.5 179.0 C 412.5 201.0, 564.5 208.5, 564.5 230.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 376.5 179.0 C 376.5 201.0, 208.5 208.5, 208.5 230.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 394.5 179.0 C 394.5 201.0, 378.5 208.5, 378.5 230.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 208.5 281.0 C 208.5 303.0, 487.5 310.5, 487.5 332.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 115.0 77.0 C 39.9 149.0, 394.4 261.5, 469.5 333.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 324.0 74.0 C 411.0 146.0, 592.5 261.5, 505.5 333.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 518.0 74.0 C 518.0 96.9, 394.5 105.6, 394.5 128.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 689.5 74.0 C 745.9 146.0, 571.9 362.6, 515.5 434.6" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 378.5 281.0 C 378.5 303.0, 317.5 310.5, 317.5 332.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 317.5 383.0 C 317.5 405.0, 286.5 412.5, 286.5 434.5" marker-end="url(#bp-arrow)"/>
-  <path class="bp-edge" d="M 487.5 383.0 C 487.5 405.0, 497.5 412.6, 497.5 434.6" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M388.5 151V150C388.5 162.5 524.5 162.5 524.5 175V180.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M352.5 151V150C352.5 162.5 200.5 162.5 200.5 175V180.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M370.5 151V150C370.5 162.5 354.5 162.5 354.5 175V180.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M200.5 231V230C200.5 242.5 283.5 242.5 283.5 255V261.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M105 71V70C105 87 270 87 270 104V150C270 167 101.5 167 101.5 184V230C101.5 242.5 247.5 242.5 247.5 255V261.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M298 68V70C298 87 290 87 290 104V150C290 167 121.5 167 121.5 184V230C121.5 242.5 265.5 242.5 265.5 255V260.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M476 68V70C476 82.5 370.5 82.5 370.5 95V100.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M631.5 68V70C631.5 87 451 87 451 104V150C451 167 619.5 167 619.5 184V230C619.5 247 514.5 247 514.5 264V310C514.5 322.5 473.5 322.5 473.5 335V340.6" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M354.5 231V230C354.5 242.5 419.5 242.5 419.5 255V260.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M419.5 311V310C419.5 322.5 260.5 322.5 260.5 335V340.5" marker-end="url(#bp-arrow)"/>
+  <path class="bp-edge" d="M265.5 311V310C265.5 322.5 455.5 322.5 455.5 335V340.6" marker-end="url(#bp-arrow)"/>
 </g>
 <g class="bp-nodes">
   <g class="bp-node bp-status-proved">
     <title>Beliefs &amp; FPP — Proved as stated (GameTheoryLib.StrategicGame.HasFictitiousPlayProperty)</title>
-    <rect class="bp-shape" x="330.0" y="132.0" width="129.0" height="46.0" rx="4" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
-    <text class="bp-label" x="394.5" y="155.0" fill="#0b3d1a">Beliefs &amp; FPP</text>
+    <rect class="bp-shape" x="306.0" y="104.0" width="129.0" height="46.0" rx="4" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="370.5" y="127.0" fill="#0b3d1a">Beliefs &amp; FPP</text>
   </g>
   <g class="bp-node bp-status-proved">
     <title>Lemma 1 — Proved as stated (GameTheoryLib.Papers.MondererShapley1996b.lemma1)</title>
-    <ellipse class="bp-shape" cx="208.5" cy="257.0" rx="63.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
-    <text class="bp-label" x="208.5" y="257.0" fill="#0b3d1a">Lemma 1</text>
+    <ellipse class="bp-shape" cx="200.5" cy="207.0" rx="63.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="200.5" y="207.0" fill="#0b3d1a">Lemma 1</text>
   </g>
   <g class="bp-node bp-status-counterexample">
     <title>Eq. (1.6) Bound — Refuted (counterexample proved) (GameTheoryLib.Examples.FictitiousPlayStep.exists_isFictitiousPlay_rise_lt)</title>
-    <ellipse class="bp-shape" cx="564.5" cy="257.0" rx="79.0" ry="23.0" fill="#fecdd3" stroke="#be123c" stroke-width="1.8"/>
-    <text class="bp-label" x="564.5" y="257.0" fill="#6b0b22">Eq. (1.6) Bound</text>
+    <ellipse class="bp-shape" cx="524.5" cy="207.0" rx="79.0" ry="23.0" fill="#fecdd3" stroke="#be123c" stroke-width="1.8"/>
+    <text class="bp-label" x="524.5" y="207.0" fill="#6b0b22">Eq. (1.6) Bound</text>
   </g>
   <g class="bp-node bp-status-proved">
     <title>Theorem A — Proved as stated (GameTheoryLib.Papers.MondererShapley1996b.theoremA)</title>
-    <ellipse class="bp-shape" cx="487.5" cy="359.0" rx="63.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
-    <text class="bp-label" x="487.5" y="359.0" fill="#0b3d1a">Theorem A</text>
+    <ellipse class="bp-shape" cx="265.5" cy="287.0" rx="63.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="265.5" y="287.0" fill="#0b3d1a">Theorem A</text>
   </g>
   <g class="bp-node bp-status-proved">
     <title>Remark 1 (Miyasawa) — Proved as stated (GameTheoryLib.Papers.MondererShapley1996b.remark1)</title>
-    <ellipse class="bp-shape" cx="506.5" cy="461.0" rx="94.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
-    <text class="bp-label" x="506.5" y="461.0" fill="#0b3d1a">Remark 1 (Miyasawa)</text>
+    <ellipse class="bp-shape" cx="464.5" cy="367.0" rx="94.0" ry="23.0" fill="#9cec8b" stroke="#1a7f37" stroke-width="1.8"/>
+    <text class="bp-label" x="464.5" y="367.0" fill="#0b3d1a">Remark 1 (Miyasawa)</text>
   </g>
   <g class="bp-node bp-status-fixed">
     <title>Remark 2 (Ties) — Proved (corrected / extra hypothesis) (GameTheoryLib.Papers.MondererShapley1996b.remark2)</title>
-    <ellipse class="bp-shape" cx="378.5" cy="257.0" rx="79.0" ry="23.0" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
-    <text class="bp-label" x="378.5" y="257.0" fill="#5c2b06">Remark 2 (Ties)</text>
+    <ellipse class="bp-shape" cx="354.5" cy="207.0" rx="79.0" ry="23.0" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+    <text class="bp-label" x="354.5" y="207.0" fill="#5c2b06">Remark 2 (Ties)</text>
   </g>
   <g class="bp-node bp-status-counterexample">
     <title>Remark 3 (FPPS) — Refuted (counterexample proved) (GameTheoryLib.Papers.MondererShapley1996b.remark3)</title>
-    <ellipse class="bp-shape" cx="317.5" cy="359.0" rx="79.0" ry="23.0" fill="#fecdd3" stroke="#be123c" stroke-width="1.8"/>
-    <text class="bp-label" x="317.5" y="359.0" fill="#6b0b22">Remark 3 (FPPS)</text>
+    <ellipse class="bp-shape" cx="419.5" cy="287.0" rx="79.0" ry="23.0" fill="#fecdd3" stroke="#be123c" stroke-width="1.8"/>
+    <text class="bp-label" x="419.5" y="287.0" fill="#6b0b22">Remark 3 (FPPS)</text>
   </g>
   <g class="bp-node bp-status-out_of_scope">
     <title>Remark 3 Conjectures — Not formalized / out of scope</title>
-    <ellipse class="bp-shape" cx="286.5" cy="461.0" rx="98.0" ry="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
-    <text class="bp-label" x="286.5" y="461.0" fill="#475569">Remark 3 Conjectures</text>
+    <ellipse class="bp-shape" cx="260.5" cy="367.0" rx="98.0" ry="23.0" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5,4"/>
+    <text class="bp-label" x="260.5" y="367.0" fill="#475569">Remark 3 Conjectures</text>
   </g>
   <g class="bp-node bp-status-library">
     <title>Identical-Interests Game — GameTheoryLib foundation (GameTheoryLib.StrategicGame.HasIdenticalInterests)</title>
-    <rect class="bp-shape" x="28.0" y="24.0" width="174.0" height="52.0" rx="4" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
-    <text class="bp-label" x="115.0" y="43.0" fill="#321963">Identical-Interests</text>
-    <text class="bp-label" x="115.0" y="57.0" fill="#321963">Game</text>
+    <rect class="bp-shape" x="18.0" y="18.0" width="174.0" height="52.0" rx="4" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="105.0" y="37.0" fill="#321963">Identical-Interests</text>
+    <text class="bp-label" x="105.0" y="51.0" fill="#321963">Game</text>
   </g>
   <g class="bp-node bp-status-library">
     <title>Exact Potential FPP — GameTheoryLib foundation (GameTheoryLib.StrategicGame.IsExactPotential.eventually_isApproxNashEquilibrium)</title>
-    <ellipse class="bp-shape" cx="324.0" cy="50.0" rx="94.0" ry="23.0" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
-    <text class="bp-label" x="324.0" y="50.0" fill="#321963">Exact Potential FPP</text>
+    <ellipse class="bp-shape" cx="298.0" cy="44.0" rx="94.0" ry="23.0" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="298.0" y="44.0" fill="#321963">Exact Potential FPP</text>
   </g>
   <g class="bp-node bp-status-library">
     <title>Fictitious Play — GameTheoryLib foundation (GameTheoryLib.StrategicGame.IsFictitiousPlay)</title>
-    <rect class="bp-shape" x="446.0" y="27.0" width="144.0" height="46.0" rx="4" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
-    <text class="bp-label" x="518.0" y="50.0" fill="#321963">Fictitious Play</text>
+    <rect class="bp-shape" x="404.0" y="21.0" width="144.0" height="46.0" rx="4" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="476.0" y="44.0" fill="#321963">Fictitious Play</text>
   </g>
   <g class="bp-node bp-status-library">
     <title>2x2 Dichotomy — GameTheoryLib foundation (GameTheoryLib.TwoPlayerGame.IsNondegenerate.identicalInterests_or_zeroSum)</title>
-    <ellipse class="bp-shape" cx="689.5" cy="50.0" rx="71.5" ry="23.0" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
-    <text class="bp-label" x="689.5" y="50.0" fill="#321963">2x2 Dichotomy</text>
+    <ellipse class="bp-shape" cx="631.5" cy="44.0" rx="71.5" ry="23.0" fill="#f0eaf7" stroke="#4d227a" stroke-width="1.8"/>
+    <text class="bp-label" x="631.5" y="44.0" fill="#321963">2x2 Dichotomy</text>
   </g>
 </g>
 </svg>

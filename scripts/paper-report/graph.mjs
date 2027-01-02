@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { lanePath, orderRows } from './lanes.mjs'
 import { linkFindings } from './references.mjs'
 import { getFindings } from './render-readme.mjs'
-import { declarationAudit, indexInspection, readableStatement, reportAudit } from './verification.mjs'
+import { declarationAudit, indexInspection, readableStatement, reportAudit, verifyWitness } from './verification.mjs'
 
 export { STANDARD_AXIOMS } from './verification.mjs'
 
@@ -247,10 +247,10 @@ export function buildGraph(manifest, inspect = null) {
   const rawEdges = []
   const usedLibIds = new Set()
 
-  // 1. Explicit manifest dependencies.
+  // 1. Explicit manifest dependencies (supports both `dependsOn` and `uses`).
   for (const r of manifest.results ?? []) {
     const targetId = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
-    for (const dep of r.dependsOn ?? []) {
+    for (const dep of [...(r.dependsOn ?? []), ...(r.uses ?? [])]) {
       if (byId.has(dep)) rawEdges.push([dep, targetId])
       else if (trackedByLeanId.has(dep)) rawEdges.push([trackedByLeanId.get(dep), targetId])
     }
@@ -278,10 +278,14 @@ export function buildGraph(manifest, inspect = null) {
   // Add GameTheoryLib foundation nodes at the top of the blueprint graph.
   const docsBase = manifest.gtlDocsBase ?? 'https://gametheorylib.org/docs/'
   const blueprintBase = manifest.gtlBlueprintBase ?? 'https://gametheorylib.org/blueprint/'
+  const inspectedLibModules = (inspect?.libraryModules && typeof inspect.libraryModules === 'object')
+    ? inspect.libraryModules
+    : {}
   for (const libId of [...usedLibIds].sort()) {
     const meta = libMeta.get(libId) ?? {}
     const id = 'lib:' + libId
     const fallbackSummary = `Library foundation from GameTheoryLib (${libId}).`
+    const libModule = meta.module || inspectedLibModules[libId] || ''
     const node = {
       id,
       label: meta.label ?? shortLibLabel(libId),
@@ -295,8 +299,8 @@ export function buildGraph(manifest, inspect = null) {
       ...declarationAudit(declMap.get(libId)),
       errataIds: [],
       isLibrary: true,
-      docsUrl: meta.docsUrl ?? (meta.module
-        ? `${docsBase}${meta.module.replaceAll('.', '/')}.html#${libId}`
+      docsUrl: meta.docsUrl ?? (libModule
+        ? `${docsBase.endsWith('/') ? docsBase : docsBase + '/'}${libModule.replaceAll('.', '/')}.html#${libId}`
         : gtlDocsUrl(libId, docsBase)),
       blueprintUrl: meta.blueprintUrl ?? gtlBlueprintUrl(meta.blueprintLabel, blueprintBase),
     }
@@ -417,6 +421,7 @@ export function buildGraph(manifest, inspect = null) {
     width: Math.ceil(totalW),
     height: Math.ceil(totalH),
     verification: reportAudit(nodes, inspect, unexpectedAxioms),
+    witnessAudit: verifyWitness(manifest, declMap, new Set(trackedByLeanId.keys())),
     hasUnexpectedAxioms: unexpectedAxioms.length > 0,
     unexpectedAxioms,
     inspected: declMap.size > 0,

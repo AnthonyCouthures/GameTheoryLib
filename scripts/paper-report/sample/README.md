@@ -22,7 +22,7 @@ The report authors classify the paper results below. The axiom check covers the 
 - **Formalization model / tooling:** Human + AI-assisted (GameTheoryLib maintainers)
 - **Blind audit model:** Independent session (no PDF access)
 - **Human semantic review:** GameTheoryLib maintainers
-- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
+- **Non-vacuity witness:** [`GameTheoryLib.Papers.MondererShapley1996b.remark2`](https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87) *(Verified: compiled · standard axioms)* — Instantiates finite identical-interests coordination games and explicit fictitious play paths.
 - **Errata / author status:** Documented in GameTheoryLib paper notes
 - **License:** Apache-2.0
 

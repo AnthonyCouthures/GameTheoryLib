@@ -1,5 +1,5 @@
 import { mark } from '../../website/lib/brand.mjs'
-import { STATUS_STYLE, renderBlueprintSvg } from './graph.mjs'
+import { STATUS_STYLE, compactGraph, renderBlueprintSvg } from './graph.mjs'
 import { GRAPH_VIEW_JS } from './graph-view.mjs'
 import { getFindings, summarizeCounts } from './render-readme.mjs'
 import { modalAudit } from './verification.mjs'
@@ -52,7 +52,7 @@ export function renderDepGraphHtml(
   const paper = manifest.paper ?? {}
   const counts = summarizeCounts(manifest)
   const audit = graph.verification
-  const svg = renderBlueprintSvg(graph, { interactive: true })
+  const svg = renderBlueprintSvg(compactGraph(graph), { interactive: true })
 
   const errataById = Object.fromEntries(getFindings(manifest).map(e => [e.id, e]))
   const nodeData = Object.fromEntries(graph.nodes.map(n => [n.id, {
@@ -97,7 +97,7 @@ export function renderDepGraphHtml(
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">${themeScript ? `\n  ${themeScript}` : `\n  <script>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}}</script>`}
+  <meta name="viewport" content="width=device-width, initial-scale=1">${manifest.private ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${themeScript ? `\n  ${themeScript}` : `\n  <script>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}}</script>`}
   <title>Dependency graph · ${esc(title)}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -323,6 +323,7 @@ export function renderDepGraphHtml(
   <button id="zoom-in-btn" type="button" title="Zoom in">+</button>
   <button id="zoom-out-btn" type="button" title="Zoom out">&minus;</button>
   <button id="reset-zoom-btn" type="button" title="Back to the starting view">Reset view</button>
+  <button id="btn-export-svg" type="button" title="Download blueprint graph as SVG">Export SVG</button>
   <button id="exit-focus-btn" type="button" title="Back to the full graph" style="display: none">&larr; Exit focus</button>
   <span id="dep-stats"></span>
 </div>
@@ -382,6 +383,22 @@ export function renderDepGraphHtml(
   const libCluster = svgEl.querySelector('.bp-lib-cluster');
   const nodeEls = [...svgEl.querySelectorAll('.bp-node')];
   const edgeEls = [...svgEl.querySelectorAll('.bp-edge')];
+
+  // 1-click SVG download
+  const exportBtn = document.getElementById('btn-export-svg');
+  if (exportBtn) {
+    exportBtn.onclick = () => {
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const blob = new Blob([clone.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dep_graph.svg';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  }
 
   // Standalone theme fallback when site theme.js is not loaded.
   if (!window.__gtlThemeLoaded && !document.querySelector('script[src*="theme.js"]')) {

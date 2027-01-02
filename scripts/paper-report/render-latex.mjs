@@ -373,7 +373,7 @@ export function renderLatexReport(manifest, graph, { blindAuditMd = '' } = {}) {
       prov.blindAuditModel && `Blind audit: ${texEscPreservingMath(prov.blindAuditModel)}`,
     ].filter(Boolean).join(' $\\cdot$ ')} \\\\`,
     prov.humanReviewedBy && `\\textbf{Human review:} & ${texEscPreservingMath(prov.humanReviewedBy)} \\\\`,
-    prov.nonVacuityWitness?.leanDecl && `\\textbf{Non-vacuity:} & ${nonVacUrl ? `\\href{${texUrl(nonVacUrl)}}{${texCode(shortLeanName(prov.nonVacuityWitness.leanDecl))}}` : texCode(shortLeanName(prov.nonVacuityWitness.leanDecl))}${prov.nonVacuityWitness.note ? ` --- ${texEscPreservingMath(prov.nonVacuityWitness.note)}` : ''} \\\\`,
+    prov.nonVacuityWitness?.leanDecl && `\\textbf{Non-vacuity:} & ${nonVacUrl ? `\\href{${texUrl(nonVacUrl)}}{${texCode(shortLeanName(prov.nonVacuityWitness.leanDecl))}}` : texCode(shortLeanName(prov.nonVacuityWitness.leanDecl))}${graph.witnessAudit ? ` (${texEscPreservingMath(graph.witnessAudit.status)})` : ''}${prov.nonVacuityWitness.note ? ` --- ${texEscPreservingMath(prov.nonVacuityWitness.note)}` : ''} \\\\`,
     prov.license && `\\textbf{License:} & ${texCode(prov.license)}${prov.errataStatus ? ` $\\cdot$ ${texEscPreservingMath(prov.errataStatus)}` : ''} \\\\`,
   ].filter(Boolean).join('\n')
 

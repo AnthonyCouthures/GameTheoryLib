@@ -59,3 +59,58 @@ export function linkFindings(manifest) {
   const findingsOf = results.map((_, r) => resultOf.flatMap((found, f) => (found === r ? [f] : [])))
   return { resultOf, findingsOf }
 }
+
+/** Generate clean BibTeX entries for the paper, formalization repository, and GameTheoryLib. */
+export function renderBibtex(manifest) {
+  const paper = manifest.paper ?? {}
+  const entries = []
+  const firstAuthor = (paper.authors?.[0] || 'paper').split(/\s+/).at(-1).toLowerCase().replace(/[^a-z0-9]/g, '') || 'paper'
+  const paperYear = paper.year || ''
+
+  if (paper.title) {
+    const isConf = Boolean(paper.booktitle && !paper.journal)
+    const lines = [
+      `@${isConf ? 'inproceedings' : 'article'}{${firstAuthor}${paperYear},`,
+      paper.authors?.length && `  author  = {${paper.authors.join(' and ')}},`,
+      `  title   = {{${paper.title}}},`,
+      paper.journal && `  journal = {${paper.journal}},`,
+      paper.booktitle && `  booktitle = {${paper.booktitle}},`,
+      paper.volume && `  volume  = {${paper.volume}},`,
+      paper.number && `  number  = {${paper.number}},`,
+      (paper.pages || paper.articleNumber) && `  pages   = {${paper.pages || paper.articleNumber}},`,
+      paperYear && `  year    = {${paperYear}},`,
+      paper.doi && `  doi     = {${paper.doi}},`,
+      paper.url && `  url     = {${paper.url}},`,
+      '}',
+    ].filter(Boolean)
+    entries.push(lines.join('\n'))
+  }
+
+  if (manifest.repo && !sameRepo(manifest.repo, projectMeta.repo)) {
+    const formalYear = manifest.provenance?.auditDate?.slice(0, 4) || paperYear || new Date().getFullYear()
+    const lines = [
+      `@software{${firstAuthor}${paperYear}lean,`,
+      manifest.formalizer && `  author  = {${manifest.formalizer}},`,
+      `  title   = {{Lean 4 formalization of "${paper.title ?? manifest.title ?? 'the paper'}"}},`,
+      `  year    = {${formalYear}},`,
+      `  url     = {${manifest.repo}},`,
+      manifest.provenance?.license && `  license = {${manifest.provenance.license}},`,
+      '}',
+    ].filter(Boolean)
+    entries.push(lines.join('\n'))
+  }
+
+  const gtlLines = [
+    `@software{gametheorylib${projectMeta.year || ''},`,
+    `  author  = {${projectMeta.authors.map(fullName).join(' and ')}},`,
+    `  title   = {{${projectMeta.title}}},`,
+    projectMeta.version && `  version = {${projectMeta.version}},`,
+    projectMeta.year && `  year    = {${projectMeta.year}},`,
+    `  url     = {${projectMeta.pagesUrl || projectMeta.repo}},`,
+    projectMeta.links?.doi && `  doi     = {${projectMeta.links.doi}},`,
+    '}',
+  ].filter(Boolean)
+  entries.push(gtlLines.join('\n'))
+
+  return entries.join('\n\n')
+}

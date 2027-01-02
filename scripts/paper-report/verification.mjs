@@ -99,3 +99,43 @@ export function reportAudit(nodes, inspect, unexpectedAxioms) {
   const summary = `${status} · ${checked}/${total} results checked · ${detail}`
   return { status, source, checked, total, missing, summary }
 }
+
+/**
+ * Machine-check `manifest.provenance.nonVacuityWitness.leanDecl` against the compiled inspection.
+ * Returns null when no witness is declared in the manifest.
+ */
+export function verifyWitness(manifest, declMap, trackedLeanIds) {
+  const decl = manifest?.provenance?.nonVacuityWitness?.leanDecl
+  if (!decl) return null
+  if (!declMap || declMap.size === 0) {
+    return { status: 'Unverified', decl, axioms: null, referencesResult: false, detail: 'no inspection supplied' }
+  }
+  const d = declMap.get(decl)
+  if (!d) {
+    return { status: 'Missing', decl, axioms: null, referencesResult: false, detail: 'declaration not found in inspect.json' }
+  }
+  const audit = declarationAudit(d)
+  const usesLocal = Array.isArray(d.usesLocal) ? d.usesLocal : []
+  const referencesResult = usesLocal.some(u => trackedLeanIds.has(u))
+  if (audit.verification === 'Failed') {
+    return {
+      status: 'Failed',
+      decl,
+      axioms: audit.axioms,
+      unexpectedAxioms: audit.unexpectedAxioms,
+      referencesResult,
+      detail: 'unexpected axioms: ' + audit.unexpectedAxioms.join(', '),
+    }
+  }
+  if (audit.verification === 'Unverified') {
+    return { status: 'Unverified', decl, axioms: null, referencesResult, detail: 'missing axiom list' }
+  }
+  return {
+    status: 'Verified',
+    decl,
+    axioms: audit.axioms,
+    unexpectedAxioms: [],
+    referencesResult,
+    detail: referencesResult ? 'compiled · standard axioms · applies paper result' : 'compiled · standard axioms',
+  }
+}

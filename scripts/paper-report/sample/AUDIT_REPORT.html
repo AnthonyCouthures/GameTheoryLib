@@ -327,7 +327,7 @@
         <span>Lean v4.36.0</span>
         <span>GameTheoryLib <code>main</code></span>
         <span>Audited 2026-12-29</span>
-        <a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener">✓ Non-vacuity witness ↗</a>
+        <a class="cert-ok" href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener" title="compiled · standard axioms">✓ Non-vacuity witness (verified) ↗</a>
         <span>License <code>Apache-2.0</code></span>
         <span>Formalized by: <strong>GameTheoryLib contributors</strong></span>
         <span>Built on: <a href="https://gametheorylib.org/">GameTheoryLib</a> <a href="#ref-gametheorylib">[1]</a></span>
@@ -821,7 +821,7 @@ $$</div>
       <h2>Verification, Provenance &amp; Reproducibility</h2>
       <div class="prov-card">
         <h3>Audit Provenance &amp; AI Disclosure</h3>
-        <dl class="prov-grid"><div><dt>Paper version audited</dt><dd>Published PDF (Journal of Economic Theory 68(1), 258–265, 1996)</dd></div><div><dt>Audit date</dt><dd>2026-12-29</dd></div><div><dt>Formalization tool / model</dt><dd>Human + AI-assisted (GameTheoryLib maintainers)</dd></div><div><dt>Blind audit model</dt><dd>Independent session (no PDF access)</dd></div><div><dt>Human semantic review</dt><dd>GameTheoryLib maintainers</dd></div><div><dt>Non-vacuity witness</dt><dd><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener" title="GameTheoryLib.Papers.MondererShapley1996b.remark2"><code>remark2</code> ↗</a> — Instantiates finite identical-interests coordination games and explicit fictitious play paths.</dd></div><div><dt>Errata / author status</dt><dd>Documented in GameTheoryLib paper notes</dd></div><div><dt>License</dt><dd><code>Apache-2.0</code></dd></div></dl>
+        <dl class="prov-grid"><div><dt>Paper version audited</dt><dd>Published PDF (Journal of Economic Theory 68(1), 258–265, 1996)</dd></div><div><dt>Audit date</dt><dd>2026-12-29</dd></div><div><dt>Formalization tool / model</dt><dd>Human + AI-assisted (GameTheoryLib maintainers)</dd></div><div><dt>Blind audit model</dt><dd>Independent session (no PDF access)</dd></div><div><dt>Human semantic review</dt><dd>GameTheoryLib maintainers</dd></div><div><dt>Non-vacuity witness</dt><dd><a href="https://github.com/GameTheoryLib/GameTheoryLib/blob/main/GameTheoryLib/Papers/MondererShapley1996b.lean#L87" target="_blank" rel="noopener" title="GameTheoryLib.Papers.MondererShapley1996b.remark2"><code>remark2</code> ↗</a> <span class="pill pill-proved" title="compiled · standard axioms">Verified</span> — Instantiates finite identical-interests coordination games and explicit fictitious play paths.</dd></div><div><dt>Errata / author status</dt><dd>Documented in GameTheoryLib paper notes</dd></div><div><dt>License</dt><dd><code>Apache-2.0</code></dd></div></dl>
       </div>
       <p style="margin:0 0 8px;font-size:.9rem;color:var(--muted)"><strong>GameTheoryLib structures &amp; theorems reused:</strong></p><div class="gtl-chips"><span class="gtl-chip">
       <a href="https://gametheorylib.org/docs/GameTheoryLib/NormalForm/BestResponseEquivalence.html#GameTheoryLib.StrategicGame.HasIdenticalInterests" target="_blank" rel="noopener" title="GameTheoryLib.StrategicGame.HasIdenticalInterests"><code>HasIdenticalInterests</code> ↗</a>
@@ -866,7 +866,28 @@ lake env lean Audit.lean    # print axioms of headline theorems</code></pre>
     </section>
 
     <section id="references">
-      <h2>References</h2>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin-bottom:12px">
+        <h2 style="margin:0;border:0;padding-bottom:6px">References</h2>
+        <button type="button" class="top-btn" data-copy="@article{monderer1996,
+  author  = {Dov Monderer and Lloyd S. Shapley},
+  title   = {{Fictitious Play Property for Games with Identical Interests}},
+  journal = {Journal of Economic Theory},
+  volume  = {68},
+  number  = {1},
+  pages   = {258–265},
+  year    = {1996},
+  doi     = {10.1006/jeth.1996.0014},
+}
+
+@software{gametheorylib2026,
+  author  = {Hassan Munif and Anthony Couthures and Vineeth Varma and Samson Lasaulce},
+  title   = {{GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4}},
+  version = {0.1.0},
+  year    = {2026},
+  url     = {https://gametheorylib.org},
+  doi     = {10.5281/zenodo.25460552},
+}">Copy BibTeX</button>
+      </div>
       <ol class="references">
         <li id="ref-gametheorylib"><span>[1]</span><span>Hassan Munif, Anthony Couthures, Vineeth Varma, Samson Lasaulce. <em>GameTheoryLib: A Formal Library for Game Theory, Control, and Information in Lean 4</em>. Version 0.1.0, 2026. <a href="https://doi.org/10.5281/zenodo.25460552" target="_blank" rel="noopener">doi:10.5281/zenodo.25460552</a>. <a href="https://github.com/GameTheoryLib/GameTheoryLib" target="_blank" rel="noopener">https://github.com/GameTheoryLib/GameTheoryLib</a>.</span></li>
         <li id="ref-paper"><span>[2]</span><span>Dov Monderer, Lloyd S. Shapley. Fictitious Play Property for Games with Identical Interests. <em>Journal of Economic Theory</em> 68(1), 258–265, 1996. <a href="https://doi.org/10.1006/jeth.1996.0014" target="_blank" rel="noopener">doi:10.1006/jeth.1996.0014</a>.</span></li>

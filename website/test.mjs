@@ -30,7 +30,7 @@ import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
-import { buildGraph, catalogInspection, generateReport, renderHtmlReport } from '../scripts/paper-report/generate.mjs'
+import { buildGraph, catalogInspection, generateReport, renderBibtex, renderHtmlReport, validateManifest } from '../scripts/paper-report/generate.mjs'
 import { compactGraph } from '../scripts/paper-report/graph.mjs'
 import { GRAPH_VIEW_JS } from '../scripts/paper-report/graph-view.mjs'
 import { lanePath, orderRows } from '../scripts/paper-report/lanes.mjs'
@@ -931,7 +931,15 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Modeling Assumptions') && outputs['AUDIT_REPORT.html'].includes('What Lean does not automatically check'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('View axiom evidence'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Audit protocol:') && outputs['AUDIT_REPORT.html'].includes('Audit Provenance'))
-    assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Non-vacuity witness (verified)') && outputs['AUDIT_REPORT.html'].includes('Apache-2.0'))
+    assert.ok(outputs['AUDIT_REPORT.html'].includes('Copy BibTeX') && renderBibtex(manifest).includes('@article{'))
+    assert.ok(outputs['dep_graph.html'].includes('id="btn-export-svg"'))
+    assert.equal(g.witnessAudit?.status, 'Verified')
+    assert.deepEqual(validateManifest(manifest), [])
+    assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'bogus' }] }).length > 0)
+    assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'proved', uses: ['missing'] }] }).length > 0)
+    const priv = generateReport({ manifest: { ...manifest, private: true }, inspect: catalogInspection(data) })
+    assert.ok(priv.outputs['AUDIT_REPORT.html'].includes('noindex, nofollow') && priv.outputs['dep_graph.html'].includes('noindex, nofollow'))
     // Layout: wide graphs, code or hidden KaTeX MathML must not widen the page, on screen or in print
     const css = outputs['AUDIT_REPORT.html'].match(/<style>([\s\S]*?)<\/style>/)[1]
     assert.match(css, /\bmain \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
@@ -945,6 +953,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     // Tables of results, assumptions and declarations must split across pages, or long ones lose rows.
     const long = structuredClone(manifest)
     long.results = Array.from({ length: 40 }, (_, i) => ({ ...manifest.results[0], id: `long${i}`, label: `Long result ${i}`, dependsOn: [] }))
+    long.errata = []
     const longTex = generateReport({ manifest: long, blindAuditMd }).outputs['AUDIT_REPORT.tex']
     const longTables = longTex.match(/\\begin\{longtable\}[\s\S]*?\\end\{longtable\}/g) ?? []
     assert.equal(longTables.length, 3)

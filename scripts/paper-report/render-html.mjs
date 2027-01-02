@@ -1,7 +1,7 @@
 import { brand } from '../../website/lib/brand.mjs'
 import { CARDS_CSS, CARDS_JS, renderCardList, renderProofFigure } from './cards.mjs'
 import { STATUS_STYLE, compactGraph, renderBlueprintSvg } from './graph.mjs'
-import { getReferences, linkFindings } from './references.mjs'
+import { getReferences, linkFindings, renderBibtex } from './references.mjs'
 import { FINDING_META, getFindings, summarizeCounts } from './render-readme.mjs'
 
 const esc = s => String(s ?? '')
@@ -281,9 +281,13 @@ export function renderHtmlReport(
   const protocolText = manifest.blindAuditProtocol || 'No audit protocol supplied.'
 
   const prov = manifest.provenance ?? {}
+  const witnessAudit = graph.witnessAudit
   const nonVacUrl = prov.nonVacuityWitness?.file
     ? repoBlobUrl(manifest, prov.nonVacuityWitness.file, prov.nonVacuityWitness.line)
     : null
+  const witnessPill = witnessAudit
+    ? ` <span class="pill ${witnessAudit.status === 'Verified' ? 'pill-proved' : (witnessAudit.status === 'Failed' || witnessAudit.status === 'Missing' ? 'pill-counterexample' : 'pill-out_of_scope')}" title="${esc(witnessAudit.detail)}">${esc(witnessAudit.status)}</span>`
+    : ''
   const provRows = [
     prov.paperVersion && ['Paper version audited', formatInline(prov.paperVersion)],
     prov.auditDate && ['Audit date', esc(prov.auditDate)],
@@ -291,7 +295,7 @@ export function renderHtmlReport(
     prov.blindAuditModel && ['Blind audit model', formatInline(prov.blindAuditModel)],
     prov.humanReviewedBy && ['Human semantic review', formatInline(prov.humanReviewedBy)],
     prov.nonVacuityWitness?.leanDecl && ['Non-vacuity witness',
-      `${nonVacUrl ? `<a href="${esc(nonVacUrl)}" target="_blank" rel="noopener" title="${esc(prov.nonVacuityWitness.leanDecl)}"><code>${esc(shortLeanName(prov.nonVacuityWitness.leanDecl))}</code> ↗</a>` : `<code>${esc(shortLeanName(prov.nonVacuityWitness.leanDecl))}</code>`}${prov.nonVacuityWitness.note ? ` — ${formatInline(prov.nonVacuityWitness.note)}` : ''}`],
+      `${nonVacUrl ? `<a href="${esc(nonVacUrl)}" target="_blank" rel="noopener" title="${esc(prov.nonVacuityWitness.leanDecl)}"><code>${esc(shortLeanName(prov.nonVacuityWitness.leanDecl))}</code> ↗</a>` : `<code>${esc(shortLeanName(prov.nonVacuityWitness.leanDecl))}</code>`}${witnessPill}${prov.nonVacuityWitness.note ? ` — ${formatInline(prov.nonVacuityWitness.note)}` : ''}`],
     prov.errataStatus && ['Errata / author status', formatInline(prov.errataStatus)],
     prov.license && ['License', `<code>${esc(prov.license)}</code>`],
   ].filter(Boolean)
@@ -302,6 +306,7 @@ export function renderHtmlReport(
 
   const { cards, foundations } = paperCards(manifest, graph, findings, findingsOf)
 
+  const bibtexText = renderBibtex(manifest)
   const referenceItems = getReferences(manifest).map(r => {
     const parts = [
       r.authors.length && esc(r.authors.join(', ')),
@@ -326,7 +331,7 @@ export function renderHtmlReport(
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">${themeScript ? `\n  ${themeScript}` : `\n  <script>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}}</script>`}
+  <meta name="viewport" content="width=device-width, initial-scale=1">${manifest.private ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}${themeScript ? `\n  ${themeScript}` : `\n  <script>{try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{}}</script>`}
   <title>Formalization Audit Report · ${esc(paper.title ?? manifest.title ?? 'Paper')}</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -540,7 +545,17 @@ export function renderHtmlReport(
         <span>Lean v${esc(manifest.lean ?? '4.36.0')}</span>
         ${manifest.gtlRev ? `<span>GameTheoryLib <code>${esc(manifest.gtlRev.slice(0, 8))}</code></span>` : ''}
         ${prov.auditDate ? `<span>Audited ${esc(prov.auditDate)}</span>` : ''}
-        ${prov.nonVacuityWitness?.leanDecl ? (nonVacUrl ? `<a href="${esc(nonVacUrl)}" target="_blank" rel="noopener">✓ Non-vacuity witness ↗</a>` : '<span>✓ Non-vacuity witness</span>') : ''}
+        ${prov.nonVacuityWitness?.leanDecl ? (() => {
+          const wLabel = witnessAudit?.status === 'Verified'
+            ? '✓ Non-vacuity witness (verified)'
+            : witnessAudit?.status === 'Failed' || witnessAudit?.status === 'Missing'
+              ? `✕ Non-vacuity witness (${witnessAudit.status.toLowerCase()})`
+              : 'Non-vacuity witness'
+          const wClass = witnessAudit?.status === 'Verified' ? ' class="cert-ok"' : (witnessAudit?.status === 'Failed' || witnessAudit?.status === 'Missing' ? ' class="cert-warn"' : '')
+          return nonVacUrl
+            ? `<a${wClass} href="${esc(nonVacUrl)}" target="_blank" rel="noopener" title="${esc(witnessAudit?.detail ?? '')}">${esc(wLabel)} ↗</a>`
+            : `<span${wClass} title="${esc(witnessAudit?.detail ?? '')}">${esc(wLabel)}</span>`
+        })() : ''}
         ${prov.license ? `<span>License <code>${esc(prov.license)}</code></span>` : ''}
         ${manifest.formalizer ? `<span>Formalized by: <strong>${esc(manifest.formalizer)}</strong></span>` : ''}
         <span>Built on: <a href="https://gametheorylib.org/">GameTheoryLib</a> <a href="#ref-gametheorylib">[1]</a></span>
@@ -641,7 +656,10 @@ export function renderHtmlReport(
     </section>
 
     <section id="references">
-      <h2>References</h2>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);margin-bottom:12px">
+        <h2 style="margin:0;border:0;padding-bottom:6px">References</h2>
+        ${bibtexText ? `<button type="button" class="top-btn" data-copy="${esc(bibtexText)}">Copy BibTeX</button>` : ''}
+      </div>
       <ol class="references">
         ${referenceItems}
       </ol>
