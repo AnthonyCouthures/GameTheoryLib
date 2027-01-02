@@ -112,7 +112,7 @@ export function verifyWitness(manifest, declMap, trackedLeanIds) {
   }
   const d = declMap.get(decl)
   if (!d) {
-    return { status: 'Missing', decl, axioms: null, referencesResult: false, detail: 'declaration not found in inspect.json' }
+    return { status: 'Missing', decl, axioms: null, referencesResult: false, detail: 'declaration not found in inspection' }
   }
   const audit = declarationAudit(d)
   const usesLocal = Array.isArray(d.usesLocal) ? d.usesLocal : []

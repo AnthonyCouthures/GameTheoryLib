@@ -384,12 +384,65 @@ export function renderDepGraphHtml(
   const nodeEls = [...svgEl.querySelectorAll('.bp-node')];
   const edgeEls = [...svgEl.querySelectorAll('.bp-edge')];
 
-  // 1-click SVG download
+  // 1-click standalone SVG download (theme-aware, with inline styles and hidden/transient state stripped)
   const exportBtn = document.getElementById('btn-export-svg');
   if (exportBtn) {
     exportBtn.onclick = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
       const clone = svgEl.cloneNode(true);
       clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.classList.remove('dep-focus');
+      for (const hidden of clone.querySelectorAll('.is-hidden')) hidden.remove();
+      for (const el of clone.querySelectorAll('.bp-node')) {
+        el.classList.remove('dep-self', 'dep-anc', 'dep-desc', 'search-match');
+      }
+      for (const el of clone.querySelectorAll('.bp-edge')) {
+        el.classList.remove('dep-anc', 'dep-desc');
+        el.setAttribute('marker-end', 'url(#bp-arrow)');
+      }
+      const edgeHex = dark ? '#b3a8ba' : '#57606a';
+      for (const mPath of clone.querySelectorAll('defs marker path')) {
+        const fill = mPath.getAttribute('fill') || '';
+        if (fill.includes('var(')) {
+          const fallback = fill.match(/,\\s*([^)]+)\\)/)?.[1]?.trim() || edgeHex;
+          mPath.setAttribute('fill', fill.includes('--edge') ? edgeHex : fallback);
+        }
+      }
+      const ns = 'http://www.w3.org/2000/svg';
+      const styleEl = document.createElementNS(ns, 'style');
+      styleEl.textContent = [
+        '.bp-svg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }',
+        '.bp-edge { fill: none; stroke: ' + edgeHex + '; stroke-width: 1.5; }',
+        '.bp-label { font-size: 11.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }',
+        ...(dark ? [
+          '.bp-status-proved .bp-shape { fill: #1b4332; stroke: #52b788 }',
+          '.bp-status-proved .bp-label { fill: #d8f3dc }',
+          '.bp-status-fixed .bp-shape { fill: #4a3210; stroke: #f59e0b }',
+          '.bp-status-fixed .bp-label { fill: #fef3c7 }',
+          '.bp-status-counterexample .bp-shape { fill: #4c1625; stroke: #fb7185 }',
+          '.bp-status-counterexample .bp-label { fill: #ffe4e6 }',
+          '.bp-status-out_of_scope .bp-shape { fill: #231e2b; stroke: #8d8299 }',
+          '.bp-status-out_of_scope .bp-label { fill: #c4bacc }',
+          '.bp-status-library .bp-shape { fill: #2a2433; stroke: #c3a6f0 }',
+          '.bp-status-library .bp-label { fill: #ece6ef }',
+          '.bp-lib-cluster rect { fill: #17141f; stroke: #5a4d63 }',
+          '.bp-lib-cluster text { fill: #c3a6f0 }',
+        ] : []),
+      ].join('\\n');
+      const bgRect = document.createElementNS(ns, 'rect');
+      bgRect.setAttribute('x', '0');
+      bgRect.setAttribute('y', '0');
+      bgRect.setAttribute('width', clone.getAttribute('width') || '100%');
+      bgRect.setAttribute('height', clone.getAttribute('height') || '100%');
+      bgRect.setAttribute('rx', '8');
+      bgRect.setAttribute('fill', dark ? '#131017' : '#ffffff');
+      const defs = clone.querySelector('defs');
+      if (defs && defs.nextSibling) {
+        clone.insertBefore(bgRect, defs.nextSibling);
+        clone.insertBefore(styleEl, bgRect);
+      } else {
+        clone.prepend(styleEl, bgRect);
+      }
       const blob = new Blob([clone.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

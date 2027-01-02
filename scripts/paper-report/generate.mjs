@@ -80,6 +80,6 @@ if (isCli) {
   if (audit.missing.length) console.log('  Missing   : ' + audit.missing.join(', '))
   for (const finding of graph.unexpectedAxioms) console.error('  Unexpected: ' + finding)
   if ((values.catalog || values.inspect !== undefined) && audit.status !== 'Verified') process.exitCode = 1
-  if ((values.catalog || values.inspect !== undefined) && witness && (witness.status === 'Failed' || witness.status === 'Missing')) process.exitCode = 1
+  if ((values.catalog || values.inspect !== undefined) && witness && witness.status !== 'Verified') process.exitCode = 1
   console.log('  Files     : dep_graph.html, dep_graph.svg, dep_graph.dot, README.md, AUDIT_REPORT.html, AUDIT_REPORT.tex\n')
 }

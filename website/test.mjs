@@ -30,7 +30,7 @@ import { externalPapers } from './lib/share.mjs'
 import candogan2011 from './lib/papers/candogan2011.mjs'
 import external from './lib/papers/external.mjs'
 import mondererShapley1996b from './lib/papers/mondererShapley1996b.mjs'
-import { buildGraph, catalogInspection, generateReport, renderBibtex, renderHtmlReport, validateManifest } from '../scripts/paper-report/generate.mjs'
+import { buildGraph, catalogInspection, generateReport, renderBibtex, renderHtmlReport, validateManifest, verifyWitness } from '../scripts/paper-report/generate.mjs'
 import { compactGraph } from '../scripts/paper-report/graph.mjs'
 import { GRAPH_VIEW_JS } from '../scripts/paper-report/graph-view.mjs'
 import { lanePath, orderRows } from '../scripts/paper-report/lanes.mjs'
@@ -936,8 +936,6 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['dep_graph.html'].includes('id="btn-export-svg"'))
     assert.equal(g.witnessAudit?.status, 'Verified')
     assert.deepEqual(validateManifest(manifest), [])
-    assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'bogus' }] }).length > 0)
-    assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'proved', uses: ['missing'] }] }).length > 0)
     const priv = generateReport({ manifest: { ...manifest, private: true }, inspect: catalogInspection(data) })
     assert.ok(priv.outputs['AUDIT_REPORT.html'].includes('noindex, nofollow') && priv.outputs['dep_graph.html'].includes('noindex, nofollow'))
     // Layout: wide graphs, code or hidden KaTeX MathML must not widen the page, on screen or in print
@@ -945,6 +943,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.match(css, /\bmain \{[^}]*grid-template-columns: minmax\(0, 1fr\)/)
     assert.match(css, /\.katex \{[^}]*position: relative/)
     assert.match(css.slice(css.indexOf('@media print')), /\.bp-svg \{[^}]*max-width: 100%/)
+    assert.match(css.slice(css.indexOf('@media print')), /\[data-copy\][^{]*\{[^}]*display: none !important/)
     assert.doesNotMatch(css.replaceAll('minmax(0, 1fr)', '').replaceAll('minmax(min(100%, 290px), 1fr)', ''), /\b1fr\b/)
     assert.ok(outputs['dep_graph.html'].includes(GRAPH_VIEW_JS))
     assert.ok(outputs['AUDIT_REPORT.tex'].includes('\\begin{tikzpicture}') && outputs['AUDIT_REPORT.tex'].includes('\\begin{tcolorbox}'))
@@ -993,6 +992,96 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
   const sampleGraphHtml = read('sample-dep-graph.html')
   assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
   assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
+})
+
+test('manifest validation, witness verification, BibTeX escaping, and inspect metadata handle edge cases', () => {
+  // validateManifest never throws on non-iterable uses/dependsOn, checks usesLibrary & errata precedence.
+  assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'bogus' }] }).length > 0)
+  assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'proved', kind: 'bogus' }] }).length > 0)
+  assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'proved', uses: 42 }] }).some(e => e.includes('.uses')))
+  assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'proved', dependsOn: 'a' }] }).some(e => e.includes('.dependsOn')))
+  assert.ok(validateManifest({ results: [{ id: 'a', label: 'A', status: 'proved', usesLibrary: 'Lib.x' }] }).some(e => e.includes('.usesLibrary')))
+  assert.ok(validateManifest({
+    libraryNodes: [{ id: 'GameTheoryLib.Foo' }],
+    results: [{ id: 'a', label: 'A', status: 'proved', uses: ['GameTheoryLib.Foo'] }],
+  }).some(e => e.includes('usesLibrary')))
+  assert.ok(validateManifest({
+    results: [{ id: 'a', label: 'A', status: 'proved' }, { id: 'a', label: 'B', status: 'proved' }],
+  }).some(e => e.includes('Duplicate')))
+  assert.ok(validateManifest({
+    results: [{ id: 'a', label: 'A', status: 'proved' }],
+    errata: [{ id: 'f1', kind: 'bogus', resultId: 'nope' }],
+    findings: [],
+  }).length >= 2)
+  // Derived result IDs (omitted r.id) match across validateManifest and linkFindings.
+  const derivedManifest = {
+    results: [{ label: 'Thm 1', status: 'fixed', leanDecl: 'P.thm1' }],
+    errata: [{ id: 'e1', kind: 'fixed', title: 'Gap', resultId: 'P.thm1' }],
+  }
+  assert.deepEqual(validateManifest(derivedManifest), [])
+  const derivedOut = generateReport({ manifest: derivedManifest })
+  assert.ok(derivedOut.outputs['AUDIT_REPORT.html'].includes('href="#erratum-e1"'))
+
+  // verifyWitness covers Unverified, Missing, Failed, Verified (+ referencesResult), and CLI exit code.
+  const wManifest = {
+    results: [{ id: 'r1', label: 'Main', status: 'proved', leanDecl: 'P.main' }],
+    provenance: { nonVacuityWitness: { leanDecl: 'P.ex' } },
+  }
+  assert.equal(verifyWitness(wManifest, new Map(), new Set(['P.main'])).status, 'Unverified')
+  assert.equal(verifyWitness(wManifest, new Map([['P.main', { id: 'P.main', axioms: [] }]]), new Set(['P.main'])).status, 'Missing')
+  assert.equal(verifyWitness(wManifest, new Map([['P.ex', { id: 'P.ex', axioms: ['sorryAx'], unexpectedAxioms: ['sorryAx'] }]]), new Set(['P.main'])).status, 'Failed')
+  assert.equal(verifyWitness(wManifest, new Map([['P.ex', { id: 'P.ex', axioms: null }]]), new Set(['P.main'])).status, 'Unverified')
+  const wOk = verifyWitness(wManifest, new Map([['P.ex', { id: 'P.ex', axioms: ['propext'], usesLocal: ['P.main'] }]]), new Set(['P.main']))
+  assert.equal(wOk.status, 'Verified')
+  assert.equal(wOk.referencesResult, true)
+
+  const dir = mkdtempSync(join(tmpdir(), 'gtl-wit-'))
+  try {
+    writeFileSync(join(dir, 'paper.json'), JSON.stringify(wManifest))
+    writeFileSync(join(dir, 'inspect.json'), 'PAPER_INSPECT ' + JSON.stringify({
+      leanVersion: '4.36.0',
+      libraryModules: { 'GameTheoryLib.Foo.bar': 'GameTheoryLib.Foo' },
+      declarations: [{ id: 'P.main', axioms: ['propext'] }, { id: 'P.ex', axioms: null }],
+    }))
+    const unverifiedCli = spawnSync(process.execPath, [
+      join(root, 'scripts/paper-report/generate.mjs'), '--manifest', 'paper.json', '--inspect', 'inspect.json', '--out', 'out',
+    ], { cwd: dir, encoding: 'utf8' })
+    assert.notEqual(unverifiedCli.status, 0, 'CLI must fail when non-vacuity witness is Unverified')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+
+  // inspect.leanVersion auto-fill & inspect.libraryModules deep docsUrl.
+  const metaOut = generateReport({
+    manifest: { results: [{ id: 'r1', label: 'Main', status: 'proved', leanDecl: 'P.main', usesLibrary: ['GameTheoryLib.Foo.bar'] }] },
+    inspect: {
+      leanVersion: '4.36.0',
+      libraryModules: { 'GameTheoryLib.Foo.bar': 'GameTheoryLib.Foo' },
+      declarations: [{ id: 'P.main', axioms: ['propext'] }],
+    },
+  })
+  assert.ok(metaOut.outputs['AUDIT_REPORT.html'].includes('Lean v4.36.0'))
+  assert.equal(metaOut.graph.byId.get('lib:GameTheoryLib.Foo.bar').docsUrl, 'https://gametheorylib.org/docs/GameTheoryLib/Foo.html#GameTheoryLib.Foo.bar')
+
+  // renderBibtex escaping, entry types (@inproceedings, @misc), comma/accented author keys, non-ISO auditDate.
+  const confBib = renderBibtex({
+    repo: 'https://github.com/example/paper-lean',
+    formalizer: 'Jane Doe',
+    provenance: { auditDate: 'December 2026', license: 'Apache-2.0' },
+    paper: {
+      title: '100% Optimal & #1_test $x$ {a}',
+      authors: ['Erdős, Paul ', 'Müller, Hans'],
+      booktitle: 'Proc. FOCS',
+      pages: '10–20',
+      year: 2025,
+    },
+  })
+  assert.match(confBib, /@inproceedings\{erdos2025,/)
+  assert.ok(confBib.includes('100\\% Optimal \\& \\#1\\_test \\$x\\$ \\{a\\}'))
+  assert.ok(confBib.includes('pages   = {10--20}'))
+  assert.match(confBib, /@software\{erdos2025lean,[\s\S]*year\s*=\s*\{2026\}/)
+  const preprintBib = renderBibtex({ paper: { title: 'Draft', authors: ['A. Smith '], year: 2027 } })
+  assert.match(preprintBib, /@misc\{smith2027,/)
 })
 
 test('report cards state every result, its links and its Lean statement', () => {

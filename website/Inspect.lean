@@ -91,7 +91,13 @@ private def printStatement (name : Name) (info : ConstantInfo) : MetaM String :=
           text := text ++ s!"\n  {field.userName.eraseMacroScopes} : {type}"
         return text
     else if let .defnInfo val := info then
-      Meta.lambdaTelescope val.value fun _ body => do
+      let rec countSigBinders : Expr → Nat
+        | .forallE nm _ b bi =>
+            if bi != .default || b.hasLooseBVar 0 || (!nm.isAnonymous && !nm.hasMacroScopes && nm != `_) then
+              1 + countSigBinders b
+            else 0
+        | _ => 0
+      Meta.lambdaBoundedTelescope val.value (countSigBinders val.type) fun _ body => do
         return signature ++ " :=\n  " ++ ((← Meta.ppExpr body).nest 2).pretty 88
     else return signature
 

@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { lanePath, orderRows } from './lanes.mjs'
 import { linkFindings } from './references.mjs'
 import { getFindings } from './render-readme.mjs'
+import { resolveResultId } from './validate.mjs'
 import { declarationAudit, indexInspection, readableStatement, reportAudit, verifyWitness } from './verification.mjs'
 
 export { STANDARD_AXIOMS } from './verification.mjs'
@@ -216,7 +217,7 @@ export function buildGraph(manifest, inspect = null) {
   )
 
   for (const [i, r] of (manifest.results ?? []).entries()) {
-    const id = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+    const id = resolveResultId(r)
     if (byId.has(id)) throw new Error('Duplicate paper result: ' + id)
     if (!Object.hasOwn(STATUS_STYLE, r.status) || r.status === 'library') {
       throw new Error(`Invalid paper status for ${id}: ${r.status}`)
@@ -249,7 +250,7 @@ export function buildGraph(manifest, inspect = null) {
 
   // 1. Explicit manifest dependencies (supports both `dependsOn` and `uses`).
   for (const r of manifest.results ?? []) {
-    const targetId = r.id || r.leanDecl || r.label.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+    const targetId = resolveResultId(r)
     for (const dep of [...(r.dependsOn ?? []), ...(r.uses ?? [])]) {
       if (byId.has(dep)) rawEdges.push([dep, targetId])
       else if (trackedByLeanId.has(dep)) rawEdges.push([trackedByLeanId.get(dep), targetId])

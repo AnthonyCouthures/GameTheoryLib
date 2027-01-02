@@ -515,7 +515,7 @@ export function renderHtmlReport(
       .erratum-grid, .scope-grid, .prov-grid { grid-template-columns: minmax(0, 1fr) }
     }
     @media print {
-      header.topbar, .copy-btn { display: none !important }
+      header.topbar, .copy-btn, [data-copy] { display: none !important }
       body { font-size: 11pt }
       .erratum-card { break-inside: avoid }
     }
