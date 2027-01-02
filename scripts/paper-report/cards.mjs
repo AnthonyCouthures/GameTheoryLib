@@ -384,6 +384,7 @@ export const CARDS_JS = `
       figure.addEventListener('mouseleave', () => point(null));
       figure.addEventListener('focusin', e => point(cardOf(e)));
       figure.addEventListener('focusout', e => { if (!figure.contains(e.relatedTarget)) point(null); });
+      figure.addEventListener('toggle', draw, true);
 
       const calm = matchMedia('(prefers-reduced-motion: reduce)');
       const reveal = el => el.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });

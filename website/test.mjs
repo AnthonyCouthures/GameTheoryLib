@@ -990,6 +990,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
   const sampleHtml = read('sample-report.html')
   assert.ok(sampleHtml.includes('Verification Scorecard') && sampleHtml.includes('sample-dep-graph.html'))
   assert.ok(sampleHtml.includes("window.open(href, '_blank', 'noopener')") && !sampleHtml.includes("querySelector('a').click()"))
+  assert.ok(sampleHtml.includes("figure.addEventListener('toggle', draw, true)"))
   const sampleGraphHtml = read('sample-dep-graph.html')
   assert.ok(sampleGraphHtml.includes('id="dep-toolbar"') && sampleGraphHtml.includes('id="node-actions"') && sampleGraphHtml.includes('sample-report.html'))
   assert.ok(!sampleGraphHtml.includes('href="formalize.html"'), 'Sample graph header should stay focused on the paper')
