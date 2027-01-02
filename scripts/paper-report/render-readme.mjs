@@ -88,9 +88,10 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
   const leanVer = manifest.lean ?? '4.36.0'
   const paper = manifest.paper ?? {}
 
+  const shields = s => encodeURIComponent(String(s ?? '').replaceAll('-', '--').replaceAll('_', '__'))
   const badges = [
-    `![Axioms ${audit.status}](https://img.shields.io/badge/axioms-${audit.status}-${badgeColor})`,
-    `![Lean v${leanVer}](https://img.shields.io/badge/Lean-v${encodeURIComponent(leanVer)}-4d227a)`,
+    `![Axioms ${audit.status}](https://img.shields.io/badge/axioms-${shields(audit.status)}-${badgeColor})`,
+    `![Lean v${leanVer}](https://img.shields.io/badge/Lean-v${shields(leanVer)}-4d227a)`,
     '[![Built with GameTheoryLib](https://img.shields.io/badge/Built%20with-GameTheoryLib-4a237a)](https://gametheorylib.org/)',
   ]
   if (hasBlindAudit) {
@@ -98,7 +99,7 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
   }
   const prov = manifest.provenance ?? {}
   if (prov.license) {
-    badges.push(`![License ${prov.license}](https://img.shields.io/badge/license-${encodeURIComponent(prov.license)}-475569)`)
+    badges.push(`![License ${prov.license}](https://img.shields.io/badge/license-${shields(prov.license)}-475569)`)
   }
 
   const venueParts = [
@@ -208,6 +209,7 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
     lines.push(`| **${r.label}** | ${status} | ${declCell} | ${r.summary ?? ''} |`)
   }
 
+  const modArg = manifest.key && /^[A-Za-z_][A-Za-z0-9_.]*$/.test(manifest.key) ? manifest.key : '<RootModule>'
   lines.push(
     '',
     '## Verify locally',
@@ -222,9 +224,13 @@ export function renderReadme(manifest, graph, { hasBlindAudit = false } = {}) {
     '',
     '```sh',
     ...(audit.source === 'website/catalog.json' ? [
-      '# From the directory containing paper.json after running node check.mjs at the repository root',
-      `node ../generate.mjs --catalog --manifest paper.json${hasBlindAudit ? ' --audit BLIND_AUDIT.md' : ''} --out .`,
+      '# From a GameTheoryLib checkout after running `node check.mjs`:',
+      'node scripts/paper-report/generate.mjs --catalog \\',
+      `  --manifest path/to/paper.json${hasBlindAudit ? ' --audit path/to/BLIND_AUDIT.md' : ''} --out path/to/out`,
     ] : [
+      'lake env lean --run \\',
+      '  .lake/packages/GameTheoryLib/scripts/paper-report/InspectPaper.lean \\',
+      `  ${modArg} ${modArg} inspect.json`,
       'node .lake/packages/GameTheoryLib/scripts/paper-report/generate.mjs \\',
       `  --manifest paper.json --inspect inspect.json${hasBlindAudit ? ' --audit BLIND_AUDIT.md' : ''} --out .`,
     ]),

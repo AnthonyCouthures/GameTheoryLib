@@ -927,6 +927,7 @@ test('paper-report toolkit generates classical blueprint HTML/SVG/DOT, README, H
     assert.ok(outputs['dep_graph.dot'].includes('shape=box') && outputs['dep_graph.dot'].includes('shape=ellipse'))
     assert.ok(outputs['dep_graph.html'].includes('id="dep-toolbar"') && outputs['dep_graph.html'].includes('id="node-actions"'))
     assert.ok(outputs['README.md'].includes('[![Blueprint dependency graph](dep_graph.svg)]('))
+    assert.ok(outputs['README.md'].includes('badge/license-Apache--2.0-475569'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('class="pc-map"') && outputs['AUDIT_REPORT.html'].includes('dep_graph.html'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('Modeling Assumptions') && outputs['AUDIT_REPORT.html'].includes('What Lean does not automatically check'))
     assert.ok(outputs['AUDIT_REPORT.html'].includes('View Lean statement') && outputs['AUDIT_REPORT.html'].includes('View axiom evidence'))
